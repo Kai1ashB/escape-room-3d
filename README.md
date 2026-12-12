@@ -28,6 +28,16 @@ Tests (room and puzzle logic):
 npm test
 ```
 
+## Playing online
+
+The repo includes a [Render](https://render.com) Blueprint (`render.yaml`) for a free web service:
+
+1. Sign in to Render with GitHub and choose **New > Blueprint**.
+2. Pick this repository and click **Apply**.
+3. When the deploy finishes, open the `onrender.com` URL, join a room, and use **Copy invite link** to bring friends in.
+
+Every push to `main` redeploys. The free plan sleeps after about 15 minutes without visitors, so the first visit after that takes up to a minute to wake it, and rooms in progress are lost when it sleeps.
+
 ## Layout
 
 | Path | What it is |

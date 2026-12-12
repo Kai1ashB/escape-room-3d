@@ -31,6 +31,7 @@ io.on('connection', (socket) => {
     room = target;
     socket.join(roomCode);
     socket.to(roomCode).emit('player-joined', player);
+    socket.to(roomCode).emit('puzzle', snapshot(room));
     ack?.({ ok: true, you: player, state: snapshot(room) });
   });
 

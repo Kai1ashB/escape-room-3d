@@ -4,6 +4,8 @@ export const KEYPAD_CODE = '4721';
 export const MAX_PLAYERS = 4;
 
 const COLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231'];
+// One spawn point per colour slot so players don't start inside each other
+const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2]];
 
 export function createRoom(code) {
   return {
@@ -22,12 +24,13 @@ export function createRoom(code) {
 export function addPlayer(room, id, name) {
   if (room.players.size >= MAX_PLAYERS) return null;
   const used = new Set([...room.players.values()].map((p) => p.color));
-  const color = COLORS.find((c) => !used.has(c)) ?? COLORS[0];
+  const slot = Math.max(0, COLORS.findIndex((c) => !used.has(c)));
+  const color = COLORS[slot];
   const player = {
     id,
     name: (name || 'Player').slice(0, 20),
     color,
-    position: [0, 1.6, 3],
+    position: [...SPAWNS[slot]],
     rotationY: 0,
   };
   room.players.set(id, player);

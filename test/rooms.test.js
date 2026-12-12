@@ -32,3 +32,10 @@ test('the key drops when its holder leaves', () => {
   removePlayer(room, 'a');
   assert.equal(room.puzzle.keyPickedUpBy, null);
 });
+
+test('each player gets a different spawn point', () => {
+  const room = createRoom('ABC');
+  const spawns = new Set();
+  for (let i = 0; i < MAX_PLAYERS; i++) spawns.add(addPlayer(room, `p${i}`, `P${i}`).position.join(','));
+  assert.equal(spawns.size, MAX_PLAYERS);
+});

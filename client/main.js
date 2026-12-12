@@ -133,6 +133,19 @@ socket.on('player-moved', placeOther);
 socket.on('player-left', removeOther);
 socket.on('puzzle', applyState);
 
+// Invite links look like https://host/?room=ABC123
+const invited = new URLSearchParams(location.search).get('room');
+if (invited) $('room').value = invited.toUpperCase().slice(0, 6);
+
+$('copy-link').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showMessage('Invite link copied');
+  } catch {
+    showMessage(location.href, 6000);
+  }
+});
+
 $('join').addEventListener('click', () => {
   const name = $('name').value.trim() || 'Player';
   const code = $('room').value.trim() || Math.random().toString(36).slice(2, 8);
@@ -141,6 +154,8 @@ $('join').addEventListener('click', () => {
     $('lobby').hidden = true;
     $('hud').hidden = false;
     $('room-label').textContent = `Room ${res.state.code}`;
+    history.replaceState(null, '', `?room=${res.state.code}`);
+    camera.position.fromArray(res.you.position);
     res.state.players.forEach(addOther);
     applyState(res.state);
   });
