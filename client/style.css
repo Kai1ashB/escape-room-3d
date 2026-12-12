@@ -1,0 +1,18 @@
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eee; font-family: system-ui, sans-serif; }
+canvas { display: block; }
+
+.overlay {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; background: rgba(0, 0, 0, 0.85); z-index: 10;
+}
+.overlay input, .overlay button { font-size: 18px; padding: 10px 14px; width: 280px; border-radius: 6px; border: 1px solid #444; }
+.overlay button { background: #3a7; color: #fff; border: none; cursor: pointer; }
+.error { color: #f66; min-height: 1em; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#room-label { position: absolute; top: 12px; left: 12px; font-weight: 600; }
+#players { position: absolute; top: 36px; left: 12px; font-size: 14px; line-height: 1.5; }
+#message { position: absolute; bottom: 60px; width: 100%; text-align: center; font-size: 20px; text-shadow: 0 0 4px #000; }
+#crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 22px; opacity: 0.7; }
+#help { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 13px; opacity: 0.6; }

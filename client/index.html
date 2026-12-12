@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Escape Room 3D</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="lobby" class="overlay">
+      <h1>Escape Room 3D</h1>
+      <p>Pick a name and share the room code with your friends.</p>
+      <input id="name" placeholder="Your name" maxlength="20" />
+      <input id="room" placeholder="Room code (e.g. ABC123)" maxlength="6" />
+      <button id="join">Join room</button>
+      <p id="lobby-error" class="error"></p>
+    </div>
+
+    <div id="hud" hidden>
+      <div id="room-label"></div>
+      <div id="players"></div>
+      <div id="message"></div>
+      <div id="crosshair">+</div>
+      <div id="help">Click to look around · WASD to move · E to interact · Esc to release the mouse</div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
