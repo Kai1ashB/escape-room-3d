@@ -357,7 +357,11 @@ function applyState(state) {
     const card = map.ending(state);
     $('end-title').textContent = card.title;
     $('end-body').innerHTML = card.lines.map((l) => `<div class="${l.stat ? 'stat' : ''}">${escapeHtml(l.text ?? l)}</div>`).join('');
-    setTimeout(() => { if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready'].includes(mode)) { setMode('end'); controls.unlock(); } }, card.delay ?? 2500);
+    const show = () => {
+      if (mode === 'chat') return setTimeout(show, 500); // let them finish typing first
+      if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready'].includes(mode)) { setMode('end'); controls.unlock(); }
+    };
+    setTimeout(show, card.delay ?? 2500);
   }
 }
 let endShown = false;

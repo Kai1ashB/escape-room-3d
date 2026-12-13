@@ -368,13 +368,14 @@ export function buildWorld() {
   // Ceiling = roof, with the stair hut (over the top of the booth stairs) and the roof hatch cut out
   const roofMat = soft(COL.roof);
   box([4.15, LOFT_CEILING, -1.35], [8.5, ROOF, 1.5], roofMat);
-  box([4.15, LOFT_CEILING, -1.5], [6.75, ROOF, -1.35], roofMat);
-  box([4.15, LOFT_CEILING, -2.5], [6.75, ROOF, -1.5], roofMat);
+  box([4.15, LOFT_CEILING, -1.5], [6.45, ROOF, -1.35], roofMat);
+  box([4.15, LOFT_CEILING, -2.5], [6.45, ROOF, -1.5], roofMat);
   box([4.15, LOFT_CEILING, 1.5], [4.4, ROOF, 2.5], roofMat);
   box([7.1, LOFT_CEILING, 1.5], [8.5, ROOF, 2.5], roofMat); // the opening runs past the first step, so your head clears it
-  box([6.75, LOFT_CEILING, -2.5], [6.9, 5.3, -1.5], COL.boothWall); // stair hut
-  box([6.75, LOFT_CEILING, -1.5], [8.5, 5.3, -1.35], COL.boothWall);
-  box([6.75, 5.3, -2.5], [8.5, 5.45, -1.35], roofMat);
+  // The stair hut starts over step 5, so your head clears its wall as you step up onto step 7
+  box([6.45, LOFT_CEILING, -2.5], [6.6, 5.3, -1.5], COL.boothWall); // stair hut
+  box([6.45, LOFT_CEILING, -1.5], [8.5, 5.3, -1.35], COL.boothWall);
+  box([6.45, 5.3, -2.5], [8.5, 5.45, -1.35], roofMat);
   const mind = add(label('Low ceiling · crouch (C)', { width: 0.5, height: 0.1, size: 34, bg: '#ffe08a' }));
   mind.position.set(7.6, LOFT_CEILING - 0.08, -1.34);
   // Steps up to the roof hatch (south side, rising west)
