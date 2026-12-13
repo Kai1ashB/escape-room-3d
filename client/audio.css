@@ -5,4 +5,3 @@
 #pause-audio .field input[type='range'] { width: 100%; margin: 0; }
 
 /* Several feature sections share the pause menu: let it scroll on short windows */
-#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }

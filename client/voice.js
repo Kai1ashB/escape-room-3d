@@ -43,6 +43,7 @@ import {
   loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME,
 } from './voice-logic.js';
 import { createDefaultOutput, createEngineOutput } from './voice-output.js';
+import { audio } from './audio.js';
 
 const PTT_CODE = 'KeyV';
 const PTT_MODES = ['play', 'keypad']; // where holding V talks (not while typing in chat)
@@ -62,7 +63,8 @@ const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
 
 let output = null; // current output adapter (created lazily)
-let makeOutput = () => createDefaultOutput();
+const defaultMakeOutput = () => createDefaultOutput();
+let makeOutput = defaultMakeOutput;
 let session = null;
 let selfId = null;
 let gameMode = 'lobby';
@@ -630,9 +632,13 @@ addEventListener('keyup', (e) => { if (e.code === PTT_CODE) setPtt(false); });
 addEventListener('blur', () => setPtt(false));
 
 // ---------- Game events ----------
-on('gesture', () => ensureOutput().resume());
+// Voice chat needs Web Audio. Without it, stay out of the way: no handlers, just a note.
+const VOICE_SUPPORTED = Boolean(globalThis.AudioContext || globalThis.webkitAudioContext);
+const onVoice = VOICE_SUPPORTED ? on : () => {};
 
-on('mode', ({ mode }) => {
+onVoice('gesture', () => ensureOutput().resume());
+
+onVoice('mode', ({ mode }) => {
   gameMode = mode;
   if (!PTT_MODES.includes(mode)) setPtt(false);
   if (mode === 'pause') {
@@ -641,7 +647,15 @@ on('mode', ({ mode }) => {
   }
 });
 
-on('game-enter', ({ session: s, state, camera, others: o }) => {
+// Play voices through the shared audio engine (one listener, the Voice volume slider),
+// once a click or key press has let the browser start audio. Without Web Audio the
+// default output stays in place.
+onVoice('game-enter', () => {
+  if (makeOutput !== defaultMakeOutput) return;
+  if (audio.context && audio.buses?.voice) useAudioEngine(audio);
+});
+
+onVoice('game-enter', ({ session: s, state, camera, others: o }) => {
   if (session) leave();
   session = s;
   selfId = s.selfId;
@@ -658,7 +672,7 @@ on('game-enter', ({ session: s, state, camera, others: o }) => {
   restoreMic();
 });
 
-on('state', ({ state }) => {
+onVoice('state', ({ state }) => {
   if (!session) return;
   players = state.players;
   reconcile();
@@ -666,7 +680,7 @@ on('state', ({ state }) => {
   renderHud();
 });
 
-on('player-joined', ({ player }) => {
+onVoice('player-joined', ({ player }) => {
   if (!session) return;
   // Newcomers don't know whose mic is on yet: tell them again
   if (lastSentMicOn) session.send({ t: 'voice', micOn: true });
@@ -674,14 +688,14 @@ on('player-joined', ({ player }) => {
   reconcile();
 });
 
-on('player-left', ({ id }) => removePeer(id));
+onVoice('player-left', ({ id }) => removePeer(id));
 
-on('net:voice', (msg) => {
+onVoice('net:voice', (msg) => {
   if (msg.id === selfId) return;
   if (applyVoiceMessage(remoteMic, msg)) renderHud();
 });
 
-on('tick', ({ camera, others: o }) => {
+onVoice('tick', ({ camera, others: o }) => {
   if (!session || !output) return;
   others = o ?? others;
   output.updateListener(camera);
@@ -692,7 +706,7 @@ on('tick', ({ camera, others: o }) => {
   }
 });
 
-on('game-leave', leave);
+onVoice('game-leave', leave);
 
 function leave() {
   if (!session) return;
@@ -761,4 +775,10 @@ if (DEBUG) {
     },
     senders: () => [...peers.values()].map((r) => audioSenders(r.call?.peerConnection).map((s) => s.track?.label ?? null)),
   };
+}
+
+// Without Web Audio, replace the (already drawn) voice settings with a short note.
+// This runs last so nothing above writes into controls that are gone.
+if (!VOICE_SUPPORTED && panel) {
+  panel.innerHTML = '<p class="note">Voice chat isn\'t available in this browser.</p>';
 }

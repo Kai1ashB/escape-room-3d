@@ -21,6 +21,8 @@ input:not([type]):focus { border-color: #2f8f62; box-shadow: 0 0 0 2px rgba(47, 
 /* Full-screen menus */
 .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 8, 12, 0.72); backdrop-filter: blur(3px); z-index: 10; }
 .panel { width: 340px; display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #1c1c24; border: 1px solid #333; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+/* Tall menus (pause menu with all feature sections) scroll on short windows */
+#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }
 .panel h1, .panel h2 { margin: 0 0 6px; text-align: center; letter-spacing: 0.5px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #aaa; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #ccc; }

@@ -6,13 +6,13 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name and click **Create a room**.
+1. Enter your name, pick a character, and click **Create a room**.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
 
 | Key | Action |
 | --- | --- |
-| Mouse | Look around (no clicking needed; hold the mouse near the left or right edge to keep turning) |
+| Mouse | Look around (the game captures the mouse; Esc gives it back) |
 | W A S D / arrows | Move |
 | Shift (hold) | Sprint |
 | Space | Jump (you can jump onto the desk) |
@@ -20,9 +20,7 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | E or left click | Interact with what's under the crosshair |
 | Enter or T | Chat |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu (resume, invite link, mouse settings, leave) |
-
-Move the mouse out of the tab to use it elsewhere; move it back in to keep playing.
+| Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, fullscreen, leave |
 
 In a normal browser window Ctrl+W closes the tab, even mid-game, and websites can't stop it. Crouch with **C** instead, or use **Fullscreen** in the pause menu: in Chrome and Edge the game can then keep Ctrl+W. The game also asks before the tab closes while you're in a room.
 
@@ -52,12 +50,16 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | Path | What it is |
 | --- | --- |
 | `client/main.js` | Game loop, lobby, HUD, keypad, chat, pause menu |
+| `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/scene.js` | The 3D room |
-| `client/controls.js` | Free-mouse look controls |
+| `client/controls.js` | FPS mouse look (pointer lock) |
+| `client/characters.js` | The 6 playable characters; `character-picker.js` is the lobby and pause-menu picker |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen and Ctrl+W guards for movement |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
 | `client/rooms.js` | Room and puzzle rules (unit tested) |
+| `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
+| `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |
 | `client/voice.js` | Proximity voice chat between players (`voice-logic.js` unit tested, `voice-output.js` audio output) |
 | `test/` | `node --test` tests |

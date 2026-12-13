@@ -51,4 +51,3 @@
 @keyframes vc-pulse { from { opacity: 0.3; } to { opacity: 1; } }
 
 /* The pause menu grows with feature sections: keep it scrollable on short screens */
-#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }

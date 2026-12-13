@@ -254,9 +254,10 @@ function applyState(state) {
     .map((p) => {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);
       const key = puzzle.keyPickedUpBy === p.id ? ' 🔑' : '';
-      return `<span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${key}`;
+      // data-player-id lets voice chat highlight whoever is speaking
+      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${key}</div>`;
     })
-    .join('<br>');
+    .join('');
 
   if (puzzle.doorOpen) {
     const secs = Math.round((state.escapedAt - state.startedAt) / 1000);
