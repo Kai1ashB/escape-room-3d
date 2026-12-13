@@ -26,6 +26,19 @@
           <button id="join-invited" class="primary">Join room</button>
         </div>
         <div id="join-normal">
+          <!-- Which map a new room plays -->
+          <div id="map-picker" class="field">
+            <span>Map</span>
+            <div class="map-cycler">
+              <button type="button" id="map-prev" aria-label="Previous map">‹</button>
+              <div class="map-card">
+                <b id="map-title"></b>
+                <small id="map-meta"></small>
+              </div>
+              <button type="button" id="map-next" aria-label="Next map">›</button>
+            </div>
+            <small id="map-blurb" class="map-blurb"></small>
+          </div>
           <button id="create" class="primary">Create a room</button>
           <div class="divider"><span>or join a friend</span></div>
           <div class="row">
@@ -44,6 +57,8 @@
       <div id="crosshair"></div>
       <div id="prompt" class="chip"></div>
       <div id="toast" class="chip"></div>
+      <div id="map-status" class="chip"></div>
+      <div id="holding" class="chip"></div>
       <div id="chat">
         <div id="chat-log"></div>
         <input id="chat-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Say something… (Enter to send)" hidden />
@@ -96,6 +111,25 @@
           <button data-key="clear">C</button><button data-key="0">0</button><button data-key="enter">↵</button>
         </div>
         <p class="note">Type the digits · Enter to submit · E to step away</p>
+      </div>
+    </div>
+
+    <!-- A map's close-up panels (dials, faders, notes, ...), filled in by the map -->
+    <div id="panel" class="screen" hidden>
+      <div class="panel map-panel">
+        <h2 id="panel-title"></h2>
+        <div id="panel-body"></div>
+        <p class="note">E to step away · Esc for the menu</p>
+      </div>
+    </div>
+
+    <!-- Escaped! -->
+    <div id="end-card" class="screen" hidden>
+      <div class="panel end-panel">
+        <h2 id="end-title"></h2>
+        <div id="end-body"></div>
+        <button id="end-stay" class="primary">Keep looking around</button>
+        <button id="end-leave" class="danger">Leave room</button>
       </div>
     </div>
 

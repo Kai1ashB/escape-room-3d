@@ -232,3 +232,36 @@ test('the room host broadcasts crouching to the other players', () => {
   host.handle('b', { t: 'move', position: [1, 1, 1], rotationY: 0, crouching: 'nope' });
   assert.equal(inbox.filter((m) => m.t === 'moved').length, 1, 'invalid move not broadcast');
 });
+
+test('stairs: walking up steps of 0.3 m and back down, without jumping', () => {
+  const floor = { min: [-20, -1, -20], max: [20, 0, 20] };
+  // Five steps, each 0.3 m higher and 0.35 m deeper, then a landing at 1.5 m
+  const stairs = [0, 1, 2, 3, 4].map((i) => ({ min: [-1, 0, -1 - (i + 1) * 0.35], max: [1, (i + 1) * 0.3, -1 - i * 0.35] }));
+  stairs.push({ min: [-1, 0, -6], max: [1, 1.5, -2.75] });
+  const colliders = [floor, ...stairs];
+  const body = createBody([0, 0, 0]);
+  const events = [];
+  for (let i = 0; i < 120 && body.pos[2] > -4; i++) events.push(...stepBody(body, { move: [0, -1] }, 1 / 60, colliders));
+  assert.ok(Math.abs(body.pos[1] - 1.5) < 0.01, `on the landing (feet at ${body.pos[1].toFixed(2)})`);
+  assert.ok(!events.some((e) => e.type === 'jump'), 'no jumping needed');
+  for (let i = 0; i < 160 && body.pos[2] < 0.5; i++) events.push(...stepBody(body, { move: [0, 1] }, 1 / 60, colliders));
+  assert.ok(Math.abs(body.pos[1]) < 0.01, 'back down on the floor');
+  assert.ok(!events.some((e) => e.type === 'land'), 'stepped down rather than falling off each step');
+});
+
+test('stairs at the full 0.35 m step (rounding errors in the heights still count as 0.35)', () => {
+  const floor = { min: [-20, -1, -20], max: [20, 0, 20] };
+  // Golden Hour's booth stairs: 9 steps of 0.35 m, 0.3 m deep, up to the loft at 3.15 m
+  const stairs = Array.from({ length: 9 }, (_, i) => ({ min: [-0.5, 0, -1 - (i + 1) * 0.3], max: [0.5, 0.35 * (i + 1), -1 - i * 0.3] }));
+  stairs.push({ min: [-0.5, 0, -6], max: [0.5, 3.15, -3.7] });
+  const body = createBody([0, 0, 0]);
+  for (let i = 0; i < 240 && body.pos[2] > -4.5; i++) stepBody(body, { move: [0, -1] }, 1 / 60, [floor, ...stairs]);
+  assert.ok(Math.abs(body.pos[1] - 3.15) < 0.01, `at the top (feet at ${body.pos[1].toFixed(2)})`);
+});
+
+test('step-up stops at 0.35 m: the 0.8 m desk still blocks', () => {
+  const colliders = [{ min: [-20, -1, -20], max: [20, 0, 20] }, { min: [-1, 0, -2], max: [1, 0.4, -1] }, { min: [-1, 0, -5], max: [1, 0.8, -4] }];
+  const low = createBody([0, 0, 0]);
+  for (let i = 0; i < 60; i++) stepBody(low, { move: [0, -1] }, 1 / 60, colliders);
+  assert.ok(low.pos[2] > -0.71 && low.pos[1] < 0.01, 'a 0.4 m block is too high to step onto');
+});

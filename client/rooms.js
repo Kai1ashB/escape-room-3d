@@ -1,39 +1,37 @@
-// Room state for the escape room. Kept free of networking code so it can be tested on its own.
+// Room state: players, characters, and the map being played (whose rules own the puzzle
+// state). Kept free of networking code so it can be tested on its own.
 import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
+import { mapById } from './maps/index.js';
 
-export const KEYPAD_CODE = '4721';
-export const MAX_PLAYERS = 6;
-
-// One spawn point per character (same order as CHARACTERS). Characters are unique within a
-// room, so players never start inside each other.
-const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2], [-2, 1.6, 3], [2, 1.6, 3]];
-
-export function spawnPoint(characterId) {
-  return [...SPAWNS[Math.max(0, CHARACTERS.findIndex((c) => c.id === characterId))]];
-}
+export { KEYPAD_CODE, spawnPoint } from './maps/practice/rules.js';
+export const MAX_PLAYERS = 6; // the most any map allows
 
 // Character ids in use, optionally ignoring one player
 export function takenCharacters(room, exceptId) {
   return new Set([...room.players.values()].filter((p) => p.id !== exceptId).map((p) => p.character));
 }
 
-export function createRoom(code) {
+export const rulesOf = (room) => mapById(room.map);
+
+// mapId: a key of MAPS (maps/index.js). The practice room starts its clock straight away;
+// other maps start it from their onJoin (e.g. once enough players are in).
+export function createRoom(code, mapId = 'practice', now = Date.now()) {
+  const rules = mapById(mapId) ?? mapById('practice');
   return {
     code,
+    map: rules.info.id,
     players: new Map(),
-    puzzle: {
-      keyPickedUpBy: null,
-      keypadSolved: false,
-      doorOpen: false,
-    },
-    startedAt: Date.now(),
+    puzzle: rules.createPuzzle(),
+    startedAt: rules.info.id === 'practice' ? now : null,
     escapedAt: null,
   };
 }
 
+export const roomFull = (room) => room.players.size >= Math.min(MAX_PLAYERS, rulesOf(room).info.maxPlayers);
+
 // Gives the player the requested character if it's free, otherwise the first free one.
-export function addPlayer(room, id, name, character, accessory) {
-  if (room.players.size >= MAX_PLAYERS) return null;
+export function addPlayer(room, id, name, character, accessory, now = Date.now()) {
+  if (roomFull(room)) return null;
   const taken = takenCharacters(room);
   const wanted = characterById(character);
   const pick = wanted && !taken.has(wanted.id) ? wanted : CHARACTERS.find((c) => !taken.has(c.id));
@@ -44,10 +42,12 @@ export function addPlayer(room, id, name, character, accessory) {
     character: pick.id,
     color: pick.color, // derived from the character; kept for chat and older code
     accessory: sanitizeAccessory(accessory), // one optional accessory on top of the blob
-    position: spawnPoint(pick.id),
+    position: [0, 1.6, 0],
     rotationY: 0,
   };
+  player.position = rulesOf(room).spawn(room, player);
   room.players.set(id, player);
+  rulesOf(room).onJoin(room, player, now);
   return player;
 }
 
@@ -73,7 +73,7 @@ export function chooseAccessory(room, id, accessory) {
 
 export function removePlayer(room, id) {
   room.players.delete(id);
-  if (room.puzzle.keyPickedUpBy === id) room.puzzle.keyPickedUpBy = null;
+  rulesOf(room).onLeave(room, id);
 }
 
 // `crouching` is optional (older clients leave it out); anything but a boolean is rejected.
@@ -88,39 +88,18 @@ export function movePlayer(room, id, position, rotationY, crouching) {
   return player;
 }
 
-// Returns { ok, reason } and mutates room.puzzle on success.
-export function interact(room, id, action, payload = {}) {
-  const p = room.puzzle;
+// A puzzle action from a player, handled by the map's rules. Returns { ok, reason, ... }
+// and changes room.puzzle on success.
+export function interact(room, id, action, payload = {}, now = Date.now()) {
   if (!room.players.has(id)) return { ok: false, reason: 'not-in-room' };
-
-  switch (action) {
-    case 'pickup-key':
-      if (p.keyPickedUpBy) return { ok: false, reason: 'key-taken' };
-      p.keyPickedUpBy = id;
-      return { ok: true };
-
-    case 'enter-code':
-      if (p.keypadSolved) return { ok: false, reason: 'already-solved' };
-      if (String(payload.code) !== KEYPAD_CODE) return { ok: false, reason: 'wrong-code' };
-      p.keypadSolved = true;
-      return { ok: true };
-
-    case 'open-door':
-      if (p.doorOpen) return { ok: false, reason: 'already-open' };
-      if (!p.keypadSolved) return { ok: false, reason: 'keypad-locked' };
-      if (p.keyPickedUpBy !== id) return { ok: false, reason: 'need-key' };
-      p.doorOpen = true;
-      room.escapedAt = Date.now();
-      return { ok: true };
-
-    default:
-      return { ok: false, reason: 'unknown-action' };
-  }
+  return rulesOf(room).act(room, id, String(action), payload && typeof payload === 'object' ? payload : {}, now);
 }
 
 export function snapshot(room) {
   return {
     code: room.code,
+    map: room.map,
+    now: Date.now(), // the host's clock, so players can line their timers up with it
     players: [...room.players.values()],
     puzzle: { ...room.puzzle },
     startedAt: room.startedAt,

@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | **Look** | Sunset Lo-fi (the main theme) |
-| **Players** | 2 to 4 (minimum 2) |
+| **Players** | 2 to 6 (minimum 2; best with 2 to 4) |
 | **Difficulty** | **8 / 10** |
 | **Time** | about 45 minutes for a team that's good at escape rooms; 60 to 75 for first-timers |
-| **Status** | Draft for discussion. Nothing here is built yet. |
+| **Status** | Built. Playable from the lobby's map picker. Timings still need real playtests. |
 
 > This map sets the quality bar for the rest. Every puzzle has a reason to exist in the story,
 > every clue is in the world (no puzzle needs outside knowledge), and most of the puzzles need
@@ -43,7 +43,7 @@ to see the open sea. She left you a cassette in your letterbox:
 You arrive at golden hour. One of you comes in through the front door into June's lounge. The
 others climb in from the fire escape like always, into the recording booth. The booth window
 thuds shut behind them, and the booth door won't open. You can see each other through the big
-studio glass, but you can barely hear each other through it.
+studio glass and talk through it, but nothing else gets across.
 
 The sun is sitting just above the sea. It's waiting for you.
 
@@ -74,7 +74,7 @@ train. Knew you would."*
      │  LOFT (above the booth)     │  low ceiling: crouch to move
      │  June's desk · boxes · bed  │  (1.3 m high, like the eaves of a real loft)
      └───────────────┬────────────┘
-                     ▲ ladder (opens in Act 2)
+                     ▲ stairs (trapdoor opens in Act 2)
 ┌──────────────────────────────┬──────────────────┐
 │ LOUNGE (8 × 8 m)             ║  BOOTH (4 × 5 m) │
 │ sunset window · sofa · crate ║  mixing desk     │
@@ -83,7 +83,7 @@ train. Knew you would."*
 │ wall clock · Biscuit         ║  ON AIR lamp     │
 │ front door (locked)       [booth door, stuck]   │
 └──────────────────────────────┴──────────────────┘
-          ║ = studio glass (see-through, muffles voices)
+          ║ = studio glass (see-through; voices carry)
 ```
 
 - **Lounge.** Today's room, grown into June's flat: the sunset window with the city skyline,
@@ -93,7 +93,7 @@ train. Knew you would."*
   desk, a four-track reel-to-reel deck, the drum machine, a tall speaker stack and the red
   **ON AIR** lamp. The **tape hatch** is a sliding drawer through the glass, like a bank teller's,
   for passing one small thing across.
-- **Loft.** Above the booth, reached by a fold-down ladder. The ceiling is low, so you have to
+- **Loft.** Above the booth, reached by stairs from the booth once the trapdoor opens. The ceiling is low, so you have to
   crouch to move around. It holds June's crossword desk, her bed, moving boxes, a skylight and
   the roof hatch.
 - **Roof.** Water tank, string lights, the hand-built antenna and the transmitter, with the whole
@@ -125,25 +125,23 @@ under *Answers*. Timings are for a good team.
 - **Lounge:** the answering machine blinks. Pressing play gives the first half of June's message
   (the story above).
 - **Booth:** a cassette on the reel deck gives the second half: the four parts, the colour rule,
-  and *"push the talkback button if you want to be heard through the glass."*
-- **Teaches:** the split, and the **talkback** buttons. Hold E on a talkback button and your
-  voice goes through the glass clearly; otherwise it comes through muffled. Text chat always
-  works.
-- **3D:** two interactables that play sound. The muffling comes from the voice system: a low-pass
-  filter between players who are on opposite sides of a closed door or glass, switched off while
-  either of them holds a talkback button.
+  and how to use the hatch in the glass.
+- **Teaches:** the split. Voices carry through the glass as normal (decided: no muffling), so
+  the challenge is describing what you see, not being heard.
+- **3D:** two interactables that open a panel with June's words.
 
 #### 2. The Suncatcher (about 5 min, the lounge acts and the booth watches)
 - In the lounge window hang three glass suncatcher discs, amber, pink and mint, each with a
-  cut-out shape: a **crescent**, a pair of **cat ears** and a **star**. Pressing E turns a disc
+  cut-out shape: a **crescent**, a pair of **cat ears** and a **music note**. Pressing E turns a disc
   by 45°.
 - The evening sun shines through them and throws their coloured shapes through the studio glass
   onto the booth's back wall. From the lounge you can't see that wall.
 - In the booth is a polaroid pinned to the wall: *"Biscuit on the moon"*. The crescent lies like a
-  smile, the cat ears sit on top and the star is on the tip.
+  smile, the cat ears point straight up above it and the music note stands upright beside them.
 - The booth players talk the lounge player into turning each disc until the projection matches
   the polaroid. Where all three colours overlap the light turns white, and tiny numbers etched
-  into the glass line up inside it: the **tape hatch code**.
+  into the glass line up inside it: the **tape hatch code**. The digits are small, so someone
+  has to walk up to the wall to read them.
 - **Why it's hard:** the person turning the discs is working blind. The booth has to describe
   rotations ("the ears are upside down, one more click"), and each disc has 8 positions, so
   guessing isn't practical.
@@ -215,8 +213,9 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 - After Act 1, Biscuit falls asleep **on the lilac bass case** in the lounge and won't budge. You
   can't open the case with him on it. Petting him gets a sleepy tail flick.
 - Up in the loft (crouch-walk), June's desk has her **unfinished crossword** for tomorrow's
-  *Gazette*, a 5×5 mini. Every clue is about the flat and its cat, for example *"Our orange
-  lodger (7)"* or *"What the booth door needs (6)"*. It's solved by looking around, not by trivia.
+  *Gazette*, a 5×5 mini. Every clue is about the flat and its cat, for example *"Heard every
+  second on the lounge wall (5)"* (TICKS) or *"A certain orange lodger's favourite toy (5)"*
+  (MOUSE). It's solved by looking around, not by trivia.
 - The shaded squares spell **TIDES**. In the lounge record crate, 12 records stand spine-out.
   One is *Slow Tides*, with a sleeve note in June's handwriting: *"Biscuit's favourite. He only
   likes it the way it was cut."* The run-out groove of the record is etched **"CUT AT 45"**.
@@ -269,10 +268,10 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 
 #### 10. Up and Out (about 2 min, co-op)
 - The roof hatch in the loft is heavy and springs shut. One player **holds it open** (hold E)
-  while another **jumps up** through it onto the roof. The player on the roof kicks down the rope
-  ladder, and everyone else climbs up.
-- **3D:** a hold-to-use interactable that removes the hatch's collider while held. The ladder is a
-  set of step colliders (a simple stair you walk up).
+  while another climbs the steps under it onto the roof. Up top, they wedge it open with a loose
+  brick, and everyone else can follow.
+- **3D:** a hold-to-use interactable that removes the hatch's collider while held. The steps are
+  ordinary stair colliders (the movement code steps up 0.35 m at a time).
 
 #### 11. On Air · 47.21 (finale, about 5 min, two ends of the roof)
 - The transmitter has a **frequency dial** and a **signal meter**. The antenna's steering wheel is
@@ -298,15 +297,15 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
   there and glowing a bit redder (the city legend is true). You carry on and finish in
   *overtime*. The end card shows your time either way. This keeps the map friendly and never
   tense, per the design rules.
-- **Hints by phone.** The rotary phone in the lounge calls June's answering service. Each call
-  gives the next hint for whatever the team is stuck on: a **nudge**, then a **clue**, then the
-  **answer**. Everyone hears it. The end card counts hints used, so good teams can go for a
-  no-hint run.
+- **Hints by phone.** The rotary phone in the lounge calls June's answering service. Pick what
+  you're stuck on and each call gives the next hint for it: a **nudge**, then a **clue**, then the
+  **answer**. Everyone hears it. Hints are free (they never cost time); the end card counts
+  them, so good teams can go for a no-hint run.
 
 ## Difficulty: why 8 / 10
 
-- **Split information.** In Act 1 neither side can solve anything alone, and the glass makes
-  talking take a little effort.
+- **Split information.** In Act 1 neither side can solve anything alone: each sees what the
+  other needs.
 - **Chains, not single locks.** Most parts take two or three linked steps (note, then cat and
   clock, then rate, then dial; crossword, then record, then speed).
 - **Few signposts.** The world never says "count this" or "use the lamp". Clues are things June
@@ -336,11 +335,13 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 
 ## With more than two players
 
-- Players alternate sides when the game starts (lounge, booth, lounge, booth). That's 1 and 1
-  with two players, and 2 and 2 with four.
+- Players alternate sides when they join in Act 1 (lounge, booth, lounge, booth). That's 1 and 1
+  with two players, and 2 and 2 with four. Anyone joining after the booth door opens starts in
+  the lounge.
 - With 3 or 4, Act 2 runs truly in parallel, which is where bigger teams save time. Act 1 and
   Act 3 stay the same.
-- The suggested maximum is **4**. With 5 or 6 it still works, but people will be standing around.
+- The maximum is **6**. With 5 or 6 it still works, but people will be standing around. (Later
+  maps may allow 8 or more.)
 
 ---
 
@@ -359,15 +360,14 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 - **Held items:** one per player, drawn floating beside their blob so everyone can see it.
 - **Panel UI:** the current keypad, generalized to digit, dial and fader layouts in the theme.
 - **Rooms and doors:** colliders per room, door colliders removed when a door opens, a low ceiling
-  in the loft, and simple stair-step ladders.
-- **Voice through walls:** a per-pair low-pass filter in voice output when two players are on
-  opposite sides of something closed, lifted by the talkback buttons.
+  in the loft, and stairs (the movement code steps up to 0.35 m).
 - **Sound emitters and synth parts:** the purr, clock tick, music box, records at a playback
   speed, piano notes, and the four *Golden Hour* parts, mixed at the fader levels.
 - **NPC:** Biscuit, a small state-driven animated cat.
 - **Sky:** the sun's height follows the game clock, and the ending fades the sky to night.
 - **Hints:** the phone, with three levels per puzzle and a hint count shown on the end card.
-- **Debug:** `?debug=1&act=2` starts at a given act with earlier puzzles solved, for testing.
+- **Debug:** with `?debug=1`, `__game.skip('act2' | 'act3' | 'roof')` in the host's console jumps ahead with
+  earlier puzzles solved, for testing.
 
 ### Build order
 1. Shared systems plus the lounge and booth geometry, then Act 1 (puzzles 1 to 5).
@@ -388,7 +388,7 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 
 | Puzzle | Answer |
 | --- | --- |
-| Suncatcher | crescent as a smile, cat ears on top, star at the tip; reveals hatch code **6039** |
+| Suncatcher | crescent as a smile, cat ears straight up, music note upright; reveals hatch code **6039** |
 | Under and Over | brass ● key under the sofa; toy mouse on the speaker stack |
 | Biscuit Keeps Time | 21 purrs in 15 s → **84** BPM |
 | ON AIR Filter | **G E A G C D** on the piano |
@@ -397,16 +397,14 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 | Golden Hour Mix | ● **7**, ▲ **3**, ■ **9**, ♥ **5** |
 | On Air | **47.21**, antenna at the lighthouse |
 
-## Open choices to settle before building
+## Decisions
 
-1. **Split start.** Start the team on two sides of the glass (recommended), or together?
-2. **Muffled voices through the glass**, with talkback buttons to talk clearly? Text chat always
-   works either way.
-3. **Timer.** The friendly sun-waits overtime (recommended), or a hard 60-minute fail?
-4. **Hints.** Three levels from the phone, counted on the end card (recommended). Should hints cost
-   time?
-5. **Max players.** Suggest 4, or allow up to 6?
-6. **Biscuit.** Keep the cat as a character who's part of three puzzles?
-7. **Names.** Map *Golden Hour*, the station *Dusk FM 47.21*, the city *Port Amberly*, June Vale.
-   Change any of them?
-8. **Puzzle swaps.** Any puzzle to cut, swap or make harder?
+1. **Split start:** yes, the team starts on two sides of the glass.
+2. **Voices through the glass:** not muffled, so there are no talkback buttons.
+3. **Timer:** the sun waits. There's no fail; overtime is shown on the HUD.
+4. **Hints:** three levels from the phone, free, counted on the end card.
+5. **Players:** up to 6 (other maps may go to 8 or more).
+6. **Biscuit:** stays, as part of three puzzles (the purr, the record, and his paw prints to the
+   music box).
+7. **Names:** *Golden Hour*, *Dusk FM 47.21*, *Port Amberly*, June Vale.
+8. **Puzzles:** as designed.

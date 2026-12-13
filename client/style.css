@@ -113,3 +113,41 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 .keys button { padding: 14px 0; border-radius: 16px; font-size: 20px; }
 .keys button[data-key='enter'] { background: var(--sunset); color: var(--plum); border: none; }
 .keys button:active, .keys button.pressed { transform: translateY(1px); background: rgba(255, 255, 255, 0.28); }
+
+/* ---------- Map picker (lobby) ---------- */
+.map-cycler { display: flex; align-items: center; gap: 8px; }
+.map-cycler button { padding: 8px 14px; font-size: 18px; line-height: 1; }
+.map-card { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 18px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); color: var(--fog); }
+.map-card b { font: 400 20px var(--title); color: var(--gold); }
+.map-card small { color: var(--muted); }
+.map-blurb { color: var(--muted); font-size: 12px; line-height: 1.4; text-align: center; }
+
+/* ---------- Map HUD: timer/status on top, what you're holding at the bottom ---------- */
+#map-status { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#holding { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+#map-status:empty, #holding:empty { display: none; }
+#holding kbd, #help kbd { font: 700 11px 'Quicksand', sans-serif; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Map panels ---------- */
+.map-panel { width: 520px; }
+.map-panel h2 { font-size: 30px; }
+.map-panel.wide { width: min(1100px, 96vw); }
+#panel-body { display: flex; flex-direction: column; gap: 12px; }
+#panel-body p { margin: 0; line-height: 1.5; }
+#panel-body .paper { padding: 16px 18px; border-radius: 14px; background: #fff4c2; color: var(--plum); font-weight: 700; line-height: 1.55; white-space: pre-line; }
+#panel-body .row-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#panel-body .big { font: 400 34px var(--title); text-align: center; color: var(--mint); text-shadow: 0 0 12px rgba(124, 242, 214, 0.7); letter-spacing: 4px; }
+#panel-body .list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+#panel-body .list button { text-align: left; border-radius: 14px; font-weight: 500; }
+#panel-body .list button small { display: block; color: var(--muted); }
+#panel-body .list button.on { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 224, 138, 0.5); }
+#panel-body .faders { display: flex; justify-content: space-around; gap: 10px; }
+#panel-body .fader { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#panel-body .fader input { writing-mode: vertical-lr; direction: rtl; height: 160px; }
+#panel-body .fader b { font-size: 22px; }
+
+/* ---------- End card ---------- */
+.end-panel { text-align: center; }
+.end-panel h2 { font-size: 44px; }
+#end-body { display: flex; flex-direction: column; gap: 6px; color: var(--fog); }
+#end-body .stat { font: 400 28px var(--title); color: var(--gold); }

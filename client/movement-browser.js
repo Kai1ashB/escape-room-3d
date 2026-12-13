@@ -16,8 +16,7 @@
 // - Closing or reloading the tab asks for confirmation.
 import * as THREE from 'three';
 import { on, emit } from './events.js';
-import { ROOM, ROOM_HEIGHT } from './scene.js';
-import { createBody, stepBody, requestJump, roomColliders, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
+import { createBody, stepBody, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
 import './movement.css';
 
 const SPRINT_FOV_KICK = 5; // degrees
@@ -37,12 +36,25 @@ let inRoom = false;
 let keyboardLocked = false; // fullscreen with navigator.keyboard.lock(): Ctrl+W is ours
 let ctrlHinted = false;
 
-on('game-enter', ({ world, camera: cam, others }) => {
+let map = null;
+// Solid things change as the game goes on (doors open, hatches lift), so the colliders are
+// worked out again from the map whenever the room state changes
+function refreshColliders() {
+  if (!map) return;
+  colliders.length = 0;
+  colliders.push(...(map.bounds ?? []), ...sceneColliders(map.root));
+}
+on('map-changed', ({ map: m }) => { map = m; refreshColliders(); });
+on('state', refreshColliders);
+on('colliders-changed', refreshColliders);
+
+on('game-enter', ({ camera: cam, others, map: m }) => {
   inRoom = true;
   guardHistory();
   camera = cam;
   baseFov ??= camera.fov;
-  colliders = [...roomColliders(ROOM, ROOM_HEIGHT), ...sceneColliders(world.scene)];
+  map = m;
+  refreshColliders();
   // The room sends eye positions; the body tracks its feet
   body = createBody([camera.position.x, camera.position.y - STAND_EYE, camera.position.z]);
   addEventListener('beforeunload', confirmLeave);
@@ -70,6 +82,7 @@ function sceneColliders(scene) {
   scene.updateMatrixWorld(true);
   scene.traverse((obj) => {
     if (!obj.isMesh || !obj.userData.collider) return;
+    for (let p = obj; p; p = p.parent) if (!p.visible) return; // hidden things aren't solid
     b.setFromObject(obj);
     out.push({ min: b.min.toArray(), max: b.max.toArray() });
   });

@@ -6,7 +6,11 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character, and click **Create a room**.
+1. Enter your name, pick a character and a map, and click **Create a room**.
+   - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
+     and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
+     glass. The clock (and the sun) waits until a second player arrives.
+   - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
 
@@ -15,9 +19,11 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | Mouse | Look around (the game captures the mouse; Esc gives it back) |
 | W A S D / arrows | Move |
 | Shift (hold) | Sprint |
-| Space | Jump (you can jump onto the desk) |
+| Space | Jump (onto furniture, or to see what's on top of it) |
 | C (hold) | Crouch (Ctrl too in fullscreen) |
-| E or left click | Interact with what's under the crosshair |
+| E or left click | Interact with what's under the crosshair (some things you hold E on) |
+| R | Look closely at what you're carrying |
+| Q | Put what you carry back where you found it |
 | Enter or T | Chat |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
 | Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, graphics, fullscreen, leave |
@@ -54,16 +60,19 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 
 | Path | What it is |
 | --- | --- |
-| `client/main.js` | Game loop, lobby, HUD, keypad, chat, pause menu |
+| `client/main.js` | Game loop, lobby (map picker), HUD, keypad and panels, chat, pause menu, end card |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
-| `client/scene.js` | The 3D room |
+| `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps |
+| `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
+| `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the flat), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |
+| `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
-| `client/rooms.js` | Room and puzzle rules (unit tested) |
+| `client/rooms.js` | Rooms: players, characters, and handing actions to the map's rules (unit tested) |
 | `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
 | `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |
 | `client/voice.js` | Proximity voice chat between players (`voice-logic.js` unit tested, `voice-output.js` audio output) |

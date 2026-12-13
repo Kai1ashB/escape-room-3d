@@ -64,12 +64,15 @@ function watchConnection(conn, onGone) {
 // { selfId, peer, isHost, code, send(msg), onMessage(fn), close() }
 // `peer` is the PeerJS object; player ids are PeerJS ids, so players can reach each other directly.
 
-export async function hostRoom(code, name) {
+// options: { map, debug } for the RoomHost
+export async function hostRoom(code, { map, debug = false } = {}) {
   const peer = await openPeer(hostPeerId(code));
   const conns = new Map();
   let deliver = () => {};
 
   const host = new RoomHost(code, {
+    map,
+    debug,
     send: (id, msg) => (id === peer.id ? deliver(msg) : conns.get(id)?.send(msg)),
     broadcast: (msg, except) => {
       if (except !== peer.id) deliver(msg);

@@ -1,0 +1,35 @@
+// Loads a map's 3D side on demand, so players only download the map they play.
+//
+// A map's client.js exports createMap(ctx) and returns an object with:
+//   root            THREE.Group with everything in the map (added to the scene)
+//   bounds          extra colliders [{min, max}] (outer walls); meshes with userData.collider count too
+//   interactables   meshes you can aim at; userData.id or userData.action names them
+//   named           objects sounds come from by name (game-audio.js)
+//   lobbyView       { position, lookAt } for the camera behind the lobby
+//   background      scene background colour; fog: optional THREE.Fog
+//   apply(state, prev)       the room state changed
+//   prompt(obj, state)       the text under the crosshair for an aimed-at object
+//   interact(obj)            E (or a click) on an object
+//   release()                E let go (for hold-to-use things)
+//   key(e)                   a key press while playing; return true if the map used it
+//   event(msg)               another player did something ('acted' message)
+//   update(dt, state)        every frame
+//   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
+//   playerTag(p)             extra text after a name in the player list
+//   help                     the help-bar line, if the map has extra keys
+//   dispose()
+// ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
+//        openKeypad, emit, on, selfId(), state(), others }
+import { sanitizeMap } from './index.js';
+
+const LOADERS = {
+  practice: () => import('./practice/client.js'),
+  'golden-hour': () => import('./golden-hour/client.js'),
+};
+
+export async function loadMap(id, ctx) {
+  const mapId = sanitizeMap(id);
+  const map = (await LOADERS[mapId]()).createMap(ctx);
+  map.id = mapId;
+  return map;
+}

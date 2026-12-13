@@ -14,6 +14,8 @@
 //     1.05 m can be jumped onto (the 0.8 m desk easily; 0.9–1.0 m parkour blocks too).
 //   coyote time 0.1 s (you can still jump just after walking off an edge),
 //   jump buffer 0.15 s (a jump pressed just before landing happens on landing).
+//   Stairs: on the ground, ledges up to 0.35 m are stepped up onto, and walking off one
+//     that's no deeper than that steps down instead of falling.
 //   Footsteps every 1.4 m walking (≈2.1/s), 1.9 m sprinting (≈2.7/s), 0.9 m crouched (≈1.7/s).
 //
 // stepBody() returns the events of that step so the caller can forward them:
@@ -40,6 +42,7 @@ export const MOVE = {
   strideSprint: 1.9,
   strideCrouch: 0.9,
   minLandSpeed: 1, // softer touchdowns (tiny drops) make no 'land' event
+  stepHeight: 0.35, // walking into a ledge up to this high steps onto it (stairs); also steps down
 };
 
 export const STAND_EYE = MOVE.standHeight - MOVE.headroom; // 1.6
@@ -109,9 +112,24 @@ export function headroomAt(body, colliders) {
   return limit;
 }
 
+const blocked = (body, colliders) => colliders.some((c) => overlaps(bodyBox(body.pos, body.height), c));
+
 // Move along one axis and push back out of anything hit. Returns the collider hit, if any.
-function moveAxis(body, axis, d, colliders) {
+// canStep: on the ground, so a low ledge in the way is stepped up onto instead.
+function moveAxis(body, axis, d, colliders, canStep = false) {
   if (!d) return null;
+  if (canStep && axis !== 1) {
+    const before = [...body.pos];
+    body.pos[axis] += d;
+    const hits = colliders.filter((c) => overlaps(bodyBox(body.pos, body.height), c));
+    if (!hits.length) return null;
+    const top = Math.max(...hits.map((c) => c.max[1]));
+    if (top - before[1] > EPS && top - before[1] <= MOVE.stepHeight + 1e-6) {
+      body.pos[1] = top + EPS;
+      if (!blocked(body, colliders)) return null; // stepped up
+    }
+    body.pos.splice(0, 3, ...before);
+  }
   body.pos[axis] += d;
   const r = MOVE.radius;
   let hit = null;
@@ -173,9 +191,10 @@ export function stepBody(body, input, dt, colliders) {
   body.grounded = false;
   let impact = 0;
   let verticalStopped = false;
+  const canStep = wasGrounded && vy0 <= 0;
   for (let s = 0; s < steps; s++) {
-    if (moveAxis(body, 0, delta[0] / steps, colliders)) body.vel[0] = 0;
-    if (moveAxis(body, 2, delta[2] / steps, colliders)) body.vel[2] = 0;
+    if (moveAxis(body, 0, delta[0] / steps, colliders, canStep)) body.vel[0] = 0;
+    if (moveAxis(body, 2, delta[2] / steps, colliders, canStep)) body.vel[2] = 0;
     if (verticalStopped) continue;
     const dy = delta[1] / steps;
     if (moveAxis(body, 1, dy, colliders)) {
@@ -183,6 +202,13 @@ export function stepBody(body, input, dt, colliders) {
       body.vel[1] = 0;
       verticalStopped = true;
     }
+  }
+
+  // Walking down stairs: stay on the ground rather than dropping off each step
+  if (!body.grounded && canStep && moving) {
+    const y = body.pos[1];
+    if (moveAxis(body, 1, -MOVE.stepHeight, colliders)) { body.grounded = true; body.vel[1] = 0; impact = 0; }
+    else body.pos[1] = y;
   }
 
   if (body.grounded) body.coyote = MOVE.coyoteTime;

@@ -1,6 +1,6 @@
 // The authoritative game for one room. It runs in the host player's browser and
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
-import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory } from './rooms.js';
+import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf } from './rooms.js';
 import { characterById } from './characters.js';
 
 const MAX_CHAT = 200;
@@ -8,8 +8,10 @@ const MAX_CHAT = 200;
 const cleanId = (v) => (typeof v === 'string' ? v.slice(0, 32) : null);
 
 export class RoomHost {
-  constructor(code, { send, broadcast }) {
-    this.room = createRoom(code);
+  // map: which map to play (maps/index.js). debug: allow test-only messages ('debug-skip').
+  constructor(code, { send, broadcast, map = 'practice', debug = false }) {
+    this.room = createRoom(code, map);
+    this.debug = debug;
     this.send = send; // (playerId, msg)
     this.broadcast = broadcast; // (msg, exceptPlayerId?)
   }
@@ -23,7 +25,7 @@ export class RoomHost {
       case 'join': {
         if (room.players.has(id)) return;
         const player = addPlayer(room, id, msg.name, msg.character, msg.accessory);
-        if (!player) return this.send(id, { t: 'rejected', reason: 'room-full' });
+        if (!player) return this.send(id, { t: 'rejected', reason: 'room-full', max: rulesOf(room).info.maxPlayers });
         const welcome = { t: 'welcome', you: player, state: snapshot(room) };
         // Tell the player when they didn't get the character they asked for
         if (msg.character != null && msg.character !== player.character) {
@@ -42,7 +44,17 @@ export class RoomHost {
       case 'interact': {
         const result = interact(room, id, msg.action, msg.payload);
         this.send(id, { t: 'result', reqId: msg.reqId, result });
-        if (result.ok) this.broadcast({ t: 'state', state: snapshot(room) });
+        if (result.ok) {
+          // Everyone else hears about it too (a piano note, a cat grumbling), then gets the new state
+          this.broadcast({ t: 'acted', id, action: String(msg.action), payload: msg.payload ?? {}, result }, id);
+          this.broadcast({ t: 'state', state: snapshot(room) });
+        }
+        return;
+      }
+      case 'debug-skip': {
+        if (!this.debug || typeof rulesOf(room).skipTo !== 'function') return;
+        rulesOf(room).skipTo(room, String(msg.stage));
+        this.broadcast({ t: 'state', state: snapshot(room) });
         return;
       }
       case 'choose-character': {

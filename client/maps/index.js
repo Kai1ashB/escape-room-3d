@@ -1,0 +1,15 @@
+// The maps (escape rooms) a host can pick. Each has info for the lobby and its rules, which
+// run on the host (pure: no DOM or Three.js). The 3D side of each map is loaded on demand
+// by maps/client.js.
+import * as practice from './practice/rules.js';
+import * as goldenHour from './golden-hour/rules.js';
+
+export const MAPS = Object.freeze({
+  'golden-hour': goldenHour,
+  practice,
+});
+export const MAP_IDS = Object.keys(MAPS);
+export const DEFAULT_MAP = 'golden-hour';
+
+export const mapById = (id) => MAPS[id] ?? null;
+export const sanitizeMap = (id) => (MAPS[id] ? id : DEFAULT_MAP);

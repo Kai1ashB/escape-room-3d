@@ -1,6 +1,7 @@
 // Game sounds: which game event plays which sound. Subscribes to the event hub
 // (client/events.js) and the movement controller's jump/land/step events; main.js only
 // imports this file. The engine itself is client/audio.js, the rules in audio-rules.js.
+import * as THREE from 'three';
 import { on, emit } from './events.js';
 import { audio } from './audio.js';
 import { registerStarterSounds } from './audio-synth.js';
@@ -30,7 +31,8 @@ const nextRemoteStep = createPicker(STEP_VARIANTS);
 // Our own keypad result and the state update after it both announce a solved keypad
 const once = createOnceGuard(1500);
 
-const at = (name) => world?.[name]?.position ?? null;
+// Where a named thing in the map is (maps list theirs in map.named)
+const at = (name) => world?.map?.named?.[name]?.getWorldPosition(new THREE.Vector3()) ?? null;
 
 // Room state changes -> sounds, heard by every player (see stateSounds). `once`: another
 // code path may announce the same moment, so play it only once.
@@ -58,7 +60,8 @@ on('game-leave', () => {
 });
 
 on('state', ({ state }) => {
-  for (const { sound, at: where } of stateSounds(lastState, state)) {
+  // These sounds belong to the practice room; other maps play their own
+  if (state.map === 'practice') for (const { sound, at: where } of stateSounds(lastState, state)) {
     const { name, once: onlyOnce, ...options } = STATE_SOUNDS[sound];
     if (!onlyOnce || once(sound)) audio.play(name, { position: at(where), ...options });
   }

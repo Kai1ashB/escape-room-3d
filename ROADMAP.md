@@ -15,7 +15,8 @@ What's planned next, in rough order. Check items off as they land.
 - [x] **One accessory per player**: scarf, monocle, glasses, shades, bow tie, bandana, mustache, top hat, bow, flower, sprout, medal or blush, picked with a live preview in the lobby or pause menu.
 - [x] **Sunset Lo-fi as the main theme** everywhere: title screen, lobby, pause menu, HUD, keypad and chat, plus the current room (sunset window, string lights, neon sign). Graphics setting (Auto, High or Low) and an optional frame-rate counter in the pause menu.
 - [x] **Title screen** shows **Multiplayer Escape Rooms**, with **by KDB** in subscript underneath.
-- [ ] **First map: the Lo-fi world** (min 2 players, difficulty 8/10, about 45 minutes for a good team). Story and puzzle plan in `design/maps/`, to be agreed before it's built.
+- [x] **First map: Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes for a good team). Design in `design/maps/01-golden-hour.md`.
+- [ ] Playtest Golden Hour with real teams: time each act, tune clues, check the 8/10 rating.
 
 ## Next
 
@@ -26,9 +27,9 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [ ] Several maps (escape rooms) to choose from in the lobby.
-  - [ ] Each map has its own minimum (and maximum) player count; some maps are playable solo.
-  - [ ] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
+  - [x] A map picker in the lobby (Golden Hour and the Practice Room so far); more maps to come.
+  - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
+  - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
   - [ ] Each map gets its own look from the explored styles: Pixel Retrotech, Rustic Adventure, Comic Pop, Atomic Lounge, Blueprint Workshop, Papercraft Diorama, Candy Clay Toybox (more to explore).
 

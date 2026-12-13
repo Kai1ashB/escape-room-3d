@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import '@fontsource/righteous';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/700.css';
-import { buildScene, ROOM, KEYPAD_COLORS } from './scene.js';
+import { buildScene } from './scene.js';
+import { loadMap } from './maps/client.js';
+import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
@@ -20,15 +22,19 @@ const world = buildScene($('game'));
 // Mouths move while someone talks on voice chat
 on('voice-speaking', ({ id, speaking }) => others.get(id)?.model.setSpeaking(speaking));
 const { renderer, scene, camera } = world;
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
 // ---------- State ----------
-let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat
+let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat | panel | end
 let session = null;
 let roomState = null;
 const others = new Map(); // id -> { model, mesh (= model.group, origin at the feet), target: Vector3, yaw }
 const pending = new Map(); // reqId -> resolve
 let reqSeq = 0;
 const keys = new Set();
+let map = null; // the map being shown (maps/client.js describes what it offers)
+let hostOffset = 0; // host clock minus ours, from the last state
+let inbox = null; // messages that arrive while a map is still loading
 
 const IN_GAME = ['play', 'chat', 'keypad'];
 const controls = new LookControls(camera, renderer.domElement, {
@@ -44,6 +50,9 @@ function setMode(next) {
   document.body.classList.toggle('playing', next === 'play');
   $('pause').hidden = next !== 'pause';
   $('keypad').hidden = next !== 'keypad';
+  $('panel').hidden = next !== 'panel';
+  $('end-card').hidden = next !== 'end';
+  if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = null; close?.(); }
   $('chat').classList.toggle('open', next === 'chat');
   $('chat-input').hidden = next !== 'chat';
   if (next === 'chat') $('chat-input').focus();
@@ -66,7 +75,46 @@ addEventListener('blur', () => keys.clear());
 const nameInput = $('name');
 nameInput.value = localStorage.getItem('player.name') || '';
 const invitedCode = normalizeCode(new URLSearchParams(location.search).get('room'));
+// ?map=<id> picks the map (handy for links and tests); otherwise the last one chosen
+let lobbyMap = sanitizeMap(new URLSearchParams(location.search).get('map') || localStorage.getItem('room.map'));
 showLobby(invitedCode);
+
+function showLobbyMap() {
+  const { info } = MAPS[lobbyMap];
+  $('map-title').textContent = info.title;
+  const players = info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`;
+  $('map-meta').textContent = `${players} · difficulty ${info.difficulty}/10${info.minutes ? ` · ~${info.minutes} min` : ''}`;
+  $('map-blurb').textContent = info.blurb ?? '';
+  if (!session) useMap(lobbyMap, { lobby: true });
+}
+function cycleMap(step) {
+  lobbyMap = MAP_IDS[(MAP_IDS.indexOf(lobbyMap) + step + MAP_IDS.length) % MAP_IDS.length];
+  try { localStorage.setItem('room.map', lobbyMap); } catch {}
+  showLobbyMap();
+}
+$('map-prev').addEventListener('click', () => cycleMap(-1));
+$('map-next').addEventListener('click', () => cycleMap(1));
+
+// Loads a map (if it isn't already showing) and puts it in the scene. A fresh copy each
+// game, so nothing from the last one lingers.
+let loading = null;
+async function useMap(id, { lobby = false, fresh = false } = {}) {
+  if (map && map.id === id && !fresh) return map;
+  const want = (loading = id + (fresh ? ':fresh' : ''));
+  const next = await loadMap(id, mapContext);
+  if (loading !== want) { next.dispose?.(); return map; } // another map was picked meanwhile
+  world.mount(next);
+  map = next;
+  if (DEBUG) (window.__game ??= {}).map = map;
+  $('help').innerHTML = map.help ?? DEFAULT_HELP;
+  if (lobby && map.lobbyView) {
+    camera.position.fromArray(map.lobbyView.position);
+    camera.lookAt(...map.lobbyView.lookAt);
+  }
+  emit('map-changed', { map });
+  return map;
+}
+const DEFAULT_HELP = $('help').innerHTML;
 
 function showLobby(code, status = '', isError = false) {
   $('lobby').hidden = false;
@@ -103,7 +151,7 @@ async function start(kind, code) {
         code = randomCode();
         setStatus('Creating room…');
         try {
-          session = await hostRoom(code);
+          session = await hostRoom(code, { map: lobbyMap, debug: DEBUG });
           break;
         } catch (err) {
           if (err.type !== 'unavailable-id' || attempt >= 3) throw err;
@@ -115,6 +163,7 @@ async function start(kind, code) {
       setStatus(`Connecting to room ${code}…`);
       session = await joinRoom(code);
     }
+    inbox = null;
     session.onMessage(onMessage);
     session.send({ t: 'join', name: playerName(), character: preferredCharacter(), accessory: preferredAccessory() });
   } catch (err) {
@@ -147,12 +196,14 @@ $('code').addEventListener('input', (e) => { e.target.value = normalizeCode(e.ta
 
 // ---------- Messages from the room ----------
 function onMessage(msg) {
+  // While the room's map loads, keep everything else for afterwards
+  if (inbox && msg.t !== 'host-left') return void inbox.push(msg);
   switch (msg.t) {
     case 'welcome': return enterGame(msg);
     case 'rejected':
       session.close();
       session = null;
-      return showLobby('', msg.reason === 'room-full' ? `That room is full (${MAX_PLAYERS} players max).` : msg.reason, true);
+      return showLobby('', msg.reason === 'room-full' ? `That room is full (${msg.max ?? MAX_PLAYERS} players max).` : msg.reason, true);
     case 'joined':
       addOther(msg.player);
       emit('player-joined', { player: msg.player });
@@ -177,12 +228,22 @@ function onMessage(msg) {
       emit('character-result', msg);
       if (!msg.ok) toast(msg.reason === 'character-taken' ? `${characterById(msg.character)?.name ?? 'That character'} is already taken` : "Couldn't switch character");
       return;
+    case 'acted':
+      map?.event?.(msg);
+      return emit('acted', msg);
     case 'host-left': return leaveGame('The host left, so the room closed. Create a new room to keep playing.');
     default: return emit('net:' + msg.t, msg); // feature modules (e.g. voice) handle their own messages
   }
 }
 
-function enterGame({ you, state, characterFallback }) {
+async function enterGame({ you, state, characterFallback }) {
+  inbox = [];
+  setStatus('Loading the room…');
+  const current = session;
+  await useMap(state.map, { fresh: true });
+  if (session !== current) return; // left while loading
+  const waiting = inbox;
+  inbox = null;
   setStatus('');
   $('lobby').hidden = true;
   $('hud').hidden = false;
@@ -190,8 +251,9 @@ function enterGame({ you, state, characterFallback }) {
   $('pause-code').textContent = session.code;
   history.replaceState(null, '', `?room=${session.code}`);
   camera.position.fromArray(you.position);
-  controls.yaw = 0;
+  controls.yaw = you.rotationY ?? 0;
   controls.pitch = 0;
+  endShown = Boolean(state.escapedAt); // joining after the escape: no card
   state.players.forEach(addOther);
   applyState(state);
   setMode('ready');
@@ -202,7 +264,8 @@ function enterGame({ you, state, characterFallback }) {
     ? ` · ${characterById(characterFallback.requested).name} was taken, you're ${characterById(you.character).name}`
     : '';
   toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`) + fallback, fallback ? 5000 : 4000);
-  emit('game-enter', { session, you, state, world, camera, others });
+  emit('game-enter', { session, you, state, world, camera, others, map });
+  for (const msg of waiting) onMessage(msg);
 }
 
 function leaveGame(status) {
@@ -213,9 +276,12 @@ function leaveGame(status) {
   session = null;
   for (const id of [...others.keys()]) removeOther(id);
   roomState = null;
+  inbox = null;
   setMode('lobby');
   history.replaceState(null, '', location.pathname);
   showLobby('', status, Boolean(status));
+  $('map-status').textContent = $('holding').textContent = '';
+  useMap(lobbyMap, { lobby: true, fresh: true });
 }
 
 // ---------- Other players ----------
@@ -263,12 +329,11 @@ function removeOther(id) {
 }
 
 function applyState(state) {
+  const prev = roomState;
   roomState = state;
-  emit('state', { state });
-  const { puzzle } = state;
-  world.key.visible = !puzzle.keyPickedUpBy;
-  world.keypad.material.color.set(puzzle.keypadSolved ? KEYPAD_COLORS.solved : KEYPAD_COLORS.locked);
-  world.door.visible = !puzzle.doorOpen;
+  if (Number.isFinite(state.now)) hostOffset = state.now - Date.now();
+  map?.apply(state, prev);
+  emit('state', { state, prev });
 
   // Characters and accessories can change mid-game: swap the other players' models to match
   for (const p of state.players) {
@@ -280,17 +345,23 @@ function applyState(state) {
   $('players').innerHTML = state.players
     .map((p) => {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);
-      const key = puzzle.keyPickedUpBy === p.id ? ' 🔑' : '';
+      const extra = map?.playerTag?.(p) ?? '';
       // data-player-id lets voice chat highlight whoever is speaking
-      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${key}</div>`;
+      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${escapeHtml(extra)}</div>`;
     })
     .join('');
 
-  if (puzzle.doorOpen) {
-    const secs = Math.round((state.escapedAt - state.startedAt) / 1000);
-    toast(`The door is open · you escaped in ${secs}s!`, 0);
+  // The escape: maps with an end card show it once, to everyone
+  if (state.escapedAt && !endShown && map?.ending) {
+    endShown = true;
+    const card = map.ending(state);
+    $('end-title').textContent = card.title;
+    $('end-body').innerHTML = card.lines.map((l) => `<div class="${l.stat ? 'stat' : ''}">${escapeHtml(l.text ?? l)}</div>`).join('');
+    setTimeout(() => { if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready'].includes(mode)) { setMode('end'); controls.unlock(); } }, card.delay ?? 2500);
   }
 }
+let endShown = false;
+const hostNow = () => Date.now() + hostOffset;
 
 // ---------- Interaction ----------
 const raycaster = new THREE.Raycaster();
@@ -299,17 +370,22 @@ const CENTER = new THREE.Vector2(0, 0);
 
 function currentTarget() {
   raycaster.setFromCamera(CENTER, camera);
-  return raycaster.intersectObjects(world.interactables.filter((o) => o.visible))[0]?.object ?? null;
+  if (!map) return null;
+  // The first thing you'd see along the line: walls and furniture hide what's behind them
+  for (const { object } of raycaster.intersectObject(map.root, true)) {
+    if (!visibleInWorld(object) || object.isLine || object.isPoints) continue;
+    let o = object;
+    while (o && !map.interactables.includes(o)) o = o.parent;
+    if (!o && object.material?.visible === false) continue; // invisible walls don't hide anything
+    return o ?? null;
+  }
+  return null;
 }
+const visibleInWorld = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 function promptFor(obj) {
-  if (!obj || !roomState) return '';
-  switch (obj.userData.action) {
-    case 'pickup-key': return 'E · Pick up the key';
-    case 'use-keypad': return roomState.puzzle.keypadSolved ? 'Keypad unlocked' : 'E · Use the keypad';
-    case 'open-door': return 'E · Open the door';
-  }
-  return '';
+  if (!obj || !roomState || !map) return '';
+  return map.prompt(obj, roomState) ?? '';
 }
 
 function request(action, payload) {
@@ -320,40 +396,69 @@ function request(action, payload) {
   });
 }
 
-const REASONS = {
-  'key-taken': 'Someone already has the key.',
-  'keypad-locked': 'The door is locked. Maybe the keypad controls it?',
-  'need-key': 'The lock needs a key.',
-  'already-solved': 'The keypad is already unlocked.',
-};
-const SUCCESS = { 'pickup-key': 'You picked up the key', 'open-door': 'The door swings open!' };
-
-async function tryInteract() {
+function tryInteract() {
   const target = currentTarget();
-  if (!target) return;
-  const { action } = target.userData;
-  if (action === 'use-keypad') {
-    if (roomState.puzzle.keypadSolved) return toast('The keypad is already unlocked.');
-    return openKeypad();
-  }
-  const res = await request(action);
-  emit('interact', { action, result: res });
-  toast(res.ok ? SUCCESS[action] : REASONS[res.reason] ?? res.reason);
+  if (target) map.interact(target);
+}
+
+// What a map can use (see maps/client.js)
+const mapContext = {
+  renderer, scene, camera, others, emit, on,
+  request: (action, payload) => (session ? request(action, payload) : Promise.resolve({ ok: false, reason: 'not-in-room' })),
+  toast: (text, ms) => toast(text, ms),
+  selfId: () => session?.selfId ?? null,
+  state: () => roomState,
+  hostNow: () => hostNow(),
+  isCrouching: () => isCrouching(),
+  openKeypad: (opts) => openKeypad(opts),
+  openPanel: (opts) => openPanel(opts),
+  closePanel: () => closePanel(),
+  get mode() { return mode; },
+};
+
+// ---------- Panels: close-up views a map fills in (dials, notes, lists, ...) ----------
+let panelClose = null;
+let panelKey = null;
+function openPanel({ title, build, onKey, onClose, wide = false }) {
+  if (!IN_GAME.includes(mode) && mode !== 'panel') return;
+  if (mode === 'panel') setMode('ready'); // the previous panel closes first
+  $('panel-title').textContent = title ?? '';
+  document.querySelector('.map-panel').classList.toggle('wide', wide);
+  const body = $('panel-body');
+  body.replaceChildren();
+  build?.(body);
+  panelKey = onKey ?? null;
+  setMode('panel');
+  panelClose = onClose ?? null;
+  controls.unlock(); // the mouse is free to use the panel
+}
+function closePanel() {
+  if (mode !== 'panel') return;
+  backToPlay();
+}
+// Back from a panel or the end card: capture the mouse again
+function backToPlay() {
+  setMode('ready');
+  controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
 }
 
 // ---------- Keypad ----------
 let entry = '';
 let keypadBusy = false;
+let keypadSubmit = null;
+let keypadLength = 4;
 
-function openKeypad() {
+function openKeypad({ submit, length = 4 } = {}) {
   entry = '';
+  keypadSubmit = submit;
+  keypadLength = length;
   renderKeypad();
   setMode('keypad');
 }
 
 function renderKeypad(text, isError = false) {
   const display = $('keypad-display');
-  display.textContent = text ?? (entry + '____').slice(0, 4);
+  display.textContent = text ?? (entry + '_'.repeat(keypadLength)).slice(0, keypadLength);
   display.classList.toggle('error', isError);
 }
 
@@ -366,18 +471,17 @@ async function keypadPress(k) {
 
   if (k === 'clear') entry = '';
   else if (k === 'enter') return submitCode();
-  else if (entry.length < 4) entry += k;
+  else if (entry.length < keypadLength) entry += k;
   renderKeypad();
 }
 
 async function submitCode() {
-  if (entry.length < 4) return;
+  if (entry.length < keypadLength || !keypadSubmit) return;
   keypadBusy = true;
-  const res = await request('enter-code', { code: entry });
-  emit('keypad-result', { ok: res.ok || res.reason === 'already-solved' });
-  if (res.ok || res.reason === 'already-solved') {
+  const ok = await keypadSubmit(entry);
+  emit('keypad-result', { ok });
+  if (ok) {
     renderKeypad('OPEN');
-    toast('The keypad beeps · something unlocked');
     setTimeout(() => { keypadBusy = false; if (mode === 'keypad') setMode('play'); }, 800);
   } else {
     renderKeypad('ERR', true);
@@ -431,6 +535,8 @@ $('resume').addEventListener('click', resume);
 // Clicking the dimmed game around the menu also resumes
 $('pause').addEventListener('click', (e) => { if (e.target === $('pause')) resume(); });
 $('leave').addEventListener('click', () => leaveGame(''));
+$('end-stay').addEventListener('click', backToPlay);
+$('end-leave').addEventListener('click', () => leaveGame(''));
 $('copy-link').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(location.href);
@@ -466,7 +572,28 @@ function updateFps(now) {
   const auto = quality.mode === 'auto' && quality.level > 0 ? ` · auto ${quality.levels - quality.level}/${quality.levels}` : '';
   $('fps').textContent = `${Math.round(quality.fps)} fps${auto}`;
 }
-if (new URLSearchParams(location.search).has('debug')) (window.__game ??= {}).quality = quality;
+if (new URLSearchParams(location.search).has('debug')) {
+  Object.assign((window.__game ??= {}), {
+    quality,
+    request: (action, payload) => request(action, payload),
+    skip: (stage) => session?.send({ t: 'debug-skip', stage }),
+    controls,
+    // Tests: look straight at a point / stand somewhere (feet position)
+    aim(x, y, z) {
+      const c = camera.position, dx = x - c.x, dy = y - c.y, dz = z - c.z;
+      controls.yaw = Math.atan2(-dx, -dz);
+      controls.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    },
+    teleport(x, y, z) {
+      const body = window.__game.movement;
+      body.pos.splice(0, 3, x, y, z);
+      body.vel.fill(0);
+    },
+    target: () => { const t = currentTarget(); return t ? { id: t.userData.id ?? t.userData.action, prompt: $('prompt').textContent } : null; },
+    state: () => roomState,
+  });
+  Object.defineProperty(window.__game, 'mode', { get: () => mode, configurable: true });
+}
 
 $('invert-y').addEventListener('change', (e) => {
   settings.invertY = e.target.checked;
@@ -498,6 +625,13 @@ addEventListener('keydown', (e) => {
       else if (e.key === 'Escape') openPause();
       return;
 
+    case 'panel':
+      if (e.target?.tagName === 'INPUT' && e.target.type === 'text' && e.key !== 'Escape') return;
+      if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); return closePanel(); }
+      if (e.key === 'Escape') { e.preventDefault(); return openPause(); }
+      panelKey?.(e);
+      return;
+
     case 'pause':
       // Esc can't re-capture the mouse (browser rule), but Enter can
       if (e.key === 'Enter') { e.preventDefault(); resume(); }
@@ -506,16 +640,21 @@ addEventListener('keydown', (e) => {
     case 'play':
       if (e.key === 'Escape') return openPause();
       if (e.key === 'Enter' || e.code === 'KeyT') { e.preventDefault(); return setMode('chat'); }
-      if (e.code === 'KeyE' && !e.repeat) tryInteract();
+      if (e.code === 'KeyE') { if (!e.repeat) tryInteract(); return; }
+      if (!e.repeat && map?.key?.(e)) return;
       keys.add(e.code);
   }
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('keyup', (e) => {
+  keys.delete(e.code);
+  if (e.code === 'KeyE') map?.release?.();
+});
 renderer.domElement.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   if (mode === 'play') tryInteract();
   else if (mode === 'ready') resume();
 });
+addEventListener('mouseup', (e) => { if (e.button === 0) map?.release?.(); });
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -528,6 +667,18 @@ function toast(text, ms = 2500) {
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => { $('toast').textContent = ''; }, ms);
 }
+
+// The map's status (timer, waiting for players) and what you're holding
+let hudShownAt = 0;
+function updateHud(now) {
+  if (now - hudShownAt < 200) return;
+  hudShownAt = now;
+  const { status = '', holding = '' } = map.hud(roomState, hostNow()) ?? {};
+  if ($('map-status').textContent !== status) $('map-status').textContent = status;
+  if ($('holding').innerHTML !== holding) $('holding').innerHTML = holding;
+}
+
+showLobbyMap(); // the map behind the title screen
 
 // ---------- Main loop ----------
 const clock = new THREE.Clock();
@@ -545,6 +696,8 @@ renderer.setAnimationLoop(() => {
   $('prompt').textContent = promptFor(target);
 
   emit('tick', { dt, camera, others, keys });
+  map?.update?.(dt, roomState);
+  if (session && roomState && map?.hud) updateHud(performance.now());
 
   for (const o of others.values()) {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
