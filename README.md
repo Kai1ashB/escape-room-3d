@@ -1,59 +1,54 @@
 # Escape Room 3D
 
-A 3D escape room you play together in the browser. Up to 4 players join a room by code, explore the room in first person, and solve puzzles together.
+A 3D escape room you play together in the browser. Up to 4 players share a room, explore it in first person, and solve puzzles together.
 
-**Stack:** [Three.js](https://threejs.org/) for rendering, [Vite](https://vitejs.dev/) for the client build, and Node.js with [Express](https://expressjs.com/) and [Socket.IO](https://socket.io/) for the multiplayer server. The server is the source of truth for puzzle state.
+## Play
 
-## Running it
+**https://kai1ashb.github.io/escape-room-3d/**
+
+1. Enter your name and click **Create a room**.
+2. Press **Esc**, click **Copy invite link**, and send it to your friends.
+3. They open the link and click **Join room**.
+
+| Key | Action |
+| --- | --- |
+| Mouse | Look around (no clicking needed; hold the mouse near the left or right edge to keep turning) |
+| W A S D / arrows | Move |
+| E or left click | Interact with what's under the crosshair |
+| Enter or T | Chat |
+| Esc | Pause menu (resume, invite link, mouse settings, leave) |
+
+Move the mouse out of the tab to use it elsewhere; move it back in to keep playing.
+
+## How multiplayer works
+
+There is no game server. The player who creates a room hosts it: their browser runs the game rules, and friends connect directly to them over WebRTC. The free public [PeerJS](https://peerjs.com/) broker only introduces the browsers to each other, and PeerJS's relay servers carry the traffic when a network blocks direct connections.
+
+- The room closes when its host leaves.
+- Room codes and invite links stop working once the room closes.
+
+## Development
 
 Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev      # server on :3000, Vite client on :5173 (open this one)
+npm run dev        # game at http://localhost:5173, using the public PeerJS broker
+npm run dev:local  # same, but with a broker on this machine (works offline / on a LAN)
+npm test           # room and puzzle logic
+npm run build      # static site in dist/
 ```
 
-Open http://localhost:5173 in two browser windows, enter the same room code in both, and play.
-
-Production build:
-
-```bash
-npm run build    # client -> dist/
-npm start        # serves dist/ and the game server on $PORT (default 3000)
-```
-
-Tests (room and puzzle logic):
-
-```bash
-npm test
-```
-
-## Playing online
-
-The repo includes a [Render](https://render.com) Blueprint (`render.yaml`) for a free web service:
-
-1. Sign in to Render with GitHub and choose **New > Blueprint**.
-2. Pick this repository and click **Apply**.
-3. When the deploy finishes, open the `onrender.com` URL, join a room, and use **Copy invite link** to bring friends in.
-
-Every push to `main` redeploys. The free plan sleeps after about 15 minutes without visitors, so the first visit after that takes up to a minute to wake it, and rooms in progress are lost when it sleeps.
+Every push to `main` runs the tests, builds the site, and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `client/` | Browser game: scene, controls, networking |
-| `server/index.js` | HTTP + Socket.IO server, rooms by code |
-| `server/rooms.js` | Room and puzzle state, no networking (unit tested) |
+| `client/main.js` | Game loop, lobby, HUD, keypad, chat, pause menu |
+| `client/scene.js` | The 3D room |
+| `client/controls.js` | Free-mouse look controls |
+| `client/net.js` | Peer-to-peer rooms (hosting and joining) |
+| `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
+| `client/rooms.js` | Room and puzzle rules (unit tested) |
 | `test/` | `node --test` tests |
-
-## The first room
-
-Find the code hidden in the room, enter it on the keypad, have someone grab the key, and open the door.
-
-## Configuration
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` | `3000` | Port the server listens on |
-| `CORS_ORIGIN` | unset (same origin only) | Origin allowed to connect if the client is hosted elsewhere |

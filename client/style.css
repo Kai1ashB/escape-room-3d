@@ -1,19 +1,64 @@
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eee; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eee; font-family: system-ui, sans-serif; user-select: none; }
 canvas { display: block; }
+body.playing canvas { cursor: none; }
 
-.overlay {
-  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 12px; background: rgba(0, 0, 0, 0.85); z-index: 10;
+button, input { font: inherit; color: inherit; }
+button {
+  padding: 10px 16px; border-radius: 8px; border: 1px solid #555; background: #2a2a33; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
 }
-.overlay input, .overlay button { font-size: 18px; padding: 10px 14px; width: 280px; border-radius: 6px; border: 1px solid #444; }
-.overlay button { background: #3a7; color: #fff; border: none; cursor: pointer; }
-.error { color: #f66; min-height: 1em; }
+button:hover { background: #363642; border-color: #777; }
+button.primary { background: #2f8f62; border-color: #2f8f62; }
+button.primary:hover { background: #37a873; }
+button.danger { background: transparent; border-color: #8a3b3b; color: #f08a8a; }
+input[type='text'], input:not([type]) {
+  padding: 10px 12px; border-radius: 8px; border: 1px solid #555; background: #15151b; outline: none; user-select: text;
+}
+input:not([type]):focus { border-color: #2f8f62; box-shadow: 0 0 0 2px rgba(47, 143, 98, 0.35); }
 
+/* Full-screen menus */
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 8, 12, 0.72); backdrop-filter: blur(3px); z-index: 10; }
+.panel { width: 340px; display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #1c1c24; border: 1px solid #333; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+.panel h1, .panel h2 { margin: 0 0 6px; text-align: center; letter-spacing: 0.5px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #aaa; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #ccc; }
+#join-normal, #join-invite { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 3px; text-align: center; }
+.divider { display: flex; align-items: center; gap: 10px; color: #777; font-size: 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #333; }
+.note { margin: 0; font-size: 13px; color: #aaa; text-align: center; }
+.status { margin: 0; min-height: 1.2em; font-size: 13px; text-align: center; color: #e9b44c; }
+.status.error { color: #f07070; }
+input[type='range'] { accent-color: #2f8f62; }
+
+/* HUD */
 #hud { position: fixed; inset: 0; pointer-events: none; }
-#room-label { position: absolute; top: 12px; left: 12px; font-weight: 600; }
-#copy-link { position: absolute; top: 10px; right: 12px; pointer-events: auto; font-size: 14px; padding: 6px 10px; border-radius: 6px; border: none; background: #3a7; color: #fff; cursor: pointer; }
-#players { position: absolute; top: 36px; left: 12px; font-size: 14px; line-height: 1.5; }
-#message { position: absolute; bottom: 60px; width: 100%; text-align: center; font-size: 20px; text-shadow: 0 0 4px #000; }
-#crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 22px; opacity: 0.7; }
-#help { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 13px; opacity: 0.6; }
+#room-label { position: absolute; top: 12px; left: 14px; font-weight: 600; text-shadow: 0 1px 3px #000; }
+#players { position: absolute; top: 36px; left: 14px; font-size: 14px; line-height: 1.6; text-shadow: 0 1px 3px #000; }
+#crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 3px #000; }
+#crosshair.target { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: transparent; border: 2px solid #ffd76a; }
+#prompt { position: absolute; top: calc(50% + 22px); width: 100%; text-align: center; font-size: 15px; color: #ffd76a; text-shadow: 0 1px 3px #000; }
+#toast { position: absolute; top: 22%; width: 100%; text-align: center; font-size: 22px; text-shadow: 0 2px 6px #000; }
+#released { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 20px; background: rgba(0, 0, 0, 0.6); font-size: 13px; }
+.edge { position: absolute; top: 0; bottom: 0; width: 7%; opacity: 0; transition: opacity 0.15s; }
+#edge-left { left: 0; background: linear-gradient(to right, rgba(255, 255, 255, 0.12), transparent); }
+#edge-right { right: 0; background: linear-gradient(to left, rgba(255, 255, 255, 0.12), transparent); }
+#help { position: absolute; bottom: 14px; right: 16px; font-size: 12px; opacity: 0.55; }
+
+#chat { position: absolute; left: 14px; bottom: 14px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
+#chat-log { display: flex; flex-direction: column; gap: 2px; font-size: 14px; text-shadow: 0 1px 3px #000; }
+#chat-log .line { transition: opacity 1s; }
+#chat-log .line.faded { opacity: 0; }
+#chat.open #chat-log .line.faded { opacity: 0.85; }
+#chat-input { pointer-events: auto; background: rgba(10, 10, 14, 0.85); }
+
+/* Keypad device */
+.device { width: 260px; padding: 22px; background: linear-gradient(#2b2b30, #1d1d22); border: 2px solid #444; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 #555; display: flex; flex-direction: column; gap: 14px; }
+#keypad-display { padding: 12px; border-radius: 8px; background: #0d1a10; color: #6dff9a; font: bold 34px ui-monospace, monospace; letter-spacing: 12px; text-align: center; text-shadow: 0 0 8px rgba(109, 255, 154, 0.6); }
+#keypad-display.error { color: #ff6d6d; background: #1a0d0d; text-shadow: 0 0 8px rgba(255, 109, 109, 0.6); }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.keys button { padding: 14px 0; font-size: 20px; font-weight: 600; background: linear-gradient(#3a3a42, #2a2a30); border-color: #555; }
+.keys button:active, .keys button.pressed { transform: translateY(1px); background: #44444e; }

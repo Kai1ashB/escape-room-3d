@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRoom, addPlayer, removePlayer, interact, KEYPAD_CODE, MAX_PLAYERS } from '../server/rooms.js';
+import { createRoom, addPlayer, removePlayer, interact, KEYPAD_CODE, MAX_PLAYERS } from '../client/rooms.js';
 
 test('players get distinct colours and the room caps at MAX_PLAYERS', () => {
   const room = createRoom('ABC');

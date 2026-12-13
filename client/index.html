@@ -7,22 +7,77 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="lobby" class="overlay">
-      <h1>Escape Room 3D</h1>
-      <p>Pick a name and share the room code with your friends.</p>
-      <input id="name" placeholder="Your name" maxlength="20" />
-      <input id="room" placeholder="Room code (e.g. ABC123)" maxlength="6" />
-      <button id="join">Join room</button>
-      <p id="lobby-error" class="error"></p>
+    <div id="game"></div>
+
+    <!-- Lobby -->
+    <div id="lobby" class="screen">
+      <div class="panel">
+        <h1>Escape Room 3D</h1>
+        <label class="field">
+          <span>Your name</span>
+          <input id="name" maxlength="20" autocomplete="off" spellcheck="false" />
+        </label>
+        <div id="join-invite" hidden>
+          <p class="note">You've been invited to room <b id="invite-code"></b></p>
+          <button id="join-invited" class="primary">Join room</button>
+        </div>
+        <div id="join-normal">
+          <button id="create" class="primary">Create a room</button>
+          <div class="divider"><span>or join a friend</span></div>
+          <div class="row">
+            <input id="code" maxlength="8" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
+            <button id="join">Join</button>
+          </div>
+        </div>
+        <p id="lobby-status" class="status"></p>
+      </div>
     </div>
 
+    <!-- In-game HUD -->
     <div id="hud" hidden>
       <div id="room-label"></div>
-      <button id="copy-link">Copy invite link</button>
       <div id="players"></div>
-      <div id="message"></div>
-      <div id="crosshair">+</div>
-      <div id="help">Click to look around · WASD to move · E to interact · Esc to release the mouse</div>
+      <div id="crosshair"></div>
+      <div id="prompt"></div>
+      <div id="toast"></div>
+      <div id="released" hidden>Mouse released · move it back in to keep playing</div>
+      <div id="edge-left" class="edge"></div>
+      <div id="edge-right" class="edge"></div>
+      <div id="chat">
+        <div id="chat-log"></div>
+        <input id="chat-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Say something… (Enter to send)" hidden />
+      </div>
+      <div id="help">WASD move · mouse look · E interact · Enter chat · Esc menu</div>
+    </div>
+
+    <!-- Pause menu -->
+    <div id="pause" class="screen" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <p class="note">Room <b id="pause-code"></b> · the game keeps going for everyone else</p>
+        <button id="resume" class="primary">Resume</button>
+        <button id="copy-link">Copy invite link</button>
+        <label class="field">
+          <span>Mouse sensitivity <b id="sens-value"></b></span>
+          <input id="sensitivity" type="range" min="0.2" max="3" step="0.1" />
+        </label>
+        <label class="check"><input id="invert-y" type="checkbox" /> Invert vertical look</label>
+        <button id="leave" class="danger">Leave room</button>
+      </div>
+    </div>
+
+    <!-- Keypad -->
+    <div id="keypad" class="screen" hidden>
+      <div class="device">
+        <div id="keypad-display">____</div>
+        <div class="keys">
+          <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+          <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+          <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+          <button data-key="clear">C</button><button data-key="0">0</button><button data-key="enter">↵</button>
+        </div>
+        <p class="note">Type the digits · Enter to submit · Esc to step away</p>
+      </div>
     </div>
 
     <script type="module" src="./main.js"></script>
