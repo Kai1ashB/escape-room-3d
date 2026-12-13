@@ -10,7 +10,7 @@ const CONNECT_TIMEOUT_MS = 15000;
 
 // `npm run dev:local` (vite --mode lan) uses a broker on this machine instead of the public one.
 const PEER_OPTIONS = __PEER_LOCAL__
-  ? { host: location.hostname, port: 9000, path: '/peer', secure: false }
+  ? { host: location.hostname, port: __PEER_PORT__, path: '/peer', secure: false }
   : {};
 
 export function randomCode(length = 5) {
@@ -61,7 +61,8 @@ function watchConnection(conn, onGone) {
 }
 
 // A session looks the same to the game whether we host or join:
-// { selfId, isHost, code, send(msg), onMessage(fn), close() }
+// { selfId, peer, isHost, code, send(msg), onMessage(fn), close() }
+// `peer` is the PeerJS object; player ids are PeerJS ids, so players can reach each other directly.
 
 export async function hostRoom(code, name) {
   const peer = await openPeer(hostPeerId(code));
@@ -92,6 +93,7 @@ export async function hostRoom(code, name) {
 
   return {
     selfId: peer.id,
+    peer,
     isHost: true,
     code,
     send: (msg) => queueMicrotask(() => host.handle(peer.id, msg)),
@@ -119,6 +121,7 @@ export async function joinRoom(code, name) {
 
   return {
     selfId: peer.id,
+    peer,
     isHost: false,
     code,
     send: (msg) => conn.open && conn.send(msg),

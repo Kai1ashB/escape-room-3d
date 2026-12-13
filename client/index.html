@@ -17,6 +17,8 @@
           <span>Your name</span>
           <input id="name" maxlength="20" autocomplete="off" spellcheck="false" />
         </label>
+        <!-- Character picker (filled in by the characters module) -->
+        <div id="lobby-character"></div>
         <div id="join-invite" hidden>
           <p class="note">You've been invited to room <b id="invite-code"></b></p>
           <button id="join-invited" class="primary">Join room</button>
@@ -44,6 +46,8 @@
         <div id="chat-log"></div>
         <input id="chat-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Say something… (Enter to send)" hidden />
       </div>
+      <!-- HUD slots for feature modules -->
+      <div id="hud-voice"></div>
       <div id="help">WASD move · mouse look · E interact · Enter chat · Esc menu</div>
     </div>
 
@@ -55,6 +59,11 @@
         <button id="resume" class="primary">Resume</button>
         <p id="pause-hint" class="note"></p>
         <button id="copy-link">Copy invite link</button>
+        <!-- Feature sections (filled in by their modules) -->
+        <div id="pause-character"></div>
+        <div id="pause-audio"></div>
+        <div id="pause-voice"></div>
+        <div id="pause-movement"></div>
         <label class="field">
           <span>Mouse sensitivity <b id="sens-value"></b></span>
           <input id="sensitivity" type="range" min="0.2" max="3" step="0.1" />

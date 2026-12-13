@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildScene, playerMesh, ROOM } from './scene.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
+import { emit } from './events.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -24,6 +25,7 @@ const controls = new LookControls(camera, renderer.domElement, {
 });
 
 function setMode(next) {
+  const prev = mode;
   mode = next;
   controls.enabled = next === 'play';
   document.body.classList.toggle('playing', next === 'play');
@@ -34,7 +36,17 @@ function setMode(next) {
   if (next === 'chat') $('chat-input').focus();
   else $('chat-input').blur();
   if (next !== 'play') keys.clear();
+  if (next !== prev) emit('mode', { mode: next, prev });
 }
+
+// First click or key press: browsers only allow audio to start after one
+const firstGesture = () => {
+  removeEventListener('pointerdown', firstGesture, true);
+  removeEventListener('keydown', firstGesture, true);
+  emit('gesture');
+};
+addEventListener('pointerdown', firstGesture, true);
+addEventListener('keydown', firstGesture, true);
 addEventListener('blur', () => keys.clear());
 
 // ---------- Lobby ----------
@@ -130,16 +142,20 @@ function onMessage(msg) {
       return showLobby('', msg.reason === 'room-full' ? 'That room is full (4 players max).' : msg.reason, true);
     case 'joined':
       addOther(msg.player);
+      emit('player-joined', { player: msg.player });
       return toast(`${msg.player.name} joined`);
     case 'moved': return placeOther(msg.player);
     case 'left': {
       const name = roomState?.players.find((p) => p.id === msg.id)?.name;
       removeOther(msg.id);
+      emit('player-left', { id: msg.id });
       if (name) toast(`${name} left`);
       return;
     }
     case 'state': return applyState(msg.state);
-    case 'chat': return addChat(msg);
+    case 'chat':
+      emit('chat', msg);
+      return addChat(msg);
     case 'result':
       pending.get(msg.reqId)?.(msg.result);
       pending.delete(msg.reqId);
@@ -165,9 +181,11 @@ function enterGame({ you, state }) {
   // if the browser says no, the pause menu offers a button to start.
   controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
   toast(session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`, 4000);
+  emit('game-enter', { session, you, state, world, camera, others });
 }
 
 function leaveGame(status) {
+  emit('game-leave');
   setMode('lobby');
   controls.unlock();
   session?.close();
@@ -205,6 +223,7 @@ function removeOther(id) {
 
 function applyState(state) {
   roomState = state;
+  emit('state', { state });
   const { puzzle } = state;
   world.key.visible = !puzzle.keyPickedUpBy;
   world.keypad.material.color.set(puzzle.keypadSolved ? '#2a6' : '#222');
@@ -270,6 +289,7 @@ async function tryInteract() {
     return openKeypad();
   }
   const res = await request(action);
+  emit('interact', { action, result: res });
   toast(res.ok ? SUCCESS[action] : REASONS[res.reason] ?? res.reason);
 }
 
@@ -294,6 +314,7 @@ async function keypadPress(k) {
   const btn = document.querySelector(`.keys button[data-key="${k}"]`);
   btn?.classList.add('pressed');
   setTimeout(() => btn?.classList.remove('pressed'), 100);
+  emit('keypad-key', { key: k });
 
   if (k === 'clear') entry = '';
   else if (k === 'enter') return submitCode();
@@ -305,6 +326,7 @@ async function submitCode() {
   if (entry.length < 4) return;
   keypadBusy = true;
   const res = await request('enter-code', { code: entry });
+  emit('keypad-result', { ok: res.ok || res.reason === 'already-solved' });
   if (res.ok || res.reason === 'already-solved') {
     renderKeypad('OPEN');
     toast('The keypad beeps · something unlocked');
@@ -464,6 +486,8 @@ renderer.setAnimationLoop(() => {
   const target = mode === 'play' ? currentTarget() : null;
   $('crosshair').classList.toggle('target', Boolean(target));
   $('prompt').textContent = promptFor(target);
+
+  emit('tick', { dt, camera, others });
 
   for (const o of others.values()) {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
