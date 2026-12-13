@@ -9,7 +9,28 @@ import '@fontsource/fraunces/800.css';
 import '@fontsource/fredoka/400.css';
 import '@fontsource/fredoka/600.css';
 import '@fontsource/fredoka/700.css';
+import '@fontsource/press-start-2p';
+import '@fontsource/vt323';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cinzel/900.css';
+import '@fontsource/alegreya/400.css';
+import '@fontsource/alegreya/700.css';
+import '@fontsource/bangers';
+import '@fontsource/comic-neue/400.css';
+import '@fontsource/comic-neue/700.css';
+import '@fontsource/righteous';
+import '@fontsource/quicksand/500.css';
+import '@fontsource/quicksand/700.css';
+import '@fontsource/lobster';
+import '@fontsource/lexend/400.css';
+import '@fontsource/lexend/600.css';
 import './styles.css';
+import './looks.css';
+import { buildPixel } from './looks/pixel.js';
+import { buildRustic } from './looks/rustic.js';
+import { buildComic } from './looks/comic.js';
+import { buildDusk } from './looks/dusk.js';
+import { buildAtomic } from './looks/atomic.js';
 
 const params = new URLSearchParams(location.search);
 const STYLE = params.get('style') || 'blueprint';
@@ -17,8 +38,7 @@ const VIEW = params.get('view') || 'title';
 document.body.dataset.style = STYLE;
 document.body.dataset.view = VIEW;
 
-const ROOM = 4, H = 3;
-const PLAYER_COLORS = ['#d55e00', '#56b4e9', '#009e73'];
+import { ROOM, H, PLAYER_COLORS, canvasTexture, noise, LAYOUT, CLUE } from './shared.js';
 
 // ---------------- Renderer & camera ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -33,39 +53,6 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 1
 camera.rotation.order = 'YXZ';
 if (VIEW === 'title') { camera.position.set(2.6, 2.2, 3.4); camera.rotation.set(-0.28, 0.55, 0); }
 else { camera.position.set(0.4, 1.6, 2.2); camera.rotation.set(-0.08, 0.12, 0); }
-
-// ---------------- Shared helpers ----------------
-function canvasTexture(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-function noise(ctx, w, h, amount, alpha) {
-  const img = ctx.getImageData(0, 0, w, h);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * amount;
-    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
-    if (alpha !== undefined) img.data[i + 3] = alpha;
-  }
-  ctx.putImageData(img, 0, 0);
-}
-// Every style places the same objects
-const LAYOUT = {
-  door: { size: [1.2, 2.2, 0.12], pos: [0, 1.1, -ROOM + 0.06] },
-  keypad: { size: [0.3, 0.4, 0.06], pos: [1.0, 1.3, -ROOM + 0.06] },
-  desk: { size: [1.6, 0.8, 0.8], pos: [-2.5, 0.4, 1.5] },
-  shelf: { size: [1.2, 0.08, 0.4], pos: [-ROOM + 0.2, 1.9, -1.2] },
-  crate: { size: [0.7, 0.7, 0.7], pos: [2.6, 0.35, -2.2] },
-  crate2: { size: [0.5, 0.5, 0.5], pos: [2.75, 0.95, -2.3] },
-  key: { size: [0.22, 0.05, 0.09], pos: [-2.5, 0.83, 1.5] },
-  painting: { size: [1.2, 0.6], pos: [ROOM - 0.01, 1.7, -1] },
-  players: [[-1.4, 0, -0.6, 0.6], [1.6, 0, 0.2, -0.9], [-0.3, 0, -2.2, 0]],
-};
-const CLUE = '4 7 2 1';
 
 // ---------------- Style: Blueprint workshop ----------------
 function buildBlueprint() {
@@ -228,12 +215,18 @@ function buildClay() {
   return { key };
 }
 
-const built = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay }[STYLE]();
-let t = 0;
-renderer.setAnimationLoop((ms) => {
-  t = ms / 1000;
-  built.key.rotation.y = t * 0.8;
-  built.key.position.y = 0.86 + Math.sin(t * 2) * 0.02;
-  renderer.render(scene, camera);
+const ctx = { scene, camera, renderer, VIEW };
+const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic };
+// Canvas textures draw text, so load the fonts they use before building
+const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend'];
+Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {
+  const built = looks[STYLE](ctx);
+  renderer.setAnimationLoop((ms) => {
+    const t = ms / 1000;
+    built.key.rotation.y = t * 0.8;
+    built.key.position.y = 0.86 + Math.sin(t * 2) * 0.02;
+    built.tick?.(t);
+    if (built.render) built.render(); else renderer.render(scene, camera);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 });
-document.fonts.ready.then(() => { document.body.classList.add('ready'); });

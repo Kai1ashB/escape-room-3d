@@ -10,10 +10,17 @@ npx vite
 
 Then open `?style=<name>&view=title|game|pause`, for example `http://localhost:5173/?style=clay&view=game`.
 
-Screenshots of each style (title, game and pause, top to bottom) are in `sheets/`.
+Screenshots of each style (title, game and pause, top to bottom) are in `sheets/`. To retake them, serve a build on port 4300 (`npx vite build --outDir dist && npx vite preview --outDir dist --port 4300`), then run `node shoot.cjs pixel,rustic` and `python3 sheets.py pixel,rustic`.
+
+The first three styles live in `main.js`; the rest each have a module in `looks/` with their UI theme in `looks.css`.
 
 | Style | Look |
 | --- | --- |
 | `blueprint` | Blueprint Workshop: white linework on drafting paper, hand lettering |
 | `paper` | Papercraft Diorama: layered cut paper, warm pastels, taped cards |
 | `clay` | Candy Clay Toybox: squishy rounded clay, candy colours, googly eyes |
+| `pixel` | Pixel Retrotech: 8-bit computer lab, quarter-resolution render, blocky players, scanlines |
+| `rustic` | Rustic Adventure: sunny log lodge, treasure-map clue, brass lock, explorer hats |
+| `comic` | Comic Pop: ink outlines, halftone dots, speech bubbles, bold primaries |
+| `dusk` | Sunset Lo-fi: golden-hour room, string lights, neon clue, players in headphones |
+| `atomic` | Atomic Lounge: retro space-age, boomerang wallpaper, porthole planet, bubble helmets |
