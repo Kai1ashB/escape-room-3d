@@ -130,6 +130,12 @@ export function onLeave(room, id) {
   const p = room.puzzle;
   for (const [item, at] of Object.entries(p.items)) if (at === holder(id)) p.items[item] = ITEMS[item].home;
   for (const t of HOLD_TARGETS) if (p.holds[t]?.id === id) p.holds[t] = null;
+  // Before Act 2 the booth door is stuck: if everyone on one side of the glass has gone, the
+  // others could never reach it, so the door gives way
+  if (p.act < 2 && !p.boothDoor && room.players.size > 0) {
+    const sides = new Set([...room.players.values()].map((o) => o.side));
+    if (!sides.has('lounge') || !sides.has('booth')) { p.boothDoor = true; p.doorGaveWay = true; }
+  }
 }
 
 // ---------- Actions ----------

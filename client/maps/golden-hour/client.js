@@ -172,7 +172,7 @@ export function createMap(ctx) {
     if (q.items['tape-drums'] === null && p.items['tape-drums'] !== null) play('gh-clunk', m.drum, { rate: 1.4 });
     if (!q.boothDoor && p.boothDoor) {
       play('door-unlock', m.door, { volume: 1 });
-      ctx.toast('The drums thump · the booth door rattles loose', 4000);
+      ctx.toast(p.doorGaveWay && p.act < 2 ? 'Nobody left on the other side · the booth door gives way' : 'The drums thump · the booth door rattles loose', 4000);
     }
     if (q.items['tape-keys'] === null && p.items['tape-keys'] !== null) {
       ['C', 'E', 'G', 'C5'].forEach((n, i) => play(`gh-piano-${n}`, anchors.piano, { delay: i * 0.12 }));

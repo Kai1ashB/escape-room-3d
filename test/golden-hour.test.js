@@ -204,3 +204,14 @@ test('a held roof hatch closes again when its holder lets go or leaves', () => {
   removePlayer(room, 'p1');
   assert.equal(roofOpen(p), false);
 });
+
+test('before Act 2, if one side of the glass empties, the stuck booth door gives way', () => {
+  const { room, p } = setup(3); // p0 lounge, p1 booth, p2 lounge
+  assert.equal(room.players.get('p1').side, 'booth');
+  removePlayer(room, 'p2');
+  assert.equal(p.boothDoor, false, 'both sides still have someone');
+  removePlayer(room, 'p1');
+  assert.equal(p.boothDoor, true, 'the booth is empty: the door opens');
+  assert.equal(p.act, 1, "it's still Act 1");
+  assert.equal(p.trapdoor, false);
+});
