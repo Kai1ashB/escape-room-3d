@@ -18,7 +18,9 @@ export const GRAPHICS_MODES = ['auto', 'high', 'low'];
 const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
 
-function adaptiveQuality({ renderer, scene, camera, composer, maxRatio }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio }) {
+  const GLOW = bloom.strength;
+  let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
   const LEVELS = [
     { bloom: true, ratio: maxRatio, shadows: true },
     { bloom: false, ratio: maxRatio, shadows: true },
@@ -94,7 +96,10 @@ function adaptiveQuality({ renderer, scene, camera, composer, maxRatio }) {
         scene.traverse((o) => { if (o.name.startsWith('character:')) o.traverse((m) => { if (m.castShadow) { m.castShadow = false; movers.push(m); } }); });
         renderer.shadowMap.needsUpdate = true;
       }
-      if (LEVELS[level].bloom) composer.render();
+      // Fade the glow when the quality level turns it on or off (a pop would read as a flash)
+      glow = LEVELS[level].bloom ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
+      bloom.strength = GLOW * glow;
+      if (glow > 0) composer.render();
       else renderer.render(scene, camera);
       if (movers) for (const m of movers) m.castShadow = true;
     },
@@ -117,7 +122,11 @@ export function buildScene(container) {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
   camera.position.set(0, 1.6, 3);
 
-  const composer = new EffectComposer(renderer);
+  // The glow pass draws into its own buffer, which gets no antialiasing unless asked for:
+  // without it, thin and tiny bright things (fairy lights, LEDs, neon, edges) crawl and
+  // sparkle as you move, and the glow around them pulses. 4x multisampling keeps them steady.
+  const target = new THREE.WebGLRenderTarget(innerWidth * maxRatio, innerHeight * maxRatio, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.5, 0.9);
   composer.addPass(bloom);
@@ -131,7 +140,7 @@ export function buildScene(container) {
     bloom.setSize(innerWidth / 2, innerHeight / 2);
   });
 
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, maxRatio });
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio });
 
   let mounted = null;
   return {

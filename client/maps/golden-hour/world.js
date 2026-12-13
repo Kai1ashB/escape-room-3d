@@ -50,7 +50,7 @@ export function buildWorld() {
   loungeFloor.rotation.x = -Math.PI / 2;
   loungeFloor.receiveShadow = true;
   add(loungeFloor);
-  box([-4.2, 3.0, -4.2], [4.15, 3.2, 4.2], COL.ceiling);
+  box([-4.2, 3.0, -4.2], [4.0, 3.21, 4.2], COL.ceiling); // stops at the glass wall and covers the walls' tops, so no two faces share a plane
   box([-4.3, 0, -4.3], [4.15, 3.2, -4], COL.loungeWall); // north
   box([-4.3, 0, 4], [4.15, 3.2, 4.3], COL.loungeWall); // south
   // West: the big window (a painted view) between a low wall and the ceiling
@@ -71,9 +71,11 @@ export function buildWorld() {
   m.sun = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: sunTexture(), transparent: true, toneMapped: false, depthWrite: false, color: new THREE.Color(1.6, 1.5, 1.3) }));
   m.sun.rotation.y = Math.PI / 2;
   m.sun.position.set(-4.1, 2, 0);
-  add(m.sun);
+  m.sun.renderOrder = 1; // the window is layered: sky, sun, view, then the discs in front. A fixed
+  add(m.sun);             // order, so the layers can't swap (and flicker) as you move
   m.windowView = plane(new THREE.MeshBasicMaterial({ map: view, transparent: true, toneMapped: false }), -4.08);
   m.windowView.userData.window = true;
+  m.windowView.renderOrder = 2;
   use(m.windowView, 'window');
   m.windowY = { bottom: 0.68, height: Hh, horizon: 0.68 + Hh * (1 - VIEW.horizon / VIEW.height) };
 
@@ -87,10 +89,11 @@ export function buildWorld() {
   box([4, 2.2, 1.5], [4.15, 2.6, 2.4], COL.loungeWall);
   const glass = add(boxBetween([4.05, 1.12, -2.5], [4.1, 2.6, 1.3], new THREE.MeshStandardMaterial({ color: '#d6ecff', transparent: true, opacity: 0.14, roughness: 0.05, depthWrite: false }), { shadow: false }));
   glass.userData.glass = true;
+  glass.renderOrder = 5; // drawn after everything else see-through, which is all behind it
   box([3.95, 1.1, -2.5], [4.2, 1.14, 1.3], COL.cream, { collider: false }); // glass frame
   // The tape hatch: a drawer through the wall under the glass
   box([3.82, 0.86, -0.85], [4.33, 0.9, -0.15], COL.plum);
-  box([3.82, 1.1, -0.85], [4.33, 1.14, -0.15], COL.plum);
+  box([3.82, 1.095, -0.85], [4.33, 1.145, -0.15], COL.plum);
   m.hatchDrawer = new THREE.Group();
   m.hatchDrawer.position.set(4.07, 0.9, -0.5);
   add(m.hatchDrawer);
@@ -129,6 +132,7 @@ export function buildWorld() {
     add(new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.5, 4), soft('#f6e6ff')), root).position.set(-3.82, 2.5, z);
     const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), new THREE.MeshBasicMaterial({ map: discTexture(d), transparent: true, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(1.4, 1.4, 1.4) }));
     disc.position.set(-3.82, 2.0, z);
+    disc.renderOrder = 3;
     disc.rotation.y = Math.PI / 2;
     add(disc);
     return use(disc, 'disc', { disc: i });
@@ -147,8 +151,8 @@ export function buildWorld() {
   box([-3.95, 0, -3.95], [-3.05, 2.0, -3.55], COL.wood);
   for (let s = 0; s < 4; s++) {
     let x = -3.9;
-    while (x < -3.12) {
-      const w = 0.04 + Math.random() * 0.05, hgt = 0.26 + Math.random() * 0.14;
+    while (x < -3.1) {
+      const w = Math.min(0.04 + Math.random() * 0.05, -3.07 - x), hgt = 0.26 + Math.random() * 0.14;
       add(solid(new THREE.BoxGeometry(w, hgt, 0.26), soft(['#ff7eb6', '#7cf2d6', '#ffb067', '#c9a3ff', '#ffe08a'][Math.floor(Math.random() * 5)]), [x + w / 2, 0.08 + s * 0.48 + hgt / 2, -3.53]));
       x += w + 0.01;
     }
@@ -209,7 +213,7 @@ export function buildWorld() {
   turntable.add(solid(new THREE.BoxGeometry(0.02, 0.02, 0.24), soft('#c9a3ff'), [0.18, 0.11, -0.02]));
   m.speedLabel = label('33', { width: 0.08, height: 0.05, size: 60, bg: '#2d1f4a', fg: '#7cf2d6' });
   m.speedLabel.rotation.x = -Math.PI / 2;
-  m.speedLabel.position.set(-0.17, 0.081, 0.14);
+  m.speedLabel.position.set(-0.17, 0.083, 0.14);
   turntable.add(m.speedLabel);
   m.turntable = turntable;
   use(turntable, 'record-player');
@@ -250,8 +254,8 @@ export function buildWorld() {
 
   // ---------- Booth ----------
   box([4.15, -0.01, -2.5], [8.5, 0, 2.5], COL.boothFloor, { collider: false });
-  box([4, 0, -2.8], [8.8, 5.4, -2.5], COL.boothWall); // north (also the roof's parapet)
-  box([4, 0, 2.5], [8.8, 5.4, 2.8], COL.boothWall); // south
+  box([4.15, 0, -2.8], [8.8, 5.4, -2.5], COL.boothWall); // north (also the roof's parapet)
+  box([4.15, 0, 2.5], [8.8, 5.4, 2.8], COL.boothWall); // south
   box([8.5, 0, -2.8], [8.8, 5.4, 2.8], COL.boothWall); // east
   box([3.85, 3.2, -2.8], [4.15, 5.4, 2.8], COL.boothWall); // west, above the lounge
   // Acoustic panels on the walls
@@ -261,7 +265,7 @@ export function buildWorld() {
   box([4.15, 3.0, -1.5], [8.5, LOFT_FLOOR, 2.5], loftFloor);
   box([4.15, 3.0, -2.5], [5.6, LOFT_FLOOR, -1.5], loftFloor);
   box([8.0, 3.0, -2.5], [8.5, LOFT_FLOOR, -1.5], loftFloor);
-  m.trapdoor = box([5.6, 3.02, -2.5], [8.0, 3.13, -1.5], soft(COL.woodDark));
+  m.trapdoor = box([5.6, 3.02, -2.495], [7.995, 3.13, -1.505], soft(COL.woodDark));
   m.trapdoorOpen = add(boxBetween([5.6, LOFT_FLOOR, -2.5], [5.66, LOFT_FLOOR + 1.0, -1.5], soft(COL.woodDark), { collider: false }));
   // Stairs up to the loft along the north wall: 9 steps of 0.35 m
   for (let i = 0; i < 9; i++) box([5.3 + i * 0.3, 0, -2.5], [5.6 + i * 0.3, 0.35 * (i + 1), -1.5], i % 2 ? '#9c7aa8' : '#a886b4');
@@ -330,7 +334,7 @@ export function buildWorld() {
   m.tempoTex = canvasTexture(128, 48, (c, w, h, bpm = 120) => { c.fillStyle = '#1d1433'; c.fillRect(0, 0, w, h); c.fillStyle = '#7cf2d6'; c.font = '700 34px Quicksand, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(bpm), w / 2, h / 2); });
   const tempo = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), new THREE.MeshBasicMaterial({ map: m.tempoTex, toneMapped: false }));
   tempo.rotation.x = -Math.PI / 2;
-  tempo.position.set(-0.12, 0.101, 0.05);
+  tempo.position.set(-0.12, 0.103, 0.05);
   drum.add(tempo);
   for (let i = 0; i < 8; i++) drum.add(solid(new THREE.BoxGeometry(0.05, 0.02, 0.05), soft(i % 4 ? '#fdf6ea' : '#ff7eb6'), [-0.2 + i * 0.058, 0.105, -0.12]));
   m.drumCover = new THREE.Group();
@@ -363,8 +367,9 @@ export function buildWorld() {
   // ---------- Loft ----------
   // Ceiling = roof, with the stair hut (over the top of the booth stairs) and the roof hatch cut out
   const roofMat = soft(COL.roof);
-  box([4.15, LOFT_CEILING, -1.5], [8.5, ROOF, 1.5], roofMat);
-  box([4.15, LOFT_CEILING, -2.5], [6.9, ROOF, -1.5], roofMat);
+  box([4.15, LOFT_CEILING, -1.35], [8.5, ROOF, 1.5], roofMat);
+  box([4.15, LOFT_CEILING, -1.5], [6.75, ROOF, -1.35], roofMat);
+  box([4.15, LOFT_CEILING, -2.5], [6.75, ROOF, -1.5], roofMat);
   box([4.15, LOFT_CEILING, 1.5], [4.4, ROOF, 2.5], roofMat);
   box([7.1, LOFT_CEILING, 1.5], [8.5, ROOF, 2.5], roofMat); // the opening runs past the first step, so your head clears it
   box([6.75, LOFT_CEILING, -2.5], [6.9, 5.3, -1.5], COL.boothWall); // stair hut
@@ -375,8 +380,8 @@ export function buildWorld() {
   // Steps up to the roof hatch (south side, rising west)
   for (let i = 0; i < 5; i++) box([6.3 - 0.38 * (i + 1), LOFT_FLOOR, 1.5], [6.3 - 0.38 * i, LOFT_FLOOR + 0.29 * (i + 1), 2.5], i % 2 ? '#9c7aa8' : '#a886b4');
   // The roof hatch: heavy, springs shut; hold it (E) while someone goes up, then prop it
-  m.roofLid = box([4.4, LOFT_CEILING, 1.5], [7.1, ROOF, 2.5], soft(COL.woodDark));
-  m.roofLidOpen = add(boxBetween([4.4, ROOF, 2.42], [7.1, ROOF + 1.0, 2.5], soft(COL.woodDark), { collider: false }));
+  m.roofLid = box([4.78, LOFT_CEILING, 1.5], [7.1, ROOF, 2.5], soft(COL.woodDark));
+  m.roofLidOpen = add(boxBetween([4.78, ROOF, 2.42], [7.1, ROOF + 1.0, 2.5], soft(COL.woodDark), { collider: false }));
   m.roofHandle = add(solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), soft('#ffe08a'), [6.8, LOFT_CEILING - 0.08, 2.0]));
   m.roofHandle.rotation.x = Math.PI / 2;
   m.roofHandle.add(new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }))); // fills the ring, so aiming at its middle still finds it
@@ -452,7 +457,7 @@ export function buildWorld() {
     c.fillStyle = g; c.fillRect(12, 62, (w - 24) * level, 22);
   });
   const meter = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: m.meterTex, toneMapped: false }));
-  meter.position.set(0.401, 0.78, 0);
+  meter.position.set(0.404, 0.78, 0);
   meter.rotation.y = Math.PI / 2;
   tx.add(meter);
   tx.add(solid(new THREE.BoxGeometry(0.06, 0.16, 0.16), soft('#ff4d6d'), [0.41, 0.45, 0]));

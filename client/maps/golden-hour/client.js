@@ -52,7 +52,8 @@ export function createMap(ctx) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
-  sun.shadow.bias = -0.0006;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03; // no shadow acne (shimmering stripes), even with the sun this low
   root.add(sun, sun.target);
   const loungeLamp = new THREE.PointLight('#ffcf8a', 7, 9);
   loungeLamp.position.set(0, 2.7, 1);
@@ -824,7 +825,7 @@ export function createMap(ctx) {
       s(new THREE.BoxGeometry(0.08, 0.018, 0.035), part.color, [0, 0.009, -0.006], { emissive: part.color, emissiveIntensity: 0.4 });
     } else if (id === 'songbook-page') {
       s(new THREE.BoxGeometry(0.2, 0.03, 0.26), '#ff7eb6', [0, 0.015, 0]);
-      s(new THREE.BoxGeometry(0.18, 0.032, 0.24), '#fdf6ea', [0.008, 0.015, 0]);
+      s(new THREE.BoxGeometry(0.18, 0.036, 0.24), '#fdf6ea', [0.008, 0.015, 0]);
     } else if (item.record) {
       const i = RECORDS.findIndex((r) => r.id === item.record);
       g.userData.sleeve = s(new THREE.BoxGeometry(0.3, 0.3, 0.01), ['#ff7eb6', '#7cf2d6', '#c9a3ff', '#ffe08a', '#6b8cff', '#ff8c6b'][i % 6], [0, 0.15, 0]);

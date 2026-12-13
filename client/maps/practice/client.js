@@ -28,7 +28,8 @@ export function createMap(ctx) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-  sun.shadow.bias = -0.0006;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03; // no shadow acne (shimmering stripes), even with the sun this low
   root.add(sun);
   const lamp = new THREE.PointLight('#ffcf8a', 9, 9);
   lamp.position.set(1.5, 2.6, 1.5);
@@ -108,10 +109,31 @@ export function createMap(ctx) {
   string(new THREE.Vector3(ROOM - 0.05, H - 0.1, -ROOM + 0.05), new THREE.Vector3(ROOM - 0.05, H - 0.1, ROOM - 0.3));
 
   // ---------- Puzzle objects ----------
-  const door = solid(new THREE.BoxGeometry(1.2, 2.2, 0.1), soft('#ff8c6b'), [0, 1.1, -ROOM + 0.05]);
+  // The door hangs on a hinge at its left edge and swings into the room when it opens,
+  // showing the sunset outside
+  const hinge = new THREE.Group();
+  hinge.position.set(-0.6, 0, -ROOM + 0.05);
+  root.add(hinge);
+  const door = solid(new THREE.BoxGeometry(1.2, 2.2, 0.1), soft('#ff8c6b'), [0.6, 1.1, 0]);
   door.userData = { action: 'open-door', label: 'Door' };
-  root.add(door);
+  hinge.add(door);
   door.add(solid(new THREE.SphereGeometry(0.06, 12, 8), soft('#ffe08a'), [0.45, 1.05, 0.08]));
+  const outsideTex = canvasTexture(128, 256, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#ffcf8a'); g.addColorStop(0.55, '#ff9a7a'); g.addColorStop(0.62, '#ff7eb6'); g.addColorStop(1, '#6b4fa8');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,240,200,0.9)'; c.beginPath(); c.arc(w * 0.62, h * 0.5, 18, 0, Math.PI * 2); c.fill();
+  });
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), new THREE.MeshBasicMaterial({ map: outsideTex, toneMapped: false, color: new THREE.Color(1.3, 1.3, 1.3) }));
+  outside.position.set(0, 1.1, -ROOM + 0.004);
+  outside.visible = false;
+  root.add(outside);
+  const doorSpot = new THREE.Object3D(); // where the door's sounds come from, open or shut
+  doorSpot.position.set(0, 1.1, -ROOM + 0.05);
+  root.add(doorSpot);
+  const doorLight = new THREE.PointLight('#ffb070', 0, 6);
+  doorLight.position.set(0, 1.6, -ROOM + 0.6);
+  root.add(doorLight);
 
   const keypad = solid(new THREE.BoxGeometry(0.3, 0.4, 0.05), soft(KEYPAD_COLORS.locked, { roughness: 0.6 }), [1.0, 1.3, -ROOM + 0.05]);
   keypad.userData = { action: 'use-keypad', label: 'Keypad' };
@@ -176,7 +198,7 @@ export function createMap(ctx) {
     background: '#3b2a5c',
     bounds: roomColliders(ROOM, ROOM_HEIGHT),
     // Named things whose position game sounds come from (game-audio.js)
-    named: { door, keypad, key },
+    named: { door: doorSpot, keypad, key },
     interactables: [door, keypad, key],
     lobbyView: { position: [0, 1.6, 3], lookAt: [0, 1.6, -1] },
 
@@ -185,11 +207,26 @@ export function createMap(ctx) {
       const { puzzle } = next;
       key.visible = !puzzle.keyPickedUpBy;
       keypad.material.color.set(puzzle.keypadSolved ? KEYPAD_COLORS.solved : KEYPAD_COLORS.locked);
-      door.visible = !puzzle.doorOpen;
-      if (puzzle.doorOpen) {
-        const secs = Math.round((next.escapedAt - next.startedAt) / 1000);
-        ctx.toast(`The door is open · you escaped in ${secs}s!`, 0);
-      }
+      outside.visible = puzzle.doorOpen;
+      if (!puzzle.doorOpen) { hinge.rotation.y = 0; doorLight.intensity = 0; }
+    },
+    update(dt) {
+      if (!state?.puzzle.doorOpen) return;
+      const target = -1.75; // about 100 degrees, into the room
+      hinge.rotation.y += (target - hinge.rotation.y) * Math.min(1, dt * 3);
+      doorLight.intensity = 6 * Math.min(1, hinge.rotation.y / target);
+    },
+    ending(s) {
+      const secs = Math.round((s.escapedAt - s.startedAt) / 1000);
+      return {
+        title: 'You escaped!',
+        lines: [
+          'The door swings open onto a warm sunset. Practice room: done.',
+          { text: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, stat: true },
+          'Ready for a real one? Pick Golden Hour in the lobby.',
+        ],
+        delay: 1800,
+      };
     },
     playerTag: (p) => (state?.puzzle.keyPickedUpBy === p.id ? ' 🔑' : ''),
 
@@ -198,7 +235,7 @@ export function createMap(ctx) {
       switch (obj.userData.action) {
         case 'pickup-key': return 'E · Pick up the key';
         case 'use-keypad': return state.puzzle.keypadSolved ? 'Keypad unlocked' : 'E · Use the keypad';
-        case 'open-door': return 'E · Open the door';
+        case 'open-door': return state.puzzle.doorOpen ? '' : 'E · Open the door';
       }
       return '';
     },
