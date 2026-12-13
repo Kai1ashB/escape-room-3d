@@ -8,7 +8,7 @@ const world = buildScene($('game'));
 const { renderer, scene, camera } = world;
 
 // ---------- State ----------
-let mode = 'lobby'; // lobby | play | pause | keypad | chat
+let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat
 let session = null;
 let roomState = null;
 const others = new Map(); // id -> { mesh, target: Vector3, yaw }
@@ -16,7 +16,12 @@ const pending = new Map(); // reqId -> resolve
 let reqSeq = 0;
 const keys = new Set();
 
-const controls = new LookControls(camera, () => updateReleased());
+const IN_GAME = ['play', 'chat', 'keypad'];
+const controls = new LookControls(camera, renderer.domElement, {
+  onLock: () => { if (mode === 'pause' || mode === 'ready') setMode('play'); },
+  // Esc, alt-tab, or anything else that frees the mouse opens the pause menu
+  onUnlock: () => { if (IN_GAME.includes(mode)) openPause(); },
+});
 
 function setMode(next) {
   mode = next;
@@ -29,19 +34,8 @@ function setMode(next) {
   if (next === 'chat') $('chat-input').focus();
   else $('chat-input').blur();
   if (next !== 'play') keys.clear();
-  updateReleased();
 }
-
-function updateReleased() {
-  const el = $('released');
-  const focused = document.hasFocus();
-  el.hidden = !(mode === 'play' && (!controls.inside || !focused));
-  el.textContent = focused
-    ? 'Mouse released · move it back in to keep playing'
-    : 'Click the game to keep playing';
-}
-addEventListener('focus', updateReleased);
-addEventListener('blur', () => { keys.clear(); updateReleased(); });
+addEventListener('blur', () => keys.clear());
 
 // ---------- Lobby ----------
 const nameInput = $('name');
@@ -166,11 +160,16 @@ function enterGame({ you, state }) {
   controls.pitch = 0;
   state.players.forEach(addOther);
   applyState(state);
-  setMode('play');
+  setMode('ready');
+  // The Join/Create click usually still counts as permission to capture the mouse;
+  // if the browser says no, the pause menu offers a button to start.
+  controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
   toast(session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`, 4000);
 }
 
 function leaveGame(status) {
+  setMode('lobby');
+  controls.unlock();
   session?.close();
   session = null;
   for (const id of [...others.keys()]) removeOther(id);
@@ -340,14 +339,27 @@ function sendChat() {
 }
 
 // ---------- Pause menu ----------
-function openPause() {
+function openPause(starting = false) {
+  controls.unlock();
+  $('pause-title').textContent = starting ? 'Ready' : 'Paused';
+  $('resume').textContent = starting ? 'Start playing' : 'Resume';
+  $('pause-hint').textContent = 'Click Resume or press Enter to jump back in';
+  $('pause-hint').classList.remove('error');
   $('sensitivity').value = settings.sensitivity;
   $('sens-value').textContent = `${Number(settings.sensitivity).toFixed(1)}×`;
   $('invert-y').checked = settings.invertY;
   setMode('pause');
 }
 
-$('resume').addEventListener('click', () => setMode('play'));
+async function resume() {
+  if (await controls.lock()) return;
+  // Browsers briefly refuse to re-capture the mouse right after Esc
+  $('pause-hint').textContent = "Couldn't capture the mouse yet. Click Resume again.";
+  $('pause-hint').classList.add('error');
+}
+$('resume').addEventListener('click', resume);
+// Clicking the dimmed game around the menu also resumes
+$('pause').addEventListener('click', (e) => { if (e.target === $('pause')) resume(); });
 $('leave').addEventListener('click', () => leaveGame(''));
 $('copy-link').addEventListener('click', async () => {
   try {
@@ -381,7 +393,7 @@ addEventListener('keydown', (e) => {
 
     case 'chat':
       if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
-      else if (e.key === 'Escape') { e.preventDefault(); $('chat-input').value = ''; setMode('play'); }
+      else if (e.key === 'Escape') { e.preventDefault(); $('chat-input').value = ''; openPause(); }
       return;
 
     case 'keypad':
@@ -389,11 +401,13 @@ addEventListener('keydown', (e) => {
       if (/^[0-9]$/.test(e.key)) keypadPress(e.key);
       else if (e.key === 'Backspace' && !keypadBusy) { entry = entry.slice(0, -1); renderKeypad(); }
       else if (e.key === 'Enter') keypadPress('enter');
-      else if (e.key === 'Escape' || e.code === 'KeyE') setMode('play');
+      else if (e.code === 'KeyE') setMode('play');
+      else if (e.key === 'Escape') openPause();
       return;
 
     case 'pause':
-      if (e.key === 'Escape') setMode('play');
+      // Esc can't re-capture the mouse (browser rule), but Enter can
+      if (e.key === 'Enter') { e.preventDefault(); resume(); }
       return;
 
     case 'play':
@@ -405,7 +419,9 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 renderer.domElement.addEventListener('mousedown', (e) => {
-  if (mode === 'play' && e.button === 0) tryInteract();
+  if (e.button !== 0) return;
+  if (mode === 'play') tryInteract();
+  else if (mode === 'ready') resume();
 });
 
 function escapeHtml(s) {
@@ -443,11 +459,7 @@ renderer.setAnimationLoop(() => {
       camera.position.z = THREE.MathUtils.clamp(camera.position.z, -limit, limit);
     }
   }
-  controls.update(dt);
-
-  const turn = controls.edgeTurn();
-  $('edge-left').style.opacity = turn < 0 ? -turn : 0;
-  $('edge-right').style.opacity = turn > 0 ? turn : 0;
+  controls.update();
 
   const target = mode === 'play' ? currentTarget() : null;
   $('crosshair').classList.toggle('target', Boolean(target));

@@ -40,9 +40,6 @@
       <div id="crosshair"></div>
       <div id="prompt"></div>
       <div id="toast"></div>
-      <div id="released" hidden>Mouse released · move it back in to keep playing</div>
-      <div id="edge-left" class="edge"></div>
-      <div id="edge-right" class="edge"></div>
       <div id="chat">
         <div id="chat-log"></div>
         <input id="chat-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Say something… (Enter to send)" hidden />
@@ -53,9 +50,10 @@
     <!-- Pause menu -->
     <div id="pause" class="screen" hidden>
       <div class="panel">
-        <h2>Paused</h2>
+        <h2 id="pause-title">Paused</h2>
         <p class="note">Room <b id="pause-code"></b> · the game keeps going for everyone else</p>
         <button id="resume" class="primary">Resume</button>
+        <p id="pause-hint" class="note"></p>
         <button id="copy-link">Copy invite link</button>
         <label class="field">
           <span>Mouse sensitivity <b id="sens-value"></b></span>
@@ -76,7 +74,7 @@
           <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
           <button data-key="clear">C</button><button data-key="0">0</button><button data-key="enter">↵</button>
         </div>
-        <p class="note">Type the digits · Enter to submit · Esc to step away</p>
+        <p class="note">Type the digits · Enter to submit · E to step away</p>
       </div>
     </div>
 
