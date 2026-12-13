@@ -1,0 +1,8 @@
+/* Sound settings in the pause menu (built by client/audio-ui.js). The sliders reuse the
+   .field style of the mouse sensitivity slider, two per row to keep the menu short. */
+#pause-audio.audio-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+#pause-audio .field { min-width: 0; }
+#pause-audio .field input[type='range'] { width: 100%; margin: 0; }
+
+/* Several feature sections share the pause menu: let it scroll on short windows */
+#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }

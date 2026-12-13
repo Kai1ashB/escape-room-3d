@@ -6,6 +6,7 @@ import { emit } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor } from './characters.js';
 import { preferredCharacter } from './character-picker.js';
+import './game-audio.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
