@@ -1,0 +1,54 @@
+/* Voice chat: HUD widget (#hud-voice) and pause menu section (#pause-voice) */
+
+#hud-voice {
+  position: absolute; top: 12px; right: 14px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  font-size: 13px; text-shadow: 0 1px 3px #000;
+}
+
+.vc-self {
+  display: flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(10, 10, 14, 0.55); border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.vc-icon { width: 9px; height: 9px; border-radius: 50%; background: #666; flex: none; }
+.vc-self[data-state='ptt'] .vc-icon { background: #e9b44c; }
+.vc-self[data-state='live'] .vc-icon,
+.vc-self[data-state='open'] .vc-icon { background: #3ddc84; }
+.vc-self[data-state='muted'] .vc-icon { background: #f07070; }
+.vc-self[data-state='pending'] .vc-icon { background: #888; animation: vc-pulse 0.8s infinite alternate; }
+.vc-self[data-state='live'] { border-color: #3ddc84; }
+.vc-self.speaking { box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.55); }
+.vc-self.deafened .vc-label { color: #f0a0a0; }
+
+.vc-roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.vc-p { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; opacity: 0.75; transition: background 0.12s, opacity 0.12s; }
+.vc-p.speaking { opacity: 1; background: rgba(61, 220, 132, 0.22); box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.7); }
+.vc-p.silenced { text-decoration: line-through; opacity: 0.5; }
+.vc-p.offline { font-style: italic; }
+.vc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #aaa); }
+.vc-p.speaking .vc-dot { box-shadow: 0 0 6px var(--c, #aaa); }
+
+.vc-note { max-width: 300px; text-align: right; color: #f3c969; }
+.vc-note:empty { display: none; }
+
+/* Any players list can opt in by giving rows data-player-id="<id>" */
+.voice-speaking { text-shadow: 0 0 6px rgba(61, 220, 132, 0.9), 0 1px 3px #000; }
+
+/* Pause menu section */
+.vc-settings { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #333; }
+.vc-title { font-size: 13px; color: #aaa; }
+.vc-buttons { display: flex; gap: 6px; }
+.vc-buttons button { flex: 1; padding: 8px 6px; font-size: 13px; }
+.vc-buttons button.on { border-color: #2f8f62; }
+.vc-buttons button[aria-pressed='true'] { background: #5a2b2b; border-color: #8a3b3b; }
+.vc-modes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.vc-settings .note { text-align: left; }
+.vc-settings .note:empty { display: none; }
+#vc-volumes-box summary { cursor: pointer; font-size: 13px; color: #aaa; }
+#vc-volumes { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; max-height: 160px; overflow-y: auto; }
+
+@keyframes vc-pulse { from { opacity: 0.3; } to { opacity: 1; } }
+
+/* The pause menu grows with feature sections: keep it scrollable on short screens */
+#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }

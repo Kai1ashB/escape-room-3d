@@ -8,6 +8,7 @@ import { characterById, playerColor } from './characters.js';
 import { preferredCharacter } from './character-picker.js';
 import './game-audio.js';
 import { isCrouching } from './movement-browser.js';
+import './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -170,6 +171,7 @@ function onMessage(msg) {
       if (!msg.ok) toast(msg.reason === 'character-taken' ? `${characterById(msg.character)?.name ?? 'That character'} is already taken` : "Couldn't switch character");
       return;
     case 'host-left': return leaveGame('The host left, so the room closed. Create a new room to keep playing.');
+    default: return emit('net:' + msg.t, msg); // feature modules (e.g. voice) handle their own messages
   }
 }
 

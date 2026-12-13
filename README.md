@@ -19,6 +19,7 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | Ctrl or C (hold) | Crouch |
 | E or left click | Interact with what's under the crosshair |
 | Enter or T | Chat |
+| V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
 | Esc | Pause menu (resume, invite link, mouse settings, leave) |
 
 Move the mouse out of the tab to use it elsewhere; move it back in to keep playing.
@@ -58,4 +59,5 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
 | `client/rooms.js` | Room and puzzle rules (unit tested) |
+| `client/voice.js` | Proximity voice chat between players (`voice-logic.js` unit tested, `voice-output.js` audio output) |
 | `test/` | `node --test` tests |

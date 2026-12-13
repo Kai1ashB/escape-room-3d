@@ -60,6 +60,11 @@ export class RoomHost {
         this.broadcast({ t: 'chat', id, name, color, text });
         return;
       }
+      case 'voice': {
+        // Voice chat state (whose mic is on); the audio itself goes directly between players
+        this.broadcast({ t: 'voice', id, micOn: msg.micOn === true }, id);
+        return;
+      }
     }
   }
 
