@@ -1,5 +1,5 @@
 // Room state for the escape room. Kept free of networking code so it can be tested on its own.
-import { CHARACTERS, characterById } from './characters.js';
+import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
 
 export const KEYPAD_CODE = '4721';
 export const MAX_PLAYERS = 6;
@@ -32,7 +32,7 @@ export function createRoom(code) {
 }
 
 // Gives the player the requested character if it's free, otherwise the first free one.
-export function addPlayer(room, id, name, character) {
+export function addPlayer(room, id, name, character, accessory) {
   if (room.players.size >= MAX_PLAYERS) return null;
   const taken = takenCharacters(room);
   const wanted = characterById(character);
@@ -43,6 +43,7 @@ export function addPlayer(room, id, name, character) {
     name: (name || 'Player').slice(0, 20),
     character: pick.id,
     color: pick.color, // derived from the character; kept for chat and older code
+    accessory: sanitizeAccessory(accessory), // one optional accessory on top of the blob
     position: spawnPoint(pick.id),
     rotationY: 0,
   };
@@ -59,6 +60,14 @@ export function chooseCharacter(room, id, character) {
   if (takenCharacters(room, id).has(pick.id)) return { ok: false, reason: 'character-taken' };
   player.character = pick.id;
   player.color = pick.color;
+  return { ok: true };
+}
+
+// Change a player's accessory (anything unknown means none)
+export function chooseAccessory(room, id, accessory) {
+  const player = room.players.get(id);
+  if (!player) return { ok: false, reason: 'not-in-room' };
+  player.accessory = sanitizeAccessory(accessory);
   return { ok: true };
 }
 

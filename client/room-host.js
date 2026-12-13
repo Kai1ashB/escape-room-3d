@@ -1,6 +1,6 @@
 // The authoritative game for one room. It runs in the host player's browser and
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
-import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter } from './rooms.js';
+import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory } from './rooms.js';
 import { characterById } from './characters.js';
 
 const MAX_CHAT = 200;
@@ -22,7 +22,7 @@ export class RoomHost {
     switch (msg.t) {
       case 'join': {
         if (room.players.has(id)) return;
-        const player = addPlayer(room, id, msg.name, msg.character);
+        const player = addPlayer(room, id, msg.name, msg.character, msg.accessory);
         if (!player) return this.send(id, { t: 'rejected', reason: 'room-full' });
         const welcome = { t: 'welcome', you: player, state: snapshot(room) };
         // Tell the player when they didn't get the character they asked for
@@ -51,6 +51,12 @@ export class RoomHost {
         const result = chooseCharacter(room, id, msg.character);
         this.send(id, { t: 'character-result', character: cleanId(msg.character), ...result });
         if (result.ok && player.character !== before) this.broadcast({ t: 'state', state: snapshot(room) });
+        return;
+      }
+      case 'choose-accessory': {
+        const player = room.players.get(id);
+        const before = player.accessory;
+        if (chooseAccessory(room, id, msg.accessory).ok && player.accessory !== before) this.broadcast({ t: 'state', state: snapshot(room) });
         return;
       }
       case 'chat': {

@@ -21,6 +21,8 @@
     "vite": "^6.0.7"
   },
   "dependencies": {
+    "@fontsource/quicksand": "^5.3.1",
+    "@fontsource/righteous": "^5.3.1",
     "peerjs": "^1.5.5"
   }
 }

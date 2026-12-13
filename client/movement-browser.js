@@ -108,15 +108,15 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
 });
 
 // Other players send their eye position; crouching lowers the eye from 1.6 to 1.0 m.
-// The player mesh is 1.6 m tall and centred, so squash it to the eye height and keep its
-// bottom on the feet. Runs before main.js eases the mesh towards o.target.
+// The character model stands on its feet (origin at the feet), so put the feet below the
+// eye and let the model play its crouch pose. Runs before main.js eases the mesh towards
+// o.target.
 function poseOther(o, dt) {
   if (o.eyeY === undefined) return;
   const target = o.crouching ? CROUCH_EYE : STAND_EYE;
   o.eye = THREE.MathUtils.damp(o.eye ?? STAND_EYE, target, 14, dt);
-  const scale = o.eye / STAND_EYE;
-  o.mesh.scale.y = scale;
-  o.target.y = o.eyeY - o.eye + (STAND_EYE / 2) * scale;
+  o.target.y = o.eyeY - o.eye;
+  o.model?.setCrouch((STAND_EYE - o.eye) / (STAND_EYE - CROUCH_EYE));
 }
 
 // ---------- Pause menu: fullscreen + keyboard lock ----------

@@ -14,13 +14,17 @@
 //   keypad-result  { ok }
 //   chat           { id, name, color, text }
 //   character-result { ok, reason?, character }     host's answer to a character switch request
-//   tick           { dt, camera, others, keys }      every frame; others: Map id -> { mesh, target, yaw };
+//   tick           { dt, camera, others, keys }      every frame; others: Map id -> { model, mesh, target, yaw }
+//                                                    (mesh = model.group, origin at the feet);
 //                                                    keys: Set of held e.code values (empty outside play)
 //
 // Events emitted by movement-browser.js (local player only):
 //   jump           {}                               left the ground with a jump
 //   land           { speed }                        touched down; speed = vertical impact in m/s (≥ 1)
 //   step           { sprinting, crouching }         a footstep while moving on the ground
+//
+// Events emitted by voice.js:
+//   voice-speaking { id, speaking }                 a player started or stopped talking
 const handlers = new Map();
 
 export function on(type, fn) {

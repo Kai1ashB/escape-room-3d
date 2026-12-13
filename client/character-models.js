@@ -1,0 +1,304 @@
+// 3D models for the players: blobs in their character's colour, drawn in the look of the
+// map being played (STYLES below; the Sunset Lo-fi blob is the main one), with one optional
+// accessory on top (a scarf, a monocle, ...).
+//
+// createCharacterModel(id, { accessory, style }) returns { group, character, accessory,
+// update(dt), setAccessory(id), setCrouch(0..1), setSpeaking(bool), dispose() }. The group's
+// origin is between the feet and the blob faces -Z, the way the camera looks, so
+// rotation.y = the player's yaw. update() animates from how the group moved since the last
+// frame: a bouncy hop while walking, a goofy side-to-side wobble while sprinting, a stretch
+// in the air, a squash when crouching, plus idle breathing, blinking and a mouth that pops
+// open and flaps while the player talks.
+//
+// renderCharacterPortraits() draws small pictures of the blobs for the menus.
+import * as THREE from 'three';
+import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
+
+const FRONT = -1; // faces point down -Z
+const RADIUS = 0.3; // blob radius
+const BODY = 1.0; // straight part of the capsule: 1.6 m tall in all
+const CENTRE = 0.8;
+const TOP = CENTRE + BODY / 2; // centre of the top cap
+const EYE_Y = 1.2;
+const MOUTH_Y = 1.07;
+const NECK_Y = 0.93;
+const WALK_SPEED = 3; // m/s; faster than ~4 is a sprint (see movement.js)
+
+const materials = new Map();
+function mat(color, opts = {}) {
+  const key = color + JSON.stringify(opts);
+  if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...opts }));
+  return materials.get(key);
+}
+const soft = (color) => mat(color, { roughness: 0.9, flatShading: true });
+function mesh(geo, material, parent, pos, rot, scale) {
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = true;
+  if (pos) m.position.set(...pos);
+  if (rot) m.rotation.set(...rot);
+  if (scale) m.scale.set(...scale);
+  parent?.add(m);
+  return m;
+}
+const sphere = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
+// z of the blob's front surface at height y (k < 1 sits a little inside, for the facets)
+function frontZ(y, k = 1) {
+  const dy = Math.max(0, y - TOP);
+  return FRONT * Math.sqrt(Math.max(0, RADIUS ** 2 - dy ** 2)) * k;
+}
+
+// ---------- Blob looks, one per map style ----------
+// Each builds the body and face into `rig` and returns { eyes, mouth }. Other maps add theirs
+// here (papercraft, clay, comic, ...) matching design/style-explore.
+const STYLES = {
+  // Sunset Lo-fi: a soft faceted low-poly blob, relaxed line eyes and pink headphones
+  lofi(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 12), soft(color), rig, [0, CENTRE, 0]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#2b1f40' });
+    const eyes = [-1, 1].map((s) => mesh(new THREE.CapsuleGeometry(0.02, 0.05, 4, 6), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.93)], [0, 0, Math.PI / 2]));
+    const mouth = mesh(sphere(0.04, 10, 8), mat('#7a2e4a', { roughness: 0.5 }), rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.97)], null, [1, 0.3, 0.4]);
+    mouth.visible = false;
+    // Headphones: everyone's listening to the same playlist
+    mesh(new THREE.TorusGeometry(0.345, 0.03, 6, 16, Math.PI), soft('#f6e6ff'), rig, [0, EYE_Y + 0.06, 0]);
+    for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 10), soft('#ff7eb6'), rig, [s * 0.33, EYE_Y + 0.06, 0], [0, 0, Math.PI / 2]);
+    return { eyes, mouth };
+  },
+};
+export const DEFAULT_STYLE = 'lofi';
+export const STYLE_IDS = Object.keys(STYLES);
+
+// ---------- Accessories: each builds into `p` and may return an animate(t, motion) ----------
+// (or 'hides-eyes' for things worn over the eyes)
+const ACCESSORY_BUILDERS = {
+  none() {},
+  scarf(p) {
+    const knit = soft('#ffd166');
+    mesh(new THREE.TorusGeometry(RADIUS + 0.02, 0.055, 6, 16), knit, p, [0, NECK_Y, 0], [Math.PI / 2, 0, 0]);
+    const tail = new THREE.Group(); tail.position.set(0.14, NECK_Y - 0.02, FRONT * (RADIUS + 0.02)); p.add(tail);
+    mesh(new THREE.BoxGeometry(0.1, 0.3, 0.05), knit, tail, [0, -0.15, 0]);
+    mesh(new THREE.BoxGeometry(0.1, 0.04, 0.055), soft('#e85d75'), tail, [0, -0.26, 0]);
+    // the tail flies out behind when running
+    return (t, m) => {
+      tail.rotation.x = FRONT * -(m.move * 0.7 + m.sprint * 0.5 + Math.sin(t * 9) * 0.12 * m.move);
+      tail.rotation.z = 0.15 + Math.sin(m.phase) * 0.2 * m.sprint;
+    };
+  },
+  monocle(p) {
+    const g = new THREE.Group(); g.position.set(0.1, EYE_Y, frontZ(EYE_Y) + FRONT * 0.025); g.rotation.y = FRONT * 0.25; p.add(g);
+    const gold = mat('#d4a84b', { metalness: 0.6, roughness: 0.3 });
+    mesh(new THREE.TorusGeometry(0.066, 0.012, 8, 24), gold, g);
+    mesh(new THREE.CircleGeometry(0.06, 20), mat('#dff4ff', { transparent: true, opacity: 0.35, roughness: 0.05 }), g, null, [0, Math.PI, 0]);
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push(new THREE.Vector3(0.06 + k * 0.1, -0.06 - k * 0.28 - Math.sin(k * Math.PI) * 0.04, 0)); }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.005, 5), gold, g);
+  },
+  glasses(p) {
+    const g = new THREE.Group(); g.position.set(0, EYE_Y, frontZ(EYE_Y) + FRONT * 0.025); p.add(g);
+    const frame = mat('#3b2a5c');
+    for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(0.062, 0.012, 8, 20), frame, g, [s * 0.1, 0, 0], [0, s * FRONT * 0.25, 0]);
+    mesh(new THREE.BoxGeometry(0.07, 0.012, 0.012), frame, g);
+  },
+  shades(p) {
+    const g = new THREE.Group(); g.position.set(0, EYE_Y + 0.01, frontZ(EYE_Y) + FRONT * 0.025); p.add(g);
+    const lens = mat('#1f1b2e', { roughness: 0.12, metalness: 0.4 });
+    for (const s of [-1, 1]) {
+      const l = new THREE.Group(); l.position.x = s * 0.1; l.rotation.y = FRONT * s * 0.3; g.add(l);
+      mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 20), lens, l, null, [Math.PI / 2, 0, 0], [1.2, 1, 0.85]);
+      mesh(new THREE.CircleGeometry(0.02, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }), l, [-0.03, 0.022, FRONT * 0.012], [0, Math.PI, 0]);
+    }
+    mesh(new THREE.BoxGeometry(0.07, 0.014, 0.014), lens, g);
+    return 'hides-eyes';
+  },
+  bowtie(p) {
+    const g = new THREE.Group(); g.position.set(0, NECK_Y, FRONT * (RADIUS + 0.01)); p.add(g);
+    for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(0.055, 0.12, 4), soft('#c45b8a'), g, [s * 0.06, 0, 0], [0, 0, s * Math.PI / 2]);
+    mesh(sphere(0.028, 8, 6), soft('#a3446f'), g);
+  },
+  bandana(p) {
+    const cloth = soft('#e85d75');
+    mesh(new THREE.TorusGeometry(RADIUS + 0.01, 0.03, 6, 16), cloth, p, [0, NECK_Y + 0.02, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.ConeGeometry(0.16, 0.22, 3), cloth, p, [0, NECK_Y - 0.1, FRONT * (RADIUS + 0.005)], [FRONT * -0.15, 0, Math.PI], [1, 1, 0.25]);
+  },
+  mustache(p) {
+    const g = new THREE.Group(); g.position.set(0, MOUTH_Y + 0.045, frontZ(MOUTH_Y) + FRONT * 0.01); p.add(g);
+    const hair = soft('#5a3a28');
+    for (const s of [-1, 1]) {
+      mesh(sphere(0.05, 10, 6), hair, g, [s * 0.05, 0, 0], [0, 0, s * 0.35], [1.4, 0.55, 0.6]);
+      mesh(sphere(0.025, 8, 6), hair, g, [s * 0.115, 0.03, 0.005], null, [1, 1, 0.6]);
+    }
+    return (t, m) => { g.rotation.z = Math.sin(m.phase * 2) * 0.05 * m.move; };
+  },
+  tophat(p) {
+    const g = new THREE.Group(); g.position.y = 1.63; g.rotation.z = -0.12; p.add(g);
+    mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.025, 16), soft('#2b2340'), g);
+    mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.3, 16), soft('#2b2340'), g, [0, 0.16, 0]);
+    mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.05, 16), soft('#c45b8a'), g, [0, 0.04, 0]);
+    return (t, m) => { g.rotation.z = -0.12 + Math.sin(m.phase) * 0.1 * m.sprint; };
+  },
+  bow(p) {
+    const g = new THREE.Group(); g.position.set(0.12, 1.55, FRONT * 0.1); g.rotation.set(0.2, 0, -0.35); p.add(g);
+    for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(0.07, 0.15, 8), soft('#7cd6c0'), g, [s * 0.075, 0, 0], [0, 0, s * Math.PI / 2]);
+    mesh(sphere(0.035, 8, 6), soft('#5fbfa8'), g);
+  },
+  flower(p) {
+    const g = new THREE.Group(); g.position.set(-0.17, 1.47, FRONT * 0.18); g.rotation.set(0, 0.5, 0.3); p.add(g);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; mesh(sphere(0.045, 8, 6), soft('#ffb3d1'), g, [Math.cos(a) * 0.055, Math.sin(a) * 0.055, 0], null, [1, 1, 0.4]); }
+    mesh(sphere(0.035, 8, 6), soft('#ffd166'), g, [0, 0, FRONT * 0.01]);
+  },
+  sprout(p) {
+    const g = new THREE.Group(); g.position.set(0, 1.57, FRONT * 0.1); p.add(g);
+    mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.18, 6), soft('#3f8a4f'), g, [0, 0.09, 0]);
+    const leaves = [-1, 1].map((s) => {
+      const l = new THREE.Group(); l.position.y = 0.17; g.add(l);
+      mesh(sphere(0.07, 8, 6), soft('#5cc96f'), l, [s * 0.07, 0.02, 0], [0, 0, s * -0.5], [1, 0.35, 0.6]);
+      return { l, s };
+    });
+    return (t, m) => {
+      g.rotation.z = Math.sin(t * 1.7) * 0.1 + Math.sin(m.phase) * 0.25 * m.sprint;
+      for (const { l, s } of leaves) l.rotation.z = s * (Math.sin(t * 2.3) * 0.12 + m.move * 0.25);
+    };
+  },
+  medal(p) {
+    mesh(new THREE.TorusGeometry(RADIUS + 0.005, 0.012, 6, 16), soft('#3d7dd8'), p, [0, NECK_Y, 0], [Math.PI / 2 - 0.25, 0, 0]);
+    const m = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), mat('#f2c14e', { metalness: 0.6, roughness: 0.3, emissive: '#5a4300', emissiveIntensity: 0.3 }), p, [0, NECK_Y - 0.17, FRONT * (RADIUS + 0.02)], [Math.PI / 2, 0, 0]);
+    return (t, mo) => { m.rotation.z = Math.sin(mo.phase) * 0.4 * mo.move; };
+  },
+  blush(p) {
+    for (const s of [-1, 1]) mesh(sphere(0.05, 10, 8), mat('#ff9bb5', { roughness: 0.9, transparent: true, opacity: 0.85 }), p, [s * 0.17, MOUTH_Y + 0.05, frontZ(MOUTH_Y, 0.8)], null, [1, 0.6, 0.3]);
+  },
+};
+
+export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_STYLE } = {}) {
+  const character = characterById(id) ?? CHARACTERS[0];
+  const group = new THREE.Group();
+  group.name = `character:${character.id}`;
+  const rig = new THREE.Group(); // everything that bobs, wobbles and squashes
+  group.add(rig);
+  const { eyes, mouth } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color);
+
+  let worn = new THREE.Group();
+  let animate = null;
+  let accessoryId = 'none';
+  function setAccessory(newId) {
+    rig.remove(worn);
+    worn.traverse((o) => o.geometry?.dispose());
+    worn = new THREE.Group();
+    rig.add(worn);
+    accessoryId = sanitizeAccessory(newId);
+    const extra = ACCESSORY_BUILDERS[accessoryId](worn);
+    animate = typeof extra === 'function' ? extra : null;
+    for (const e of eyes) e.visible = extra !== 'hides-eyes';
+  }
+  setAccessory(accessory);
+
+  let t = Math.random() * 10;
+  const motion = { phase: 0, move: 0, sprint: 0, air: 0 };
+  let crouch = 0, crouchTarget = 0, speaking = false;
+  let blinkIn = 1 + Math.random() * 3, blinkLeft = 0;
+  let lastPos = null, lastY = 0;
+
+  function update(dt) {
+    dt = Math.min(dt, 0.1);
+    t += dt;
+    // How fast did we move? (main.js eases the group towards the network position)
+    const p = group.position;
+    let speed = 0, vy = 0;
+    if (lastPos && dt > 0) { speed = Math.hypot(p.x - lastPos.x, p.z - lastPos.z) / dt; vy = (p.y - lastY) / dt; }
+    lastPos = { x: p.x, z: p.z }; lastY = p.y;
+    motion.move = THREE.MathUtils.damp(motion.move, Math.min(1, speed / WALK_SPEED), 10, dt);
+    motion.sprint = THREE.MathUtils.damp(motion.sprint, THREE.MathUtils.clamp((speed - 3.8) / 1.0, 0, 1), 8, dt);
+    motion.air = THREE.MathUtils.damp(motion.air, Math.abs(vy) > 0.6 ? 1 : 0, 12, dt);
+    if (motion.move > 0.05) motion.phase += dt * (7 + speed * 1.6);
+    crouch = THREE.MathUtils.damp(crouch, crouchTarget, 14, dt);
+    const { phase, move, sprint, air } = motion;
+    const ground = 1 - air;
+
+    // Walking: a bouncy little hop on every step, squashing as it lands
+    const hop = Math.abs(Math.sin(phase));
+    const bob = hop * (0.07 + sprint * 0.06) * move * ground;
+    const squash = (1 - hop) * 0.07 * move * ground;
+    // Sprinting: a goofy side-to-side wobble, with a twist and a big lean
+    const wobble = Math.sin(phase) * sprint;
+    rig.position.y = bob + Math.sin(t * 2.2) * 0.008;
+    rig.position.x = wobble * 0.05;
+    rig.rotation.z = wobble * 0.32 + Math.sin(phase) * 0.05 * move;
+    rig.rotation.y = Math.sin(phase * 0.5) * 0.18 * sprint;
+    rig.rotation.x = FRONT * (move * 0.08 + sprint * 0.12);
+
+    const breathe = 1 + Math.sin(t * 2.2) * 0.012;
+    const stretch = 1 + air * 0.08;
+    const sy = (1 - 0.36 * crouch) * (1 - squash) * stretch * breathe;
+    const sxz = (1 + 0.14 * crouch) * (1 + squash * 0.6) / Math.sqrt(stretch * breathe);
+    rig.scale.set(sxz, sy, sxz);
+
+    // Blink every few seconds (the line eyes squeeze shut)
+    blinkIn -= dt;
+    if (blinkIn <= 0) { blinkLeft = 0.13; blinkIn = 2 + Math.random() * 4; }
+    if (blinkLeft > 0) blinkLeft -= dt;
+    for (const e of eyes) e.scale.set(blinkLeft > 0 ? 0.3 : 1, 1, 1);
+
+    // Talk: a little mouth pops open and flaps with the voice
+    mouth.visible = speaking;
+    if (speaking) mouth.scale.y = 0.25 + Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3)) * 0.85;
+
+    animate?.(t, motion);
+  }
+
+  return {
+    group,
+    character: character.id,
+    get accessory() { return accessoryId; },
+    update,
+    setAccessory,
+    setCrouch(amount) { crouchTarget = THREE.MathUtils.clamp(amount, 0, 1); },
+    get crouch() { return crouch; },
+    get motion() { return { ...motion }; },
+    setSpeaking(on) { speaking = Boolean(on); },
+    get speaking() { return speaking; },
+    dispose() { group.traverse((o) => o.geometry?.dispose()); },
+  };
+}
+
+// The model for a player object from the room state (their character and accessory)
+export const modelForPlayer = (player, style) => createCharacterModel(player?.character, { accessory: player?.accessory, style });
+
+// Small portraits for the menus: { [id]: dataURL }, one per character in `ids`, each wearing
+// `accessory`. Uses one small renderer of its own, kept for the next call (the preview
+// redraws on every change). Returns {} if WebGL isn't available.
+let studio = null;
+function portraitStudio() {
+  if (studio) return studio;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight('#fff4fb', '#b9a3ff', 1.8));
+  const key = new THREE.DirectionalLight('#ffd2b0', 2.2); key.position.set(-1.5, 2.5, -3); scene.add(key);
+  const rim = new THREE.DirectionalLight('#ff9ecb', 1.4); rim.position.set(2, 1.5, 2); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  return (studio = { renderer, scene, camera });
+}
+
+export function renderCharacterPortraits({ size = 160, accessory = 'none', ids = CHARACTERS.map((c) => c.id) } = {}) {
+  const out = {};
+  let s;
+  try { s = portraitStudio(); } catch { return out; }
+  const { renderer, scene, camera } = s;
+  renderer.setSize(size, size, false);
+  for (const id of ids) {
+    const model = createCharacterModel(id, { accessory });
+    model.update(0.016);
+    model.group.rotation.y = -0.4;
+    scene.add(model.group);
+    const box = new THREE.Box3().setFromObject(model.group);
+    const centre = box.getCenter(new THREE.Vector3());
+    const height = Math.max(1.7, box.max.y - box.min.y);
+    camera.position.set(centre.x, centre.y + 0.05, -(height * 1.95));
+    camera.lookAt(centre.x, centre.y, centre.z);
+    renderer.render(scene, camera);
+    out[id] = renderer.domElement.toDataURL('image/png');
+    scene.remove(model.group);
+    model.dispose();
+  }
+  return out;
+}

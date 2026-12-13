@@ -118,3 +118,15 @@ test('leaving tells the others', () => {
   assert.equal(last('a', 'left').id, 'b');
   assert.equal(last('a', 'state').state.players.length, 1);
 });
+
+test('players join with an accessory and can change it; junk is dropped', () => {
+  const { host, last } = setup();
+  host.handle('a', { t: 'join', name: 'Ann', character: 'ember', accessory: 'monocle' });
+  assert.equal(last('a', 'welcome').you.accessory, 'monocle');
+  host.handle('b', { t: 'join', name: 'Bo', character: 'sky', accessory: 'laser-eyes' });
+  assert.equal(last('b', 'welcome').you.accessory, 'none');
+  host.handle('a', { t: 'choose-accessory', accessory: 'scarf' });
+  assert.equal(last('b', 'state').state.players.find((p) => p.id === 'a').accessory, 'scarf');
+  host.handle('a', { t: 'choose-accessory', accessory: { nope: 1 } });
+  assert.equal(last('b', 'state').state.players.find((p) => p.id === 'a').accessory, 'none');
+});

@@ -105,10 +105,10 @@ on('land', ({ speed } = {}) => {
 on('tick', ({ dt, others }) => {
   if (!world || !others) return;
   for (const [id, other] of others) {
-    const p = other.mesh?.position;
+    const p = other.mesh?.position; // the model's feet
     if (!p) continue;
     const step = strides.update(id, [p.x, p.y, p.z], dt);
-    if (step) audio.play(nextRemoteStep(), { ...stepSound(step), position: [p.x, Math.max(0, p.y - 0.7), p.z] });
+    if (step) audio.play(nextRemoteStep(), { ...stepSound(step), position: [p.x, Math.max(0, p.y + 0.1), p.z] });
   }
 });
 

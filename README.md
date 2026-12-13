@@ -53,7 +53,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/scene.js` | The 3D room |
 | `client/controls.js` | FPS mouse look (pointer lock) |
-| `client/characters.js` | The 6 playable characters; `character-picker.js` is the lobby and pause-menu picker |
+| `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen and Ctrl+W guards for movement |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |

@@ -37,7 +37,7 @@
 //   - Chrome's echo cancellation doesn't always cancel audio played through Web Audio;
 //     headphones are recommended until that is solved (e.g. by playing via <audio> sinks)
 import './voice.css';
-import { on } from './events.js';
+import { on, emit } from './events.js';
 import {
   isCaller, micStatus, MIC_LABELS, micOnSignal, micErrorMessage, volumeFor, effectiveGain,
   loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME,
@@ -47,7 +47,7 @@ import { audio } from './audio.js';
 
 const PTT_CODE = 'KeyV';
 const PTT_MODES = ['play', 'keypad']; // where holding V talks (not while typing in chat)
-const HEAD_OFFSET = 0.8; // other players' meshes sit this far below eye level
+const HEAD_OFFSET = 1.6; // other players' models stand on their feet; voices come from eye level
 const CALL_TIMEOUT_MS = 10000;
 const DISCONNECT_GRACE_MS = 5000;
 const RETRY_MS = [1000, 2000, 4000, 8000];
@@ -452,8 +452,9 @@ function applyVolume(rec) {
 }
 
 function positionOf(id) {
-  const p = others?.get(id)?.mesh?.position;
-  return p ? { x: p.x, y: p.y + HEAD_OFFSET, z: p.z } : null;
+  const o = others?.get(id);
+  const p = o?.mesh?.position;
+  return p ? { x: p.x, y: p.y + (o.eye ?? HEAD_OFFSET), z: p.z } : null; // o.eye is lower while crouching
 }
 
 // ---------- Speaking detection ----------
@@ -490,6 +491,7 @@ function measureLevels() {
 // Lets any players list mark speakers: give an element data-player-id="<id>"
 function markSpeaking(id, speaking) {
   if (id == null) return;
+  emit('voice-speaking', { id, speaking }); // the 3D characters move their mouths
   document.querySelectorAll(`[data-player-id="${CSS.escape(String(id))}"]`).forEach((el) => el.classList.toggle('voice-speaking', speaking));
 }
 

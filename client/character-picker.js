@@ -1,12 +1,18 @@
-// Character selection UI: the picker in the lobby and the "Character" section of the pause menu.
-// The lobby choice is remembered in localStorage and sent with the join message; in game,
+// Character UI: the picker in the lobby and the "Character" section of the pause menu.
+// A player picks a character (colour) and, optionally, one accessory to wear (a scarf, a
+// monocle, ...), with a live preview of their blob.
+//
+// Both choices are remembered in localStorage and sent with the join message; in game,
 // picking a free character asks the host ({ t: 'choose-character' }), which answers with
-// 'character-result' and, on success, broadcasts the new room state.
-import { CHARACTERS, DEFAULT_CHARACTER, characterById } from './characters.js';
+// 'character-result' and broadcasts the new room state; the accessory is sent with
+// { t: 'choose-accessory' } and comes back in the room state.
+import { CHARACTERS, DEFAULT_CHARACTER, ACCESSORIES, characterById, accessoryById, sanitizeAccessory } from './characters.js';
 import { on } from './events.js';
+import { renderCharacterPortraits } from './character-models.js';
 import './characters.css';
 
 const STORAGE_KEY = 'player.character';
+const ACCESSORY_KEY = 'player.accessory';
 
 // The character this player would like (their saved choice, or the default)
 export function preferredCharacter() {
@@ -14,16 +20,30 @@ export function preferredCharacter() {
   try { id = localStorage.getItem(STORAGE_KEY); } catch {}
   return characterById(id) ? id : DEFAULT_CHARACTER;
 }
-
+// The accessory this player would like to wear ('none' if they haven't picked one)
+export function preferredAccessory() {
+  try { return sanitizeAccessory(localStorage.getItem(ACCESSORY_KEY)); } catch { return 'none'; }
+}
 function savePreference(id) {
   try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+}
+function saveAccessory(id) {
+  try { localStorage.setItem(ACCESSORY_KEY, sanitizeAccessory(id)); } catch {}
+}
+
+// Plain portraits of each character, drawn once (falls back to the colour dot)
+let portraits = null;
+function portraitFor(id) {
+  if (!portraits) { try { portraits = renderCharacterPortraits(); } catch { portraits = {}; } }
+  return portraits[id];
+}
+function previewOf(character, accessory) {
+  try { return renderCharacterPortraits({ size: 220, accessory, ids: [character] })[character]; } catch { return null; }
 }
 
 // Builds a radio group of swatches. Native radios give arrow-key navigation, skip disabled
 // options, and work with screen readers; the swatch styling lives in characters.css.
 function buildPicker(container, groupName, onPick) {
-  container.classList.add('char-picker');
-  container.innerHTML = '';
   const legend = document.createElement('div');
   legend.className = 'char-legend';
   legend.id = `${groupName}-label`;
@@ -39,6 +59,7 @@ function buildPicker(container, groupName, onPick) {
     label.className = 'char-swatch';
     label.style.setProperty('--char-color', c.color);
     label.dataset.character = c.id;
+    label.title = `${c.name}: ${c.tagline}`;
     const input = document.createElement('input');
     input.type = 'radio';
     input.name = groupName;
@@ -48,6 +69,12 @@ function buildPicker(container, groupName, onPick) {
     body.className = 'char-body';
     body.innerHTML = '<span class="char-dot"></span><span class="char-name"></span><span class="char-owner"></span>';
     body.querySelector('.char-name').textContent = c.name;
+    const portrait = portraitFor(c.id);
+    if (portrait) {
+      const img = document.createElement('img');
+      img.className = 'char-portrait'; img.src = portrait; img.alt = ''; img.draggable = false;
+      body.querySelector('.char-dot').replaceWith(img);
+    }
     label.append(input, body);
     grid.append(label);
     inputs.set(c.id, input);
@@ -56,12 +83,61 @@ function buildPicker(container, groupName, onPick) {
   return inputs;
 }
 
+// Accessory section: a preview of your blob plus a ‹ accessory › cycler.
+// get() returns { character, accessory }; set(id) is called with the newly picked accessory.
+function buildStyle(container, groupName, get, set) {
+  const box = document.createElement('div');
+  box.className = 'char-style';
+  box.innerHTML = `<img class="char-preview" alt="" draggable="false" /><div class="char-slots"><div class="char-slot"><span class="char-slot-name">Wear</span><button type="button" class="char-cycle" data-dir="-1" aria-label="Previous accessory">‹</button><span class="char-slot-value" id="${groupName}-accessory" aria-live="polite"></span><button type="button" class="char-cycle" data-dir="1" aria-label="Next accessory">›</button></div><div class="char-tagline"></div></div>`;
+  for (const b of box.querySelectorAll('.char-cycle')) {
+    b.addEventListener('click', () => {
+      const i = ACCESSORIES.findIndex((a) => a.id === get().accessory);
+      set(ACCESSORIES[(i + Number(b.dataset.dir) + ACCESSORIES.length) % ACCESSORIES.length].id);
+    });
+  }
+  const value = box.querySelector('.char-slot-value');
+  const tagline = box.querySelector('.char-tagline');
+  container.append(box);
+
+  let lastPreview = '';
+  return function render() {
+    const { character, accessory } = get();
+    const c = characterById(character);
+    value.textContent = accessoryById(accessory)?.name ?? 'None';
+    tagline.textContent = `${c.name}: ${c.tagline}`;
+    const key = `${character}:${accessory}`;
+    if (key !== lastPreview) {
+      lastPreview = key;
+      const src = previewOf(character, accessory);
+      const img = box.querySelector('.char-preview');
+      if (src) img.src = src; else img.hidden = true;
+    }
+  };
+}
+
+function setup(container, groupName, onPick) {
+  container.classList.add('char-picker');
+  container.innerHTML = '';
+  return buildPicker(container, groupName, onPick);
+}
+
 // ---------- Lobby ----------
 const lobbyEl = document.getElementById('lobby-character');
-const lobbyInputs = lobbyEl ? buildPicker(lobbyEl, 'lobby-character', savePreference) : new Map();
+let lobbyAccessory = preferredAccessory();
+let renderLobbyStyle = () => {};
+const lobbyInputs = lobbyEl ? setup(lobbyEl, 'lobby-character', (id) => { savePreference(id); renderLobbyStyle(); }) : new Map();
+if (lobbyEl) {
+  renderLobbyStyle = buildStyle(lobbyEl, 'lobby-style', () => ({ character: preferredCharacter(), accessory: lobbyAccessory }), (id) => {
+    lobbyAccessory = sanitizeAccessory(id);
+    saveAccessory(lobbyAccessory);
+    renderLobbyStyle();
+  });
+}
 function syncLobby() {
+  lobbyAccessory = preferredAccessory();
   const input = lobbyInputs.get(preferredCharacter());
   if (input) input.checked = true;
+  renderLobbyStyle();
 }
 syncLobby();
 
@@ -69,9 +145,20 @@ syncLobby();
 const pauseEl = document.getElementById('pause-character');
 let session = null;
 let state = null;
+const me = () => state?.players.find((p) => p.id === session?.selfId);
 const pauseInputs = pauseEl
-  ? buildPicker(pauseEl, 'pause-character', (id) => session?.send({ t: 'choose-character', character: id }))
+  ? setup(pauseEl, 'pause-character', (id) => session?.send({ t: 'choose-character', character: id }))
   : new Map();
+const renderPauseStyle = pauseEl
+  ? buildStyle(pauseEl, 'pause-style', () => ({ character: me()?.character ?? preferredCharacter(), accessory: me()?.accessory ?? 'none' }), (id) => {
+      const accessory = sanitizeAccessory(id);
+      saveAccessory(accessory);
+      const mine = me();
+      if (mine) mine.accessory = accessory; // show it straight away; the host's state confirms it
+      renderPauseStyle();
+      session?.send({ t: 'choose-accessory', accessory });
+    })
+  : () => {};
 if (pauseEl) pauseEl.hidden = true;
 
 // Reflect the room state: my character checked, others' characters disabled with their name
@@ -88,9 +175,10 @@ function syncPause() {
     input.disabled = Boolean(takenBy);
     const label = input.closest('.char-swatch');
     label.classList.toggle('taken', Boolean(takenBy));
-    label.title = takenBy ? `${characterById(id).name} is taken by ${takenBy.name}` : characterById(id).name;
+    label.title = takenBy ? `${characterById(id).name} is taken by ${takenBy.name}` : `${characterById(id).name}: ${characterById(id).tagline}`;
     label.querySelector('.char-owner').textContent = takenBy ? takenBy.name : mine ? 'you' : '';
   }
+  renderPauseStyle();
 }
 
 on('game-enter', (e) => { session = e.session; state = e.state; syncPause(); });

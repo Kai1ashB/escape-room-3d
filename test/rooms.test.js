@@ -50,7 +50,7 @@ test('characters have unique ids, names and colours', () => {
   for (const key of ['id', 'name', 'color']) assert.equal(new Set(CHARACTERS.map((c) => c[key])).size, CHARACTERS.length, key);
   for (const c of CHARACTERS) {
     assert.match(c.color, /^#[0-9a-f]{6}$/);
-    assert.ok('model' in c);
+    assert.ok(typeof c.tagline === 'string' && c.tagline.length > 0, `${c.id} has a tagline`);
   }
 });
 

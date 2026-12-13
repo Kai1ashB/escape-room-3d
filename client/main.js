@@ -1,24 +1,31 @@
 import * as THREE from 'three';
-import { buildScene, playerMesh, ROOM } from './scene.js';
+import '@fontsource/righteous';
+import '@fontsource/quicksand/500.css';
+import '@fontsource/quicksand/700.css';
+import { buildScene, ROOM, KEYPAD_COLORS } from './scene.js';
+import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
-import { emit } from './events.js';
+import { emit, on } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor } from './characters.js';
-import { preferredCharacter } from './character-picker.js';
+import { STAND_EYE } from './movement.js';
+import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import './game-audio.js';
 import { isCrouching } from './movement-browser.js';
 import './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
+// Mouths move while someone talks on voice chat
+on('voice-speaking', ({ id, speaking }) => others.get(id)?.model.setSpeaking(speaking));
 const { renderer, scene, camera } = world;
 
 // ---------- State ----------
 let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat
 let session = null;
 let roomState = null;
-const others = new Map(); // id -> { mesh, target: Vector3, yaw }
+const others = new Map(); // id -> { model, mesh (= model.group, origin at the feet), target: Vector3, yaw }
 const pending = new Map(); // reqId -> resolve
 let reqSeq = 0;
 const keys = new Set();
@@ -109,7 +116,7 @@ async function start(kind, code) {
       session = await joinRoom(code);
     }
     session.onMessage(onMessage);
-    session.send({ t: 'join', name: playerName(), character: preferredCharacter() });
+    session.send({ t: 'join', name: playerName(), character: preferredCharacter(), accessory: preferredAccessory() });
   } catch (err) {
     session = null;
     showLobby(code, errorText(err, code), true);
@@ -214,16 +221,32 @@ function leaveGame(status) {
 // ---------- Other players ----------
 function addOther(p) {
   if (p.id === session?.selfId || others.has(p.id)) return;
-  const mesh = playerMesh(playerColor(p));
-  scene.add(mesh);
-  others.set(p.id, { mesh, target: new THREE.Vector3(), yaw: 0 });
+  const model = modelForPlayer(p);
+  scene.add(model.group);
+  others.set(p.id, { model, mesh: model.group, look: lookKey(p), target: new THREE.Vector3(), yaw: 0 });
   placeOther(p, true);
+}
+
+const lookKey = (p) => `${p.character}:${p.accessory ?? 'none'}`;
+
+// Characters and accessories can change mid-game: swap in the new model where the old one stood
+function swapModel(o, p) {
+  const model = modelForPlayer(p);
+  o.look = lookKey(p);
+  model.group.position.copy(o.mesh.position);
+  model.group.rotation.y = o.yaw;
+  model.setSpeaking(o.model.speaking);
+  scene.remove(o.mesh);
+  o.model.dispose();
+  scene.add(model.group);
+  o.model = model;
+  o.mesh = model.group;
 }
 
 function placeOther(p, snap = false) {
   const o = others.get(p.id);
   if (!o) return;
-  o.target.set(p.position[0], p.position[1] - 0.8, p.position[2]);
+  o.target.set(p.position[0], p.position[1] - STAND_EYE, p.position[2]); // feet
   o.yaw = p.rotationY;
   // movement-browser.js poses the mesh from these (crouched players are shorter)
   o.eyeY = p.position[1];
@@ -235,6 +258,7 @@ function removeOther(id) {
   const o = others.get(id);
   if (!o) return;
   scene.remove(o.mesh);
+  o.model.dispose();
   others.delete(id);
 }
 
@@ -243,11 +267,14 @@ function applyState(state) {
   emit('state', { state });
   const { puzzle } = state;
   world.key.visible = !puzzle.keyPickedUpBy;
-  world.keypad.material.color.set(puzzle.keypadSolved ? '#2a6' : '#222');
+  world.keypad.material.color.set(puzzle.keypadSolved ? KEYPAD_COLORS.solved : KEYPAD_COLORS.locked);
   world.door.visible = !puzzle.doorOpen;
 
-  // Characters can change mid-game: recolour the other players to match
-  for (const p of state.players) others.get(p.id)?.mesh.material?.color.set(playerColor(p));
+  // Characters and accessories can change mid-game: swap the other players' models to match
+  for (const p of state.players) {
+    const o = others.get(p.id);
+    if (o && o.look !== lookKey(p)) swapModel(o, p);
+  }
 
   const hostId = hostPeerId(session.code);
   $('players').innerHTML = state.players
@@ -498,6 +525,7 @@ renderer.setAnimationLoop(() => {
   for (const o of others.values()) {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
     o.mesh.rotation.y = o.yaw;
+    o.model.update(dt);
   }
 
   sendTimer += dt;
@@ -511,5 +539,5 @@ renderer.setAnimationLoop(() => {
     }
   }
 
-  renderer.render(scene, camera);
+  world.render();
 });
