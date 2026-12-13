@@ -5,6 +5,7 @@ What's planned next, in rough order. Check items off as they land.
 ## Design rules
 
 - **Friendly, never creepy or scary.** No horror, jump scares, gore, dark threatening spaces or unsettling audio. Puzzles should feel clever and cosy, not tense.
+- **At least 60 fps for every player.** The game draws once per screen refresh, so faster screens (120, 144 Hz) get smoother play. Graphics **Auto** lowers quality (bloom, resolution, shadows) on computers that can't keep 60. Each new map is checked against this on a real mid-range laptop. Audio only needs position updates at 30 Hz or more (sound itself runs on the browser's audio thread).
 - One main theme across all menus and the HUD: **Sunset Lo-fi** (frosted glass, sunset gradients, soft glow). Each map can have its own look for its 3D room; the explored looks are in `design/style-explore/`.
 
 ## Now
@@ -12,7 +13,7 @@ What's planned next, in rough order. Check items off as they land.
 - [x] **Explore visual styles**: eight looks prototyped (blueprint, papercraft, candy clay, pixel retrotech, rustic adventure, comic pop, sunset lo-fi, atomic lounge).
 - [x] **Blob characters with personality**, drawn in each map's look (the Sunset Lo-fi blob for now: faceted, line eyes, pink headphones). A bouncy hop when walking, a goofy wobble when sprinting, blinking, crouch squash, and a mouth that moves while talking on voice chat.
 - [x] **One accessory per player**: scarf, monocle, glasses, shades, bow tie, bandana, mustache, top hat, bow, flower, sprout, medal or blush, picked with a live preview in the lobby or pause menu.
-- [x] **Sunset Lo-fi as the main theme** everywhere: title screen, lobby, pause menu, HUD, keypad and chat, plus the current room (sunset window, string lights, neon sign). Quality steps down automatically on slow computers (bloom, resolution, shadows).
+- [x] **Sunset Lo-fi as the main theme** everywhere: title screen, lobby, pause menu, HUD, keypad and chat, plus the current room (sunset window, string lights, neon sign). Graphics setting (Auto, High or Low) and an optional frame-rate counter in the pause menu.
 - [x] **Title screen** shows **Multiplayer Escape Rooms**, with **by KDB** in subscript underneath.
 - [ ] **First map: the Lo-fi world** (min 2 players, difficulty 8/10, about 45 minutes for a good team). Story and puzzle plan in `design/maps/`, to be agreed before it's built.
 
@@ -32,6 +33,8 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] Each map gets its own look from the explored styles: Pixel Retrotech, Rustic Adventure, Comic Pop, Atomic Lounge, Blueprint Workshop, Papercraft Diorama, Candy Clay Toybox (more to explore).
 
 ## Later
+
+- [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 
 - [ ] Keep exploring more visual styles for future maps.
 - [ ] More character customization (beyond the one accessory).

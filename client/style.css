@@ -92,6 +92,10 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #prompt:empty { display: none; }
 #toast { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); max-width: 80vw; padding: 9px 24px; border-radius: 999px; text-align: center; font: 400 22px var(--title); color: var(--gold); }
 #toast:empty { display: none; }
+#fps { position: absolute; bottom: 14px; left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); }
+.seg button { flex: 1; padding: 6px 0; border: 0; border-radius: 999px; background: transparent; color: var(--fog); font-size: 13px; }
+.seg button[aria-checked='true'] { background: linear-gradient(90deg, var(--pink), var(--peach)); color: var(--plum); }
 #help { position: absolute; bottom: 14px; right: 16px; padding: 5px 14px; border-radius: 999px; font-size: 12px; opacity: 0.8; }
 
 #chat { position: absolute; left: 16px; bottom: 14px; width: 380px; display: flex; flex-direction: column; gap: 6px; }

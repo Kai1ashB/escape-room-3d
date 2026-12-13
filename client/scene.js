@@ -36,39 +36,80 @@ function solid(geo, material, pos, rot) {
   return m;
 }
 
-// Keeps the game smooth on slower computers: while frames take longer than about 1/30 s on
-// average, step the quality down (bloom off, a lower resolution, then no shadows); with
-// plenty of time to spare, step back up. Level 0 is full quality. Each level gets at least
-// a second and a half before it's judged.
+// Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
+// 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
+// refresh. In 'auto' mode, while more than one frame in ten takes longer than 1/55 s, the
+// quality steps down (bloom off, lower resolution, then no shadows); after a while at a
+// lower level it tries the level above again, and steps back down if that's too slow,
+// waiting longer before the next try. One-off hitches (loading a model, compiling a shader)
+// are ignored. 'high' keeps full quality, 'low' keeps the cheapest.
+export const GRAPHICS_MODES = ['auto', 'high', 'low'];
+const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
+const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
+
 function adaptiveQuality({ renderer, scene, camera, composer, sun, maxRatio }) {
   const LEVELS = [
     { bloom: true, ratio: maxRatio, shadows: true },
     { bloom: false, ratio: maxRatio, shadows: true },
+    { bloom: false, ratio: Math.min(maxRatio, 1.5), shadows: true },
     { bloom: false, ratio: Math.min(maxRatio, 1), shadows: true },
+    { bloom: false, ratio: Math.min(maxRatio, 1), shadows: false },
     { bloom: false, ratio: Math.min(maxRatio, 0.75), shadows: false },
-  ];
-  let level = 0, last = 0, avg = 1 / 60, since = 0;
-  function set(next) {
-    const before = LEVELS[level];
+  ].filter((l, i, all) => i === 0 || JSON.stringify(l) !== JSON.stringify(all[i - 1]));
+  const LOW = LEVELS.length - 1;
+  let mode = GRAPHICS_MODES.includes(localStorage.getItem('graphics.mode')) ? localStorage.getItem('graphics.mode') : 'auto';
+  let level = mode === 'low' ? LOW : 0;
+  let last = 0, frames = 0, slow = 0, hitches = 0, span = 0; // the current judging window
+  let fps = 60, fpsFrames = 0, fpsTime = 0; // shown in the FPS counter
+  let probing = false, retryIn = 15, wait = 0; // trying a higher level, and when to next
+  apply(level, 0);
+
+  function apply(next, before) {
     level = next;
-    const now = LEVELS[level];
+    const now = LEVELS[level], was = LEVELS[before];
     renderer.setPixelRatio(now.ratio);
     composer.setPixelRatio(now.ratio);
-    if (now.shadows !== before.shadows) sun.castShadow = now.shadows;
-    since = 0;
-    avg = 1 / 45;
+    if (now.shadows !== was.shadows) sun.castShadow = now.shadows;
+    frames = slow = hitches = span = 0;
+  }
+  function judge(dt) {
+    span += Math.min(dt, 0.5);
+    if (dt > HITCH) hitches++; // one is a hitch; several in a window means it's just slow
+    else { frames++; if (dt > SLOW) slow++; }
+    if (span < (probing ? 3 : 2)) return;
+    const tooSlow = hitches >= 3 || (frames > 0 && slow / frames > 0.1);
+    if (tooSlow && level < LOW) {
+      if (probing) retryIn = Math.min(retryIn * 2, 240); // that level was too much: wait longer
+      probing = false; wait = 0;
+      apply(level + 1, level);
+    } else {
+      if (probing) { probing = false; retryIn = 15; }
+      frames = slow = hitches = span = 0;
+    }
   }
   return {
     get level() { return level; },
+    get levels() { return LEVELS.length; },
+    get fps() { return fps; },
+    get mode() { return mode; },
+    setMode(next) {
+      if (!GRAPHICS_MODES.includes(next)) return;
+      mode = next;
+      try { localStorage.setItem('graphics.mode', mode); } catch {}
+      apply(mode === 'low' ? LOW : 0, level);
+      probing = false; retryIn = 15; wait = 0;
+    },
     render() {
       const t = performance.now() / 1000;
-      const dt = last ? Math.min(t - last, 1) : 1 / 60;
+      const dt = last ? t - last : 1 / 60;
       last = t;
-      avg += (dt - avg) * Math.min(1, dt * 3); // about a third of a second of smoothing
-      since += dt;
-      if (since > 1.5 && !document.hidden) {
-        if (avg > 1 / 30 && level < LEVELS.length - 1) set(level + 1);
-        else if (avg < 1 / 55 && level > 0 && since > 10) set(level - 1);
+      fpsFrames++; fpsTime += dt;
+      if (fpsTime >= 0.5) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
+      if (document.hidden) { frames = slow = hitches = span = 0; } // background tabs are throttled
+      else if (mode === 'auto') {
+        judge(dt);
+        // after a while at a lower level, see if the one above is fast enough now
+        if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(level - 1, level); }
       }
       if (LEVELS[level].bloom) composer.render();
       else renderer.render(scene, camera);
@@ -77,7 +118,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, sun, maxRatio }) {
 }
 
 export function buildScene(container) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(innerWidth, innerHeight);
   const maxRatio = Math.min(devicePixelRatio, 2);
   renderer.setPixelRatio(maxRatio);
@@ -265,6 +306,6 @@ export function buildScene(container) {
     renderer, scene, camera, door, keypad, key,
     interactables: [door, keypad, key],
     render: () => quality.render(),
-    get quality() { return quality.level; },
+    quality,
   };
 }

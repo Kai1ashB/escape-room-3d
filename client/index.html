@@ -50,6 +50,7 @@
       </div>
       <!-- HUD slots for feature modules -->
       <div id="hud-voice"></div>
+      <div id="fps" class="chip" hidden></div>
       <div id="help" class="chip">WASD move · Shift sprint · Space jump · Ctrl/C crouch · mouse look · E interact · Enter chat · Esc menu</div>
     </div>
 
@@ -71,6 +72,15 @@
           <input id="sensitivity" type="range" min="0.2" max="3" step="0.1" />
         </label>
         <label class="check"><input id="invert-y" type="checkbox" /> Invert vertical look</label>
+        <div class="field">
+          <span>Graphics</span>
+          <div id="graphics-mode" class="seg" role="radiogroup" aria-label="Graphics quality">
+            <button type="button" data-mode="auto" role="radio" title="Full quality, lowered automatically to keep at least 60 fps">Auto</button>
+            <button type="button" data-mode="high" role="radio" title="Always full quality">High</button>
+            <button type="button" data-mode="low" role="radio" title="Always the fastest settings">Low</button>
+          </div>
+        </div>
+        <label class="check"><input id="show-fps" type="checkbox" /> Show frame rate</label>
         <button id="leave" class="danger">Leave room</button>
       </div>
     </div>

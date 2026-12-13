@@ -445,6 +445,29 @@ $('sensitivity').addEventListener('input', (e) => {
   $('sens-value').textContent = `${settings.sensitivity.toFixed(1)}×`;
   settings.save();
 });
+// Graphics: quality mode and an optional frame-rate counter
+const { quality } = world;
+function syncGraphics() {
+  for (const b of document.querySelectorAll('#graphics-mode button')) b.setAttribute('aria-checked', String(b.dataset.mode === quality.mode));
+}
+for (const b of document.querySelectorAll('#graphics-mode button')) b.addEventListener('click', () => { quality.setMode(b.dataset.mode); syncGraphics(); });
+syncGraphics();
+let showFps = localStorage.getItem('graphics.showFps') === '1';
+$('show-fps').checked = showFps;
+$('show-fps').addEventListener('change', (e) => {
+  showFps = e.target.checked;
+  try { localStorage.setItem('graphics.showFps', showFps ? '1' : '0'); } catch {}
+});
+let fpsShownAt = 0;
+function updateFps(now) {
+  $('fps').hidden = !showFps;
+  if (!showFps || now - fpsShownAt < 500) return;
+  fpsShownAt = now;
+  const auto = quality.mode === 'auto' && quality.level > 0 ? ` · auto ${quality.levels - quality.level}/${quality.levels}` : '';
+  $('fps').textContent = `${Math.round(quality.fps)} fps${auto}`;
+}
+if (new URLSearchParams(location.search).has('debug')) (window.__game ??= {}).quality = quality;
+
 $('invert-y').addEventListener('change', (e) => {
   settings.invertY = e.target.checked;
   settings.save();
@@ -540,4 +563,5 @@ renderer.setAnimationLoop(() => {
   }
 
   world.render();
+  updateFps(performance.now());
 });
