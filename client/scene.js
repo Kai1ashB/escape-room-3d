@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 export const ROOM = 4; // half-size of the room in metres
+export const ROOM_HEIGHT = 3; // floor to ceiling
 
 const mat = (color) => new THREE.MeshStandardMaterial({ color });
 
@@ -57,6 +58,7 @@ export function buildScene(container) {
 
   const desk = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.8), mat('#4a3020'));
   desk.position.set(-2.5, 0.4, 1.5);
+  desk.userData.collider = true; // solid: block, stand on top (see movement.js)
   scene.add(desk);
 
   const key = new THREE.Mesh(

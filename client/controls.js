@@ -25,6 +25,8 @@ export class LookControls {
 
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === element;
+      // Some browsers report one bogus jump right after the mouse is captured; skip it
+      this.skipNext = this.locked;
       (this.locked ? onLock : onUnlock)?.();
     });
     document.addEventListener('mousemove', (e) => this.#onMove(e));
@@ -64,6 +66,7 @@ export class LookControls {
 
   #onMove(e) {
     if (!this.enabled || !this.locked) return;
+    if (this.skipNext) { this.skipNext = false; return; }
     const dx = e.movementX, dy = e.movementY;
     if (Math.abs(dx) > MAX_DELTA || Math.abs(dy) > MAX_DELTA) return;
     const k = 0.002 * settings.sensitivity;
