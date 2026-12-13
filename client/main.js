@@ -3,6 +3,7 @@ import { buildScene, playerMesh, ROOM } from './scene.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
 import { emit } from './events.js';
+import './game-audio.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
