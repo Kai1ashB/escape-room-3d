@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Style exploration</title>
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <!-- Title screen -->
+    <div class="screen view-title">
+      <div class="title-card">
+        <div class="title-mark"></div>
+        <h1>Multiplayer<br />Escape Rooms</h1>
+        <p class="byline"><sub>by KDB</sub></p>
+        <div class="menu">
+          <button class="btn primary">Create a room</button>
+          <div class="row"><input value="" placeholder="ROOM CODE" /><button class="btn">Join</button></div>
+          <button class="btn ghost">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-game HUD -->
+    <div class="hud view-game view-pause">
+      <div class="room-tag">Room <b>K7QXM</b></div>
+      <ul class="players">
+        <li><i style="--c:#d55e00"></i>Kai <small>host</small></li>
+        <li class="speaking"><i style="--c:#56b4e9"></i>Rio</li>
+        <li><i style="--c:#009e73"></i>Sam <small>you</small></li>
+      </ul>
+      <div class="voice-pill">Push-to-talk · hold V</div>
+      <div class="crosshair"></div>
+      <div class="prompt"><kbd>E</kbd> Use the keypad</div>
+      <div class="toast">Rio picked up the key</div>
+      <div class="chat">
+        <p><b style="color:#56b4e9">Rio</b> the code is on the painting!</p>
+        <p><b style="color:#d55e00">Kai</b> on it</p>
+      </div>
+      <div class="help"><kbd>WASD</kbd> move <kbd>Space</kbd> jump <kbd>Shift</kbd> sprint <kbd>E</kbd> interact <kbd>Esc</kbd> menu</div>
+    </div>
+
+    <!-- Pause menu -->
+    <div class="screen view-pause">
+      <div class="panel">
+        <h2>Paused</h2>
+        <p class="note">Room <b>K7QXM</b> · the game keeps going for everyone else</p>
+        <button class="btn primary">Resume</button>
+        <button class="btn">Copy invite link</button>
+        <label class="field"><span>Master volume <b>80%</b></span><input type="range" value="80" /></label>
+        <label class="field"><span>Mouse sensitivity <b>1.0×</b></span><input type="range" value="30" /></label>
+        <label class="check"><input type="checkbox" checked /> Invert vertical look</label>
+        <button class="btn danger">Leave room</button>
+      </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
