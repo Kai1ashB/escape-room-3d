@@ -1,6 +1,6 @@
 # Escape Room 3D
 
-A 3D escape room you play together in the browser. Up to 4 players share a room, explore it in first person, and solve puzzles together.
+A 3D escape room you play together in the browser. Up to 6 players, each with their own character, share a room, explore it in first person, and solve puzzles together.
 
 ## Play
 

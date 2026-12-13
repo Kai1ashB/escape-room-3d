@@ -1,8 +1,11 @@
 // The authoritative game for one room. It runs in the host player's browser and
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
-import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot } from './rooms.js';
+import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter } from './rooms.js';
+import { characterById } from './characters.js';
 
 const MAX_CHAT = 200;
+
+const cleanId = (v) => (typeof v === 'string' ? v.slice(0, 32) : null);
 
 export class RoomHost {
   constructor(code, { send, broadcast }) {
@@ -19,9 +22,14 @@ export class RoomHost {
     switch (msg.t) {
       case 'join': {
         if (room.players.has(id)) return;
-        const player = addPlayer(room, id, msg.name);
+        const player = addPlayer(room, id, msg.name, msg.character);
         if (!player) return this.send(id, { t: 'rejected', reason: 'room-full' });
-        this.send(id, { t: 'welcome', you: player, state: snapshot(room) });
+        const welcome = { t: 'welcome', you: player, state: snapshot(room) };
+        // Tell the player when they didn't get the character they asked for
+        if (msg.character != null && msg.character !== player.character) {
+          welcome.characterFallback = { requested: cleanId(msg.character), reason: characterById(msg.character) ? 'taken' : 'unknown' };
+        }
+        this.send(id, welcome);
         this.broadcast({ t: 'joined', player }, id);
         this.broadcast({ t: 'state', state: snapshot(room) }, id);
         return;
@@ -35,6 +43,14 @@ export class RoomHost {
         const result = interact(room, id, msg.action, msg.payload);
         this.send(id, { t: 'result', reqId: msg.reqId, result });
         if (result.ok) this.broadcast({ t: 'state', state: snapshot(room) });
+        return;
+      }
+      case 'choose-character': {
+        const player = room.players.get(id);
+        const before = player.character;
+        const result = chooseCharacter(room, id, msg.character);
+        this.send(id, { t: 'character-result', character: cleanId(msg.character), ...result });
+        if (result.ok && player.character !== before) this.broadcast({ t: 'state', state: snapshot(room) });
         return;
       }
       case 'chat': {

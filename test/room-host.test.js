@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomHost } from '../client/room-host.js';
 import { KEYPAD_CODE } from '../client/rooms.js';
+import { CHARACTERS } from '../client/characters.js';
 
 // A fake transport that records what each player receives
 function setup() {
@@ -54,11 +55,59 @@ test('chat is trimmed, capped and sent to everyone', () => {
   assert.equal(last('b', 'chat').text.length, 200);
 });
 
-test('a fifth player is turned away', () => {
+test('six players fit and a seventh is turned away', () => {
   const { host, last } = setup();
-  for (const id of ['a', 'b', 'c', 'd']) host.handle(id, { t: 'join', name: id });
-  host.handle('e', { t: 'join', name: 'e' });
-  assert.equal(last('e', 'rejected').reason, 'room-full');
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) host.handle(id, { t: 'join', name: id });
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) assert.ok(last(id, 'welcome'), `${id} welcomed`);
+  assert.equal(host.room.players.size, 6);
+  host.handle('g', { t: 'join', name: 'g' });
+  assert.equal(last('g', 'rejected').reason, 'room-full');
+  assert.equal(last('g', 'welcome'), undefined);
+});
+
+test('a requested free character is given without a fallback note', () => {
+  const { host, last } = setup();
+  host.handle('a', { t: 'join', name: 'Ann', character: 'jade' });
+  assert.equal(last('a', 'welcome').you.character, 'jade');
+  assert.equal(last('a', 'welcome').characterFallback, undefined);
+});
+
+test('a taken character falls back to a free one and the welcome says so', () => {
+  const { host, last } = setup();
+  host.handle('a', { t: 'join', name: 'Ann', character: 'ember' });
+  host.handle('b', { t: 'join', name: 'Bo', character: 'ember' });
+  const welcome = last('b', 'welcome');
+  assert.equal(welcome.you.character, 'sky');
+  assert.deepEqual(welcome.characterFallback, { requested: 'ember', reason: 'taken' });
+  host.handle('c', { t: 'join', name: 'Cy', character: 'nope' });
+  assert.equal(last('c', 'welcome').you.character, 'jade');
+  assert.equal(last('c', 'welcome').characterFallback.reason, 'unknown');
+});
+
+test('switching to a free character broadcasts the new state', () => {
+  const { host, last } = setup();
+  host.handle('a', { t: 'join', name: 'Ann', character: 'ember' });
+  host.handle('b', { t: 'join', name: 'Bo', character: 'sky' });
+  host.handle('b', { t: 'choose-character', character: 'orchid' });
+  assert.deepEqual(last('b', 'character-result'), { t: 'character-result', character: 'orchid', ok: true });
+  const bo = last('a', 'state').state.players.find((p) => p.id === 'b');
+  assert.equal(bo.character, 'orchid');
+  assert.equal(bo.color, CHARACTERS.find((c) => c.id === 'orchid').color);
+  host.handle('b', { t: 'chat', text: 'hi' });
+  assert.equal(last('a', 'chat').color, bo.color);
+});
+
+test('switching to a taken or unknown character is rejected', () => {
+  const { host, last, inbox } = setup();
+  host.handle('a', { t: 'join', name: 'Ann', character: 'ember' });
+  host.handle('b', { t: 'join', name: 'Bo', character: 'sky' });
+  const statesBefore = inbox.get('a').filter((m) => m.t === 'state').length;
+  host.handle('b', { t: 'choose-character', character: 'ember' });
+  assert.equal(last('b', 'character-result').reason, 'character-taken');
+  host.handle('b', { t: 'choose-character', character: { evil: true } });
+  assert.equal(last('b', 'character-result').reason, 'unknown-character');
+  assert.equal(host.room.players.get('b').character, 'sky');
+  assert.equal(inbox.get('a').filter((m) => m.t === 'state').length, statesBefore);
 });
 
 test('leaving tells the others', () => {
