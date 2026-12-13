@@ -366,7 +366,7 @@ export function buildWorld() {
   box([4.15, LOFT_CEILING, -1.5], [8.5, ROOF, 1.5], roofMat);
   box([4.15, LOFT_CEILING, -2.5], [6.9, ROOF, -1.5], roofMat);
   box([4.15, LOFT_CEILING, 1.5], [4.4, ROOF, 2.5], roofMat);
-  box([6.8, LOFT_CEILING, 1.5], [8.5, ROOF, 2.5], roofMat);
+  box([7.1, LOFT_CEILING, 1.5], [8.5, ROOF, 2.5], roofMat); // the opening runs past the first step, so your head clears it
   box([6.75, LOFT_CEILING, -2.5], [6.9, 5.3, -1.5], COL.boothWall); // stair hut
   box([6.75, LOFT_CEILING, -1.5], [8.5, 5.3, -1.35], COL.boothWall);
   box([6.75, 5.3, -2.5], [8.5, 5.45, -1.35], roofMat);
@@ -375,9 +375,9 @@ export function buildWorld() {
   // Steps up to the roof hatch (south side, rising west)
   for (let i = 0; i < 5; i++) box([6.3 - 0.38 * (i + 1), LOFT_FLOOR, 1.5], [6.3 - 0.38 * i, LOFT_FLOOR + 0.29 * (i + 1), 2.5], i % 2 ? '#9c7aa8' : '#a886b4');
   // The roof hatch: heavy, springs shut; hold it (E) while someone goes up, then prop it
-  m.roofLid = box([4.4, LOFT_CEILING, 1.5], [6.8, ROOF, 2.5], soft(COL.woodDark));
-  m.roofLidOpen = add(boxBetween([4.4, ROOF, 2.42], [6.8, ROOF + 1.0, 2.5], soft(COL.woodDark), { collider: false }));
-  m.roofHandle = add(solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), soft('#ffe08a'), [6.55, LOFT_CEILING - 0.08, 2.0]));
+  m.roofLid = box([4.4, LOFT_CEILING, 1.5], [7.1, ROOF, 2.5], soft(COL.woodDark));
+  m.roofLidOpen = add(boxBetween([4.4, ROOF, 2.42], [7.1, ROOF + 1.0, 2.5], soft(COL.woodDark), { collider: false }));
+  m.roofHandle = add(solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), soft('#ffe08a'), [6.8, LOFT_CEILING - 0.08, 2.0]));
   m.roofHandle.rotation.x = Math.PI / 2;
   m.roofHandle.add(new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }))); // fills the ring, so aiming at its middle still finds it
   use(m.roofHandle, 'roof-hatch');
@@ -490,7 +490,7 @@ export function buildWorld() {
   use(wheel, 'antenna-wheel');
   wall([7.9, ROOF, 0.4], [8.3, ROOF + 1.0, 0.7]);
   // Prop for the hatch: a brick by the hatch, up top
-  m.brick = add(solid(new THREE.BoxGeometry(0.22, 0.1, 0.11), flat('#ff8c6b'), [7.1, ROOF + 0.05, 2.1]));
+  m.brick = add(solid(new THREE.BoxGeometry(0.22, 0.1, 0.11), flat('#ff8c6b'), [7.4, ROOF + 0.05, 2.1]));
   use(m.brick, 'prop-brick');
   // Fairy lights round the parapet, deck chairs
   stringLights(root, [new THREE.Vector3(4.0, 5.6, -2.7), new THREE.Vector3(8.65, 5.6, -2.7), new THREE.Vector3(8.65, 5.6, 2.7), new THREE.Vector3(4.0, 5.6, 2.7)], '#ffd27a', (m.roofBulbs = []));
