@@ -15,7 +15,7 @@ export const LOFT_FLOOR = 3.15;
 export const LOFT_CEILING = 4.45;
 export const ROOF = 4.6;
 export const LIGHTHOUSE = [-59.8, 0, 23.9]; // bearing 250° from the flat (see data.js)
-export const BOX_SPOTS = [[4.5, -2.1], [5.15, -2.1], [4.45, -1.25], [4.45, -0.3], [8.15, -0.6], [5.4, 1.15], [7.1, 1.15], [4.45, 0.65], [6.3, 1.15]];
+export const BOX_SPOTS = [[4.5, -2.1], [5.15, -2.1], [4.45, -1.25], [4.45, -0.3], [8.15, -0.6], [5.75, 0.85], [7.1, 1.15], [4.45, 0.55], [6.3, 1.15]];
 
 const COL = {
   loungeWall: '#a58fd1', loungeFloor: '#c98f74', ceiling: '#8f7bb8', boothWall: '#6f5a9c', boothFloor: '#4a3a6e',
