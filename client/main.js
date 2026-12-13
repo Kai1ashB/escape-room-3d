@@ -3,6 +3,9 @@ import { buildScene, playerMesh, ROOM } from './scene.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
 import { emit } from './events.js';
+import { MAX_PLAYERS } from './rooms.js';
+import { characterById, playerColor } from './characters.js';
+import { preferredCharacter } from './character-picker.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -103,7 +106,7 @@ async function start(kind, code) {
       session = await joinRoom(code);
     }
     session.onMessage(onMessage);
-    session.send({ t: 'join', name: playerName() });
+    session.send({ t: 'join', name: playerName(), character: preferredCharacter() });
   } catch (err) {
     session = null;
     showLobby(code, errorText(err, code), true);
@@ -139,7 +142,7 @@ function onMessage(msg) {
     case 'rejected':
       session.close();
       session = null;
-      return showLobby('', msg.reason === 'room-full' ? 'That room is full (4 players max).' : msg.reason, true);
+      return showLobby('', msg.reason === 'room-full' ? `That room is full (${MAX_PLAYERS} players max).` : msg.reason, true);
     case 'joined':
       addOther(msg.player);
       emit('player-joined', { player: msg.player });
@@ -160,11 +163,15 @@ function onMessage(msg) {
       pending.get(msg.reqId)?.(msg.result);
       pending.delete(msg.reqId);
       return;
+    case 'character-result':
+      emit('character-result', msg);
+      if (!msg.ok) toast(msg.reason === 'character-taken' ? `${characterById(msg.character)?.name ?? 'That character'} is already taken` : "Couldn't switch character");
+      return;
     case 'host-left': return leaveGame('The host left, so the room closed. Create a new room to keep playing.');
   }
 }
 
-function enterGame({ you, state }) {
+function enterGame({ you, state, characterFallback }) {
   setStatus('');
   $('lobby').hidden = true;
   $('hud').hidden = false;
@@ -180,7 +187,10 @@ function enterGame({ you, state }) {
   // The Join/Create click usually still counts as permission to capture the mouse;
   // if the browser says no, the pause menu offers a button to start.
   controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
-  toast(session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`, 4000);
+  const fallback = characterFallback?.reason === 'taken'
+    ? ` · ${characterById(characterFallback.requested).name} was taken, you're ${characterById(you.character).name}`
+    : '';
+  toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`) + fallback, fallback ? 5000 : 4000);
   emit('game-enter', { session, you, state, world, camera, others });
 }
 
@@ -200,7 +210,7 @@ function leaveGame(status) {
 // ---------- Other players ----------
 function addOther(p) {
   if (p.id === session?.selfId || others.has(p.id)) return;
-  const mesh = playerMesh(p.color);
+  const mesh = playerMesh(playerColor(p));
   scene.add(mesh);
   others.set(p.id, { mesh, target: new THREE.Vector3(), yaw: 0 });
   placeOther(p, true);
@@ -229,12 +239,15 @@ function applyState(state) {
   world.keypad.material.color.set(puzzle.keypadSolved ? '#2a6' : '#222');
   world.door.visible = !puzzle.doorOpen;
 
+  // Characters can change mid-game: recolour the other players to match
+  for (const p of state.players) others.get(p.id)?.mesh.material?.color.set(playerColor(p));
+
   const hostId = hostPeerId(session.code);
   $('players').innerHTML = state.players
     .map((p) => {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);
       const key = puzzle.keyPickedUpBy === p.id ? ' 🔑' : '';
-      return `<span style="color:${p.color}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${key}`;
+      return `<span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${key}`;
     })
     .join('<br>');
 

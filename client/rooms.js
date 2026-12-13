@@ -1,11 +1,21 @@
 // Room state for the escape room. Kept free of networking code so it can be tested on its own.
+import { CHARACTERS, characterById } from './characters.js';
 
 export const KEYPAD_CODE = '4721';
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 6;
 
-const COLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231'];
-// One spawn point per colour slot so players don't start inside each other
-const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2]];
+// One spawn point per character (same order as CHARACTERS). Characters are unique within a
+// room, so players never start inside each other.
+const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2], [-2, 1.6, 3], [2, 1.6, 3]];
+
+export function spawnPoint(characterId) {
+  return [...SPAWNS[Math.max(0, CHARACTERS.findIndex((c) => c.id === characterId))]];
+}
+
+// Character ids in use, optionally ignoring one player
+export function takenCharacters(room, exceptId) {
+  return new Set([...room.players.values()].filter((p) => p.id !== exceptId).map((p) => p.character));
+}
 
 export function createRoom(code) {
   return {
@@ -21,20 +31,35 @@ export function createRoom(code) {
   };
 }
 
-export function addPlayer(room, id, name) {
+// Gives the player the requested character if it's free, otherwise the first free one.
+export function addPlayer(room, id, name, character) {
   if (room.players.size >= MAX_PLAYERS) return null;
-  const used = new Set([...room.players.values()].map((p) => p.color));
-  const slot = Math.max(0, COLORS.findIndex((c) => !used.has(c)));
-  const color = COLORS[slot];
+  const taken = takenCharacters(room);
+  const wanted = characterById(character);
+  const pick = wanted && !taken.has(wanted.id) ? wanted : CHARACTERS.find((c) => !taken.has(c.id));
+  if (!pick) return null;
   const player = {
     id,
     name: (name || 'Player').slice(0, 20),
-    color,
-    position: [...SPAWNS[slot]],
+    character: pick.id,
+    color: pick.color, // derived from the character; kept for chat and older code
+    position: spawnPoint(pick.id),
     rotationY: 0,
   };
   room.players.set(id, player);
   return player;
+}
+
+// Switch a player's character. Returns { ok, reason }; taken or unknown characters are refused.
+export function chooseCharacter(room, id, character) {
+  const player = room.players.get(id);
+  if (!player) return { ok: false, reason: 'not-in-room' };
+  const pick = characterById(character);
+  if (!pick) return { ok: false, reason: 'unknown-character' };
+  if (takenCharacters(room, id).has(pick.id)) return { ok: false, reason: 'character-taken' };
+  player.character = pick.id;
+  player.color = pick.color;
+  return { ok: true };
 }
 
 export function removePlayer(room, id) {

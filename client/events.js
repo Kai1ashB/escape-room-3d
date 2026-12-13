@@ -13,6 +13,7 @@
 //   keypad-key     { key }                          a keypad button was pressed
 //   keypad-result  { ok }
 //   chat           { id, name, color, text }
+//   character-result { ok, reason?, character }     host's answer to a character switch request
 //   tick           { dt, camera, others }            every frame; others: Map id -> { mesh, target, yaw }
 const handlers = new Map();
 
