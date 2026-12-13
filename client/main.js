@@ -3,6 +3,7 @@ import { buildScene, playerMesh, ROOM } from './scene.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
 import { emit } from './events.js';
+import './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -161,6 +162,7 @@ function onMessage(msg) {
       pending.delete(msg.reqId);
       return;
     case 'host-left': return leaveGame('The host left, so the room closed. Create a new room to keep playing.');
+    default: return emit('net:' + msg.t, msg); // feature modules (e.g. voice) handle their own messages
   }
 }
 
