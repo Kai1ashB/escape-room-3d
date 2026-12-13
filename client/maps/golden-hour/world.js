@@ -379,6 +379,7 @@ export function buildWorld() {
   m.roofLidOpen = add(boxBetween([4.4, ROOF, 2.42], [6.8, ROOF + 1.0, 2.5], soft(COL.woodDark), { collider: false }));
   m.roofHandle = add(solid(new THREE.TorusGeometry(0.07, 0.015, 6, 12), soft('#ffe08a'), [6.55, LOFT_CEILING - 0.08, 2.0]));
   m.roofHandle.rotation.x = Math.PI / 2;
+  m.roofHandle.add(new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }))); // fills the ring, so aiming at its middle still finds it
   use(m.roofHandle, 'roof-hatch');
   // June's desk with tomorrow's crossword
   box([7.6, LOFT_FLOOR, 0.2], [8.45, LOFT_FLOOR + 0.55, 1.2], COL.wood);
