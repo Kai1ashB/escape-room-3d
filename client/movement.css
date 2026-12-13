@@ -1,0 +1,3 @@
+/* Movement section of the pause menu (filled in by movement-browser.js) */
+#pause-movement { display: flex; flex-direction: column; gap: 8px; }
+#pause-movement .movement-hint { font-size: 12px; line-height: 1.4; }

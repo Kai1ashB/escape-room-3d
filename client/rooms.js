@@ -42,11 +42,14 @@ export function removePlayer(room, id) {
   if (room.puzzle.keyPickedUpBy === id) room.puzzle.keyPickedUpBy = null;
 }
 
-export function movePlayer(room, id, position, rotationY) {
+// `crouching` is optional (older clients leave it out); anything but a boolean is rejected.
+export function movePlayer(room, id, position, rotationY, crouching) {
   const player = room.players.get(id);
   if (!player) return null;
   if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) return null;
+  if (crouching !== undefined && typeof crouching !== 'boolean') return null;
   player.position = position;
+  if (crouching !== undefined) player.crouching = crouching;
   player.rotationY = Number.isFinite(rotationY) ? rotationY : player.rotationY;
   return player;
 }

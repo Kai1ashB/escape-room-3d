@@ -1,0 +1,210 @@
+// Character controller: walking, sprinting, crouching, jumping and box collisions.
+// Pure logic with no DOM or Three.js, so it runs (and is tested) in Node. The browser
+// side (keys, camera, events, fullscreen) lives in movement-browser.js.
+//
+// Coordinates: metres, y up. A body's `pos` is its FEET (bottom centre); the camera sits
+// at feet + eyeHeight(body). The body is an axis-aligned box: 0.6 x 0.6 footprint
+// (radius 0.3) and `height` tall. Colliders are boxes { min: [x, y, z], max: [x, y, z] }.
+//
+// Tuning (see MOVE below):
+//   walk 3 m/s · sprint 5.1 m/s (1.7x, not while crouched) · crouch 1.5 m/s (0.5x)
+//   standing: body 1.8 m, eye 1.6 m · crouched: body 1.2 m, eye 1.0 m (eye = body - 0.2)
+//   gravity 22 m/s², jump take-off 7 m/s → apex v²/2g ≈ 1.11 m after ≈ 0.32 s,
+//     about 0.64 s in the air and ≈ 1.9 m of travel at walking speed. Tops up to about
+//     1.05 m can be jumped onto (the 0.8 m desk easily; 0.9–1.0 m parkour blocks too).
+//   coyote time 0.1 s (you can still jump just after walking off an edge),
+//   jump buffer 0.15 s (a jump pressed just before landing happens on landing).
+//   Footsteps every 1.4 m walking (≈2.1/s), 1.9 m sprinting (≈2.7/s), 0.9 m crouched (≈1.7/s).
+//
+// stepBody() returns the events of that step so the caller can forward them:
+//   { type: 'jump' } · { type: 'land', speed } (vertical impact m/s) ·
+//   { type: 'step', sprinting, crouching }
+
+export const MOVE = {
+  walkSpeed: 3,
+  sprintMultiplier: 1.7,
+  crouchMultiplier: 0.5,
+  groundAccel: 20, // how quickly ground speed follows the keys (1/s, exponential)
+  airAccel: 3, // steering while airborne (1/s, exponential)
+  gravity: 22,
+  jumpSpeed: 7,
+  maxFallSpeed: 30,
+  coyoteTime: 0.1,
+  jumpBuffer: 0.15,
+  radius: 0.3,
+  standHeight: 1.8,
+  crouchHeight: 1.2,
+  headroom: 0.2, // eye sits this far below the top of the body
+  crouchRate: 14, // pose transition speed (1/s, exponential; ≈95% in 0.2 s)
+  strideWalk: 1.4,
+  strideSprint: 1.9,
+  strideCrouch: 0.9,
+  minLandSpeed: 1, // softer touchdowns (tiny drops) make no 'land' event
+};
+
+export const STAND_EYE = MOVE.standHeight - MOVE.headroom; // 1.6
+export const CROUCH_EYE = MOVE.crouchHeight - MOVE.headroom; // 1.0
+
+const EPS = 1e-4;
+const MAX_SUBSTEP = 0.1; // metres per collision substep, well under the thinnest collider
+
+export function createBody(feet = [0, 0, 0]) {
+  return {
+    pos: [...feet],
+    vel: [0, 0, 0],
+    height: MOVE.standHeight,
+    grounded: true,
+    coyote: MOVE.coyoteTime,
+    jumpBuffer: 0,
+    stride: MOVE.strideWalk * 0.5,
+    crouched: false,
+    sprinting: false,
+  };
+}
+
+export const eyeHeight = (body) => body.height - MOVE.headroom;
+
+// Call when the jump key goes down; the jump happens within the buffer window if possible.
+export function requestJump(body) {
+  body.jumpBuffer = MOVE.jumpBuffer;
+}
+
+// Floor, ceiling and four walls of a room centred on the origin, as thick boxes so
+// nothing can tunnel through them.
+export function roomColliders(half, height, t = 1) {
+  const o = half + t;
+  return [
+    { min: [-o, -t, -o], max: [o, 0, o] }, // floor
+    { min: [-o, height, -o], max: [o, height + t, o] }, // ceiling
+    { min: [-o, -t, -o], max: [-half, height + t, o] }, // west
+    { min: [half, -t, -o], max: [o, height + t, o] }, // east
+    { min: [-o, -t, -o], max: [o, height + t, -half] }, // north
+    { min: [-o, -t, half], max: [o, height + t, o] }, // south
+  ];
+}
+
+function bodyBox(pos, height) {
+  const r = MOVE.radius;
+  return { min: [pos[0] - r, pos[1], pos[2] - r], max: [pos[0] + r, pos[1] + height, pos[2] + r] };
+}
+
+function overlaps(a, b) {
+  for (let i = 0; i < 3; i++) {
+    if (a.min[i] >= b.max[i] - EPS || a.max[i] <= b.min[i] + EPS) return false;
+  }
+  return true;
+}
+
+// How tall the body may be at its current spot before its head meets a collider.
+export function headroomAt(body, colliders) {
+  const r = MOVE.radius;
+  const [x, y, z] = body.pos;
+  let limit = Infinity;
+  for (const c of colliders) {
+    if (x - r >= c.max[0] - EPS || x + r <= c.min[0] + EPS) continue;
+    if (z - r >= c.max[2] - EPS || z + r <= c.min[2] + EPS) continue;
+    if (c.max[1] <= y + EPS) continue; // below the feet
+    limit = Math.min(limit, c.min[1] - y);
+  }
+  return limit;
+}
+
+// Move along one axis and push back out of anything hit. Returns the collider hit, if any.
+function moveAxis(body, axis, d, colliders) {
+  if (!d) return null;
+  body.pos[axis] += d;
+  const r = MOVE.radius;
+  let hit = null;
+  for (const c of colliders) {
+    if (!overlaps(bodyBox(body.pos, body.height), c)) continue;
+    hit = c;
+    if (axis === 1) body.pos[1] = d > 0 ? c.min[1] - body.height : c.max[1];
+    else body.pos[axis] = d > 0 ? c.min[axis] - r : c.max[axis] + r;
+  }
+  return hit;
+}
+
+const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
+
+// input: { move: [x, z] world-space wish direction (length ≤ 1), sprint, crouch }
+export function stepBody(body, input, dt, colliders) {
+  const events = [];
+  const wasGrounded = body.grounded;
+
+  // Pose: shrinking is always allowed; standing up only as far as the space above allows
+  const wantCrouch = Boolean(input.crouch);
+  const target = wantCrouch ? MOVE.crouchHeight : MOVE.standHeight;
+  let next = approach(body.height, target, MOVE.crouchRate, dt);
+  if (Math.abs(next - target) < 0.002) next = target;
+  if (next > body.height) next = Math.max(body.height, Math.min(next, headroomAt(body, colliders)));
+  body.height = next;
+  body.crouched = wantCrouch || body.height < MOVE.standHeight - 0.05;
+
+  // Horizontal speed
+  let [mx, mz] = input.move ?? [0, 0];
+  const len = Math.hypot(mx, mz);
+  if (len > 1) { mx /= len; mz /= len; }
+  const moving = len > 0.01;
+  body.sprinting = Boolean(input.sprint) && !body.crouched && moving;
+  const speed = MOVE.walkSpeed * (body.crouched ? MOVE.crouchMultiplier : body.sprinting ? MOVE.sprintMultiplier : 1);
+  const accel = body.grounded ? MOVE.groundAccel : MOVE.airAccel;
+  body.vel[0] = approach(body.vel[0], mx * speed, accel, dt);
+  body.vel[2] = approach(body.vel[2], mz * speed, accel, dt);
+
+  // Jump (buffered, with coyote time)
+  if (body.jumpBuffer > 0 && (body.grounded || body.coyote > 0)) {
+    body.vel[1] = MOVE.jumpSpeed;
+    body.grounded = false;
+    body.coyote = 0;
+    body.jumpBuffer = 0;
+    events.push({ type: 'jump' });
+  }
+  body.jumpBuffer = Math.max(0, body.jumpBuffer - dt);
+
+  // Gravity: average of old and new velocity gives the exact arc for constant gravity
+  const vy0 = body.vel[1];
+  const vy1 = Math.max(-MOVE.maxFallSpeed, vy0 - MOVE.gravity * dt);
+  body.vel[1] = vy1;
+  const delta = [body.vel[0] * dt, ((vy0 + vy1) / 2) * dt, body.vel[2] * dt];
+
+  // Collide in small substeps, one axis at a time
+  const start = [...body.pos];
+  const steps = Math.min(20, Math.max(1, Math.ceil(Math.max(...delta.map(Math.abs)) / MAX_SUBSTEP)));
+  body.grounded = false;
+  let impact = 0;
+  let verticalStopped = false;
+  for (let s = 0; s < steps; s++) {
+    if (moveAxis(body, 0, delta[0] / steps, colliders)) body.vel[0] = 0;
+    if (moveAxis(body, 2, delta[2] / steps, colliders)) body.vel[2] = 0;
+    if (verticalStopped) continue;
+    const dy = delta[1] / steps;
+    if (moveAxis(body, 1, dy, colliders)) {
+      if (dy < 0) { body.grounded = true; impact = -body.vel[1]; }
+      body.vel[1] = 0;
+      verticalStopped = true;
+    }
+  }
+
+  if (body.grounded) body.coyote = MOVE.coyoteTime;
+  else body.coyote = Math.max(0, body.coyote - dt);
+
+  if (body.grounded && !wasGrounded && impact >= MOVE.minLandSpeed) {
+    events.push({ type: 'land', speed: +impact.toFixed(2) });
+    body.stride = 0;
+  }
+
+  // Footsteps
+  const travelled = Math.hypot(body.pos[0] - start[0], body.pos[2] - start[2]);
+  if (body.grounded && moving && travelled > 1e-4) {
+    const stride = body.crouched ? MOVE.strideCrouch : body.sprinting ? MOVE.strideSprint : MOVE.strideWalk;
+    body.stride += travelled;
+    if (body.stride >= stride) {
+      body.stride %= stride;
+      events.push({ type: 'step', sprinting: body.sprinting, crouching: body.crouched });
+    }
+  } else if (body.grounded && !moving) {
+    body.stride = MOVE.strideWalk * 0.5; // first step comes soon after setting off
+  }
+
+  return events;
+}

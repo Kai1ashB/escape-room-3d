@@ -13,7 +13,13 @@
 //   keypad-key     { key }                          a keypad button was pressed
 //   keypad-result  { ok }
 //   chat           { id, name, color, text }
-//   tick           { dt, camera, others }            every frame; others: Map id -> { mesh, target, yaw }
+//   tick           { dt, camera, others, keys }      every frame; others: Map id -> { mesh, target, yaw };
+//                                                    keys: Set of held e.code values (empty outside play)
+//
+// Events emitted by movement-browser.js (local player only):
+//   jump           {}                               left the ground with a jump
+//   land           { speed }                        touched down; speed = vertical impact in m/s (≥ 1)
+//   step           { sprinting, crouching }         a footstep while moving on the ground
 const handlers = new Map();
 
 export function on(type, fn) {

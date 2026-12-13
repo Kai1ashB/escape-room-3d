@@ -14,11 +14,16 @@ A 3D escape room you play together in the browser. Up to 4 players share a room,
 | --- | --- |
 | Mouse | Look around (no clicking needed; hold the mouse near the left or right edge to keep turning) |
 | W A S D / arrows | Move |
+| Shift (hold) | Sprint |
+| Space | Jump (you can jump onto the desk) |
+| Ctrl or C (hold) | Crouch |
 | E or left click | Interact with what's under the crosshair |
 | Enter or T | Chat |
 | Esc | Pause menu (resume, invite link, mouse settings, leave) |
 
 Move the mouse out of the tab to use it elsewhere; move it back in to keep playing.
+
+In a normal browser window Ctrl+W closes the tab, even mid-game, and websites can't stop it. Crouch with **C** instead, or use **Fullscreen** in the pause menu: in Chrome and Edge the game can then keep Ctrl+W. The game also asks before the tab closes while you're in a room.
 
 ## How multiplayer works
 
@@ -48,6 +53,8 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/main.js` | Game loop, lobby, HUD, keypad, chat, pause menu |
 | `client/scene.js` | The 3D room |
 | `client/controls.js` | Free-mouse look controls |
+| `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
+| `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen and Ctrl+W guards for movement |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
 | `client/rooms.js` | Room and puzzle rules (unit tested) |

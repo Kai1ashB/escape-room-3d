@@ -3,6 +3,7 @@ import { buildScene, playerMesh, ROOM } from './scene.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
 import { emit } from './events.js';
+import { isCrouching } from './movement-browser.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -211,6 +212,9 @@ function placeOther(p, snap = false) {
   if (!o) return;
   o.target.set(p.position[0], p.position[1] - 0.8, p.position[2]);
   o.yaw = p.rotationY;
+  // movement-browser.js poses the mesh from these (crouched players are shorter)
+  o.eyeY = p.position[1];
+  o.crouching = p.crouching === true;
   if (snap) o.mesh.position.copy(o.target);
 }
 
@@ -459,35 +463,20 @@ function toast(text, ms = 2500) {
 
 // ---------- Main loop ----------
 const clock = new THREE.Clock();
-const SPEED = 3;
 let sendTimer = 0;
 let lastSent = '';
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
 
-  if (mode === 'play') {
-    const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-    const r = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
-    if (f || r) {
-      const [fx, fz] = controls.forward();
-      const [rx, rz] = controls.right();
-      let dx = fx * f + rx * r, dz = fz * f + rz * r;
-      const len = Math.hypot(dx, dz);
-      camera.position.x += (dx / len) * SPEED * dt;
-      camera.position.z += (dz / len) * SPEED * dt;
-      const limit = ROOM - 0.3;
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -limit, limit);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -limit, limit);
-    }
-  }
+  // Walking, jumping, crouching and collisions run in movement-browser.js on 'tick'
   controls.update();
 
   const target = mode === 'play' ? currentTarget() : null;
   $('crosshair').classList.toggle('target', Boolean(target));
   $('prompt').textContent = promptFor(target);
 
-  emit('tick', { dt, camera, others });
+  emit('tick', { dt, camera, others, keys });
 
   for (const o of others.values()) {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
@@ -497,7 +486,7 @@ renderer.setAnimationLoop(() => {
   sendTimer += dt;
   if (session && roomState && sendTimer > 0.05) {
     sendTimer = 0;
-    const msg = { t: 'move', position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3) };
+    const msg = { t: 'move', position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
     const key = JSON.stringify(msg);
     if (key !== lastSent) {
       lastSent = key;

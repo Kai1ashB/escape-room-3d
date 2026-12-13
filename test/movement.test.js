@@ -1,0 +1,234 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MOVE, STAND_EYE, CROUCH_EYE, createBody, stepBody, requestJump, roomColliders, eyeHeight,
+} from '../client/movement.js';
+import { createRoom, addPlayer, movePlayer } from '../client/rooms.js';
+import { RoomHost } from '../client/room-host.js';
+
+const DT = 1 / 120;
+const room = roomColliders(4, 3);
+const box = (min, max) => ({ min, max });
+
+// Run the controller for `seconds`, collecting events; `input` may be a function of time
+function run(body, input, seconds, colliders = room, onStep) {
+  const events = [];
+  const n = Math.round(seconds / DT);
+  for (let i = 0; i < n; i++) {
+    const inp = typeof input === 'function' ? input(i * DT) : input;
+    events.push(...stepBody(body, inp, DT, colliders));
+    onStep?.(body);
+  }
+  return events;
+}
+const idle = { move: [0, 0] };
+const types = (events) => events.map((e) => e.type);
+
+test('standing still on the floor stays put with eye at 1.6 m', () => {
+  const body = createBody([0, 0, 0]);
+  const events = run(body, idle, 1);
+  assert.deepEqual(events, []);
+  assert.ok(body.grounded);
+  assert.ok(Math.abs(body.pos[1]) < 1e-9);
+  assert.equal(eyeHeight(body), STAND_EYE);
+});
+
+test('jump reaches the documented apex and comes back down', () => {
+  const body = createBody([0, 0, 0]);
+  requestJump(body);
+  let apex = 0;
+  const events = run(body, idle, 1.2, room, (b) => { apex = Math.max(apex, b.pos[1]); });
+  const expected = MOVE.jumpSpeed ** 2 / (2 * MOVE.gravity);
+  assert.ok(Math.abs(apex - expected) < 0.02, `apex ${apex} vs ${expected}`);
+  assert.ok(apex > 1.05 && apex < 1.2, `apex ${apex} within the platform-friendly range`);
+  assert.deepEqual(types(events), ['jump', 'land']);
+  assert.ok(events[1].speed > 6, `landing speed ${events[1].speed}`);
+  assert.ok(body.grounded && Math.abs(body.pos[1]) < 1e-9);
+});
+
+test('cannot jump in mid-air, and holding nothing does not repeat jumps', () => {
+  const body = createBody([0, 0, 0]);
+  requestJump(body);
+  run(body, idle, 0.3);
+  requestJump(body); // pressed again near the apex: too early to buffer
+  const events = run(body, idle, 1);
+  assert.deepEqual(types(events), ['land']);
+});
+
+test('jump buffering: pressing just before landing jumps on landing', () => {
+  const body = createBody([0, 1.1, 0]); // falling from 1.1 m (≈0.32 s to land)
+  run(body, idle, 0.22);
+  assert.ok(!body.grounded);
+  requestJump(body);
+  const events = run(body, idle, 0.2);
+  assert.deepEqual(types(events), ['land', 'jump']);
+});
+
+test('coyote time: a jump just after walking off an edge still works, later does not', () => {
+  const ledge = [...room, box([-1, 0, -1], [1, 1, 1])];
+  const offEdge = (extra) => {
+    const body = createBody([0.9, 1, 0]);
+    run(body, { move: [1, 0] }, 0.2, ledge); // walks off the +x edge (at x = 1.3)
+    let t = 0;
+    while (body.grounded) { stepBody(body, { move: [1, 0] }, DT, ledge); t += DT; assert.ok(t < 1); }
+    run(body, { move: [1, 0] }, extra, ledge);
+    requestJump(body);
+    return types(run(body, idle, 0.05, ledge));
+  };
+  assert.deepEqual(offEdge(0.05), ['jump']);
+  assert.deepEqual(offEdge(0.15), []); // still well above the floor, so no buffered jump yet either
+});
+
+test('lands on top of a box', () => {
+  const crate = box([-0.5, 0, -0.5], [0.5, 0.9, 0.5]);
+  const body = createBody([0, 1.15, 0]);
+  const events = run(body, idle, 1, [...room, crate]);
+  assert.deepEqual(types(events), ['land']);
+  assert.ok(Math.abs(body.pos[1] - 0.9) < 1e-9, `feet at ${body.pos[1]}`);
+});
+
+test('a running jump gets onto a 1.0 m platform (and the 0.8 m desk)', () => {
+  for (const top of [0.8, 1.0]) {
+    const platform = box([-0.5, 0, -2], [0.5, top, -1]);
+    const body = createBody([0, 0, 0]);
+    run(body, { move: [0, -1] }, 0.6, [...room, platform]); // walk up to it (blocked at z = -0.7)
+    assert.ok(Math.abs(body.pos[2] - -0.7) < 1e-9, `blocked at the side, z ${body.pos[2]}`);
+    requestJump(body);
+    run(body, { move: [0, -1] }, 0.5, [...room, platform]);
+    run(body, idle, 0.5, [...room, platform]);
+    assert.ok(body.grounded && Math.abs(body.pos[1] - top) < 1e-9, `on the ${top} m top: feet ${body.pos[1]}`);
+  }
+});
+
+test('a box blocks walking into its side, and the walls stop you too', () => {
+  const crate = box([1, 0, -1], [2, 1, 1]);
+  const body = createBody([0, 0, 0]);
+  run(body, { move: [1, 0] }, 1, [...room, crate]);
+  assert.ok(Math.abs(body.pos[0] - (1 - MOVE.radius)) < 1e-9, `x ${body.pos[0]}`);
+  assert.ok(Math.abs(body.pos[1]) < 1e-9);
+
+  const walker = createBody([0, 0, 0]);
+  run(walker, { move: [0, -1] }, 3);
+  assert.ok(Math.abs(walker.pos[2] - (-4 + MOVE.radius)) < 1e-9, `z ${walker.pos[2]}`);
+});
+
+test('sliding along a wall keeps the other direction of motion', () => {
+  const body = createBody([0, 0, 3.6]);
+  run(body, { move: [Math.SQRT1_2, Math.SQRT1_2] }, 0.5);
+  assert.ok(Math.abs(body.pos[2] - 3.7) < 1e-9);
+  assert.ok(body.pos[0] > 0.8, `slid along x to ${body.pos[0]}`);
+});
+
+test('bumps head on the underside of a low beam', () => {
+  const beam = box([-1, 2.2, -1], [1, 2.4, 1]);
+  const body = createBody([0, 0, 0]);
+  requestJump(body);
+  let apex = 0;
+  const events = run(body, idle, 1, [...room, beam], (b) => { apex = Math.max(apex, b.pos[1]); });
+  assert.ok(Math.abs(apex - (2.2 - MOVE.standHeight)) < 1e-6, `apex ${apex}`);
+  assert.deepEqual(types(events), ['jump', 'land']);
+});
+
+test('crouching lowers the eye smoothly to about 1.0 m and standing restores it', () => {
+  const body = createBody([0, 0, 0]);
+  stepBody(body, { move: [0, 0], crouch: true }, DT, room);
+  const mid = eyeHeight(body);
+  assert.ok(mid < STAND_EYE && mid > CROUCH_EYE, `transitions gradually (${mid})`);
+  run(body, { move: [0, 0], crouch: true }, 0.5);
+  assert.equal(eyeHeight(body), CROUCH_EYE);
+  assert.ok(body.crouched);
+  run(body, idle, 0.5);
+  assert.equal(eyeHeight(body), STAND_EYE);
+  assert.ok(!body.crouched);
+});
+
+test('cannot stand up under a low obstacle, stands once clear of it', () => {
+  const shelf = box([-1, 1.4, -1], [1, 1.6, 1]);
+  const body = createBody([2, 0, 0]);
+  run(body, { move: [-1, 0], crouch: true }, 1.2, [...room, shelf]); // crawl under
+  assert.ok(body.pos[0] < 0.5, `under the shelf at x ${body.pos[0]}`);
+  run(body, idle, 1, [...room, shelf]); // let go of crouch
+  assert.ok(body.pos[1] + body.height <= 1.4 + 1e-9, `head ${body.pos[1] + body.height} stays under 1.4`);
+  assert.ok(body.crouched, 'still counts as crouched');
+  // Sprinting is not allowed while stuck crouched either
+  run(body, { move: [1, 0], sprint: true }, 0.05, [...room, shelf]);
+  assert.ok(!body.sprinting);
+  run(body, { move: [1, 0] }, 1.5, [...room, shelf]); // walk out
+  run(body, idle, 0.5, [...room, shelf]);
+  assert.equal(body.height, MOVE.standHeight);
+  assert.ok(!body.crouched);
+});
+
+const distance = (input, seconds = 1) => {
+  const body = createBody([-3, 0, 0]);
+  run(body, input, seconds);
+  return body.pos[0] + 3;
+};
+
+test('sprint is faster than walking, crouching is slower', () => {
+  const walk = distance({ move: [1, 0] });
+  const sprint = distance({ move: [1, 0], sprint: true });
+  const crouch = distance({ move: [1, 0], crouch: true });
+  assert.ok(walk > 2.7 && walk < 3, `walk ${walk}`);
+  assert.ok(sprint > walk * 1.6, `sprint ${sprint} vs walk ${walk}`);
+  assert.ok(crouch < walk * 0.6, `crouch ${crouch} vs walk ${walk}`);
+});
+
+test('no sprinting while crouched', () => {
+  const crouch = distance({ move: [1, 0], crouch: true });
+  const both = distance({ move: [1, 0], crouch: true, sprint: true });
+  assert.ok(Math.abs(both - crouch) < 1e-9, `crouch+sprint ${both} vs crouch ${crouch}`);
+});
+
+test('diagonal input is not faster than straight', () => {
+  const body = createBody([0, 0, 0]);
+  run(body, { move: [1, 1] }, 0.5);
+  const d = Math.hypot(body.pos[0], body.pos[2]);
+  assert.ok(d < 1.5 + 1e-6, `diagonal ${d}`);
+});
+
+test('footsteps follow a natural cadence and stop when standing still', () => {
+  const walk = run(createBody([-3, 0, 0]), { move: [1, 0] }, 2).filter((e) => e.type === 'step');
+  assert.ok(walk.length >= 4 && walk.length <= 5, `${walk.length} steps in 2 s of walking`);
+  assert.ok(walk.every((e) => e.sprinting === false && e.crouching === false));
+  const sprint = run(createBody([-3, 0, 0]), { move: [1, 0], sprint: true }, 1.2).filter((e) => e.type === 'step');
+  assert.ok(sprint.length >= 3, `${sprint.length} steps in 1.2 s of sprinting`);
+  assert.ok(sprint.every((e) => e.sprinting));
+  const crouch = run(createBody([-3, 0, 0]), { move: [1, 0], crouch: true }, 2).filter((e) => e.type === 'step');
+  assert.ok(crouch.length >= 3 && crouch.every((e) => e.crouching));
+  assert.equal(run(createBody(), idle, 2).length, 0);
+  // No footsteps in the air
+  const air = createBody([-3, 0, 0]);
+  requestJump(air);
+  const jumpEvents = run(air, { move: [1, 0] }, 0.6);
+  assert.deepEqual(types(jumpEvents), ['jump']);
+});
+
+// ---------- Network: crouching travels in move messages ----------
+test('movePlayer accepts a boolean crouching and rejects anything else', () => {
+  const r = createRoom('ABC');
+  addPlayer(r, 'a', 'A');
+  assert.equal(movePlayer(r, 'a', [0, 1, 0], 0, true).crouching, true);
+  assert.equal(movePlayer(r, 'a', [0, 1.6, 0], 0, false).crouching, false);
+  movePlayer(r, 'a', [0, 1, 0], 0, true);
+  assert.equal(movePlayer(r, 'a', [0, 1, 1], 0).crouching, true, 'left out: unchanged');
+  for (const bad of ['yes', 1, null, {}]) {
+    assert.equal(movePlayer(r, 'a', [9, 9, 9], 0, bad), null, `rejects ${JSON.stringify(bad)}`);
+  }
+  assert.deepEqual(r.players.get('a').position, [0, 1, 1]);
+});
+
+test('the room host broadcasts crouching to the other players', () => {
+  const inbox = [];
+  const host = new RoomHost('ABCDE', {
+    send: () => {},
+    broadcast: (msg, except) => { if (except !== 'a') inbox.push(msg); }, // what Ann receives
+  });
+  host.handle('a', { t: 'join', name: 'Ann' });
+  host.handle('b', { t: 'join', name: 'Bo' });
+  host.handle('b', { t: 'move', position: [1, 1, 1], rotationY: 0, crouching: true });
+  const moved = inbox.filter((m) => m.t === 'moved').at(-1);
+  assert.equal(moved.player.crouching, true);
+  host.handle('b', { t: 'move', position: [1, 1, 1], rotationY: 0, crouching: 'nope' });
+  assert.equal(inbox.filter((m) => m.t === 'moved').length, 1, 'invalid move not broadcast');
+});
