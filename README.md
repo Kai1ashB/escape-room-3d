@@ -16,13 +16,18 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | W A S D / arrows | Move |
 | Shift (hold) | Sprint |
 | Space | Jump (you can jump onto the desk) |
-| Ctrl or C (hold) | Crouch |
+| C (hold) | Crouch (Ctrl too in fullscreen) |
 | E or left click | Interact with what's under the crosshair |
 | Enter or T | Chat |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, fullscreen, leave |
+| Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, graphics, fullscreen, leave |
 
-In a normal browser window Ctrl+W closes the tab, even mid-game, and websites can't stop it. Crouch with **C** instead, or use **Fullscreen** in the pause menu: in Chrome and Edge the game can then keep Ctrl+W. The game also asks before the tab closes while you're in a room.
+Crouch is **C**, not Ctrl: in a normal browser window Ctrl+W closes the tab and websites can't stop it. In **Fullscreen** (pause menu) Chrome and Edge give the game every key, so Ctrl crouches there too. While you're in a room the game also blocks other browser shortcuts (find, zoom, the Alt menu), keeps the back button or swipe from leaving the room, and asks before the tab closes.
+
+Two shortcuts belong to the operating system, so no web page can block them: on Windows,
+pressing Shift five times in a row offers to turn on **Sticky Keys** (switch off its keyboard
+shortcut in Settings › Accessibility › Keyboard if it pops up while sprinting), and the
+Windows/Cmd key always goes to the system.
 
 ## How multiplayer works
 
@@ -55,7 +60,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
-| `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen and Ctrl+W guards for movement |
+| `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
 | `client/rooms.js` | Room and puzzle rules (unit tested) |

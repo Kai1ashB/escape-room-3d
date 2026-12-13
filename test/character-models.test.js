@@ -97,7 +97,7 @@ test('crouching squashes the blob, standing restores it', () => {
   assert.ok(bounds(m.group).max.y < standing * 0.75);
   m.setCrouch(0);
   for (let i = 0; i < 60; i++) m.update(1 / 60);
-  assert.ok(Math.abs(bounds(m.group).max.y - standing) < 0.04);
+  assert.ok(Math.abs(bounds(m.group).max.y - standing) < 0.06); // idle breathing is ±1.2%
 });
 
 test('talking opens a flapping mouth', () => {

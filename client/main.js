@@ -522,6 +522,7 @@ function escapeHtml(s) {
 }
 
 let toastTimer;
+on('toast', ({ text, ms }) => toast(text, ms));
 function toast(text, ms = 2500) {
   $('toast').textContent = text;
   clearTimeout(toastTimer);

@@ -1,11 +1,19 @@
 // Browser side of movement: reads the keys, runs the controller in movement.js every
-// frame, moves the camera, poses other players' meshes, and guards against Ctrl+W.
+// frame, moves the camera, poses other players' meshes, and keeps browser shortcuts from
+// getting in the way of the game.
 //
-// Keys: WASD/arrows move · Shift (hold) sprint · Space jump · Ctrl or C (hold) crouch.
-// Ctrl+W closes the tab in a normal browser window and pages cannot stop it, so C also
-// crouches, other Ctrl shortcuts are blocked while playing, leaving asks for confirmation,
-// and the pause menu offers fullscreen with keyboard lock (Chrome/Edge), which lets the
-// game keep Ctrl+W.
+// Keys: WASD/arrows move · Shift (hold) sprint · Space jump · C (hold) crouch.
+//
+// Browser shortcuts the game guards against while you're in a room:
+// - Ctrl isn't a game key, because Ctrl+W (close tab), Ctrl+T, Ctrl+N and Ctrl+Q can't be
+//   blocked by a page in a normal window. Pressing Ctrl reminds you that C crouches. In
+//   fullscreen with keyboard lock (Chrome/Edge) the game gets every key, so Ctrl crouches too.
+// - Other Ctrl shortcuts (save, bookmark, find, zoom, ...) are blocked while playing.
+// - Keys with a browser default (Tab, /, ', Alt, Backspace, arrows, ...) are blocked while
+//   playing, so Firefox's quick find, focus jumps and the Alt menu bar don't pop up.
+// - Back navigation (Alt+Left, mouse back button, trackpad swipe) stays in the game.
+// - Ctrl+scroll and pinch zoom don't zoom the page; right-click shows no menu.
+// - Closing or reloading the tab asks for confirmation.
 import * as THREE from 'three';
 import { on, emit } from './events.js';
 import { ROOM, ROOM_HEIGHT } from './scene.js';
@@ -25,7 +33,13 @@ const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 // ---------- Game lifecycle ----------
 on('mode', ({ mode: next }) => { mode = next; });
 
+let inRoom = false;
+let keyboardLocked = false; // fullscreen with navigator.keyboard.lock(): Ctrl+W is ours
+let ctrlHinted = false;
+
 on('game-enter', ({ world, camera: cam, others }) => {
+  inRoom = true;
+  guardHistory();
   camera = cam;
   baseFov ??= camera.fov;
   colliders = [...roomColliders(ROOM, ROOM_HEIGHT), ...sceneColliders(world.scene)];
@@ -38,6 +52,7 @@ on('game-enter', ({ world, camera: cam, others }) => {
 });
 
 on('game-leave', () => {
+  inRoom = false;
   body = null;
   removeEventListener('beforeunload', confirmLeave);
   if (camera && baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
@@ -64,18 +79,42 @@ function sceneColliders(scene) {
 export const isCrouching = () => Boolean(body?.crouched);
 
 // ---------- Keyboard ----------
+const CTRL = ['ControlLeft', 'ControlRight'];
+// Keys left to the browser while playing: Esc (leaves the mouse lock), the F keys (F5
+// reload asks first, F11 fullscreen, F12 developer tools) and the system key (Cmd/Win)
+const browserKey = (e) => e.key === 'Escape' || /^F\d{1,2}$/.test(e.key) || e.metaKey;
+
 addEventListener('keydown', (e) => {
   if (mode !== 'play') return;
-  if (e.code === 'Space') {
-    e.preventDefault(); // never scroll the page or press a focused button
-    if (!e.repeat && body) requestJump(body);
-  } else if (e.ctrlKey && !e.altKey && !e.metaKey) {
-    // Crouching holds Ctrl: block Ctrl+S, Ctrl+D, Ctrl+F… (Ctrl+W/T/N can't be blocked
-    // in a normal window; fullscreen with keyboard lock catches them too)
-    e.preventDefault();
+  if (!browserKey(e)) e.preventDefault(); // no scrolling, quick find, focus jumps, shortcuts
+  if (e.code === 'Space' && !e.repeat && body) requestJump(body);
+  if (CTRL.includes(e.code) && !keyboardLocked && !ctrlHinted) {
+    ctrlHinted = true;
+    emit('toast', { text: 'Crouch with C · Ctrl+W would close the tab', ms: 4000 });
   }
 });
-addEventListener('keyup', (e) => { if (mode === 'play' && e.code === 'Space') e.preventDefault(); });
+addEventListener('keyup', (e) => { if (mode === 'play' && !browserKey(e)) e.preventDefault(); });
+
+// ---------- Mouse, zoom and back navigation ----------
+// Mouse back/forward buttons (3, 4) navigate on release; middle click (1) may autoscroll
+for (const type of ['mousedown', 'mouseup', 'auxclick']) {
+  addEventListener(type, (e) => { if (inRoom && e.button >= 1) e.preventDefault(); });
+}
+addEventListener('contextmenu', (e) => { if (inRoom && !e.target.closest?.('input, textarea')) e.preventDefault(); });
+// Ctrl+scroll and trackpad pinch (sent as Ctrl+wheel) would zoom the whole page
+addEventListener('wheel', (e) => { if (inRoom && e.ctrlKey) e.preventDefault(); }, { passive: false });
+
+// Back (Alt+Left, a mouse's back button, a trackpad swipe) would leave the room. Keep an
+// extra history entry while playing: going back just uses it up, and we add it again.
+function guardHistory() {
+  if (!history.state?.inGame) history.pushState({ ...history.state, inGame: true }, '', location.href);
+}
+addEventListener('popstate', () => {
+  // after leaving, going back lands on the old room's entry: show the plain lobby address
+  if (!inRoom) { if (history.state?.inGame) history.replaceState(null, '', location.pathname); return; }
+  history.pushState({ inGame: true }, '', location.href);
+  emit('toast', { text: 'To leave the room, use Leave room in the menu (Esc)', ms: 3000 });
+});
 
 // ---------- Every frame ----------
 on('tick', ({ dt, camera: cam, others, keys }) => {
@@ -93,7 +132,7 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
     const events = stepBody(body, {
       move: [mx, mz],
       sprint: has('ShiftLeft', 'ShiftRight'),
-      crouch: has('ControlLeft', 'ControlRight', 'KeyC'),
+      crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),
     }, dt, colliders);
     for (const { type, ...detail } of events) emit(type, detail);
 
@@ -126,8 +165,8 @@ if (section) {
   section.innerHTML = `
     <button id="fullscreen" type="button">Fullscreen</button>
     <p class="note movement-hint">${canLock
-      ? 'Crouch with Ctrl or C. In a normal window Ctrl+W closes the tab, so crouch-walk with C, or go fullscreen and the game keeps Ctrl+W.'
-      : 'Crouch with C: in this browser Ctrl+W closes the tab, even in fullscreen.'}</p>`;
+      ? 'Crouch with C. In fullscreen the game gets every key, so Ctrl crouches too.'
+      : 'Crouch with C.'}</p>`;
   const button = section.querySelector('#fullscreen');
   button.hidden = !document.fullscreenEnabled;
   button.addEventListener('click', async () => {
@@ -136,12 +175,13 @@ if (section) {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
       // Capture every key, including Ctrl+W; holding Esc still leaves fullscreen
       await navigator.keyboard?.lock?.();
+      keyboardLocked = Boolean(navigator.keyboard?.lock) && Boolean(document.fullscreenElement);
     } catch (err) {
       console.warn('[movement] fullscreen failed', err);
     }
   });
   document.addEventListener('fullscreenchange', () => {
     button.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
-    if (!document.fullscreenElement) navigator.keyboard?.unlock?.();
+    if (!document.fullscreenElement) { navigator.keyboard?.unlock?.(); keyboardLocked = false; }
   });
 }

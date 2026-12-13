@@ -39,9 +39,9 @@ function solid(geo, material, pos, rot) {
 // Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
 // 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
 // refresh. In 'auto' mode, while more than one frame in ten takes longer than 1/55 s, the
-// quality steps down (bloom off, lower resolution, then no shadows); after a while at a
-// lower level it tries the level above again, and steps back down if that's too slow,
-// waiting longer before the next try. One-off hitches (loading a model, compiling a shader)
+// quality steps down (bloom off, lower resolution, then shadows drawn once a second instead
+// of every frame); after a while at a lower level it tries the level above again, and steps
+// back down if that's too slow, waiting longer before the next try. One-off hitches (loading a model, compiling a shader)
 // are ignored. 'high' keeps full quality, 'low' keeps the cheapest.
 export const GRAPHICS_MODES = ['auto', 'high', 'low'];
 const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
@@ -53,8 +53,8 @@ function adaptiveQuality({ renderer, scene, camera, composer, sun, maxRatio }) {
     { bloom: false, ratio: maxRatio, shadows: true },
     { bloom: false, ratio: Math.min(maxRatio, 1.5), shadows: true },
     { bloom: false, ratio: Math.min(maxRatio, 1), shadows: true },
-    { bloom: false, ratio: Math.min(maxRatio, 1), shadows: false },
-    { bloom: false, ratio: Math.min(maxRatio, 0.75), shadows: false },
+    { bloom: false, ratio: Math.min(maxRatio, 1), shadows: 'static' },
+    { bloom: false, ratio: Math.min(maxRatio, 0.75), shadows: 'static' },
   ].filter((l, i, all) => i === 0 || JSON.stringify(l) !== JSON.stringify(all[i - 1]));
   const LOW = LEVELS.length - 1;
   let mode = GRAPHICS_MODES.includes(localStorage.getItem('graphics.mode')) ? localStorage.getItem('graphics.mode') : 'auto';
@@ -62,14 +62,19 @@ function adaptiveQuality({ renderer, scene, camera, composer, sun, maxRatio }) {
   let last = 0, frames = 0, slow = 0, hitches = 0, span = 0; // the current judging window
   let fps = 60, fpsFrames = 0, fpsTime = 0; // shown in the FPS counter
   let probing = false, retryIn = 15, wait = 0; // trying a higher level, and when to next
+  let shadowAge = 0; // seconds since static shadows were last drawn
   apply(level, 0);
 
-  function apply(next, before) {
+  function apply(next) {
     level = next;
-    const now = LEVELS[level], was = LEVELS[before];
+    const now = LEVELS[level];
     renderer.setPixelRatio(now.ratio);
     composer.setPixelRatio(now.ratio);
-    if (now.shadows !== was.shadows) sun.castShadow = now.shadows;
+    // Static shadows: the shadow map is drawn about once a second (without the players, who
+    // move) instead of every frame. Turning shadows fully off would make the browser rebuild
+    // every material, a visible freeze; this needs no rebuild.
+    renderer.shadowMap.autoUpdate = now.shadows === true;
+    if (now.shadows !== true) shadowAge = Infinity;
     frames = slow = hitches = span = 0;
   }
   function judge(dt) {
@@ -111,8 +116,16 @@ function adaptiveQuality({ renderer, scene, camera, composer, sun, maxRatio }) {
         // after a while at a lower level, see if the one above is fast enough now
         if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(level - 1, level); }
       }
+      let movers = null;
+      if (LEVELS[level].shadows === 'static' && (shadowAge += dt) > 1) {
+        shadowAge = 0;
+        movers = [];
+        scene.traverse((o) => { if (o.name.startsWith('character:')) o.traverse((m) => { if (m.castShadow) { m.castShadow = false; movers.push(m); } }); });
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (LEVELS[level].bloom) composer.render();
       else renderer.render(scene, camera);
+      if (movers) for (const m of movers) m.castShadow = true;
     },
   };
 }
@@ -301,6 +314,10 @@ export function buildScene(container) {
     crate.userData.collider = true;
     scene.add(crate);
   }
+
+  // Get the materials ready for drawing without bloom too (the bloom pass draws them another
+  // way), so the first switch to a lower quality doesn't freeze while they're prepared
+  renderer.compileAsync?.(scene, camera).catch(() => {});
 
   return {
     renderer, scene, camera, door, keypad, key,

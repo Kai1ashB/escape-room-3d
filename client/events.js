@@ -23,6 +23,9 @@
 //   land           { speed }                        touched down; speed = vertical impact in m/s (≥ 1)
 //   step           { sprinting, crouching }         a footstep while moving on the ground
 //
+// Events any module may emit (main.js shows them):
+//   toast          { text, ms? }                    a short message in the HUD
+//
 // Events emitted by voice.js:
 //   voice-speaking { id, speaking }                 a player started or stopped talking
 const handlers = new Map();
