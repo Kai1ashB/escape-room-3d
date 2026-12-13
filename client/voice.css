@@ -42,10 +42,13 @@
 .vc-buttons button { flex: 1; padding: 8px 6px; font-size: 13px; }
 .vc-buttons button.on { border-color: #2f8f62; }
 .vc-buttons button[aria-pressed='true'] { background: #5a2b2b; border-color: #8a3b3b; }
-.vc-modes { display: flex; flex-direction: column; gap: 4px; }
+.vc-modes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .vc-settings .note { text-align: left; }
 .vc-settings .note:empty { display: none; }
 #vc-volumes-box summary { cursor: pointer; font-size: 13px; color: #aaa; }
 #vc-volumes { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; max-height: 160px; overflow-y: auto; }
 
 @keyframes vc-pulse { from { opacity: 0.3; } to { opacity: 1; } }
+
+/* The pause menu grows with feature sections: keep it scrollable on short screens */
+#pause .panel { max-height: calc(100vh - 24px); overflow-y: auto; }

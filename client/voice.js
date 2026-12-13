@@ -70,7 +70,7 @@ let players = []; // latest state.players
 let others = null; // Map id -> { mesh, target } from main.js
 const peers = new Map(); // id -> peer record (see newPeer)
 const remoteMic = new Map(); // id -> micOn, from the room
-const mic = { stream: null, track: null, pending: false, error: '', source: null, analyser: null, buf: null, detector: createSpeakingDetector(), speaking: false };
+const mic = { stream: null, track: null, pending: false, error: '', source: null, analyser: null, buf: null, level: 0, detector: createSpeakingDetector(), speaking: false };
 let micGen = 0;
 let silent = null; // { context, track }
 let pttHeld = false;
@@ -262,6 +262,7 @@ function newPeer(id) {
     analyser: null,
     buf: null,
     panner: null,
+    pos: null, // last position given to the panner
     detector: createSpeakingDetector(),
     speaking: false,
     level: 0,
@@ -469,10 +470,13 @@ function measureLevels() {
     }
   }
   let selfSpeaking = false;
-  if (mic.analyser && status().transmitting) {
+  mic.level = 0;
+  if (mic.analyser) {
     mic.analyser.getFloatTimeDomainData(mic.buf);
-    selfSpeaking = mic.detector.update(rmsLevel(mic.buf), now);
-  } else mic.detector.reset();
+    mic.level = rmsLevel(mic.buf);
+  }
+  if (mic.analyser && status().transmitting) selfSpeaking = mic.detector.update(mic.level, now);
+  else mic.detector.reset();
   if (selfSpeaking !== mic.speaking) {
     mic.speaking = selfSpeaking;
     markSpeaking(selfId, selfSpeaking);
@@ -541,7 +545,7 @@ panel.innerHTML = `
       <button type="button" id="vc-deafen" aria-pressed="false">Deafen</button>
     </div>
     <div class="vc-modes">
-      <label class="check"><input type="radio" name="vc-mode" value="ptt" /> Push-to-talk (hold V)</label>
+      <label class="check"><input type="radio" name="vc-mode" value="ptt" /> Push-to-talk (V)</label>
       <label class="check"><input type="radio" name="vc-mode" value="open" /> Open mic</label>
     </div>
     <p id="vc-msg" class="note"></p>
@@ -561,7 +565,7 @@ function renderSettings() {
   $('vc-deafen').textContent = settings.deafened ? 'Undeafen' : 'Deafen';
   for (const r of panel.querySelectorAll('input[name="vc-mode"]')) r.checked = r.value === settings.mode;
   const msg = $('vc-msg');
-  msg.textContent = mic.error || (mic.track ? '' : 'Listening needs no microphone. Turn the mic on to talk.');
+  msg.textContent = mic.error || (mic.track ? '' : 'You can hear everyone without a mic. Turn it on to talk.');
   msg.classList.toggle('error', Boolean(mic.error));
 }
 
@@ -684,7 +688,7 @@ on('tick', ({ camera, others: o }) => {
   for (const rec of peers.values()) {
     if (!rec.panner) continue;
     const pos = positionOf(rec.id);
-    if (pos) rec.panner.setPosition(pos);
+    if (pos) rec.panner.setPosition((rec.pos = pos));
   }
 });
 
@@ -717,7 +721,7 @@ if (DEBUG) {
   window.__voice = {
     peers: () => [...peers.values()].map((r) => ({
       id: r.id, caller: r.caller, state: r.state, seen: r.seen, hasStream: Boolean(r.stream),
-      pc: r.call?.peerConnection?.connectionState ?? null, speaking: r.speaking, level: r.level,
+      pc: r.call?.peerConnection?.connectionState ?? null, speaking: r.speaking, level: r.level, pos: r.pos ?? null,
     })),
     level: (id) => peers.get(id)?.level ?? 0,
     // Highest level heard from a player over the next `ms` milliseconds
@@ -738,10 +742,23 @@ if (DEBUG) {
       const t = setInterval(() => { analyser.getFloatTimeDomainData(buf); max = Math.max(max, rmsLevel(buf)); }, 20);
       setTimeout(() => { clearInterval(t); out.bus.disconnect(analyser); resolve(max); }, ms);
     }),
-    self: () => ({ id: selfId, ...status(), micOn: Boolean(mic.track), trackEnabled: mic.track?.enabled ?? null, error: mic.error, speaking: mic.speaking }),
+    self: () => ({ id: selfId, ...status(), micOn: Boolean(mic.track), trackEnabled: mic.track?.enabled ?? null, error: mic.error, speaking: mic.speaking, level: mic.level ?? 0 }),
     settings: () => JSON.parse(JSON.stringify(settings)),
     remoteMic: () => Object.fromEntries(remoteMic),
     output: () => ({ kind: output?.kind ?? null, state: output?.context.state ?? null }),
+    useAudioEngine,
+    // Simulate the network dropping a call (as if the connection failed)
+    breakCall: (id) => {
+      const rec = peers.get(id);
+      if (!rec?.call) return false;
+      rec.call.peerConnection?.close();
+      callDropped(rec, rec.call);
+      return true;
+    },
+    listener: () => {
+      const l = output?.context.listener;
+      return l?.positionX ? [l.positionX.value, l.positionY.value, l.positionZ.value] : null;
+    },
     senders: () => [...peers.values()].map((r) => audioSenders(r.call?.peerConnection).map((s) => s.track?.label ?? null)),
   };
 }
