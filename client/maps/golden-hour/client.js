@@ -78,7 +78,7 @@ export function createMap(ctx) {
   const itemMeshes = {};
   for (const id of Object.keys(ITEMS)) {
     const mesh = makeItem(id);
-    mesh.userData = { id: 'item', item: id };
+    Object.assign(mesh.userData, { id: 'item', item: id });
     root.add(mesh);
     interactables.push(mesh);
     itemMeshes[id] = mesh;
@@ -402,6 +402,7 @@ export function createMap(ctx) {
         if (where === 'bookcase-top' && camera.position.y < 2.2) return '';
         if (where === 'speakers' && camera.position.y < 1.95) return '';
         if (where === 'bass-case' && ['sofa', 'playing', 'bass-case'].includes(p.biscuit)) return '';
+        if (where === 'record-player') return 'E · Record player'; // speed and "take it off" live in the panel
         return held ? `Hands full (${itemName(held)})` : `E · Take the ${itemName(u.item)}`;
       }
     }
@@ -505,6 +506,7 @@ export function createMap(ctx) {
         if (!u.reachable) return;
         const where = p.items[u.item];
         if (where === 'under-sofa' && camera.position.y > 1.25) return ctx.toast("You can't reach it standing up. Crouch (C).");
+        if (where === 'record-player') return openRecordPlayer();
         return act('take', { item: u.item });
       }
     }

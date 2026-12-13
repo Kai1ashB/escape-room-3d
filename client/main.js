@@ -332,7 +332,7 @@ function applyState(state) {
   const prev = roomState;
   roomState = state;
   if (Number.isFinite(state.now)) hostOffset = state.now - Date.now();
-  map?.apply(state, prev);
+  try { map?.apply(state, prev); } catch (err) { console.error('map.apply failed', err); } // a map bug must not freeze the game
   emit('state', { state, prev });
 
   // Characters and accessories can change mid-game: swap the other players' models to match
