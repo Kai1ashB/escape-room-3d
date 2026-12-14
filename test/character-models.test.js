@@ -116,3 +116,20 @@ test('talking opens a flapping mouth', () => {
 test('unknown character ids fall back to the first character', () => {
   assert.equal(createCharacterModel('nope').character, CHARACTERS[0].id);
 });
+
+test('the Blueprint figure: a flat capsule with white ink edges and a visor; it still blinks and talks', () => {
+  const m = createCharacterModel('sky', { style: 'blueprint' });
+  const kinds = []; let lines = 0, basic = 0;
+  m.group.traverse((o) => { if (o.isMesh) { kinds.push(o.geometry.type); if (o.material.isMeshBasicMaterial) basic++; } if (o.isLineSegments) lines++; });
+  assert.ok(kinds.includes('CapsuleGeometry'), 'capsule body');
+  assert.ok(lines >= 2, 'ink edges on the body and the visor');
+  assert.equal(basic, kinds.length, 'unlit fills, like the drawing');
+  m.update(1 / 60);
+  const b = bounds(m.group);
+  assert.ok(Math.abs(b.min.y) < 0.03 && b.max.y > 1.55 && b.max.y < 2.0, `stands at player height (${b.max.y.toFixed(2)})`);
+  m.setSpeaking(true);
+  m.update(0.1);
+  let mouth = false; m.group.traverse((o) => { if (o.isMesh && o.visible && o.geometry.type === 'BoxGeometry' && o.position.y < 1.1) mouth = true; });
+  assert.ok(mouth, 'the mouth shows while talking');
+  m.dispose();
+});

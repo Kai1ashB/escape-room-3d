@@ -86,7 +86,28 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Blueprint: a flat capsule in the character's colour, outlined in faint white ink like a
+  // drawn figure, with a white visor across the face and two ink slits for eyes
+  blueprint(rig, color) {
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 12), bpFill(color), rig, [0, CENTRE, 0]);
+    body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 30), bpLine));
+    const z = frontZ(EYE_Y) + FRONT * 0.02;
+    const visor = mesh(new THREE.BoxGeometry(0.34, 0.1, 0.12), new THREE.MeshBasicMaterial({ color: '#eaf4ff' }), rig, [0, EYE_Y, z + 0.04]);
+    visor.add(new THREE.LineSegments(new THREE.EdgesGeometry(visor.geometry), bpLine));
+    const ink = new THREE.MeshBasicMaterial({ color: '#17478a' });
+    const eyes = [-1, 1].map((s) => mesh(new THREE.BoxGeometry(0.05, 0.08, 0.01), ink, rig, [s * 0.08, EYE_Y, z + FRONT * 0.025], [0, 0, Math.PI / 2]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.12, 0.05, 0.01), new THREE.MeshBasicMaterial({ color: '#eaf4ff' }), rig, [0, MOUTH_Y - 0.02, frontZ(MOUTH_Y) + FRONT * 0.01]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
 };
+const bpLine = new THREE.LineBasicMaterial({ color: '#eaf4ff', transparent: true, opacity: 0.45 });
+const bpFills = new Map();
+function bpFill(color) {
+  if (!bpFills.has(color)) bpFills.set(color, new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  return bpFills.get(color);
+}
 const pixelMats = new Map();
 function pixelMat(color) {
   if (!pixelMats.has(color)) pixelMats.set(color, new THREE.MeshLambertMaterial({ color, flatShading: true }));

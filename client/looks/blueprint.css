@@ -1,0 +1,138 @@
+/* Blueprint: the look of blueprint maps (design/style-explore/sheets/sheet-blueprint.png).
+   A drafting sheet: blue paper with a faint grid, white ink lines, dashed construction
+   outlines, yellow for what matters, and two fonts: Architects Daughter for hand lettering
+   (titles, prompts, toasts) and IBM Plex Mono for everything else.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js). The Sunset
+   Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='blueprint'] {
+  --bp: #1f5aa6; --bp-dark: #17478a; --ink: #eaf4ff; --sun: #ffd166; --red: #ffb3a1;
+  --plum: var(--bp-dark); --plum-deep: var(--bp-dark); --pink: var(--sun); --peach: var(--sun); --gold: var(--sun);
+  --mint: #9fe3ff; --lilac: #c7dcff; --fog: var(--ink); --muted: rgba(234, 244, 255, 0.72);
+  --glass: rgba(23, 71, 138, 0.82); --glass-strong: var(--bp); --line: rgba(234, 244, 255, 0.4); --danger: var(--red);
+  --sunset: var(--sun); --title: 'Architects Daughter', cursive;
+  --grid: repeating-linear-gradient(0deg, transparent 0 23px, rgba(234, 244, 255, 0.08) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(234, 244, 255, 0.08) 23px 24px);
+  background: var(--bp); color: var(--ink); font: 400 15px 'IBM Plex Mono', monospace;
+}
+body[data-look='blueprint'] b, body[data-look='blueprint'] strong { font-weight: 600; color: var(--sun); }
+body[data-look='blueprint'] .hand { font-family: 'Architects Daughter', cursive; }
+
+/* ---------- Controls ---------- */
+body[data-look='blueprint'] button {
+  position: relative; font: 600 13px/1.3 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 2px;
+  padding: 12px 16px; margin: 4px; border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink);
+  box-shadow: none; filter: none; transition: background 0.12s;
+}
+body[data-look='blueprint'] button:hover { background: rgba(234, 244, 255, 0.12); border-color: var(--ink); }
+body[data-look='blueprint'] button:active { transform: translate(1px, 1px); }
+body[data-look='blueprint'] button:focus-visible { outline: 2px dashed var(--sun); outline-offset: 4px; }
+body[data-look='blueprint'] button.primary { background: var(--ink); color: var(--bp-dark); }
+body[data-look='blueprint'] button.primary:hover { background: #ffffff; }
+body[data-look='blueprint'] button.primary::after { content: '\00a0\2192'; }
+body[data-look='blueprint'] button.ghost { border-style: dashed; }
+body[data-look='blueprint'] button.danger { border-color: var(--red); color: var(--red); }
+body[data-look='blueprint'] input[type='text'], body[data-look='blueprint'] input:not([type]) {
+  font: 400 18px 'IBM Plex Mono', monospace; padding: 8px 6px; margin: 4px; border: none; border-bottom: 2px solid var(--ink);
+  border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; outline: none;
+}
+body[data-look='blueprint'] input::placeholder { color: rgba(234, 244, 255, 0.5); }
+body[data-look='blueprint'] input:not([type]):focus, body[data-look='blueprint'] input[type='text']:focus { border-bottom-color: var(--sun); }
+body[data-look='blueprint'] input[type='range'], body[data-look='blueprint'] input[type='checkbox'] { accent-color: var(--sun); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='blueprint'] .screen { background: rgba(23, 71, 138, 0.55); }
+body[data-look='blueprint'] .panel, body[data-look='blueprint'] .glass {
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background-color: var(--bp); background-image: var(--grid);
+}
+body[data-look='blueprint'] .panel { position: relative; padding: 30px; gap: 10px; outline: 1px dashed rgba(234, 244, 255, 0.5); outline-offset: 6px; }
+body[data-look='blueprint'] .panel::before { content: 'SHEET 03'; position: absolute; top: 8px; left: 14px; font-size: 10px; letter-spacing: 3px; opacity: 0.7; pointer-events: none; }
+body[data-look='blueprint'] .panel::after { content: 'REV. A \00b7  SCALE 1:20'; position: absolute; bottom: 8px; right: 14px; font-size: 10px; letter-spacing: 2px; opacity: 0.7; pointer-events: none; }
+body[data-look='blueprint'] .panel h2 { font: 400 34px/1.1 'Architects Daughter', cursive; color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='blueprint'] .field, body[data-look='blueprint'] .check { font-size: 14px; color: var(--ink); }
+body[data-look='blueprint'] .note { font-size: 13px; color: var(--muted); }
+body[data-look='blueprint'] .status { font: 400 18px 'Architects Daughter', cursive; color: var(--sun); }
+body[data-look='blueprint'] .divider { font-size: 12px; letter-spacing: 2px; }
+body[data-look='blueprint'] .divider::before, body[data-look='blueprint'] .divider::after { height: 0; background: none; border-top: 1px dashed var(--line); }
+body[data-look='blueprint'] .panel::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 0; }
+body[data-look='blueprint'] .seg { border: 2px solid var(--ink); border-radius: 0; padding: 2px; background: transparent; }
+body[data-look='blueprint'] .seg button { margin: 0; padding: 8px 0; font-size: 11px; border: none; background: transparent; }
+body[data-look='blueprint'] .seg button::after { content: none; }
+body[data-look='blueprint'] .seg button[aria-checked='true'] { background: var(--ink); color: var(--bp-dark); }
+
+/* Lobby */
+body[data-look='blueprint'] #lobby { background: linear-gradient(90deg, rgba(23, 71, 138, 0.92) 0%, rgba(23, 71, 138, 0.75) 45%, rgba(23, 71, 138, 0) 75%); }
+body[data-look='blueprint'] .title-mark { position: relative; width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 50%; background: none; filter: none; box-shadow: none; }
+body[data-look='blueprint'] .title-mark::before { content: ''; position: absolute; inset: 12px; border: 2px dashed var(--ink); border-radius: 50%; }
+body[data-look='blueprint'] .title-mark::after { content: ''; position: absolute; left: -10px; right: -10px; top: 50%; border-top: 1px solid var(--ink); }
+body[data-look='blueprint'] .game-title { font: 400 52px/1.0 'Architects Daughter', cursive; letter-spacing: 1px; color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; filter: none; }
+body[data-look='blueprint'] .byline { font: 400 24px 'Architects Daughter', cursive; letter-spacing: 0; color: var(--sun); margin-top: -2px; }
+body[data-look='blueprint'] .row input { letter-spacing: 6px; text-transform: uppercase; }
+body[data-look='blueprint'] .map-card { border: 2px dashed var(--ink); border-radius: 0; background: rgba(23, 71, 138, 0.6); box-shadow: none; }
+body[data-look='blueprint'] .map-card b { font: 400 22px/1.2 'Architects Daughter', cursive; color: var(--sun); }
+body[data-look='blueprint'] .map-card small, body[data-look='blueprint'] .map-blurb { font-size: 13px; color: var(--muted); }
+body[data-look='blueprint'] .map-cycler button { padding: 8px 12px; font-size: 14px; }
+body[data-look='blueprint'] .map-cycler button::after { content: none; }
+
+/* Keypad */
+body[data-look='blueprint'] .device { border-radius: 0; }
+body[data-look='blueprint'] #keypad-display { border-radius: 0; border: 2px solid var(--ink); background: var(--bp-dark); color: var(--sun); font: 600 28px 'IBM Plex Mono', monospace; letter-spacing: 6px; text-shadow: none; }
+body[data-look='blueprint'] #keypad-display.error { color: var(--red); }
+body[data-look='blueprint'] .keys button { font-size: 18px; margin: 0; letter-spacing: 0; }
+body[data-look='blueprint'] .keys button::after { content: none; }
+body[data-look='blueprint'] .keys button[data-key='enter'] { background: var(--ink); color: var(--bp-dark); }
+
+/* ---------- HUD ---------- */
+body[data-look='blueprint'] .chip { background: rgba(23, 71, 138, 0.7); border: 2px solid var(--ink); border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='blueprint'] #room-label { padding: 6px 12px; font: 600 13px 'IBM Plex Mono', monospace; letter-spacing: 2px; border-radius: 0; }
+body[data-look='blueprint'] #players { font-size: 14px; border-radius: 0; border-style: dashed; border-width: 1px; }
+body[data-look='blueprint'] #players i { border-radius: 0 !important; border: 2px solid var(--ink); }
+body[data-look='blueprint'] #players small { color: var(--muted); }
+body[data-look='blueprint'] #crosshair, body[data-look='blueprint'] #crosshair.target {
+  width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid rgba(234, 244, 255, 0.8); border-radius: 50%; background: transparent; box-shadow: none; transition: border-color 0.1s;
+}
+body[data-look='blueprint'] #crosshair::before, body[data-look='blueprint'] #crosshair::after { content: ''; position: absolute; background: rgba(234, 244, 255, 0.8); }
+body[data-look='blueprint'] #crosshair::before { left: -8px; right: -8px; top: 50%; height: 2px; margin-top: -1px; }
+body[data-look='blueprint'] #crosshair::after { top: -8px; bottom: -8px; left: 50%; width: 2px; margin-left: -1px; }
+body[data-look='blueprint'] #crosshair.target { border-color: var(--sun); }
+body[data-look='blueprint'] #crosshair.target::before, body[data-look='blueprint'] #crosshair.target::after { background: var(--sun); }
+body[data-look='blueprint'] #prompt { top: calc(50% + 30px); padding: 2px 10px; font: 400 21px 'Architects Daughter', cursive; color: var(--sun); border-radius: 0; border-width: 1px; border-style: dashed; }
+body[data-look='blueprint'] #toast { padding: 4px 10px; font: 400 28px/1.25 'Architects Daughter', cursive; color: var(--ink); border: none; border-bottom: 2px solid var(--ink); border-radius: 0; background: rgba(23, 71, 138, 0.82); }
+body[data-look='blueprint'] #map-status { padding: 6px 12px; font: 600 13px 'IBM Plex Mono', monospace; letter-spacing: 2px; color: var(--sun); border-radius: 0; }
+body[data-look='blueprint'] #holding { padding: 4px 12px; font-size: 14px; border-radius: 0; }
+body[data-look='blueprint'] #help { padding: 4px 12px; font-size: 12px; border-radius: 0; opacity: 0.9; border-style: dashed; border-width: 1px; }
+body[data-look='blueprint'] #fps { font: 600 11px 'IBM Plex Mono', monospace; border-radius: 0; }
+body[data-look='blueprint'] kbd, body[data-look='blueprint'] #holding kbd, body[data-look='blueprint'] #help kbd {
+  font: 600 12px 'IBM Plex Mono', monospace; padding: 1px 6px; border: 1.5px solid currentColor; border-radius: 0; background: transparent; color: inherit; box-shadow: none;
+}
+body[data-look='blueprint'] #chat-log { font-size: 14px; text-shadow: none; }
+body[data-look='blueprint'] #chat-log .line { background: rgba(23, 71, 138, 0.85); border-left: 2px solid var(--ink); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='blueprint'] .map-panel h2 { font-size: 30px; }
+body[data-look='blueprint'] #panel-body .paper { border-radius: 0; background: var(--bp-dark) var(--grid); color: var(--ink); border: 1.5px solid var(--ink);
+  font: 400 19px/1.45 'Architects Daughter', cursive; box-shadow: none; }
+body[data-look='blueprint'] #panel-body .screen-text { padding: 14px 16px; background: var(--bp-dark); color: var(--ink); border: 1px dashed var(--ink); font: 400 14px/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='blueprint'] #panel-body .big { font: 600 30px 'IBM Plex Mono', monospace; color: var(--sun); letter-spacing: 3px; text-shadow: none; }
+body[data-look='blueprint'] #panel-body .list button { text-align: left; font-size: 12px; border-radius: 0; }
+body[data-look='blueprint'] #panel-body .list button small { font: 400 13px 'IBM Plex Mono', monospace; text-transform: none; letter-spacing: 0; color: var(--muted); margin-top: 4px; }
+body[data-look='blueprint'] #panel-body .list button.on { background: var(--ink); color: var(--bp-dark); }
+body[data-look='blueprint'] #panel-body .list button.on small { color: var(--bp-dark); }
+body[data-look='blueprint'] #panel-body .row-buttons button { margin: 4px; }
+
+/* End card */
+body[data-look='blueprint'] .end-panel h2 { font-size: 44px; }
+body[data-look='blueprint'] .end-panel::before { content: 'SHEET 03 \00b7  APPROVED'; }
+body[data-look='blueprint'] #end-body { color: var(--ink); font-size: 15px; }
+body[data-look='blueprint'] #end-body .stat { font: 400 34px 'Architects Daughter', cursive; color: var(--sun); margin: 6px 0; text-shadow: none; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='blueprint'] .char-body, body[data-look='blueprint'] .char-style { border-radius: 0; }
+body[data-look='blueprint'] .char-name, body[data-look='blueprint'] .char-slot, body[data-look='blueprint'] .char-legend, body[data-look='blueprint'] .char-tagline { font-size: 13px; }
+body[data-look='blueprint'] .char-cycle { margin: 0; padding: 0; font-size: 12px; }
+body[data-look='blueprint'] .char-cycle::after { content: none; }
+body[data-look='blueprint'] .vc-self, body[data-look='blueprint'] .vc-p { border-radius: 0; }
+body[data-look='blueprint'] .vc-self { font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 1px; background: rgba(23, 71, 138, 0.7); color: var(--ink); border: 1px dashed var(--ink); box-shadow: none; }
+body[data-look='blueprint'] .vc-icon, body[data-look='blueprint'] .vc-dot { border-radius: 0; }
+body[data-look='blueprint'] .vc-buttons button { font-size: 10px; padding: 8px 4px; letter-spacing: 1px; }
+body[data-look='blueprint'] .vc-buttons button::after { content: none; }

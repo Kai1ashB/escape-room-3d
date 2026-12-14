@@ -19,6 +19,8 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Golden Hour with real teams: time each act, tune clues, check the 8/10 rating.
 - [x] **Second map: Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes), in the Pixel Retrotech look. Design in `design/maps/02-player-two.md`.
 - [ ] Playtest Player Two with real teams: time each act, tune clues, check the 7/10 rating.
+- [x] **Third map: Drawn In** (2 to 6 players, difficulty 5/10, about 40 minutes), in the Blueprint look. Design in `design/maps/03-drawn-in.md`.
+- [ ] Playtest Drawn In with real teams: time each act, tune clues, check the 5/10 rating.
 
 ## Next
 
@@ -29,11 +31,11 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A map picker in the lobby (Golden Hour, Player Two and the Practice Room so far); more maps to come.
+  - [x] A map picker in the lobby (Golden Hour, Player Two, Drawn In and the Practice Room so far); more maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters). Still to use: Rustic Adventure, Comic Pop, Atomic Lounge, Blueprint Workshop, Papercraft Diorama, Candy Clay Toybox (more to explore).
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures). Still to use: Rustic Adventure, Comic Pop, Atomic Lounge, Papercraft Diorama, Candy Clay Toybox (more to explore).
 
 ## Later
 

@@ -20,7 +20,7 @@ const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
 const PIXEL_SIZE = 4; // the pixel look's chunky pixels, in screen pixels
 
-function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat }) {
   const GLOW = bloom.strength;
   let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
   const LEVELS = [
@@ -50,7 +50,8 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
     // Static shadows: the shadow map is drawn about once a second (without the players, who
     // move) instead of every frame. Turning shadows fully off would make the browser rebuild
     // every material, a visible freeze; this needs no rebuild.
-    renderer.shadowMap.autoUpdate = now.shadows === true;
+    // Flat looks (blueprint) are unlit, so they draw no shadows and no glow at any level
+    renderer.shadowMap.autoUpdate = now.shadows === true && !flat.on;
     if (now.shadows !== true) shadowAge = Infinity;
     frames = slow = hitches = span = 0;
   }
@@ -95,14 +96,14 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
         if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(level - 1, level); }
       }
       let movers = null;
-      if (LEVELS[level].shadows === 'static' && (shadowAge += dt) > 1) {
+      if (LEVELS[level].shadows === 'static' && !flat.on && (shadowAge += dt) > 1) {
         shadowAge = 0;
         movers = [];
         scene.traverse((o) => { if (o.name.startsWith('character:')) o.traverse((m) => { if (m.castShadow) { m.castShadow = false; movers.push(m); } }); });
         renderer.shadowMap.needsUpdate = true;
       }
       // Fade the glow when the quality level turns it on or off (a pop would read as a flash)
-      glow = LEVELS[level].bloom ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
+      glow = LEVELS[level].bloom && !flat.on ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
       bloom.strength = GLOW * glow;
       if (pixel.on) pixel.composer.render();
       else if (glow > 0) composer.render();
@@ -155,14 +156,20 @@ export function buildScene(container) {
     bloom.setSize(innerWidth / 2, innerHeight / 2);
   });
 
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel });
+  // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
+  // white ink lines, drawn straight to the screen with exact colours (no tone mapping or glow)
+  const flat = { on: false };
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat });
 
   // Each look sets up the renderer its own way
   function useLook(look) {
     const on = look === 'pixel';
-    if (on === pixel.on && renderer.toneMapping === (on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping)) return;
+    const isFlat = look === 'blueprint';
+    const toneMapping = on || isFlat ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;
-    renderer.toneMapping = on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    flat.on = isFlat;
+    renderer.toneMapping = toneMapping;
     renderer.shadowMap.type = on ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     renderer.domElement.style.imageRendering = on ? 'pixelated' : '';
     quality.reapply();
