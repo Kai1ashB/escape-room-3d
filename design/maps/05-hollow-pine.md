@@ -222,7 +222,7 @@ When all three doors are open the storm drops for a moment and the yard is yours
 
 | Puzzle | Answer |
 | --- | --- |
-| Agnes's three (Post padlock) | 6 8 5 |
+| Agnes's three (Post padlock) | 7 6 8 |
 | Josiah's last word (Smithy) | EMBER |
 | The last coach (Office dial) | 0 3 2 5 |
 | The forge | coal; bellows + tongs held, three strikes by a third person |

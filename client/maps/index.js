@@ -7,6 +7,7 @@ import * as playerTwo from './player-two/rules.js';
 import * as drawnIn from './drawn-in/rules.js';
 import * as paperMoon from './paper-moon/rules.js';
 import * as hollowPine from './hollow-pine/rules.js';
+import * as inkAndTide from './ink-and-tide/rules.js';
 
 export const MAPS = Object.freeze({
   'golden-hour': goldenHour,
@@ -14,6 +15,7 @@ export const MAPS = Object.freeze({
   'drawn-in': drawnIn,
   'paper-moon': paperMoon,
   'hollow-pine': hollowPine,
+  'ink-and-tide': inkAndTide,
   practice,
 });
 export const MAP_IDS = Object.keys(MAPS);

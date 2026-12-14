@@ -10,15 +10,17 @@ Request (2026-12-14, evening), branch woodblock-map:
 Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> tests -> ff main -> Pages deploy -> live check.
 
 ## Status
-- [ ] 1 privatizing noted in ROADMAP
-- [ ] 2a flashlight (prototype) for glass + abyss
-- [ ] 2b noir brighter
-- [ ] 2c reshoot sheets
-- [ ] 3a story + design doc (design/maps/06-*.md)
+- [x] 1 privatizing noted in ROADMAP
+- [x] 2a flashlight (prototype) for glass + abyss
+- [x] 2b noir brighter
+- [x] 2c reshoot sheets
+- [x] 3a story + design doc (design/maps/06-*.md)
 - [ ] 3b woodblock look in the engine (css, render, characters, bubble)
-- [ ] 3c rules + data + unit tests
+- [x] 3c rules + data + unit tests
 - [ ] 3d world, client, textures, sounds
 - [ ] 3e 3-player e2e, text audit, all suites
 - [ ] 3f docs, ship, live check, report
 
 ## Notes
+- Map is 'ink-and-tide' (Ink & Tide), look 'woodblock'. Design: design/maps/06-ink-and-tide.md. Rules + data + tests done (12 tests).
+  Next: woodblock look in engine (css, scene, character style, bubble, LOOK_NAMES, fonts), then world/client/textures/sounds.
