@@ -189,6 +189,17 @@ export function createMap(ctx) {
   function placeItem(id, mesh, where) {
     mesh.visible = false;
     mesh.userData.reachable = false;
+    mesh.rotation.set(0, 0, 0, 'XYZ');
+    mesh.scale.setScalar(1);
+    if (id === 'disk-music' && where === null) { // still in the claw machine: seen through the glass, out of reach
+      mesh.userData.holder = null;
+      const [x, y, z] = anchors['claw-prize'];
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(-0.75, -Math.PI / 4, 0, 'YXZ'); // tilted up on top of a plush, its face to the side window
+      mesh.scale.setScalar(1.4);
+      mesh.visible = true;
+      return;
+    }
     if (!where || where === 'drive' || where === 'switch-panel' || where === 'coin-door') { mesh.userData.holder = null; return; }
     if (where.startsWith('p:')) { mesh.userData.holder = where.slice(2); mesh.visible = mesh.userData.holder !== me(); return; }
     mesh.userData.holder = null;
@@ -196,7 +207,6 @@ export function createMap(ctx) {
     if (!spot) return;
     mesh.position.set(...spot);
     if (where === 'disk-tray') mesh.position.x += (DISKS.findIndex((d) => d.id === ITEMS[id].disk) - 1.5) * 0.22;
-    mesh.rotation.set(0, 0, 0);
     mesh.visible = true;
     mesh.userData.reachable = true;
   }

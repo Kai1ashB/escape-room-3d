@@ -304,13 +304,14 @@ export function buildWorld() {
     // Prizes: little plush blocks in every cell but the disk's
     const plush = ['#ff8ad8', '#9be26b', '#ffd23f', '#56b4e9', '#ff9f5a', '#b8a6ff'];
     for (let c = 0; c < CLAW_COLS; c++) for (let r = 0; r < CLAW_ROWS; r++) {
-      if (c === CLAW_PRIZE.x && r === CLAW_PRIZE.z) continue;
       const [x, z] = clawCell(c, r);
       const s = 0.1 + ((c * 3 + r * 5) % 3) * 0.015;
       deco([x - s / 2, 0.9, z - s / 2], [x + s / 2, 0.9 + s, z + s / 2], lambert(plush[(c + r * 2) % plush.length]));
     }
+    // The MUSIC disk sits on top of the plush in its cell, so it shows above the rest through the side window
     const [dx, dz] = clawCell(CLAW_PRIZE.x, CLAW_PRIZE.z);
-    anchors['claw-prize'] = [dx, 0.92, dz];
+    const under = 0.1 + ((CLAW_PRIZE.x * 3 + CLAW_PRIZE.z * 5) % 3) * 0.015;
+    anchors['claw-prize'] = [dx, 0.9 + under + 0.06, dz];
     // The claw itself
     m.claw = new THREE.Group();
     const cable = new THREE.Mesh(new THREE.BoxGeometry(0.015, 1, 0.015), W.steel);
