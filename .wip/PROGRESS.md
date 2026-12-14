@@ -7,6 +7,7 @@ Request (2026-12-14):
 4. New map A: paper style (design/style-explore/sheets/sheet-paper.png), 1+ players (single-player capable), difficulty 6/10.
 5. New map B: rustic style (sheet-rustic.png, more worn/rustic, distinct), min 3, max 8 players, difficulty 8.5/10.
 Protocol per map: story design doc in design/maps/NN-*.md -> world/puzzles -> rules tests -> 2-player (or N) e2e -> ship.
+Request 2 (2026-12-14, later): items 6-10 below.
 Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> tests -> ff main -> Pages deploy -> live check.
 
 ## Status
@@ -15,13 +16,19 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [ ] 3 capacity answer (goes in final report)
 - [ ] 4 paper map
 - [ ] 5 rustic map
+- [ ] 6 make sure maps/stories/puzzles stay distinct from each other (review all five)
+- [ ] 7 third-person view toggle in settings (first person stays default, gameplay identical)
+- [x] 8 lobby map picker: vertical scrollable list; hover/click previews the map's look; create room as usual
+- [x] 9 title screen: "by Kai1ashB" instead of "by KDB"
+- [ ] 10 explore 5 new visual styles (sheets in design/style-explore) for the next maps
 - [ ] ship + live check + final report
 
 ## Notes
 - paper (Paper Moon): everything written. e2e scratchpad/pm/pm-e2e.cjs nearly all passing (fixed: items on the
   folding table / letterbox act as the place; moon string no longer blocks the hook). Left: final e2e pass,
   text audit, README/ROADMAP rows.
-- rustic (Hollow Pine): design, data, rules, tests, textures, world, sounds, client, rustic.css, Cinzel/Alegreya,
-  'rustic' character style (felt + patch + button eyes), emote bubble, LOADER all written; screenshots look right.
-  e2e scratchpad/hp/hp-e2e.cjs (3 players) being run. Left: fix e2e failures, text audit, README/ROADMAP.
-- Nothing of either map committed yet beyond Paper Moon's first commits (commit both before shipping).
+- rustic (Hollow Pine): all written and committed. 3-player e2e scratchpad/hp/hp-e2e.cjs passes (108/109, the
+  last one was a test bug, fixed). Left: text audit, README/ROADMAP rows.
+- lobby list + byline committed (64712b2).
+- next: third-person view (separate render camera; the eye camera stays the gameplay camera), then 5 styles,
+  distinctness review, Paper Moon final e2e, ship.
