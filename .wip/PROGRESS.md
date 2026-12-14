@@ -10,7 +10,7 @@ Protocol per map: story design doc in design/maps/NN-*.md -> world/puzzles -> ru
 Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> tests -> ff main -> Pages deploy -> live check.
 
 ## Status
-- [ ] 1 IP privacy
+- [x] 1 IP privacy (commit on branch; voice e2e 62 PASS; still run full suites before ship)
 - [ ] 2 Drawn In text
 - [ ] 3 capacity answer (goes in final report)
 - [ ] 4 paper map
