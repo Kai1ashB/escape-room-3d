@@ -30,6 +30,7 @@ What's planned next, in rough order. Check items off as they land.
 
 ## Next
 
+- [ ] **To discuss: keep the source private.** The game stays free to play, but the code isn't browsable. Plan on the table: a private source repo plus a public repo that only holds the built game (GitHub Pages stays free for public repos, so no Pro needed after graduation).
 - [ ] **Settings panel before playing**, optional: name, character, mouse sensitivity and invert, audio volumes, voice chat, controls, fullscreen. The same settings stay reachable from the pause menu.
 - [ ] **Lobby flow**
   - [ ] Choose: create a room, join with a code, or open a shared link.
