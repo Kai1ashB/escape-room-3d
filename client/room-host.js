@@ -47,8 +47,9 @@ export class RoomHost {
       case 'interact': {
         const result = interact(room, id, msg.action, msg.payload);
         this.send(id, { t: 'result', reqId: msg.reqId, result });
-        if (result.ok) {
-          // Everyone else hears about it too (a piano note, a cat grumbling), then gets the new state
+        if (result.ok || result.changed) {
+          // Everyone else hears about it too (a piano note, a cat grumbling), then gets the new state.
+          // (A failure that still changed the room, like a spoiled print, says changed: true.)
           this.broadcast({ t: 'acted', id, action: String(msg.action), payload: msg.payload ?? {}, result }, id);
           this.broadcast({ t: 'state', state: snapshot(room) });
         }

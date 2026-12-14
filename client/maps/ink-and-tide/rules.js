@@ -15,7 +15,8 @@
 //   damp       when the sheet was last soaked (null: dry); layers: the passes printed on it
 //   ...one field per puzzle (see createPuzzle)
 //
-// Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
+// Actions are { action, payload } from a player; act() returns { ok, reason?, ... }. A failure
+// that still changes the room (a spoiled or dried sheet) says changed: true, so it's sent to all.
 import {
   CRESTS, CREST_CODE, PANELS, FACES, RIGHT_FACE, SCREEN_START, RIGHT_KEY, PIGMENT_IDS, BELLS, DAMP_SECONDS, RUB_SECONDS,
   SEAL_PIGMENT, PASSES, ITEMS, HIDDEN_ITEMS, KEY_BLOCK_IDS, BLOCK_IDS, HINT_PUZZLES,
@@ -141,7 +142,11 @@ export function act(room, id, action, payload = {}, now = Date.now(), random = M
       p.items[carrying] = ITEMS[carrying].home;
       return { ok: true, item: carrying };
     }
-    case 'put': return put(p, id, carrying, String(payload.place), now);
+    case 'put': {
+      const res = put(p, id, carrying, String(payload.place), now);
+      if (res.won) room.escapedAt = now;
+      return res;
+    }
 
     // ----- Act 1 · Looking -----
     case 'crests': {
@@ -228,12 +233,12 @@ export function act(room, id, action, payload = {}, now = Date.now(), random = M
       a.since = now; b.since = now;
       if (!isDamp(p, now)) {
         p.damp = null;
-        return fail('dried');
+        return fail('dried', { changed: true });
       }
       const [wantBlock, wantPigment] = PASSES[p.layers.length];
       p.inks[block] = null; // the ink goes onto the paper, right or wrong
-      if (block !== wantBlock) { spoil(p); return fail('spoiled', { why: 'order', block, pigment }); }
-      if (pigment !== wantPigment) { spoil(p); return fail('spoiled', { why: 'colour', block, pigment }); }
+      if (block !== wantBlock) { spoil(p); return fail('spoiled', { why: 'order', block, pigment, changed: true }); }
+      if (pigment !== wantPigment) { spoil(p); return fail('spoiled', { why: 'colour', block, pigment, changed: true }); }
       p.layers.push([block, pigment]);
       if (p.layers.length === PASSES.length) {
         p.printed = true;
@@ -347,3 +352,4 @@ export function skipTo(room, stage, now = Date.now()) {
   p.items.sheet = 'kento';
   p.damp = now;
 }
+

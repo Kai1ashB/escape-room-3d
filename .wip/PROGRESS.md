@@ -14,8 +14,9 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [x] 2a flashlight (prototype) for glass + abyss
 - [x] 2b noir brighter
 - [x] 2c reshoot sheets
+- [x] 2d (mid-task ask) abyss glows toned down, bloom lighter, torches stronger
 - [x] 3a story + design doc (design/maps/06-*.md)
-- [ ] 3b woodblock look in the engine (css, render, characters, bubble)
+- [x] 3b woodblock look in the engine (css, render, characters, bubble)
 - [x] 3c rules + data + unit tests
 - [ ] 3d world, client, textures, sounds
 - [ ] 3e 3-player e2e, text audit, all suites
@@ -23,4 +24,5 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 
 ## Notes
 - Map is 'ink-and-tide' (Ink & Tide), look 'woodblock'. Design: design/maps/06-ink-and-tide.md. Rules + data + tests done (12 tests).
-  Next: woodblock look in engine (css, scene, character style, bubble, LOOK_NAMES, fonts), then world/client/textures/sounds.
+  Rules fix: win sets room.escapedAt; spoil/dried return changed:true and room-host broadcasts those.
+  textures.js written. Next: world.js, sounds.js, client.js (Hollow Pine pattern).

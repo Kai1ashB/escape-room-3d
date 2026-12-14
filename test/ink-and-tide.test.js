@@ -218,6 +218,7 @@ test('the press: damp sheet, two people, four passes in order; mistakes spoil th
   r = go('p1', 'rub-check', {}, t += RUB_SECONDS * 1000);
   no(r, 'spoiled');
   assert.equal(r.why, 'order');
+  assert.ok(r.changed, 'a spoiled sheet is still sent to everyone');
   assert.ok(p.items.sheet === 'box' && p.layers.length === 0 && p.damp === null && p.spoiled === 1);
   // a fresh sheet; wrong colour this time
   const lay = () => { ok(go('p0', 'hold-end', { target: 'paper' }, t)); ok(carry(go, 'p0', 'sheet', 'tub', t)); ok(carry(go, 'p0', 'sheet', 'kento', t)); ok(go('p0', 'hold-start', { target: 'paper' }, t)); };
@@ -264,6 +265,7 @@ test('the seal signs in vermilion and ends the game', () => {
   ok(go('p0', 'take', { item: 'seal' }));
   const r = ok(go('p0', 'put', { place: 'kento' }, 99000));
   assert.ok(r.won && p.won);
+  assert.equal(room.escapedAt, 99000);
   no(go('p1', 'turn', { panel: 0 }), 'finished');
 });
 
