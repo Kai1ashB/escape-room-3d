@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addFlashlights } from './flashlight.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -14,7 +15,7 @@ const TEAL = '#3ff0d0', MAGENTA = '#ff4fd8', CYAN = '#7fd8ff';
 export function buildAbyss({ scene, camera, renderer }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   scene.background = new THREE.Color('#010812');
-  scene.fog = new THREE.FogExp2('#02101f', 0.16);
+  scene.fog = new THREE.FogExp2('#04182c', 0.1);
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, ...o });
   const solid = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; };
   const glow = (color, k = 2.5, o = {}) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false, ...o });
@@ -39,7 +40,7 @@ export function buildAbyss({ scene, camera, renderer }) {
     const w = new THREE.Mesh(geo, std('#ffffff', { map: rock, flatShading: true })); w.receiveShadow = true; w.position.set(x, H / 2, z); w.rotation.y = ry; scene.add(w);
   }
 
-  scene.add(new THREE.HemisphereLight('#2a6b8a', '#050a10', 0.6));
+  scene.add(new THREE.HemisphereLight('#3c8bb0', '#0a1824', 1.1));
   const down = new THREE.SpotLight('#7fd8ff', 30, 10, 0.6, 0.8, 1.4); down.position.set(0.5, 4.5, 0.5); down.target.position.set(0, 0, -0.5); down.castShadow = true; scene.add(down, down.target);
 
   // The station's leftovers: a pressure hatch, a sealed console, cargo pods; all crusted dark metal
@@ -84,16 +85,20 @@ export function buildAbyss({ scene, camera, renderer }) {
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#cfefff', size: 0.025, transparent: true, opacity: 0.6, depthWrite: false }));
   scene.add(snow);
 
-  // Players: dark diving suits with a glowing visor and a lamp in their own colour
+  // Players: dark diving suits with a glowing visor, a little lamp in their own colour, and a
+  // dive torch for the dark
+  const holders = [];
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();
+    holders.push({ group: g, forward: new THREE.Vector3(0, 0, 1), at: [0.3, -0.02, 0.2] });
     g.add(solid(new THREE.CapsuleGeometry(0.31, 0.9, 6, 16), std('#22323d', { metalness: 0.4, roughness: 0.5 })));
     const visor = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.26, 4, 10), glow(ABYSS_PLAYERS[i], 2.2)); visor.rotation.z = Math.PI / 2; visor.position.set(0, 0.36, 0.27); g.add(visor);
     const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), glow(ABYSS_PLAYERS[i], 3)); lampHead.position.set(0, 0.66, 0.1); g.add(lampHead);
-    const l = new THREE.PointLight(ABYSS_PLAYERS[i], 2.5, 3); l.position.set(0, 0.7, 0.3); g.add(l);
+    const l = new THREE.PointLight(ABYSS_PLAYERS[i], 1.2, 2); l.position.set(0, 0.7, 0.3); g.add(l);
     g.position.set(x, 0.76, z); g.rotation.y = ry; scene.add(g);
   }
 
+  const torch = addFlashlights({ scene, camera, players: holders, color: '#d8f6ff', lens: '#bff4ff', strength: 0.9 });
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.95, 0.65, 0.6));
@@ -102,6 +107,7 @@ export function buildAbyss({ scene, camera, renderer }) {
     key,
     render: () => composer.render(),
     tick(t) {
+      torch.tick(t);
       caustics.offset.set(Math.sin(t * 0.3) * 0.05, t * 0.02);
       for (const { j, y, ph } of jellies) { j.position.y = y + Math.sin(t * 0.8 + ph) * 0.12; j.scale.y = 1 + Math.sin(t * 2.2 + ph) * 0.08; }
       for (const [i, a] of life.entries()) a.rotation.y = Math.sin(t * 0.7 + i) * 0.3;

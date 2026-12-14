@@ -5,12 +5,12 @@ import { ROOM, H, LAYOUT, CLUE, canvasTexture, noise } from '../shared.js';
 // blinds slices the room into stripes, a desk lamp makes the only warm pool, smoke hangs in
 // the air. Everything is a shade of grey; players are told apart by tone and by their hats.
 // Film grain and a vignette are overlays in looks.css.
-export const NOIR_PLAYERS = ['#d8d8d8', '#8a8a8a', '#3c3c3c'];
+export const NOIR_PLAYERS = ['#ececec', '#a9a9a9', '#6b6b6b'];
 
 export function buildNoir({ scene, renderer }) {
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
-  scene.background = new THREE.Color('#050505');
-  scene.fog = new THREE.Fog('#0d0d0d', 4, 13);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.45;
+  scene.background = new THREE.Color('#1c1c1c');
+  scene.fog = new THREE.Fog('#222222', 7, 18);
   const grey = (v, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(v, v, v), roughness: 0.8, ...o });
   const solid = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; };
   const place = (k, make) => { const { size, pos } = LAYOUT[k]; const o = make(size); o.position.set(...pos); scene.add(o); return o; };
@@ -20,7 +20,7 @@ export function buildNoir({ scene, renderer }) {
   lino.wrapS = lino.wrapT = THREE.RepeatWrapping; lino.repeat.set(4, 4);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM * 2, ROOM * 2), new THREE.MeshStandardMaterial({ map: lino, roughness: 0.45 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const plaster = canvasTexture(256, 256, (c, w, h) => { c.fillStyle = '#8c8c8c'; c.fillRect(0, 0, w, h); noise(c, w, h, 30); });
+  const plaster = canvasTexture(256, 256, (c, w, h) => { c.fillStyle = '#a8a8a8'; c.fillRect(0, 0, w, h); noise(c, w, h, 30); });
   plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping; plaster.repeat.set(3, 1);
   const wallMat = new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.9 });
   for (const [x, z, ry] of [[0, -ROOM, 0], [ROOM, 0, -Math.PI / 2], [0, ROOM, Math.PI], [-ROOM, 0, Math.PI / 2]]) {
@@ -41,7 +41,14 @@ export function buildNoir({ scene, renderer }) {
   street.position.set(-ROOM - 2.2, 3.6, -0.9); street.target.position.set(1.2, 0.6, 0.2);
   street.map = blinds; street.castShadow = true; street.shadow.mapSize.set(2048, 2048); street.shadow.bias = -0.0006;
   scene.add(street, street.target);
-  scene.add(new THREE.HemisphereLight('#9a9a9a', '#101010', 0.25));
+  scene.add(new THREE.HemisphereLight('#c8c8c8', '#2e2e2e', 0.9));
+  // a ceiling lamp on a chain gives the office a dim overall light; the blinds still do the drama
+  const pendant = new THREE.Group();
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.6, 6), grey(0.1)); chain.position.y = 0.3; pendant.add(chain);
+  const dish = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.16, 24, 1, true), grey(0.12, { side: THREE.DoubleSide })); pendant.add(dish);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.6, 1.5), toneMapped: false })); glow.position.y = -0.06; pendant.add(glow);
+  pendant.position.set(0.4, H - 0.6, -0.4); scene.add(pendant);
+  const overhead = new THREE.PointLight('#f2f2f2', 9, 9, 1.4); overhead.position.set(0.4, H - 0.75, -0.4); scene.add(overhead);
 
   // Desk, lamp, door with a frosted pane and stencilled lettering, filing cabinets for crates
   const wood = grey(0.16, { roughness: 0.55 });
@@ -86,7 +93,7 @@ export function buildNoir({ scene, renderer }) {
     const g = new THREE.Group();
     const tone = new THREE.Color(NOIR_PLAYERS[i]);
     g.add(solid(new THREE.CapsuleGeometry(0.3, 0.9, 6, 16), new THREE.MeshStandardMaterial({ color: tone, roughness: 0.7 })));
-    const hatMat = grey(i === 2 ? 0.75 : 0.06);
+    const hatMat = grey(i === 2 ? 0.8 : 0.1);
     const brim = solid(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 24), hatMat); brim.position.y = 0.6; g.add(brim);
     const crown = solid(new THREE.CylinderGeometry(0.24, 0.27, 0.22, 24), hatMat); crown.position.y = 0.72; g.add(crown);
     const band = solid(new THREE.CylinderGeometry(0.272, 0.272, 0.05, 24), grey(i === 2 ? 0.1 : 0.85)); band.position.y = 0.63; g.add(band);

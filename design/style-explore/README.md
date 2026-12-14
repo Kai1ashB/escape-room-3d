@@ -24,8 +24,12 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `comic` | Comic Pop: ink outlines, halftone dots, speech bubbles, bold primaries |
 | `dusk` | Sunset Lo-fi: golden-hour room, string lights, neon clue, players in headphones |
 | `atomic` | Atomic Lounge: retro space-age, boomerang wallpaper, porthole planet, bubble helmets |
-| `glass` | Chapel Glass: dark stone chapel, glowing stained-glass windows that cast coloured pools on the floor, faceted jewel players |
+| `glass` | Chapel Glass: dim stone chapel, glowing stained-glass windows that cast coloured pools on the floor, faceted jewel players carrying torches (F) |
 | `woodblock` | Ukiyo-e Woodblock: flat printed colour with heavy keylines, shoji screens, wave-pattern wall, hanging scroll clue |
-| `noir` | Film Noir: black and white, venetian-blind light, film grain, fedoras, typed case-file UI |
-| `abyss` | Abyssal Bioluminescence: deep-sea dark, caustics, glowing jellyfish and anemones, marine snow, diver visors |
+| `noir` | Film Noir: black and white, venetian-blind stripes over a lamplit office, film grain, fedoras, typed case-file UI |
+| `abyss` | Abyssal Bioluminescence: deep-sea dusk, caustics, glowing jellyfish and anemones, marine snow, divers with dive torches (F) |
 | `deco` | Art Deco Gilt: black lacquer and gold, marble chevron floor, sunburst panels, ring-collared porcelain players |
+
+### Flashlights for dark looks
+
+`looks/flashlight.js` gives a look torches: your own beam rides with the camera (the only one that casts shadows), and every other player carries a torch with a faint cone, so you can see where they're pointing. F toggles yours; add `&torch=off` to the URL to see the room without. Chapel Glass and Abyssal Bioluminescence use it, so they can stay dark without hiding everything. In the game this would be one on/off value per player over the network, and a map could hide clues that only show under a beam.

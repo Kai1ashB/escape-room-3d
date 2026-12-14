@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addFlashlights } from './flashlight.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -97,7 +98,7 @@ export function buildGlass({ scene, camera, renderer }) {
   }
   const rose = new THREE.Mesh(new THREE.CircleGeometry(0.5, 48), glow(glassTexture(512, 512, { shape: 'rose' }), 1.8)); rose.position.set(0, 2.55, -ROOM + 0.02); scene.add(rose);
 
-  scene.add(new THREE.HemisphereLight('#5a4f7a', '#1a1418', 0.5));
+  scene.add(new THREE.HemisphereLight('#6e62a0', '#2a2228', 0.95));
   const candle = new THREE.PointLight('#ffb35a', 6, 6, 1.6); candle.position.set(-2.4, 1.3, 1.6); scene.add(candle);
 
   // Dark oak with iron straps; a brass keypad; the key glints gold
@@ -126,9 +127,12 @@ export function buildGlass({ scene, camera, renderer }) {
   }) }));
   page.position.set(...LAYOUT.painting.pos); page.rotation.y = -Math.PI / 2; scene.add(page);
 
-  // Players: faceted glass figures, each a jewel, with lead seams and bright little eyes
+  // Players: faceted glass figures, each a jewel, with lead seams and bright little eyes,
+  // each carrying a torch (the chapel is dark between the windows)
+  const holders = [];
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();
+    holders.push({ group: g, forward: new THREE.Vector3(0, 0, 1), at: [0.3, -0.05, 0.18] });
     const body = solid(new THREE.CapsuleGeometry(0.32, 0.9, 2, 7), std(GLASS_PLAYERS[i], { flatShading: true, roughness: 0.15, metalness: 0.1, emissive: GLASS_PLAYERS[i], emissiveIntensity: 0.35 }));
     g.add(body);
     g.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 20), new THREE.LineBasicMaterial({ color: '#0a0a0c' })));
@@ -140,5 +144,6 @@ export function buildGlass({ scene, camera, renderer }) {
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.6, 0.82));
   composer.addPass(new OutputPass());
-  return { key, render: () => composer.render() };
+  const torch = addFlashlights({ scene, camera, players: holders, color: '#ffe6bf' });
+  return { key, render: () => composer.render(), tick: (t) => torch.tick(t) };
 }
