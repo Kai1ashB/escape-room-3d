@@ -26,6 +26,11 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      mountain waystation, split across the trading post, the smithy and the telegraph office. Forge a key, weigh
      the gold, hoist a friend into the hayloft and signal the last coach before it misses the
      turning. Takes at least three. Drawn in a worn Rustic Cabin look.
+   - **Ink & Tide** (3 to 8 players, difficulty 8/10, about 50 minutes): apprentices in a
+     printmaker's house on stilts over a tidal bay, on Lantern Night. Read her seven prints, turn
+     a screen you can only see from the other side, catch the bells ringing across the water and
+     print the Eighth View, four passes in register, before the tide turns. Takes at least three.
+     Drawn in the Ukiyo-e Woodblock look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -88,6 +93,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/player-two/` | Player Two: `data.js` (story, clues, answers), `world.js` (the arcade, the lab, the stairs and the Dark Core), `textures.js` (pixel art drawn in code), `sounds.js` (chiptune effects and music) |
 | `client/maps/drawn-in/` | Drawn In: `data.js` (story, clues, answers, the grid), `world.js` (the Studio, the Workshop, the Hall and its gallery, drawn as white lines on blue), `textures.js` (the plan, the elevation, the tracing sheets and the title block, drawn in code), `sounds.js` (pencil, paper, ink, clockwork and a music box) |
 | `client/maps/paper-moon/` | Paper Moon: `data.js` (story, clues, answers), `world.js` (the pop-up book's three spreads: the Meadow, the Village and the Hilltop), `textures.js` (the note, pages, flap creatures and fold diagram, drawn in code), `sounds.js` (paper rustles, a wind-up clock, a music box and a lullaby) |
+| `client/maps/ink-and-tide/` | Ink & Tide: `data.js` (story, prints, crests, bells, the inks and how they mix), `world.js` (the Print Room, the Carving Room, the deck and the bay with its four bell stations), `textures.js` (washi, the prints, carved blocks and the finished sheet, drawn in code), `sounds.js` (the water, a koto, the baren, the bells across the bay) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
 | `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
