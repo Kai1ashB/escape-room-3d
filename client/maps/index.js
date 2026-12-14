@@ -9,14 +9,15 @@ import * as paperMoon from './paper-moon/rules.js';
 import * as hollowPine from './hollow-pine/rules.js';
 import * as inkAndTide from './ink-and-tide/rules.js';
 
+// The lobby lists them in this order: the Practice Room first, then the maps.
 export const MAPS = Object.freeze({
+  practice,
   'golden-hour': goldenHour,
   'player-two': playerTwo,
   'drawn-in': drawnIn,
   'paper-moon': paperMoon,
   'hollow-pine': hollowPine,
   'ink-and-tide': inkAndTide,
-  practice,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';
