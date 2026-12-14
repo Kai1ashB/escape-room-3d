@@ -15,12 +15,12 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [x] 2 Drawn In text (write() shrinks to fit; audit script scratchpad/textaudit/audit.cjs clean on all maps)
 - [ ] 3 capacity answer (goes in final report)
 - [ ] 4 paper map
-- [ ] 5 rustic map
-- [ ] 6 make sure maps/stories/puzzles stay distinct from each other (review all five)
-- [ ] 7 third-person view toggle in settings (first person stays default, gameplay identical)
+- [x] 5 rustic map
+- [x] 6 make sure maps/stories/puzzles stay distinct from each other (review all five)
+- [x] 7 third-person view toggle in settings (first person stays default, gameplay identical)
 - [x] 8 lobby map picker: vertical scrollable list; hover/click previews the map's look; create room as usual
 - [x] 9 title screen: "by Kai1ashB" instead of "by KDB"
-- [ ] 10 explore 5 new visual styles (sheets in design/style-explore) for the next maps
+- [x] 10 explore 5 new visual styles (sheets in design/style-explore) for the next maps
 - [ ] ship + live check + final report
 
 ## Notes
@@ -32,3 +32,6 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - lobby list + byline committed (64712b2).
 - next: third-person view (separate render camera; the eye camera stays the gameplay camera), then 5 styles,
   distinctness review, Paper Moon final e2e, ship.
+- (later) distinctness (b50ab25), 5 styles (3156a3f), docs committed. Hollow Pine e2e 108/109 again (test read an
+  unbroadcast counter; fixed). Paper Moon final e2e rerunning (2 stale test checks fixed). Then: text audit,
+  all old suites (they may click #map-next, gone now), remove .wip, ff main, live check, delete schedule, report.
