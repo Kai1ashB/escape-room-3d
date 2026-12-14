@@ -33,6 +33,8 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | R | Look closely at what you're carrying |
 | Q | Put what you carry back where you found it |
 | Enter or T | Chat |
+| 1 to 8 | Emote: wave, dance, cheer, laugh, love, shrug, thumbs up, snooze (everyone else sees your blob act it out, with a bubble over its head) |
+| G | Show or hide the emote bar |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
 | Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, graphics, fullscreen, leave |
 
@@ -78,7 +80,8 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
-| `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker |
+| `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
+| `client/emotes-data.js` | The emotes (keys, names, emoji, how long they last); `character-models.js` acts them out and `emote-bubble.js` draws the bubble over the player's head |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |

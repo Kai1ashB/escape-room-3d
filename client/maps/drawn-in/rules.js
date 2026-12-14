@@ -63,6 +63,8 @@ const holder = (id) => `p:${id}`;
 export const heldBy = (puzzle, playerId) => Object.keys(puzzle.items).find((k) => puzzle.items[k] === holder(playerId)) ?? null;
 export const itemAt = (puzzle, place) => Object.keys(puzzle.items).find((k) => puzzle.items[k] === place) ?? null;
 export const itemsAt = (puzzle, place) => Object.keys(puzzle.items).filter((k) => puzzle.items[k] === place);
+// Both tracing sheets lie together on the light table: the gear train is drawn, so its crank is too
+export const overlaid = (puzzle) => itemsAt(puzzle, 'light-table').length === 2;
 // A door you can walk through: inked, or given way because a room emptied
 export const doorOpen = (puzzle, door) => puzzle.doors[door] || puzzle.gaveWay;
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
@@ -76,7 +78,7 @@ export function availableHints(p) {
     measure: p.act === 1,
     grid: p.act >= 2 && p.items['brass-key'] === null,
     overlay: p.act >= 2 && p.items['brass-key'] !== null && !sheetsOnTable && !p.clockwork,
-    gears: p.act >= 2 && !p.clockwork,
+    gears: sheetsOnTable && !p.clockwork,
     stair: p.act >= 2 && !p.stair,
     lantern: p.clockwork && !p.lit,
     title: p.lit && !p.approved,
@@ -165,6 +167,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     }
     case 'gears': {
       if (p.clockwork) return fail('already-running');
+      if (!overlaid(p)) return fail('no-crank'); // the crank is still a dashed outline
       const set = Array.isArray(payload.set) ? payload.set.map((g) => (g === null ? null : Number(g))) : [];
       if (set.length !== 4 || set.some((g) => g !== null && !GEAR_RACK.includes(g))) return fail('bad-gears');
       if (new Set(set.filter((g) => g !== null)).size !== set.filter((g) => g !== null).length) return fail('one-each'); // one of each gear on the rack

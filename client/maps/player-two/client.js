@@ -87,6 +87,7 @@ export function createMap(ctx) {
   let holding = null; // the key this player is holding turned
   let keysAsked = 0;
   let panelRefresh = null; // redraws the open panel when the room state changes
+  let thinkUntil = 0; // until when MAXINE's tape reels spin
   let panelTimer = 0; // an interval some panels use (the claw's clock, the monitor)
   let seated = false; // in the STARFALL panel with a stick
   let zapAt = 0;
@@ -116,6 +117,7 @@ export function createMap(ctx) {
     state = next;
     const p = next.puzzle, q = prev?.puzzle;
     const changed = (k) => !q || JSON.stringify(q[k]) !== JSON.stringify(p[k]);
+    if (q && JSON.stringify(q) !== JSON.stringify(p)) thinkUntil = clock.getElapsedTime() + 4; // MAXINE's reels spin while she thinks
 
     m.stairDoor.userData.collider = !p.stairs;
     m.stairSign.visible = !p.stairs;
@@ -259,7 +261,7 @@ export function createMap(ctx) {
       if (run.t >= 1) m.capsule.userData.run = null;
     }
     // Spinning reels and blinking lights
-    for (const r of m.reels) r.rotation.y += dt * (p?.won ? 6 : 1.5);
+    if (p?.won || t < thinkUntil) for (const r of m.reels) r.rotation.y += dt * (p?.won ? 2.5 : 1.2);
     m.blinken.forEach((led, i) => led.material.color.copy(led.userData.colour).multiplyScalar(Math.sin(t * (1.3 + (i % 5) * 0.7) + i) > 0.2 ? 1 : 0.2));
     for (const [i, led] of m.coreLeds.entries()) led.visible = Math.sin(t * (0.8 + (i % 7) * 0.5) + i * 1.7) > -0.3;
     // Slower: screens, clock, monitor

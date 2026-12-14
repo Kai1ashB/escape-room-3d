@@ -11,7 +11,7 @@ import {
   ITEMS, STORY, NOTES, FEATURES, MODEL_SCALE, PLAN_SCALE, GEAR_RACK, HOLD_SECONDS, CLOCK_MINUTES,
   cellAt, cellCentre, clockText, itemName, hintPuzzle,
 } from './data.js';
-import { heldBy, itemAt, itemsAt, availableHints, createPuzzle, doorOpen } from './rules.js';
+import { heldBy, itemAt, itemsAt, overlaid, availableHints, createPuzzle, doorOpen } from './rules.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const EYE = 1.6;
@@ -30,6 +30,7 @@ const REASONS = {
   'already-found': 'That board has already been lifted.',
   'bad-gears': "Those aren't gears from the rack.",
   'one-each': 'There is only one of each gear on the rack.',
+  'no-crank': 'The crank is only a dashed outline: nobody has drawn this gear train yet.',
   'empty-peg': 'Every peg needs a gear before the crank will turn.',
   jammed: 'Clunk. The gears jam: they don\'t mesh.',
   'already-running': 'The clockwork is already running.',
@@ -116,6 +117,9 @@ export function createMap(ctx) {
     const sheets = itemsAt(p, 'light-table');
     if (changed('items')) m.lightTop.userData.tex.userData.redraw({ s1: sheets.includes('sheet-1'), s2: sheets.includes('sheet-2') });
     if (changed('gears')) placeGears(p.gears);
+    // the crank inks in once the gear train's drawing is whole on the light table
+    m.crank.visible = overlaid(p) || p.clockwork;
+    m.crankDash.visible = !m.crank.visible;
     // the stair: all at once when joining late, else step by step (update)
     if (!live) showStair(p.stair ? m.steps.length : 0);
     // the lantern
@@ -188,7 +192,7 @@ export function createMap(ctx) {
     }
     if (!q.chest && p.chest) { play('bp-drawer', m.chestLabel); ctx.toast('The plan chest unlocks: tracing sheet 1 is in the top drawer', 4500); }
     const s = (x) => itemsAt(x, 'light-table').length;
-    if (s(q) < 2 && s(p) === 2) { play('bp-paper', m.lightTop); play('bp-chime', m.lightTop, { volume: 0.5, delay: 0.3 }); ctx.toast('On the light table the two sheets line up: a gear train with its sizes', 5000); }
+    if (s(q) < 2 && s(p) === 2) { play('bp-paper', m.lightTop); play('bp-chime', m.lightTop, { volume: 0.5, delay: 0.3 }); play('bp-ink', m.gearBoard, { volume: 0.8, delay: 1.2 }); ctx.toast('On the light table the two sheets line up: a gear train with its sizes · across the Hall, the gear wall\'s crank inks in', 6000); }
     else if (s(p) > s(q)) play('bp-paper', m.lightTop);
     if (changed2(q.gears, p.gears) && !p.clockwork && p.gears.every((g) => g !== null)) play('bp-jam', m.gearBoard);
     if (!q.clockwork && p.clockwork) {
@@ -385,7 +389,7 @@ export function createMap(ctx) {
         if (p.lit) return 'The lantern · turning';
         return held === 'lens' ? 'E · Set the lens in the lantern' : 'The lantern · an empty lens ring';
       case 'clock': return `The clock says ${state.startedAt ? clockText(elapsed()) : '5:00 AM'}`;
-      case 'floor': return aimedCell() ? 'E · Lift this floor board' : '';
+      case 'floor': { const cell = aimedCell(); return cell ? `E · Lift the floor board at ${cell}` : ''; }
       case 'item': {
         if (!u.reachable) return '';
         // something waiting in the drawer: with full hands you're using the drawer
@@ -484,7 +488,7 @@ export function createMap(ctx) {
         if (!cell) return;
         const [cx, cz] = cellCentre(cell);
         play('bp-creak', [cx, 0.1, cz], { volume: 0.6 });
-        return act('pry', { cell }).then((r) => { if (!r.ok && r.reason === 'creak') ctx.toast('The board creaks. Nothing under this one.'); });
+        return act('pry', { cell }).then((r) => { if (!r.ok && r.reason === 'creak') ctx.toast(`The board at ${cell} creaks. Nothing under this one.`); });
       }
       case 'item': {
         if (!u.reachable) return;
@@ -606,6 +610,7 @@ export function createMap(ctx) {
     play('bp-gear', m.gearBoard, { volume: 0.3 });
     open('The gear wall', (b) => {
       b.append(h('p', { textContent: 'Four empty pegs, P1 to P4, and a rack of six brass gears, each stamped with its diameter (Ø). Fit one on each peg and turn the crank.' }));
+      if (!overlaid(P())) b.append(h('p', { class: 'note', textContent: 'The crank is only a dashed outline. Nobody has drawn this gear train yet, so it won\'t turn.' }));
       const rows = h('div');
       const draw = () => rows.replaceChildren(...PEGS.map((_, i) => h('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0' },
         h('b', { textContent: `P${i + 1}`, style: 'min-width:34px' }),

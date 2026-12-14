@@ -43,6 +43,8 @@ What's planned next, in rough order. Check items off as they land.
 
 - [ ] Keep exploring more visual styles for future maps.
 - [ ] More character customization (beyond the one accessory).
+- [x] Emotes: 1 to 8 (or the G bar) make your blob wave, dance, cheer, laugh, love, shrug, give a thumbs up or snooze, with a bubble over its head that suits the map's look.
+- [x] The character picker (lobby and pause menu) shows the figures in the look of the map being browsed or played.
 - [ ] Room exits and more solid objects (only the desk is solid today; the opened door doesn't lead anywhere yet).
 - [ ] Puzzles that use the new mechanics: jumping to reach high places, crouching under things, sound clues, talking over voice chat.
 - [ ] Host migration, so a room survives its host leaving.

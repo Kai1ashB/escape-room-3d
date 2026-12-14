@@ -418,14 +418,16 @@ export function buildWorld() {
     box([0.9, 0, 4.2], [1.1, 4, 6.05], basic('#000000', { visible: false }));
     plane(2.9, 0.42, basic('#ffffff', { map: signTexture(['PIXEL PALACE'], { w: 128, h: 18, bg: '#1b1e34', fg: '#ff8ad8', border: PAL.teal }) }), [-1.1, 2.92, 3.99], 'n');
     let shown = '11:00 PM';
-    m.clockTex = fontTexture(64, 20, (gx, w, h, text) => {
+    m.clockTex = fontTexture(84, 20, (gx, w, h, text) => { // wide enough for "11:00 PM" with a margin
       shown = text ?? shown;
       gx.fillStyle = '#05060c'; gx.fillRect(0, 0, w, h);
       gx.font = '8px "Press Start 2P"'; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = PAL.coral; gx.fillText(shown, w / 2, h / 2 + 1);
     });
-    m.clock = plane(0.9, 0.28, basic('#ffffff', { map: m.clockTex }), [-4.0, 2.5, 3.99], 'n');
+    m.clock = plane(1.05, 0.25, basic('#ffffff', { map: m.clockTex }), [-4.0, 2.5, 3.99], 'n');
     touch(m.clock, 'clock');
-    m.labClock = plane(0.9, 0.28, basic('#ffffff', { map: m.clockTex }), [-0.6, LF + 2.6, -3.19], 's');
+    // On MAXINE's face, above the switch panel (higher up, her navy trim hid it)
+    m.labClock = plane(1.8, 0.43, basic('#ffffff', { map: m.clockTex }), [1.5, LF + 2.1, -3.19], 's');
+    touch(m.labClock, 'clock');
   }
   // Coloured light in the arcade
   for (const [color, pos] of [['#5cf2d6', [2.5, 2.6, -2.5]], ['#ff8ad8', [3.5, 2.6, 2]], ['#7b5cff', [-1.5, 2.6, 1.5]]]) {
@@ -445,10 +447,11 @@ export function buildWorld() {
     // Tape reels that spin while she thinks
     m.reels = [];
     for (const x of [-3.15, -2.45]) for (const y of [LF + 2.1, LF + 1.55]) {
-      const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), W.navy);
+      // round enough (32 sides) and with a broad hub bar, so spinning doesn't shimmer at the pixel look's low resolution
+      const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 32), W.navy);
       reel.rotation.x = Math.PI / 2;
       reel.position.set(x, y, -3.17);
-      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.05), W.cream);
+      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.09), W.cream);
       hub.position.y = 0.025;
       reel.add(hub);
       root.add(reel);

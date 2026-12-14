@@ -151,3 +151,10 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 .end-panel h2 { font-size: 44px; }
 #end-body { display: flex; flex-direction: column; gap: 6px; color: var(--fog); }
 #end-body .stat { font: 400 28px var(--title); color: var(--gold); }
+
+/* Emotes: G shows the bar, 1-8 act one out */
+#emote-bar { position: absolute; bottom: 54px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px 10px; border-radius: 18px; }
+#emote-bar[hidden] { display: none; }
+#emote-bar button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px; margin: 0; padding: 6px 4px; border-radius: 12px; font-size: 11px; }
+#emote-bar .emote-icon { font-size: 22px; line-height: 1; }
+#emote-bar kbd { font: 700 10px 'Quicksand', sans-serif; opacity: 0.7; }

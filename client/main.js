@@ -20,6 +20,8 @@ import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor } from './characters.js';
 import { STAND_EYE } from './movement.js';
 import { preferredCharacter, preferredAccessory } from './character-picker.js';
+import { EMOTES, emoteById, emoteByKey } from './emotes-data.js';
+import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
 import { isCrouching, teleport } from './movement-browser.js';
 import './voice.js';
@@ -116,7 +118,7 @@ async function useMap(id, { lobby = false, fresh = false } = {}) {
   document.body.dataset.look = map.look;
   for (const p of roomState?.players ?? []) { const o = others.get(p.id); if (o && o.look !== lookKey(p)) swapModel(o, p); }
   if (DEBUG) (window.__game ??= {}).map = map;
-  $('help').innerHTML = map.help ?? DEFAULT_HELP;
+  $('help').innerHTML = `${map.help ?? DEFAULT_HELP} · G emotes`;
   if (lobby && map.lobbyView) {
     camera.position.fromArray(map.lobbyView.position);
     camera.lookAt(...map.lobbyView.lookAt);
@@ -230,6 +232,7 @@ function onMessage(msg) {
     case 'chat':
       emit('chat', msg);
       return addChat(msg);
+    case 'emote': return showEmote(msg);
     case 'result':
       pending.get(msg.reqId)?.(msg.result);
       pending.delete(msg.reqId);
@@ -312,6 +315,7 @@ function swapModel(o, p) {
   model.group.position.copy(o.mesh.position);
   model.group.rotation.y = o.yaw;
   model.setSpeaking(o.model.speaking);
+  dropBubble(o);
   scene.remove(o.mesh);
   o.model.dispose();
   scene.add(model.group);
@@ -330,9 +334,57 @@ function placeOther(p, snap = false) {
   if (snap) o.mesh.position.copy(o.target);
 }
 
+// ---------- Emotes (emotes-data.js): 1-8 act one out, G shows the bar ----------
+let lastEmoteSent = 0;
+function sendEmote(id) {
+  const now = performance.now();
+  if (!session || now - lastEmoteSent < 650) return; // the host drops faster ones anyway
+  lastEmoteSent = now;
+  session.send({ t: 'emote', emote: id });
+  $('emote-bar').hidden = true;
+}
+// Someone emoted (the host relays it to everyone, the sender included)
+function showEmote(msg) {
+  const emote = emoteById(msg.emote);
+  if (!emote) return;
+  emit('emote', { id: msg.id, emote: emote.id });
+  if (msg.id === session?.selfId) return toast(`${emote.icon} ${emote.name}`, 1800); // you can't see yourself
+  const o = others.get(msg.id);
+  if (!o) return;
+  o.model.emote(emote.id);
+  dropBubble(o);
+  o.bubble = createEmoteBubble(emote, map?.look);
+  o.mesh.add(o.bubble.sprite);
+}
+function dropBubble(o) {
+  if (!o.bubble) return;
+  o.bubble.sprite.removeFromParent();
+  o.bubble.dispose();
+  o.bubble = null;
+}
+function toggleEmoteBar() {
+  const bar = $('emote-bar');
+  if (!bar.childElementCount) {
+    for (const em of EMOTES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.emote = em.id;
+      b.innerHTML = `<span class="emote-icon"></span><span class="emote-name"></span><kbd></kbd>`;
+      b.querySelector('.emote-icon').textContent = em.icon;
+      b.querySelector('.emote-name').textContent = em.name;
+      b.querySelector('kbd').textContent = em.key;
+      b.addEventListener('click', () => sendEmote(em.id));
+      bar.append(b);
+    }
+  }
+  bar.hidden = !bar.hidden;
+}
+on('mode', ({ mode: m }) => { if (m !== 'play') $('emote-bar').hidden = true; });
+
 function removeOther(id) {
   const o = others.get(id);
   if (!o) return;
+  dropBubble(o);
   scene.remove(o.mesh);
   o.model.dispose();
   others.delete(id);
@@ -654,6 +706,8 @@ addEventListener('keydown', (e) => {
 
     case 'play':
       if (e.key === 'Escape') return openPause();
+      if (e.code === 'KeyG') { if (!e.repeat) toggleEmoteBar(); return; }
+      if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && emoteByKey(e.key)) { e.preventDefault(); return sendEmote(emoteByKey(e.key).id); }
       if (e.key === 'Enter' || e.code === 'KeyT') { e.preventDefault(); return setMode('chat'); }
       if (e.code === 'KeyE') { if (!e.repeat) tryInteract(); return; }
       if (!e.repeat && map?.key?.(e)) return;
@@ -718,6 +772,7 @@ renderer.setAnimationLoop(() => {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
     o.mesh.rotation.y = o.yaw;
     o.model.update(dt);
+    if (o.bubble && !o.bubble.tick(dt)) dropBubble(o);
   }
 
   sendTimer += dt;

@@ -146,19 +146,23 @@ team.
   E9) and one in **ink** at **C8**.
 - Someone stands on C8 in the Hall (the grid bubbles on the walls tell you the column and row),
   looks down and presses E: the board lifts and there's the **brass key**. Anywhere else the floor
-  just creaks.
+  just creaks. The prompt names the square under the crosshair ("Lift the floor board at D7"), so
+  the walker always knows where they are; the puzzle is finding which square, not reading the floor.
 - **Twist:** only ink counts (the note says so twice).
 
 #### 5. Tracing Overlay (about 4 min)
 - The brass key opens the **plan chest** in the Studio: **tracing sheet 1** is inside.
 - **Tracing sheet 2** is pinned in the Workshop.
 - Neither means much alone: sheet 1 is four circles on pegs P1 to P4; sheet 2 is four
-  dimension labels pointing at nothing. Lay both on the **light table** in the Hall and the
+  dimension labels, jumbled across the top, whose arrows cross and point at nothing. Lay both on the **light table** in the Hall and the
   drawing comes together: the gear train, with **P1 R15, P2 R30, P3 R20, P4 R40**.
 
 #### 6. Gear Train (about 5 min, a reader at the light table and a fitter at the gear wall)
 - The Workshop's **gear wall** has four pegs, P1 to P4, and a rack of six gears stamped with
   their diameters: **Ø20, Ø30, Ø40, Ø50, Ø60, Ø80**. Fit one on each peg and turn the crank.
+- **Gate:** the crank is a dashed outline until both sheets lie together on the light table (the
+  gear train is drawn, so its crank is too). That makes the key, the chest and the overlay
+  required: there's no turning the crank on a guess.
 - **Twist:** the drawing gives **radii** (R); the gears are stamped with **diameters** (Ø).
   Double them: **Ø30, Ø60, Ø40, Ø80**. Three of the radius numbers are also gear sizes on the
   rack, so the naive answer is very tempting and wrong. Wrong gears jam with a clunk; nothing is

@@ -251,14 +251,14 @@ export function drawOverlay(g, w, h, { s1 = false, s2 = false, bg = '#dbe9ff' } 
     write(g, 'SHEET 1 · GEAR TRAIN', w * 0.04, h * 0.08, { size: h * 0.055, color: ink });
   }
   if (s2) {
-    // the labels: with sheet 1 under them they point at the circles; alone, at nothing
-    const tags = [[-0.9, -0.95], [-0.25, -1.0], [0.35, -0.95], [0.85, -1.0]];
-    PEG_X.forEach((px, i) => {
-      const x = X0 + px * K;
-      const [tx, ty] = [x + tags[i][0] * h * 0.12, Y + tags[i][1] * h * 0.29];
-      const a = Math.atan2(Y - ty, x - tx), ex = x - Math.cos(a) * r(i), ey = Y - Math.sin(a) * r(i);
+    // the labels, jumbled across the top: arrows cross, so only with sheet 1 under them do they say which circle is which
+    const slots = [2, 3, 0, 1]; // left to right: the labels for P3, P4, P1, P2
+    slots.forEach((i, k) => {
+      const x = X0 + PEG_X[i] * K;
+      const tx = w * (0.13 + k * 0.245), ty = Y - h * (k % 2 ? 0.27 : 0.33);
+      const a = Math.atan2(Y - ty, x - tx), ex = x - Math.cos(a) * 9, ey = Y - Math.sin(a) * 9; // each arrow ends at its circle's centre
       pen(g, '#b23a48', 2);
-      line(g, tx, ty + h * 0.02, ex, ey);
+      line(g, tx, ty + h * 0.08, ex, ey);
       line(g, ex, ey, ex - 12 * Math.cos(a - 0.4), ey - 12 * Math.sin(a - 0.4));
       line(g, ex, ey, ex - 12 * Math.cos(a + 0.4), ey - 12 * Math.sin(a + 0.4));
       write(g, `R${PEG_RADII[i]}`, tx, ty, { size: h * 0.075, font: MONO, weight: 600, color: '#b23a48', align: 'center' });

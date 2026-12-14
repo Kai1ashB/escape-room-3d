@@ -1,0 +1,60 @@
+// The bubble over a player's head while they emote: the emote's emoji in a little speech
+// bubble, drawn to suit the map's look (soft and round for lo-fi, chunky square for pixel,
+// a white-lined callout for blueprint). It floats up a touch and fades out at the end.
+import * as THREE from 'three';
+
+const textures = new Map();
+function bubbleTexture(icon, look) {
+  const key = `${look}:${icon}`;
+  if (textures.has(key)) return textures.get(key);
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 144;
+  const g = c.getContext('2d');
+  const [x, y, w, h] = [8, 8, 112, 104];
+  g.beginPath();
+  if (look === 'pixel') {
+    g.rect(x, y, w, h);
+  } else {
+    const r = look === 'blueprint' ? 10 : 36;
+    g.roundRect(x, y, w, h, r);
+  }
+  g.moveTo(52, y + h); g.lineTo(64, y + h + 22); g.lineTo(76, y + h); // the tail
+  g.fillStyle = look === 'blueprint' ? 'rgba(23,71,138,0.92)' : look === 'pixel' ? '#1b1e34' : 'rgba(255,248,252,0.95)';
+  g.fill();
+  g.lineWidth = look === 'pixel' ? 8 : 5;
+  g.strokeStyle = look === 'blueprint' ? '#eaf4ff' : look === 'pixel' ? '#ffd23f' : '#ff8fb8';
+  if (look === 'blueprint') g.setLineDash([]);
+  g.stroke();
+  g.font = '68px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(icon, 64, y + h / 2 + 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  if (look === 'pixel') { tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; }
+  textures.set(key, tex);
+  return tex;
+}
+
+// A sprite for `emote` ({ icon, seconds }); call tick(dt) every frame, which returns false once
+// it's over (then remove it and call dispose()).
+export function createEmoteBubble(emote, look = 'lofi') {
+  const material = new THREE.SpriteMaterial({ map: bubbleTexture(emote.icon, look), transparent: true, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(0.42, 0.47, 1);
+  sprite.position.y = 2.0;
+  sprite.renderOrder = 10;
+  sprite.raycast = () => {}; // never in the way of the crosshair
+  let k = 0;
+  return {
+    sprite,
+    tick(dt) {
+      k += dt;
+      const pop = Math.min(1, k * 6);
+      sprite.scale.set(0.42 * pop, 0.47 * pop, 1);
+      sprite.position.y = 2.0 + Math.min(k, emote.seconds) * 0.05;
+      material.opacity = Math.min(1, (emote.seconds - k) / 0.4);
+      return k < emote.seconds;
+    },
+    dispose() { material.dispose(); },
+  };
+}

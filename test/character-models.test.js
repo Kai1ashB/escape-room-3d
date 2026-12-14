@@ -133,3 +133,35 @@ test('the Blueprint figure: a flat capsule with white ink edges and a visor; it 
   assert.ok(mouth, 'the mouth shows while talking');
   m.dispose();
 });
+
+test('every emote is acted out on every look, then ends', async () => {
+  const { createCharacterModel } = await import('../client/character-models.js');
+  const { EMOTES } = await import('../client/emotes-data.js');
+  for (const style of ['lofi', 'pixel', 'blueprint']) {
+    for (const em of EMOTES) {
+      const model = createCharacterModel('ember', { style });
+      model.update(0.016);
+      const rig = model.group.children[0];
+      const rest = JSON.stringify([rig.position.toArray(), rig.rotation.toArray().slice(0, 3), rig.scale.toArray()].flat().map((v) => +v.toFixed(3)));
+      model.emote(em.id);
+      assert.equal(model.emoting, em.id);
+      let moved = false;
+      for (let t = 0; t < em.seconds * 0.6; t += 0.05) {
+        model.update(0.05);
+        const now = JSON.stringify([rig.position.toArray(), rig.rotation.toArray().slice(0, 3), rig.scale.toArray()].flat().map((v) => +v.toFixed(3)));
+        if (now !== rest) moved = true;
+        for (const v of [...rig.position.toArray(), ...rig.scale.toArray()]) assert.ok(Number.isFinite(v));
+      }
+      assert.ok(moved, `${style} ${em.id} moves the blob`);
+      for (let t = 0; t < em.seconds; t += 0.05) model.update(0.05);
+      assert.equal(model.emoting, null, `${em.id} ends`);
+      model.emote('nope');
+      assert.equal(model.emoting, null);
+      model.dispose();
+    }
+  }
+  const { emoteByKey } = await import('../client/emotes-data.js');
+  assert.deepEqual(EMOTES.map((e) => e.key), ['1', '2', '3', '4', '5', '6', '7', '8']);
+  assert.equal(new Set(EMOTES.map((e) => e.id)).size, EMOTES.length);
+  assert.equal(emoteByKey('2').id, 'dance');
+});

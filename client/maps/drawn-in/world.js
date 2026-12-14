@@ -373,6 +373,8 @@ export function buildWorld() {
     const knob = same(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.07, 8), fill(COLORS.sun)), board);
     knob.position.set(0, 0.14, 0.07); knob.rotation.x = Math.PI / 2; crank.add(knob);
     m.crank = crank;
+    // until the gear train is drawn (both sheets on the light table) the crank is only a dashed outline
+    m.crankDash = add(outline([3.13, 1.88, -4.95], [3.27, 2.13, -4.86], dashed()));
     m.gearBoard = board;
   }
   // The clock cabinet: locked by the clockwork; the lens waits inside

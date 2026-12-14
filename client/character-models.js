@@ -3,7 +3,7 @@
 // accessory on top (a scarf, a monocle, ...).
 //
 // createCharacterModel(id, { accessory, style }) returns { group, character, accessory,
-// update(dt), setAccessory(id), setCrouch(0..1), setSpeaking(bool), dispose() }. The group's
+// update(dt), setAccessory(id), setCrouch(0..1), setSpeaking(bool), emote(id), dispose() }. The group's
 // origin is between the feet and the blob faces -Z, the way the camera looks, so
 // rotation.y = the player's yaw. update() animates from how the group moved since the last
 // frame: a bouncy hop while walking, a goofy side-to-side wobble while sprinting, a stretch
@@ -13,6 +13,7 @@
 // renderCharacterPortraits() draws small pictures of the blobs for the menus.
 import * as THREE from 'three';
 import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
+import { emoteById } from './emotes-data.js';
 
 const FRONT = -1; // faces point down -Z
 const RADIUS = 0.3; // blob radius
@@ -217,6 +218,51 @@ const ACCESSORY_BUILDERS = {
   },
 };
 
+// ---------- Emotes (emotes-data.js): how the blob acts each one out ----------
+// Each runs every frame of the act on top of the walk/breathe pose: k is the time into it, e
+// eases in and out (0..1), d is its length. Eyes squint with scale.x (like a blink); the mouth
+// is the talking one.
+const ease = (x) => x * x * (3 - 2 * x);
+const EMOTE_MOVES = {
+  wave(rig, { k, e }) { rig.rotation.z += Math.sin(k * 9) * 0.28 * e; rig.position.y += Math.abs(Math.sin(k * 9)) * 0.03 * e; },
+  dance(rig, { k, e, d, mouth }) {
+    rig.rotation.y += Math.PI * 4 * ease(Math.min(1, k / d)); // two full turns
+    rig.position.y += Math.abs(Math.sin(k * 8)) * 0.14 * e;
+    rig.rotation.z += Math.sin(k * 4) * 0.3 * e;
+    mouth.visible = true; mouth.scale.y = 0.6;
+  },
+  cheer(rig, { k, e, mouth }) {
+    const hop = Math.abs(Math.sin(k * 6.5));
+    rig.position.y += hop * 0.4 * e;
+    rig.scale.y *= 1 + hop * 0.12 * e;
+    mouth.visible = true; mouth.scale.y = 0.9;
+  },
+  laugh(rig, { k, e, eyes, mouth }) {
+    rig.position.y += Math.abs(Math.sin(k * 20)) * 0.035 * e;
+    rig.rotation.x += -FRONT * 0.2 * e; // lean back
+    for (const x of eyes) x.scale.x = 0.3;
+    mouth.visible = true; mouth.scale.y = 0.4 + Math.abs(Math.sin(k * 16)) * 0.7;
+  },
+  love(rig, { k, e, eyes }) {
+    rig.position.y += Math.abs(Math.sin(k * 5)) * 0.1 * e;
+    rig.rotation.z += Math.sin(k * 3) * 0.1 * e;
+    for (const x of eyes) x.scale.x = 0.4;
+  },
+  shrug(rig, { k, e }) {
+    rig.scale.y *= 1 - 0.1 * e;
+    rig.scale.x *= 1 + 0.07 * e; rig.scale.z *= 1 + 0.07 * e;
+    rig.rotation.z += 0.15 * e;
+    rig.position.y += Math.abs(Math.sin(k * 6)) * 0.03 * e;
+  },
+  thumbs(rig, { k, e }) { rig.rotation.x += FRONT * 0.25 * e * Math.max(0, Math.sin(k * 7)); rig.position.y += 0.03 * e; },
+  sleep(rig, { k, e, eyes }) {
+    rig.rotation.z += 0.35 * e;
+    rig.position.y -= 0.03 * e;
+    rig.scale.y *= 1 + Math.sin(k * 1.6) * 0.04 * e;
+    for (const x of eyes) x.scale.x = 0.12;
+  },
+};
+
 export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_STYLE } = {}) {
   const character = characterById(id) ?? CHARACTERS[0];
   const group = new THREE.Group();
@@ -245,6 +291,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
   let crouch = 0, crouchTarget = 0, speaking = false;
   let blinkIn = 1 + Math.random() * 3, blinkLeft = 0;
   let lastPos = null, lastY = 0;
+  let act = null; // the emote being acted out: { id, k, d }
 
   function update(dt) {
     dt = Math.min(dt, 0.1);
@@ -290,6 +337,13 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
     mouth.visible = speaking;
     if (speaking) mouth.scale.y = 0.25 + Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3)) * 0.85;
 
+    // An emote, on top of everything else
+    if (act) {
+      act.k += dt;
+      if (act.k >= act.d) act = null;
+      else EMOTE_MOVES[act.id]?.(rig, { k: act.k, d: act.d, e: Math.min(1, act.k * 5, (act.d - act.k) * 5), eyes, mouth });
+    }
+
     animate?.(t, motion);
   }
 
@@ -304,6 +358,8 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
     get motion() { return { ...motion }; },
     setSpeaking(on) { speaking = Boolean(on); },
     get speaking() { return speaking; },
+    emote(emoteId) { const em = emoteById(emoteId); act = em ? { id: em.id, k: 0, d: em.seconds } : null; },
+    get emoting() { return act?.id ?? null; },
     dispose() { group.traverse((o) => o.geometry?.dispose()); },
   };
 }
@@ -328,14 +384,19 @@ function portraitStudio() {
   return (studio = { renderer, scene, camera });
 }
 
-export function renderCharacterPortraits({ size = 160, accessory = 'none', ids = CHARACTERS.map((c) => c.id) } = {}) {
+// style: the map look to draw them in (the pixel look is drawn small, for the page to scale up crisply)
+export function renderCharacterPortraits({ size = 160, accessory = 'none', ids = CHARACTERS.map((c) => c.id), style = DEFAULT_STYLE } = {}) {
+  if (!STYLES[style]) style = DEFAULT_STYLE;
+  const pixel = style === 'pixel';
+  if (pixel) size = size >= 200 ? 44 : 22; // shown at twice this, pixelated
   const out = {};
   let s;
   try { s = portraitStudio(); } catch { return out; }
   const { renderer, scene, camera } = s;
+  renderer.setPixelRatio(pixel ? 1 : Math.min(globalThis.devicePixelRatio || 1, 2));
   renderer.setSize(size, size, false);
   for (const id of ids) {
-    const model = createCharacterModel(id, { accessory });
+    const model = createCharacterModel(id, { accessory, style });
     model.update(0.016);
     model.group.rotation.y = -0.4;
     scene.add(model.group);

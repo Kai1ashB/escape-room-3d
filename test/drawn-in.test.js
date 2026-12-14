@@ -120,7 +120,8 @@ test('a full two-player run, start to finish', () => {
   assert.ok(both.both);
   assert.equal(p.act, 2);
   no(go(W, 'door', { door: 'b', mm: DOOR_B }), 'already-inked');
-  assert.deepEqual(availableHints(p), ['grid', 'gears', 'stair']);
+  assert.deepEqual(availableHints(p), ['grid', 'stair']);
+  no(go(W, 'gears', { set: [...GEAR_ANSWER] }), 'no-crank'); // no drawing of the gear train yet: the crank is dashed
 
   // Act 2 · Grid Reference: pencil crosses creak; the inked one has the key
   for (const cell of PENCIL_CELLS) no(go(S, 'pry', { cell }), 'creak');
@@ -136,6 +137,7 @@ test('a full two-player run, start to finish', () => {
   assert.equal(p.items['sheet-1'], 'plan-chest');
   ok(go(S, 'take', { item: 'sheet-1' }));
   ok(go(S, 'put', { place: 'light-table' }));
+  no(go(W, 'gears', { set: [...GEAR_ANSWER] }), 'no-crank'); // one sheet isn't the drawing
   ok(go(W, 'put-back'));
   ok(go(W, 'take', { item: 'sheet-2' }));
   const overlay = ok(go(W, 'put', { place: 'light-table' }));

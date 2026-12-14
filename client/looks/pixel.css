@@ -122,3 +122,9 @@ body[data-look='pixel'] .vc-self { font: 400 10px 'Press Start 2P', monospace; b
   box-shadow: 0 -3px var(--navy), 0 3px var(--navy), -3px 0 var(--navy), 3px 0 var(--navy); }
 body[data-look='pixel'] .vc-icon, body[data-look='pixel'] .vc-dot { border-radius: 0; }
 body[data-look='pixel'] .vc-buttons button { font-size: 9px; padding: 8px 4px; }
+
+/* Character portraits and the preview are drawn small in this look: scale them up crisply */
+body[data-look='pixel'] .char-portrait,
+body[data-look='pixel'] .char-preview { image-rendering: pixelated; }
+body[data-look='pixel'] #emote-bar, body[data-look='pixel'] #emote-bar button { border-radius: 0; }
+body[data-look='pixel'] #emote-bar button { font-size: 16px; }

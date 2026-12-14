@@ -31,15 +31,21 @@ function saveAccessory(id) {
   try { localStorage.setItem(ACCESSORY_KEY, sanitizeAccessory(id)); } catch {}
 }
 
-// Plain portraits of each character, drawn once (falls back to the colour dot)
-let portraits = null;
-function portraitFor(id) {
-  if (!portraits) { try { portraits = renderCharacterPortraits(); } catch { portraits = {}; } }
-  return portraits[id];
+// The look the page is in (the map being browsed in the lobby, or the one being played): the
+// portraits and the preview are drawn in that map's style, as the player will look there
+const currentLook = () => document.body.dataset.look || 'lofi';
+
+// Plain portraits of each character, drawn once per look (falls back to the colour dot)
+const portraits = new Map();
+function portraitFor(id, look = currentLook()) {
+  if (!portraits.has(look)) { try { portraits.set(look, renderCharacterPortraits({ style: look })); } catch { portraits.set(look, {}); } }
+  return portraits.get(look)[id];
 }
-function previewOf(character, accessory) {
-  try { return renderCharacterPortraits({ size: 220, accessory, ids: [character] })[character]; } catch { return null; }
+function previewOf(character, accessory, look = currentLook()) {
+  try { return renderCharacterPortraits({ size: 220, accessory, ids: [character], style: look })[character]; } catch { return null; }
 }
+const portraitImgs = new Set(); // every swatch's portrait, redrawn when the look changes
+const styleRenders = new Set(); // every preview's render()
 
 // Builds a radio group of swatches. Native radios give arrow-key navigation, skip disabled
 // options, and work with screen readers; the swatch styling lives in characters.css.
@@ -73,6 +79,8 @@ function buildPicker(container, groupName, onPick) {
     if (portrait) {
       const img = document.createElement('img');
       img.className = 'char-portrait'; img.src = portrait; img.alt = ''; img.draggable = false;
+      img.dataset.character = c.id;
+      portraitImgs.add(img);
       body.querySelector('.char-dot').replaceWith(img);
     }
     label.append(input, body);
@@ -100,12 +108,12 @@ function buildStyle(container, groupName, get, set) {
   container.append(box);
 
   let lastPreview = '';
-  return function render() {
+  const render = function render() {
     const { character, accessory } = get();
     const c = characterById(character);
     value.textContent = accessoryById(accessory)?.name ?? 'None';
     tagline.textContent = `${c.name}: ${c.tagline}`;
-    const key = `${character}:${accessory}`;
+    const key = `${currentLook()}:${character}:${accessory}`;
     if (key !== lastPreview) {
       lastPreview = key;
       const src = previewOf(character, accessory);
@@ -113,7 +121,16 @@ function buildStyle(container, groupName, get, set) {
       if (src) img.src = src; else img.hidden = true;
     }
   };
+  styleRenders.add(render);
+  return render;
 }
+
+// When the look changes (another map picked in the lobby, or a game starts), redraw the portraits
+// and previews in the new map's style
+new MutationObserver(() => {
+  for (const img of portraitImgs) { const src = portraitFor(img.dataset.character); if (src) img.src = src; }
+  for (const render of styleRenders) render();
+}).observe(document.body, { attributes: true, attributeFilter: ['data-look'] });
 
 function setup(container, groupName, onPick) {
   container.classList.add('char-picker');

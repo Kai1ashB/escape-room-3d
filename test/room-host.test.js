@@ -130,3 +130,25 @@ test('players join with an accessory and can change it; junk is dropped', () => 
   host.handle('a', { t: 'choose-accessory', accessory: { nope: 1 } });
   assert.equal(last('b', 'state').state.players.find((p) => p.id === 'a').accessory, 'none');
 });
+
+test('emotes are relayed to everyone, only known ones, and not too fast', () => {
+  const { host, inbox, last } = setup();
+  let now = 1000;
+  host.now = () => now;
+  host.handle('a', { t: 'join', name: 'Ann' });
+  host.handle('b', { t: 'join', name: 'Bo' });
+  host.handle('a', { t: 'emote', emote: 'dance' });
+  assert.deepEqual(last('b', 'emote'), { t: 'emote', id: 'a', emote: 'dance' });
+  assert.deepEqual(last('a', 'emote'), { t: 'emote', id: 'a', emote: 'dance' }); // the sender too
+  const count = () => inbox.get('b').filter((m) => m.t === 'emote').length;
+  host.handle('a', { t: 'emote', emote: 'wave' }); // too soon
+  assert.equal(count(), 1);
+  now += 700;
+  host.handle('a', { t: 'emote', emote: 'not-an-emote' });
+  host.handle('a', { t: 'emote', emote: { toString: () => 'wave' } });
+  assert.equal(count(), 1);
+  host.handle('a', { t: 'emote', emote: 'wave' });
+  assert.equal(last('b', 'emote').emote, 'wave');
+  host.handle('x', { t: 'emote', emote: 'wave' }); // not in the room
+  assert.equal(count(), 2);
+});

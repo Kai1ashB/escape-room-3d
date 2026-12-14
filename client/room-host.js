@@ -2,6 +2,7 @@
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
 import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf } from './rooms.js';
 import { characterById } from './characters.js';
+import { emoteById, EMOTE_GAP } from './emotes-data.js';
 
 const MAX_CHAT = 200;
 
@@ -14,6 +15,8 @@ export class RoomHost {
     this.debug = debug;
     this.send = send; // (playerId, msg)
     this.broadcast = broadcast; // (msg, exceptPlayerId?)
+    this.lastEmote = new Map(); // player id -> when they last emoted (ms)
+    this.now = () => Date.now();
   }
 
   handle(id, msg) {
@@ -78,6 +81,16 @@ export class RoomHost {
         this.broadcast({ t: 'chat', id, name, color, text });
         return;
       }
+      case 'emote': {
+        // A wave, a dance...: relayed to everyone (the sender too: their HUD shows it), a few a second at most
+        const emote = emoteById(msg.emote);
+        if (!emote) return;
+        const now = this.now();
+        if (now - (this.lastEmote.get(id) ?? -Infinity) < EMOTE_GAP) return;
+        this.lastEmote.set(id, now);
+        this.broadcast({ t: 'emote', id, emote: emote.id });
+        return;
+      }
       case 'voice': {
         // Voice chat state (whose mic is on); the audio itself goes directly between players
         this.broadcast({ t: 'voice', id, micOn: msg.micOn === true }, id);
@@ -88,6 +101,7 @@ export class RoomHost {
 
   leave(id) {
     if (!this.room.players.has(id)) return;
+    this.lastEmote.delete(id);
     removePlayer(this.room, id);
     this.broadcast({ t: 'left', id });
     this.broadcast({ t: 'state', state: snapshot(this.room) });

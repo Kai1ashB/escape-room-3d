@@ -77,7 +77,7 @@ export const ITEMS = Object.freeze({
   'scale-rule': { name: 'scale rule', home: 'workbench', note: 'A three-sided scale rule, engraved STUDIO. For measuring lines on paper.' },
   'brass-key': { name: 'brass key', home: 'floor-c8', note: 'A little brass key with a paper tag: PLAN CHEST.' },
   'sheet-1': { name: 'tracing sheet 1', home: 'plan-chest', note: 'Tracing paper: four circles on four pegs, P1 to P4. No sizes.' },
-  'sheet-2': { name: 'tracing sheet 2', home: 'pinboard', note: 'Tracing paper: four dimension labels, R15, R30, R20 and R40, with arrows pointing at nothing.' },
+  'sheet-2': { name: 'tracing sheet 2', home: 'pinboard', note: 'Tracing paper: four dimension labels (R15, R20, R30 and R40), all jumbled up, with arrows pointing at nothing.' },
   lens: { name: 'lantern lens', home: 'clock-cabinet', note: 'A heavy glass lens, ribbed like a lighthouse lamp. It is drawn, but it is warm.' },
 });
 export const itemName = (id) => ITEMS[id]?.name ?? id;
@@ -135,7 +135,7 @@ export const HINT_PUZZLES = Object.freeze([
     'Stand on C8 (third column from the west, third row from the Hall\'s north wall), look down and press E.',
   ] },
   { id: 'overlay', name: 'TRACING OVERLAY', hints: [
-    'The brass key opens something flat with drawers.',
+    'The gear wall\'s crank is only a dashed outline: nothing works in this house until it\'s drawn. The brass key opens something flat with drawers.',
     'The plan chest in the Studio holds tracing sheet 1; tracing sheet 2 is pinned in the Workshop. One sheet on its own is no use.',
     'Put both sheets on the light table in the middle of the Hall and look at it.',
   ] },
