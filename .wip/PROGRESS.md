@@ -18,11 +18,13 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [x] 3a story + design doc (design/maps/06-*.md)
 - [x] 3b woodblock look in the engine (css, render, characters, bubble)
 - [x] 3c rules + data + unit tests
-- [ ] 3d world, client, textures, sounds
-- [ ] 3e 3-player e2e, text audit, all suites
+- [x] 3d world, client, textures, sounds
+- [x] 3e 3-player e2e, text audit, all suites
 - [ ] 3f docs, ship, live check, report
 
 ## Notes
 - Map is 'ink-and-tide' (Ink & Tide), look 'woodblock'. Design: design/maps/06-ink-and-tide.md. Rules + data + tests done (12 tests).
   Rules fix: win sets room.escapedAt; spoil/dried return changed:true and room-host broadcasts those.
   textures.js written. Next: world.js, sounds.js, client.js (Hollow Pine pattern).
+
+- 3d/3e done: 3-player e2e 164 PASS, text audit 0 overflow, npm test 185 pass. Next: older suites on a preview build, README/ROADMAP rows, ship.

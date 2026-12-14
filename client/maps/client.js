@@ -30,6 +30,7 @@ const LOADERS = {
   'drawn-in': () => import('./drawn-in/client.js'),
   'paper-moon': () => import('./paper-moon/client.js'),
   'hollow-pine': () => import('./hollow-pine/client.js'),
+  'ink-and-tide': () => import('./ink-and-tide/client.js'),
 };
 
 export async function loadMap(id, ctx) {

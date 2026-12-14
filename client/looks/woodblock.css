@@ -77,7 +77,7 @@ body[data-look='woodblock'] .map-row { margin: 0; padding: 0 12px; border: 2px s
 body[data-look='woodblock'] .map-row:hover, body[data-look='woodblock'] .map-row.shown { background: #fffaf0; border-color: var(--wb-sumi); }
 body[data-look='woodblock'] .map-row[aria-selected='true'] { border: 2px solid var(--wb-sumi); box-shadow: inset 5px 0 0 var(--wb-red), 3px 3px 0 var(--wb-indigo); }
 body[data-look='woodblock'] .map-row[aria-selected='true'] .map-row-name { color: var(--wb-red); }
-body[data-look='woodblock'] .map-row-name { font: 800 17px/1.2 'Shippori Mincho', serif; color: var(--wb-sumi); }
+body[data-look='woodblock'] .map-row-name { font: 800 17px/1.45 'Shippori Mincho', serif; color: var(--wb-sumi); }
 body[data-look='woodblock'] .map-row-look { font: 500 14px/1.25 'Shippori Mincho', serif; letter-spacing: 0; text-transform: none; color: var(--wb-indigo); }
 body[data-look='woodblock'] .map-row-meta { font: 500 14px/1.25 'Shippori Mincho', serif; }
 body[data-look='woodblock'] .map-detail b { font: 800 21px/1.2 'Shippori Mincho', serif; color: var(--wb-indigo); }

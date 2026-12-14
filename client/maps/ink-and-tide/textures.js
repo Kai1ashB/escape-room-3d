@@ -6,7 +6,7 @@
 import { canvasTexture } from '../kit.js';
 import {
   VIEWS, CREST_NAMES, STORY, PIGMENTS, PIGMENT_IDS, COLOUR_HEX, DESIGN_COLOURS, KEY_BLOCKS, SKETCH, BELLS, BELL_NAMES, BELL_DIRS,
-  COLOUR_BLOCKS, TIDE_MARKS,
+  COLOUR_BLOCKS, TIDE_MARKS, mixOf,
 } from './data.js';
 
 export const PAL = {
@@ -53,12 +53,12 @@ function wrapLines(g, text, maxWidth) {
 }
 // Paragraphs in a box, shrinking the type until they fit
 export function paragraphs(g, texts, x, y, w, h, { size = 26, color = PAL.sumi, lead = 1.35, gap = 0.5, weight = 500, align = 'left' } = {}) {
-  let s = size, layout;
-  for (; s >= 10; s -= 1) {
+  let s = Math.max(6, size), layout;
+  for (;; s -= 1) {
     g.font = `${weight} ${s}px ${FONT}`;
     layout = texts.map((t) => wrapLines(g, t, w));
     const total = layout.reduce((a, ls) => a + ls.length * s * lead, 0) + (texts.length - 1) * s * gap;
-    if (total <= h) break;
+    if (total <= h || s <= 6) break;
   }
   g.fillStyle = color; g.textAlign = align; g.textBaseline = 'top';
   let yy = y;
@@ -475,14 +475,18 @@ export function drawPrint(g, w, h, { layers = [], damp = false, seal = false, na
   const x = w * margin, y = h * margin, pw = w - x * 2, ph = h - y * 2;
   g.save();
   g.beginPath(); g.rect(x, y, pw, ph); g.clip();
-  const pigments = layers.filter(([b]) => COLOUR_BLOCKS[b]);
-  for (const [block, pig] of pigments) {
-    g.globalCompositeOperation = 'multiply';
-    g.fillStyle = PIGMENTS[pig]?.colour ?? '#888';
-    g.globalAlpha = pig === 'yellow' ? 0.95 : 0.85;
-    for (const part of COLOUR_BLOCKS[block]) { region(g, part, x, y, pw, ph); g.fill(); }
+  // Each part takes the colour of the inks laid on it: one ink is its own colour, two mix as the
+  // pigment chart says (anything else is mud)
+  const colours = layers.filter(([b]) => COLOUR_BLOCKS[b]);
+  for (const part of ['sky', 'sea', 'lanterns']) {
+    const inks = colours.filter(([b]) => COLOUR_BLOCKS[b].includes(part)).map(([, pig]) => pig);
+    if (!inks.length) continue;
+    const mixed = inks.length === 2 ? mixOf(...inks) : null;
+    g.fillStyle = inks.length === 1 ? PIGMENTS[inks[0]]?.colour ?? '#888' : mixed ? COLOUR_HEX[mixed] : '#5a4a3a';
+    g.globalAlpha = inks.length === 1 ? 0.8 : 1;
+    region(g, part, x, y, pw, ph); g.fill();
   }
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.globalAlpha = 1;
   if (layers.length) drawDesign(g, x, y, pw, ph, { width: Math.max(2, w / 220) });
   g.restore();
   if (layers.length) { g.strokeStyle = PAL.sumi; g.lineWidth = Math.max(2, w / 200); g.strokeRect(x, y, pw, ph); }
@@ -718,12 +722,20 @@ export function drawRoomPainting(g, w, h) {
   write(g, 'The Tide-House', x + pw * 0.04, y + ph * 0.1, { size: Math.round(ph * 0.07), weight: 800 });
 }
 // One panel's slice of a painting (panel i of n), drawn into a box
+// (each painting is drawn once, whole, on a canvas of its own, and the slices copied from it)
+const paintings = new Map();
 export function slice(g, x, y, w, h, i, n, draw) {
-  g.save();
-  g.beginPath(); g.rect(x, y, w, h); g.clip();
-  g.translate(x - w * i, y);
-  draw(g, w * n, h);
-  g.restore();
+  const W = Math.round(w * n), H = Math.round(h), key = draw;
+  let c = paintings.get(key);
+  if (!c || c.width !== W || c.height !== H || c.stale) {
+    c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    draw(c.getContext('2d'), W, H);
+    paintings.set(key, c);
+    // draw it again once the fonts are in
+    fontsReady.then(() => { c.stale = true; });
+  }
+  g.drawImage(c, (W * i) / n, 0, W / n, H, x, y, w, h);
 }
 // The tide pillar: eight marks cut into a post
 export function drawPillar(g, w, h) {

@@ -292,3 +292,16 @@ test('hints follow the story', () => {
   assert.deepEqual(availableHints(p), ['seal']);
   assert.equal(p.hintCount, 2);
 });
+
+test('every sound builds: finite, not silent, within range', async () => {
+  const { SOUNDS } = await import('../client/maps/ink-and-tide/sounds.js');
+  const SR = 8000;
+  for (const [name, gen] of Object.entries(SOUNDS)) {
+    assert.ok(name.startsWith('it-'), name);
+    const d = gen(SR);
+    assert.ok(d.length > SR * 0.05, `${name} has length`);
+    let peak = 0;
+    for (const v of d) { assert.ok(Number.isFinite(v), `${name} is finite`); peak = Math.max(peak, Math.abs(v)); }
+    assert.ok(peak > 0.05 && peak <= 1, `${name} peak ${peak}`);
+  }
+});
