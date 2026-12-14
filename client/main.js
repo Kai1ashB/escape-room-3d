@@ -41,7 +41,7 @@ import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import { EMOTES, emoteById, emoteByKey } from './emotes-data.js';
 import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
-import { isCrouching, teleport, poseOther } from './movement-browser.js';
+import { isCrouching, teleport, launch, velocity, grounded, poseOther } from './movement-browser.js';
 import { view, createThirdPerson } from './third-person.js';
 import './voice.js';
 
@@ -550,6 +550,9 @@ const mapContext = {
   hostNow: () => hostNow(),
   isCrouching: () => isCrouching(),
   teleport: (feet) => teleport(feet),
+  launch: (vy) => launch(vy),
+  velocity: () => velocity(),
+  grounded: () => grounded(),
   openKeypad: (opts) => openKeypad(opts),
   openPanel: (opts) => openPanel(opts),
   closePanel: () => closePanel(),

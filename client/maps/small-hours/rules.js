@@ -53,6 +53,7 @@ export function createPuzzle() {
     act: 1,
     started: false,
     items,
+    dropped: {}, // where a thing set down on the desk, floor or bed lies: id -> [x, y, z]
     zoetrope: Array(FRAME_IDS.length).fill(null),
     lift: { open: false, at: 'top', movedAt: 0 },
     press: null,
@@ -77,6 +78,7 @@ const holder = (id) => `p:${id}`;
 export const heldBy = (puzzle, playerId) => Object.keys(puzzle.items).find((k) => puzzle.items[k] === holder(playerId)) ?? null;
 export const itemAt = (puzzle, place) => Object.keys(puzzle.items).find((k) => puzzle.items[k] === place) ?? null;
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const houseRooms = (p) => Object.fromEntries(ROOMS.map((r) => [r, roomRight(p.house, r)]));
 const busy = (p, now) => p.machine && now < p.machine.at + p.machine.seconds * 1000;
 
@@ -133,6 +135,7 @@ export function onLeave(room, id, now = Date.now()) {
   checkWin(room, now);
 }
 function dropHome(p, item) {
+  delete p.dropped[item];
   if (PIECES.includes(item)) {
     const home = ITEMS[item].home;
     const room = ROOMS.find((r) => SPOTS[r].includes(home));
@@ -168,6 +171,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!at || !(TAKE_FROM.has(at) || at === 'press-tray')) return fail('cant-take');
       if (at === 'press' && p.press) return fail('setting'); // the lid's down: wait
       if (SPOT_IDS.includes(at)) delete p.house[at];
+      delete p.dropped[item];
       p.items[item] = holder(id);
       return { ok: true, item };
     }
@@ -177,7 +181,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, item: carrying };
     }
     case 'put':
-      return put(room, p, id, carrying, String(payload.place), now);
+      return put(room, p, id, carrying, String(payload.place), now, payload);
 
     // ----- Act 1 · Lamp-light -----
     case 'zoetrope': {
@@ -320,7 +324,7 @@ function stopSeconds(result) {
 }
 
 // Putting what you carry somewhere
-function put(room, p, id, carrying, place, now) {
+function put(room, p, id, carrying, place, now, payload = {}) {
   if (!carrying) return fail('empty-hands');
   const full = () => itemAt(p, place) !== null;
   if (SPOT_IDS.includes(place)) {
@@ -352,10 +356,14 @@ function put(room, p, id, carrying, place, now) {
       p.items[carrying] = 'chest';
       if (carrying === 'pip') checkWin(room, now);
       return { ok: true, won: p.won };
-    case 'desk': case 'floor': case 'bed':
-      // anything can be set down on the desk top, the floor or the bed
+    case 'desk': case 'floor': case 'bed': {
+      // anything can be set down on the desk top, the floor or the bed, where the player is
       p.items[carrying] = place;
+      const pos = Array.isArray(payload.at) ? payload.at.slice(0, 3).map(Number) : null;
+      if (pos && pos.length === 3 && pos.every(Number.isFinite)) p.dropped[carrying] = [clamp(pos[0], -16.5, 16.5), clamp(pos[1], 0, 12), clamp(pos[2], -13.5, 13.5)];
+      else delete p.dropped[carrying];
       return { ok: true };
+    }
     default:
       if (place === ITEMS[carrying]?.home) { p.items[carrying] = place; return { ok: true }; }
       return fail('bad-place');

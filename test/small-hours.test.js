@@ -267,3 +267,31 @@ test('hints: Pip helps with what\'s open now; levels go up to three and are coun
   assert.ok(availableHints(p).includes('cottage'));
   assert.ok(!availableHints(p).includes('chest'));
 });
+
+test('things set down on the desk, floor or bed stay where they were set', () => {
+  const { p, go } = setup(1);
+  go('p0', 'take', { item: 'lump-coin' });
+  assert.equal(go('p0', 'put', { place: 'desk', at: [-13, 6.02, -7] }).ok, true);
+  assert.deepEqual(p.dropped['lump-coin'], [-13, 6.02, -7]);
+  go('p0', 'take', { item: 'lump-coin' });
+  assert.equal(p.dropped['lump-coin'], undefined);
+  // nonsense positions are ignored; far-off ones are kept in the room
+  go('p0', 'put', { place: 'floor', at: ['x', 1, 2] });
+  assert.equal(p.dropped['lump-coin'], undefined);
+  go('p0', 'take', { item: 'lump-coin' });
+  go('p0', 'put', { place: 'floor', at: [99, -5, -99] });
+  assert.deepEqual(p.dropped['lump-coin'], [16.5, 0, -13.5]);
+});
+
+test('every sound builds: finite, not silent, within range', async () => {
+  const { SOUNDS } = await import('../client/maps/small-hours/sounds.js');
+  const SR = 8000;
+  for (const [name, gen] of Object.entries(SOUNDS)) {
+    assert.ok(name.startsWith('sh-'), name);
+    const d = gen(SR);
+    assert.ok(d.length > SR * 0.05, `${name} has length`);
+    let peak = 0;
+    for (const v of d) { assert.ok(Number.isFinite(v), `${name} is finite`); peak = Math.max(peak, Math.abs(v)); }
+    assert.ok(peak > 0.05 && peak <= 1, `${name} peak ${peak}`);
+  }
+});

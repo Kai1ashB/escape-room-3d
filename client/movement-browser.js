@@ -99,6 +99,19 @@ export function teleport(feet) {
   body.vel.fill(0);
 }
 
+// Throws you upward at vy m/s (a map's springy things: Small Hours' bed). Your own sideways
+// speed is kept; the jump's buffer and coyote time are used up so it can't double up.
+export function launch(vy) {
+  if (!body) return;
+  body.vel[1] = vy;
+  body.grounded = false;
+  body.coyote = 0;
+  body.jumpBuffer = 0;
+}
+// Your own speed (m/s), e.g. to tell a fall from a step
+export const velocity = () => (body ? [...body.vel] : [0, 0, 0]);
+export const grounded = () => Boolean(body?.grounded);
+
 // ---------- Keyboard ----------
 const CTRL = ['ControlLeft', 'ControlRight'];
 // Keys left to the browser while playing: Esc (leaves the mouse lock), the F keys (F5
