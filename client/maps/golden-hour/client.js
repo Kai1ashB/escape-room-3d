@@ -31,6 +31,7 @@ const REASONS = {
   'someone-else': 'Someone else has that one.',
   'hatch-latched': 'The roof hatch is latched shut.',
   'hatch-shut': 'Someone has to hold the hatch open first.',
+  'already-open': "It's already open.",
   'not-on-roof': 'The transmitter needs the roof hatch open.',
   'no-mix': 'Nothing to broadcast yet: the track is not mixed.',
   static: 'Just static. Wrong frequency?',
@@ -128,6 +129,12 @@ export function createMap(ctx) {
     m.roofLid.visible = !roofUp;
     m.roofLidOpen.visible = roofUp;
     m.roofHandle.visible = p.roofHatch !== 'propped';
+    if (p.roofHatch === 'propped') { // the brick wedged against the open lid, so it's plain what holds it
+      m.brick.position.set(7.22, ROOF + 0.05, 2.36);
+      m.brick.rotation.y = 0;
+    } else {
+      m.brick.position.set(7.4, ROOF + 0.05, 2.1);
+    }
     m.tempoTex.userData.redraw(p.tempo);
     m.bassCaseLid.rotation.x = p.items['tape-bass'] !== null ? -1.2 : 0;
     m.bassCaseLid.position.set(0, p.items['tape-bass'] !== null ? 0.5 : 0.42, p.items['tape-bass'] !== null ? -0.12 : 0);
@@ -392,7 +399,7 @@ export function createMap(ctx) {
         return holding === 'roof-hatch' ? 'Holding the hatch open · keep holding' : 'Hold E · Hold the hatch open';
       case 'prop-brick':
         if (p.roofHatch === 'closed' && p.holds['roof-hatch'] && p.holds['roof-hatch'].id !== me()) return 'E · Prop the hatch open with the brick';
-        return 'A loose brick';
+        return p.roofHatch === 'propped' ? 'The brick holds the hatch open' : 'A loose brick';
       case 'transmitter': return 'E · Use the transmitter';
       case 'crossword': return "E · Read June's crossword";
       case 'antenna-wheel': return 'E · Turn the aerial';
