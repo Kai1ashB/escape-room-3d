@@ -24,3 +24,8 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `comic` | Comic Pop: ink outlines, halftone dots, speech bubbles, bold primaries |
 | `dusk` | Sunset Lo-fi: golden-hour room, string lights, neon clue, players in headphones |
 | `atomic` | Atomic Lounge: retro space-age, boomerang wallpaper, porthole planet, bubble helmets |
+| `glass` | Chapel Glass: dark stone chapel, glowing stained-glass windows that cast coloured pools on the floor, faceted jewel players |
+| `woodblock` | Ukiyo-e Woodblock: flat printed colour with heavy keylines, shoji screens, wave-pattern wall, hanging scroll clue |
+| `noir` | Film Noir: black and white, venetian-blind light, film grain, fedoras, typed case-file UI |
+| `abyss` | Abyssal Bioluminescence: deep-sea dark, caustics, glowing jellyfish and anemones, marine snow, diver visors |
+| `deco` | Art Deco Gilt: black lacquer and gold, marble chevron floor, sunburst panels, ring-collared porcelain players |

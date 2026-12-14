@@ -214,3 +214,170 @@
 [data-style='atomic'] .toast { font-family: 'Lobster'; font-size: 30px; color: var(--orange); background: var(--cream); border: 3px solid var(--navy); border-radius: 999px; padding: 6px 26px; box-shadow: 5px 5px 0 var(--teal); }
 [data-style='atomic'] .chat p { background: var(--cream); border: 2px solid var(--navy); border-radius: 14px; padding: 2px 12px; }
 [data-style='atomic'] .help { font-size: 13px; background: var(--cream); border: 2px solid var(--navy); border-radius: 999px; padding: 5px 14px; }
+
+/* =========================================================
+   CHAPEL GLASS: jewel panes in black lead, uncial capitals
+   ========================================================= */
+[data-style='glass'] {
+  --lead: #0a0a0c; --night: #14121c; --ruby: #b3122e; --sapphire: #1d4fb8; --emerald: #14875a; --amber: #f2a51a; --amethyst: #6b2fa0; --vellum: #efe3c4;
+  color: var(--vellum); font-family: 'EB Garamond', serif; font-size: 19px;
+}
+[data-style='glass'] .screen { background: rgba(7, 6, 11, 0.5); }
+[data-style='glass'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(7,6,11,0.88), rgba(7,6,11,0) 62%); justify-content: flex-start; padding-left: 90px; }
+[data-style='glass'] .title-card, [data-style='glass'] .panel {
+  width: 420px; padding: 74px 34px 34px; background: var(--night); border: 6px solid var(--lead);
+  box-shadow: inset 0 0 0 2px #b8872c, 0 0 60px rgba(107, 47, 160, 0.35); border-radius: 210px 210px 6px 6px;
+}
+[data-style='glass'] .panel { padding-top: 64px; }
+[data-style='glass'] .title-mark { position: absolute; top: 14px; left: 50%; width: 72px; height: 72px; margin-left: -36px; border-radius: 50%; border: 4px solid var(--lead);
+  background: conic-gradient(var(--ruby) 0 60deg, var(--amber) 0 120deg, var(--emerald) 0 180deg, var(--sapphire) 0 240deg, var(--amethyst) 0 300deg, var(--ruby) 0); box-shadow: 0 0 22px rgba(242,165,26,0.55); }
+[data-style='glass'] .title-mark::after { content: ''; position: absolute; inset: 22px; border-radius: 50%; background: var(--amber); border: 4px solid var(--lead); }
+[data-style='glass'] h1 { margin-top: 24px; font-family: 'Uncial Antiqua', serif; font-weight: 400; font-size: 46px; line-height: 1.08; text-align: center; color: var(--amber); text-shadow: 0 0 18px rgba(242,165,26,0.45); }
+[data-style='glass'] .byline { text-align: center; font-style: italic; font-size: 22px; color: #c9b8ff; }
+[data-style='glass'] .byline sub { vertical-align: baseline; }
+[data-style='glass'] h2 { font-family: 'Uncial Antiqua'; font-weight: 400; font-size: 42px; text-align: center; color: var(--amber); }
+[data-style='glass'] .btn { font-family: 'EB Garamond'; font-weight: 600; font-size: 20px; padding: 10px 18px; color: #fff; border: 4px solid var(--lead); border-radius: 4px; text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%), var(--sapphire); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
+[data-style='glass'] .btn.primary { background: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 40%), var(--ruby); }
+[data-style='glass'] .btn.ghost { background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%), var(--emerald); }
+[data-style='glass'] .btn.danger { background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%), var(--amethyst); }
+[data-style='glass'] input:not([type]) { font-family: 'EB Garamond'; font-size: 20px; padding: 10px; background: #0d0c13; border: 4px solid var(--lead); box-shadow: inset 0 0 0 1px #b8872c; color: var(--amber); outline: none; letter-spacing: 6px; }
+[data-style='glass'] input[type='range'], [data-style='glass'] input[type='checkbox'] { accent-color: var(--amber); }
+[data-style='glass'] .note { font-style: italic; opacity: 0.8; text-align: center; font-size: 16px; }
+[data-style='glass'] .room-tag, [data-style='glass'] .players, [data-style='glass'] .voice-pill, [data-style='glass'] .prompt, [data-style='glass'] .toast, [data-style='glass'] .help, [data-style='glass'] .chat p {
+  background: rgba(20, 18, 28, 0.88); border: 3px solid var(--lead); box-shadow: inset 0 0 0 1px #b8872c; padding: 6px 14px; }
+[data-style='glass'] .room-tag b, [data-style='glass'] .players .speaking { color: var(--amber); }
+[data-style='glass'] .players i { border: 2px solid var(--lead); border-radius: 2px; transform: rotate(45deg); }
+[data-style='glass'] .crosshair { width: 14px; height: 14px; transform: translate(-50%, -50%) rotate(45deg); background: var(--amber); border: 3px solid var(--lead); box-shadow: 0 0 12px var(--amber); }
+[data-style='glass'] .toast { font-family: 'Uncial Antiqua'; font-size: 24px; color: var(--amber); border-radius: 40px 40px 4px 4px; }
+[data-style='glass'] kbd { font-family: 'EB Garamond'; font-weight: 700; background: var(--amber); color: var(--lead); padding: 0 6px; border-radius: 2px; }
+
+/* =========================================================
+   WOODBLOCK: flat inks on washi, a vermilion seal
+   ========================================================= */
+[data-style='woodblock'] {
+  --paper: #efe6d2; --indigo: #2c4a6e; --red: #c8402a; --ochre: #c99a3e; --sage: #8ea37a; --sumi: #23201c;
+  color: var(--sumi); font-family: 'Shippori Mincho', serif; font-size: 18px; font-weight: 500;
+}
+/* paper grain over the whole picture */
+[data-style='woodblock'] #game::after { content: ''; position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.55;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.05' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"); }
+[data-style='woodblock'] .screen { background: rgba(239, 230, 210, 0.3); }
+[data-style='woodblock'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(239,230,210,0.9), rgba(239,230,210,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='woodblock'] .title-card, [data-style='woodblock'] .panel { width: 420px; padding: 36px 34px; background: var(--paper); border: 3px solid var(--sumi); box-shadow: 6px 6px 0 var(--indigo); }
+[data-style='woodblock'] .title-mark { position: absolute; top: 22px; right: 24px; width: 58px; height: 58px; background: var(--red); border: 3px solid var(--sumi); transform: rotate(4deg); display: flex; align-items: center; justify-content: center; }
+[data-style='woodblock'] .title-mark::after { content: '謎'; font-family: 'Shippori Mincho'; font-weight: 800; font-size: 34px; color: var(--paper); }
+[data-style='woodblock'] h1 { font-weight: 800; font-size: 50px; line-height: 1.05; color: var(--indigo); letter-spacing: 1px; }
+[data-style='woodblock'] .byline { font-size: 20px; color: var(--red); border-top: 2px solid var(--sumi); padding-top: 8px; }
+[data-style='woodblock'] .byline sub { vertical-align: baseline; }
+[data-style='woodblock'] h2 { font-weight: 800; font-size: 40px; color: var(--indigo); border-bottom: 3px solid var(--sumi); padding-bottom: 6px; }
+[data-style='woodblock'] .btn { font-family: 'Shippori Mincho'; font-weight: 700; font-size: 18px; padding: 11px 18px; background: var(--indigo); color: var(--paper); border: 3px solid var(--sumi); border-radius: 0; text-align: left; }
+[data-style='woodblock'] .btn.primary { background: var(--red); }
+[data-style='woodblock'] .btn.ghost { background: var(--paper); color: var(--indigo); }
+[data-style='woodblock'] .btn.danger { background: var(--paper); color: var(--red); }
+[data-style='woodblock'] input:not([type]) { font-family: 'Shippori Mincho'; font-weight: 700; font-size: 20px; padding: 10px; background: #f7f1e3; border: 3px solid var(--sumi); outline: none; }
+[data-style='woodblock'] input[type='range'], [data-style='woodblock'] input[type='checkbox'] { accent-color: var(--red); }
+[data-style='woodblock'] .note { font-size: 15px; opacity: 0.8; }
+[data-style='woodblock'] .room-tag, [data-style='woodblock'] .players, [data-style='woodblock'] .voice-pill, [data-style='woodblock'] .prompt, [data-style='woodblock'] .toast, [data-style='woodblock'] .help, [data-style='woodblock'] .chat p {
+  background: var(--paper); border: 2px solid var(--sumi); padding: 5px 14px; box-shadow: 3px 3px 0 var(--indigo); }
+[data-style='woodblock'] .room-tag b { color: var(--red); }
+[data-style='woodblock'] .players i { border-radius: 0; border: 2px solid var(--sumi); }
+[data-style='woodblock'] .players .speaking { color: var(--red); }
+[data-style='woodblock'] .crosshair { width: 16px; height: 16px; border-radius: 50%; background: var(--red); border: 3px solid var(--sumi); }
+[data-style='woodblock'] .toast { font-weight: 800; font-size: 24px; color: var(--indigo); }
+[data-style='woodblock'] kbd { font-family: 'Shippori Mincho'; font-weight: 800; background: var(--sumi); color: var(--paper); padding: 0 6px; }
+
+/* =========================================================
+   NOIR: case-file paper, typewriter, grain and vignette
+   ========================================================= */
+[data-style='noir'] { --ink: #111; --paper: #e6e3dc; --smoke: #8a8a8a; color: var(--paper); font-family: 'Special Elite', monospace; font-size: 17px; }
+[data-style='noir'] #game::after { content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.75) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"); }
+[data-style='noir'] .screen { background: rgba(0, 0, 0, 0.45); }
+[data-style='noir'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='noir'] .title-card, [data-style='noir'] .panel { width: 420px; padding: 38px 34px 32px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,0.8); transform: rotate(-1deg); }
+[data-style='noir'] .panel { transform: rotate(0.8deg); }
+[data-style='noir'] .title-card::before, [data-style='noir'] .panel::before { content: 'CASE FILE'; position: absolute; top: -26px; left: 24px; padding: 4px 16px 2px; background: #c9c5bb; font-family: 'Oswald'; font-weight: 600; letter-spacing: 3px; font-size: 14px; color: var(--ink); }
+[data-style='noir'] .title-mark { position: absolute; top: 14px; right: 18px; width: 16px; height: 46px; border: 3px solid #666; border-radius: 8px; }
+[data-style='noir'] h1 { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 58px; line-height: 0.98; text-transform: uppercase; letter-spacing: 1px; }
+[data-style='noir'] .byline { font-size: 18px; border-top: 2px solid var(--ink); padding-top: 6px; }
+[data-style='noir'] .byline sub { vertical-align: baseline; }
+[data-style='noir'] h2 { font-family: 'Oswald'; font-weight: 700; font-size: 44px; text-transform: uppercase; }
+[data-style='noir'] .btn { font-family: 'Special Elite'; font-size: 18px; padding: 10px 16px; background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; text-align: left; }
+[data-style='noir'] .btn.primary { background: var(--ink); color: var(--paper); }
+[data-style='noir'] .btn.ghost { border-style: dashed; }
+[data-style='noir'] input:not([type]) { font-family: 'Special Elite'; font-size: 20px; padding: 10px; background: transparent; border: none; border-bottom: 2px solid var(--ink); outline: none; letter-spacing: 6px; }
+[data-style='noir'] input[type='range'], [data-style='noir'] input[type='checkbox'] { accent-color: #222; filter: grayscale(1); }
+[data-style='noir'] .note { font-size: 14px; opacity: 0.75; }
+[data-style='noir'] .room-tag, [data-style='noir'] .voice-pill, [data-style='noir'] .prompt, [data-style='noir'] .help { background: rgba(0,0,0,0.75); border: 1px solid #555; padding: 5px 12px; }
+[data-style='noir'] .players { background: rgba(0,0,0,0.6); padding: 8px 12px; }
+[data-style='noir'] .players i { filter: grayscale(1); border: 1px solid #ccc; }
+[data-style='noir'] .players .speaking::after { content: ' ...'; }
+[data-style='noir'] .crosshair { width: 22px; height: 22px; border: 1px solid #ddd; border-radius: 50%; }
+[data-style='noir'] .crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; background: #ddd; }
+[data-style='noir'] .toast { font-family: 'Oswald'; font-weight: 600; font-size: 26px; text-transform: uppercase; letter-spacing: 2px; background: var(--paper); color: var(--ink); padding: 6px 18px; }
+[data-style='noir'] .chat p { background: rgba(0,0,0,0.6); padding: 2px 10px; }
+[data-style='noir'] .chat b { color: #ddd !important; }
+[data-style='noir'] kbd { font-family: 'Special Elite'; border: 1px solid #aaa; padding: 0 5px; }
+
+/* =========================================================
+   ABYSS: living light in the dark, organic shapes
+   ========================================================= */
+[data-style='abyss'] { --deep: #010812; --teal: #3ff0d0; --magenta: #ff4fd8; --cyan: #7fd8ff; --foam: #d8fbff; color: var(--foam); font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 600; }
+[data-style='abyss'] .screen { background: rgba(1, 8, 18, 0.4); }
+[data-style='abyss'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(1,8,18,0.85), rgba(1,8,18,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='abyss'] .title-card, [data-style='abyss'] .panel { width: 420px; padding: 40px 36px; background: radial-gradient(ellipse at 30% 0%, rgba(63,240,208,0.14), transparent 60%), rgba(2, 14, 28, 0.94);
+  border-radius: 46% 54% 48% 52% / 12% 14% 10% 12%; border: 2px solid rgba(63,240,208,0.55); box-shadow: 0 0 30px rgba(63,240,208,0.25), inset 0 0 40px rgba(255,79,216,0.08); }
+[data-style='abyss'] .title-mark { width: 60px; height: 40px; border-radius: 60px 60px 12px 12px; background: radial-gradient(circle at 50% 80%, var(--magenta), rgba(255,79,216,0.2)); box-shadow: 0 0 24px var(--magenta); position: relative; }
+[data-style='abyss'] .title-mark::after { content: ''; position: absolute; top: 38px; left: 10px; right: 10px; height: 26px; background: repeating-linear-gradient(90deg, rgba(255,79,216,0.7) 0 2px, transparent 2px 9px); filter: blur(0.3px); }
+[data-style='abyss'] h1 { margin-top: 18px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -1px; color: var(--teal); text-shadow: 0 0 18px rgba(63,240,208,0.7); }
+[data-style='abyss'] .byline { font-size: 18px; color: var(--magenta); text-shadow: 0 0 10px rgba(255,79,216,0.7); }
+[data-style='abyss'] .byline sub { vertical-align: baseline; }
+[data-style='abyss'] h2 { font-family: 'Syne'; font-weight: 800; font-size: 42px; color: var(--teal); text-shadow: 0 0 16px rgba(63,240,208,0.7); }
+[data-style='abyss'] .btn { font-family: 'Nunito'; font-weight: 800; font-size: 17px; padding: 12px 20px; border-radius: 999px; background: rgba(63,240,208,0.08); color: var(--foam); border: 2px solid rgba(63,240,208,0.5); }
+[data-style='abyss'] .btn.primary { background: radial-gradient(circle at 30% 30%, #7fffe6, var(--teal)); color: #022; border: none; box-shadow: 0 0 22px rgba(63,240,208,0.7); }
+[data-style='abyss'] .btn.ghost { border-color: rgba(255,79,216,0.55); }
+[data-style='abyss'] .btn.danger { color: var(--magenta); border-color: rgba(255,79,216,0.55); }
+[data-style='abyss'] input:not([type]) { font-family: 'Syne'; font-weight: 700; font-size: 18px; padding: 11px; background: rgba(0,0,0,0.4); border: 2px solid rgba(63,240,208,0.4); border-radius: 999px; outline: none; color: var(--teal); letter-spacing: 5px; }
+[data-style='abyss'] input[type='range'], [data-style='abyss'] input[type='checkbox'] { accent-color: var(--teal); }
+[data-style='abyss'] .note { font-size: 14px; opacity: 0.75; }
+[data-style='abyss'] .room-tag, [data-style='abyss'] .players, [data-style='abyss'] .voice-pill, [data-style='abyss'] .prompt, [data-style='abyss'] .toast, [data-style='abyss'] .help, [data-style='abyss'] .chat p {
+  background: rgba(2, 14, 28, 0.82); border: 1.5px solid rgba(63,240,208,0.45); border-radius: 999px; padding: 5px 14px; box-shadow: 0 0 14px rgba(63,240,208,0.2); }
+[data-style='abyss'] .players { border-radius: 22px; }
+[data-style='abyss'] .players i { box-shadow: 0 0 8px var(--c); }
+[data-style='abyss'] .players .speaking { color: var(--teal); text-shadow: 0 0 8px var(--teal); }
+[data-style='abyss'] .crosshair { width: 12px; height: 12px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal), 0 0 0 6px rgba(63,240,208,0.15); }
+[data-style='abyss'] .toast { font-family: 'Syne'; font-weight: 800; font-size: 22px; color: var(--teal); }
+[data-style='abyss'] kbd { font-family: 'Syne'; font-weight: 800; color: var(--deep); background: var(--teal); border-radius: 6px; padding: 0 6px; }
+
+/* =========================================================
+   GILDED DECO: black lacquer, double gold rules, fans
+   ========================================================= */
+[data-style='deco'] { --onyx: #0d0d0f; --gold: #d4af37; --jade: #2f7a68; --ivory: #f4ecd8; color: var(--ivory); font-family: 'Poiret One', sans-serif; font-size: 19px; font-weight: 400; letter-spacing: 1px; }
+[data-style='deco'] .screen { background: rgba(8, 8, 10, 0.45); }
+[data-style='deco'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(8,8,10,0.9), rgba(8,8,10,0) 62%); justify-content: flex-start; padding-left: 90px; }
+[data-style='deco'] .title-card, [data-style='deco'] .panel { width: 420px; padding: 46px 38px 36px; background: var(--onyx); border: 2px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -10px;
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); }
+[data-style='deco'] .title-mark { align-self: center; width: 120px; height: 60px; border-radius: 120px 120px 0 0;
+  background: repeating-conic-gradient(from 270deg at 50% 100%, var(--gold) 0 6deg, transparent 6deg 15deg); -webkit-mask: radial-gradient(circle at 50% 100%, #000 60px, transparent 61px); mask: radial-gradient(circle at 50% 100%, #000 60px, transparent 61px); }
+[data-style='deco'] h1 { font-family: 'Limelight', serif; font-weight: 400; font-size: 46px; line-height: 1.1; text-align: center; color: var(--gold); letter-spacing: 2px; }
+[data-style='deco'] .byline { text-align: center; font-size: 20px; letter-spacing: 4px; color: var(--ivory); }
+[data-style='deco'] .byline sub { vertical-align: baseline; }
+[data-style='deco'] .byline::before, [data-style='deco'] .byline::after { content: ' ◆ '; color: var(--jade); }
+[data-style='deco'] h2 { font-family: 'Limelight'; font-weight: 400; font-size: 40px; text-align: center; color: var(--gold); letter-spacing: 3px; }
+[data-style='deco'] .btn { font-family: 'Poiret One'; font-weight: 400; font-size: 19px; letter-spacing: 4px; text-transform: uppercase; padding: 11px 18px; background: transparent; color: var(--gold); border: 1.5px solid var(--gold); border-radius: 0; }
+[data-style='deco'] .btn.primary { background: linear-gradient(180deg, #f0d77a, var(--gold) 45%, #9c7a1f); color: var(--onyx); font-weight: 700; }
+[data-style='deco'] .btn.ghost { color: var(--ivory); border-color: var(--jade); }
+[data-style='deco'] .btn.danger { color: #e07a85; border-color: #8c2f39; }
+[data-style='deco'] input:not([type]) { font-family: 'Limelight'; font-size: 20px; padding: 10px; background: transparent; border: none; border-bottom: 1.5px solid var(--gold); color: var(--gold); outline: none; letter-spacing: 8px; }
+[data-style='deco'] input[type='range'], [data-style='deco'] input[type='checkbox'] { accent-color: var(--gold); }
+[data-style='deco'] .note { font-size: 15px; text-align: center; opacity: 0.8; }
+[data-style='deco'] .room-tag, [data-style='deco'] .players, [data-style='deco'] .voice-pill, [data-style='deco'] .prompt, [data-style='deco'] .toast, [data-style='deco'] .help, [data-style='deco'] .chat p {
+  background: rgba(13, 13, 15, 0.9); border: 1px solid var(--gold); padding: 6px 14px; }
+[data-style='deco'] .room-tag b, [data-style='deco'] .players .speaking { color: var(--gold); }
+[data-style='deco'] .players i { border-radius: 0; transform: rotate(45deg); border: 1px solid var(--gold); }
+[data-style='deco'] .crosshair { width: 18px; height: 18px; border: 1.5px solid var(--gold); transform: translate(-50%, -50%) rotate(45deg); }
+[data-style='deco'] .crosshair::after { content: ''; position: absolute; inset: 5px; background: var(--gold); }
+[data-style='deco'] .toast { font-family: 'Limelight'; font-size: 24px; color: var(--gold); letter-spacing: 2px; }
+[data-style='deco'] kbd { font-family: 'Limelight'; color: var(--onyx); background: var(--gold); padding: 0 6px; }
