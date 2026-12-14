@@ -100,6 +100,7 @@ export function createMap(ctx) {
 
   // ---------- State ----------
   let state = null;
+  let lastPuzzle = null;
   let panelRefresh = null;
   let ended = 0;
   let stepsShown = 0, stepTimer = 0;
@@ -126,9 +127,10 @@ export function createMap(ctx) {
 
   // ---------- Drawing the state ----------
   function apply(next) {
-    const prev = state;
     state = next;
-    const p = next.puzzle, q = prev?.puzzle;
+    // (a copy of the last puzzle: on the host the room's own objects are changed in place)
+    const p = next.puzzle, q = lastPuzzle;
+    lastPuzzle = JSON.parse(JSON.stringify(p));
     const changed = (k) => !q || JSON.stringify(q[k]) !== JSON.stringify(p[k]);
     const live = Boolean(q); // a change seen happening (not joining late)
 
@@ -272,8 +274,9 @@ export function createMap(ctx) {
     mesh.rotation.set(...spot.rot);
     mesh.visible = !(where === 'basket' && !p.basket);
     mesh.userData.reachable = TAKE_FROM.has(where) && where !== 'post-bag'; // the bag lists its letters
-    // An item lying on the folding table or in the green letterbox acts as that place does
-    mesh.userData.via = where === 'fold-table' ? { id: 'fold-table' } : where === 'letterbox-3' ? { id: 'letterbox', house: 3 } : null;
+    // An item lying on the folding table or in the blue letterbox acts as that place does (and the
+  // moon on its hook, hanging in front of the tab, as the tab)
+    mesh.userData.via = where === 'fold-table' ? { id: 'fold-table' } : where === 'letterbox-3' ? { id: 'letterbox', house: 3 } : where === 'hook' ? { id: 'tab' } : null;
   }
 
   // ---------- Every frame ----------

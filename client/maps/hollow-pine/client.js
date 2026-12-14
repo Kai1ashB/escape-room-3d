@@ -88,6 +88,7 @@ export function createMap(ctx) {
 
   // ---------- State ----------
   let state = null;
+  let lastPuzzle = null;
   let panelRefresh = null;
   let holding = null; // the hold target I keep E down on
   let hoistAsked = 0, bellowsPuff = 0, ended = 0;
@@ -119,9 +120,10 @@ export function createMap(ctx) {
 
   // ---------- Drawing the state ----------
   function apply(next) {
-    const prev = state;
     state = next;
-    const p = next.puzzle, q = prev?.puzzle;
+    // (a copy of the last puzzle: on the host the room's own objects are changed in place)
+    const p = next.puzzle, q = lastPuzzle;
+    lastPuzzle = JSON.parse(JSON.stringify(p));
     const changed = (k) => !q || JSON.stringify(q[k]) !== JSON.stringify(p[k]);
     const live = Boolean(q);
 

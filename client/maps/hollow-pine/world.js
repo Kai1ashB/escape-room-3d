@@ -322,7 +322,8 @@ export function buildWorld() {
   mesh(new THREE.BoxGeometry(0.06, 0.06, 0.13), COL.iron, [0, 0.0, 0.07], undefined, m.hammer);
   box([-9.85, 0, -1.25], [-9.55, 1.0, -1.05], COL.woodDark);
   m.tongs = new THREE.Group(); place(m.tongs, [-9.7, 1.0, -1.15]);
-  for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.02, 0.6, 0.02), plain(COL.iron, { metalness: 0.6 }), [s * 0.03, -0.1, 0], [0, 0, s * 0.06], m.tongs);
+  // (the tongs swing over the anvil while gripped: they mustn't catch the crosshair meant for it)
+  for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.02, 0.6, 0.02), plain(COL.iron, { metalness: 0.6 }), [s * 0.03, -0.1, 0], [0, 0, s * 0.06], m.tongs).raycast = () => {};
   touch(blockerish([-9.95, 0.6, -1.35], [-9.45, 1.3, -0.95]), 'tongs');
   const bucket = new THREE.Group(); place(bucket, [-9.6, 0, -0.3]);
   mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.42, 12, 1, true), plain(COL.woodPale, { side: THREE.DoubleSide }), [0, 0.21, 0], undefined, bucket);
@@ -390,7 +391,7 @@ export function buildWorld() {
   anchor('doorstop', [5.45, 0.0, 0.95], [0, 0.3, 0]);
   // the stud book on its lectern
   box([8.2, 0, 3.3], [8.8, 0.95, 3.8], COL.woodDark);
-  frame(0.6, 0.42, [8.5, 1.09, 3.45], [-Math.PI / 2 + 0.5, 0, 0], drawStudBook, 'studbook', { ppm: 1200, border: '#4a2a20', flat: true });
+  frame(0.6, 0.42, [8.5, 1.09, 3.45], [Math.PI / 2 - 0.5, Math.PI, 0], drawStudBook, 'studbook', { ppm: 1200, border: '#4a2a20', flat: true });
   // a chair, a coat stand, maps of claims
   box([9.6, 0, -0.3], [10.0, 0.48, 0.1], COL.wood);
   deco([9.95, 0.48, -0.3], [10.0, 1.0, 0.1], COL.wood);
