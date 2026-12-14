@@ -216,26 +216,26 @@
 [data-style='atomic'] .help { font-size: 13px; background: var(--cream); border: 2px solid var(--navy); border-radius: 999px; padding: 5px 14px; }
 
 /* =========================================================
-   CHAPEL GLASS: jewel panes in black lead, uncial capitals
+   NOUVEAU GLASS: botanical leaded panes, whiplash lines, Nouveau capitals
    ========================================================= */
 [data-style='glass'] {
-  --lead: #0a0a0c; --night: #14121c; --ruby: #b3122e; --sapphire: #1d4fb8; --emerald: #14875a; --amber: #f2a51a; --amethyst: #6b2fa0; --vellum: #efe3c4;
+  --lead: #0a0a0c; --night: #14121c; --ruby: #b3122e; --sapphire: #1d4fb8; --emerald: #14875a; --amber: #f2a51a; --amethyst: #6b2fa0; --vellum: #efe3c4; --verdigris: #3f8a74;
   color: var(--vellum); font-family: 'EB Garamond', serif; font-size: 19px;
 }
 [data-style='glass'] .screen { background: rgba(7, 6, 11, 0.5); }
 [data-style='glass'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(7,6,11,0.88), rgba(7,6,11,0) 62%); justify-content: flex-start; padding-left: 90px; }
 [data-style='glass'] .title-card, [data-style='glass'] .panel {
   width: 420px; padding: 74px 34px 34px; background: var(--night); border: 6px solid var(--lead);
-  box-shadow: inset 0 0 0 2px #b8872c, 0 0 60px rgba(107, 47, 160, 0.35); border-radius: 210px 210px 6px 6px;
+  box-shadow: inset 0 0 0 2px #b8872c, 0 0 60px rgba(107, 47, 160, 0.35); border-radius: 120px 18px 120px 18px;
 }
 [data-style='glass'] .panel { padding-top: 64px; }
-[data-style='glass'] .title-mark { position: absolute; top: 14px; left: 50%; width: 72px; height: 72px; margin-left: -36px; border-radius: 50%; border: 4px solid var(--lead);
+[data-style='glass'] .title-mark { position: absolute; top: 14px; left: 50%; width: 64px; height: 64px; margin-left: -32px; border-radius: 0 72% 0 72%; transform: rotate(-45deg); border: 4px solid var(--lead);
   background: conic-gradient(var(--ruby) 0 60deg, var(--amber) 0 120deg, var(--emerald) 0 180deg, var(--sapphire) 0 240deg, var(--amethyst) 0 300deg, var(--ruby) 0); box-shadow: 0 0 22px rgba(242,165,26,0.55); }
-[data-style='glass'] .title-mark::after { content: ''; position: absolute; inset: 22px; border-radius: 50%; background: var(--amber); border: 4px solid var(--lead); }
-[data-style='glass'] h1 { margin-top: 24px; font-family: 'Uncial Antiqua', serif; font-weight: 400; font-size: 46px; line-height: 1.08; text-align: center; color: var(--amber); text-shadow: 0 0 18px rgba(242,165,26,0.45); }
+[data-style='glass'] .title-mark::after { content: ''; position: absolute; left: -6px; top: 50%; width: 82px; height: 4px; margin-top: -2px; background: var(--lead); transform: rotate(-45deg); transform-origin: 50% 50%; }
+[data-style='glass'] h1 { margin-top: 24px; font-family: Federant, serif; font-weight: 400; font-size: 46px; line-height: 1.08; text-align: center; color: var(--amber); text-shadow: 0 0 18px rgba(242,165,26,0.45); }
 [data-style='glass'] .byline { text-align: center; font-style: italic; font-size: 22px; color: #c9b8ff; }
 [data-style='glass'] .byline sub { vertical-align: baseline; }
-[data-style='glass'] h2 { font-family: 'Uncial Antiqua'; font-weight: 400; font-size: 42px; text-align: center; color: var(--amber); }
+[data-style='glass'] h2 { font-family: Federant; font-weight: 400; font-size: 42px; text-align: center; color: var(--amber); }
 [data-style='glass'] .btn { font-family: 'EB Garamond'; font-weight: 600; font-size: 20px; padding: 10px 18px; color: #fff; border: 4px solid var(--lead); border-radius: 4px; text-shadow: 0 1px 2px rgba(0,0,0,0.6);
   background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%), var(--sapphire); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
 [data-style='glass'] .btn.primary { background: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 40%), var(--ruby); }
@@ -249,7 +249,7 @@
 [data-style='glass'] .room-tag b, [data-style='glass'] .players .speaking { color: var(--amber); }
 [data-style='glass'] .players i { border: 2px solid var(--lead); border-radius: 2px; transform: rotate(45deg); }
 [data-style='glass'] .crosshair { width: 14px; height: 14px; transform: translate(-50%, -50%) rotate(45deg); background: var(--amber); border: 3px solid var(--lead); box-shadow: 0 0 12px var(--amber); }
-[data-style='glass'] .toast { font-family: 'Uncial Antiqua'; font-size: 24px; color: var(--amber); border-radius: 40px 40px 4px 4px; }
+[data-style='glass'] .toast { font-family: Federant; font-size: 24px; color: var(--amber); border-radius: 26px 6px 26px 6px; }
 [data-style='glass'] kbd { font-family: 'EB Garamond'; font-weight: 700; background: var(--amber); color: var(--lead); padding: 0 6px; border-radius: 2px; }
 
 /* =========================================================

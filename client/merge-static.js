@@ -1,0 +1,67 @@
+// Merge a map's still pieces into one mesh per material, so a busy room is drawn in a few
+// hundred calls instead of a few thousand. Nothing moves, hides or gets aimed at differently:
+// each original piece stays where it was, solid if it was solid, but with an unseen material.
+// It still stops your aim (userData.blocksAim), so you can't reach through a wall.
+// The merged meshes are only drawn and are never aimed at (no raycast).
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
+
+// root: the map's group. keep: objects (with everything under them) that move, hide or change,
+// e.g. the map's named parts and its interactables. Returns how many pieces were merged.
+export function mergeStatic(root, keep) {
+  const kept = new Set();
+  const collect = (v, depth) => {
+    if (!v || depth > 4) return;
+    if (v.isObject3D) { kept.add(v); return; }
+    if (Array.isArray(v)) { for (const x of v) collect(x, depth + 1); return; }
+    if (typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) for (const x of Object.values(v)) collect(x, depth + 1);
+  };
+  collect(keep, 0);
+
+  root.updateMatrixWorld(true);
+  const toRoot = root.matrixWorld.clone().invert();
+  const groups = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return;
+    const mat = o.material;
+    if (!mat || Array.isArray(mat) || mat.visible === false || mat.transparent) return;
+    for (let p = o; p && p !== root; p = p.parent) if (kept.has(p) || !p.visible) return;
+    if (o.matrixWorld.determinant() < 0) return; // mirrored: its faces would turn inside out
+    const geo = o.geometry;
+    if (!geo?.attributes.position || Object.keys(geo.morphAttributes).length) return;
+    const attrs = Object.keys(geo.attributes).sort().join(',');
+    const key = `${mat.uuid}|${o.castShadow}|${o.receiveShadow}|${attrs}|${geo.index ? 'i' : 'n'}`;
+    let g = groups.get(key);
+    if (!g) groups.set(key, (g = []));
+    g.push(o);
+  });
+
+  let merged = 0;
+  const m4 = new THREE.Matrix4();
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const geos = list.map((o) => {
+      const geo = o.geometry.clone();
+      geo.clearGroups();
+      return geo.applyMatrix4(m4.multiplyMatrices(toRoot, o.matrixWorld));
+    });
+    const geo = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!geo) continue;
+    const one = new THREE.Mesh(geo, list[0].material);
+    one.castShadow = list[0].castShadow;
+    one.receiveShadow = list[0].receiveShadow;
+    one.raycast = () => {};
+    one.userData.merged = list.length;
+    root.add(one);
+    for (const o of list) {
+      o.material = UNSEEN;
+      o.castShadow = false;
+      o.userData.blocksAim = true;
+    }
+    merged += list.length;
+  }
+  return merged;
+}

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Flashlights for the dark looks (Chapel Glass, Abyssal Bioluminescence). Your own torch is a
+// Flashlights for the dark looks (Nouveau Glass, Abyssal Bioluminescence). Your own torch is a
 // spotlight held just below and right of the eye, the only one that casts shadows; everyone
 // else carries a small torch whose beam lights what they look at, with a faint cone of light
 // so you can see where they're pointing. F turns yours on and off (in the game it would be

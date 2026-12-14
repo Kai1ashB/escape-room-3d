@@ -9,6 +9,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPixelatedPass } from 'three/examples/jsm/postprocessing/RenderPixelatedPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { setClayDetail } from './clay-material.js';
 
 // The clay look's miniature blur: the top and bottom of the picture go soft, a wide band across
 // the middle stays sharp, as in a photo of a tabletop model. One pass per direction.
@@ -59,6 +60,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
   let fps = 60, fpsFrames = 0, fpsTime = 0; // shown in the FPS counter
   let probing = false, retryIn = 15, wait = 0; // trying a higher level, and when to next
   let shadowAge = 0; // seconds since static shadows were last drawn
+  let plain = false; // clay without its thumbprints (see render)
   apply(level, 0);
 
   function apply(next) {
@@ -129,6 +131,10 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       // The clay look's soft contact shadows and miniature blur, at full quality only
       const extras = clay.on && LEVELS[level].bloom;
       if (clay.ao.enabled !== extras) clay.ao.enabled = clay.tiltX.enabled = clay.tiltY.enabled = extras;
+      // and its thumbprints, left off from the cheapest level until full quality comes back
+      // (turning them on or off rebuilds the clay materials, so it doesn't flip back and forth)
+      if (level === LOW) plain = true; else if (level === 0) plain = false;
+      setClayDetail(!(clay.on && plain));
       if (pixel.on) pixel.composer.render();
       else if (glow > 0 || extras) composer.render();
       else renderer.render(scene, camera);

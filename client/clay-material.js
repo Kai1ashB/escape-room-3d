@@ -86,6 +86,15 @@ export function clayNormalMap() {
 // Clay of a colour. repeat: how many times the surface pattern tiles per unit of UV (bigger
 // for big flat things, so the thumbprints stay thumb-sized); bump: how deep they look.
 const cache = new Map();
+let detail = true;
+
+// The thumbprints (normal maps) are the clay look's dearest part to draw; at the lowest graphics
+// level they're left off. Changing this rebuilds every clay material once (a short pause).
+export function setClayDetail(on) {
+  if (on === detail) return;
+  detail = on;
+  for (const m of cache.values()) { m.normalMap = on ? m.userData.normalMap : null; m.needsUpdate = true; }
+}
 export function clayMat(color, { repeat = 1, bump = 0.45, rough = 0.6, sheen = 0.5, gloss = 0.06, map = null, side } = {}) {
   const key = [new THREE.Color(color).getHexString(), repeat, bump, rough, sheen, gloss, map?.uuid ?? '', side ?? ''].join('|');
   if (cache.has(key)) return cache.get(key);
@@ -99,6 +108,8 @@ export function clayMat(color, { repeat = 1, bump = 0.45, rough = 0.6, sheen = 0
     normalMap: nm, normalScale: new THREE.Vector2(bump, bump),
   });
   if (side !== undefined) m.side = side;
+  m.userData.normalMap = nm;
+  if (!detail) m.normalMap = null;
   cache.set(key, m);
   return m;
 }

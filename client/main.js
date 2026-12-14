@@ -515,7 +515,7 @@ function currentTarget() {
     if (!visibleInWorld(object) || object.isLine || object.isPoints) continue;
     let o = object;
     while (o && !map.interactables.includes(o)) o = o.parent;
-    if (!o && object.material?.visible === false) continue; // invisible walls don't hide anything
+    if (!o && object.material?.visible === false && !object.userData.blocksAim) continue; // invisible walls don't hide anything
     return o ?? null;
   }
   return null;

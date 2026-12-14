@@ -24,7 +24,7 @@ import '@fontsource/quicksand/700.css';
 import '@fontsource/lobster';
 import '@fontsource/lexend/400.css';
 import '@fontsource/lexend/600.css';
-import '@fontsource/uncial-antiqua';
+import '@fontsource/federant';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/600.css';
 import '@fontsource/eb-garamond/700.css';
@@ -239,7 +239,7 @@ function buildClay() {
 const ctx = { scene, camera, renderer, VIEW };
 const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco };
 // Canvas textures draw text, so load the fonts they use before building
-const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px "Uncial Antiqua"', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight'];
+const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight'];
 Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {
   const built = looks[STYLE](ctx);
   renderer.setAnimationLoop((ms) => {

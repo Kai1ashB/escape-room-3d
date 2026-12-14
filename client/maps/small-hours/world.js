@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { interactive } from '../kit.js';
 import { clayMat, handmade } from '../../clay-material.js';
+import { mergeStatic } from '../../merge-static.js';
 import {
   drawing, PAL, drawWallpaper, drawPlanks, drawCork, drawNote, drawBoxLabel, drawRailway, drawHeightChart, drawCrayon, drawSky,
   drawClock, drawAlbumCover, drawButton, drawFrame, write,
@@ -111,7 +112,8 @@ export function buildWorld() {
   const slab = (min, max, color, { r = 0.12, collider = true, repeat, parent = root, shadow = true, wobble = 0, mat } = {}) => {
     const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     const rad = Math.min(r, ...size.map((s) => s / 2 - 0.001));
-    const geo = new RoundedBoxGeometry(...size, 3, Math.max(0.001, rad));
+    // enough rows to round the edge: a pressed (wobbled) piece needs more to bend
+    const geo = new RoundedBoxGeometry(...size, wobble ? 3 : rad < 0.07 ? 1 : 2, Math.max(0.001, rad));
     if (wobble) handmade(geo, wobble, 1.6, size[0] + size[2]);
     const o = new THREE.Mesh(geo, mat ?? clayMat(color, { repeat: repeat ?? Math.max(1, Math.round(Math.max(...size) / 3)) }));
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
@@ -151,7 +153,7 @@ export function buildWorld() {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
     return mesh(new THREE.TubeGeometry(curve, segs, r, 10, false), color, [0, 0, 0], [0, 0, 0], parent);
   };
-  const ball = (r, color, pos, scale, parent = root, opts) => { const o = mesh(new THREE.SphereGeometry(r, 24, 16), color, pos, [0, 0, 0], parent, opts); if (scale) o.scale.set(...scale); return o; };
+  const ball = (r, color, pos, scale, parent = root, opts) => { const ws = Math.max(10, Math.min(24, Math.round(8 + r * 30))); const o = mesh(new THREE.SphereGeometry(r, ws, Math.round(ws * 0.66)), color, pos, [0, 0, 0], parent, opts); if (scale) o.scale.set(...scale); return o; };
   const canvasMat = (tex, opts = {}) => new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8, sheen: 0.3, ...opts });
 
   const WALLPAPER = drawing(512, 512, drawWallpaper);
@@ -937,6 +939,8 @@ export function buildWorld() {
   m.key.shadow.radius = 4;
   root.add(m.hemi, m.ambient, m.moon, m.moon.target, m.key, m.key.target);
 
+  // the still clay is drawn in a few merged pieces; what moves, opens or is aimed at stays apart
+  mergeStatic(root, [m, interactables]);
   return { root, interactables, m, anchors };
 }
 

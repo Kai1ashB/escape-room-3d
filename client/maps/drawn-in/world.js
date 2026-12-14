@@ -244,12 +244,17 @@ export function buildWorld() {
   // ---------- The Studio ----------
   // Wren's drafting table: a tilted board with the plan, the title block in its corner
   {
+    // each leg reaches the tilted board's underside: the back pair is taller
+    const TILT = 0.35, underside = (z) => { const dz = z + 3.6, lz = (dz + 0.03 * Math.sin(TILT)) / Math.cos(TILT); return 1.0 - 0.03 * Math.cos(TILT) - lz * Math.sin(TILT); };
     const legs = [[-3.2, -4.05], [-1.8, -4.05], [-3.2, -3.2], [-1.8, -3.2]];
-    for (const [x, z] of legs) deco([x - 0.03, 0, z - 0.03], [x + 0.03, 0.9, z + 0.03], COLORS.dark);
+    for (const [x, z] of legs) deco([x - 0.03, 0, z - 0.03], [x + 0.03, underside(z), z + 0.03], COLORS.dark);
+    // stretchers between the legs keep it standing
+    deco([-3.2, 0.32, -4.08], [-1.8, 0.36, -4.02], COLORS.dark);
+    for (const x of [-3.2, -1.8]) deco([x - 0.025, 0.32, -4.05], [x + 0.025, 0.36, -3.2], COLORS.dark);
     blocker([-3.25, 0, -4.1], [-1.75, 0.95, -3.1]);
     const board = add(new THREE.Group());
     board.position.set(-2.5, 1.0, -3.6);
-    board.rotation.x = 0.35;
+    board.rotation.x = TILT;
     const top = box([-0.72, -0.03, -0.47], [0.72, 0, 0.47], COLORS.dark, { collider: false, parent: board });
     const plan = sheet(1.4, 0.9, [0, 0.002, 0], 'up', (g, w, h) => drawPlan(g, w, h), { ppm: 1000, parent: board });
     touch(plan, 'plan');
