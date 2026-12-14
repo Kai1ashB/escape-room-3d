@@ -32,7 +32,8 @@ import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import { EMOTES, emoteById, emoteByKey } from './emotes-data.js';
 import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
-import { isCrouching, teleport } from './movement-browser.js';
+import { isCrouching, teleport, poseOther } from './movement-browser.js';
+import { view, createThirdPerson } from './third-person.js';
 import './voice.js';
 
 const $ = (id) => document.getElementById(id);
@@ -410,8 +411,9 @@ function showEmote(msg) {
   const emote = emoteById(msg.emote);
   if (!emote) return;
   emit('emote', { id: msg.id, emote: emote.id });
-  if (msg.id === session?.selfId) return toast(`${emote.icon} ${emote.name}`, 1800); // you can't see yourself
-  const o = others.get(msg.id);
+  // In first person you can't see yourself
+  if (msg.id === session?.selfId && !myself) return toast(`${emote.icon} ${emote.name}`, 1800);
+  const o = msg.id === session?.selfId ? myself : others.get(msg.id);
   if (!o) return;
   o.model.emote(emote.id);
   dropBubble(o);
@@ -812,6 +814,43 @@ function updateHud(now) {
 showLobbyMap(); // the map behind the title screen
 $('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });
 
+// ---------- Third-person view (third-person.js) ----------
+const thirdPerson = createThirdPerson(camera);
+const thirdOn = () => view.mode === 'third' && Boolean(session && roomState && map);
+// Your own character, shown in third person: posed like the other players, from your eyes
+let myself = null;
+function dropSelf() {
+  if (!myself) return;
+  dropBubble(myself);
+  scene.remove(myself.mesh);
+  myself.model.dispose();
+  myself = null;
+}
+function syncSelf(dt) {
+  const me = thirdOn() ? roomState.players?.find((p) => p.id === session.selfId) : null;
+  if (!me) return dropSelf();
+  if (!myself || myself.look !== lookKey(me)) {
+    dropSelf();
+    const model = modelForPlayer(me, map.look);
+    scene.add(model.group);
+    myself = { model, mesh: model.group, look: lookKey(me), target: new THREE.Vector3(), yaw: 0 };
+  }
+  myself.eyeY = camera.position.y;
+  myself.crouching = isCrouching();
+  myself.target.set(camera.position.x, 0, camera.position.z);
+  poseOther(myself, dt);
+  myself.mesh.position.copy(myself.target);
+  myself.mesh.rotation.y = controls.yaw;
+  myself.model.update(dt);
+  myself.mesh.visible = thirdPerson.distance > 0.55; // tucked right in against a wall, you'd see the inside of your head
+  if (myself.bubble && !myself.bubble.tick(dt)) dropBubble(myself);
+}
+function syncView() {
+  for (const b of document.querySelectorAll('#view-mode button')) b.setAttribute('aria-checked', String(b.dataset.view === view.mode));
+}
+for (const b of document.querySelectorAll('#view-mode button')) b.addEventListener('click', () => { view.set(b.dataset.view); syncView(); });
+syncView();
+
 // ---------- Main loop ----------
 const clock = new THREE.Clock();
 let sendTimer = 0;
@@ -849,6 +888,10 @@ renderer.setAnimationLoop(() => {
     }
   }
 
+  if (thirdOn()) thirdPerson.update(dt, map.root);
+  syncSelf(dt);
+  if (myself) thirdPerson.begin();
   world.render();
+  thirdPerson.end();
   updateFps(performance.now());
 });

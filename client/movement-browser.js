@@ -90,6 +90,8 @@ function sceneColliders(scene) {
 }
 
 export const isCrouching = () => Boolean(body?.crouched);
+// The solid boxes you walk into (the third-person camera keeps out of them too)
+export const solidBoxes = () => colliders;
 // Moves you somewhere (feet position), e.g. a map sending you back to a door
 export function teleport(feet) {
   if (!body) return;
@@ -169,7 +171,7 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
 // The character model stands on its feet (origin at the feet), so put the feet below the
 // eye and let the model play its crouch pose. Runs before main.js eases the mesh towards
 // o.target.
-function poseOther(o, dt) {
+export function poseOther(o, dt) {
   if (o.eyeY === undefined) return;
   const target = o.crouching ? CROUCH_EYE : STAND_EYE;
   o.eye = THREE.MathUtils.damp(o.eye ?? STAND_EYE, target, 14, dt);
