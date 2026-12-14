@@ -5,11 +5,13 @@ import * as practice from './practice/rules.js';
 import * as goldenHour from './golden-hour/rules.js';
 import * as playerTwo from './player-two/rules.js';
 import * as drawnIn from './drawn-in/rules.js';
+import * as paperMoon from './paper-moon/rules.js';
 
 export const MAPS = Object.freeze({
   'golden-hour': goldenHour,
   'player-two': playerTwo,
   'drawn-in': drawnIn,
+  'paper-moon': paperMoon,
   practice,
 });
 export const MAP_IDS = Object.keys(MAPS);
