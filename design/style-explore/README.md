@@ -27,7 +27,7 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `glass` | Chapel Glass: dim stone chapel, glowing stained-glass windows that cast coloured pools on the floor, faceted jewel players carrying torches (F) |
 | `woodblock` | Ukiyo-e Woodblock: flat printed colour with heavy keylines, shoji screens, wave-pattern wall, hanging scroll clue |
 | `noir` | Film Noir: black and white, venetian-blind stripes over a lamplit office, film grain, fedoras, typed case-file UI |
-| `abyss` | Abyssal Bioluminescence: deep-sea dusk, caustics, glowing jellyfish and anemones, marine snow, divers with dive torches (F) |
+| `abyss` | Abyssal Bioluminescence: deep-sea dusk, caustics, softly glowing jellyfish and anemones (flat colour, light bloom: they mark the dark without washing it out), marine snow, divers with dive torches (F) |
 | `deco` | Art Deco Gilt: black lacquer and gold, marble chevron floor, sunburst panels, ring-collared porcelain players |
 
 ### Flashlights for dark looks
