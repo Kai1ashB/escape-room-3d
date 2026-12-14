@@ -65,7 +65,7 @@ export const ITEMS = {
   'letter-bramble': { name: 'letter to Mrs Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs Bramble". No house number.' },
   'letter-hoot': { name: 'letter to Professor Hoot', home: 'post-bag', note: 'A letter with a feather stamp: "Professor Hoot". No house number.' },
   'letter-wick': { name: 'letter to Mr Wick', home: 'post-bag', note: 'A letter with a wax seal: "Mr Wick". No house number.' },
-  'hoot-reply': { name: 'Professor Hoot\'s reply', home: 'letterbox-3', note: '' },
+  'hoot-reply': { name: 'reply from Professor Hoot', home: 'letterbox-3', note: '' },
   'moon-paper': { name: 'silver moon paper', home: 'tower', note: 'A square of silver paper, printed very faintly with six lettered lines, A to F.' },
   diagram: { name: 'fold diagram', home: 'tower', note: 'Four strips torn from Marigold\'s notes, shuffled.' },
   moon: { name: 'paper moon', home: 'fold-table', note: 'A crescent moon, folded from silver paper. It wants to be up in the sky.' },

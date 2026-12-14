@@ -142,7 +142,7 @@ export function createMap(ctx) {
       m.gateBlock.visible = !p.gate;
       ctx.emit?.('colliders-changed');
     }
-    if (!live && p.gate) m.gatePivot.rotation.y = 1.7;
+    if (!live && p.gate) m.gatePivot.rotation.y = -1.7;
     // Act 2: the post, the clock and the tower
     const done = delivered(p).map((id) => LETTERS[id].house);
     m.flags.forEach((flag, i) => { if (!live) flag.rotation.x = done.includes(i + 1) ? 0 : Math.PI / 2; });
@@ -260,6 +260,7 @@ export function createMap(ctx) {
     const where = p.items[id];
     mesh.visible = false;
     mesh.userData.reachable = false;
+    mesh.userData.via = null;
     mesh.userData.holder = null;
     if (!where) return;
     if (where.startsWith('p:')) { mesh.userData.holder = where.slice(2); mesh.visible = mesh.userData.holder !== me(); return; }
@@ -270,7 +271,9 @@ export function createMap(ctx) {
     mesh.position.set(...spot.pos);
     mesh.rotation.set(...spot.rot);
     mesh.visible = !(where === 'basket' && !p.basket);
-    mesh.userData.reachable = TAKE_FROM.has(where);
+    mesh.userData.reachable = TAKE_FROM.has(where) && where !== 'post-bag'; // the bag lists its letters
+    // An item lying on the folding table or in the green letterbox acts as that place does
+    mesh.userData.via = where === 'fold-table' ? { id: 'fold-table' } : where === 'letterbox-3' ? { id: 'letterbox', house: 3 } : null;
   }
 
   // ---------- Every frame ----------
@@ -323,7 +326,7 @@ export function createMap(ctx) {
       m.flaps[f.id].inside.visible = p.flaps[f.id] || pv.rotation.x < -0.05;
     }
     m.basketLid.rotation.x = damp(m.basketLid.rotation.x, p.basket ? -1.9 : 0, 3, dt);
-    m.gatePivot.rotation.y = damp(m.gatePivot.rotation.y, p.gate ? 1.7 : 0, 2, dt);
+    m.gatePivot.rotation.y = damp(m.gatePivot.rotation.y, p.gate ? -1.7 : 0, 2, dt);
     m.towerDoor.rotation.y = damp(m.towerDoor.rotation.y, p.tower ? 1.6 : 0, 2, dt);
     m.towerLamp.intensity = damp(m.towerLamp.intensity, p.tower ? 3 : 0, 2, dt);
     const done = delivered(p).map((id) => LETTERS[id].house);
@@ -357,7 +360,7 @@ export function createMap(ctx) {
   function prompt(obj) {
     const p = P();
     if (!p) return '';
-    const u = obj.userData;
+    const u = obj.userData.via ?? obj.userData;
     const held = carrying();
     switch (u.id) {
       case 'letter': return 'E · Read the letter';
@@ -376,8 +379,8 @@ export function createMap(ctx) {
       case 'news': return 'E · Read the Village News';
       case 'post-bag': {
         if (held && held in LETTERS) return `E · Put the ${itemName(held)} back in the post bag`;
-        const l = itemAt(p, 'post-bag');
-        return l ? `E · Take the ${itemName(l)}` : 'The post bag · empty';
+        const n = Object.values(p.items).filter((w) => w === 'post-bag').length;
+        return n ? `E · The post bag · ${n} letter${n === 1 ? '' : 's'}` : 'The post bag · empty';
       }
       case 'house': { const h = HOUSES[u.house - 1]; return `A house with a ${h.door} door`; }
       case 'letterbox': {
@@ -395,6 +398,7 @@ export function createMap(ctx) {
       case 'fold-table':
         if (held === 'moon-paper') return 'E · Lay the silver paper on the folding table';
         if (itemAt(p, 'fold-table') === 'moon-paper') return 'E · Fold the silver paper';
+        if (itemAt(p, 'fold-table') === 'moon') return held ? `Hands full (${itemName(held)})` : 'E · Take the paper moon';
         return 'The folding table';
       case 'hook':
         if (held === 'moon') return 'E · Hang the moon on the hook';
@@ -449,7 +453,7 @@ export function createMap(ctx) {
   function interact(obj) {
     const p = P();
     if (!p) return;
-    const u = obj.userData;
+    const u = obj.userData.via ?? obj.userData;
     const held = carrying();
     switch (u.id) {
       case 'letter': play('pm-paper', null, { volume: 0.4 }); return readLines('A letter, tucked into the book', STORY.letter);
@@ -471,8 +475,9 @@ export function createMap(ctx) {
       case 'post-bag': {
         if (held && held in LETTERS) return act('put', { place: 'post-bag' });
         if (held) return ctx.toast(REASONS['hands-full']);
-        const l = itemAt(p, 'post-bag');
-        if (l) return act('take', { item: l });
+        const inBag = Object.keys(p.items).filter((k) => p.items[k] === 'post-bag');
+        if (inBag.length === 1) return act('take', { item: inBag[0] });
+        if (inBag.length) return openBag();
         return ctx.toast('The post bag is empty.');
       }
       case 'house': {
@@ -557,6 +562,23 @@ export function createMap(ctx) {
       b.append(canvas(720, 800, drawNews, 'max-width:420px'));
       b.append(h('div', { class: 'paper', textContent: STORY.news.slice(1).map((t) => `• ${t}`).join('\n') }));
     }, { wide: true });
+  }
+
+  // The post bag: pick a letter out
+  function openBag() {
+    play('pm-paper', null, { volume: 0.4 });
+    open('The post bag', (b) => {
+      b.append(h('p', { textContent: 'Four letters, addressed by name only: no house numbers. Take one to deliver.' }));
+      const list = h('div', { class: 'list' });
+      const draw = () => {
+        const inBag = Object.keys(P().items).filter((k) => P().items[k] === 'post-bag');
+        if (!inBag.length) return ctx.closePanel();
+        list.replaceChildren(...inBag.map((id) => h('button', { type: 'button', on: { click: () => act('take', { item: id }).then((r) => { if (r.ok) ctx.closePanel(); }) } }, `To ${LETTERS[id].to}`, h('small', { textContent: ITEMS[id].note }))));
+      };
+      draw();
+      b.append(list);
+      panelRefresh = draw;
+    });
   }
 
   // The basket's three dials (buttons, or type the digits)

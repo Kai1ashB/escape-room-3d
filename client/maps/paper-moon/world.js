@@ -403,7 +403,8 @@ export function buildWorld() {
     same(flapTop, bag);
     const bagLabel = sheet(0.34, 0.1, [-0.92, 0.95, 0.985], 's', (g, w, h) => drawLabel(g, w, h, 'POST', { color: '#fff8ec', size: h * 0.7 }), { ppm: 600, transparent: true });
     same(bagLabel, bag);
-    for (let i = 0; i < 4; i++) anchor('post-bag', [-1.02 + i * 0.07, 1.2, 0.78], [0, 0, 0.15 - i * 0.1]);
+    // the letters stand up out of the bag (taking one opens a list: client.js)
+    for (let i = 0; i < 4; i++) anchor('post-bag', [-0.98 + i * 0.04, 1.2, 0.72 + i * 0.04], [Math.PI / 2 - 0.2, 0.25 - i * 0.17, 0]);
   }
   // the four houses
   HOUSES.forEach((house, i) => {
@@ -561,6 +562,7 @@ export function buildWorld() {
     m.string.position.copy(top).add(bottom).multiplyScalar(0.5);
     m.string.scale.y = top.distanceTo(bottom);
     m.string.lookAt(top); m.string.rotateX(Math.PI / 2);
+    m.string.raycast = () => {}; // never in the way of the crosshair (it runs right through the hook)
     m.tab = new THREE.Group();
     m.tab.position.set(1.28, Y + 0.85, -6.83);
     add(m.tab);
