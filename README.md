@@ -31,6 +31,11 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      a screen you can only see from the other side, catch the bells ringing across the water and
      print the Eighth View, four passes in register, before the tide turns. Takes at least three.
      Drawn in the Ukiyo-e Woodblock look.
+   - **Small Hours** (1 to 6 players, difficulty 7/10, about 40 minutes): you're the clay
+     figures a girl made on the night before moving day. Fix her gran's toys (a zoetrope, a sugar
+     press, a marble run, a wind-up train, a dolls' house), set them all off at once and get into
+     the one box that's coming along before dawn. Great alone, better with friends. Drawn in a
+     polished Candy Clay look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -94,6 +99,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/drawn-in/` | Drawn In: `data.js` (story, clues, answers, the grid), `world.js` (the Studio, the Workshop, the Hall and its gallery, drawn as white lines on blue), `textures.js` (the plan, the elevation, the tracing sheets and the title block, drawn in code), `sounds.js` (pencil, paper, ink, clockwork and a music box) |
 | `client/maps/paper-moon/` | Paper Moon: `data.js` (story, clues, answers), `world.js` (the pop-up book's three spreads: the Meadow, the Village and the Hilltop), `textures.js` (the note, pages, flap creatures and fold diagram, drawn in code), `sounds.js` (paper rustles, a wind-up clock, a music box and a lullaby) |
 | `client/maps/ink-and-tide/` | Ink & Tide: `data.js` (story, prints, crests, bells, the inks and how they mix), `world.js` (the Print Room, the Carving Room, the deck and the bay with its four bell stations), `textures.js` (washi, the prints, carved blocks and the finished sheet, drawn in code), `sounds.js` (the water, a koto, the baren, the bells across the bay) |
+| `client/maps/small-hours/` | Small Hours: `data.js` (story, notes, the zoetrope's frames, the lift's buttons, the train's stations), `rules.js` (each game's answers and the toys' states), `world.js` (Juno's bedroom: the desk, the marble run, the rug and its railway, Gull Cottage, the bed and the chest), `textures.js` (wallpaper, drawings, photos and labels, drawn in code), `sounds.js` (the night outside, the marble run's bells, the music box, the train, the bed's boing, the birds at dawn) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
 | `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |

@@ -75,7 +75,7 @@ body[data-look='blueprint'] .map-row { margin: 0; padding: 0 12px; border: 2px d
 body[data-look='blueprint'] .map-row::after { content: none; }
 body[data-look='blueprint'] .map-row.shown { background: rgba(234, 244, 255, 0.12); border-color: var(--ink); }
 body[data-look='blueprint'] .map-row[aria-selected='true'] { border: 2px solid var(--sun); box-shadow: none; }
-body[data-look='blueprint'] .map-row-name { font: 400 20px/1.15 'Architects Daughter', cursive; }
+body[data-look='blueprint'] .map-row-name { font: 400 20px/1.45 'Architects Daughter', cursive; }
 body[data-look='blueprint'] .map-row-look { font: 600 10px 'IBM Plex Mono', monospace; letter-spacing: 2px; }
 body[data-look='blueprint'] .map-row-meta { font: 500 11px 'IBM Plex Mono', monospace; }
 body[data-look='blueprint'] .map-detail b { font: 400 22px/1.2 'Architects Daughter', cursive; color: var(--sun); }
