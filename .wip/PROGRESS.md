@@ -18,3 +18,4 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [ ] ship + live check + final report
 
 ## Notes
+- paper: design, data, rules, tests, world, textures, sounds, client, paper look (css/fonts/character style/emote bubble) written. Next: e2e (scratchpad/pm/pm-e2e.cjs), text audit, screenshots, README/ROADMAP rows, then the rustic map.

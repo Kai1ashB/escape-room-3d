@@ -102,6 +102,18 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Paper: a tube of rolled cardstock (soft vertical creases), matte, with two dot eyes like
+  // a pop-up book character
+  paper(rig, color) {
+    const card = new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 9), card, rig, [0, CENTRE, 0]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#2a1e18' });
+    const eyes = [-1, 1].map((s) => mesh(new THREE.SphereGeometry(0.038, 10, 8), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.94)], null, [1, 1.15, 0.4]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.SphereGeometry(0.04, 10, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.97)], null, [1, 0.45, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
 };
 const bpLine = new THREE.LineBasicMaterial({ color: '#eaf4ff', transparent: true, opacity: 0.45 });
 const bpFills = new Map();

@@ -1,0 +1,129 @@
+/* Paper: the look of papercraft maps (design/style-explore/sheets/sheet-paper.png).
+   A pop-up book: cream cardstock cards set slightly askew with a strip of striped washi tape,
+   flat offset shadows in mint, peach and butter, and two fonts: Fraunces for print (titles,
+   toasts) and Patrick Hand for handwriting (everything else).
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js). The Sunset
+   Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='paper'] {
+  --pp: #fff8ec; --pp-ink: #4a3428; --pp-peach: #e98b6d; --pp-mint: #9ccfb4; --pp-butter: #ffd166; --pp-tan: #e9d6bb; --pp-cream: #fdebd3;
+  --plum: #f6e7cf; --plum-deep: #f6e7cf; --pink: var(--pp-peach); --peach: var(--pp-peach); --gold: #c9973a;
+  --mint: #5ea67a; --lilac: var(--pp-mint); --fog: var(--pp-ink); --muted: rgba(74, 52, 40, 0.68);
+  --glass: rgba(255, 248, 236, 0.92); --glass-strong: var(--pp); --line: rgba(74, 52, 40, 0.25); --danger: #c0553a;
+  --sunset: var(--pp-peach); --title: 'Fraunces', serif; --ink: var(--pp-ink);
+  --tape: repeating-linear-gradient(45deg, rgba(233, 139, 109, 0.75) 0 8px, rgba(255, 209, 102, 0.75) 8px 16px);
+  background: #f6e7cf; color: var(--pp-ink); font: 400 19px 'Patrick Hand', cursive;
+}
+body[data-look='paper'] b, body[data-look='paper'] strong { font-weight: 700; color: var(--pp-ink); }
+
+/* ---------- Controls ---------- */
+body[data-look='paper'] button {
+  font: 400 20px/1.25 'Patrick Hand', cursive; letter-spacing: 0.3px; text-transform: none;
+  padding: 9px 16px; margin: 4px; border: none; border-radius: 3px; background: var(--pp-cream); color: var(--pp-ink);
+  box-shadow: 3px 3px 0 #e2c9a6; filter: none; transform: rotate(0.4deg); transition: transform 0.1s, box-shadow 0.1s;
+}
+body[data-look='paper'] button:nth-child(2n) { transform: rotate(-0.5deg); }
+body[data-look='paper'] button:hover { background: #fff1de; transform: rotate(0deg) translate(-1px, -1px); box-shadow: 4px 4px 0 #e2c9a6; }
+body[data-look='paper'] button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #e2c9a6; }
+body[data-look='paper'] button:focus-visible { outline: 2px dashed var(--pp-peach); outline-offset: 3px; }
+body[data-look='paper'] button:disabled { opacity: 0.45; }
+body[data-look='paper'] button.primary { background: var(--pp-peach); color: #fff; box-shadow: 3px 3px 0 #c76a4e; }
+body[data-look='paper'] button.primary:hover { background: #ef9a7d; box-shadow: 4px 4px 0 #c76a4e; }
+body[data-look='paper'] button.ghost { background: transparent; box-shadow: none; text-decoration: underline wavy var(--pp-mint); }
+body[data-look='paper'] button.danger { background: transparent; box-shadow: none; color: #c0553a; text-decoration: underline; }
+body[data-look='paper'] input[type='text'], body[data-look='paper'] input:not([type]) {
+  font: 400 21px 'Patrick Hand', cursive; padding: 9px 10px; margin: 4px; border: 2px dashed #d9bf9c; border-radius: 3px;
+  background: #fffdf8; color: var(--pp-ink); box-shadow: none; outline: none;
+}
+body[data-look='paper'] input::placeholder { color: rgba(74, 52, 40, 0.45); }
+body[data-look='paper'] input:not([type]):focus, body[data-look='paper'] input[type='text']:focus { border-color: var(--pp-peach); }
+body[data-look='paper'] input[type='range'], body[data-look='paper'] input[type='checkbox'] { accent-color: var(--pp-peach); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='paper'] .screen { background: rgba(246, 231, 207, 0.5); }
+body[data-look='paper'] .panel, body[data-look='paper'] .glass {
+  position: relative; border: none; border-radius: 4px; background: var(--pp); backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 2px 0 var(--pp-tan), 6px 8px 0 rgba(156, 207, 180, 0.9), 12px 16px 24px rgba(74, 52, 40, 0.18);
+}
+body[data-look='paper'] .panel { padding: 34px 30px 26px; gap: 10px; transform: rotate(-0.8deg); }
+body[data-look='paper'] .panel::before {
+  content: ''; position: absolute; top: -6px; left: 50%; width: 120px; height: 28px; margin-left: -60px;
+  background: var(--tape); transform: rotate(2deg); pointer-events: none;
+}
+body[data-look='paper'] .panel > * { max-width: 100%; }
+body[data-look='paper'] .panel h2 { font: 800 40px/1.05 'Fraunces', serif; color: var(--pp-peach); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 2px 2px 0 #fbe2cf; }
+body[data-look='paper'] .field, body[data-look='paper'] .check { font-size: 19px; color: var(--pp-ink); }
+body[data-look='paper'] .note { font-size: 17px; color: var(--muted); }
+body[data-look='paper'] .status { font: 400 20px 'Patrick Hand', cursive; color: var(--pp-peach); }
+body[data-look='paper'] .divider { font-size: 17px; }
+body[data-look='paper'] .divider::before, body[data-look='paper'] .divider::after { height: 0; background: none; border-top: 2px dashed var(--pp-tan); }
+body[data-look='paper'] .panel::-webkit-scrollbar-thumb { background: var(--pp-tan); border-radius: 3px; }
+body[data-look='paper'] .seg { border: 2px dashed #d9bf9c; border-radius: 3px; padding: 2px; background: transparent; }
+body[data-look='paper'] .seg button { margin: 0; padding: 6px 0; font-size: 17px; background: transparent; box-shadow: none; transform: none; }
+body[data-look='paper'] .seg button[aria-checked='true'] { background: var(--pp-mint); color: var(--pp-ink); }
+
+/* Lobby */
+body[data-look='paper'] #lobby { background: radial-gradient(ellipse at 30% 50%, rgba(246, 231, 207, 0.85), rgba(246, 231, 207, 0) 60%); }
+body[data-look='paper'] .title-mark { display: none; }
+body[data-look='paper'] .game-title { font: 800 54px/0.95 'Fraunces', serif; letter-spacing: 0; color: var(--pp-peach); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 3px 3px 0 #fbe2cf; filter: none; }
+body[data-look='paper'] .byline { font: 400 24px 'Patrick Hand', cursive; letter-spacing: 0; color: var(--pp-ink); margin-top: -2px; }
+body[data-look='paper'] .row input { letter-spacing: 6px; text-transform: uppercase; }
+body[data-look='paper'] .map-card { border: 2px dashed #d9bf9c; border-radius: 3px; background: #fffdf8; box-shadow: none; }
+body[data-look='paper'] .map-card b { font: 800 22px/1.2 'Fraunces', serif; color: var(--pp-peach); }
+body[data-look='paper'] .map-card small, body[data-look='paper'] .map-blurb { font-size: 16px; color: var(--muted); }
+body[data-look='paper'] .map-cycler button { padding: 6px 12px; font-size: 22px; }
+
+/* Keypad */
+body[data-look='paper'] .device { border-radius: 4px; }
+body[data-look='paper'] #keypad-display { border-radius: 3px; border: 2px dashed #d9bf9c; background: #fffdf8; color: var(--pp-ink); font: 800 30px 'Fraunces', serif; letter-spacing: 8px; text-shadow: none; }
+body[data-look='paper'] #keypad-display.error { color: #c0553a; }
+body[data-look='paper'] .keys button { font-size: 22px; margin: 0; transform: none; }
+body[data-look='paper'] .keys button[data-key='enter'] { background: var(--pp-peach); color: #fff; }
+
+/* ---------- HUD ---------- */
+body[data-look='paper'] .chip { background: rgba(255, 248, 236, 0.92); border: none; border-radius: 2px; box-shadow: 3px 3px 0 var(--pp-tan); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--pp-ink); }
+body[data-look='paper'] #room-label { padding: 4px 14px; font: 400 19px 'Patrick Hand', cursive; box-shadow: 3px 3px 0 var(--pp-mint); transform: rotate(-1.5deg); }
+body[data-look='paper'] #players { font-size: 18px; transform: rotate(0.8deg); }
+body[data-look='paper'] #players small { color: var(--muted); }
+body[data-look='paper'] #crosshair, body[data-look='paper'] #crosshair.target {
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 3px solid var(--pp); background: transparent; box-shadow: 0 0 0 2px var(--pp-peach); transition: box-shadow 0.1s, transform 0.1s;
+}
+body[data-look='paper'] #crosshair.target { box-shadow: 0 0 0 2px var(--pp-peach), 0 0 0 5px rgba(255, 209, 102, 0.8); transform: scale(1.15); }
+body[data-look='paper'] #prompt { top: calc(50% + 26px); padding: 2px 12px; font: 400 21px 'Patrick Hand', cursive; color: var(--pp-ink); box-shadow: 2px 2px 0 var(--pp-mint); }
+body[data-look='paper'] #toast { padding: 6px 18px; font: 800 24px/1.25 'Fraunces', serif; color: var(--pp-ink); background: var(--pp); box-shadow: 4px 4px 0 var(--pp-butter); }
+body[data-look='paper'] #map-status { padding: 4px 14px; font: 800 16px 'Fraunces', serif; letter-spacing: 1px; color: var(--pp-peach); box-shadow: 3px 3px 0 var(--pp-butter); transform: rotate(1deg); }
+body[data-look='paper'] #holding { padding: 4px 12px; font-size: 18px; }
+body[data-look='paper'] #help { padding: 4px 12px; font-size: 16px; opacity: 0.95; box-shadow: none; }
+body[data-look='paper'] #fps { font: 400 14px 'Patrick Hand', cursive; }
+body[data-look='paper'] kbd, body[data-look='paper'] #holding kbd, body[data-look='paper'] #help kbd {
+  font: 400 inherit 'Patrick Hand', cursive; font-size: 0.95em; padding: 0 6px; border: none; border-radius: 3px; background: var(--pp-cream); color: inherit; box-shadow: 1px 1px 0 #d9bf9c;
+}
+body[data-look='paper'] #chat-log { font-size: 18px; text-shadow: none; }
+body[data-look='paper'] #chat-log .line { background: rgba(255, 248, 236, 0.9); border-left: none; border-radius: 2px; box-shadow: 2px 2px 0 var(--pp-tan); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--pp-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='paper'] .map-panel h2 { font-size: 34px; }
+body[data-look='paper'] #panel-body .paper { border-radius: 3px; background: #fffdf8; color: var(--pp-ink); border: none;
+  font: 400 21px/1.42 'Patrick Hand', cursive; box-shadow: 2px 3px 0 var(--pp-tan); white-space: pre-wrap; }
+body[data-look='paper'] #panel-body .screen-text { padding: 14px 16px; background: #fff3e0; color: var(--pp-ink); border: 2px dashed #e2c9a6; border-radius: 3px;
+  font: 400 20px/1.42 'Patrick Hand', cursive; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='paper'] #panel-body .big { font: 800 32px 'Fraunces', serif; color: var(--pp-peach); letter-spacing: 2px; text-shadow: none; }
+body[data-look='paper'] #panel-body .list button { text-align: left; font-size: 20px; transform: none; }
+body[data-look='paper'] #panel-body .list button small { font: 400 16px 'Patrick Hand', cursive; color: var(--muted); margin-top: 2px; }
+body[data-look='paper'] #panel-body .list button.on { background: var(--pp-mint); }
+body[data-look='paper'] #panel-body .dial { font-family: 'Fraunces', serif; color: var(--pp-peach); background: #fffdf8; border: 2px dashed #d9bf9c; border-radius: 3px; }
+
+/* End card */
+body[data-look='paper'] .end-panel h2 { font-size: 52px; }
+body[data-look='paper'] #end-body { color: var(--pp-ink); font-size: 20px; }
+body[data-look='paper'] #end-body .stat { font: 800 38px 'Fraunces', serif; color: var(--pp-peach); margin: 6px 0; text-shadow: 2px 2px 0 #fbe2cf; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='paper'] .char-body { border-radius: 3px; border: 2px dashed transparent; background: #fffdf8; box-shadow: 2px 2px 0 var(--pp-tan); }
+body[data-look='paper'] .char-swatch:hover .char-body { background: #fff3e0; }
+body[data-look='paper'] .char-swatch input:checked + .char-body { border-color: var(--char-color); background: #fff3e0; box-shadow: 3px 3px 0 var(--char-color); }
+body[data-look='paper'] .char-style { border-radius: 3px; background: #fdebd3; border: none; box-shadow: 2px 2px 0 #e2c9a6; }
+body[data-look='paper'] .char-name, body[data-look='paper'] .char-slot, body[data-look='paper'] .char-legend, body[data-look='paper'] .char-tagline { font-size: 17px; }
+body[data-look='paper'] .char-cycle { margin: 0; padding: 0 6px; font-size: 18px; transform: none; }
+body[data-look='paper'] .vc-self { font: 400 17px 'Patrick Hand', cursive; background: var(--pp-butter); color: var(--pp-ink); border: none; border-radius: 2px; box-shadow: 2px 2px 0 #d9a93f; transform: rotate(1.5deg); }
+body[data-look='paper'] .vc-buttons button { font-size: 16px; padding: 6px 4px; }
+body[data-look='paper'] #emote-bar { border-radius: 2px; }

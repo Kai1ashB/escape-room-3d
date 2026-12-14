@@ -1,6 +1,6 @@
 // The bubble over a player's head while they emote: the emote's emoji in a little speech
 // bubble, drawn to suit the map's look (soft and round for lo-fi, chunky square for pixel,
-// a white-lined callout for blueprint). It floats up a touch and fades out at the end.
+// a white-lined callout for blueprint, a cream card with a peach edge for paper). It floats up a touch and fades out at the end.
 import * as THREE from 'three';
 
 const textures = new Map();
@@ -15,14 +15,14 @@ function bubbleTexture(icon, look) {
   if (look === 'pixel') {
     g.rect(x, y, w, h);
   } else {
-    const r = look === 'blueprint' ? 10 : 36;
+    const r = look === 'blueprint' ? 10 : look === 'paper' ? 6 : 36;
     g.roundRect(x, y, w, h, r);
   }
   g.moveTo(52, y + h); g.lineTo(64, y + h + 22); g.lineTo(76, y + h); // the tail
-  g.fillStyle = look === 'blueprint' ? 'rgba(23,71,138,0.92)' : look === 'pixel' ? '#1b1e34' : 'rgba(255,248,252,0.95)';
+  g.fillStyle = look === 'blueprint' ? 'rgba(23,71,138,0.92)' : look === 'pixel' ? '#1b1e34' : look === 'paper' ? '#fff8ec' : 'rgba(255,248,252,0.95)';
   g.fill();
   g.lineWidth = look === 'pixel' ? 8 : 5;
-  g.strokeStyle = look === 'blueprint' ? '#eaf4ff' : look === 'pixel' ? '#ffd23f' : '#ff8fb8';
+  g.strokeStyle = look === 'blueprint' ? '#eaf4ff' : look === 'pixel' ? '#ffd23f' : look === 'paper' ? '#e98b6d' : '#ff8fb8';
   if (look === 'blueprint') g.setLineDash([]);
   g.stroke();
   g.font = '68px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';

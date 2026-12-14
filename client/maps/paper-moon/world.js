@@ -181,7 +181,7 @@ export function buildWorld() {
   const anchor = (name, pos, rot = [0, 0, 0]) => { (anchors[name] ??= []).push({ pos, rot }); };
 
   // ---------- The book: pages for floors, its edges for walls ----------
-  box([-7.2, -0.2, 2], [7.2, 0, 8.2], COL.grass); // the meadow page
+  box([-7.2, -0.2, 2], [7.2, 0, 8.2], '#c4e0a4'); // the meadow page
   box([-7.2, -0.2, -4], [7.2, 0, 2], COL.cream); // the village page
   // the gutter: a crease down the middle of every page
   for (const [z0, z1] of [[2, 8], [-4, 2]]) deco([-0.015, 0, z0], [0.015, 0.004, z1], '#e3d2b6', { shadow: false });
@@ -260,6 +260,7 @@ export function buildWorld() {
     touch(m.keyhole, 'gate');
     m.lockStamp = sheet(0.18, 0.22, [1.15, 1.0, -0.092], 'n', (g, w, h) => drawStamp(g, w, h, STAMPS[1]), { ppm: 600, parent: leaf, transparent: true });
     leaf.children.forEach((c) => { if (c.isMesh && c !== m.lockStamp && c !== m.keyhole) same(c, m.keyhole); });
+    touch(m.lockStamp, 'stamp', { stamp: 1 });
   }
   m.gateBlock = blocker([GATE.x0, 0, 1.9], [GATE.x1, 2.4, 2.1]);
   anchor('gate-lock', [GATE.x0 + 1.15, 1.02, 1.9], [Math.PI / 2, 0, 0]);
@@ -298,7 +299,8 @@ export function buildWorld() {
     const flap = cut(shp, spot.color, [0, flat ? 0 : -spot.h, 0], 's', { parent: pivot, depth: 0.02 });
     if (flat) { flap.position.set(0, -spot.h / 2, 0.01); }
     same(flap, inside);
-    m.flaps[f.id] = { pivot, flat };
+    m.flaps[f.id] = { pivot, flat, inside };
+    inside.visible = false; // only once the flap lifts
     if (flat) g.rotation.set(-Math.PI / 2, 0, 0);
   }
   // the pond and its lily pads
@@ -336,6 +338,7 @@ export function buildWorld() {
     const lid = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.03, 0.42), paper('#b5844b')), [0, 0.015, 0.2], 's', m.basketLid));
     same(lid, basket);
     m.basketStamp = sheet(0.16, 0.2, [0, -0.003, 0.2], [Math.PI / 2, 0, 0], (g, w, h) => drawStamp(g, w, h, STAMPS[0]), { ppm: 600, parent: m.basketLid, transparent: true });
+    touch(m.basketStamp, 'stamp', { stamp: 0 });
     // the handle and the dial lock
     const handle = shade(place(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 6, 20, Math.PI), paper('#a97c45')), [0, 0.03, 0.2], 's', m.basketLid));
     same(handle, basket);

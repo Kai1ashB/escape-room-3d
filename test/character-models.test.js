@@ -137,7 +137,7 @@ test('the Blueprint figure: a flat capsule with white ink edges and a visor; it 
 test('every emote is acted out on every look, then ends', async () => {
   const { createCharacterModel } = await import('../client/character-models.js');
   const { EMOTES } = await import('../client/emotes-data.js');
-  for (const style of ['lofi', 'pixel', 'blueprint']) {
+  for (const style of ['lofi', 'pixel', 'blueprint', 'paper']) {
     for (const em of EMOTES) {
       const model = createCharacterModel('ember', { style });
       model.update(0.016);
