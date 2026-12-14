@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  isCaller, planCalls, diffPeers, micStatus, micOnSignal, micErrorMessage, clampVolume, volumeFor,
+  isCaller, planCalls, diffPeers, relaySlots, voiceLines, VOICE_SLOTS, micStatus, micOnSignal, micErrorMessage, clampVolume, volumeFor,
   effectiveGain, sanitizeSettings, loadSettings, saveSettings, SETTINGS_KEY, DEFAULT_SETTINGS,
   rmsLevel, createSpeakingDetector, applyVoiceMessage,
 } from '../client/voice-logic.js';
@@ -163,4 +163,26 @@ test('the audio-engine adapter maps onto audio.createPanner on the voice bus', (
   p.disconnect();
   out.updateListener({}); // engine owns the listener: no-op
   assert.deepEqual(calls, [['create', 'voice', [1, 2, 3]], ['pos', 4, 5, 6], ['vol', 0.5], ['disconnect']]);
+});
+
+test('the host forwards each voice on its owner\'s channel, never back to its owner', () => {
+  const players = [{ id: 'host', slot: 0 }, { id: 'pA', slot: 1 }, { id: 'pB', slot: 2 }, { id: 'pC', slot: 4 }];
+  const on = new Set(['host', 'pA', 'pC']);
+  const toA = relaySlots(players, 'pA', (id) => on.has(id));
+  assert.equal(toA.length, VOICE_SLOTS);
+  assert.deepEqual(toA, ['host', null, null, null, 'pC', null, null, null]);
+  assert.deepEqual(relaySlots(players, 'pB', (id) => on.has(id)), ['host', 'pA', null, null, 'pC', null, null, null]);
+  // bad slots are ignored
+  assert.deepEqual(relaySlots([{ id: 'x', slot: 9 }, { id: 'y' }, { id: 'z', slot: -1 }], 'q', () => true), Array(VOICE_SLOTS).fill(null));
+});
+
+test('voice channels are ordered by m-line (numbered mids), stopped ones skipped', () => {
+  const t = (mid, stopped = false) => ({ mid, stopped });
+  assert.deepEqual(voiceLines([t('2'), t('0'), t('1'), t('3', true)]).map((x) => x.mid), ['0', '1', '2']);
+  assert.deepEqual(voiceLines([t(null), t('0')]).map((x) => x.mid), [null, '0']); // not negotiated yet: as given
+});
+
+test('there is a voice channel for every player a room can hold', async () => {
+  const { MAX_PLAYERS } = await import('../client/rooms.js');
+  assert.equal(VOICE_SLOTS, MAX_PLAYERS);
 });

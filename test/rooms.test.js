@@ -1,14 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRoom, addPlayer, removePlayer, interact, chooseCharacter, KEYPAD_CODE, MAX_PLAYERS } from '../client/rooms.js';
+import { createRoom, addPlayer, removePlayer, interact, chooseCharacter, KEYPAD_CODE, MAX_PLAYERS, spawnPoint } from '../client/rooms.js';
 import { CHARACTERS, characterById, playerColor } from '../client/characters.js';
 
-test('players get distinct colours and the room caps at MAX_PLAYERS', () => {
+const PRACTICE_MAX = 6;
+
+test('players get distinct colours and the room caps at the map\'s player limit', () => {
   const room = createRoom('ABC');
   const colors = new Set();
-  for (let i = 0; i < MAX_PLAYERS; i++) colors.add(addPlayer(room, `p${i}`, `P${i}`).color);
-  assert.equal(colors.size, MAX_PLAYERS);
+  for (let i = 0; i < PRACTICE_MAX; i++) colors.add(addPlayer(room, `p${i}`, `P${i}`).color);
+  assert.equal(colors.size, PRACTICE_MAX);
   assert.equal(addPlayer(room, 'extra', 'Extra'), null);
+});
+
+test('every player gets the lowest free voice slot, reused after someone leaves', () => {
+  const room = createRoom('ABC');
+  for (const id of ['a', 'b', 'c']) addPlayer(room, id, id);
+  assert.deepEqual([...room.players.values()].map((p) => p.slot), [0, 1, 2]);
+  removePlayer(room, 'b');
+  assert.equal(addPlayer(room, 'd', 'd').slot, 1);
+  assert.equal(addPlayer(room, 'e', 'e').slot, 3);
 });
 
 test('the door needs the keypad code and the key holder', () => {
@@ -37,12 +48,12 @@ test('the key drops when its holder leaves', () => {
 test('each player gets a different spawn point', () => {
   const room = createRoom('ABC');
   const spawns = new Set();
-  for (let i = 0; i < MAX_PLAYERS; i++) spawns.add(addPlayer(room, `p${i}`, `P${i}`).position.join(','));
-  assert.equal(spawns.size, MAX_PLAYERS);
+  for (let i = 0; i < PRACTICE_MAX; i++) spawns.add(addPlayer(room, `p${i}`, `P${i}`).position.join(','));
+  assert.equal(spawns.size, PRACTICE_MAX);
 });
 
-test('rooms hold six players', () => {
-  assert.equal(MAX_PLAYERS, 6);
+test('rooms hold up to eight players, and there is a character for each', () => {
+  assert.equal(MAX_PLAYERS, 8);
   assert.ok(CHARACTERS.length >= MAX_PLAYERS);
 });
 
@@ -56,9 +67,9 @@ test('characters have unique ids, names and colours', () => {
 
 test('characters are unique within a room, even when everyone asks for the same one', () => {
   const room = createRoom('ABC');
-  for (let i = 0; i < MAX_PLAYERS; i++) addPlayer(room, `p${i}`, `P${i}`, 'ember');
+  for (let i = 0; i < PRACTICE_MAX; i++) addPlayer(room, `p${i}`, `P${i}`, 'ember');
   const chars = [...room.players.values()].map((p) => p.character);
-  assert.equal(new Set(chars).size, MAX_PLAYERS);
+  assert.equal(new Set(chars).size, PRACTICE_MAX);
   for (const p of room.players.values()) assert.equal(p.color, characterById(p.character).color);
 });
 
@@ -91,7 +102,8 @@ test('switching character: free works, taken and unknown are refused', () => {
 test('spawn points are distinct for every character, whatever order players arrive in', () => {
   const room = createRoom('ABC');
   for (const c of [...CHARACTERS].reverse()) addPlayer(room, c.id, c.name, c.id);
-  assert.equal(new Set([...room.players.values()].map((p) => p.position.join(','))).size, CHARACTERS.length);
+  assert.equal(new Set([...room.players.values()].map((p) => p.position.join(','))).size, room.players.size);
+  assert.equal(new Set(CHARACTERS.map((c) => spawnPoint(c.id).join(','))).size, CHARACTERS.length);
 });
 
 test('player colour follows the character and tolerates unknown fields', () => {

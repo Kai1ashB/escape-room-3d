@@ -49,6 +49,8 @@ Windows/Cmd key always goes to the system.
 
 There is no game server. The player who creates a room hosts it: their browser runs the game rules, and friends connect directly to them over WebRTC. The free public [PeerJS](https://peerjs.com/) broker only introduces the browsers to each other, and PeerJS's relay servers carry the traffic when a network blocks direct connections.
 
+**Privacy.** Rooms are a star: every guest connects only to the host, for game data and for voice (the host forwards each voice to the other players), so guests never connect to each other and can't see each other's IP addresses. Inside a room players are known by random ids, never by their PeerJS ids, and guests refuse any connection that isn't the host's. As in any peer-to-peer game, the host and each guest do connect directly, so those two can see each other's address; hiding that too would mean relaying everything through a server, which adds lag.
+
 - The room closes when its host leaves.
 - Room codes and invite links stop working once the room closes.
 
@@ -89,5 +91,5 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/rooms.js` | Rooms: players, characters, and handing actions to the map's rules (unit tested) |
 | `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
 | `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |
-| `client/voice.js` | Proximity voice chat between players (`voice-logic.js` unit tested, `voice-output.js` audio output) |
+| `client/voice.js` | Proximity voice chat, relayed by the host (`voice-logic.js` unit tested, `voice-output.js` audio output) |
 | `test/` | `node --test` tests |

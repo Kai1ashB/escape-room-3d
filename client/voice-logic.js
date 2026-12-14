@@ -15,6 +15,32 @@ export const DEFAULT_SETTINGS = Object.freeze({
 });
 
 // ---------- Call topology ----------
+// Voice goes through the room's host: each guest has exactly one call, with the host, so
+// guests never connect to (and never learn the IP address of) each other. The host's call to
+// a guest carries VOICE_SLOTS audio channels; channel k carries the voice of the player whose
+// `slot` is k (rooms.js gives every player one), never the guest's own voice.
+export const VOICE_SLOTS = 8; // = MAX_PLAYERS
+
+// Who the host forwards to guest `toId`, channel by channel: a player id or null.
+// sending(id) says whether that player's voice is available (mic on, audio arriving).
+export function relaySlots(players, toId, sending) {
+  const slots = Array(VOICE_SLOTS).fill(null);
+  for (const p of players ?? []) {
+    if (p.id === toId || !Number.isInteger(p.slot) || p.slot < 0 || p.slot >= VOICE_SLOTS) continue;
+    if (sending(p.id)) slots[p.slot] = p.id;
+  }
+  return slots;
+}
+
+// The audio channels of a call in m-line order (both ends agree on it): numbered mids
+// sorted, or the transceivers' own order. Takes RTCRtpTransceiver-like objects.
+export function voiceLines(transceivers) {
+  const list = [...(transceivers ?? [])].filter((t) => !t.stopped);
+  if (list.every((t) => /^\d+$/.test(t.mid ?? ''))) list.sort((a, b) => Number(a.mid) - Number(b.mid));
+  return list;
+}
+
+// Older full-mesh helpers (one call per pair), kept for reference and tests.
 // Exactly one media call per pair of players: the lower id calls the higher one.
 export function isCaller(selfId, otherId) {
   return String(selfId) < String(otherId);

@@ -1,9 +1,13 @@
 // In-game voice chat (skeleton).
 //
-// Topology: a full mesh of PeerJS media calls between the players in a room, one call per
-// pair (the lower player id calls the higher one, see voice-logic.js). Player ids are PeerJS
-// ids, so calls go straight between browsers; the room host only relays a tiny
-// `{ t: 'voice', micOn }` message so everyone knows whose mic is on.
+// Topology: a star through the room's host, like the game data (net.js). The host places one
+// PeerJS media call to each guest; guests never call each other, so no player ever learns
+// another guest's IP address. The guest sends its voice up channel 0 of that call; the host
+// sends back up to VOICE_SLOTS channels, channel k carrying the player whose `slot` is k
+// (see relaySlots in voice-logic.js). The host forwards a remote track straight into the
+// other calls with RTCRtpSender.replaceTrack, and only while that player's mic is on, so a
+// quiet room costs no bandwidth. The room relays a tiny `{ t: 'voice', micOn }` message so
+// everyone knows whose mic is on.
 //
 // Every call starts with a silent placeholder track, so listening needs no permission
 // prompt. The microphone is only requested when the player turns it on; it is then swapped
@@ -16,7 +20,7 @@
 // useAudioEngine(audio) to route through the shared audio engine instead.
 //
 // Done:
-//   - call mesh with join/leave handling, retry with backoff when a call fails or drops,
+//   - star through the host with join/leave handling, retry with backoff when a call fails or drops,
 //     calls that arrive before we're ready are picked up, full cleanup on leaving the room
 //   - mic on/off (getUserMedia with echo cancellation, noise suppression, auto gain),
 //     clear messages for blocked / missing / busy microphones and insecure pages
@@ -31,7 +35,8 @@
 //     relays). That relay is best-effort and shared; for reliable voice behind strict or
 //     symmetric NATs, run our own TURN (e.g. coturn) and pass it via Peer `config.iceServers`
 //     in net.js. Audio through a relay also adds latency and relay bandwidth (~40 kbit/s per
-//     call per direction with Opus), which grows with the full mesh (n-1 calls each).
+//     voice per direction with Opus). The host uploads each open mic to every other guest:
+//     at most (n-1)·(n-2) forwarded voices, ~1.7 Mbit/s if all 8 players talk at once.
 //   - voice activity in puzzles (e.g. a "speak to open" door) using the speaking detector
 //   - occlusion (walls/door muffling via a lowpass), reverb per room, device picker
 //   - Chrome's echo cancellation doesn't always cancel audio played through Web Audio;
@@ -39,7 +44,7 @@
 import './voice.css';
 import { on, emit } from './events.js';
 import {
-  isCaller, micStatus, MIC_LABELS, micOnSignal, micErrorMessage, volumeFor, effectiveGain,
+  micStatus, MIC_LABELS, VOICE_SLOTS, relaySlots, voiceLines, micOnSignal, micErrorMessage, volumeFor, effectiveGain,
   loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME,
 } from './voice-logic.js';
 import { createDefaultOutput, createEngineOutput } from './voice-output.js';
@@ -67,6 +72,8 @@ const defaultMakeOutput = () => createDefaultOutput();
 let makeOutput = defaultMakeOutput;
 let session = null;
 let selfId = null;
+let isHost = false;
+let hostId = null;
 let gameMode = 'lobby';
 let players = []; // latest state.players
 let others = null; // Map id -> { mesh, target } from main.js
@@ -118,19 +125,55 @@ function silentTrack() {
 const sendTrack = () => mic.track || silentTrack();
 const outStream = () => new MediaStream([sendTrack()]);
 
-function audioSenders(pc) {
+// The audio channels of a call, in m-line order
+function lines(pc) {
   if (!pc || pc.connectionState === 'closed') return [];
-  return pc.getTransceivers()
-    .filter((t) => !t.stopped && t.receiver.track?.kind === 'audio')
-    .map((t) => t.sender);
+  return voiceLines(pc.getTransceivers().filter((t) => t.receiver.track?.kind === 'audio'));
 }
 
+function audioSenders(pc) {
+  return lines(pc).map((t) => t.sender);
+}
+
+function setSender(sender, track) {
+  if (sender && sender.track !== track) sender.replaceTrack(track).catch((err) => console.warn('[voice] replaceTrack failed', err));
+}
+
+// Put the right audio on every outgoing channel
 function syncSenders() {
-  const track = session ? sendTrack() : null;
-  if (!track) return;
+  if (!session) return;
+  if (isHost) return routeHost();
+  const link = peers.get(hostId);
+  setSender(lines(link?.call?.peerConnection)[0]?.sender, sendTrack());
+}
+
+// Host: forward each voice to every other guest, on the speaker's channel
+function routeHost() {
+  const sending = (id) => (id === selfId ? Boolean(mic.track) : remoteMic.get(id) === true && Boolean(peers.get(id)?.inTrack));
+  const trackOf = (id) => (id == null ? null : id === selfId ? mic.track : peers.get(id)?.inTrack ?? null);
   for (const rec of peers.values()) {
-    for (const sender of audioSenders(rec.call?.peerConnection)) {
-      if (sender.track !== track) sender.replaceTrack(track).catch((err) => console.warn('[voice] replaceTrack failed', err));
+    if (rec.state !== 'connected') continue;
+    const chans = lines(rec.call?.peerConnection);
+    relaySlots(players, rec.id, sending).forEach((id, k) => setSender(chans[k]?.sender, trackOf(id)));
+  }
+}
+
+// Guest: each player's voice is the host call's channel for their slot
+function routeGuest() {
+  if (!session || isHost) return;
+  const link = peers.get(hostId);
+  const up = link?.state === 'connected';
+  const chans = up ? lines(link.call?.peerConnection) : [];
+  for (const rec of peers.values()) {
+    const slot = playerById(rec.id)?.slot;
+    const track = up && Number.isInteger(slot) && slot < VOICE_SLOTS ? chans[slot]?.receiver.track ?? null : null;
+    if (rec !== link) rec.state = up ? 'connected' : 'connecting';
+    if (track && rec.inTrack !== track) {
+      rec.inTrack = track;
+      attachStream(rec, new MediaStream([track]));
+    } else if (!track && rec.inTrack) {
+      rec.inTrack = null;
+      detachStream(rec);
     }
   }
 }
@@ -252,8 +295,9 @@ async function restoreMic() {
 function newPeer(id) {
   const rec = {
     id,
-    caller: isCaller(selfId, id),
+    caller: isHost, // the host calls every guest; guests only answer the host
     call: null,
+    inTrack: null, // this player's voice as it arrives here
     state: 'idle', // idle | connecting | connected
     seen: false, // listed in the room's players
     retries: 0,
@@ -289,14 +333,21 @@ function reconcile() {
     if (rec.caller && !rec.call && !rec.timers.retry) placeCall(rec);
   }
   for (const rec of [...peers.values()]) if (rec.seen && !ids.has(rec.id)) removePeer(rec.id);
+  if (isHost) routeHost();
+  else routeGuest();
   renderVolumes();
 }
 
 function placeCall(rec) {
-  if (!session || session.peer.destroyed) return;
+  if (!session || session.peer.destroyed || !isHost) return;
+  const peerId = session.peerIdOf?.(rec.id);
   let call = null;
   try {
-    call = session.peer.call(rec.id, outStream(), { metadata: { voice: 1, room: session.code } });
+    // One channel per slot. Placeholders for now: once connected, routeHost puts each voice
+    // on its channel (or nothing).
+    const { context } = ensureOutput();
+    const chans = Array.from({ length: VOICE_SLOTS }, () => context.createMediaStreamDestination().stream.getAudioTracks()[0]);
+    if (peerId) call = session.peer.call(peerId, new MediaStream(chans), { metadata: { voice: 2, room: session.code } });
   } catch (err) {
     console.warn('[voice] call failed', err);
   }
@@ -305,12 +356,12 @@ function placeCall(rec) {
 }
 
 function onIncomingCall(call) {
-  if (call.metadata?.voice !== 1) return; // not ours
-  if (!session || call.metadata.room !== session.code || call.peer === selfId) return call.close();
-  let rec = peers.get(call.peer);
+  if (call.metadata?.voice !== 2) return call.close(); // not ours (or an older version)
+  // Only the room's host may call us: nobody else should even know our PeerJS id
+  if (!session || isHost || call.metadata.room !== session.code || call.peer !== session.hostPeerId) return call.close();
+  let rec = peers.get(hostId);
   if (!rec) {
-    // They may call before the room tells us they joined; give them a moment to show up
-    rec = newPeer(call.peer);
+    rec = newPeer(hostId);
     rec.timers.grace = setTimeout(() => { if (!rec.seen) removePeer(rec.id); }, UNKNOWN_GRACE_MS);
   }
   if (rec.call) dropCall(rec); // a fresh call from them replaces a stale one
@@ -323,7 +374,7 @@ function onIncomingCall(call) {
 function answerWaitingCalls(peer) {
   for (const list of Object.values(peer.connections ?? {})) {
     for (const conn of list) {
-      if (conn.type === 'media' && !conn.open && !conn.localStream && conn.metadata?.voice === 1) onIncomingCall(conn);
+      if (conn.type === 'media' && !conn.open && !conn.localStream && conn.metadata?.voice === 2) onIncomingCall(conn);
     }
   }
 }
@@ -334,13 +385,22 @@ function bindCall(rec, call) {
   clearTimer(rec, 'connect');
   rec.timers.connect = setTimeout(() => { if (rec.call === call && rec.state !== 'connected') callDropped(rec, call); }, CALL_TIMEOUT_MS);
 
-  call.on('stream', (stream) => {
+  call.on('stream', () => {
     if (rec.call !== call) return;
     rec.state = 'connected';
     rec.retries = 0;
     clearTimer(rec, 'connect');
-    if (rec.stream !== stream) attachStream(rec, stream);
+    if (isHost) {
+      // The guest's voice arrives on channel 0
+      const track = lines(call.peerConnection)[0]?.receiver.track ?? null;
+      if (track && rec.inTrack !== track) {
+        rec.inTrack = track;
+        attachStream(rec, new MediaStream([track]));
+      }
+    } else routeGuest();
     syncSenders();
+    // The host's channel placeholders are replaced by now
+    if (isHost) for (const t of call.localStream?.getTracks() ?? []) if (t !== mic.track) t.stop();
     renderHud();
   });
   call.on('close', () => callDropped(rec, call));
@@ -364,6 +424,8 @@ function callDropped(rec, call) {
   if (rec.call !== call) return;
   dropCall(rec);
   if (peers.get(rec.id) === rec && session && rec.caller) scheduleRetry(rec);
+  if (isHost) routeHost(); // stop forwarding their voice
+  else routeGuest(); // everyone's voice came through that call
   renderHud();
 }
 
@@ -371,6 +433,7 @@ function dropCall(rec) {
   clearTimer(rec, 'connect');
   clearTimer(rec, 'disconnect');
   detachStream(rec);
+  rec.inTrack = null;
   const call = rec.call;
   rec.call = null;
   rec.state = 'idle';
@@ -661,6 +724,8 @@ onVoice('game-enter', ({ session: s, state, camera, others: o }) => {
   if (session) leave();
   session = s;
   selfId = s.selfId;
+  isHost = Boolean(s.isHost);
+  hostId = s.hostId;
   others = o;
   players = state?.players ?? [];
   lastSentMicOn = false;
@@ -694,7 +759,9 @@ onVoice('player-left', ({ id }) => removePeer(id));
 
 onVoice('net:voice', (msg) => {
   if (msg.id === selfId) return;
-  if (applyVoiceMessage(remoteMic, msg)) renderHud();
+  if (!applyVoiceMessage(remoteMic, msg)) return;
+  if (isHost) routeHost(); // start or stop forwarding them
+  renderHud();
 });
 
 onVoice('tick', ({ camera, others: o }) => {
@@ -720,6 +787,8 @@ function leave() {
   remoteMic.clear();
   session = null;
   selfId = null;
+  isHost = false;
+  hostId = null;
   others = null;
   players = [];
   pttHeld = false;
@@ -737,7 +806,7 @@ if (DEBUG) {
   window.__voice = {
     peers: () => [...peers.values()].map((r) => ({
       id: r.id, caller: r.caller, state: r.state, seen: r.seen, hasStream: Boolean(r.stream),
-      pc: r.call?.peerConnection?.connectionState ?? null, speaking: r.speaking, level: r.level, pos: r.pos ?? null,
+      pc: (r.call ?? (isHost ? null : peers.get(hostId)?.call))?.peerConnection?.connectionState ?? null, speaking: r.speaking, level: r.level, pos: r.pos ?? null,
     })),
     level: (id) => peers.get(id)?.level ?? 0,
     // Highest level heard from a player over the next `ms` milliseconds
@@ -775,7 +844,15 @@ if (DEBUG) {
       const l = output?.context.listener;
       return l?.positionX ? [l.positionX.value, l.positionY.value, l.positionZ.value] : null;
     },
-    senders: () => [...peers.values()].map((r) => audioSenders(r.call?.peerConnection).map((s) => s.track?.label ?? null)),
+    senders: () => [...peers.values()].filter((r) => r.call).map((r) => audioSenders(r.call.peerConnection).map((s) => s.track?.label ?? null)),
+    // Host: who each guest's channels carry right now ({ guestId: [playerId|null, ...] })
+    routes: () => Object.fromEntries([...peers.values()].filter((r) => r.call).map((r) => [r.id, audioSenders(r.call.peerConnection).map((s) => {
+      if (!s.track) return null;
+      if (s.track === mic.track) return selfId;
+      return [...peers.values()].find((o) => o.inTrack === s.track)?.id ?? '?';
+    })])),
+    // Remote connections this browser has: PeerJS ids of everyone it talks to directly
+    directPeers: () => [...new Set(Object.entries(session?.peer?.connections ?? {}).filter(([, l]) => l.some((c) => c.open)).map(([id]) => id))],
   };
 }
 

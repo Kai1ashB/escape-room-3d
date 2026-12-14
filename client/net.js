@@ -1,12 +1,26 @@
 // Peer-to-peer transport. The player who creates a room hosts it: their browser runs
 // RoomHost, and everyone else connects straight to them over WebRTC. PeerJS's free
 // public broker only introduces the browsers to each other.
+//
+// Privacy: the room is a star. Guests only ever connect to the host (game data and voice,
+// see voice.js), never to each other, so no guest can learn another guest's IP address.
+// Inside the room players are known by random ids, not by their PeerJS ids: a PeerJS id is
+// an address another browser could open a connection to (and read its IP from), so only
+// the host's transport knows them.
 import Peer from 'peerjs';
 import { RoomHost } from './room-host.js';
 
 const ID_PREFIX = 'escroom3d-v1-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CONNECT_TIMEOUT_MS = 15000;
+export const HOST_PLAYER_ID = 'host'; // the host's id inside the room
+
+// A fresh random id for a player inside the room (never their PeerJS id)
+export function playerId() {
+  const bytes = new Uint8Array(9);
+  crypto.getRandomValues(bytes);
+  return 'p' + [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+}
 
 // `npm run dev:local` (vite --mode lan) uses a broker on this machine instead of the public one.
 const PEER_OPTIONS = __PEER_LOCAL__
@@ -61,45 +75,52 @@ function watchConnection(conn, onGone) {
 }
 
 // A session looks the same to the game whether we host or join:
-// { selfId, peer, isHost, code, send(msg), onMessage(fn), close() }
-// `peer` is the PeerJS object; player ids are PeerJS ids, so players can reach each other directly.
+// { selfId, hostId, peer, isHost, code, send(msg), onMessage(fn), close() }
+// `peer` is the PeerJS object. selfId is our id inside the room; a guest learns it from the
+// host's welcome. The host's session also has peerIdOf(playerId) (voice.js calls guests
+// with it); a guest's has hostPeerId, the only PeerJS id it ever needs.
 
 // options: { map, debug } for the RoomHost
 export async function hostRoom(code, { map, debug = false } = {}) {
   const peer = await openPeer(hostPeerId(code));
-  const conns = new Map();
+  const conns = new Map(); // player id -> data connection
   let deliver = () => {};
+  const self = HOST_PLAYER_ID;
 
   const host = new RoomHost(code, {
     map,
     debug,
-    send: (id, msg) => (id === peer.id ? deliver(msg) : conns.get(id)?.send(msg)),
+    send: (id, msg) => (id === self ? deliver(msg) : conns.get(id)?.send(msg)),
     broadcast: (msg, except) => {
-      if (except !== peer.id) deliver(msg);
+      if (except !== self) deliver(msg);
       for (const [id, conn] of conns) if (id !== except && conn.open) conn.send(msg);
     },
   });
 
   peer.on('connection', (conn) => {
+    const id = playerId();
     conn.on('open', () => {
-      conns.set(conn.peer, conn);
+      conns.set(id, conn);
       watchConnection(conn, () => {
-        conns.delete(conn.peer);
-        host.leave(conn.peer);
+        if (conns.get(id) !== conn) return;
+        conns.delete(id);
+        host.leave(id);
       });
     });
-    conn.on('data', (msg) => host.handle(conn.peer, msg));
+    conn.on('data', (msg) => host.handle(id, msg));
   });
   // Lost the broker: guests already connected keep playing, but new ones can't join until we reconnect.
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => peer.reconnect(), 2000); });
   addEventListener('pagehide', () => peer.destroy());
 
   return {
-    selfId: peer.id,
+    selfId: self,
+    hostId: self,
     peer,
     isHost: true,
     code,
-    send: (msg) => queueMicrotask(() => host.handle(peer.id, msg)),
+    peerIdOf: (id) => conns.get(id)?.peer ?? null,
+    send: (msg) => queueMicrotask(() => host.handle(self, msg)),
     onMessage: (fn) => { deliver = fn; },
     close: () => { for (const c of conns.values()) c.close(); peer.destroy(); },
   };
@@ -116,14 +137,15 @@ export async function joinRoom(code, name) {
     conn.once('open', () => { clearTimeout(timer); resolve(); });
   });
 
+  // Nobody but the host should know our PeerJS id; refuse anything that finds it anyway
+  peer.on('connection', (c) => c.close());
+
   let deliver = () => {};
   let closed = false;
-  conn.on('data', (msg) => deliver(msg));
-  watchConnection(conn, () => { if (!closed) deliver({ t: 'host-left' }); });
-  addEventListener('pagehide', () => conn.close());
-
-  return {
-    selfId: peer.id,
+  const session = {
+    selfId: null, // set from the host's welcome
+    hostId: HOST_PLAYER_ID,
+    hostPeerId: hostPeerId(code),
     peer,
     isHost: false,
     code,
@@ -131,4 +153,11 @@ export async function joinRoom(code, name) {
     onMessage: (fn) => { deliver = fn; },
     close: () => { closed = true; conn.close(); peer.destroy(); },
   };
+  conn.on('data', (msg) => {
+    if (msg?.t === 'welcome' && typeof msg.you?.id === 'string') session.selfId = msg.you.id;
+    deliver(msg);
+  });
+  watchConnection(conn, () => { if (!closed) deliver({ t: 'host-left' }); });
+  addEventListener('pagehide', () => conn.close());
+  return session;
 }

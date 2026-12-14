@@ -5,8 +5,8 @@
 // colour (built in character-models.js); players may add one accessory on top. Add fields
 // freely, players only store the character's id (and their accessory's id).
 //
-// Colours come from the Okabe-Ito palette (with white in place of its dark blue so every
-// swatch reads well on the dark UI): they stay distinguishable with common colour blindness.
+// Colours come from the Okabe-Ito palette, plus white: they stay distinguishable with common
+// colour blindness. Eight characters, one for each player in the biggest rooms.
 export const CHARACTERS = Object.freeze(
   [
     { id: 'ember', name: 'Ember', color: '#d55e00', tagline: 'Toasty optimist' },
@@ -15,6 +15,8 @@ export const CHARACTERS = Object.freeze(
     { id: 'sunny', name: 'Sunny', color: '#f0e442', tagline: 'Sunny show-off' },
     { id: 'orchid', name: 'Orchid', color: '#cc79a7', tagline: 'Fancy and fabulous' },
     { id: 'frost', name: 'Frost', color: '#eeeeee', tagline: 'Old-school gentleman' },
+    { id: 'honey', name: 'Honey', color: '#e69f00', tagline: 'Sweet but stubborn' },
+    { id: 'marine', name: 'Marine', color: '#0072b2', tagline: 'Steady as the tide' },
   ].map(Object.freeze),
 );
 

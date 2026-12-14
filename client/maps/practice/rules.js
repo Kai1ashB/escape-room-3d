@@ -17,7 +17,7 @@ export const info = Object.freeze({
 
 // One spawn point per character (same order as CHARACTERS). Characters are unique within a
 // room, so players never start inside each other.
-const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2], [-2, 1.6, 3], [2, 1.6, 3]];
+const SPAWNS = [[-1, 1.6, 3], [1, 1.6, 3], [-1, 1.6, 2], [1, 1.6, 2], [-2, 1.6, 3], [2, 1.6, 3], [-2, 1.6, 2], [2, 1.6, 2]];
 
 export function spawnPoint(characterId) {
   return [...SPAWNS[Math.max(0, CHARACTERS.findIndex((c) => c.id === characterId))]];

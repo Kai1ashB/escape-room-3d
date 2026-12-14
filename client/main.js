@@ -14,7 +14,7 @@ import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
-import { hostRoom, joinRoom, randomCode, normalizeCode, hostPeerId } from './net.js';
+import { hostRoom, joinRoom, randomCode, normalizeCode } from './net.js';
 import { emit, on } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor } from './characters.js';
@@ -403,7 +403,7 @@ function applyState(state) {
     if (o && o.look !== lookKey(p)) swapModel(o, p);
   }
 
-  const hostId = hostPeerId(session.code);
+  const hostId = session.hostId;
   $('players').innerHTML = state.players
     .map((p) => {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);

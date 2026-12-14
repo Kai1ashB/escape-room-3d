@@ -4,7 +4,7 @@ import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
 import { mapById } from './maps/index.js';
 
 export { KEYPAD_CODE, spawnPoint } from './maps/practice/rules.js';
-export const MAX_PLAYERS = 6; // the most any map allows
+export const MAX_PLAYERS = 8; // the most any map allows
 
 // Character ids in use, optionally ignoring one player
 export function takenCharacters(room, exceptId) {
@@ -36,8 +36,12 @@ export function addPlayer(room, id, name, character, accessory, now = Date.now()
   const wanted = characterById(character);
   const pick = wanted && !taken.has(wanted.id) ? wanted : CHARACTERS.find((c) => !taken.has(c.id));
   if (!pick) return null;
+  const used = new Set([...room.players.values()].map((p) => p.slot));
+  let slot = 0;
+  while (used.has(slot)) slot++;
   const player = {
     id,
+    slot, // 0..MAX_PLAYERS-1, unique in the room: which voice channel carries this player (voice.js)
     name: (name || 'Player').slice(0, 20),
     character: pick.id,
     color: pick.color, // derived from the character; kept for chat and older code
