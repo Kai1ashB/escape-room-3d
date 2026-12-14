@@ -48,8 +48,15 @@ export function paintRows(g, rows, palette, x0 = 0, y0 = 0, s = 1) {
 }
 export const rowsTexture = (rows, palette) => pixelTexture(rows[0].length, rows.length, (g) => paintRows(g, rows, palette));
 
+// Pixel lettering; steps down in whole font-grid sizes when it wouldn't fit across the canvas
 function text(g, str, x, y, size, color, align = 'left') {
   g.font = `${size}px ${FONT}`;
+  const W = g.canvas?.width ?? Infinity;
+  const room = align === 'center' ? 2 * Math.min(x, W - x) - 2 : align === 'right' ? x - 1 : W - x - 1;
+  while (size > 8 && g.measureText(str).width > room) {
+    size -= 4;
+    g.font = `${size}px ${FONT}`;
+  }
   g.textAlign = align;
   g.textBaseline = 'top';
   g.fillStyle = color;

@@ -35,10 +35,28 @@ function pen(g, color = PAL.ink, width = 2, dash = []) { g.strokeStyle = color; 
 function line(g, x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
 function rect(g, x, y, w, h) { g.strokeRect(x, y, w, h); }
 function circle(g, x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } g.stroke(); }
-export function write(g, str, x, y, { size = 24, font = HAND, color = PAL.ink, align = 'left', base = 'alphabetic', weight = 400 } = {}) {
+// Text never runs off its canvas: if it's wider than `max` (by default, the room between x
+// and the canvas edges for its alignment) the lettering shrinks to fit. Returns the size used.
+export function write(g, str, x, y, { size = 24, font = HAND, color = PAL.ink, align = 'left', base = 'alphabetic', weight = 400, max } = {}) {
   g.font = `${weight} ${size}px ${font}`;
+  const room = max ?? roomFor(g, x, align);
+  const wide = g.measureText(str).width;
+  if (wide > room && room > 0) {
+    size *= room / wide;
+    g.font = `${weight} ${size}px ${font}`;
+  }
   g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
   g.fillText(str, x, y);
+  return size;
+}
+const EDGE = 14; // px kept clear at the canvas edges (and frames drawn near them)
+function roomFor(g, x, align) {
+  const t = g.getTransform?.();
+  const W = g.canvas?.width;
+  if (!W || (t && !t.isIdentity)) return Infinity; // rotated labels pass their own max
+  if (align === 'center') return 2 * Math.min(x, W - x) - EDGE * 2;
+  if (align === 'right' || align === 'end') return x - EDGE;
+  return W - x - EDGE;
 }
 function wrapLines(g, text, maxWidth) {
   const out = [];
@@ -55,8 +73,13 @@ function wrapLines(g, text, maxWidth) {
 // A paragraph in hand lettering; returns the y below it
 export function paragraph(g, text, x, y, maxWidth, { size = 24, font = HAND, color = PAL.ink, lead = 1.3, weight = 400 } = {}) {
   g.font = `${weight} ${size}px ${font}`;
-  for (const row of wrapLines(g, text, maxWidth)) { write(g, row, x, y, { size, font, color, weight }); y += size * lead; }
+  for (const row of wrapLines(g, text, maxWidth)) { write(g, row, x, y, { size, font, color, weight, max: maxWidth }); y += size * lead; }
   return y;
+}
+// How tall a paragraph would be (rows × line height)
+function paragraphHeight(g, text, maxWidth, { size = 24, font = HAND, lead = 1.3, weight = 400 } = {}) {
+  g.font = `${weight} ${size}px ${font}`;
+  return wrapLines(g, text, maxWidth).length * size * lead;
 }
 // An arrowed dimension line with its text in the middle
 function dimension(g, x1, y1, x2, y2, text, { size = 20, color = PAL.ink } = {}) {
@@ -275,21 +298,24 @@ export function drawTitleBlock(g, w, h, { approved = false, typed = '' } = {}) {
   pen(g, PAL.ink, 1.5);
   const r1 = h * 0.3, r2 = h * 0.55, r3 = h * 0.78;
   line(g, 4, r1, w - 4, r1); line(g, 4, r2, w - 4, r2); line(g, 4, r3, w - 4, r3); line(g, w * 0.55, r1, w * 0.55, h - 4);
-  write(g, 'THE LANTERN HOUSE · GULL POINT', w * 0.04, r1 * 0.62, { size: h * 0.11, font: MONO, weight: 600 });
-  write(g, 'SHEET 03 OF 03', w * 0.04, r1 + (r2 - r1) * 0.68, { size: h * 0.1, font: MONO });
-  write(g, 'DRAWN  W.H.', w * 0.58, r1 + (r2 - r1) * 0.68, { size: h * 0.1, font: MONO });
-  write(g, 'SCALE  1:50', w * 0.04, r2 + (r3 - r2) * 0.7, { size: h * 0.1, font: MONO });
+  const left = w * 0.47, right = w * 0.39; // room in each column of cells
+  write(g, 'THE LANTERN HOUSE · GULL POINT', w * 0.04, r1 * 0.62, { size: h * 0.11, font: MONO, weight: 600, max: w * 0.92 });
+  write(g, 'SHEET 03 OF 03', w * 0.04, r1 + (r2 - r1) * 0.68, { size: h * 0.1, font: MONO, max: left });
+  write(g, 'DRAWN  W.H.', w * 0.58, r1 + (r2 - r1) * 0.68, { size: h * 0.1, font: MONO, max: right });
+  write(g, 'SCALE  1:50', w * 0.04, r2 + (r3 - r2) * 0.7, { size: h * 0.1, font: MONO, max: left });
   const date = approved ? DATE_TEXT : typed ? typed : '__ · __ · __';
-  write(g, `DATE  ${date}`, w * 0.58, r2 + (r3 - r2) * 0.7, { size: h * 0.1, font: MONO, color: approved ? PAL.sun : PAL.ink });
-  write(g, 'APPROVED', w * 0.04, r3 + (h - r3) * 0.68, { size: h * 0.1, font: MONO, weight: 600 });
-  pen(g, PAL.ink, 1.5); rect(g, w * 0.3, r3 + (h - r3) * 0.2, (h - r3) * 0.6, (h - r3) * 0.6);
+  write(g, `DATE  ${date}`, w * 0.58, r2 + (r3 - r2) * 0.7, { size: h * 0.1, font: MONO, color: approved ? PAL.sun : PAL.ink, max: right });
+  const stamped = write(g, 'APPROVED', w * 0.04, r3 + (h - r3) * 0.68, { size: h * 0.1, font: MONO, weight: 600, max: left * 0.6 });
+  g.font = `600 ${stamped}px ${MONO}`;
+  const boxX = w * 0.04 + g.measureText('APPROVED').width + w * 0.03;
+  pen(g, PAL.ink, 1.5); rect(g, boxX, r3 + (h - r3) * 0.2, (h - r3) * 0.6, (h - r3) * 0.6);
   if (approved) {
     g.save();
     g.translate(w * 0.72, h * 0.62); g.rotate(-0.18);
     pen(g, PAL.sun, 4); rect(g, -w * 0.24, -h * 0.13, w * 0.48, h * 0.26);
-    write(g, 'APPROVED', 0, 0, { size: h * 0.17, font: MONO, weight: 600, color: PAL.sun, align: 'center', base: 'middle' });
+    write(g, 'APPROVED', 0, 0, { size: h * 0.17, font: MONO, weight: 600, color: PAL.sun, align: 'center', base: 'middle', max: w * 0.44 });
     g.restore();
-    cross(g, w * 0.3 + (h - r3) * 0.3, r3 + (h - r3) * 0.5, (h - r3) * 0.22, PAL.sun, 3);
+    cross(g, boxX + (h - r3) * 0.3, r3 + (h - r3) * 0.5, (h - r3) * 0.22, PAL.sun, 3);
   }
 }
 
@@ -304,6 +330,9 @@ export function drawTag(g, w, h, { title = '', blank = '', done = false, value =
 export function drawNote(g, w, h, { title = '', lines = [], size = 26, bg = PAL.dark } = {}) {
   paper(g, w, h, { bg, step: 20 });
   pen(g, PAL.ink, 2); rect(g, 4, 4, w - 8, h - 8);
+  // Smaller lettering until every line fits on the sheet
+  const tall = (s) => (title ? s * 2.9 : s * 1.4) + lines.reduce((sum, t) => sum + paragraphHeight(g, t, w - s * 1.4, { size: s }) + s * 0.25, 0) - s * 0.6;
+  while (size > 8 && tall(size) > h - 12) size *= 0.95;
   let y = size * 1.4;
   if (title) { write(g, title, w / 2, y, { size: size * 1.05, align: 'center', color: PAL.sun }); y += size * 1.5; }
   for (const text of lines) y = paragraph(g, text, size * 0.7, y, w - size * 1.4, { size }) + size * 0.25;
@@ -320,15 +349,25 @@ export function drawTicket(g, w, h, done = []) {
   const [head, , ...rest] = STORY.ticket;
   const items = rest.slice(0, 7);
   write(g, head, w / 2, h * 0.08, { size: h * 0.04, font: MONO, weight: 600, color: ink, align: 'center' });
+  // One size for every item: the largest that lets the longest one fit
+  const itemX = w * 0.06 + h * 0.07;
+  let itemSize = h * 0.042;
+  g.font = `400 ${itemSize}px ${HAND}`;
+  const longest = Math.max(...items.map((t) => g.measureText(t.replace('☐ ', '')).width));
+  if (longest > w - itemX - EDGE) itemSize *= (w - itemX - EDGE) / longest;
   items.forEach((text, i) => {
-    const y = h * (0.18 + i * 0.1);
+    const y = h * (0.17 + i * 0.092);
     const label = text.replace('☐ ', '');
     pen(g, ink, 2); rect(g, w * 0.06, y - h * 0.035, h * 0.045, h * 0.045);
     if (done[i]) cross(g, w * 0.06 + h * 0.0225, y - h * 0.0125, h * 0.018, '#b23a48', 3);
-    write(g, label, w * 0.06 + h * 0.07, y, { size: h * 0.042, color: ink });
+    write(g, label, itemX, y, { size: itemSize, color: ink });
     if (done[i]) { pen(g, ink, 1.5); line(g, w * 0.06 + h * 0.07, y - h * 0.014, w * 0.06 + h * 0.07 + g.measureText(label).width, y - h * 0.014); }
   });
-  paragraph(g, STORY.ticket[STORY.ticket.length - 1], w * 0.06, h * 0.9, w * 0.88, { size: h * 0.032, color: ink });
+  // The tools note fills what's left under the list
+  const tools = STORY.ticket[STORY.ticket.length - 1];
+  let size = h * 0.032;
+  while (size > 8 && h * 0.79 + paragraphHeight(g, tools, w * 0.88, { size }) > h * 0.975) size *= 0.95;
+  paragraph(g, tools, w * 0.06, h * 0.79 + size, w * 0.88, { size, color: ink });
 }
 export function drawBubble(g, w, h, text = '') {
   g.clearRect(0, 0, w, h);

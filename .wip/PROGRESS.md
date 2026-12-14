@@ -11,7 +11,7 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 
 ## Status
 - [x] 1 IP privacy (commit on branch; voice e2e 62 PASS; still run full suites before ship)
-- [ ] 2 Drawn In text
+- [x] 2 Drawn In text (write() shrinks to fit; audit script scratchpad/textaudit/audit.cjs clean on all maps)
 - [ ] 3 capacity answer (goes in final report)
 - [ ] 4 paper map
 - [ ] 5 rustic map
