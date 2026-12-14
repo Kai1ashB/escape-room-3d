@@ -11,16 +11,22 @@ What's planned next, in rough order. Check items off as they land.
 ## Now
 
 - [x] **Explore visual styles**: eight looks prototyped (blueprint, papercraft, candy clay, pixel retrotech, rustic adventure, comic pop, sunset lo-fi, atomic lounge).
+- [x] **Five more styles** for the next maps: Chapel Glass, Ukiyo-e Woodblock, Film Noir, Abyssal Bioluminescence and Art Deco Gilt (`design/style-explore/sheets/`).
 - [x] **Blob characters with personality**, drawn in each map's look (the Sunset Lo-fi blob for now: faceted, line eyes, pink headphones). A bouncy hop when walking, a goofy wobble when sprinting, blinking, crouch squash, and a mouth that moves while talking on voice chat.
 - [x] **One accessory per player**: scarf, monocle, glasses, shades, bow tie, bandana, mustache, top hat, bow, flower, sprout, medal or blush, picked with a live preview in the lobby or pause menu.
 - [x] **Sunset Lo-fi as the main theme** everywhere: title screen, lobby, pause menu, HUD, keypad and chat, plus the current room (sunset window, string lights, neon sign). Graphics setting (Auto, High or Low) and an optional frame-rate counter in the pause menu.
-- [x] **Title screen** shows **Multiplayer Escape Rooms**, with **by KDB** in subscript underneath.
+- [x] **Title screen** shows **Multiplayer Escape Rooms**, with **by Kai1ashB** underneath.
 - [x] **First map: Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes for a good team). Design in `design/maps/01-golden-hour.md`.
 - [ ] Playtest Golden Hour with real teams: time each act, tune clues, check the 8/10 rating.
 - [x] **Second map: Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes), in the Pixel Retrotech look. Design in `design/maps/02-player-two.md`.
 - [ ] Playtest Player Two with real teams: time each act, tune clues, check the 7/10 rating.
 - [x] **Third map: Drawn In** (2 to 6 players, difficulty 5/10, about 40 minutes), in the Blueprint look. Design in `design/maps/03-drawn-in.md`.
 - [ ] Playtest Drawn In with real teams: time each act, tune clues, check the 5/10 rating.
+- [x] **Fourth map: Paper Moon** (1 to 4 players, difficulty 6/10, about 35 minutes), the first solo map, in the Papercraft look. Design in `design/maps/04-paper-moon.md`.
+- [ ] Playtest Paper Moon solo and in pairs: check the 6/10 rating.
+- [x] **Fifth map: Hollow Pine** (3 to 8 players, difficulty 8.5/10, about 55 minutes), in a worn Rustic Cabin look. Design in `design/maps/05-hollow-pine.md`.
+- [ ] Playtest Hollow Pine with teams of 3 and of 6 to 8: time each act, check the 8.5/10 rating.
+- [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
 
@@ -31,17 +37,18 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A map picker in the lobby (Golden Hour, Player Two, Drawn In and the Practice Room so far); more maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine and the Practice Room so far); hovering or clicking a map previews its look. More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures). Still to use: Rustic Adventure, Comic Pop, Atomic Lounge, Papercraft Diorama, Candy Clay Toybox (more to explore).
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine). Still to use: Comic Pop, Atomic Lounge, Candy Clay Toybox, Chapel Glass, Ukiyo-e Woodblock, Film Noir, Abyssal Bioluminescence, Art Deco Gilt.
 
 ## Later
 
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 
 - [ ] Keep exploring more visual styles for future maps.
+- [ ] Keep each new map's story, timer and puzzle types distinct from the earlier maps.
 - [ ] More character customization (beyond the one accessory).
 - [x] Emotes: 1 to 8 (or the G bar) make your blob wave, dance, cheer, laugh, love, shrug, give a thumbs up or snooze, with a bubble over its head that suits the map's look.
 - [x] The character picker (lobby and pause menu) shows the figures in the look of the map being browsed or played.

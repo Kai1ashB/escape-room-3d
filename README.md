@@ -1,12 +1,12 @@
 # Escape Room 3D
 
-A 3D escape room you play together in the browser. Up to 6 players, each with their own character, share a room, explore it in first person, and solve puzzles together.
+A 3D escape room you play together in the browser. Up to 8 players (depending on the map), each with their own character, share a room, explore it in first person (or third person, from the pause menu), and solve puzzles together.
 
 ## Play
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character and a map, and click **Create a room**.
+1. Enter your name, pick a character, choose a map from the list (hover or click one to preview its look), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass. The clock (and the sun) waits until a second player arrives.
@@ -18,6 +18,14 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
      architect's unfinished blueprint at five in the morning. Measure, draw and ink the Lantern
      House until you can walk out of its front door before the archive van comes at six. You
      start split between the Studio and the Workshop. Drawn in the Blueprint look.
+   - **Paper Moon** (1 to 4 players, difficulty 6/10, about 35 minutes): folded into a pop-up
+     storybook whose moon a moth nibbled away. Lift the flaps, deliver the post and fold a new
+     moon so the story can end. Made to be played alone; friends can split the work. Drawn in
+     the Papercraft look.
+   - **Hollow Pine** (3 to 8 players, difficulty 8.5/10, about 55 minutes): snowbound in an old
+     mountain waystation, split across the trading post, the smithy and the telegraph office. Forge a key, weigh
+     the gold, hoist a friend into the hayloft and signal the last coach before it misses the
+     turning. Takes at least three. Drawn in a worn Rustic Cabin look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -36,7 +44,7 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
 | 1 to 8 | Emote: wave, dance, cheer, laugh, love, shrug, thumbs up, snooze (everyone else sees your blob act it out, with a bubble over its head) |
 | G | Show or hide the emote bar |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, graphics, fullscreen, leave |
+| Esc | Pause menu: resume (or press Enter), invite link, character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
 
 Crouch is **C**, not Ctrl: in a normal browser window Ctrl+W closes the tab and websites can't stop it. In **Fullscreen** (pause menu) Chrome and Edge give the game every key, so Ctrl crouches there too. While you're in a room the game also blocks other browser shortcuts (find, zoom, the Alt menu), keeps the back button or swipe from leaving the room, and asks before the tab closes.
 
@@ -72,14 +80,17 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 
 | Path | What it is |
 | --- | --- |
-| `client/main.js` | Game loop, lobby (map picker), HUD, keypad and panels, chat, pause menu, end card |
+| `client/main.js` | Game loop, lobby (the scrollable map list), HUD, keypad and panels, chat, pause menu, end card |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps, and each map's look (the pixel look renders at a quarter resolution with hard outlines; the blueprint look draws flat and unlit, with no tone mapping, glow or shadows) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
 | `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the flat), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |
 | `client/maps/player-two/` | Player Two: `data.js` (story, clues, answers), `world.js` (the arcade, the lab, the stairs and the Dark Core), `textures.js` (pixel art drawn in code), `sounds.js` (chiptune effects and music) |
 | `client/maps/drawn-in/` | Drawn In: `data.js` (story, clues, answers, the grid), `world.js` (the Studio, the Workshop, the Hall and its gallery, drawn as white lines on blue), `textures.js` (the plan, the elevation, the tracing sheets and the title block, drawn in code), `sounds.js` (pencil, paper, ink, clockwork and a music box) |
-| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/maps/paper-moon/` | Paper Moon: `data.js` (story, clues, answers), `world.js` (the pop-up book's three spreads: the Meadow, the Village and the Hilltop), `textures.js` (the note, pages, flap creatures and fold diagram, drawn in code), `sounds.js` (paper rustles, a wind-up clock, a music box and a lullaby) |
+| `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
