@@ -321,7 +321,8 @@ export function drawStrip(g, w, h, i) {
   pen(g, PAL.coral, 4, f.type === 'valley' ? DASH : DASH_DOT);
   line(g, w * 0.2 + x1 * s * 1.15, y + y1 * s * 1.15, w * 0.2 + x2 * s * 1.15, y + y2 * s * 1.15);
   g.setLineDash([]);
-  write(g, f.line, w * 0.2 + x2 * s * 1.2 + 6, y + y2 * s * 1.2 - 6, { size: h * 0.2, font: SERIF, weight: 800, color: PAL.coral });
+  // the fold's letter by the line's end, kept inside the strip
+  write(g, f.line, w * 0.2 + x2 * s * 1.2 + 6, Math.max(h * 0.22, y + y2 * s * 1.2 - 6), { size: h * 0.2, font: SERIF, weight: 800, color: PAL.coral });
   // the arrow
   pen(g, PAL.ink, 4); line(g, w * 0.42, y, w * 0.58, y); line(g, w * 0.58, y, w * 0.54, y - h * 0.07); line(g, w * 0.58, y, w * 0.54, y + h * 0.07);
   shape(g, after, w * 0.8, y, s);

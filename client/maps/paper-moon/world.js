@@ -220,7 +220,7 @@ export function buildWorld() {
   // the cover: the book's title inside the back cover
   m.cover = sheet(5.0, 1.6, [0, 3.1, 7.99], 'n', (g, w, h) => {
     g.fillStyle = COL.cream; g.fillRect(0, 0, w, h);
-    g.font = `800 ${h * 0.36}px "Fraunces", serif`; g.fillStyle = PAL.peach; g.textAlign = 'center';
+    g.font = `800 ${h * 0.28}px "Fraunces", serif`; g.fillStyle = PAL.peach; g.textAlign = 'center';
     g.fillText('Fox and the Paper Moon', w / 2, h * 0.48, w * 0.94);
     g.font = `${h * 0.2}px "Patrick Hand", cursive`; g.fillStyle = PAL.ink;
     g.fillText('a pop-up book', w / 2, h * 0.8, w * 0.9);
