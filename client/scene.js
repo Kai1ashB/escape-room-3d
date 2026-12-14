@@ -7,6 +7,27 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPixelatedPass } from 'three/examples/jsm/postprocessing/RenderPixelatedPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+
+// The clay look's miniature blur: the top and bottom of the picture go soft, a wide band across
+// the middle stays sharp, as in a photo of a tabletop model. One pass per direction.
+const TiltShiftShader = {
+  uniforms: { tDiffuse: { value: null }, step: { value: new THREE.Vector2() } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 step; varying vec2 vUv;
+    void main() {
+      float k = smoothstep(0.2, 0.5, abs(vUv.y - 0.5));
+      vec2 d = step * k;
+      vec4 sum = texture2D(tDiffuse, vUv) * 0.1633;
+      sum += (texture2D(tDiffuse, vUv - d) + texture2D(tDiffuse, vUv + d)) * 0.1531;
+      sum += (texture2D(tDiffuse, vUv - 2.0 * d) + texture2D(tDiffuse, vUv + 2.0 * d)) * 0.12245;
+      sum += (texture2D(tDiffuse, vUv - 3.0 * d) + texture2D(tDiffuse, vUv + 3.0 * d)) * 0.0918;
+      sum += (texture2D(tDiffuse, vUv - 4.0 * d) + texture2D(tDiffuse, vUv + 4.0 * d)) * 0.051;
+      gl_FragColor = sum;
+    }`,
+};
+const TILT = 1.4; // the blur's reach at the very top and bottom, in screen pixels per tap
 
 // Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
 // 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
@@ -20,7 +41,7 @@ const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
 const PIXEL_SIZE = 4; // the pixel look's chunky pixels, in screen pixels
 
-function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay }) {
   const GLOW = bloom.strength;
   let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
   const LEVELS = [
@@ -105,8 +126,11 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       // Fade the glow when the quality level turns it on or off (a pop would read as a flash)
       glow = LEVELS[level].bloom && !flat.on && !flat.noGlow ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
       bloom.strength = GLOW * glow;
+      // The clay look's soft contact shadows and miniature blur, at full quality only
+      const extras = clay.on && LEVELS[level].bloom;
+      if (clay.ao.enabled !== extras) clay.ao.enabled = clay.tiltX.enabled = clay.tiltY.enabled = extras;
       if (pixel.on) pixel.composer.render();
-      else if (glow > 0) composer.render();
+      else if (glow > 0 || extras) composer.render();
       else renderer.render(scene, camera);
       if (movers) for (const m of movers) m.castShadow = true;
     },
@@ -135,8 +159,27 @@ export function buildScene(container) {
   const target = new THREE.WebGLRenderTarget(innerWidth * maxRatio, innerHeight * maxRatio, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
+  // The clay look: soft contact shadows where things meet (ambient occlusion), then the glow,
+  // then the miniature blur. Off for every other look.
+  const clay = { on: false };
+  clay.ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+  clay.ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.2, scale: 1, samples: 12 });
+  clay.ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  clay.ao.blendIntensity = 0.85;
+  clay.ao.enabled = false;
+  composer.addPass(clay.ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.5, 0.9);
   composer.addPass(bloom);
+  clay.tiltX = new ShaderPass(TiltShiftShader);
+  clay.tiltY = new ShaderPass(TiltShiftShader);
+  const tiltSize = () => {
+    clay.tiltX.uniforms.step.value.set(TILT / innerWidth, 0);
+    clay.tiltY.uniforms.step.value.set(0, TILT / innerHeight);
+  };
+  tiltSize();
+  clay.tiltX.enabled = clay.tiltY.enabled = false;
+  composer.addPass(clay.tiltX);
+  composer.addPass(clay.tiltY);
   composer.addPass(new OutputPass());
 
   // The Pixel Retrotech look (design/style-explore/looks/pixel.js): the scene drawn at a
@@ -154,12 +197,13 @@ export function buildScene(container) {
     composer.setSize(innerWidth, innerHeight);
     pixel.composer.setSize(innerWidth, innerHeight);
     bloom.setSize(innerWidth / 2, innerHeight / 2);
+    tiltSize();
   });
 
   // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
   // white ink lines, drawn straight to the screen with exact colours (no tone mapping or glow)
   const flat = { on: false, noGlow: false };
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat });
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay });
 
   // Each look sets up the renderer its own way
   function useLook(look) {
@@ -169,7 +213,10 @@ export function buildScene(container) {
     // colours (no tone mapping) and no glow, but it keeps its light and shadows
     const print = look === 'woodblock';
     flat.noGlow = print;
-    const toneMapping = on || isFlat || print ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colours
+    // candy-coloured (ACES turns pinks orange), plus contact shadows and a miniature blur
+    clay.on = look === 'clay';
+    const toneMapping = on || isFlat || print ? THREE.NoToneMapping : clay.on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
     if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;
     flat.on = isFlat;

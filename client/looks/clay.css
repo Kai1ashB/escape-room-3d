@@ -1,0 +1,158 @@
+/* Clay: the polished Candy Clay Toybox look (design/maps/07-small-hours.md, Look and feel).
+   Cards are soft cream clay with a rolled rim: a light edge on top, a pressed-in shade along the
+   bottom and a thick soft "underside" below, so each card sits up off the page like a slab
+   of modelling clay. Buttons are candy-coloured clay beads that squash when pressed. A faint
+   thumbprint grain lies over the cards. One rounded font, Fredoka, everywhere. main.js sets
+   body[data-look] to the map's look; the Sunset Lo-fi variables are redefined first, so feature
+   modules (voice, audio, characters) follow. */
+body[data-look='clay'] {
+  --cl-cream: #fff6ec; --cl-cream-deep: #f6e6d6; --cl-under: #ecd2dc; --cl-ink: #3d2b4f; --cl-ink-soft: rgba(61, 43, 79, 0.68);
+  --cl-grape: #7f70ff; --cl-grape-deep: #5a4be0; --cl-berry: #ff6f96; --cl-berry-deep: #e04d78; --cl-mint: #77d9ac; --cl-mint-deep: #46b384;
+  --cl-lemon: #ffd25e; --cl-lemon-deep: #e3ac2a; --cl-sky: #7cc4ff; --cl-sky-deep: #4a98dc;
+  --plum: var(--cl-grape); --plum-deep: var(--cl-grape-deep); --pink: var(--cl-berry); --peach: #ffb38a; --gold: var(--cl-lemon);
+  --mint: var(--cl-mint); --lilac: var(--cl-grape); --fog: var(--cl-ink); --muted: var(--cl-ink-soft);
+  --glass: rgba(255, 246, 236, 0.96); --glass-strong: var(--cl-cream); --line: rgba(61, 43, 79, 0.16); --danger: var(--cl-berry-deep);
+  --sunset: var(--cl-berry); --title: 'Fredoka', sans-serif; --ink: var(--cl-ink);
+  /* a slab of clay: a light rim on top, a pressed shade at the bottom, a soft thick underside */
+  --cl-slab: inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -7px 0 rgba(122, 76, 120, 0.08), 0 7px 0 var(--cl-under), 0 16px 34px rgba(92, 54, 112, 0.22);
+  --cl-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.4  0 0 0 0 0.5  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  background: #f7dfe9; color: var(--cl-ink); font: 500 18px 'Fredoka', sans-serif;
+}
+body[data-look='clay'] b, body[data-look='clay'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls ---------- */
+body[data-look='clay'] button {
+  font: 600 16px/1.25 'Fredoka', sans-serif; letter-spacing: 0.2px; text-transform: none;
+  padding: 10px 18px; margin: 4px; border: none; border-radius: 18px; color: #fff;
+  background: linear-gradient(180deg, #9285ff, var(--cl-grape) 55%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -5px 0 var(--cl-grape-deep), 0 4px 0 #463ab8, 0 7px 12px rgba(70, 58, 184, 0.28);
+  filter: none; transition: transform 0.09s, box-shadow 0.09s, filter 0.12s;
+}
+body[data-look='clay'] button:hover { filter: brightness(1.06) saturate(1.05); transform: translateY(-1px); }
+/* pressed: the bead squashes down onto its shadow */
+body[data-look='clay'] button:active { transform: translateY(3px) scaleY(0.96); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 var(--cl-grape-deep), 0 1px 0 #463ab8, 0 2px 4px rgba(70, 58, 184, 0.25); }
+body[data-look='clay'] button:focus-visible { outline: 3px solid var(--cl-lemon); outline-offset: 2px; }
+body[data-look='clay'] button:disabled { opacity: 0.45; transform: none; }
+body[data-look='clay'] button.primary { background: linear-gradient(180deg, #ff8eab, var(--cl-berry) 55%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 0 var(--cl-berry-deep), 0 4px 0 #c23a63, 0 7px 12px rgba(194, 58, 99, 0.28); }
+body[data-look='clay'] button.ghost { color: var(--cl-ink); background: linear-gradient(180deg, #fffaf4, #f3e9ff 60%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 rgba(127, 112, 255, 0.16), 0 4px 0 #ddd0f4, 0 7px 12px rgba(92, 54, 112, 0.14); }
+body[data-look='clay'] button.danger { color: var(--cl-berry-deep); background: linear-gradient(180deg, #fff3f6, #ffe1ea 60%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 rgba(224, 77, 120, 0.15), 0 4px 0 #f5c6d4, 0 7px 12px rgba(194, 58, 99, 0.12); }
+body[data-look='clay'] input[type='text'], body[data-look='clay'] input:not([type]) {
+  font: 600 19px 'Fredoka', sans-serif; padding: 10px 14px; margin: 4px; border: none; border-radius: 16px;
+  background: #f4ecff; color: var(--cl-ink); box-shadow: inset 0 3px 0 rgba(61, 43, 79, 0.1), inset 0 -2px 0 #fff; outline: none;
+}
+body[data-look='clay'] input::placeholder { color: rgba(61, 43, 79, 0.38); }
+body[data-look='clay'] input:not([type]):focus, body[data-look='clay'] input[type='text']:focus { box-shadow: inset 0 3px 0 rgba(61, 43, 79, 0.1), 0 0 0 3px var(--cl-berry); }
+body[data-look='clay'] input[type='range'], body[data-look='clay'] input[type='checkbox'] { accent-color: var(--cl-berry); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='clay'] .screen { background: rgba(255, 214, 232, 0.3); }
+body[data-look='clay'] .panel, body[data-look='clay'] .glass {
+  border: none; border-radius: 30px; background: var(--cl-grain), linear-gradient(180deg, #fffaf4, var(--cl-cream) 40%, #fdf0e6);
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--cl-slab);
+}
+body[data-look='clay'] .panel { padding: 30px 30px 28px; gap: 10px; }
+body[data-look='clay'] .panel > * { max-width: 100%; }
+body[data-look='clay'] .panel h2 { font: 700 36px/1.1 'Fredoka', sans-serif; letter-spacing: 0.3px; color: var(--cl-grape); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 3px 0 #dcd6ff; }
+body[data-look='clay'] .field, body[data-look='clay'] .check { font-size: 17px; color: var(--cl-ink); }
+body[data-look='clay'] .note { font-size: 15px; color: var(--muted); }
+body[data-look='clay'] .status { font: 700 16px 'Fredoka', sans-serif; color: var(--cl-berry-deep); }
+body[data-look='clay'] .divider { font: 600 13px 'Fredoka', sans-serif; letter-spacing: 2px; color: var(--muted); }
+body[data-look='clay'] .divider::before, body[data-look='clay'] .divider::after { height: 4px; border-radius: 4px; background: #f0e3f3; box-shadow: inset 0 1px 0 rgba(61, 43, 79, 0.08); }
+body[data-look='clay'] .panel::-webkit-scrollbar-thumb { background: var(--cl-grape); border-radius: 8px; }
+body[data-look='clay'] .seg { border: none; border-radius: 16px; padding: 3px; background: #f1e8ff; box-shadow: inset 0 3px 0 rgba(61, 43, 79, 0.08); }
+body[data-look='clay'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; color: var(--cl-ink); box-shadow: none; border-radius: 13px; }
+body[data-look='clay'] .seg button:active { transform: none; }
+body[data-look='clay'] .seg button[aria-checked='true'] { color: #fff; background: var(--cl-grape); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 var(--cl-grape-deep); }
+
+/* Lobby */
+body[data-look='clay'] #lobby { background: linear-gradient(90deg, rgba(255, 228, 240, 0.7), rgba(255, 228, 240, 0) 70%); }
+body[data-look='clay'] .title-mark { display: none; }
+body[data-look='clay'] .title-card { position: relative; }
+/* three clay beads pressed into the title card's corner */
+body[data-look='clay'] .title-card::after { content: ''; position: absolute; top: 24px; right: 26px; width: 15px; height: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--cl-berry) 40%, var(--cl-berry-deep));
+  box-shadow: 21px 0 0 -0px var(--cl-lemon), 42px 0 0 var(--cl-mint), 0 3px 0 rgba(122, 76, 120, 0.18); }
+body[data-look='clay'] .game-title { font: 700 48px/1.0 'Fredoka', sans-serif; letter-spacing: -0.3px; color: var(--cl-grape); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 2px 0 #fff, 0 5px 0 #d9d3ff, 0 9px 14px rgba(90, 75, 224, 0.18); filter: none; padding-right: 70px; }
+body[data-look='clay'] .byline { font: 600 19px 'Fredoka', sans-serif; letter-spacing: 0; color: var(--cl-berry); margin-top: 2px; }
+body[data-look='clay'] .row input { letter-spacing: 5px; text-transform: uppercase; }
+body[data-look='clay'] .maps-card-title { font: 700 22px/32px 'Fredoka', sans-serif; color: var(--cl-grape); }
+body[data-look='clay'] .map-list::-webkit-scrollbar-thumb { background: var(--cl-grape); border-radius: 8px; }
+body[data-look='clay'] .map-row { margin: 0 0 2px; padding: 0 14px; border: none; border-radius: 18px; background: #fbf1ff; color: var(--cl-ink);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(127, 112, 255, 0.1), 0 3px 0 #ecdff5; }
+body[data-look='clay'] .map-row:hover, body[data-look='clay'] .map-row.shown { background: #fff; }
+body[data-look='clay'] .map-row[aria-selected='true'] { background: #fff; box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(255, 111, 150, 0.16), 0 0 0 3px var(--cl-berry), 0 4px 0 #f5bccd; }
+body[data-look='clay'] .map-row[aria-selected='true'] .map-row-name { color: var(--cl-berry-deep); }
+body[data-look='clay'] .map-row-name { font: 700 17px/1.45 'Fredoka', sans-serif; color: var(--cl-ink); }
+body[data-look='clay'] .map-row-look { font: 600 13px/1.25 'Fredoka', sans-serif; letter-spacing: 0.3px; text-transform: none; color: var(--cl-grape); }
+body[data-look='clay'] .map-row-meta { font: 500 14px/1.25 'Fredoka', sans-serif; color: var(--muted); }
+body[data-look='clay'] .map-detail b { font: 700 21px/1.2 'Fredoka', sans-serif; color: var(--cl-grape); }
+body[data-look='clay'] .map-detail small, body[data-look='clay'] .map-blurb { font-size: 15px; line-height: 1.38; color: var(--muted); }
+
+/* Keypad */
+body[data-look='clay'] .device { border-radius: 30px; }
+body[data-look='clay'] #keypad-display { border-radius: 16px; border: none; background: #3d2b4f; color: var(--cl-lemon); font: 700 28px 'Fredoka', sans-serif; letter-spacing: 8px; text-shadow: none;
+  box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.25); }
+body[data-look='clay'] #keypad-display.error { color: #ff9cb8; }
+body[data-look='clay'] .keys button { font-size: 20px; margin: 0; }
+body[data-look='clay'] .keys button[data-key='enter'] { background: linear-gradient(180deg, #8ee6be, var(--cl-mint) 55%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -5px 0 var(--cl-mint-deep), 0 4px 0 #34936b; color: var(--cl-ink); }
+
+/* ---------- HUD ---------- */
+body[data-look='clay'] .chip { background: var(--cl-cream); border: none; border-radius: 16px; box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(122, 76, 120, 0.08), 0 4px 0 var(--cl-under), 0 8px 16px rgba(92, 54, 112, 0.16);
+  backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--cl-ink); }
+body[data-look='clay'] #room-label { padding: 5px 14px; font: 700 15px 'Fredoka', sans-serif; }
+body[data-look='clay'] #players { font-size: 16px; }
+body[data-look='clay'] #players small { color: var(--muted); }
+body[data-look='clay'] #crosshair, body[data-look='clay'] #crosshair.target {
+  width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: none; background: #fff;
+  box-shadow: 0 0 0 3px var(--cl-grape), 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform 0.12s, box-shadow 0.12s;
+}
+body[data-look='clay'] #crosshair.target { box-shadow: 0 0 0 4px var(--cl-berry), 0 2px 6px rgba(0, 0, 0, 0.3); transform: scale(1.3); }
+body[data-look='clay'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 600 18px 'Fredoka', sans-serif; color: var(--cl-ink); border-radius: 99px; }
+body[data-look='clay'] #toast { padding: 9px 22px; font: 600 20px/1.35 'Fredoka', sans-serif; color: var(--cl-ink); border-radius: 22px;
+  background: var(--cl-grain), linear-gradient(180deg, #fff3b8, var(--cl-lemon)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -5px 0 var(--cl-lemon-deep), 0 5px 0 #c99418, 0 10px 18px rgba(150, 110, 20, 0.25); }
+body[data-look='clay'] #map-status { padding: 6px 16px; font: 700 15px 'Fredoka', sans-serif; letter-spacing: 1.5px; color: #fff; border-radius: 99px;
+  background: linear-gradient(180deg, #9285ff, var(--cl-grape) 60%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 var(--cl-grape-deep), 0 4px 0 #463ab8; }
+body[data-look='clay'] #holding { padding: 4px 12px; font-size: 16px; }
+body[data-look='clay'] #help { padding: 5px 14px; font-size: 14px; opacity: 0.97; border-radius: 99px; }
+body[data-look='clay'] #fps { font: 500 14px 'Fredoka', sans-serif; }
+body[data-look='clay'] kbd, body[data-look='clay'] #holding kbd, body[data-look='clay'] #help kbd {
+  font: 700 0.85em 'Fredoka', sans-serif; padding: 0 7px; border: none; border-radius: 8px; background: var(--cl-grape); color: #fff; box-shadow: inset 0 -2px 0 var(--cl-grape-deep);
+}
+body[data-look='clay'] #chat-log { font-size: 16px; text-shadow: none; }
+body[data-look='clay'] #chat-log .line { background: var(--cl-cream); border: none; border-radius: 14px; box-shadow: 0 3px 0 var(--cl-under); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--cl-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='clay'] .map-panel h2 { font-size: 30px; }
+body[data-look='clay'] #panel-body .paper { border-radius: 18px; background: #fffdf8; color: var(--cl-ink); border: none;
+  font: 500 18px/1.55 'Fredoka', sans-serif; box-shadow: inset 0 -4px 0 rgba(122, 76, 120, 0.07), 0 3px 0 #f0e0d8; white-space: pre-wrap; }
+body[data-look='clay'] #panel-body .screen-text { padding: 14px 16px; background: #f3ecff; color: var(--cl-ink); border: none; border-radius: 18px;
+  font: 500 18px/1.5 'Fredoka', sans-serif; white-space: pre-wrap; box-shadow: inset 0 3px 0 rgba(61, 43, 79, 0.08); text-shadow: none; }
+body[data-look='clay'] #panel-body .big { font: 700 30px 'Fredoka', sans-serif; color: var(--cl-berry-deep); letter-spacing: 1px; text-shadow: 0 3px 0 #ffd6e2; }
+body[data-look='clay'] #panel-body .list button { text-align: left; font: 600 15px 'Fredoka', sans-serif; }
+body[data-look='clay'] #panel-body .list button small { font: 500 14px 'Fredoka', sans-serif; letter-spacing: 0; color: rgba(255, 255, 255, 0.86); margin-top: 2px; }
+body[data-look='clay'] #panel-body .list button.on { background: linear-gradient(180deg, #ff8eab, var(--cl-berry) 55%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 0 var(--cl-berry-deep), 0 4px 0 #c23a63; }
+body[data-look='clay'] #panel-body .dial { font: 700 30px 'Fredoka', sans-serif; color: #fff; background: var(--cl-grape); border: none; border-radius: 18px; text-shadow: none;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -5px 0 var(--cl-grape-deep); }
+body[data-look='clay'] #panel-body canvas { border-radius: 18px; box-shadow: 0 5px 0 var(--cl-under), 0 12px 22px rgba(92, 54, 112, 0.2) !important; }
+
+/* End card */
+body[data-look='clay'] .end-panel h2 { font-size: 44px; }
+body[data-look='clay'] #end-body { color: var(--cl-ink); font-size: 18px; }
+body[data-look='clay'] #end-body .stat { font: 700 36px 'Fredoka', sans-serif; color: var(--cl-berry-deep); margin: 6px 0; text-shadow: 0 3px 0 #ffd6e2; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='clay'] .char-body { border-radius: 18px; border: none; background: #fbf1ff; box-shadow: inset 0 2px 0 #fff, 0 3px 0 #ecdff5; }
+body[data-look='clay'] .char-swatch:hover .char-body { background: #fff; }
+body[data-look='clay'] .char-swatch input:checked + .char-body { background: #fff; box-shadow: 0 0 0 3px var(--char-color), 0 4px 0 #ecdff5; }
+body[data-look='clay'] .char-style { border-radius: 20px; background: #fbf1ff; border: none; box-shadow: inset 0 3px 0 rgba(61, 43, 79, 0.06); }
+body[data-look='clay'] .char-name, body[data-look='clay'] .char-slot, body[data-look='clay'] .char-legend, body[data-look='clay'] .char-tagline { font-size: 15px; }
+body[data-look='clay'] .char-cycle { margin: 0; padding: 0 8px; font-size: 16px; }
+body[data-look='clay'] .vc-self { font: 700 14px 'Fredoka', sans-serif; color: #fff; border: none; border-radius: 99px;
+  background: var(--cl-grape); box-shadow: inset 0 -3px 0 var(--cl-grape-deep); }
+body[data-look='clay'] .vc-buttons button { font-size: 13px; padding: 6px 4px; }
+body[data-look='clay'] #emote-bar { border-radius: 24px; }

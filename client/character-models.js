@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
 import { emoteById } from './emotes-data.js';
+import { clayMat } from './clay-material.js';
 
 const FRONT = -1; // faces point down -Z
 const RADIUS = 0.3; // blob radius
@@ -147,6 +148,51 @@ const STYLES = {
     const eyes = [-1, 1].map((s) => mesh(new THREE.CapsuleGeometry(0.016, 0.06, 4, 6), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.96)], [0, 0, Math.PI / 2 + s * 0.22]));
     for (const e of eyes) e.castShadow = false;
     const mouth = mesh(sphere(0.035, 10, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1, 0.45, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
+  // Clay: a little sculpted figure in polished modelling clay. A gumdrop body turned on a
+  // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
+  // in a second colour with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
+  clay(rig, color) {
+    const base = new THREE.Color(color);
+    const body = clayMat(color);
+    const shade = clayMat(base.clone().lerp(new THREE.Color('#3d2b4f'), 0.22).getStyle());
+    const profile = [[0, 0.0], [0.2, 0.0], [0.3, 0.05], [0.345, 0.2], [0.35, 0.42], [0.335, 0.72], [0.31, 1.02], [0.3, 1.22], [0.27, 1.4], [0.2, 1.53], [0.1, 1.59], [0, 1.605]];
+    const lathe = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 36);
+    mesh(lathe, body, rig);
+    // feet and arms, a shade darker, as if rolled from the same stick
+    for (const sx of [-1, 1]) {
+      mesh(sphere(0.11, 18, 12), shade, rig, [sx * 0.15, 0.05, FRONT * 0.13], null, [1, 0.55, 1.35]);
+      const arm = new THREE.Group(); arm.position.set(sx * 0.33, 0.82, 0); arm.rotation.z = sx * 0.42; rig.add(arm);
+      mesh(new THREE.CapsuleGeometry(0.065, 0.2, 6, 12), body, arm, [0, -0.13, 0]);
+      mesh(sphere(0.08, 14, 10), body, arm, [0, -0.28, 0]);
+    }
+    // the belt: a rolled coil in a complementary candy colour, with three bead buttons
+    const hsl = base.getHSL({});
+    const belt = new THREE.Color().setHSL((hsl.h + 0.45) % 1, 0.72, 0.68).getStyle();
+    mesh(new THREE.TorusGeometry(0.345, 0.032, 10, 44), clayMat(belt), rig, [0, 0.56, 0], [Math.PI / 2, 0, 0]);
+    for (const [i, y] of [0.68, 0.79].entries()) mesh(sphere(0.026, 12, 8), clayMat(belt, { gloss: 0.4 }), rig, [0, y, frontZ(y) * 1.11 + i * 0.002], null, [1, 1, 0.6]);
+    // bead eyes: white with a dark pupil and a highlight; each eye is a group turned on its
+    // side, so the blink (which squeezes x) closes it like a lid
+    const white = new THREE.MeshPhysicalMaterial({ color: '#fffdf8', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.15 });
+    const pupil = new THREE.MeshPhysicalMaterial({ color: '#2a1d3a', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 });
+    const spark = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const eyes = [-1, 1].map((sx) => {
+      const g = new THREE.Group();
+      g.position.set(sx * 0.105, EYE_Y + 0.02, frontZ(EYE_Y, 0.9));
+      g.rotation.z = Math.PI / 2;
+      rig.add(g);
+      mesh(sphere(0.07, 20, 14), white, g, null, null, [1, 1, 0.55]);
+      mesh(sphere(0.036, 16, 12), pupil, g, [0, 0, FRONT * 0.032], null, [1, 1, 0.5]);
+      const hl = mesh(sphere(0.011, 8, 6), spark, g, [0.018, 0.014, FRONT * 0.05]);
+      hl.castShadow = false;
+      return g;
+    });
+    // rosy cheeks, pressed flat on
+    const blush = clayMat(base.clone().lerp(new THREE.Color('#ff6f96'), 0.55).getStyle(), { rough: 0.8 });
+    for (const sx of [-1, 1]) mesh(sphere(0.045, 14, 10), blush, rig, [sx * 0.19, MOUTH_Y + 0.03, frontZ(MOUTH_Y + 0.03, 0.83)], [0, sx * 0.5, 0], [1, 0.62, 0.35]);
+    const mouth = mesh(sphere(0.04, 14, 10), new THREE.MeshPhysicalMaterial({ color: '#5a2340', roughness: 0.4, clearcoat: 0.6 }), rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.97)], null, [1, 0.5, 0.45]);
     mouth.visible = false;
     return { eyes, mouth };
   },

@@ -10,7 +10,7 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [x] 1 practice first (main aa7ab08)
 - [x] 2a story + design doc (design/maps/07-small-hours.md)
 - [ ] 2b polished clay look in the engine (css, render passes, materials, characters, bubble)
-- [ ] 2c rules + data + unit tests
+- [x] 2c rules + data + unit tests (12 tests)
 - [ ] 2d world, client, textures, sounds
 - [ ] 2e solo + 3-player e2e, text audit, all suites
 - [ ] 2f docs, ship, live check, report
