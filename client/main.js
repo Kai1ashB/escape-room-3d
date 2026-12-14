@@ -14,10 +14,14 @@ import '@fontsource/cinzel/700.css';
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/700.css';
+import '@fontsource/shippori-mincho/500.css';
+import '@fontsource/shippori-mincho/700.css';
+import '@fontsource/shippori-mincho/800.css';
 import './looks/pixel.css';
 import './looks/blueprint.css';
 import './looks/paper.css';
 import './looks/rustic.css';
+import './looks/woodblock.css';
 import { buildScene } from './scene.js';
 import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -100,7 +104,7 @@ showLobby(invitedCode);
 
 // The map list: hovering a map previews it (its room behind the title card, its look on the
 // page); clicking (or the arrow keys) chooses it for the next room.
-const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic' };
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock' };
 const playersText = (info) => (info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
 let shownMap = null; // the map on show: the chosen one, or the one being hovered
 for (const id of MAP_IDS) {

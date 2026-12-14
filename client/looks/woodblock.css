@@ -1,0 +1,141 @@
+/* Woodblock: the look of a ukiyo-e print (design/style-explore/sheets/sheet-woodblock.png). Cards
+   are cream washi with a sumi-black frame and an indigo offset, like a second block printed a
+   little off register; flat indigo and vermilion buttons; one font, Shippori Mincho, everywhere;
+   and a faint paper grain over the whole picture. main.js sets body[data-look] to the map's look
+   (info.look in each map's rules.js). The Sunset Lo-fi variables are redefined first, so feature
+   modules (voice, audio, characters) follow. */
+body[data-look='woodblock'] {
+  --wb-paper: #efe6d2; --wb-paper-deep: #e4d7bb; --wb-indigo: #2c4a6e; --wb-red: #c8402a; --wb-ochre: #c99a3e; --wb-sage: #8ea37a;
+  --wb-sumi: #23201c; --wb-wood: #a8794a;
+  --plum: #2c4a6e; --plum-deep: #1f3550; --pink: var(--wb-red); --peach: var(--wb-ochre); --gold: var(--wb-ochre);
+  --mint: var(--wb-sage); --lilac: var(--wb-indigo); --fog: var(--wb-sumi); --muted: rgba(35, 32, 28, 0.66);
+  --glass: rgba(239, 230, 210, 0.95); --glass-strong: var(--wb-paper); --line: rgba(35, 32, 28, 0.3); --danger: var(--wb-red);
+  --sunset: var(--wb-red); --title: 'Shippori Mincho', serif; --ink: var(--wb-sumi);
+  --wb-card: 3px solid var(--wb-sumi);
+  --wb-offset: 6px 6px 0 var(--wb-indigo);
+  background: var(--wb-paper); color: var(--wb-sumi); font: 500 18px 'Shippori Mincho', serif;
+}
+body[data-look='woodblock'] b, body[data-look='woodblock'] strong { font-weight: 800; color: inherit; }
+/* paper grain over the whole picture */
+body[data-look='woodblock'] #game::after { content: ''; position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.45;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.05' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"); }
+
+/* ---------- Controls ---------- */
+body[data-look='woodblock'] button {
+  font: 700 16px/1.25 'Shippori Mincho', serif; letter-spacing: 0.5px; text-transform: none;
+  padding: 9px 16px; margin: 4px; border: 3px solid var(--wb-sumi); border-radius: 0; color: var(--wb-paper);
+  background: var(--wb-indigo); box-shadow: 3px 3px 0 var(--wb-sumi); filter: none; transition: transform 0.08s, box-shadow 0.08s;
+}
+body[data-look='woodblock'] button:hover { background: #355a85; }
+body[data-look='woodblock'] button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--wb-sumi); }
+body[data-look='woodblock'] button:focus-visible { outline: 3px solid var(--wb-ochre); outline-offset: 2px; }
+body[data-look='woodblock'] button:disabled { opacity: 0.45; }
+body[data-look='woodblock'] button.primary { background: var(--wb-red); }
+body[data-look='woodblock'] button.primary:hover { background: #d65038; }
+body[data-look='woodblock'] button.ghost { background: var(--wb-paper); color: var(--wb-indigo); }
+body[data-look='woodblock'] button.ghost:hover { background: #f7f1e3; }
+body[data-look='woodblock'] button.danger { background: var(--wb-paper); color: var(--wb-red); }
+body[data-look='woodblock'] input[type='text'], body[data-look='woodblock'] input:not([type]) {
+  font: 700 20px 'Shippori Mincho', serif; padding: 8px 10px; margin: 4px; border: 3px solid var(--wb-sumi); border-radius: 0;
+  background: #f7f1e3; color: var(--wb-sumi); box-shadow: none; outline: none;
+}
+body[data-look='woodblock'] input::placeholder { color: rgba(35, 32, 28, 0.42); }
+body[data-look='woodblock'] input:not([type]):focus, body[data-look='woodblock'] input[type='text']:focus { border-color: var(--wb-red); }
+body[data-look='woodblock'] input[type='range'], body[data-look='woodblock'] input[type='checkbox'] { accent-color: var(--wb-red); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='woodblock'] .screen { background: rgba(239, 230, 210, 0.35); }
+body[data-look='woodblock'] .panel, body[data-look='woodblock'] .glass {
+  border: var(--wb-card); border-radius: 0; background: var(--wb-paper); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--wb-offset);
+}
+body[data-look='woodblock'] .panel { padding: 30px 30px 26px; gap: 10px; }
+body[data-look='woodblock'] .panel > * { max-width: 100%; }
+body[data-look='woodblock'] .panel h2 { font: 800 36px/1.1 'Shippori Mincho', serif; letter-spacing: 1px; color: var(--wb-indigo); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; border-bottom: 3px solid var(--wb-sumi); padding-bottom: 6px; }
+body[data-look='woodblock'] .field, body[data-look='woodblock'] .check { font-size: 18px; color: var(--wb-sumi); }
+body[data-look='woodblock'] .note { font-size: 16px; color: var(--muted); }
+body[data-look='woodblock'] .status { font: 800 16px 'Shippori Mincho', serif; color: var(--wb-red); }
+body[data-look='woodblock'] .divider { font: 800 14px 'Shippori Mincho', serif; letter-spacing: 2px; }
+body[data-look='woodblock'] .divider::before, body[data-look='woodblock'] .divider::after { height: 0; background: none; border-top: 2px solid var(--wb-sumi); }
+body[data-look='woodblock'] .panel::-webkit-scrollbar-thumb { background: var(--wb-indigo); border-radius: 0; }
+body[data-look='woodblock'] .seg { border: 3px solid var(--wb-sumi); border-radius: 0; padding: 2px; background: #f7f1e3; }
+body[data-look='woodblock'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; color: var(--wb-sumi); border: none; box-shadow: none; }
+body[data-look='woodblock'] .seg button[aria-checked='true'] { background: var(--wb-indigo); color: var(--wb-paper); }
+
+/* Lobby */
+body[data-look='woodblock'] #lobby { background: linear-gradient(90deg, rgba(239, 230, 210, 0.82), rgba(239, 230, 210, 0) 70%); }
+body[data-look='woodblock'] .title-mark { display: none; }
+body[data-look='woodblock'] .title-card { position: relative; }
+/* a vermilion seal stamped in the title card's corner */
+body[data-look='woodblock'] .title-card::after { content: '謎'; position: absolute; top: 20px; right: 22px; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center;
+  font: 800 32px 'Shippori Mincho', serif; color: var(--wb-paper); background: var(--wb-red); border: 3px solid var(--wb-sumi); transform: rotate(4deg); }
+body[data-look='woodblock'] .game-title { font: 800 46px/1.05 'Shippori Mincho', serif; letter-spacing: 0.5px; color: var(--wb-indigo); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; filter: none; padding-right: 64px; }
+body[data-look='woodblock'] .byline { font: 700 19px 'Shippori Mincho', serif; letter-spacing: 0; color: var(--wb-red); margin-top: 0; border-top: 2px solid var(--wb-sumi); padding-top: 6px; }
+body[data-look='woodblock'] .row input { letter-spacing: 6px; text-transform: uppercase; }
+body[data-look='woodblock'] .maps-card-title { font: 800 22px/32px 'Shippori Mincho', serif; color: var(--wb-indigo); }
+body[data-look='woodblock'] .map-list::-webkit-scrollbar-thumb { background: var(--wb-indigo); border-radius: 0; }
+body[data-look='woodblock'] .map-row { margin: 0; padding: 0 12px; border: 2px solid rgba(35, 32, 28, 0.35); border-radius: 0; background: #f7f1e3; box-shadow: none; color: var(--wb-sumi); }
+body[data-look='woodblock'] .map-row:hover, body[data-look='woodblock'] .map-row.shown { background: #fffaf0; border-color: var(--wb-sumi); }
+body[data-look='woodblock'] .map-row[aria-selected='true'] { border: 2px solid var(--wb-sumi); box-shadow: inset 5px 0 0 var(--wb-red), 3px 3px 0 var(--wb-indigo); }
+body[data-look='woodblock'] .map-row[aria-selected='true'] .map-row-name { color: var(--wb-red); }
+body[data-look='woodblock'] .map-row-name { font: 800 17px/1.2 'Shippori Mincho', serif; color: var(--wb-sumi); }
+body[data-look='woodblock'] .map-row-look { font: 500 14px/1.25 'Shippori Mincho', serif; letter-spacing: 0; text-transform: none; color: var(--wb-indigo); }
+body[data-look='woodblock'] .map-row-meta { font: 500 14px/1.25 'Shippori Mincho', serif; }
+body[data-look='woodblock'] .map-detail b { font: 800 21px/1.2 'Shippori Mincho', serif; color: var(--wb-indigo); }
+body[data-look='woodblock'] .map-detail small, body[data-look='woodblock'] .map-blurb { font-size: 15px; line-height: 1.35; color: var(--muted); }
+
+/* Keypad */
+body[data-look='woodblock'] .device { border-radius: 0; }
+body[data-look='woodblock'] #keypad-display { border-radius: 0; border: 3px solid var(--wb-sumi); background: var(--wb-indigo); color: var(--wb-paper); font: 800 28px 'Shippori Mincho', serif; letter-spacing: 8px; text-shadow: none; }
+body[data-look='woodblock'] #keypad-display.error { color: #ffb4a4; }
+body[data-look='woodblock'] .keys button { font-size: 20px; margin: 0; }
+body[data-look='woodblock'] .keys button[data-key='enter'] { background: var(--wb-red); }
+
+/* ---------- HUD ---------- */
+body[data-look='woodblock'] .chip { background: var(--wb-paper); border: 2px solid var(--wb-sumi); border-radius: 0; box-shadow: 3px 3px 0 var(--wb-indigo); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--wb-sumi); }
+body[data-look='woodblock'] #room-label { padding: 4px 14px; font: 800 15px 'Shippori Mincho', serif; }
+body[data-look='woodblock'] #players { font-size: 17px; }
+body[data-look='woodblock'] #players small { color: var(--muted); }
+body[data-look='woodblock'] #crosshair, body[data-look='woodblock'] #crosshair.target {
+  width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 3px solid var(--wb-sumi); background: var(--wb-paper); box-shadow: none; transition: transform 0.1s, background 0.1s;
+}
+body[data-look='woodblock'] #crosshair.target { background: var(--wb-red); transform: scale(1.35); }
+body[data-look='woodblock'] #prompt { top: calc(50% + 26px); padding: 2px 12px; font: 700 19px 'Shippori Mincho', serif; color: var(--wb-sumi); }
+body[data-look='woodblock'] #toast { padding: 8px 20px; font: 800 20px/1.35 'Shippori Mincho', serif; color: var(--wb-indigo); background: var(--wb-paper); border: var(--wb-card); box-shadow: var(--wb-offset); border-radius: 0; }
+body[data-look='woodblock'] #map-status { padding: 5px 14px; font: 800 15px 'Shippori Mincho', serif; letter-spacing: 2px; color: var(--wb-paper); background: var(--wb-indigo); border: 2px solid var(--wb-sumi); }
+body[data-look='woodblock'] #holding { padding: 4px 12px; font-size: 17px; }
+body[data-look='woodblock'] #help { padding: 4px 12px; font-size: 15px; opacity: 0.96; }
+body[data-look='woodblock'] #fps { font: 500 14px 'Shippori Mincho', serif; }
+body[data-look='woodblock'] kbd, body[data-look='woodblock'] #holding kbd, body[data-look='woodblock'] #help kbd {
+  font: 800 0.85em 'Shippori Mincho', serif; padding: 0 6px; border: none; border-radius: 0; background: var(--wb-sumi); color: var(--wb-paper); box-shadow: none;
+}
+body[data-look='woodblock'] #chat-log { font-size: 17px; text-shadow: none; }
+body[data-look='woodblock'] #chat-log .line { background: var(--wb-paper); border: 2px solid var(--wb-sumi); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--wb-sumi); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='woodblock'] .map-panel h2 { font-size: 30px; }
+body[data-look='woodblock'] #panel-body .paper { border-radius: 0; background: #f7f1e3; color: var(--wb-sumi); border: 2px solid rgba(35, 32, 28, 0.5);
+  font: 500 19px/1.55 'Shippori Mincho', serif; box-shadow: none; white-space: pre-wrap; }
+body[data-look='woodblock'] #panel-body .screen-text { padding: 14px 16px; background: rgba(44, 74, 110, 0.08); color: var(--wb-sumi); border: 2px solid var(--wb-indigo); border-radius: 0;
+  font: 500 18px/1.5 'Shippori Mincho', serif; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='woodblock'] #panel-body .big { font: 800 30px 'Shippori Mincho', serif; color: var(--wb-red); letter-spacing: 2px; text-shadow: none; }
+body[data-look='woodblock'] #panel-body .list button { text-align: left; font: 700 15px 'Shippori Mincho', serif; }
+body[data-look='woodblock'] #panel-body .list button small { font: 500 15px 'Shippori Mincho', serif; letter-spacing: 0; color: rgba(239, 230, 210, 0.8); margin-top: 2px; }
+body[data-look='woodblock'] #panel-body .list button.on { background: var(--wb-red); }
+body[data-look='woodblock'] #panel-body .dial { font: 800 30px 'Shippori Mincho', serif; color: var(--wb-paper); background: var(--wb-indigo); border: 3px solid var(--wb-sumi); border-radius: 0; text-shadow: none; }
+body[data-look='woodblock'] #panel-body canvas { box-shadow: 5px 5px 0 var(--wb-indigo) !important; border: 2px solid var(--wb-sumi); }
+
+/* End card */
+body[data-look='woodblock'] .end-panel h2 { font-size: 44px; }
+body[data-look='woodblock'] #end-body { color: var(--wb-sumi); font-size: 19px; }
+body[data-look='woodblock'] #end-body .stat { font: 800 36px 'Shippori Mincho', serif; color: var(--wb-red); margin: 6px 0; text-shadow: none; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='woodblock'] .char-body { border-radius: 0; border: 2px solid transparent; background: #f7f1e3; box-shadow: none; }
+body[data-look='woodblock'] .char-swatch:hover .char-body { background: #fffaf0; }
+body[data-look='woodblock'] .char-swatch input:checked + .char-body { border-color: var(--wb-sumi); background: #fffaf0; box-shadow: 3px 3px 0 var(--char-color); }
+body[data-look='woodblock'] .char-style { border-radius: 0; background: #f7f1e3; border: 2px solid rgba(35, 32, 28, 0.4); box-shadow: none; }
+body[data-look='woodblock'] .char-name, body[data-look='woodblock'] .char-slot, body[data-look='woodblock'] .char-legend, body[data-look='woodblock'] .char-tagline { font-size: 16px; }
+body[data-look='woodblock'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='woodblock'] .vc-self { font: 800 14px 'Shippori Mincho', serif; background: var(--wb-indigo); color: var(--wb-paper); border: none; border-radius: 0; box-shadow: none; }
+body[data-look='woodblock'] .vc-buttons button { font-size: 13px; padding: 6px 4px; }
+body[data-look='woodblock'] #emote-bar { border-radius: 0; }

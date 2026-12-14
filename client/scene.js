@@ -103,7 +103,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
         renderer.shadowMap.needsUpdate = true;
       }
       // Fade the glow when the quality level turns it on or off (a pop would read as a flash)
-      glow = LEVELS[level].bloom && !flat.on ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
+      glow = LEVELS[level].bloom && !flat.on && !flat.noGlow ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
       bloom.strength = GLOW * glow;
       if (pixel.on) pixel.composer.render();
       else if (glow > 0) composer.render();
@@ -158,14 +158,18 @@ export function buildScene(container) {
 
   // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
   // white ink lines, drawn straight to the screen with exact colours (no tone mapping or glow)
-  const flat = { on: false };
+  const flat = { on: false, noGlow: false };
   const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat });
 
   // Each look sets up the renderer its own way
   function useLook(look) {
     const on = look === 'pixel';
     const isFlat = look === 'blueprint';
-    const toneMapping = on || isFlat ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    // The Woodblock look (design/style-explore/sheets/sheet-woodblock.png): exact printed
+    // colours (no tone mapping) and no glow, but it keeps its light and shadows
+    const print = look === 'woodblock';
+    flat.noGlow = print;
+    const toneMapping = on || isFlat || print ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;
     flat.on = isFlat;

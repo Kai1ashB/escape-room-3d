@@ -131,7 +131,37 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Woodblock: a toon blob in two flat tones with a heavy sumi keyline (an inside-out hull a
+  // little bigger than the body), a sash in a second colour and brush-stroke eyes
+  woodblock(rig, color) {
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 14), toonMat(color), rig, [0, CENTRE, 0]);
+    const hull = mesh(new THREE.CapsuleGeometry(RADIUS + 0.028, BODY + 0.01, 4, 14), wbSumi, rig, [0, CENTRE, 0]);
+    hull.castShadow = false; void body;
+    // the sash: indigo, or vermilion on a blue figure
+    const hue = new THREE.Color(color).getHSL({}).h;
+    const sash = hue > 0.5 && hue < 0.75 ? '#c8402a' : '#2c4a6e';
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.014, RADIUS + 0.014, 0.13, 20, 1, true), toonMat(sash), rig, [0, 0.64, 0]);
+    const band = mesh(new THREE.CylinderGeometry(RADIUS + 0.03, RADIUS + 0.03, 0.15, 20, 1, true), wbSumi, rig, [0, 0.64, 0]);
+    band.castShadow = false;
+    const ink = new THREE.MeshBasicMaterial({ color: '#23201c' });
+    const eyes = [-1, 1].map((s) => mesh(new THREE.CapsuleGeometry(0.016, 0.06, 4, 6), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.96)], [0, 0, Math.PI / 2 + s * 0.22]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(sphere(0.035, 10, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1, 0.45, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
 };
+// Two flat tones per colour, like two passes of the same block
+const wbSteps = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([150, 255]), 2, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+})();
+const toonMats = new Map();
+function toonMat(color) {
+  if (!toonMats.has(color)) toonMats.set(color, new THREE.MeshToonMaterial({ color, gradientMap: wbSteps }));
+  return toonMats.get(color);
+}
+const wbSumi = new THREE.MeshBasicMaterial({ color: '#23201c', side: THREE.BackSide });
 const bpLine = new THREE.LineBasicMaterial({ color: '#eaf4ff', transparent: true, opacity: 0.45 });
 const bpFills = new Map();
 function bpFill(color) {

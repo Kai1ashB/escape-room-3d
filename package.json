@@ -30,6 +30,7 @@
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/quicksand": "^5.3.1",
     "@fontsource/righteous": "^5.3.1",
+    "@fontsource/shippori-mincho": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
     "peerjs": "^1.5.5"
   }
