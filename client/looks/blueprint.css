@@ -48,6 +48,7 @@ body[data-look='blueprint'] .panel, body[data-look='blueprint'] .glass {
 body[data-look='blueprint'] .panel { position: relative; padding: 30px; gap: 10px; outline: 1px dashed rgba(234, 244, 255, 0.5); outline-offset: 6px; }
 body[data-look='blueprint'] .panel::before { content: 'SHEET 03'; position: absolute; top: 8px; left: 14px; font-size: 10px; letter-spacing: 3px; opacity: 0.7; pointer-events: none; }
 body[data-look='blueprint'] .panel::after { content: 'REV. A \00b7  SCALE 1:20'; position: absolute; bottom: 8px; right: 14px; font-size: 10px; letter-spacing: 2px; opacity: 0.7; pointer-events: none; }
+body[data-look='blueprint'] .maps-card::after { content: none; }
 body[data-look='blueprint'] .panel h2 { font: 400 34px/1.1 'Architects Daughter', cursive; color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
 body[data-look='blueprint'] .field, body[data-look='blueprint'] .check { font-size: 14px; color: var(--ink); }
 body[data-look='blueprint'] .note { font-size: 13px; color: var(--muted); }
@@ -68,11 +69,17 @@ body[data-look='blueprint'] .title-mark::after { content: ''; position: absolute
 body[data-look='blueprint'] .game-title { font: 400 52px/1.0 'Architects Daughter', cursive; letter-spacing: 1px; color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; filter: none; }
 body[data-look='blueprint'] .byline { font: 400 24px 'Architects Daughter', cursive; letter-spacing: 0; color: var(--sun); margin-top: -2px; }
 body[data-look='blueprint'] .row input { letter-spacing: 6px; text-transform: uppercase; }
-body[data-look='blueprint'] .map-card { border: 2px dashed var(--ink); border-radius: 0; background: rgba(23, 71, 138, 0.6); box-shadow: none; }
-body[data-look='blueprint'] .map-card b { font: 400 22px/1.2 'Architects Daughter', cursive; color: var(--sun); }
-body[data-look='blueprint'] .map-card small, body[data-look='blueprint'] .map-blurb { font-size: 13px; color: var(--muted); }
-body[data-look='blueprint'] .map-cycler button { padding: 8px 12px; font-size: 14px; }
-body[data-look='blueprint'] .map-cycler button::after { content: none; }
+body[data-look='blueprint'] .maps-card-title { font: 400 24px/32px 'Architects Daughter', cursive; color: var(--sun); }
+body[data-look='blueprint'] .map-list::-webkit-scrollbar-thumb { background: rgba(234, 244, 255, 0.5); border-radius: 0; }
+body[data-look='blueprint'] .map-row { margin: 0; padding: 0 12px; border: 2px dashed rgba(234, 244, 255, 0.35); border-radius: 0; background: rgba(23, 71, 138, 0.45); text-transform: none; letter-spacing: 0; }
+body[data-look='blueprint'] .map-row::after { content: none; }
+body[data-look='blueprint'] .map-row.shown { background: rgba(234, 244, 255, 0.12); border-color: var(--ink); }
+body[data-look='blueprint'] .map-row[aria-selected='true'] { border: 2px solid var(--sun); box-shadow: none; }
+body[data-look='blueprint'] .map-row-name { font: 400 20px/1.15 'Architects Daughter', cursive; }
+body[data-look='blueprint'] .map-row-look { font: 600 10px 'IBM Plex Mono', monospace; letter-spacing: 2px; }
+body[data-look='blueprint'] .map-row-meta { font: 500 11px 'IBM Plex Mono', monospace; }
+body[data-look='blueprint'] .map-detail b { font: 400 22px/1.2 'Architects Daughter', cursive; color: var(--sun); }
+body[data-look='blueprint'] .map-detail small, body[data-look='blueprint'] .map-blurb { font-size: 13px; color: var(--muted); }
 
 /* Keypad */
 body[data-look='blueprint'] .device { border-radius: 0; }

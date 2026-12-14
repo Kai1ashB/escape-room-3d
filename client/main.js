@@ -97,21 +97,72 @@ const invitedCode = normalizeCode(new URLSearchParams(location.search).get('room
 let lobbyMap = sanitizeMap(new URLSearchParams(location.search).get('map') || localStorage.getItem('room.map'));
 showLobby(invitedCode);
 
-function showLobbyMap() {
-  const { info } = MAPS[lobbyMap];
-  $('map-title').textContent = info.title;
-  const players = info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`;
-  $('map-meta').textContent = `${players} · difficulty ${info.difficulty}/10${info.minutes ? ` · ~${info.minutes} min` : ''}`;
-  $('map-blurb').textContent = info.blurb ?? '';
-  if (!session) useMap(lobbyMap, { lobby: true });
+// The map list: hovering a map previews it (its room behind the title card, its look on the
+// page); clicking (or the arrow keys) chooses it for the next room.
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic' };
+const playersText = (info) => (info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
+let shownMap = null; // the map on show: the chosen one, or the one being hovered
+for (const id of MAP_IDS) {
+  const { info } = MAPS[id];
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'map-row';
+  row.tabIndex = -1;
+  row.dataset.id = id;
+  row.setAttribute('role', 'option');
+  const name = document.createElement('span'); name.className = 'map-row-name'; name.textContent = info.title;
+  const meta = document.createElement('span'); meta.className = 'map-row-meta'; meta.textContent = `${playersText(info)} · ${info.difficulty}/10`;
+  const look = document.createElement('span'); look.className = 'map-row-look'; look.textContent = LOOK_NAMES[info.look] ?? info.look;
+  row.append(name, look, meta);
+  $('map-list').append(row);
 }
-function cycleMap(step) {
-  lobbyMap = MAP_IDS[(MAP_IDS.indexOf(lobbyMap) + step + MAP_IDS.length) % MAP_IDS.length];
+const mapRows = () => [...$('map-list').children];
+function showLobbyMap(id = lobbyMap) {
+  shownMap = id;
+  const { info } = MAPS[id];
+  $('map-title').textContent = info.title;
+  $('map-meta').textContent = `${playersText(info)} · difficulty ${info.difficulty}/10${info.minutes ? ` · ~${info.minutes} min` : ''}`;
+  $('map-blurb').textContent = info.blurb ?? '';
+  for (const row of mapRows()) {
+    row.setAttribute('aria-selected', String(row.dataset.id === lobbyMap));
+    row.classList.toggle('shown', row.dataset.id === id);
+  }
+  if (!session) useMap(id, { lobby: true });
+}
+function chooseMap(id, { scroll = false } = {}) {
+  clearTimeout(previewTimer);
+  lobbyMap = id;
   try { localStorage.setItem('room.map', lobbyMap); } catch {}
   showLobbyMap();
+  if (scroll) $('map-list').querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
 }
-$('map-prev').addEventListener('click', () => cycleMap(-1));
-$('map-next').addEventListener('click', () => cycleMap(1));
+// Previews wait a moment, so sweeping the mouse down the list doesn't load every map on the
+// way, and only follow real mouse movement (the page can reflow under a still mouse when the
+// look changes).
+let previewTimer = 0, lastPointer = '';
+const previewSoon = (id, ms) => {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => { if (id !== shownMap) showLobbyMap(id); }, ms);
+};
+$('map-list').addEventListener('pointermove', (e) => {
+  const at = `${e.clientX},${e.clientY}`;
+  if (at === lastPointer) return;
+  lastPointer = at;
+  const row = e.target.closest?.('.map-row');
+  if (row) previewSoon(row.dataset.id, 140);
+});
+$('map-list').addEventListener('pointerleave', (e) => { if (`${e.clientX},${e.clientY}` !== lastPointer) previewSoon(lobbyMap, 300); });
+$('map-list').addEventListener('click', (e) => {
+  const row = e.target.closest?.('.map-row');
+  if (row) chooseMap(row.dataset.id);
+});
+$('map-list').addEventListener('keydown', (e) => {
+  const at = MAP_IDS.indexOf(lobbyMap);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: MAP_IDS.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  chooseMap(MAP_IDS[Math.max(0, Math.min(MAP_IDS.length - 1, to))], { scroll: true });
+});
 
 // Loads a map (if it isn't already showing) and puts it in the scene. A fresh copy each
 // game, so nothing from the last one lingers.
@@ -143,6 +194,7 @@ function showLobby(code, status = '', isError = false) {
   const invited = Boolean(code) && !status;
   $('join-invite').hidden = !invited;
   $('join-normal').hidden = invited;
+  $('map-picker').hidden = invited; // a guest plays whatever the host chose
   $('invite-code').textContent = code || '';
   $('code').value = code || '';
   setStatus(status, isError);
@@ -304,6 +356,7 @@ function leaveGame(status) {
   showLobby('', status, Boolean(status));
   $('map-status').textContent = $('holding').textContent = '';
   useMap(lobbyMap, { lobby: true, fresh: true });
+  showLobbyMap();
 }
 
 // ---------- Other players ----------
@@ -757,6 +810,7 @@ function updateHud(now) {
 }
 
 showLobbyMap(); // the map behind the title screen
+$('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });
 
 // ---------- Main loop ----------
 const clock = new THREE.Clock();

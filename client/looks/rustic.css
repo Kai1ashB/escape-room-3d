@@ -75,10 +75,17 @@ body[data-look='rustic'] .title-mark { display: none; }
 body[data-look='rustic'] .game-title { font: 700 46px/1 'Cinzel', serif; letter-spacing: 3px; color: var(--rs-oxblood); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 0 1px 0 rgba(255, 250, 230, 0.6); filter: none; }
 body[data-look='rustic'] .byline { font: italic 400 22px 'Alegreya', serif; letter-spacing: 0; color: var(--rs-pine); margin-top: 0; }
 body[data-look='rustic'] .row input { letter-spacing: 6px; text-transform: uppercase; }
-body[data-look='rustic'] .map-card { border: 1px solid rgba(46, 36, 24, 0.35); border-radius: 0; background: rgba(255, 248, 225, 0.35); box-shadow: none; }
-body[data-look='rustic'] .map-card b { font: 700 20px/1.2 'Cinzel', serif; letter-spacing: 1px; color: var(--rs-oxblood); }
-body[data-look='rustic'] .map-card small, body[data-look='rustic'] .map-blurb { font-size: 16px; color: var(--muted); }
-body[data-look='rustic'] .map-cycler button { padding: 6px 12px; font-size: 18px; }
+body[data-look='rustic'] .maps-card-title { font: 700 21px/32px 'Cinzel', serif; letter-spacing: 2px; color: var(--rs-oxblood); }
+body[data-look='rustic'] .map-list::-webkit-scrollbar-thumb { background: #a8936a; border-radius: 0; }
+body[data-look='rustic'] .map-row { margin: 0; padding: 0 12px; border: 1px solid rgba(46, 36, 24, 0.25); border-radius: 0; background: rgba(255, 248, 225, 0.3); box-shadow: none; }
+body[data-look='rustic'] .map-row:hover, body[data-look='rustic'] .map-row.shown { background: rgba(255, 248, 225, 0.6); border-color: rgba(46, 36, 24, 0.5); }
+body[data-look='rustic'] .map-row[aria-selected='true'] { border: 1px solid var(--rs-oxblood); box-shadow: inset 3px 0 0 var(--rs-oxblood); }
+body[data-look='rustic'] .map-row[aria-selected='true'] .map-row-name { color: var(--rs-oxblood); }
+body[data-look='rustic'] .map-row-name { font: 700 17px/1.15 'Cinzel', serif; letter-spacing: 1px; color: var(--rs-ink); }
+body[data-look='rustic'] .map-row-look { font: italic 400 15px/1.25 'Alegreya', serif; letter-spacing: 0; text-transform: none; color: var(--rs-pine); }
+body[data-look='rustic'] .map-row-meta { font: 400 15px/1.25 'Alegreya', serif; }
+body[data-look='rustic'] .map-detail b { font: 700 20px/1.2 'Cinzel', serif; letter-spacing: 1px; color: var(--rs-oxblood); }
+body[data-look='rustic'] .map-detail small, body[data-look='rustic'] .map-blurb { font-size: 16px; line-height: 1.3; color: var(--muted); }
 
 /* Keypad */
 body[data-look='rustic'] .device { border-radius: 0; }

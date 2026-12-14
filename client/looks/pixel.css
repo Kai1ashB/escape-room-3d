@@ -61,10 +61,16 @@ body[data-look='pixel'] .title-mark { width: 136px; height: 16px; border-radius:
 body[data-look='pixel'] .game-title { font: 400 26px/1.45 'Press Start 2P', monospace; color: var(--yellow); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 4px 4px 0 var(--coral); filter: none; }
 body[data-look='pixel'] .byline { font: 400 26px 'VT323', monospace; letter-spacing: 0; color: var(--teal); margin-top: -4px; }
 body[data-look='pixel'] .row input { letter-spacing: 6px; }
-body[data-look='pixel'] .map-card { border: none; border-radius: 0; background: var(--navy); box-shadow: 0 -3px var(--teal), 0 3px var(--teal), -3px 0 var(--teal), 3px 0 var(--teal); }
-body[data-look='pixel'] .map-card b { font: 400 13px/1.6 'Press Start 2P', monospace; color: var(--yellow); }
-body[data-look='pixel'] .map-card small, body[data-look='pixel'] .map-blurb { font-size: 18px; color: var(--muted); }
-body[data-look='pixel'] .map-cycler button { padding: 10px 12px; font-size: 14px; }
+body[data-look='pixel'] .maps-card-title { font: 400 13px/32px 'Press Start 2P', monospace; color: var(--yellow); }
+body[data-look='pixel'] .map-list::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 0; }
+body[data-look='pixel'] .map-row { margin: 0; padding: 0 12px; border: none; border-radius: 0; background: var(--navy); box-shadow: none; }
+body[data-look='pixel'] .map-row:hover, body[data-look='pixel'] .map-row.shown { background: #262a48; box-shadow: 0 -3px var(--teal), 0 3px var(--teal), -3px 0 var(--teal), 3px 0 var(--teal); }
+body[data-look='pixel'] .map-row[aria-selected='true'] { background: #262a48; box-shadow: 0 -3px var(--yellow), 0 3px var(--yellow), -3px 0 var(--yellow), 3px 0 var(--yellow); }
+body[data-look='pixel'] .map-row-name { font: 400 11px/1.5 'Press Start 2P', monospace; }
+body[data-look='pixel'] .map-row-look { font: 400 18px/1 'VT323', monospace; letter-spacing: 0; color: var(--teal); }
+body[data-look='pixel'] .map-row-meta { font: 400 18px/1 'VT323', monospace; }
+body[data-look='pixel'] .map-detail b { font: 400 13px/1.6 'Press Start 2P', monospace; color: var(--yellow); }
+body[data-look='pixel'] .map-detail small, body[data-look='pixel'] .map-blurb { font-size: 18px; line-height: 1.1; color: var(--muted); }
 
 /* Keypad */
 body[data-look='pixel'] .device { border-radius: 0; }

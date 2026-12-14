@@ -14,7 +14,7 @@
       <div class="panel title-card">
         <div class="title-mark" aria-hidden="true"></div>
         <h1 class="game-title">Multiplayer<br />Escape Rooms</h1>
-        <p class="byline"><sub>by KDB</sub></p>
+        <p class="byline"><sub>by Kai1ashB</sub></p>
         <label class="field">
           <span>Your name</span>
           <input id="name" maxlength="20" autocomplete="off" spellcheck="false" />
@@ -26,19 +26,6 @@
           <button id="join-invited" class="primary">Join room</button>
         </div>
         <div id="join-normal">
-          <!-- Which map a new room plays -->
-          <div id="map-picker" class="field">
-            <span>Map</span>
-            <div class="map-cycler">
-              <button type="button" id="map-prev" aria-label="Previous map">‹</button>
-              <div class="map-card">
-                <b id="map-title"></b>
-                <small id="map-meta"></small>
-              </div>
-              <button type="button" id="map-next" aria-label="Next map">›</button>
-            </div>
-            <small id="map-blurb" class="map-blurb"></small>
-          </div>
           <button id="create" class="primary">Create a room</button>
           <div class="divider"><span>or join a friend</span></div>
           <div class="row">
@@ -47,6 +34,16 @@
           </div>
         </div>
         <p id="lobby-status" class="status"></p>
+      </div>
+      <!-- Which map a new room plays: hover a map to preview it, click to choose it -->
+      <div id="map-picker" class="panel maps-card">
+        <h3 class="maps-card-title">Choose a map</h3>
+        <div id="map-list" class="map-list" role="listbox" tabindex="0" aria-label="Maps"></div>
+        <div class="map-detail">
+          <b id="map-title"></b>
+          <small id="map-meta"></small>
+          <p id="map-blurb" class="map-blurb"></p>
+        </div>
       </div>
     </div>
 
