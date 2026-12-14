@@ -110,12 +110,12 @@ Pip was in the middle."*
 
 ## The places
 
-The figures are about a twelfth of real size (a figure's eye is 1.6 units up, so one unit is
-about 8 cm of the real room). The room is 34 by 28 units (x −17 to 17, z −14 to 14), 22 high.
+The figures are toy-sized: a figure's eye is 1.6 units up, and one unit is about 12 cm of the
+real room. The room is 34 by 28 units (x −17 to 17, z −14 to 14), 20 high.
 North is the window.
 
 ```
-                     north: the window over the rooftops (sill at 8), radiator below
+                     north: the window over the rooftops (sill at 6.4), radiator below
    ┌───────────────────────────────────────────────────────────────┐ z = −14
    │ DESK (top 6)                    window          BED (top 4)     │
    │  lamp + cord, Pip, the tin,                     pillows by the  │
@@ -149,8 +149,9 @@ North is the window.
 - **The Bookshelf** next to it, with Gran's **photo album** on the bottom shelf.
 - **Gull Cottage**, Gran's dolls' house, against the south wall: a copy of her real cottage, big
   enough to walk through. Parlour and kitchen downstairs, bedroom upstairs, an attic under the
-  roof. The parlour has a **music box**; the waterwheel on its side lifts marbles to the roof,
-  where the **gull's perch** is empty. Toy blocks stacked beside it make steps to the eaves.
+  roof. The parlour has a **music box**; the waterwheel just east of the cottage lifts marbles to
+  the roof, where the **gull's perch** is empty. Toy blocks stacked outside its west wall make
+  steps up to the bedroom.
 - **The Bed** (north-east, top at 4), soft and bouncy. Its pillows are by the window, and a good
   bounce reaches the **windowsill**, where Juno left the gull beside her drawing of it.
 - **The Chest** at the foot of the bed, with Mum's note. A groove in the floorboards runs from

@@ -11,7 +11,7 @@ What's planned next, in rough order. Check items off as they land.
 ## Now
 
 - [x] **Explore visual styles**: eight looks prototyped (blueprint, papercraft, candy clay, pixel retrotech, rustic adventure, comic pop, sunset lo-fi, atomic lounge).
-- [x] **Five more styles** for the next maps: Chapel Glass, Ukiyo-e Woodblock, Film Noir, Abyssal Bioluminescence and Art Deco Gilt (`design/style-explore/sheets/`).
+- [x] **Five more styles** for the next maps: Nouveau Glass (first sketched as Chapel Glass), Ukiyo-e Woodblock, Film Noir, Abyssal Bioluminescence and Art Deco Gilt (`design/style-explore/sheets/`).
 - [x] **Blob characters with personality**, drawn in each map's look (the Sunset Lo-fi blob for now: faceted, line eyes, pink headphones). A bouncy hop when walking, a goofy wobble when sprinting, blinking, crouch squash, and a mouth that moves while talking on voice chat.
 - [x] **One accessory per player**: scarf, monocle, glasses, shades, bow tie, bandana, mustache, top hat, bow, flower, sprout, medal or blush, picked with a live preview in the lobby or pause menu.
 - [x] **Sunset Lo-fi as the main theme** everywhere: title screen, lobby, pause menu, HUD, keypad and chat, plus the current room (sunset window, string lights, neon sign). Graphics setting (Auto, High or Low) and an optional frame-rate counter in the pause menu.
@@ -28,6 +28,8 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Hollow Pine with teams of 3 and of 6 to 8: time each act, check the 8.5/10 rating.
 - [x] **Sixth map: Ink & Tide** (3 to 8 players, difficulty 8/10, about 50 minutes), in the Ukiyo-e Woodblock look. Design in `design/maps/06-ink-and-tide.md`.
 - [ ] Playtest Ink & Tide with teams of 3 and of 6 to 8: time each act and the four-pass print, check the 8/10 rating.
+- [x] **Seventh map: Small Hours** (1 to 6 players, difficulty 7/10, about 40 minutes), in a polished Candy Clay look. Design in `design/maps/07-small-hours.md`.
+- [ ] Playtest Small Hours solo and with teams of 3 to 6: time each act and the Good-Night Machine, check the 7/10 rating.
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
@@ -40,15 +42,15 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide and the Practice Room so far); hovering or clicking a map previews its look. More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours and the Practice Room so far); hovering or clicking a map previews its look. More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide). Still to use: Comic Pop, Atomic Lounge, Candy Clay Toybox, Chapel Glass, Film Noir, Abyssal Bioluminescence, Art Deco Gilt.
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours). Still to use: Comic Pop, Atomic Lounge, Nouveau Glass, Film Noir, Abyssal Bioluminescence, Art Deco Gilt.
 
 ## Later
 
-- [ ] **Flashlights in the game** for the dark looks (Chapel Glass, Abyssal Bioluminescence): F toggles your own beam, everyone sees each other's cone, and a map can hide clues that only show under a beam. Prototyped in `design/style-explore/looks/flashlight.js`.
+- [ ] **Flashlights in the game** for the dark looks (Nouveau Glass, Abyssal Bioluminescence): F toggles your own beam, everyone sees each other's cone, and a map can hide clues that only show under a beam. Prototyped in `design/style-explore/looks/flashlight.js`.
 
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 
