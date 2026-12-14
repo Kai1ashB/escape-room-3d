@@ -114,6 +114,23 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Rustic: an old felt blob, the colour faded toward brown, with a stitched patch and two
+  // mismatched button eyes (no hat, so it never fights a head accessory)
+  rustic(rig, color) {
+    const felt = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#6b5a48'), 0.3), roughness: 1 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 5, 10), felt, rig, [0, CENTRE, 0]);
+    const a = 0.9, r = RADIUS + 0.004;
+    const patchMat = mat(new THREE.Color(color).lerp(new THREE.Color('#3a2c22'), 0.55).getStyle(), { roughness: 1 });
+    mesh(new THREE.BoxGeometry(0.15, 0.15, 0.015), patchMat, rig, [Math.sin(a) * r, 0.62, -Math.cos(a) * r], [0, Math.PI - a, 0.12]);
+    const thread = mat('#d9c48f', { roughness: 1 });
+    for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(0.012, 0.035, 0.01), thread, rig, [Math.sin(a - 0.24) * (r + 0.008), 0.56 + i * 0.04, -Math.cos(a - 0.24) * (r + 0.008)], [0, Math.PI - a, 0.5]);
+    const button = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.1 });
+    const eyes = [[-1, 0.042, '#2a1d14'], [1, 0.036, '#3b2a1e']].map(([s, size, c]) => mesh(new THREE.CylinderGeometry(size, size, 0.02, 12), button(c), rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)], [Math.PI / 2, 0, 0]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.1, 0.018, 0.01), mat('#2a1d14', { roughness: 1 }), rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
 };
 const bpLine = new THREE.LineBasicMaterial({ color: '#eaf4ff', transparent: true, opacity: 0.45 });
 const bpFills = new Map();

@@ -18,4 +18,10 @@ Shipping: commits authored by Kai1ashB only, no AI mentions/trailers; branch -> 
 - [ ] ship + live check + final report
 
 ## Notes
-- paper: design, data, rules, tests, world, textures, sounds, client, paper look (css/fonts/character style/emote bubble) written. Next: e2e (scratchpad/pm/pm-e2e.cjs), text audit, screenshots, README/ROADMAP rows, then the rustic map.
+- paper (Paper Moon): everything written. e2e scratchpad/pm/pm-e2e.cjs nearly all passing (fixed: items on the
+  folding table / letterbox act as the place; moon string no longer blocks the hook). Left: final e2e pass,
+  text audit, README/ROADMAP rows.
+- rustic (Hollow Pine): design, data, rules, tests, textures, world, sounds, client, rustic.css, Cinzel/Alegreya,
+  'rustic' character style (felt + patch + button eyes), emote bubble, LOADER all written; screenshots look right.
+  e2e scratchpad/hp/hp-e2e.cjs (3 players) being run. Left: fix e2e failures, text audit, README/ROADMAP.
+- Nothing of either map committed yet beyond Paper Moon's first commits (commit both before shipping).

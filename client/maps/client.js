@@ -29,6 +29,7 @@ const LOADERS = {
   'player-two': () => import('./player-two/client.js'),
   'drawn-in': () => import('./drawn-in/client.js'),
   'paper-moon': () => import('./paper-moon/client.js'),
+  'hollow-pine': () => import('./hollow-pine/client.js'),
 };
 
 export async function loadMap(id, ctx) {
