@@ -8,10 +8,10 @@ export const ROOM_NAMES = { post: 'the Trading Post', smithy: 'the Smithy', offi
 // The horses Silas shod, in the order their shoes hang on his board
 export const HORSES = [
   { name: 'Ironside', owner: 'Silas', foaled: 1870, nails: 7, note: 'Silas\'s dray. Pulls like a train, eats like two.' },
-  { name: 'Clover', owner: 'Agnes', foaled: 1882, nails: 5, note: 'Agnes\'s. Sweet, idle, fond of sugar.' },
+  { name: 'Clover', owner: 'Agnes', foaled: 1882, nails: 8, note: 'Agnes\'s. Sweet, idle, fond of sugar.' },
   { name: 'Duchess', owner: 'Josiah', foaled: 1877, nails: 4, note: 'Josiah\'s mare. Bites.' },
-  { name: 'Sable', owner: 'Agnes', foaled: 1874, nails: 6, note: 'Agnes\'s. Carried A. up the pass, winter of \'74.' },
-  { name: 'Pepper', owner: 'Agnes', foaled: 1879, nails: 8, note: 'Agnes\'s. Steady in snow.' },
+  { name: 'Sable', owner: 'Agnes', foaled: 1874, nails: 7, note: 'Agnes\'s. Carried A. up the pass, winter of \'74.' },
+  { name: 'Pepper', owner: 'Agnes', foaled: 1879, nails: 6, note: 'Agnes\'s. Steady in snow.' },
 ];
 // Agnes's three, eldest first, as their nails: the Trading Post's padlock
 export const POST_CODE = HORSES.filter((h) => h.owner === 'Agnes').sort((a, b) => a.foaled - b.foaled).map((h) => h.nails).join('');
@@ -111,7 +111,7 @@ export const HINT_PUZZLES = [
   { id: 'horses', name: 'The Post\'s padlock', hints: [
     'The tag talks about Agnes\'s horses and Silas\'s nails. The horses are on the Smithy\'s shoeing board and in the Office\'s stud book.',
     'The stud book says whose each horse was and when it was foaled. Only three were Agnes\'s; put them eldest first and count the nails in each one\'s shoe.',
-    'Sable (1874) 6 nails, Pepper (1879) 8, Clover (1882) 5: 6 8 5.',
+    'Sable (1874) 7 nails, Pepper (1879) 6, Clover (1882) 8: 7 6 8.',
   ] },
   { id: 'ember', name: 'The Smithy\'s latch', hints: [
     'Josiah\'s last word down the wire is on the tape in the Office. Agnes\'s station code is framed in the Post.',
@@ -156,7 +156,16 @@ export const HINT_PUZZLES = [
 ];
 export const hintPuzzle = (id) => HINT_PUZZLES.find((h) => h.id === id) ?? null;
 export const itemName = (id) => ITEMS[id]?.name ?? id;
-// The station clock: 11:00 PM when the telegraph wakes
+// The coach is the timer: its lamps climb out of the valley and reach the Fork after 45 minutes
+// (then wait there, so nothing is lost: the coach just looks closer and closer)
+export const COACH_MILES = 6;
+export const COACH_MINUTES = 45;
+export const coachMiles = (ms) => Math.max(0, COACH_MILES * (1 - ms / (COACH_MINUTES * 60000)));
+export function coachText(ms) {
+  const miles = coachMiles(ms);
+  return miles > 0 ? `COACH ${miles.toFixed(1)} MI OUT` : 'COACH AT THE FORK';
+}
+// The station clock (a prop): 11:00 PM when the telegraph wakes
 export const CLOCK_MINUTES = 60;
 export function clockText(ms) {
   const mins = Math.floor(ms / 60000);

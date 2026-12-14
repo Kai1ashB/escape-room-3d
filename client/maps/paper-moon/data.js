@@ -59,7 +59,7 @@ export const STAMPS = [
 
 // Things you can carry, and where each one lives
 export const ITEMS = {
-  scissors: { name: 'paper scissors', home: 'basket', note: 'Marigold\'s little paper scissors. For dashed lines: dashed lines cut.' },
+  scissors: { name: 'paper scissors', home: 'basket', note: 'Little paper scissors. For dashed lines: dashed lines cut.' },
   'paper-key': { name: 'paper key', home: 'card', note: 'A key cut from the punch-out card.' },
   'letter-thimble': { name: 'letter to Miss Thimble', home: 'post-bag', note: 'A letter addressed in round handwriting: "Miss Thimble". No house number.' },
   'letter-bramble': { name: 'letter to Mrs Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs Bramble". No house number.' },
@@ -67,7 +67,7 @@ export const ITEMS = {
   'letter-wick': { name: 'letter to Mr Wick', home: 'post-bag', note: 'A letter with a wax seal: "Mr Wick". No house number.' },
   'hoot-reply': { name: 'reply from Professor Hoot', home: 'letterbox-3', note: '' },
   'moon-paper': { name: 'silver moon paper', home: 'tower', note: 'A square of silver paper, printed very faintly with six lettered lines, A to F.' },
-  diagram: { name: 'fold diagram', home: 'tower', note: 'Four strips torn from Marigold\'s notes, shuffled.' },
+  diagram: { name: 'fold diagram', home: 'tower', note: 'Four strips torn from the moon-maker\'s notes, shuffled.' },
   moon: { name: 'paper moon', home: 'fold-table', note: 'A crescent moon, folded from silver paper. It wants to be up in the sky.' },
 };
 // Hidden until a puzzle gives them out
@@ -75,11 +75,11 @@ export const HIDDEN_ITEMS = ['scissors', 'paper-key', 'hoot-reply', 'moon-paper'
 
 export const STORY = {
   letter: [
-    'My dear reader,',
-    'This is the last book I\'ll ever make, and I never finished it. The moon is missing from the final page, so the story can\'t end and the book won\'t close.',
-    'Everything you need is in the book. Lift the flaps. Pull the tabs. Dotted lines fold; dashed lines cut. A dash folds towards you (a valley); a dash-and-dot folds away (a mountain).',
-    'Help the fox find the moon-maker, fold her a new moon, and write the last line. Then the book will close, and you\'ll be home in time for bed.',
-    'With love, Marigold Finch',
+    'Psst. Reader. Down here, by your shoe.',
+    'A moth got onto the shelf last night and nibbled the moon clean out of the last page. Now the story can\'t end, the fox can\'t sleep, and the book won\'t close (with you in it).',
+    'Everything you need is in here. Lift the flaps. Pull the tabs. Dotted lines fold; dashed lines cut. A dash folds towards you (a valley); a dash-and-dot folds away (a mountain).',
+    'Help the fox find the moon-maker, fold a new moon, and write the last line. Then the book closes, and you\'re back in bed.',
+    'Yours, from the spine · the Bookworm (I can help if you get stuck: just ask me)',
   ],
   page1: [
     'Fox and the Paper Moon',

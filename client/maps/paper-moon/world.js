@@ -223,7 +223,7 @@ export function buildWorld() {
     g.font = `800 ${h * 0.36}px "Fraunces", serif`; g.fillStyle = PAL.peach; g.textAlign = 'center';
     g.fillText('Fox and the Paper Moon', w / 2, h * 0.48, w * 0.94);
     g.font = `${h * 0.2}px "Patrick Hand", cursive`; g.fillStyle = PAL.ink;
-    g.fillText('a pop-up book by Marigold Finch', w / 2, h * 0.8, w * 0.9);
+    g.fillText('a pop-up book', w / 2, h * 0.8, w * 0.9);
   }, { ppm: 160 });
   // side-wall hills (cut paper layered on the book's edges)
   for (const [x, face] of [[-6.98, 'e'], [6.98, 'w']]) {
@@ -265,7 +265,7 @@ export function buildWorld() {
   m.gateBlock = blocker([GATE.x0, 0, 1.9], [GATE.x1, 2.4, 2.1]);
   anchor('gate-lock', [GATE.x0 + 1.15, 1.02, 1.9], [Math.PI / 2, 0, 0]);
 
-  // Marigold's letter on a little stand where you arrive
+  // The bookworm's note on a little stand where you arrive
   deco([-1.55, 0, 6.05], [-1.45, 1.0, 6.15], COL.wood);
   const letter = sheet(0.62, 0.8, [-1.5, 1.35, 6.15], [-0.25, 0, 0], drawLetter, { ppm: 700 });
   touch(letter, 'letter');
@@ -541,7 +541,7 @@ export function buildWorld() {
   // ---------- Spread 3 · The Hilltop ----------
   {
     const Y = HILL_Y;
-    // Marigold's folding table
+    // The folding table
     box([-2.2, Y, -6.3], [-0.8, Y + 0.78, -5.5], COL.wood);
     m.foldTable = box([-2.3, Y + 0.78, -6.4], [-0.7, Y + 0.82, -5.4], '#ecd1ab');
     touch(m.foldTable, 'fold-table');

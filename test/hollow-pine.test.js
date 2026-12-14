@@ -4,7 +4,7 @@ import { createRoom, addPlayer, removePlayer, interact, MAX_PLAYERS } from '../c
 import { availableHints, heldBy, skipTo, info, panWeight, scaleTilt, doorOpen, HOLD_TARGETS } from '../client/maps/hollow-pine/rules.js';
 import {
   HORSES, POST_CODE, SMITHY_WORD, OFFICE_TIME, TIMETABLE, CHALKBOARD, CODE, encode, TAPE_1, TAPE_2, NUGGET_OZ, WEIGHTS,
-  TRUNK_WORD, SIGNALS, RIGHT_SIGNAL, STORY, HINT_PUZZLES, ITEMS, clockText,
+  TRUNK_WORD, SIGNALS, RIGHT_SIGNAL, STORY, HINT_PUZZLES, ITEMS, clockText, coachText,
 } from '../client/maps/hollow-pine/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
@@ -29,7 +29,7 @@ test('the answers in the data hang together', () => {
   // The Post: Agnes's three horses, eldest first, as nails
   const agnes = HORSES.filter((h) => h.owner === 'Agnes');
   assert.equal(agnes.length, 3);
-  assert.equal(POST_CODE, '685');
+  assert.equal(POST_CODE, '768');
   assert.notEqual(HORSES.filter((h) => h.owner === 'Agnes').map((h) => h.nails).join(''), POST_CODE, 'board order is not the answer');
   assert.notEqual([...agnes].sort((a, b) => a.name.localeCompare(b.name)).map((h) => h.nails).join(''), POST_CODE, 'nor is A-Z');
   assert.equal(new Set(HORSES.map((h) => h.foaled)).size, HORSES.length);
@@ -67,6 +67,10 @@ test('the answers in the data hang together', () => {
   for (const hp of HINT_PUZZLES) assert.equal(hp.hints.length, 3, hp.id);
   assert.equal(clockText(0), '11:00 PM');
   assert.equal(clockText(61 * 60000), '12:01 AM');
+  // the HUD's timer is the coach climbing the pass, not a clock
+  assert.equal(coachText(0), 'COACH 6.0 MI OUT');
+  assert.equal(coachText(22.5 * 60000), 'COACH 3.0 MI OUT');
+  assert.equal(coachText(50 * 60000), 'COACH AT THE FORK');
 });
 
 test('players split three ways in Act 1; the clock starts with the third; the yard later', () => {
@@ -87,7 +91,7 @@ test('Act 1: each door takes its own code; all three open the yard', () => {
   const { p, go } = setup();
   no(go('p0', 'door', { door: 'post', code: '123' }), 'wrong-code');
   no(go('p0', 'door', { door: 'post', code: '12' }), 'bad-code');
-  ok(go('p0', 'door', { door: 'post', code: '6 8 5' }));
+  ok(go('p0', 'door', { door: 'post', code: '7 6 8' }));
   no(go('p1', 'door', { door: 'smithy', code: 'AMBER' }), 'wrong-code');
   ok(go('p1', 'door', { door: 'smithy', code: 'ember' }));
   assert.equal(p.act, 1);

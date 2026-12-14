@@ -1,4 +1,4 @@
-// Paper Moon's drawings, all made in code on canvases: Marigold's letter, the printed pages, the
+// Paper Moon's drawings, all made in code on canvases: the bookworm's note, the printed pages, the
 // flap creatures, the punch-out keys and the keyhole, the Village News, the volvelle clock, the
 // fold diagram and the last page. Cream cardstock, peach, mint and butter yellow; Fraunces for
 // print and Patrick Hand for handwriting. The close-up panels draw the same pictures bigger.
@@ -329,7 +329,7 @@ export function drawStrip(g, w, h, i) {
 // The whole diagram as found: the four strips, shuffled
 export function drawDiagram(g, w, h) {
   card(g, w, h, PAL.paper);
-  write(g, 'How to fold a moon · M.F.', w / 2, h * 0.07, { size: h * 0.05, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
+  write(g, 'How to fold a moon · P. Hoot', w / 2, h * 0.07, { size: h * 0.05, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
   const sh = h * 0.19;
   STRIP_ORDER.forEach((idx, k) => {
     const y = h * 0.12 + k * (sh + h * 0.025);

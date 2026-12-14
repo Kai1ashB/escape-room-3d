@@ -366,7 +366,7 @@ export function createMap(ctx) {
     const u = obj.userData.via ?? obj.userData;
     const held = carrying();
     switch (u.id) {
-      case 'letter': return 'E · Read the letter';
+      case 'letter': return 'E · Read the bookworm\'s note';
       case 'page': return `E · Read page ${u.page === 2 ? 3 : 1} of the story`;
       case 'flap': { const f = FLAPS.find((x) => x.id === u.flap); return p.flaps[u.flap] ? `E · Look under ${f.name} · E again to lower it` : `E · Lift ${f.name}`; }
       case 'basket':
@@ -459,7 +459,7 @@ export function createMap(ctx) {
     const u = obj.userData.via ?? obj.userData;
     const held = carrying();
     switch (u.id) {
-      case 'letter': play('pm-paper', null, { volume: 0.4 }); return readLines('A letter, tucked into the book', STORY.letter);
+      case 'letter': play('pm-paper', null, { volume: 0.4 }); return readLines('A note from the bookworm', STORY.letter);
       case 'page': play('pm-paper', null, { volume: 0.4 }); return u.page === 2 ? readLines('Fox and the Paper Moon · page 3', STORY.page2) : readLines('Fox and the Paper Moon · page 1', STORY.page1.slice(1));
       case 'flap': return act('flap', { flap: u.flap }).then((r) => { if (r?.ok && r.up) setTimeout(() => peekFlap(u.flap), 350); });
       case 'basket':
@@ -510,7 +510,7 @@ export function createMap(ctx) {
         if (held === 'moon-paper') return act('put', { place: 'fold-table' });
         if (itemAt(p, 'fold-table') === 'moon-paper') return openFold();
         if (itemAt(p, 'fold-table') === 'moon' && !held) return act('take', { item: 'moon' });
-        return ctx.toast(p.folded ? 'Marigold\'s folding table, with a few silver scraps.' : 'Marigold\'s folding table. Nothing on it yet.');
+        return ctx.toast(p.folded ? 'The folding table, with a few silver scraps.' : 'The folding table. Nothing on it yet.');
       case 'hook':
         if (held === 'moon') return act('put', { place: 'hook' });
         return ctx.toast(p.items.moon === 'hook' ? 'The moon hangs on the hook. Now the tab.' : 'A little hook on a string that runs all the way up to the dotted moon in the sky.');
@@ -661,7 +661,7 @@ export function createMap(ctx) {
       top.append(canvas(480, 480, drawMoonPaper, 'max-width:220px;box-shadow:none'));
       if (carrying() === 'diagram') top.append(canvas(720, 960, drawDiagram, 'max-width:300px'));
       b.append(top);
-      if (carrying() !== 'diagram') b.append(h('p', { class: 'note', textContent: 'The silver square has six faint lines, A to F. Marigold\'s fold diagram would help: carry it here and it shows beside the paper.' }));
+      if (carrying() !== 'diagram') b.append(h('p', { class: 'note', textContent: 'The silver square has six faint lines, A to F. The fold diagram would help: carry it here and it shows beside the paper.' }));
       const rows = h('div');
       const draw = () => rows.replaceChildren(...steps.map((s, i) => h('div', { style: 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;justify-content:center' },
         h('b', { textContent: `Fold ${i + 1}`, style: 'min-width:62px' }),
@@ -773,7 +773,7 @@ export function createMap(ctx) {
           'And under her paper moon, the little fox was finally HOME.',
           { text: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, stat: true },
           n ? `${n} hint${n === 1 ? '' : 's'} from the bookworm` : 'No hints: the bookworm slept through it',
-          'The book closes softly. On the inside of the back cover, in round handwriting: "Thank you, reader. Sleep well. · M.F."',
+          'The book closes softly. The bookworm pokes out of the spine: "Not a moth in sight. Thank you, reader. Sleep well."',
         ],
         delay: 4000,
       };

@@ -12,7 +12,7 @@ import {
   drawAgnesNote, COACH_PATH, flashes, PAL,
 } from './textures.js';
 import {
-  ITEMS, STORY, HINT_PUZZLES, ROOM_NAMES, TAPE_1, TAPE_2, COAL_STRIKES, HOIST_SECONDS, WEIGHTS, NUGGET_OZ, hintPuzzle, itemName, clockText, CLOCK_MINUTES,
+  ITEMS, STORY, HINT_PUZZLES, ROOM_NAMES, TAPE_1, TAPE_2, COAL_STRIKES, HOIST_SECONDS, WEIGHTS, NUGGET_OZ, hintPuzzle, itemName, clockText, coachText, COACH_MINUTES,
 } from './data.js';
 import { heldBy, itemAt, itemsAt, ironHot, panWeight, scaleTilt, availableHints, createPuzzle, info, doorOpen } from './rules.js';
 
@@ -419,7 +419,7 @@ export function createMap(ctx) {
     m.sounder.position.y = p.tower && !p.won ? 0.16 + (Math.sin(t * 31) > 0.3 ? 0.008 : 0) : 0.16;
     // The coach's lamps crawl up the pass
     if (!p.tower) {
-      const k = Math.min(1, elapsed() / (CLOCK_MINUTES * 60000 * 0.75));
+      const k = Math.min(1, elapsed() / (COACH_MINUTES * 60000));
       const a = COACH_PATH.start, b = COACH_PATH.fork;
       placeCoach([a[0] + (b[0] - a[0]) * k * 0.9, a[1] + (b[1] - a[1]) * k * 0.9]);
     } else {
@@ -856,7 +856,7 @@ export function createMap(ctx) {
         status = need ? `WAITING FOR ${need} MORE TRAVELLER${need === 1 ? '' : 'S'}` : ACT[p.act];
       } else {
         const ms = Math.max(0, hostNow - s.startedAt);
-        status = `${clockText(ms)} · ${ACT[p.act]}${ms >= CLOCK_MINUTES * 60000 ? ' · THE COACH IS CLOSE' : ''}`;
+        status = `${coachText(ms)} · ${ACT[p.act]}`;
       }
       const held = carrying();
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> put back` : holding ? `Holding ${HOLDS[holding]}… (keep E held)` : '';

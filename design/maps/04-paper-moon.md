@@ -18,24 +18,29 @@
 
 ## The story
 
-**Bedtime, the night the parcel came.** **Marigold Finch** made pop-up books for sixty years.
-Her last one is *Fox and the Paper Moon*, about a little fox who looks up one evening and finds
-the moon gone, with only a dotted outline where it used to be. Marigold mailed you the only
-copy, wrapped in brown paper, with a letter tucked inside the cover.
+**Bedtime, and a moth got onto the shelf.** *Fox and the Paper Moon* is a pop-up bedtime book
+about a little fox who looks up one evening and finds the moon gone, with only a dotted outline
+where it used to be. Last night a moth nibbled the moon clean out of the final page, so the story
+can't end.
 
-You open it in bed. The first spread rises off the page with a papery *fwump*, and the next
+You open the book in bed. The first spread rises off the page with a papery *fwump*, and the next
 thing you know you're standing in it: cut-paper hills, a scalloped mint bunting for a sky, a
 sun the colour of butter, and a small orange fox sitting by a paper pond looking sad. You're
 paper too.
 
-The letter is pinned to a stand right where you landed:
+A note is pinned to a stand right where you landed, from the **bookworm** who lives in the spine
+(and gives hints later):
 
-> *"My dear reader, this is the last book I'll ever make, and I never finished it. The moon is
-> missing from the final page, so the story can't end and the book won't close. Everything you
-> need is in the book. Lift the flaps. Pull the tabs. Dotted lines fold; dashed lines cut. A
-> dash folds towards you (a valley); a dash-and-dot folds away (a mountain). Help the fox find
-> the moon-maker, fold her a new moon, and write the last line. Then the book will close and
-> you'll be home in time for bed. With love, Marigold Finch"*
+> *"Psst. Reader. Down here, by your shoe. A moth got onto the shelf last night and nibbled the
+> moon clean out of the last page. Now the story can't end, the fox can't sleep, and the book
+> won't close (with you in it). Everything you need is in here. Lift the flaps. Pull the tabs.
+> Dotted lines fold; dashed lines cut. A dash folds towards you (a valley); a dash-and-dot folds
+> away (a mountain). Help the fox find the moon-maker, fold a new moon, and write the last line.
+> Then the book closes, and you're back in bed. Yours, from the spine · the Bookworm"*
+
+Unlike the other maps, nobody is missing and nothing is a farewell: no absent maker, no
+unfinished life's work. It's a small, cosy mishap inside a story, put right from the inside, and
+the moon-maker is one of the book's own characters (Professor Hoot).
 
 ### Why it works for one player
 
@@ -48,8 +53,8 @@ roofs and read the fold diagram aloud to whoever is folding.
 
 The new moon rides up its string into the dotted outline and lights the sky. The fox trots up
 the hill and curls up in her den. You write the last word of the story, the book closes with a
-soft *fwump*, and you're sitting on your bed holding it. On the cover, under Marigold's name, a
-new line has appeared: *"and finished by a friend."* The end card shows your time and the hints
+soft *fwump*, and you're sitting on your bed holding it. The bookworm pokes out of the spine:
+*"Not a moth in sight. Thank you, reader. Sleep well."* The end card shows your time and the hints
 you used.
 
 ---
@@ -73,7 +78,7 @@ run from south to north. 14 m wide (x −7 to 7), 16 m deep (z −8 to 8).
    │ MEADOW   flaps: bush, rock, log, lily pad, haystack, │
    │          cloud    picnic basket   punch-out card    │
    │ the printed page        pond + fox     bookworm     │
-   │                  Marigold's letter (start)          │
+   │                  the bookworm's note (start)       │
    └────────────────────────────────────────────────────┘
                          south
 ```
@@ -91,7 +96,7 @@ run from south to north. 14 m wide (x −7 to 7), 16 m deep (z −8 to 8).
   wall: it stands up when the clock tower strikes.
 - **The Hilltop** (spread 3, z −8 to −4, 1.8 m up). The **night-sky page** stands behind it
   with the moon's dotted outline. A **moon hook** on a string runs up to it, worked by a
-  **MOONRISE pull-tab**. Marigold's **folding table**, the fox's **den**, and **the last page**
+  **MOONRISE pull-tab**. the **folding table**, the fox's **den**, and **the last page**
   on a lectern, with the story's final line left blank.
 - **The bookworm.** A paper bookworm pokes out of each spread. Ask it for hints: a nudge, a
   clue, then the answer, shared with everyone. Hints are free; the end card counts them.
@@ -104,7 +109,7 @@ Seven puzzles in three acts. The answers are in the table under *Answers*.
 
 ### Act 1 · The Meadow (about 10 min)
 
-#### 1. Marigold's letter (intro)
+#### 1. The bookworm's note (intro)
 The rules of the book (above). It teaches flaps, tabs, the two fold lines and the goal.
 
 #### 2. Flap Friends
@@ -115,7 +120,7 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
   are the fox's friends (a hedgehog, a frog, a snail); three are not (a mouse, a beetle, a
   robin). The creatures aren't labelled: you match them to the page's descriptions.
 - **The basket:** three dials, and a tag: *"Three friends, in the order she asked them."*
-- **Answer:** hedgehog 3, frog 8, snail 5: **3 8 5**. The basket holds Marigold's **paper
+- **Answer:** hedgehog 3, frog 8, snail 5: **3 8 5**. The basket holds a pair of **paper
   scissors**, and inside the lid is a gold stamp: **H · p.1**.
 
 #### 3. The Punch-Out Key
@@ -161,12 +166,12 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
 - **The clock** is a volvelle: turn its paper wheels to set the hour and the minutes.
 - **Answer:** 8 birds and 6 × 5 minutes: **8:30**. The tower chimes and its door swings open;
   the pop-up stair along the west wall stands up. Inside the tower: a square of **silver moon
-  paper**, Marigold's **fold diagram**, and the last gold stamp: **E · p.4**.
+  paper**, Professor Hoot's **fold diagram**, and the last gold stamp: **E · p.4**.
 
 ### Act 3 · The Hilltop (about 10 min)
 
 #### 6. Fold the Moon
-- **The fold diagram** is four strips torn from Marigold's notes and shuffled. Each strip shows
+- **The fold diagram** is four strips torn from Professor Hoot's notes and shuffled. Each strip shows
   a shape before a fold, the line to fold (lettered, drawn dashed for a valley or dash-dot for
   a mountain) and the shape after.
 - **The folding table:** lay the moon paper on it and choose four folds in order, each a line

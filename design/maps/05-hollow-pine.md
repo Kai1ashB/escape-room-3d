@@ -56,8 +56,14 @@ A note in Agnes's hand is pinned up in each building:
 
 With more than three, each job has more hands and more eyes: fours and fives split up to work
 two puzzles at once (the scale and the forge, say), and big groups can station someone at every
-clue. The clock starts when the third traveller arrives; the HUD shows how many more are needed
+clue. The night starts when the third traveller arrives; the HUD shows how many more are needed
 until then.
+
+**The timer is the coach, not a clock.** The other maps count time on a clock. Here the HUD
+shows how far the doctor's coach still is from the Fork (*COACH 6.0 MI OUT*), and its two lamps
+can be watched climbing the pass through the tower window. It reaches the Fork after about 45
+minutes and waits there with its lamps swinging, so a slow team never loses, but the pressure
+is something you can see out of the window.
 
 If everyone in one building leaves during Act 1, the storm bursts all three doors open (the
 others could never reach that building's clues otherwise).
@@ -131,13 +137,13 @@ Each building's door needs a clue from both of the others.
 #### 1. Agnes's three (the Trading Post's padlock)
 - **The padlock's tag (Post):** *"My three, eldest first. Count the nails Silas drove. · A.T."*
 - **The shoeing board (Smithy):** five horseshoes on nameplates, each with its nails still in
-  it: Ironside 7, Clover 5, Duchess 4, Sable 6, Pepper 8.
+  it: Ironside 7, Clover 8, Duchess 4, Sable 7, Pepper 6.
 - **The stud book (Office):** every horse with its owner and the year it was foaled: Duchess
   (Josiah, 1877), Pepper (Agnes, 1879), Clover (Agnes, 1882), Ironside (Silas, 1870), Sable
   (Agnes, 1874; *"carried A. up the pass, winter of '74"*).
 - **Solving:** Agnes's horses are Sable, Pepper and Clover; eldest first is Sable (1874), Pepper
-  (1879), Clover (1882); their nails are 6, 8, 5.
-- **Answer: 6 8 5.**
+  (1879), Clover (1882); their nails are 7, 6, 8.
+- **Answer: 7 6 8.**
 
 #### 2. Josiah's last word (the Smithy's ring lock)
 - **The latch tag (Smithy):** *"Frozen shut. It'll give to Josiah's last word down the wire."*
