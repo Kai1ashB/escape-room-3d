@@ -151,6 +151,21 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Glass: a faceted jewel of stained glass in the player's colour, glowing a little from
+  // inside, with black lead along its facets and two bright little diamond eyes
+  glass(rig, color) {
+    const jewel = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.15, metalness: 0.1, emissive: color, emissiveIntensity: 0.35 });
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 2, 7), jewel, rig, [0, CENTRE, 0]);
+    const lead = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 20), new THREE.LineBasicMaterial({ color: '#0a0a0c' }));
+    lead.position.copy(body.position); lead.raycast = () => {};
+    rig.add(lead);
+    const bright = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.2, 1.6), toneMapped: false });
+    const eyes = [-1, 1].map((s) => mesh(new THREE.OctahedronGeometry(0.045), bright, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.98)], null, [1, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.1, 0.02, 0.01), bright, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modelling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second colour with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

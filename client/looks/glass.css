@@ -1,0 +1,144 @@
+/* Nouveau Glass: an Art Nouveau glasshouse after dark (design/style-explore/sheets/sheet-glass.png).
+   Cards are night-dark glass in a black lead frame with a thin brass line, their corners curved
+   like a whiplash (two round, two near-square); buttons are jewel-coloured panes; headings in
+   Federant (Nouveau capitals), everything else in EB Garamond. main.js sets body[data-look] to
+   the map's look (info.look in each map's rules.js). The Sunset Lo-fi variables are redefined
+   first, so feature modules (voice, audio, characters) follow. */
+body[data-look='glass'] {
+  --gl-lead: #0a0a0c; --gl-night: #14121c; --gl-night-2: #1c1a27; --gl-brass: #b8872c; --gl-amber: #f2a51a; --gl-ruby: #b3122e;
+  --gl-sapphire: #1d4fb8; --gl-emerald: #14875a; --gl-amethyst: #6b2fa0; --gl-teal: #0f8fa8; --gl-verdigris: #3f8a74; --gl-vellum: #efe3c4;
+  --plum: var(--gl-night); --plum-deep: #0d0c13; --pink: var(--gl-ruby); --peach: var(--gl-amber); --gold: var(--gl-amber);
+  --mint: var(--gl-verdigris); --lilac: #c9b8ff; --fog: var(--gl-vellum); --muted: rgba(239, 227, 196, 0.66);
+  --glass: rgba(20, 18, 28, 0.92); --glass-strong: var(--gl-night); --line: rgba(184, 135, 44, 0.45); --danger: #ff6b7d;
+  --sunset: var(--gl-amber); --title: Federant, serif; --ink: var(--gl-vellum);
+  --gl-frame: 4px solid var(--gl-lead);
+  --gl-edge: inset 0 0 0 1px var(--gl-brass);
+  --gl-curve: 46px 8px 46px 8px;
+  background: #07060b; color: var(--gl-vellum); font: 400 19px 'EB Garamond', serif;
+}
+body[data-look='glass'] b, body[data-look='glass'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls ---------- */
+body[data-look='glass'] button {
+  font: 600 18px/1.25 'EB Garamond', serif; letter-spacing: 0.3px; text-transform: none;
+  padding: 8px 16px; margin: 4px; border: 3px solid var(--gl-lead); border-radius: 4px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 42%), var(--gl-sapphire);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); filter: none; transition: filter 0.1s, transform 0.08s;
+}
+body[data-look='glass'] button:hover { filter: brightness(1.18); }
+body[data-look='glass'] button:active { transform: translateY(1px); }
+body[data-look='glass'] button:focus-visible { outline: 3px solid var(--gl-amber); outline-offset: 2px; }
+body[data-look='glass'] button:disabled { opacity: 0.45; filter: none; }
+body[data-look='glass'] button.primary { background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 42%), var(--gl-ruby); }
+body[data-look='glass'] button.ghost { background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 42%), var(--gl-emerald); }
+body[data-look='glass'] button.danger { background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 42%), var(--gl-amethyst); }
+body[data-look='glass'] input[type='text'], body[data-look='glass'] input:not([type]) {
+  font: 500 20px 'EB Garamond', serif; padding: 8px 10px; margin: 4px; border: 3px solid var(--gl-lead); border-radius: 4px;
+  background: #0d0c13; color: var(--gl-amber); box-shadow: var(--gl-edge); outline: none;
+}
+body[data-look='glass'] input::placeholder { color: rgba(239, 227, 196, 0.4); }
+body[data-look='glass'] input:not([type]):focus, body[data-look='glass'] input[type='text']:focus { box-shadow: inset 0 0 0 1px var(--gl-amber), 0 0 12px rgba(242, 165, 26, 0.35); }
+body[data-look='glass'] input[type='range'], body[data-look='glass'] input[type='checkbox'] { accent-color: var(--gl-amber); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='glass'] .screen { background: rgba(7, 6, 11, 0.5); }
+body[data-look='glass'] .panel, body[data-look='glass'] .glass {
+  border: var(--gl-frame); border-radius: var(--gl-curve); background: var(--gl-night); backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: var(--gl-edge), 0 0 50px rgba(107, 47, 160, 0.3);
+}
+body[data-look='glass'] .panel { padding: 30px 32px 26px; gap: 10px; }
+body[data-look='glass'] .panel > * { max-width: 100%; }
+body[data-look='glass'] .panel h2 { font: 400 36px/1.1 Federant, serif; letter-spacing: 0.5px; color: var(--gl-amber); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 0 16px rgba(242, 165, 26, 0.4); text-align: center; }
+body[data-look='glass'] .field, body[data-look='glass'] .check { font-size: 18px; color: var(--gl-vellum); }
+body[data-look='glass'] .note { font-size: 16px; font-style: italic; color: var(--muted); }
+body[data-look='glass'] .status { font: 600 17px 'EB Garamond', serif; color: var(--gl-amber); }
+body[data-look='glass'] .divider { font: 400 15px Federant, serif; letter-spacing: 1px; color: var(--gl-brass); }
+body[data-look='glass'] .divider::before, body[data-look='glass'] .divider::after { height: 0; background: none; border-top: 1px solid var(--gl-brass); }
+body[data-look='glass'] .panel::-webkit-scrollbar-thumb { background: var(--gl-brass); border-radius: 4px; }
+body[data-look='glass'] .seg { border: 3px solid var(--gl-lead); border-radius: 6px; padding: 2px; background: #0d0c13; box-shadow: var(--gl-edge); }
+body[data-look='glass'] .seg button { margin: 0; padding: 6px 0; font-size: 15px; background: transparent; color: var(--gl-vellum); border: none; box-shadow: none; text-shadow: none; }
+body[data-look='glass'] .seg button[aria-checked='true'] { background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 42%), var(--gl-teal); color: #fff; }
+
+/* Lobby */
+body[data-look='glass'] #lobby { background: linear-gradient(90deg, rgba(7, 6, 11, 0.88), rgba(7, 6, 11, 0) 66%); }
+body[data-look='glass'] .title-card { position: relative; padding-top: 74px; }
+/* a little leaded leaf over the title, in jewel colours */
+body[data-look='glass'] .title-mark { position: absolute; top: 14px; left: 50%; width: 52px; height: 52px; margin: 0 0 0 -26px; border-radius: 0 72% 0 72%; transform: rotate(-45deg);
+  border: 4px solid var(--gl-lead); background: conic-gradient(var(--gl-ruby) 0 60deg, var(--gl-amber) 0 120deg, var(--gl-emerald) 0 180deg, var(--gl-sapphire) 0 240deg, var(--gl-amethyst) 0 300deg, var(--gl-ruby) 0);
+  box-shadow: 0 0 20px rgba(242, 165, 26, 0.5); animation: none; }
+body[data-look='glass'] .title-mark::before, body[data-look='glass'] .title-mark::after { display: none; }
+body[data-look='glass'] .game-title { font: 400 44px/1.08 Federant, serif; letter-spacing: 0.5px; text-align: center; color: var(--gl-amber); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 0 18px rgba(242, 165, 26, 0.45); filter: none; }
+body[data-look='glass'] .byline { font: italic 400 20px 'EB Garamond', serif; letter-spacing: 0; text-align: center; color: var(--lilac); margin-top: 0; }
+body[data-look='glass'] .row input { letter-spacing: 6px; text-transform: uppercase; }
+body[data-look='glass'] .maps-card-title { font: 400 22px/32px Federant, serif; color: var(--gl-amber); }
+body[data-look='glass'] .map-list::-webkit-scrollbar-thumb { background: var(--gl-brass); border-radius: 4px; }
+body[data-look='glass'] .map-row { margin: 0; padding: 0 12px; border: 2px solid var(--gl-lead); border-radius: 18px 4px 18px 4px; background: var(--gl-night-2); box-shadow: var(--gl-edge); color: var(--gl-vellum); }
+body[data-look='glass'] .map-row:hover, body[data-look='glass'] .map-row.shown { background: #262335; }
+body[data-look='glass'] .map-row[aria-selected='true'] { box-shadow: inset 0 0 0 1px var(--gl-amber), inset 5px 0 0 var(--gl-amber), 0 0 14px rgba(242, 165, 26, 0.3); }
+body[data-look='glass'] .map-row[aria-selected='true'] .map-row-name { color: var(--gl-amber); }
+body[data-look='glass'] .map-row-name { font: 400 17px/1.45 Federant, serif; color: var(--gl-vellum); }
+body[data-look='glass'] .map-row-look { font: italic 400 15px/1.25 'EB Garamond', serif; letter-spacing: 0; text-transform: none; color: var(--lilac); }
+body[data-look='glass'] .map-row-meta { font: 400 15px/1.25 'EB Garamond', serif; }
+body[data-look='glass'] .map-detail b { font: 400 21px/1.2 Federant, serif; color: var(--gl-amber); }
+body[data-look='glass'] .map-detail small, body[data-look='glass'] .map-blurb { font-size: 16px; line-height: 1.35; color: var(--muted); }
+
+/* Keypad */
+body[data-look='glass'] .device { border-radius: var(--gl-curve); }
+body[data-look='glass'] #keypad-display { border-radius: 6px; border: 3px solid var(--gl-lead); background: #0d0c13; color: var(--gl-amber); box-shadow: var(--gl-edge);
+  font: 400 30px Federant, serif; letter-spacing: 8px; text-shadow: 0 0 10px rgba(242, 165, 26, 0.5); }
+body[data-look='glass'] #keypad-display.error { color: #ff6b7d; }
+body[data-look='glass'] .keys button { font-size: 21px; margin: 0; }
+body[data-look='glass'] .keys button[data-key='enter'] { background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 42%), var(--gl-ruby); }
+
+/* ---------- HUD ---------- */
+body[data-look='glass'] .chip { background: rgba(20, 18, 28, 0.88); border: 3px solid var(--gl-lead); border-radius: 4px; box-shadow: var(--gl-edge); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--gl-vellum); }
+body[data-look='glass'] #room-label { padding: 4px 14px; font: 600 17px 'EB Garamond', serif; }
+body[data-look='glass'] #players { font-size: 18px; }
+body[data-look='glass'] #players small { color: var(--muted); }
+body[data-look='glass'] #crosshair, body[data-look='glass'] #crosshair.target {
+  width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 1px; transform: rotate(45deg); border: 3px solid var(--gl-lead); background: rgba(239, 227, 196, 0.85); box-shadow: none; transition: background 0.1s, box-shadow 0.1s;
+}
+body[data-look='glass'] #crosshair.target { background: var(--gl-amber); box-shadow: 0 0 12px var(--gl-amber); transform: rotate(45deg) scale(1.3); }
+body[data-look='glass'] #prompt { top: calc(50% + 26px); padding: 2px 12px; font: 500 19px 'EB Garamond', serif; color: var(--gl-vellum); }
+body[data-look='glass'] #toast { padding: 8px 22px; font: 400 21px/1.35 Federant, serif; color: var(--gl-amber); background: rgba(20, 18, 28, 0.94); border: var(--gl-frame);
+  box-shadow: var(--gl-edge), 0 0 30px rgba(107, 47, 160, 0.35); border-radius: 26px 6px 26px 6px; }
+body[data-look='glass'] #map-status { padding: 5px 14px; font: 400 15px Federant, serif; letter-spacing: 1.5px; color: var(--gl-amber); background: rgba(20, 18, 28, 0.9); border: 3px solid var(--gl-lead); box-shadow: var(--gl-edge); }
+body[data-look='glass'] #holding { padding: 4px 12px; font-size: 18px; }
+body[data-look='glass'] #help { padding: 4px 12px; font-size: 16px; opacity: 0.96; }
+body[data-look='glass'] #fps { font: 400 14px 'EB Garamond', serif; }
+body[data-look='glass'] kbd, body[data-look='glass'] #holding kbd, body[data-look='glass'] #help kbd {
+  font: 700 0.85em 'EB Garamond', serif; padding: 0 6px; border: none; border-radius: 2px; background: var(--gl-amber); color: var(--gl-lead); box-shadow: none;
+}
+body[data-look='glass'] #chat-log { font-size: 18px; text-shadow: none; }
+body[data-look='glass'] #chat-log .line { background: rgba(20, 18, 28, 0.9); border: 2px solid var(--gl-lead); border-radius: 4px; box-shadow: var(--gl-edge); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--gl-vellum); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='glass'] .map-panel h2 { font-size: 30px; }
+body[data-look='glass'] #panel-body .paper { border-radius: 4px; background: #e9dcbc; color: #2a2016; border: 2px solid var(--gl-brass);
+  font: 400 20px/1.5 'EB Garamond', serif; box-shadow: none; white-space: pre-wrap; }
+body[data-look='glass'] #panel-body .screen-text { padding: 14px 16px; background: rgba(15, 143, 168, 0.08); color: var(--gl-vellum); border: 2px solid var(--gl-verdigris); border-radius: 4px;
+  font: 400 19px/1.5 'EB Garamond', serif; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='glass'] #panel-body .big { font: 400 32px Federant, serif; color: var(--gl-amber); letter-spacing: 2px; text-shadow: 0 0 12px rgba(242, 165, 26, 0.4); }
+body[data-look='glass'] #panel-body .list button { text-align: left; font: 600 16px 'EB Garamond', serif; }
+body[data-look='glass'] #panel-body .list button small { font: 400 15px 'EB Garamond', serif; letter-spacing: 0; color: rgba(255, 255, 255, 0.8); margin-top: 2px; }
+body[data-look='glass'] #panel-body .list button.on { background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 42%), var(--gl-ruby); }
+body[data-look='glass'] #panel-body .dial { font: 400 30px Federant, serif; color: var(--gl-amber); background: #0d0c13; border: 3px solid var(--gl-lead); border-radius: 6px; box-shadow: var(--gl-edge); text-shadow: none; }
+body[data-look='glass'] #panel-body canvas { box-shadow: 0 0 0 4px var(--gl-lead), 0 0 0 5px var(--gl-brass) !important; border-radius: 4px; }
+
+/* End card */
+body[data-look='glass'] .end-panel h2 { font-size: 44px; }
+body[data-look='glass'] #end-body { color: var(--gl-vellum); font-size: 19px; }
+body[data-look='glass'] #end-body .stat { font: 400 36px Federant, serif; color: var(--gl-amber); margin: 6px 0; text-shadow: 0 0 14px rgba(242, 165, 26, 0.4); }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='glass'] .char-body { border-radius: 10px 3px 10px 3px; border: 2px solid var(--gl-lead); background: var(--gl-night-2); box-shadow: var(--gl-edge); }
+body[data-look='glass'] .char-swatch:hover .char-body { background: #262335; }
+body[data-look='glass'] .char-swatch input:checked + .char-body { box-shadow: inset 0 0 0 1px var(--gl-amber), 0 0 12px var(--char-color); }
+body[data-look='glass'] .char-style { border-radius: 6px; background: var(--gl-night-2); border: 2px solid var(--gl-lead); box-shadow: var(--gl-edge); }
+body[data-look='glass'] .char-name, body[data-look='glass'] .char-slot, body[data-look='glass'] .char-legend, body[data-look='glass'] .char-tagline { font-size: 17px; }
+body[data-look='glass'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='glass'] .vc-self { font: 600 15px 'EB Garamond', serif; background: var(--gl-teal); color: #fff; border: none; border-radius: 4px; box-shadow: none; }
+body[data-look='glass'] .vc-buttons button { font-size: 14px; padding: 6px 4px; }
+body[data-look='glass'] #emote-bar { border-radius: var(--gl-curve); }

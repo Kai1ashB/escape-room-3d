@@ -40,7 +40,7 @@ export class RoomHost {
         return;
       }
       case 'move': {
-        const player = movePlayer(room, id, msg.position, msg.rotationY, msg.crouching);
+        const player = movePlayer(room, id, msg.position, msg.rotationY, msg.crouching, { pitch: msg.pitch, torch: msg.torch });
         if (player) this.broadcast({ t: 'moved', player }, id);
         return;
       }

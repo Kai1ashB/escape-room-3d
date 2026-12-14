@@ -17,7 +17,7 @@
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock' or 'clay'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay' or 'glass'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -32,6 +32,7 @@ const LOADERS = {
   'hollow-pine': () => import('./hollow-pine/client.js'),
   'ink-and-tide': () => import('./ink-and-tide/client.js'),
   'small-hours': () => import('./small-hours/client.js'),
+  nightbloom: () => import('./nightbloom/client.js'),
 };
 
 export async function loadMap(id, ctx) {

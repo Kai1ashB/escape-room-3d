@@ -81,7 +81,8 @@ export function removePlayer(room, id) {
 }
 
 // `crouching` is optional (older clients leave it out); anything but a boolean is rejected.
-export function movePlayer(room, id, position, rotationY, crouching) {
+// pitch: how far up or down they look (radians); torch: whether their torch is on (dark maps)
+export function movePlayer(room, id, position, rotationY, crouching, { pitch, torch } = {}) {
   const player = room.players.get(id);
   if (!player) return null;
   if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) return null;
@@ -89,6 +90,8 @@ export function movePlayer(room, id, position, rotationY, crouching) {
   player.position = position;
   if (crouching !== undefined) player.crouching = crouching;
   player.rotationY = Number.isFinite(rotationY) ? rotationY : player.rotationY;
+  if (Number.isFinite(pitch)) player.pitch = Math.max(-1.6, Math.min(1.6, pitch));
+  if (typeof torch === 'boolean') player.torch = torch;
   return player;
 }
 
