@@ -90,6 +90,12 @@ function sceneColliders(scene) {
 }
 
 export const isCrouching = () => Boolean(body?.crouched);
+// Moves you somewhere (feet position), e.g. a map sending you back to a door
+export function teleport(feet) {
+  if (!body) return;
+  body.pos.splice(0, 3, ...feet);
+  body.vel.fill(0);
+}
 
 // ---------- Keyboard ----------
 const CTRL = ['ControlLeft', 'ControlRight'];

@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import '@fontsource/righteous';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/700.css';
+import '@fontsource/press-start-2p';
+import '@fontsource/vt323';
+import './looks/pixel.css';
 import { buildScene } from './scene.js';
 import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -14,7 +17,7 @@ import { characterById, playerColor } from './characters.js';
 import { STAND_EYE } from './movement.js';
 import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import './game-audio.js';
-import { isCrouching } from './movement-browser.js';
+import { isCrouching, teleport } from './movement-browser.js';
 import './voice.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +108,9 @@ async function useMap(id, { lobby = false, fresh = false } = {}) {
   if (loading !== want) { next.dispose?.(); return map; } // another map was picked meanwhile
   world.mount(next);
   map = next;
+  // The map's look themes the whole page and the other players' models
+  document.body.dataset.look = map.look;
+  for (const p of roomState?.players ?? []) { const o = others.get(p.id); if (o && o.look !== lookKey(p)) swapModel(o, p); }
   if (DEBUG) (window.__game ??= {}).map = map;
   $('help').innerHTML = map.help ?? DEFAULT_HELP;
   if (lobby && map.lobbyView) {
@@ -287,17 +293,17 @@ function leaveGame(status) {
 // ---------- Other players ----------
 function addOther(p) {
   if (p.id === session?.selfId || others.has(p.id)) return;
-  const model = modelForPlayer(p);
+  const model = modelForPlayer(p, map?.look);
   scene.add(model.group);
   others.set(p.id, { model, mesh: model.group, look: lookKey(p), target: new THREE.Vector3(), yaw: 0 });
   placeOther(p, true);
 }
 
-const lookKey = (p) => `${p.character}:${p.accessory ?? 'none'}`;
+const lookKey = (p) => `${map?.look}:${p.character}:${p.accessory ?? 'none'}`;
 
 // Characters and accessories can change mid-game: swap in the new model where the old one stood
 function swapModel(o, p) {
-  const model = modelForPlayer(p);
+  const model = modelForPlayer(p, map?.look);
   o.look = lookKey(p);
   model.group.position.copy(o.mesh.position);
   model.group.rotation.y = o.yaw;
@@ -414,6 +420,7 @@ const mapContext = {
   state: () => roomState,
   hostNow: () => hostNow(),
   isCrouching: () => isCrouching(),
+  teleport: (feet) => teleport(feet),
   openKeypad: (opts) => openKeypad(opts),
   openPanel: (opts) => openPanel(opts),
   closePanel: () => closePanel(),

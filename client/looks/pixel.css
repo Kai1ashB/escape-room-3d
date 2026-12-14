@@ -1,0 +1,124 @@
+/* Pixel Retrotech: the look of pixel maps (design/style-explore/sheets/sheet-pixel.png).
+   Chunky pixels, notched cream borders, hard drop shadows, scanlines, and two fonts:
+   Press Start 2P for headings, buttons and toasts, VT323 for everything else.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js). The Sunset
+   Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='pixel'] {
+  --navy: #1b1e34; --panel: #2b2d42; --cream: #fdf0d5; --teal: #5cf2d6; --coral: #ff6b6b; --yellow: #ffd23f; --violet: #7b5cff;
+  --plum: var(--navy); --plum-deep: var(--navy); --pink: var(--coral); --peach: #ff9f5a; --gold: var(--yellow);
+  --mint: var(--teal); --lilac: #b8a6ff; --fog: var(--cream); --muted: #b8b9d6;
+  --glass: var(--panel); --glass-strong: var(--panel); --line: rgba(253, 240, 213, 0.35); --danger: var(--coral);
+  --sunset: var(--coral); --title: 'Press Start 2P', monospace;
+  --pix: 0 -4px var(--cream), 0 4px var(--cream), -4px 0 var(--cream), 4px 0 var(--cream), 8px 8px 0 4px rgba(10, 10, 30, 0.45);
+  --pix-sm: 0 -3px var(--cream), 0 3px var(--cream), -3px 0 var(--cream), 3px 0 var(--cream), 5px 5px 0 2px rgba(10, 10, 30, 0.4);
+  background: var(--navy); color: var(--cream); font: 400 22px 'VT323', monospace;
+}
+body[data-look='pixel'] #game::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(10, 10, 30, 0.13) 0 2px, transparent 2px 4px); }
+body[data-look='pixel'] b, body[data-look='pixel'] strong { font-weight: 400; color: var(--yellow); }
+
+/* ---------- Controls ---------- */
+body[data-look='pixel'] button {
+  font: 400 12px/1.4 'Press Start 2P', monospace; padding: 13px 14px; border: none; border-radius: 0; margin: 4px; background: var(--violet); color: var(--cream);
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.35), inset 4px 4px 0 rgba(255, 255, 255, 0.22), 0 -4px var(--navy), 0 4px var(--navy), -4px 0 var(--navy), 4px 0 var(--navy);
+  transition: none;
+}
+body[data-look='pixel'] button:hover { background: #8d72ff; border: none; }
+body[data-look='pixel'] button:active { transform: translate(2px, 2px); }
+body[data-look='pixel'] button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 5px; }
+body[data-look='pixel'] button.primary { background: var(--coral); color: var(--cream); box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.3), inset 4px 4px 0 rgba(255, 255, 255, 0.22), 0 -4px var(--navy), 0 4px var(--navy), -4px 0 var(--navy), 4px 0 var(--navy); filter: none; }
+body[data-look='pixel'] button.primary::before { content: '\25B6\00a0'; font-size: 9px; vertical-align: 1px; }
+body[data-look='pixel'] button.danger { background: var(--navy); color: var(--coral); }
+body[data-look='pixel'] input[type='text'], body[data-look='pixel'] input:not([type]) {
+  font: 400 26px 'VT323', monospace; padding: 4px 10px; margin: 4px; border: none; border-radius: 0; background: var(--navy); color: var(--teal);
+  box-shadow: 0 -4px var(--teal), 0 4px var(--teal), -4px 0 var(--teal), 4px 0 var(--teal);
+}
+body[data-look='pixel'] input::placeholder { color: rgba(92, 242, 214, 0.5); }
+body[data-look='pixel'] input:not([type]):focus { box-shadow: 0 -4px var(--yellow), 0 4px var(--yellow), -4px 0 var(--yellow), 4px 0 var(--yellow); }
+body[data-look='pixel'] input[type='range'], body[data-look='pixel'] input[type='checkbox'] { accent-color: var(--yellow); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='pixel'] .screen { background: rgba(27, 30, 52, 0.45); }
+body[data-look='pixel'] .panel, body[data-look='pixel'] .glass {
+  background: var(--panel); border: none; border-radius: 0; box-shadow: var(--pix); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+body[data-look='pixel'] .panel { padding: 28px; gap: 10px; }
+body[data-look='pixel'] .panel h2 { font: 400 22px/1.4 'Press Start 2P', monospace; color: var(--yellow); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 3px 3px 0 var(--coral); }
+body[data-look='pixel'] .field, body[data-look='pixel'] .check { font-size: 20px; color: var(--cream); }
+body[data-look='pixel'] .note { font-size: 19px; color: var(--muted); }
+body[data-look='pixel'] .status { font-size: 20px; color: var(--yellow); }
+body[data-look='pixel'] .divider { font-size: 18px; }
+body[data-look='pixel'] .divider::before, body[data-look='pixel'] .divider::after { height: 4px; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px); }
+body[data-look='pixel'] .panel::-webkit-scrollbar-thumb { background: var(--cream); border-radius: 0; }
+body[data-look='pixel'] .seg { border: none; border-radius: 0; padding: 4px; background: var(--navy); }
+body[data-look='pixel'] .seg button { margin: 0; padding: 8px 0; font-size: 10px; background: transparent; box-shadow: none; }
+body[data-look='pixel'] .seg button[aria-checked='true'] { background: var(--yellow); color: var(--navy); }
+
+/* Lobby */
+body[data-look='pixel'] #lobby { background: linear-gradient(90deg, rgba(27, 30, 52, 0.85), rgba(27, 30, 52, 0) 60%); }
+body[data-look='pixel'] .title-mark { width: 136px; height: 16px; border-radius: 0; filter: none; box-shadow: none;
+  background: linear-gradient(90deg, #d55e00 0 16px, transparent 16px 24px, #56b4e9 24px 40px, transparent 40px 48px, #009e73 48px 64px, transparent 64px 72px, #f0e442 72px 88px, transparent 88px 96px, #cc79a7 96px 112px, transparent 112px 120px, #eeeeee 120px 136px); }
+body[data-look='pixel'] .game-title { font: 400 26px/1.45 'Press Start 2P', monospace; color: var(--yellow); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 4px 4px 0 var(--coral); filter: none; }
+body[data-look='pixel'] .byline { font: 400 26px 'VT323', monospace; letter-spacing: 0; color: var(--teal); margin-top: -4px; }
+body[data-look='pixel'] .row input { letter-spacing: 6px; }
+body[data-look='pixel'] .map-card { border: none; border-radius: 0; background: var(--navy); box-shadow: 0 -3px var(--teal), 0 3px var(--teal), -3px 0 var(--teal), 3px 0 var(--teal); }
+body[data-look='pixel'] .map-card b { font: 400 13px/1.6 'Press Start 2P', monospace; color: var(--yellow); }
+body[data-look='pixel'] .map-card small, body[data-look='pixel'] .map-blurb { font-size: 18px; color: var(--muted); }
+body[data-look='pixel'] .map-cycler button { padding: 10px 12px; font-size: 14px; }
+
+/* Keypad */
+body[data-look='pixel'] .device { border-radius: 0; }
+body[data-look='pixel'] #keypad-display { border-radius: 0; background: #0e1a1a; color: var(--teal); font: 400 26px 'Press Start 2P', monospace; text-shadow: none; }
+body[data-look='pixel'] #keypad-display.error { color: var(--coral); }
+body[data-look='pixel'] .keys button { font-size: 16px; margin: 0; }
+body[data-look='pixel'] .keys button[data-key='enter'] { background: var(--coral); }
+
+/* ---------- HUD ---------- */
+body[data-look='pixel'] .chip { background: var(--panel); border: none; border-radius: 0; box-shadow: var(--pix-sm); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='pixel'] #room-label { top: 20px; left: 22px; padding: 7px 12px; font: 400 11px 'Press Start 2P', monospace; border-radius: 0; }
+body[data-look='pixel'] #players { top: 64px; left: 22px; padding: 6px 12px; font-size: 21px; line-height: 1.25; border-radius: 0; }
+body[data-look='pixel'] #players i { border-radius: 0 !important; }
+body[data-look='pixel'] #players small { color: #8d8fb5; }
+body[data-look='pixel'] #crosshair, body[data-look='pixel'] #crosshair.target {
+  width: 4px; height: 4px; margin: -2px 0 0 -2px; border: none; border-radius: 0; background: var(--cream); transition: none;
+  box-shadow: 0 -8px var(--cream), 0 8px var(--cream), -8px 0 var(--cream), 8px 0 var(--cream), 0 -12px var(--navy), 0 12px var(--navy), -12px 0 var(--navy), 12px 0 var(--navy);
+}
+body[data-look='pixel'] #crosshair.target { background: var(--yellow); box-shadow: 0 -8px var(--yellow), 0 8px var(--yellow), -8px 0 var(--yellow), 8px 0 var(--yellow), 0 -12px var(--navy), 0 12px var(--navy), -12px 0 var(--navy), 12px 0 var(--navy); }
+body[data-look='pixel'] #prompt { top: calc(50% + 28px); padding: 1px 12px; font: 400 23px 'VT323', monospace; border-radius: 0; }
+body[data-look='pixel'] #toast { padding: 12px 16px; font: 400 13px/1.6 'Press Start 2P', monospace; color: var(--yellow); border-radius: 0; }
+body[data-look='pixel'] #map-status { top: 20px; padding: 7px 12px; font: 400 11px 'Press Start 2P', monospace; color: var(--teal); border-radius: 0; }
+body[data-look='pixel'] #holding { bottom: 62px; padding: 2px 12px; font-size: 20px; border-radius: 0; }
+body[data-look='pixel'] #help { bottom: 20px; padding: 3px 12px; font-size: 19px; border-radius: 0; opacity: 0.9; }
+body[data-look='pixel'] #fps { font: 400 10px 'Press Start 2P', monospace; border-radius: 0; }
+body[data-look='pixel'] kbd, body[data-look='pixel'] #holding kbd, body[data-look='pixel'] #help kbd {
+  font: 400 9px 'Press Start 2P', monospace; padding: 3px 5px; border: none; border-radius: 0; background: var(--cream); color: var(--navy); vertical-align: 2px;
+}
+body[data-look='pixel'] #chat-log { font-size: 21px; text-shadow: 2px 2px 0 var(--navy); }
+body[data-look='pixel'] #chat-log .line { background: rgba(43, 45, 66, 0.85); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='pixel'] .map-panel h2 { font-size: 16px; }
+body[data-look='pixel'] #panel-body .paper { border-radius: 0; background: var(--cream); color: var(--navy); font: 400 22px/1.3 'VT323', monospace;
+  box-shadow: 0 -3px #d8c9a8, 0 3px #d8c9a8, -3px 0 #d8c9a8, 3px 0 #d8c9a8; }
+body[data-look='pixel'] #panel-body .screen-text { padding: 14px 16px; background: #0b1a16; color: #7dffb0; font: 400 22px/1.25 'VT323', monospace; white-space: pre-wrap;
+  box-shadow: inset 0 0 0 4px #123a2a; text-shadow: 0 0 6px rgba(125, 255, 176, 0.5); }
+body[data-look='pixel'] #panel-body .big { font: 400 26px 'Press Start 2P', monospace; color: var(--teal); text-shadow: 3px 3px 0 var(--navy); letter-spacing: 2px; }
+body[data-look='pixel'] #panel-body .list button { text-align: left; font-size: 11px; border-radius: 0; }
+body[data-look='pixel'] #panel-body .list button small { font: 400 18px 'VT323', monospace; color: rgba(253, 240, 213, 0.75); margin-top: 4px; }
+body[data-look='pixel'] #panel-body .list button.on { background: var(--yellow); color: var(--navy); }
+body[data-look='pixel'] #panel-body .row-buttons button { margin: 4px; }
+
+/* End card */
+body[data-look='pixel'] .end-panel h2 { font-size: 26px; }
+body[data-look='pixel'] #end-body { color: var(--cream); font-size: 22px; }
+body[data-look='pixel'] #end-body .stat { font: 400 24px 'Press Start 2P', monospace; color: var(--yellow); text-shadow: 3px 3px 0 var(--coral); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='pixel'] .char-body, body[data-look='pixel'] .char-style { border-radius: 0; }
+body[data-look='pixel'] .char-name, body[data-look='pixel'] .char-slot, body[data-look='pixel'] .char-legend, body[data-look='pixel'] .char-tagline { font-size: 16px; font-weight: 400; }
+body[data-look='pixel'] .char-cycle { margin: 0; padding: 0; font-size: 10px; }
+body[data-look='pixel'] .vc-self, body[data-look='pixel'] .vc-p { border-radius: 0; }
+body[data-look='pixel'] .vc-self { font: 400 10px 'Press Start 2P', monospace; background: var(--yellow); color: var(--navy); border: none;
+  box-shadow: 0 -3px var(--navy), 0 3px var(--navy), -3px 0 var(--navy), 3px 0 var(--navy); }
+body[data-look='pixel'] .vc-icon, body[data-look='pixel'] .vc-dot { border-radius: 0; }
+body[data-look='pixel'] .vc-buttons button { font-size: 9px; padding: 8px 4px; }

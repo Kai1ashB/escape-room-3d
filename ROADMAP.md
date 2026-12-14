@@ -17,6 +17,8 @@ What's planned next, in rough order. Check items off as they land.
 - [x] **Title screen** shows **Multiplayer Escape Rooms**, with **by KDB** in subscript underneath.
 - [x] **First map: Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes for a good team). Design in `design/maps/01-golden-hour.md`.
 - [ ] Playtest Golden Hour with real teams: time each act, tune clues, check the 8/10 rating.
+- [x] **Second map: Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes), in the Pixel Retrotech look. Design in `design/maps/02-player-two.md`.
+- [ ] Playtest Player Two with real teams: time each act, tune clues, check the 7/10 rating.
 
 ## Next
 
@@ -27,11 +29,11 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A map picker in the lobby (Golden Hour and the Practice Room so far); more maps to come.
+  - [x] A map picker in the lobby (Golden Hour, Player Two and the Practice Room so far); more maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles: Pixel Retrotech, Rustic Adventure, Comic Pop, Atomic Lounge, Blueprint Workshop, Papercraft Diorama, Candy Clay Toybox (more to explore).
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters). Still to use: Rustic Adventure, Comic Pop, Atomic Lounge, Blueprint Workshop, Papercraft Diorama, Candy Clay Toybox (more to explore).
 
 ## Later
 

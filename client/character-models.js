@@ -48,8 +48,8 @@ function frontZ(y, k = 1) {
 }
 
 // ---------- Blob looks, one per map style ----------
-// Each builds the body and face into `rig` and returns { eyes, mouth }. Other maps add theirs
-// here (papercraft, clay, comic, ...) matching design/style-explore.
+// Each builds the body and face into `rig` and returns { eyes, mouth }; a map picks one with
+// its look (maps/*/rules.js info.look). More can be added to match design/style-explore.
 const STYLES = {
   // Sunset Lo-fi: a soft faceted low-poly blob, relaxed line eyes and pink headphones
   lofi(rig, color) {
@@ -63,7 +63,35 @@ const STYLES = {
     for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 10), soft('#ff7eb6'), rig, [s * 0.33, EYE_Y + 0.06, 0], [0, 0, Math.PI / 2]);
     return { eyes, mouth };
   },
+  // Pixel Retrotech: a blocky little person (box legs, box body, box head) with square eyes,
+  // flat-shaded so the pixelated renderer gives it crisp outlines
+  pixel(rig, color) {
+    const flat = (c) => pixelMat(c);
+    const head = new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.25);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.18, 0.24, 0.22), flat('#2b2d42'), rig, [s * 0.13, 0.12, 0]);
+    mesh(new THREE.BoxGeometry(0.54, 0.72, 0.38), flat(color), rig, [0, 0.6, 0]);
+    mesh(new THREE.BoxGeometry(0.6, 0.6, 0.56), flat(`#${head.getHexString()}`), rig, [0, 1.28, 0]);
+    const z = FRONT * 0.285;
+    const white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const ink = new THREE.MeshBasicMaterial({ color: '#1b1e34' });
+    const eyes = [];
+    for (const s of [-1, 1]) {
+      // Each eye is a white square with a dark pixel; the whole eye squeezes shut to blink
+      const eye = mesh(new THREE.BoxGeometry(0.13, 0.13, 0.02), white, rig, [s * 0.13, EYE_Y + 0.08, z], [0, 0, Math.PI / 2]);
+      mesh(new THREE.BoxGeometry(0.07, 0.07, 0.022), ink, eye, [0.02, s * -0.02, FRONT * 0.002]);
+      eye.castShadow = false;
+      eyes.push(eye);
+    }
+    const mouth = mesh(new THREE.BoxGeometry(0.16, 0.08, 0.02), ink, rig, [0, MOUTH_Y + 0.06, z]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
 };
+const pixelMats = new Map();
+function pixelMat(color) {
+  if (!pixelMats.has(color)) pixelMats.set(color, new THREE.MeshLambertMaterial({ color, flatShading: true }));
+  return pixelMats.get(color);
+}
 export const DEFAULT_STYLE = 'lofi';
 export const STYLE_IDS = Object.keys(STYLES);
 

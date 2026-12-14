@@ -10,6 +10,10 @@ A 3D escape room you play together in the browser. Up to 6 players, each with th
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass. The clock (and the sun) waits until a second player arrives.
+   - **Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes): locked in the Pixel
+     Palace arcade on closing night, 1989. Rebuild the secret last level of STARFALL and fly it
+     together, one stick each, before midnight. You start split between the arcade and the
+     programmers' lab upstairs. Drawn in the Pixel Retrotech look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -62,9 +66,11 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | --- | --- |
 | `client/main.js` | Game loop, lobby (map picker), HUD, keypad and panels, chat, pause menu, end card |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
-| `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps |
+| `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps, and each map's look (the pixel look renders at a quarter resolution with hard outlines) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
 | `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the flat), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |
+| `client/maps/player-two/` | Player Two: `data.js` (story, clues, answers), `world.js` (the arcade, the lab, the stairs and the Dark Core), `textures.js` (pixel art drawn in code), `sounds.js` (chiptune effects and music) |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker |

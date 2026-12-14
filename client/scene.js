@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPixelatedPass } from 'three/examples/jsm/postprocessing/RenderPixelatedPass.js';
 
 // Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
 // 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
@@ -17,8 +18,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 export const GRAPHICS_MODES = ['auto', 'high', 'low'];
 const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
+const PIXEL_SIZE = 4; // the pixel look's chunky pixels, in screen pixels
 
-function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel }) {
   const GLOW = bloom.strength;
   let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
   const LEVELS = [
@@ -41,7 +43,9 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio })
   function apply(next) {
     level = next;
     const now = LEVELS[level];
-    renderer.setPixelRatio(now.ratio);
+    // The pixel look draws a quarter-size picture and scales it up with hard edges, so the
+    // screen's resolution doesn't change what it costs: it always runs at ratio 1
+    renderer.setPixelRatio(pixel.on ? 1 : now.ratio);
     composer.setPixelRatio(now.ratio);
     // Static shadows: the shadow map is drawn about once a second (without the players, who
     // move) instead of every frame. Turning shadows fully off would make the browser rebuild
@@ -70,6 +74,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio })
     get levels() { return LEVELS.length; },
     get fps() { return fps; },
     get mode() { return mode; },
+    reapply() { apply(level); },
     setMode(next) {
       if (!GRAPHICS_MODES.includes(next)) return;
       mode = next;
@@ -99,7 +104,8 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio })
       // Fade the glow when the quality level turns it on or off (a pop would read as a flash)
       glow = LEVELS[level].bloom ? Math.min(1, glow + Math.min(dt, 0.1) * 2.5) : Math.max(0, glow - Math.min(dt, 0.1) * 2.5);
       bloom.strength = GLOW * glow;
-      if (glow > 0) composer.render();
+      if (pixel.on) pixel.composer.render();
+      else if (glow > 0) composer.render();
       else renderer.render(scene, camera);
       if (movers) for (const m of movers) m.castShadow = true;
     },
@@ -132,15 +138,37 @@ export function buildScene(container) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  // The Pixel Retrotech look (design/style-explore/looks/pixel.js): the scene drawn at a
+  // quarter of the size with crisp outlines, scaled up with hard pixel edges
+  const pixel = { on: false, composer: new EffectComposer(renderer) };
+  pixel.pass = new RenderPixelatedPass(PIXEL_SIZE, scene, camera, { normalEdgeStrength: 0.35, depthEdgeStrength: 0.5 });
+  pixel.composer.addPass(pixel.pass);
+  pixel.composer.addPass(new OutputPass());
+  pixel.composer.setPixelRatio(1);
+
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     composer.setSize(innerWidth, innerHeight);
+    pixel.composer.setSize(innerWidth, innerHeight);
     bloom.setSize(innerWidth / 2, innerHeight / 2);
   });
 
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio });
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel });
+
+  // Each look sets up the renderer its own way
+  function useLook(look) {
+    const on = look === 'pixel';
+    if (on === pixel.on && renderer.toneMapping === (on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping)) return;
+    pixel.on = on;
+    renderer.toneMapping = on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.type = on ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    renderer.domElement.style.imageRendering = on ? 'pixelated' : '';
+    quality.reapply();
+    // Materials are built for one shadow type and tone mapping: rebuild them for the new one
+    scene.traverse((o) => { for (const m of [o.material].flat()) if (m) m.needsUpdate = true; });
+  }
 
   let mounted = null;
   return {
@@ -153,6 +181,7 @@ export function buildScene(container) {
       if (mounted) { scene.remove(mounted.root); mounted.dispose?.(); }
       mounted = map;
       if (!map) return;
+      useLook(map.look);
       scene.add(map.root);
       scene.background = new THREE.Color(map.background ?? '#3b2a5c');
       scene.fog = map.fog ?? null;

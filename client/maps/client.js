@@ -17,19 +17,22 @@
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
 //   help                     the help-bar line, if the map has extra keys
+//   look                     the theme (from the rules' info.look unless set): 'lofi' or 'pixel'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
-//        openKeypad, emit, on, selfId(), state(), others }
-import { sanitizeMap } from './index.js';
+//        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
+import { sanitizeMap, mapById } from './index.js';
 
 const LOADERS = {
   practice: () => import('./practice/client.js'),
   'golden-hour': () => import('./golden-hour/client.js'),
+  'player-two': () => import('./player-two/client.js'),
 };
 
 export async function loadMap(id, ctx) {
   const mapId = sanitizeMap(id);
   const map = (await LOADERS[mapId]()).createMap(ctx);
   map.id = mapId;
+  map.look ??= mapById(mapId).info.look ?? 'lofi'; // the theme: page UI, renderer and player models
   return map;
 }
