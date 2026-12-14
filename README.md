@@ -36,6 +36,11 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      press, a marble run, a wind-up train, a dolls' house), set them all off at once and get into
      the one box that's coming along before dawn. Great alone, better with friends. Drawn in a
      polished Candy Clay look.
+   - **Nightbloom** (2 to 8 players, difficulty 9/10, about 70 minutes, the hardest and largest
+     map): Night Keepers in an Art Nouveau glasshouse when the power goes out, on the one night
+     its old cactus flowers. By torchlight and coloured glass, find the eight wings of a lamp
+     nobody has ever seen lit, set them, and light it before the flower closes. Played in the
+     dark with flashlights. Drawn in the Nouveau Glass look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -47,6 +52,7 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
 | Shift (hold) | Sprint |
 | Space | Jump (onto furniture, or to see what's on top of it) |
 | C (hold) | Crouch (Ctrl too in fullscreen) |
+| F | Torch on or off, on the dark maps (everyone sees everyone's beam) |
 | E or left click | Interact with what's under the crosshair (some things you hold E on) |
 | R | Look closely at what you're carrying |
 | Q | Put what you carry back where you found it |
@@ -100,8 +106,10 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/paper-moon/` | Paper Moon: `data.js` (story, clues, answers), `world.js` (the pop-up book's three spreads: the Meadow, the Village and the Hilltop), `textures.js` (the note, pages, flap creatures and fold diagram, drawn in code), `sounds.js` (paper rustles, a wind-up clock, a music box and a lullaby) |
 | `client/maps/ink-and-tide/` | Ink & Tide: `data.js` (story, prints, crests, bells, the inks and how they mix), `world.js` (the Print Room, the Carving Room, the deck and the bay with its four bell stations), `textures.js` (washi, the prints, carved blocks and the finished sheet, drawn in code), `sounds.js` (the water, a koto, the baren, the bells across the bay) |
 | `client/maps/small-hours/` | Small Hours: `data.js` (story, notes, the zoetrope's frames, the lift's buttons, the train's stations), `rules.js` (each game's answers and the toys' states), `world.js` (Juno's bedroom: the desk, the marble run, the rug and its railway, Gull Cottage, the bed and the chest), `textures.js` (wallpaper, drawings, photos and labels, drawn in code), `sounds.js` (the night outside, the marble run's bells, the music box, the train, the bed's boing, the birds at dawn) |
+| `client/maps/nightbloom/` | Nightbloom: `data.js` (story, notes, filters, wings, paints, hints), `rules.js` (each game's answers, carrying, filters on torches, holds, the winch), `world.js` (the palm house and its dome, the gallery and stair hall, the showroom, the atelier, the fern grotto, the boiler cellar, the Moth Lantern), `textures.js` (leaded panes, plates, tiles, the cartoon, drawn in code), `client.js` (what every beam reveals, each frame), `sounds.js` (the storm, the falls, glass, valves, the winch) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
-| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/flashlights.js` | Torches for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |

@@ -437,7 +437,7 @@ export function buildWorld() {
     m.lanternParts = L.userData;
     for (const [pt, slot] of Object.entries(L.userData.slots)) tag(slot, 'slot', { point: pt });
     tag(L.userData.burner, 'burner');
-    tag(L.userData.crownHit, 'crown');
+    tag(L.userData.crownHit, 'crown'); tag(L.userData.crownCap, 'crown'); // the cap is the crown too: from below it's what you see
     for (const o of L.userData.body) tag(o, 'lantern');
     // the cable from the dome's crown
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6), M.iron);
@@ -1105,7 +1105,7 @@ function buildLantern(M) {
   L.add(flame);
   // the crown: a cap with a ring for the cable, and a seat for the last wing
   const crown = mesh(new THREE.ConeGeometry(R * 0.9, 0.4, 8), M.brass, [0, hh / 2 + 0.2, 0], [0, Math.PI / 8, 0]);
-  L.add(crown); body.push(crown);
+  L.add(crown);
   L.add(mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), M.brass, [0, hh / 2 + 0.46, 0]));
   const crownHit = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
   crownHit.position.set(0, hh / 2 + 0.35, 0);
@@ -1127,7 +1127,7 @@ function buildLantern(M) {
     L.add(slot, lab);
     slots[pt] = slot;
   }
-  Object.assign(L.userData, { slots, body, burner, flame, crownHit, crownAt: new THREE.Vector3(0, hh / 2 + 0.42, 0) });
+  Object.assign(L.userData, { slots, body, burner, flame, crownHit, crownCap: crown, crownAt: new THREE.Vector3(0, hh / 2 + 0.42, 0) });
   return L;
 }
 

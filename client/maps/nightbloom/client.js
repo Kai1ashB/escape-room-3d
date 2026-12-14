@@ -505,7 +505,10 @@ export function createMap(ctx) {
         if (w) return held ? `Hands full (${itemName(held)})` : `E · Take ${itemName(w)} out of the ${u.point} gap`;
         return `The ${u.point} gap (${COMPASS_NAMES[u.point]})`;
       }
-      case 'crown': return p.lantern.at === 'down' ? 'The Lantern\'s crown' : 'Out of reach';
+      case 'crown':
+        if (p.lantern.at !== 'down') return 'Out of reach';
+        if (p.items['wing-8'] === 'crown') return held ? `Hands full (${itemName(held)})` : 'E · Take Wing VIII from the Lantern\'s crown';
+        return 'The Lantern\'s crown';
       case 'burner': {
         if (p.lantern.at !== 'down') return 'Out of reach';
         if (p.lantern.lit) return 'The burner is lit';
