@@ -7,12 +7,12 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import {
-  buildWorld, makeItem, LIFT, DESK, BED, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD,
+  buildWorld, makeItem, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD,
 } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFrame, drawPhoto, drawButton, drawHeightChart, drawRailway, drawNote, PAL, frameById } from './textures.js';
 import {
-  ITEMS, STORY, FRAMES, FRAME_IDS, LIFT_BUTTONS, BUTTON_NAMES, LUMPS, SET_SECONDS, FLIPPERS, BELL_NAMES, ENDS, POINTS, POINT_NAMES,
+  ITEMS, STORY, FRAMES, FRAME_IDS, LIFT_BUTTONS, BUTTON_NAMES, LUMPS, SET_SECONDS, FLIPPERS, ENDS, POINTS, POINT_NAMES,
   MAX_TURNS, ROOMS, ROOM_LABELS, SPOT_IDS, SPOT_NAMES, PIECES, PHOTO_YEARS, MACHINE, DAWN_MINUTES, skyName, hintPuzzle, itemName,
   runPath, STRETCHES,
 } from './data.js';
@@ -22,6 +22,8 @@ const ACT = ['', 'LAMP-LIGHT', "GRAN'S TOYS", 'GOOD NIGHT'];
 const EYE = 1.6;
 const BOUNCE = 12; // how hard the pillow throws you (m/s up): enough for the windowsill
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// 'the wave, moon and gull bells'
+const bellList = (bells) => (!bells.length ? 'no bells at all' : `the ${bells.length === 1 ? bells[0] : `${bells.slice(0, -1).join(', ')} and ${bells.at(-1)}`} bell${bells.length === 1 ? '' : 's'}`);
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
@@ -415,8 +417,8 @@ export function createMap(ctx) {
     m.fairy.forEach((b, i) => { b.material.emissiveIntensity = 1.1 + Math.sin(t * 1.7 + i * 1.3) * 0.5; });
     m.lighthouseLamp.material.emissiveIntensity = 1.2 + Math.max(0, Math.sin(t * 2)) * 1.4;
     m.dog.scale.y = 1 + Math.sin(t * 1.6) * 0.03;
-    m.lampLight.intensity = 120 * (0.98 + Math.sin(t * 7.3) * 0.01 + Math.sin(t * 2.1) * 0.01);
-    for (const [i, fl] of m.flippers.entries()) fl.rotation.x = damp(fl.rotation.x, fl.userData.target ?? 0.6, 10, dt), void i;
+    m.lampLight.intensity = 14 * (0.98 + Math.sin(t * 7.3) * 0.01 + Math.sin(t * 2.1) * 0.01);
+    for (const fl of m.flippers) fl.rotation.x = damp(fl.rotation.x, fl.userData.target ?? 0.6, 10, dt);
     if (!p) return;
     // The dawn at the window, and Juno's clock
     dawn();
@@ -502,7 +504,7 @@ export function createMap(ctx) {
       if (tr.n > tested && tt > TEST_SECONDS - 1.3) {
         tested = tr.n;
         play(tr.end === 'cup' ? 'sh-plop' : 'sh-clink', m.spare, { volume: 0.8 });
-        ctx.toast(`The spare marble rings ${tr.bells.length ? tr.bells.map((b) => BELL_NAMES[b].replace('the ', '')).join(', ') : 'no bells at all'} and ends in ${ENDS[tr.end]}`, 5500);
+        ctx.toast(`The spare marble rings ${bellList(tr.bells)} and ends in ${ENDS[tr.end]}`, 5500);
       }
     } else m.spare.visible = false;
     // the train: the machine's run, a test run, or at home
@@ -564,7 +566,7 @@ export function createMap(ctx) {
     return where;
   }
   function machineSay(mc) {
-    const bells = mc.bells.length ? mc.bells.map((b) => b.replace('the ', '')).join(', ') : 'nothing';
+    const bells = bellList(mc.bells);
     const say = {
       run: mc.end === 'cup' ? `The marble rings ${bells} and drops into the catch cup. The run didn't sing Gran's song` : `The marble rings ${bells} on its way down: not Gran's song. The Night Mail doesn't move`,
       train: !mc.train || mc.train.stop === 'no-key' ? 'The marble drops into the wagon, but the Night Mail has no key' : mc.train.stop === 'still' ? 'The marble drops into the wagon, but the Night Mail isn\'t wound' : `The marble drops into the wagon and the Night Mail runs ${trainSay(mc.train, false)}`,
@@ -587,8 +589,8 @@ export function createMap(ctx) {
       const kk = Math.min(1, k);
       m.skyTex.userData.redraw(kk);
       m.moon.color.set('#c9d4ff').lerp(new THREE.Color('#ffd2b0'), kk);
-      m.moon.intensity = 1.1 + kk * 0.9;
-      m.hemi.intensity = 1.2 + kk * 0.3;
+      m.moon.intensity = 0.8 + kk * 0.8;
+      m.hemi.intensity = 0.95 + kk * 0.3;
       m.lampLight.color.set('#ffd9a8');
     }
     const minutes = Math.floor(Math.min(1, k) * 240);
@@ -630,7 +632,7 @@ export function createMap(ctx) {
         if (lump) return held ? `${cap(itemName(lump))} is in the press` : 'E · Pour in the sugar and shut the lid';
         return 'Gran\'s sugar press';
       }
-      case 'press-tray': return 'The press\'s tray';
+      case 'press-tray': { const it = itemAt(p, 'press-tray'); return it ? (held ? `Hands full (${itemName(held)})` : `E · Pick up ${itemName(it)}`) : 'The press\'s tray'; }
       case 'sugar': return 'A jar of sugar sticks';
       case 'flipper': return `E · Flip lever ${u.n + 1} (it tips ${p.flips[u.n] ? 'right' : 'left'})`;
       case 'test-run': return busy ? 'The machine is running…' : 'E · TEST: send the spare marble down the run';
@@ -727,7 +729,7 @@ export function createMap(ctx) {
         if (lump) return act('pour');
         return openNote('Gran\'s sugar press', [STORY.press]);
       }
-      case 'press-tray': return ctx.toast('The press\'s tray, where the sugar things come out.');
+      case 'press-tray': { const it = itemAt(p, 'press-tray'); if (it && !held) return act('take', { item: it }); return ctx.toast(it ? REASONS['hands-full'] : 'The press\'s tray, where the sugar things come out.'); }
       case 'sugar': return ctx.toast('A jar of sugar sticks in every colour. They melt in the warm cap of the lamp and pour into the press.', 5000);
       case 'flipper': return act('flip', { n: u.n });
       case 'test-run': return act('test-run');
@@ -763,7 +765,7 @@ export function createMap(ctx) {
       case 'chest': {
         if (insideChest()) {
           if (held) return act('put', { place: 'chest' });
-          ctx.teleport([11.2, BED.top + 0.05, -1.4]);
+          ctx.teleport([11.0, BED_WALK + 0.05, -1.0]);
           return act('in-chest', { inside: false });
         }
         if (p.chestOpen && lidShown && held) return act('put', { place: 'chest' });
@@ -780,14 +782,14 @@ export function createMap(ctx) {
     const held = carrying();
     if (!held) return;
     const c = camera.position, f = feet();
-    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize().multiplyScalar(0.9);
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize().multiplyScalar(0.45);
     const spot = [c.x + dir.x, 0, c.z + dir.z];
     const onDesk = c.x > DESK.x0 && c.x < DESK.x1 && c.z > DESK.z0 && c.z < DESK.z1 && Math.abs(f - DESK.top) < 0.3;
-    const onBed = c.x > BED.x0 && c.x < BED.x1 && c.z > BED.z0 && c.z < BED.z1 && Math.abs(f - BED.top) < 0.4;
+    const onBed = c.x > BED.x0 && c.x < BED.x1 && c.z > BED.z0 && c.z < BED.z1 && f > BED.top - 0.2 && f < BED_WALK + 0.3;
     if (insideChest() && P().chestOpen) return act('put', { place: 'chest' });
-    if (onDesk) { spot[0] = Math.min(DESK.x1 - 0.4, Math.max(DESK.x0 + 0.4, spot[0])); spot[2] = Math.min(DESK.z1 - 0.4, Math.max(DESK.z0 + 0.4, spot[2])); spot[1] = DESK.top + 0.02; return act('put', { place: 'desk', at: spot }); }
-    if (onBed) { spot[0] = Math.min(BED.x1 - 0.6, Math.max(BED.x0 + 0.4, spot[0])); spot[2] = Math.min(BED.z1 - 0.6, Math.max(-10, spot[2])); spot[1] = BED.top + 0.02; return act('put', { place: 'bed', at: spot }); }
-    if (f < 0.4) { spot[1] = 0.02; return act('put', { place: 'floor', at: spot }); }
+    if (onDesk) { spot[0] = Math.min(DESK.x1 - 0.4, Math.max(DESK.x0 + 0.4, spot[0])); spot[2] = Math.min(DESK.z1 - 0.4, Math.max(DESK.z0 + 0.4, spot[2])); spot[1] = f + 0.02; return act('put', { place: 'desk', at: spot }); }
+    if (onBed) { spot[0] = Math.min(BED.x1 - 0.6, Math.max(BED.x0 + 0.4, spot[0])); spot[2] = Math.min(BED.z1 - 0.6, Math.max(-10, spot[2])); spot[1] = f + 0.02; return act('put', { place: 'bed', at: spot }); }
+    if (f < 0.4) { spot[1] = Math.max(0.02, f + 0.02); return act('put', { place: 'floor', at: spot }); }
     return act('put-back');
   }
 
@@ -858,8 +860,8 @@ export function createMap(ctx) {
         const full = order.every(Boolean);
         const view = h('div', { style: 'display:flex;justify-content:center;margin:6px 0' });
         b.replaceChildren(h('div', { class: 'paper', textContent: 'The zoetrope\'s strip has come out of its drum: eight frames of Gran, in clay, at the Goods Lift\'s buttons. Click a loose frame, then a slot to put it there (click a full slot to take it out). Then spin the drum and watch through the slits.' }),
-          slots, loose.length ? h('div', { textContent: 'On the desk:', style: 'text-align:center;font-weight:600' }) : null, tray,
-          h('button', { type: 'button', class: 'primary', disabled: !full, textContent: full ? 'Spin the drum' : 'Fill every slot to spin it', on: { click: () => spin(order, view) } }), view);
+          ...[slots, loose.length ? h('div', { textContent: 'On the desk:', style: 'text-align:center;font-weight:600' }) : null, tray,
+            h('button', { type: 'button', class: 'primary', disabled: !full, textContent: full ? 'Spin the drum' : 'Fill every slot to spin it', on: { click: () => spin(order, view) } }), view].filter(Boolean));
       };
       draw();
       panelRefresh = draw;

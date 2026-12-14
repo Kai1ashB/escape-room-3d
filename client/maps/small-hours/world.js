@@ -26,6 +26,7 @@ export const ROOM = { x0: -17, x1: 17, z0: -14, z1: 14, h: 20 };
 export const DESK = { x0: -16.9, x1: -12.1, z0: -13.9, z1: -4.3, top: 6 };
 export const LIFT = { x0: -12.0, x1: -10.4, z0: -5.9, z1: -4.3, low: 0, high: 6 };
 export const BED = { x0: 9.8, x1: 17, z0: -14, z1: 1.2, top: 4 };
+export const BED_WALK = 4.65; // the duvet's top, where you walk on the bed
 export const PILLOW = { x0: 10.0, x1: 12.6, z0: -13.6, z1: -10.8 }; // the bouncy end
 export const SILL = { x0: -0.6, x1: 9.6, z0: -14, z1: -12.8, top: 6.4 };
 export const CHEST = { x0: 10.6, x1: 16.2, z0: 1.4, z1: 4.6, h: 3.6, floor: 0.4 };
@@ -281,10 +282,10 @@ export function buildWorld() {
     const lampX = -15.2, lampZ = -12.0;
     mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.35, 32), '#ffffff', [lampX, D.top + 0.18, lampZ]);
     mesh(new THREE.CylinderGeometry(0.42, 0.6, 3.6, 24), '#fff6e0', [lampX, D.top + 2.1, lampZ]);
-    const capMat = new THREE.MeshPhysicalMaterial({ color: '#ff8fa8', emissive: '#ff6f8a', emissiveIntensity: 0.35, roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color('#ffffff') });
+    const capMat = new THREE.MeshPhysicalMaterial({ color: '#ff8fa8', emissive: '#ff6f8a', emissiveIntensity: 0.18, roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color('#ffffff') });
     const cap = mesh(new THREE.SphereGeometry(2.4, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), null, [lampX, D.top + 3.7, lampZ], [0, 0, 0], root, { mat: capMat });
     cap.scale.y = 0.62;
-    const under = mesh(new THREE.CircleGeometry(2.38, 40), null, [lampX, D.top + 3.69, lampZ], [Math.PI / 2, 0, 0], root, { mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1c4').multiplyScalar(2.2), side: THREE.DoubleSide }), shadow: false });
+    const under = mesh(new THREE.CircleGeometry(2.38, 40), null, [lampX, D.top + 3.69, lampZ], [Math.PI / 2, 0, 0], root, { mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1c4').multiplyScalar(1.05), side: THREE.DoubleSide }), shadow: false });
     under.raycast = () => {};
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4, rr = 0.7 + (i % 3) * 0.5;
@@ -296,7 +297,7 @@ export function buildWorld() {
     m.cordBead = ball(0.22, '#ffd25e', [0, CORD[1] - D.top - 3.7, 0], null, m.cord);
     touch(m.cordBead, 'cord');
     hitBox([CORD[0] - 0.45, CORD[1] - 0.5, CORD[2] - 0.45], [CORD[0] + 0.45, CORD[1] + 0.9, CORD[2] + 0.45], 'cord');
-    m.lampLight = new THREE.PointLight('#ffd9a8', 120, 40, 1.4);
+    m.lampLight = new THREE.PointLight('#ffd9a8', 14, 26, 1.2);
     m.lampLight.position.set(lampX, D.top + 3.3, lampZ);
     root.add(m.lampLight);
     // Pip's place on the lamp's base
@@ -308,7 +309,9 @@ export function buildWorld() {
     mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.05, 32), '#ffb8c9', [tinX, D.top + 0.68, tinZ]);
     const lid = add(new THREE.Group()); lid.position.set(tinX - 0.95, D.top + 0.7, tinZ); lid.rotation.z = 1.25;
     mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.12, 32), '#7cc4ff', [0.95, 0, 0], [0, 0, 0], lid);
-    sheet(1.4, 1.4, [0.95, -0.07, 0], [Math.PI / 2, 0, Math.PI / 2], (g, w, h) => { g.fillStyle = '#fffaf2'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); g.fill(); write(g, 'GOOD CLAY', w / 2, h * 0.36, { size: 30, weight: 700, align: 'center', color: PAL.grape }); write(g, 'for things you', w / 2, h * 0.52, { size: 22, align: 'center' }); write(g, 'want to keep', w / 2, h * 0.66, { size: 22, align: 'center' }); }, { parent: lid, ppm: 160 });
+    const lidNote = sheet(1.4, 1.4, [0.95, -0.07, 0], [0, 0, 0], (g, w, h) => { g.fillStyle = '#fffaf2'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); g.fill(); write(g, 'GOOD CLAY', w / 2, h * 0.36, { size: 30, weight: 700, align: 'center', color: PAL.grape }); write(g, 'for things you', w / 2, h * 0.52, { size: 22, align: 'center' }); write(g, 'want to keep', w / 2, h * 0.66, { size: 22, align: 'center' }); }, { parent: lid, ppm: 160 });
+    // facing out of the lid's underside, upright to someone looking at the open tin from the east
+    lidNote.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)));
     sheet(1.3, 1.0, [tinX + 0.2, D.top + 0.74, tinZ], [-Math.PI / 2, 0, 0.3], (g, w, h) => drawNote(g, w, h, { title: 'The Good-Night Machine', texts: STORY.plan.slice(1, 4), hand: true, size: 20, color: '#eef4ff' }), { ppm: 200 });
     hitBox([tinX - 1.3, D.top, tinZ - 1.2], [tinX + 1.1, D.top + 1.7, tinZ + 1.2], 'tin');
 
@@ -637,11 +640,11 @@ export function buildWorld() {
     for (const x of [-0.45, 0.45]) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 16), '#7f70ff', [x, 0.25, s * 0.52], [Math.PI / 2, 0, 0], m.wagon);
     m.trainBlock = blocker([ENGINE_AT[0] - 1.1, 0, ENGINE_AT[1] - 0.6], [ENGINE_AT[0] + 1.1, 2.3, ENGINE_AT[1] + 0.6]);
     // the engine's tag on a post beside it
-    sheet(1.6, 1.0, [-13.6, 1.8, -2.1], [0, 0, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.engineTag], hand: true, size: 24, color: '#fff7c8' }), { ppm: 200 });
-    mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [-13.6, 0.65, -2.12]);
-    hitBox([-14.4, 0, -2.5], [-12.8, 2.5, -1.7], 'engine-tag');
+    sheet(1.4, 0.9, [-12.0, 1.7, -2.1], [0, 0, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.engineTag], hand: true, size: 24, color: '#fff7c8' }), { ppm: 220 });
+    mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [-12.0, 0.65, -2.12]);
+    hitBox([-12.75, 1.2, -2.3], [-11.25, 2.2, -1.95], 'engine-tag');
     // the wind-up handle and the test lever beside the engine
-    const tl = add(new THREE.Group()); tl.position.set(-11.2, 0, -2.1);
+    const tl = add(new THREE.Group()); tl.position.set(-10.4, 0, -2.0);
     slab([-0.4, 0, -0.4], [0.4, 0.35, 0.4], '#77d9ac', { r: 0.15, parent: tl, collider: false });
     mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), '#ffffff', [0, 0.9, 0], [0, 0, 0.3], tl);
     ball(0.22, '#77d9ac', [0.18, 1.5, 0], null, tl);
@@ -789,9 +792,11 @@ export function buildWorld() {
       for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.fillStyle = cols[(i + j * 2) % 6]; g.fillRect(i * w / 6, j * h / 6, w / 6, h / 6); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.setLineDash([8, 8]); g.lineWidth = 4; g.strokeRect(i * w / 6 + 6, j * h / 6 + 6, w / 6 - 12, h / 6 - 12); }
     });
     patch.wrapS = patch.wrapT = THREE.RepeatWrapping; patch.repeat.set(1, 2);
-    const duvet = new THREE.Mesh(handmade(new RoundedBoxGeometry(6.8, 1.8, 11.4, 4, 0.8), 0.08, 0.8, 2), clayMat('#ffffff', { map: patch, repeat: 3 }));
-    duvet.position.set((B.x0 + B.x1) / 2, B.top + 0.4, -4.4); duvet.castShadow = duvet.receiveShadow = true;
-    duvet.userData.collider = true; add(duvet);
+    const duvet = new THREE.Mesh(handmade(new RoundedBoxGeometry(6.8, 1.0, 11.2, 4, 0.45), 0.06, 0.8, 2), clayMat('#ffffff', { map: patch, repeat: 3 }));
+    duvet.position.set((B.x0 + B.x1) / 2, B.top + 0.25, -4.5); duvet.castShadow = duvet.receiveShadow = true;
+    add(duvet);
+    // you walk on the duvet's top (a step up from the last toy block)
+    blocker([B.x0 + 0.1, B.top, -10.1], [B.x1 - 0.1, BED_WALK, 1.1]);
     m.junoBody = mesh(handmade(new THREE.SphereGeometry(1, 32, 20), 0.04, 2, 5), '#fff6ec', [14.2, B.top + 1.2, -5.5], [0, 0, 0]);
     m.junoBody.scale.set(2.3, 1.3, 5.2);
     m.junoBody.material = clayMat('#ffffff', { map: patch, repeat: 2 });
@@ -815,8 +820,9 @@ export function buildWorld() {
     handmade(pillow.geometry, 0.05, 1.5, 7);
     m.pillow = pillow;
     // the toy-block steps up onto the bed's west side
-    [[-3.6, -2.4, 1.1, 'J'], [-4.8, -3.6, 2.2, 'U'], [-6.0, -4.8, 3.3, 'N']].forEach(([z0, z1, hgt, ch], i) => {
-      const c = ['#ffd25e', '#ff6f96', '#7f70ff'][i];
+    // J, U, N, O: one jump each (the last is the mattress's height, then a step onto the duvet)
+    [[-2.4, -1.2, 1.0, 'J'], [-3.6, -2.4, 2.0, 'U'], [-4.8, -3.6, 3.0, 'N'], [-6.0, -4.8, 4.0, 'O']].forEach(([z0, z1, hgt, ch], i) => {
+      const c = ['#ffd25e', '#ff6f96', '#7f70ff', '#77d9ac'][i];
       const tex = drawing(128, 128, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 18); g.fill(); write(g, ch, w / 2, h / 2 + 4, { size: 82, weight: 700, align: 'center', base: 'middle', color: c }); });
       slab([B.x0 - 1.2, 0, z0], [B.x0, hgt, z1], null, { r: 0.12, mat: clayMat('#ffffff', { map: tex, bump: 0.3 }) });
     });
@@ -849,7 +855,8 @@ export function buildWorld() {
     slab([C.x0, 0, C.z1 - T], [C.x1, C.h, C.z1], null, { r: 0.12, mat: side });
     slab([C.x0, 0, C.z0], [C.x0 + T, C.h, C.z1], null, { r: 0.12, mat: side });
     slab([C.x1 - T, 0, C.z0], [C.x1, C.h, C.z1], null, { r: 0.12, mat: side });
-    for (const x of [C.x0 + 0.6, C.x1 - 0.6]) deco([x - 0.2, 0, C.z0 - 0.06], [x + 0.2, C.h + 0.05, C.z1 + 0.06], '#ffd25e', { r: 0.08 });
+    // brass straps on the outside of the front and back
+    for (const x of [C.x0 + 0.6, C.x1 - 0.6]) for (const [z0, z1] of [[C.z0 - 0.06, C.z0 + 0.02], [C.z1 - 0.02, C.z1 + 0.06]]) deco([x - 0.2, 0, z0], [x + 0.2, C.h + 0.05, z1], '#ffd25e', { r: 0.03 });
     // the lid, hinged at the back (south)
     m.lid = add(new THREE.Group()); m.lid.position.set((C.x0 + C.x1) / 2, C.h, C.z1);
     const lid = slab([C.x0 - 0.1 - (C.x0 + C.x1) / 2, 0, C.z0 - 0.1 - C.z1], [C.x1 + 0.1 - (C.x0 + C.x1) / 2, 0.5, 0.1], null, { r: 0.2, mat: side, parent: m.lid, collider: false });
@@ -876,7 +883,7 @@ export function buildWorld() {
     hitBox([C.x0, 0, C.z0 - 0.8], [C.x1, C.h + 0.8, C.z1 + 0.8], 'chest');
     // inside: where Pip is set down, and the way out (onto the bed)
     for (const [x, z] of [[13.4, 3.0], [12.2, 2.4], [14.6, 2.4], [11.6, 3.4], [15.2, 3.4]]) anchor('chest', [x, C.floor + 0.25, z], [0, Math.PI, 0]);
-    for (const [x, z] of [[11.0, -2.0], [11.0, -4.0], [11.0, -6.0]]) anchor('bed', [x, BED.top + 0.05, z]);
+    for (const [x, z] of [[11.0, -2.0], [11.0, -4.0], [11.0, -6.0]]) anchor('bed', [x, BED_WALK + 0.02, z]);
     for (const [x, z] of [[-13.0, -6.2], [-13.0, -11.0], [-15.6, -13.0]]) anchor('desk', [x, DESK.top + 0.05, z]);
     for (const [x, z] of [[-9.0, -2.0], [-8.0, -1.0], [-7.0, -2.0]]) anchor('floor', [x, 0.02, z]);
   }
@@ -914,12 +921,12 @@ export function buildWorld() {
   }
 
   // ---------- Light: the lamp is the key; the night window is the fill; never dark ----------
-  m.hemi = new THREE.HemisphereLight('#fff0f6', '#d6a77a', 1.2);
-  m.ambient = new THREE.AmbientLight('#ffe9f0', 0.55);
-  m.moon = new THREE.DirectionalLight('#c9d4ff', 1.1);
+  m.hemi = new THREE.HemisphereLight('#fff0f6', '#d6a77a', 0.95);
+  m.ambient = new THREE.AmbientLight('#ffe9f0', 0.35);
+  m.moon = new THREE.DirectionalLight('#c9d4ff', 0.8);
   m.moon.position.set(4, 18, -26);
   m.moon.target.position.set(0, 0, 4);
-  m.key = new THREE.DirectionalLight('#ffe2c4', 1.5);
+  m.key = new THREE.DirectionalLight('#ffe2c4', 1.35);
   m.key.position.set(-20, 26, -16);
   m.key.target.position.set(2, 0, 2);
   m.key.castShadow = true;

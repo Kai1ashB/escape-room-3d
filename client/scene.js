@@ -216,6 +216,9 @@ export function buildScene(container) {
     // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colours
     // candy-coloured (ACES turns pinks orange), plus contact shadows and a miniature blur
     clay.on = look === 'clay';
+    // pale clay under bright light would cross the usual glow threshold and haze everything:
+    // in clay only lit things (lamps, fairy lights) glow
+    bloom.threshold = clay.on ? 1.05 : 0.9;
     const toneMapping = on || isFlat || print ? THREE.NoToneMapping : clay.on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
     if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;
