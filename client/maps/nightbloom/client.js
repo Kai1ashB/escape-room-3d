@@ -492,7 +492,7 @@ export function createMap(ctx) {
       case 'grotto-card': return 'E · Read the card';
       case 'shell': return p.glow.drained ? 'A carved shell' : p.pump.open ? `E · Press shell ${p.glow.shells[u.spot]}` : `Shell ${p.glow.shells[u.spot]}`;
       case 'stair-gate': return p.stair.open ? 'The stair gate is open' : 'E · The stair gate: four moth dials';
-      case 'pane': return `The ${COMPASS_NAMES[u.point]} pane (${u.point}): a moth etched in the glass. Shine a torch down through it`;
+      case 'pane': return `The ${COMPASS_NAMES[u.point]} pane (${u.point}): a moth etched in the glass. Crouch and shine a torch down through it`;
       case 'winch-box': return p.panes.open ? 'The winch\'s lock box' : 'E · The winch\'s lock: three dials';
       case 'winch-card': return 'E · Read the winch card';
       case 'brake': return p.panes.open ? holdText(p, 'brake', 'hold the brake off') : 'The brake lever: locked';
@@ -629,7 +629,7 @@ export function createMap(ctx) {
         play('nb-shell', m.shells[u.spot].shell, { volume: 0.6 });
         return act('shell', { n: p.glow.shells[u.spot] });
       case 'stair-gate': return p.stair.open ? ctx.toast('The gate is open.') : openStair();
-      case 'pane': return ctx.toast(`The ${COMPASS_NAMES[u.point]} pane: a moth etched in pale glass. Shine a torch down through it.`, 4500);
+      case 'pane': return ctx.toast(`The ${COMPASS_NAMES[u.point]} pane: a moth etched in pale glass. Crouch at the rail (C) and shine a torch down through it: its moth lands on the floor where you aim.`, 6000);
       case 'winch-box': return p.panes.open ? ctx.toast('The lock box is open.') : keypad(3, 'winch-lock', 'Three dials on the winch\'s lock box.');
       case 'winch-card': return openNote('The winch card', [WINCH_CARD_PAIRS(p.panes.pairs)]);
       case 'brake': case 'crank':
@@ -815,9 +815,39 @@ export function createMap(ctx) {
       plates: () => m.plates.map((x) => +x.red.material.opacity.toFixed(2)),
       beads: () => m.shells.map((x) => +x.beadMat.emissiveIntensity.toFixed(2)),
       lantern: () => +m.lantern.position.y.toFixed(2),
+      // every interactable, tried from all round at arm's length: the ones no line of sight reaches
+      // (something drawn over them catches the crosshair first)
+      aimAudit() {
+        const rc = new THREE.Raycaster(); rc.far = 2.5;
+        const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+        const key = (u) => JSON.stringify([u.id, u.spot, u.point, u.n, u.item, u.lamp]);
+        const bad = [];
+        const seen = new Set();
+        for (const o of interactables) {
+          const k = key(o.userData);
+          if (seen.has(k) || !shown(o)) continue;
+          const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+          let okay = false;
+          for (let e = -1; e <= 1 && !okay; e++) for (let a = 0; a < 12 && !okay; a++) {
+            const dir = new THREE.Vector3(Math.sin(a * Math.PI / 6) * Math.cos(e * 0.45), Math.sin(e * 0.45), Math.cos(a * Math.PI / 6) * Math.cos(e * 0.45));
+            rc.set(c.clone().addScaledVector(dir, 1.4), dir.clone().negate());
+            for (const { object } of rc.intersectObject(root, true)) {
+              if (!shown(object) || object.isLine || object.isPoints) continue;
+              let q = object;
+              while (q && !interactables.includes(q)) q = q.parent;
+              if (!q && object.material?.visible === false && !object.userData.blocksAim) continue;
+              if (q && key(q.userData) === k) okay = true;
+              break;
+            }
+          }
+          if (okay) seen.add(k);
+        }
+        for (const o of interactables) { const k = key(o.userData); if (!seen.has(k) && shown(o) && !bad.includes(k)) bad.push(k); }
+        return bad;
+      },
       ray() {
         const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, 0), camera); rc.far = 3;
-        return rc.intersectObject(root, true).slice(0, 5).map(({ object, distance }) => ({ d: +distance.toFixed(2), id: object.userData.id ?? null, merged: object.userData.merged ?? null, unseen: object.material?.visible === false, block: Boolean(object.userData.blocksAim), type: object.geometry?.type }));
+        return rc.intersectObject(root, true).slice(0, 5).map(({ object, distance }) => ({ d: +distance.toFixed(2), id: object.userData.id ?? null, merged: object.userData.merged ?? null, unseen: object.material?.visible === false, block: Boolean(object.userData.blocksAim), type: object.geometry?.type, box: (() => { const b = new THREE.Box3().setFromObject(object); return [...b.min.toArray(), ...b.max.toArray()].map((v) => +v.toFixed(2)); })() }));
       },
     },
     lobbyView: { position: [0, 2.2, 10.5], lookAt: [0, 6.5, -4] },

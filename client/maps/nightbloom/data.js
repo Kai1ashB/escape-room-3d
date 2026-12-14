@@ -198,7 +198,7 @@ export const HINTS = [
     'White, yellow and green parts are light to Anselm; red, crimson, wine and reddish-brown parts are dark.',
   ] },
   { id: 'panes', name: 'The dome panes', hints: [
-    'Shine a torch through one of the gallery\'s panes and look down at the floor.',
+    'Crouch at the gallery rail and shine a torch through one of its panes, down at the floor.',
     'Two panes lit at once throw two moths that cross; where they cross, a number in the mosaic lights up.',
     'Light each pair the winch card names (two people, one pane each) and read the number where their moths cross. Enter the three in the card\'s order.',
   ] },

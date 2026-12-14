@@ -28,7 +28,7 @@ export const POOL = { x0: 20, x1: 26, z0: -2.5, z1: 2.5, rim: 0.3, ledge: 0.45, 
 export const LANTERN = { up: 12.5, down: 2.7, r: 0.85, h: 1.3 };
 export const PUMP = { x: 12.7, z: 3.0, arm: 0.75 };
 export const STAIR = { x0: -5.5, x1: 4.5, steps: 20, rise: 0.35, z0: -17, z1: -14.6 };
-export const WINCH = { brake: [1.3, 7.9, -13.55], crank: [2.7, 8.0, -13.55], box: [4.3, 7.7, -13.6], card: [3.5, 8.75, -13.98] };
+export const WINCH = { brake: [1.3, 7.9, -13.55], crank: [2.7, 8.0, -13.55], box: [4.3, 7.7, -13.6], card: [3.5, 8.25, -13.97] };
 export const KILN = { x: -29, z: -6.4 };
 export const TILE = { center: new THREE.Vector3(-27.0, 1.35, -4.4), normal: new THREE.Vector3(1, 0, 1).normalize() };
 export const TABLE = { x: -23, z: 0, top: 0.95, w: 2.4, d: 1.6 };
@@ -903,7 +903,7 @@ export function buildWorld() {
       num.position.set(0, -0.08, 0.02); shell.add(num);
       const hit = new THREE.Mesh(new THREE.CircleGeometry(0.22, 12), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.y = -0.02; shell.add(hit);
-      tag(hit, 'shell', { spot: i }); tag(fan, 'shell', { spot: i });
+      shell.traverse((o) => { if (o.isMesh) tag(o, 'shell', { spot: i }); }); // its ribs and number too, or they'd catch the crosshair
       add(shell);
       const beadMat = new THREE.MeshStandardMaterial({ color: '#b8d8a8', roughness: 0.2, emissive: '#9be07a', emissiveIntensity: 0.25 });
       const bead = mesh(new THREE.SphereGeometry(0.06, 12, 8), beadMat, [x + 0.02, y + 0.32, SHELL_Z + 0.02]);
@@ -1087,15 +1087,16 @@ function buildLantern(M) {
   const L = new THREE.Group();
   const R = LANTERN.r, hh = LANTERN.h;
   const slots = {}, body = [];
-  const ring = (y, r, tube) => { const o = mesh(new THREE.TorusGeometry(r, tube, 6, 8), M.brass, [0, y, 0], [Math.PI / 2, 0, Math.PI / 8]); L.add(o); body.push(o); return o; };
+  // the thin rings and posts let the crosshair through to the gaps between them
+  const ring = (y, r, tube) => { const o = mesh(new THREE.TorusGeometry(r, tube, 6, 8), M.brass, [0, y, 0], [Math.PI / 2, 0, Math.PI / 8]); o.raycast = () => {}; L.add(o); return o; };
   ring(-hh / 2, R, 0.04); ring(hh / 2, R, 0.04); ring(0, R * 0.98, 0.015);
   for (let i = 0; i < 8; i++) {
     const a = (i + 0.5) * (Math.PI / 4);
     const post = mesh(new THREE.CylinderGeometry(0.025, 0.025, hh, 6), M.brass, [Math.sin(a) * R, 0, -Math.cos(a) * R]);
-    L.add(post); body.push(post);
+    post.raycast = () => {}; L.add(post);
   }
   // the bottom (a shallow bowl) and the burner in it
-  const bowl = mesh(new THREE.SphereGeometry(R * 0.95, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 4), M.brass, [0, -hh / 2 + 0.25, 0]);
+  const bowl = mesh(new THREE.SphereGeometry(R * 0.8, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 4), M.brass, [0, -hh / 2 + 0.25, 0]); // inside the gaps
   L.add(bowl); body.push(bowl);
   const burner = mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.2, 12), M.iron, [0, -hh / 2 + 0.12, 0]);
   L.add(burner);
