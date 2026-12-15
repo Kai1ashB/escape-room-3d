@@ -35,6 +35,8 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Nightbloom with teams of 2, of 4 and of 6 to 8: time each act, check the 9/10 rating and that the panes and the kiln's beams are easy enough to line up.
 - [x] **Ninth map: Dead Heat** (2 to 4 players, difficulty 6/10, about 45 minutes), a 1951 hotel whodunit: name the culprit, the weapon and the time, in the Film Noir look. Design in `design/maps/09-dead-heat.md`.
 - [ ] Playtest Dead Heat with 2, 3 and 4 detectives: check the statements split fairly and the 6/10 rating.
+- [x] **Tenth map: The Vanishing Act** (3 to 6 players, difficulty 7.5/10, about 48 minutes), a 1929 magic show seen from underneath: the volunteers bring off Mirabel's vanishing act themselves, in the Art Deco Gilt look. Design in `design/maps/10-the-vanishing-act.md`.
+- [ ] Playtest The Vanishing Act with 3, 4 and 6 volunteers: time the 12 tricks, check the trunks and the star picture are fair, and the 7.5/10 rating.
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
@@ -47,11 +49,11 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat). Still to use: Comic Pop, Atomic Lounge, Abyssal Bioluminescence, Art Deco Gilt.
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat), Art Deco Gilt (The Vanishing Act). Still to use: Comic Pop, Atomic Lounge, Abyssal Bioluminescence.
 
 ## Later
 

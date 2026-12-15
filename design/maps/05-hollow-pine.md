@@ -155,7 +155,7 @@ Each building's door needs a clue from both of the others.
 
 #### 3. The last coach (the Office's dial)
 - **The dial's plate (Office):** *"Set me to the minute the last coach of the year pulled out. · J.T."*
-- **The timetable (Post):** the coaches' days and times, and a pencilled note: *"Last coach of
+- **The timetable (Post):** the coaches' days and times, and a penciled note: *"Last coach of
   the year: Thursday 3rd November."* Thursday's coaches run at 7:05 and 2:50.
 - **The chalkboard (Smithy):** *"Thu Nov 3 · the 2:50, rear tire replaced. She left 35 min
   late."* (and other jobs, with other coaches and delays)

@@ -326,7 +326,7 @@ export function drawTimetable(g, w, h) {
     rule(g, w * 0.1, y + h * 0.04, w * 0.9);
   });
   write(g, 'No coaches in deep snow. Ask at the counter.', w / 2, h * 0.68, { size: h * 0.04, style: 'italic', align: 'center' });
-  // the pencilled note
+  // the penciled note
   g.save(); g.translate(w * 0.5, h * 0.84); g.rotate(-0.04);
   write(g, STORY.timetableNote, 0, 0, { size: h * 0.05, style: 'italic', color: '#5a5048', align: 'center', max: w * 0.84 });
   g.restore();

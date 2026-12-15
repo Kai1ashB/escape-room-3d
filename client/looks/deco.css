@@ -73,8 +73,8 @@ body[data-look='deco'] .map-row { margin: 0; padding: 0 12px; border: 1px solid 
 body[data-look='deco'] .map-row:hover, body[data-look='deco'] .map-row.shown { background: #1c1c21; border-color: var(--dc-gold); }
 body[data-look='deco'] .map-row[aria-selected='true'] { border: 1.5px solid var(--dc-gold); box-shadow: inset 5px 0 0 var(--dc-gold); }
 body[data-look='deco'] .map-row[aria-selected='true'] .map-row-name { color: var(--dc-gold); }
-body[data-look='deco'] .map-row-name { font: 700 17px/1.45 'Josefin Sans', sans-serif; color: var(--dc-ivory); }
-body[data-look='deco'] .map-row-look { font: 400 14px/1.25 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: none; color: var(--dc-gold); }
+body[data-look='deco'] .map-row-name { font: 600 15px/1.45 'Josefin Sans', sans-serif; letter-spacing: 1.2px; color: var(--dc-ivory); }
+body[data-look='deco'] .map-row-look { font: 400 13px/1.25 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: none; color: var(--dc-gold); }
 body[data-look='deco'] .map-row-meta { font: 500 14px/1.25 'Josefin Sans', sans-serif; }
 body[data-look='deco'] .map-detail b { font: 400 22px/1.2 Limelight, serif; color: var(--dc-gold); }
 body[data-look='deco'] .map-detail small, body[data-look='deco'] .map-blurb { font-size: 15px; line-height: 1.4; color: var(--muted); }

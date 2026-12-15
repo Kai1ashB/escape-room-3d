@@ -34,6 +34,7 @@ const LOADERS = {
   'small-hours': () => import('./small-hours/client.js'),
   nightbloom: () => import('./nightbloom/client.js'),
   'dead-heat': () => import('./dead-heat/client.js'),
+  'the-vanishing-act': () => import('./the-vanishing-act/client.js'),
 };
 
 export async function loadMap(id, ctx) {

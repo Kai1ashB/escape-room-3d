@@ -50,7 +50,7 @@ export function buildNoir({ scene, renderer }) {
   pendant.position.set(0.4, H - 0.6, -0.4); scene.add(pendant);
   const overhead = new THREE.PointLight('#f2f2f2', 9, 9, 1.4); overhead.position.set(0.4, H - 0.75, -0.4); scene.add(overhead);
 
-  // Desk, lamp, door with a frosted pane and stencilled lettering, filing cabinets for crates
+  // Desk, lamp, door with a frosted pane and stenciled lettering, filing cabinets for crates
   const wood = gray(0.16, { roughness: 0.55 });
   const door = place('door', (s) => solid(new THREE.BoxGeometry(...s), gray(0.2)));
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshStandardMaterial({ roughness: 0.3, emissive: '#3a3a3a', map: canvasTexture(512, 512, (c, w, h) => {

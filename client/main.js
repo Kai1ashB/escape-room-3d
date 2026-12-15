@@ -147,6 +147,24 @@ for (const id of MAP_IDS) {
   $('map-list').append(row);
 }
 const mapRows = () => [...$('map-list').children];
+// A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
+// steps it down, to no less than 70%). Run again when the look or its fonts change.
+let fitQueued = false;
+function fitRowNames() {
+  if (fitQueued) return;
+  fitQueued = true;
+  requestAnimationFrame(() => {
+    fitQueued = false;
+    for (const name of document.querySelectorAll('.map-row-name')) {
+      name.style.fontSize = '';
+      if (!name.clientWidth) continue;
+      const full = parseFloat(getComputedStyle(name).fontSize);
+      for (let size = full; name.scrollWidth > name.clientWidth && size > full * 0.7; ) { size -= 0.5; name.style.fontSize = `${size}px`; }
+    }
+  });
+}
+document.fonts?.addEventListener?.('loadingdone', fitRowNames);
+addEventListener('resize', fitRowNames);
 function showLobbyMap(id = lobbyMap) {
   const { info } = MAPS[id];
   $('map-title').textContent = info.title;
@@ -159,6 +177,7 @@ function showLobbyMap(id = lobbyMap) {
   if (session) return;
   // The page takes the map's look at once; the map itself is only built when a game starts
   document.body.dataset.look = info.look ?? 'lofi';
+  fitRowNames();
   showBackdrop(id);
 }
 function chooseMap(id, { scroll = false } = {}) {
