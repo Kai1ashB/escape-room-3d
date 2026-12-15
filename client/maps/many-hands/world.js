@@ -334,7 +334,7 @@ export function buildWorld() {
     });
     const shaftMat = new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const shaft = new THREE.Group();
-    for (let k = 0; k < 3; k++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.5), shaftMat); p.rotation.y = (k / 3) * Math.PI; shaft.add(p); }
+    for (let k = 0; k < 3; k++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.5), shaftMat); p.rotation.y = (k / 3) * Math.PI; p.raycast = () => {}; shaft.add(p); } // light doesn't block aim
     const dir = sun.position.clone().normalize();
     shaft.position.set(TABLE.x + dir.x * 2.2, 3.4, TABLE.z + dir.z * 2.2);
     shaft.lookAt(shaft.position.clone().add(dir)); shaft.rotateX(Math.PI / 2);
@@ -386,12 +386,14 @@ export function buildWorld() {
       } else {
         // a low stool (low enough to step up on) with a carved back
         at(new THREE.BoxGeometry(0.62, 0.3, 0.62), M.stone, [0, 0.15, 0], null, g);
-        at(new THREE.BoxGeometry(0.66, 0.85, 0.12), M.stone, [0, 0.42, 0.37], null, g);
-        const face = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), picMat); face.position.set(0, 0.5, 0.435); g.add(face);
-        const face2 = face.clone(); face2.rotation.y = Math.PI; face2.position.z = 0.305; g.add(face2);
+        // (the back is not a collider: turned round the table, its box would cover the seat
+        // and push someone sitting up onto it)
+        at(new THREE.BoxGeometry(0.66, 0.85, 0.12), M.stone, [0, 0.42, 0.44], null, g).userData.noCollide = true;
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), picMat); face.position.set(0, 0.5, 0.505); g.add(face);
+        const face2 = face.clone(); face2.rotation.y = Math.PI; face2.position.z = 0.375; g.add(face2);
       }
       add(g);
-      g.traverse((o) => { if (o.isMesh && o.material !== picMat) o.userData.collider = true; });
+      g.traverse((o) => { if (o.isMesh && o.material !== picMat && !o.userData.noCollide) o.userData.collider = true; });
       m.seats[trade] = tag(g, isHand ? 'socket' : 'seat', { trade });
     });
   }
