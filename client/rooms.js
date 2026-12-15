@@ -4,7 +4,7 @@ import { CHARACTERS, characterById, sanitizeAccessory } from './characters.js';
 import { mapById } from './maps/index.js';
 
 export { KEYPAD_CODE, spawnPoint } from './maps/practice/rules.js';
-export const MAX_PLAYERS = 8; // the most any map allows
+export const MAX_PLAYERS = 10; // the most any map allows (Many Hands takes 10)
 
 // Character ids in use, optionally ignoring one player
 export function takenCharacters(room, exceptId) {
@@ -76,8 +76,9 @@ export function chooseAccessory(room, id, accessory) {
 }
 
 export function removePlayer(room, id) {
+  const player = room.players.get(id);
   room.players.delete(id);
-  rulesOf(room).onLeave(room, id);
+  rulesOf(room).onLeave(room, id, player); // the player as they were (some maps drop what they carried where they stood)
 }
 
 // `crouching` is optional (older clients leave it out); anything but a boolean is rejected.

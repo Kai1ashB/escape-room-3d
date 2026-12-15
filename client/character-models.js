@@ -211,6 +211,46 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Ruins: a carved sandstone figure (sheet-ruins.png): a pale stone body with a band painted in
+  // the player's color between two carved rings, glowing turquoise inlay eyes, and a tuft of moss
+  // on top. The stone is drawn in code (no textures), so it stays light for ten players
+  ruins(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 20), mat('#d9b98a', { roughness: 0.95 }), rig, [0, CENTER, 0]);
+    const band = mesh(new THREE.CylinderGeometry(RADIUS + 0.006, RADIUS + 0.006, 0.34, 24, 1, true), mat(color, { roughness: 0.95 }), rig, [0, 0.66, 0]);
+    band.material.side = THREE.DoubleSide;
+    const carve = mat('#a8865c', { roughness: 1 });
+    for (const y of [0.84, 0.48]) mesh(new THREE.TorusGeometry(RADIUS + 0.008, 0.02, 6, 28), carve, rig, [0, y, 0], [Math.PI / 2, 0, 0]);
+    const inlay = new THREE.MeshBasicMaterial({ color: new THREE.Color('#3fd0c4').multiplyScalar(1.5), toneMapped: false });
+    const eyes = [-1, 1].map((s) => mesh(sphere(0.038, 12, 8), inlay, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.96)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      const tuft = mesh(sphere(0.085 + (k % 3) * 0.02, 10, 8), mat(k % 2 ? '#6f9a3c' : '#7fae45', { roughness: 1 }), rig, [Math.cos(a) * 0.12, TOP + 0.24, Math.sin(a) * 0.12]);
+      tuft.scale.y = 0.5;
+    }
+    const mouth = mesh(new THREE.BoxGeometry(0.09, 0.018, 0.01), carve, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
+  // Abyss: a glossy dark diver (sheet-abyss.png): a deep-navy body with a sheen, a glowing band in
+  // the player's color, two soft glowing eyes and a little lamp on the forehead, so in the dark
+  // you can always see your partner coming. Unlit glow (MeshBasic), so it needs no lights
+  abyss(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat('#0b2236', { roughness: 0.25, metalness: 0.2 }), rig, [0, CENTER, 0]);
+    const glow = (c, k = 1.6) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), toneMapped: false });
+    const band = mesh(new THREE.TorusGeometry(RADIUS + 0.01, 0.03, 8, 36), glow(color, 1.4), rig, [0, 0.62, 0], [Math.PI / 2, 0, 0]);
+    band.castShadow = false;
+    const ring = mesh(new THREE.TorusGeometry(RADIUS + 0.006, 0.012, 6, 36), glow('#3ff0d0', 1.2), rig, [0, NECK_Y, 0], [Math.PI / 2, 0, 0]);
+    ring.castShadow = false;
+    const eyeMat = glow('#bffcff', 1.5);
+    const eyes = [-1, 1].map((s) => mesh(sphere(0.034, 12, 8), eyeMat, rig, [s * 0.095, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    const lamp = mesh(sphere(0.05, 12, 8), glow(color, 1.8), rig, [0, TOP + 0.12, frontZ(TOP + 0.12, 0.85)]);
+    lamp.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.08, 0.016, 0.01), eyeMat, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

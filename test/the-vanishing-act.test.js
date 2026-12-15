@@ -22,7 +22,7 @@ function setup(n = 3, t0 = 1000) {
 const mid = (b) => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
 
 test('the map is listed with its info', () => {
-  assert.equal(MAP_IDS.at(-1), 'the-vanishing-act');
+  assert.ok(MAP_IDS.includes('the-vanishing-act'));
   assert.equal(mapById('the-vanishing-act').info, info);
   assert.equal(info.look, 'deco');
   assert.equal(info.minPlayers, 3);

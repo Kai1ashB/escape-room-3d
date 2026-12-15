@@ -37,6 +37,10 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Dead Heat with 2, 3 and 4 detectives: check the statements split fairly and the 6/10 rating.
 - [x] **Tenth map: The Vanishing Act** (3 to 6 players, difficulty 7.5/10, about 48 minutes), a 1931 London matinee magic show seen from underneath: the volunteers bring off Mirabel's vanishing act themselves, in the Art Deco Gilt look. Design in `design/maps/10-the-vanishing-act.md`.
 - [ ] Playtest The Vanishing Act with 3, 4 and 6 volunteers: time the 12 tricks, check the trunks and the star picture are fair, and the 7.5/10 rating.
+- [x] **Eleventh map: Many Hands** (4 to 10 players, difficulty 8/10, about 60 minutes), a sunlit jungle ruin in 1972: Win Marlowe's return to the Gift Box she opened as a girl, in the Sunlit Ruins look. Rooms now hold up to 10 players, with two new characters (Cocoa and Slate). Design in `design/maps/11-many-hands.md`.
+- [ ] Playtest Many Hands with 4, 7 and 10 explorers: time it against the three o'clock rain, check the monkeys' nooks read clearly, the water marks are fair, and the 8/10 rating.
+- [x] **Twelfth map: Songlight** (exactly 2 players, difficulty 5.5/10, about 40 minutes), a sea-floor research station on Dark Night, 1997: wake glowing creatures to see by and record Mira the humpback's song, in the Abyssal Bioluminescence look. The lobby shows "exactly 2 players" for maps with one fixed size. Design in `design/maps/12-songlight.md`.
+- [ ] Playtest Songlight with two people: check the reef is dark but never frustrating, the sonar guidance is fun, the finale's glow timings (20, 20 and 12 seconds) are fair, and the 5.5/10 rating.
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
@@ -49,15 +53,15 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act, Many Hands, Songlight and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat), Art Deco Gilt (The Vanishing Act). Still to use: Comic Pop, Atomic Lounge, Abyssal Bioluminescence.
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat), Art Deco Gilt (The Vanishing Act), Sunlit Ruins (Many Hands), Abyssal Bioluminescence (Songlight). Still to use: Comic Pop, Atomic Lounge.
 
 ## Later
 
-- [x] **Flashlights in the game** for the dark looks (first used by Nightbloom; Abyssal Bioluminescence could use them next): F toggles your own beam, everyone sees each other's cone, colored glass tints a beam, and a map can hide clues that only show under a beam (`client/flashlights.js`).
+- [x] **Flashlights in the game** for the dark looks (first used by Nightbloom; Songlight, the Abyssal Bioluminescence map, chose living light instead): F toggles your own beam, everyone sees each other's cone, colored glass tints a beam, and a map can hide clues that only show under a beam (`client/flashlights.js`).
 
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 

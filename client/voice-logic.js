@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 // guests never connect to (and never learn the IP address of) each other. The host's call to
 // a guest carries VOICE_SLOTS audio channels; channel k carries the voice of the player whose
 // `slot` is k (rooms.js gives every player one), never the guest's own voice.
-export const VOICE_SLOTS = 8; // = MAX_PLAYERS
+export const VOICE_SLOTS = 10; // = MAX_PLAYERS
 
 // Who the host forwards to guest `toId`, channel by channel: a player id or null.
 // sending(id) says whether that player's voice is available (mic on, audio arriving).

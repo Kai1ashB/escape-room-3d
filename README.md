@@ -1,6 +1,6 @@
 # Escape Room 3D
 
-A 3D escape room you play together in the browser. Up to 8 players (depending on the map), each with their own character, share a room, explore it in first person (or third person, from the pause menu), and solve puzzles together.
+A 3D escape room you play together in the browser. Up to 10 players (depending on the map), each with their own character, share a room, explore it in first person (or third person, from the pause menu), and solve puzzles together.
 
 ## Play
 
@@ -52,6 +52,21 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      patter she slips through the floor, swap places through her trunks, find the picture that
      only lines up from one spot, set the revolve and the cue light, and squeeze back into the
      cage for the reveal before she runs out of tricks. Drawn in the Art Deco Gilt look.
+   - **Many Hands** (4 to 10 players, difficulty 8/10, about 60 minutes): June, 1972. Win Marlowe
+     was seven when her family opened the Gift Box in the Hall of Many Hands, a sunlit jungle ruin
+     where the Lumari left a present for whoever came next. Sixty years on, her knee won't take the
+     path, so she waits at the river ford with lemonade while you learn to count in hands, swap
+     trinkets with six choosy monkeys, share the spring's water out evenly over the terraces, seat
+     the council by its carved rules and fill the box, all before the three o'clock rain. Drawn in
+     the Sunlit Ruins look.
+   - **Songlight** (exactly 2 players, difficulty 5.5/10, about 40 minutes): December, 1997. Tethys
+     Station sits on the sea floor of a calm bay with every outside light off for Dark Night, and
+     Mira the humpback will sing her way past at 11:40. A curious grouper has knocked out the
+     power, so the two of you, one inside and one out on the reef (swap any time through the moon
+     pool), wake the glowing creatures to see by, get the pumps running, find the buried
+     hydrophone by sonar and light the whole reef at once to record her song. No flashlights: the
+     light comes from the comb jellies, the anemones, the brittle stars, the plankton and Lantern
+     the moon jelly. Drawn in the Abyssal Bioluminescence look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -122,7 +137,9 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/dead-heat/` | Dead Heat: `data.js` (suspects, weapons, times, the statements, prints, the darkroom chart, photos, hints), `rules.js` (dealing statements, dusting and matching prints, developing, the safe-deposit box, the report), `world.js` (the lobby and bar, the house detective's office, the corridor, Room 104, the darkroom, with blinds throwing stripes), `textures.js` (fingerprints, print cards, the ribbon, photos, wallpaper, drawn in code), `client.js` (the casebook, the panels, the melting ice), `sounds.js` (fans, the night outside, paper, brushes, typing, trays) |
 | `client/maps/the-vanishing-act/` | The Vanishing Act: `data.js` (the tricks, Mirabel's lines and Henri's code, the chalkboard of cues, the deck, the places, hints), `rules.js` (the show's clock, the drawer, the trunks that swap whoever's inside, the bolt, the brake, the revolve, the card lock, the cue light and the cord), `world.js` (under the stage, the props room, the wings, the dressing room, the stage above, and a picture painted across a room that only lines up from the star), `textures.js` (marble, boards, sunbursts, lacquer, the curtain, cards, the chalkboard, the playbill, drawn in code), `client.js` (the show's lines through the floor, the notepad, the panels, the doors and the revolve), `sounds.js` (the house, applause, laughter, raps, whooshes, the crank, the cue) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
-| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, `deco.css` for Art Deco Gilt, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/maps/many-hands/` | Many Hands: `data.js` (hand numbers, the baskets, the monkeys and their nooks, the tower's steps, the water network and its marks, the council's trades and rules, the box code, Win's diary, hints), `rules.js` (the rain clock, carrying one thing each, the gate and box dials, monkey swaps and sulks, the parrots, the mango tree and the well, the sluice gates and the spring's even shares, the council table, the gifts and the photo), `world.js` (the ford, the courtyard, the Hall under its broken roof, the vine tower, the fruit grove, the water terraces, the jungle all round), `textures.js` (sandstone, glyph bands, hands, fruit baskets, trade pictures and rule symbols, drawn in code), `client.js` (the panels, the dials, the water's flow, the seats, the rain), `sounds.js` (birdsong, the river, monkeys, parrots, stone, water, the rain) |
+| `client/maps/songlight/` | Songlight: `data.js` (the station's rooms, the creatures and how long each glows, the intake wheel and its gauge, Mira's clock, Ines's board and notes), `rules.js` (pumping the tank, holding PRIME while the wheel turns, the breaker, humming to the anemones and Lantern, feeding the brittle stars, stirring the plankton, the hydrophone, the REEF GLOW meter and RECORD), `world.js` (the station on its legs, the moon pool, the reef, the creatures, Gus and Mira), `textures.js` (the board, the sonar, the gauge, the wheel, the breaker and the recorder's screen, drawn in code), `client.js` (the glows, Lantern following you, the panels, Mira swimming past), `sounds.js` (the sea, bubbles, the beacon's ping, humming, glows, Mira's song) |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, `deco.css` for Art Deco Gilt, `ruins.css` for Sunlit Ruins, `abyss.css` for Abyssal Bioluminescence, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `client/flashlights.js` | Flashlights for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |

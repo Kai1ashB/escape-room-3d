@@ -1,7 +1,7 @@
 /* Character picker and style section (lobby and pause menu), Sunset Lo-fi theme */
 .char-picker { display: flex; flex-direction: column; gap: 8px; }
 .char-legend { font-size: 13px; color: var(--muted); }
-.char-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.char-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .char-swatch { position: relative; cursor: pointer; }
 .char-swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .char-body {

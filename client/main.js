@@ -36,6 +36,12 @@ import '@fontsource/poiret-one';
 import '@fontsource/josefin-sans/500.css';
 import '@fontsource/josefin-sans/600.css';
 import '@fontsource/josefin-sans/700.css';
+import '@fontsource/metamorphous';
+import '@fontsource/marcellus';
+import '@fontsource/syne/800.css';
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
 import './looks/pixel.css';
 import './looks/blueprint.css';
 import './looks/paper.css';
@@ -45,6 +51,8 @@ import './looks/clay.css';
 import './looks/glass.css';
 import './looks/noir.css';
 import './looks/deco.css';
+import './looks/ruins.css';
+import './looks/abyss.css';
 import { buildScene } from './scene.js';
 import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -130,8 +138,8 @@ showLobby(invitedCode);
 // The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
 // Hovering only highlights the row (and fetches the map's picture and fonts ahead), so
 // sweeping the mouse down the list costs nothing.
-const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt' };
-const playersText = (info) => (info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow' };
+const playersText = (info) => (info.minPlayers === info.maxPlayers ? `exactly ${info.minPlayers} players` : info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
 for (const id of MAP_IDS) {
   const { info } = MAPS[id];
   const row = document.createElement('button');
@@ -234,7 +242,7 @@ function showBackdrop(id) {
 const LOOK_FONTS = {
   lofi: ['Righteous', 'Quicksand'], pixel: ['Press Start 2P', 'VT323'], blueprint: ['Architects Daughter', 'IBM Plex Mono'],
   paper: ['Fraunces', 'Patrick Hand'], rustic: ['Cinzel', 'Alegreya'], woodblock: ['Shippori Mincho'],
-  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'],
+  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'], ruins: ['Metamorphous', 'Marcellus'], abyss: ['Syne', 'Nunito'],
 };
 const fetchedLooks = new Set();
 function prefetchMap(id) {

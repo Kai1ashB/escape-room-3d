@@ -52,8 +52,8 @@ test('each player gets a different spawn point', () => {
   assert.equal(spawns.size, PRACTICE_MAX);
 });
 
-test('rooms hold up to eight players, and there is a character for each', () => {
-  assert.equal(MAX_PLAYERS, 8);
+test('rooms hold up to ten players, and there is a character for each', () => {
+  assert.equal(MAX_PLAYERS, 10);
   assert.ok(CHARACTERS.length >= MAX_PLAYERS);
 });
 

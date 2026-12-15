@@ -170,10 +170,11 @@ test('the host forwards each voice on its owner\'s channel, never back to its ow
   const on = new Set(['host', 'pA', 'pC']);
   const toA = relaySlots(players, 'pA', (id) => on.has(id));
   assert.equal(toA.length, VOICE_SLOTS);
-  assert.deepEqual(toA, ['host', null, null, null, 'pC', null, null, null]);
-  assert.deepEqual(relaySlots(players, 'pB', (id) => on.has(id)), ['host', 'pA', null, null, 'pC', null, null, null]);
+  const pad = (a) => [...a, ...Array(VOICE_SLOTS - a.length).fill(null)];
+  assert.deepEqual(toA, pad(['host', null, null, null, 'pC']));
+  assert.deepEqual(relaySlots(players, 'pB', (id) => on.has(id)), pad(['host', 'pA', null, null, 'pC']));
   // bad slots are ignored
-  assert.deepEqual(relaySlots([{ id: 'x', slot: 9 }, { id: 'y' }, { id: 'z', slot: -1 }], 'q', () => true), Array(VOICE_SLOTS).fill(null));
+  assert.deepEqual(relaySlots([{ id: 'x', slot: VOICE_SLOTS }, { id: 'y' }, { id: 'z', slot: -1 }], 'q', () => true), Array(VOICE_SLOTS).fill(null));
 });
 
 test('voice channels are ordered by m-line (numbered mids), stopped ones skipped', () => {

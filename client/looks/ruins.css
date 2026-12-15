@@ -1,0 +1,143 @@
+/* Sunlit Ruins: warm sandstone and turquoise (design/style-explore/sheets/sheet-ruins.png,
+   design/maps/11-many-hands.md). Cards are carved sandstone tablets with uneven corners, a pitted
+   surface and a tuft of moss at one corner; the main button is turquoise inlay; headings in
+   Metamorphous, everything else in Marcellus. main.js sets body[data-look] to the map's look
+   (info.look in each map's rules.js). The Sunset Lo-fi variables are redefined first, so feature
+   modules (voice, audio, characters) follow. */
+body[data-look='ruins'] {
+  --rn-sand: #d9b98a; --rn-sand-l: #ead2a8; --rn-sand-d: #8a6a45; --rn-carve: #4a3825; --rn-turq: #2fbfb3; --rn-turq-d: #1d7f77; --rn-moss: #6f9a3c;
+  --plum: #5c4630; --plum-deep: #4a3825; --pink: #ead2a8; --peach: #2fbfb3; --gold: #1d7f77;
+  --mint: #2fbfb3; --lilac: #ead2a8; --fog: var(--rn-carve); --muted: rgba(74, 56, 37, 0.72);
+  --glass: rgba(234, 210, 168, 0.96); --glass-strong: var(--rn-sand-l); --line: rgba(138, 106, 69, 0.5); --danger: #8c2f1f;
+  --sunset: #2fbfb3; --title: Metamorphous, serif; --ink: var(--rn-carve);
+  --rn-tablet: radial-gradient(circle at 18% 22%, rgba(120, 85, 45, 0.18) 0 3px, transparent 4px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 60%, rgba(255, 245, 220, 0.35) 0 2px, transparent 3px) 0 0 / 17px 29px,
+    linear-gradient(170deg, var(--rn-sand-l), var(--rn-sand) 55%, #c9a574);
+  --rn-moss-tuft: radial-gradient(ellipse at 20% 70%, var(--rn-moss) 0 14px, transparent 15px), radial-gradient(ellipse at 45% 80%, #4f7a2c 0 12px, transparent 13px),
+    radial-gradient(ellipse at 70% 75%, #86b54d 0 10px, transparent 11px), radial-gradient(ellipse at 35% 45%, #7fae45 0 9px, transparent 10px);
+  background: #e9d9b8; color: var(--rn-carve); font: 400 17px Marcellus, serif;
+}
+body[data-look='ruins'] b, body[data-look='ruins'] strong { font-weight: 700; color: var(--rn-turq-d); }
+
+/* ---------- Controls ---------- */
+body[data-look='ruins'] button {
+  font: 400 17px/1.25 Metamorphous, serif; letter-spacing: 1.5px; text-transform: none;
+  padding: 10px 16px; margin: 4px; color: var(--rn-carve); background: linear-gradient(180deg, #e4c99c, #c9a574);
+  border: 2px solid var(--rn-sand-d); border-radius: 6px 10px 5px 9px; filter: none;
+  box-shadow: inset 1px 1px 0 rgba(255, 245, 220, 0.7), inset -2px -2px 0 rgba(90, 65, 35, 0.35), 0 3px 0 rgba(90, 65, 35, 0.5);
+}
+body[data-look='ruins'] button:hover { filter: brightness(1.05); }
+body[data-look='ruins'] button:active { transform: translateY(2px); box-shadow: inset 1px 1px 0 rgba(255, 245, 220, 0.7), 0 1px 0 rgba(90, 65, 35, 0.5); }
+body[data-look='ruins'] button:focus-visible { outline: 2px solid var(--rn-turq-d); outline-offset: 3px; }
+body[data-look='ruins'] button:disabled { opacity: 0.45; }
+body[data-look='ruins'] button.primary { background: linear-gradient(180deg, #6fe3d8, var(--rn-turq)); color: #11332f; border-color: var(--rn-turq-d);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 3px 0 var(--rn-turq-d), 0 0 16px rgba(63, 208, 196, 0.45); }
+body[data-look='ruins'] button.ghost { background: transparent; box-shadow: none; border-style: dashed; }
+body[data-look='ruins'] button.danger { color: #8c2f1f; border-color: #8c2f1f; }
+body[data-look='ruins'] input[type='text'], body[data-look='ruins'] input:not([type]) {
+  font: 400 18px Metamorphous, serif; padding: 9px 10px; margin: 4px; background: rgba(90, 65, 35, 0.15); border: 2px solid var(--rn-sand-d); border-radius: 6px;
+  color: var(--rn-carve); outline: none; box-shadow: inset 2px 2px 4px rgba(60, 40, 20, 0.35);
+}
+body[data-look='ruins'] input::placeholder { color: rgba(74, 56, 37, 0.45); }
+body[data-look='ruins'] input[type='range'], body[data-look='ruins'] input[type='checkbox'] { accent-color: var(--rn-turq-d); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='ruins'] .screen { background: rgba(70, 50, 25, 0.25); }
+body[data-look='ruins'] .panel, body[data-look='ruins'] .glass {
+  background: var(--rn-tablet); border: 3px solid var(--rn-sand-d); border-radius: 14px 22px 10px 26px / 22px 12px 26px 14px;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 8px rgba(255, 240, 210, 0.25), inset 0 0 0 10px rgba(110, 80, 45, 0.35), 0 14px 30px rgba(60, 40, 20, 0.45);
+}
+body[data-look='ruins'] .panel { position: relative; padding: 34px 32px 28px; gap: 10px; }
+body[data-look='ruins'] .panel > * { max-width: 100%; }
+body[data-look='ruins'] .panel::after, body[data-look='ruins'] .title-card::after { content: ''; position: absolute; left: -6px; bottom: -8px; width: 120px; height: 46px; pointer-events: none; background: var(--rn-moss-tuft); }
+body[data-look='ruins'] .panel h2 { font: 400 38px/1.1 Metamorphous, serif; text-align: center; color: var(--rn-carve); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 1px 1px 0 rgba(255, 240, 210, 0.8), -1px -1px 0 rgba(60, 40, 20, 0.35); }
+body[data-look='ruins'] .field, body[data-look='ruins'] .check { font-size: 17px; color: var(--rn-carve); }
+body[data-look='ruins'] .note { font-size: 15px; color: var(--muted); }
+body[data-look='ruins'] .status { font: 400 15px Marcellus, serif; color: var(--rn-turq-d); }
+body[data-look='ruins'] .divider { font: 400 14px Metamorphous, serif; letter-spacing: 3px; color: var(--rn-sand-d); }
+body[data-look='ruins'] .divider::before, body[data-look='ruins'] .divider::after { background: var(--rn-sand-d); }
+body[data-look='ruins'] .panel::-webkit-scrollbar-thumb { background: var(--rn-sand-d); }
+body[data-look='ruins'] .seg { border: 2px solid var(--rn-sand-d); border-radius: 8px; padding: 2px; background: rgba(90, 65, 35, 0.12); }
+body[data-look='ruins'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; letter-spacing: 0.5px; background: transparent; box-shadow: none; border: none; }
+body[data-look='ruins'] .seg button[aria-checked='true'] { background: var(--rn-turq); color: #11332f; }
+
+/* Lobby */
+body[data-look='ruins'] #lobby { background: linear-gradient(90deg, rgba(60, 40, 20, 0.55), rgba(60, 40, 20, 0) 60%); }
+body[data-look='ruins'] .title-card { position: relative; }
+body[data-look='ruins'] .title-mark { align-self: center; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, var(--rn-turq) 0 12px, transparent 13px 24px, var(--rn-carve) 25px 28px, transparent 29px), repeating-conic-gradient(var(--rn-carve) 0 5deg, transparent 5deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 41px, transparent 42px); mask: radial-gradient(circle, #000 41px, transparent 42px); filter: drop-shadow(1px 1px 0 rgba(255, 240, 210, 0.8)); }
+body[data-look='ruins'] .game-title { font: 400 44px/1.08 Metamorphous, serif; text-align: center; color: var(--rn-carve); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none;
+  text-shadow: 1px 1px 0 rgba(255, 240, 210, 0.8), -1px -1px 0 rgba(60, 40, 20, 0.35); }
+body[data-look='ruins'] .byline { font: 400 18px Marcellus, serif; letter-spacing: 3px; text-align: center; color: #6b5236; margin-top: 0; }
+body[data-look='ruins'] .byline::before, body[data-look='ruins'] .byline::after { content: ' ◈ '; color: var(--rn-turq); }
+body[data-look='ruins'] .row input { letter-spacing: 6px; text-transform: uppercase; text-align: center; }
+body[data-look='ruins'] .maps-card-title { font: 400 22px/32px Metamorphous, serif; color: var(--rn-carve); }
+body[data-look='ruins'] .map-list::-webkit-scrollbar-thumb { background: var(--rn-sand-d); }
+body[data-look='ruins'] .map-row { margin: 0; padding: 0 12px; border: 2px solid rgba(138, 106, 69, 0.5); border-radius: 8px 12px 6px 10px; background: rgba(255, 245, 220, 0.35); box-shadow: none; color: var(--rn-carve); }
+body[data-look='ruins'] .map-row:hover, body[data-look='ruins'] .map-row.shown { background: rgba(255, 245, 220, 0.6); border-color: var(--rn-sand-d); }
+body[data-look='ruins'] .map-row[aria-selected='true'] { border-color: var(--rn-turq-d); box-shadow: inset 5px 0 0 var(--rn-turq); }
+body[data-look='ruins'] .map-row[aria-selected='true'] .map-row-name { color: var(--rn-turq-d); }
+body[data-look='ruins'] .map-row-name { font: 400 17px/1.45 Metamorphous, serif; color: var(--rn-carve); }
+body[data-look='ruins'] .map-row-look { font: 400 14px/1.25 Marcellus, serif; text-transform: none; letter-spacing: 0; color: var(--rn-turq-d); }
+body[data-look='ruins'] .map-row-meta { font: 400 14px/1.25 Marcellus, serif; color: var(--muted); }
+body[data-look='ruins'] .map-detail b { font: 400 22px/1.2 Metamorphous, serif; color: var(--rn-carve); }
+body[data-look='ruins'] .map-detail small, body[data-look='ruins'] .map-blurb { font-size: 15px; line-height: 1.4; color: var(--muted); }
+
+/* Keypad */
+body[data-look='ruins'] #keypad-display { border-radius: 6px; border: 2px solid var(--rn-sand-d); background: #3b2c1c; color: #6fe3d8; font: 400 28px Metamorphous, serif; letter-spacing: 8px; text-shadow: 0 0 8px rgba(63, 208, 196, 0.6); }
+body[data-look='ruins'] #keypad-display.error { color: #ff9b80; }
+body[data-look='ruins'] .keys button { font: 400 20px Metamorphous, serif; margin: 0; letter-spacing: 0; }
+body[data-look='ruins'] .keys button[data-key='enter'] { background: linear-gradient(180deg, #6fe3d8, var(--rn-turq)); color: #11332f; }
+
+/* ---------- HUD ---------- */
+body[data-look='ruins'] .chip { background: linear-gradient(170deg, var(--rn-sand-l), var(--rn-sand)); border: 2px solid var(--rn-sand-d); border-radius: 8px 12px 6px 10px; box-shadow: 0 3px 8px rgba(60, 40, 20, 0.35);
+  backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--rn-carve); }
+body[data-look='ruins'] #room-label { padding: 4px 13px; font: 400 15px Marcellus, serif; }
+body[data-look='ruins'] #players { font-size: 16px; }
+body[data-look='ruins'] #players small { color: var(--muted); }
+body[data-look='ruins'] #crosshair, body[data-look='ruins'] #crosshair.target { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #fff3d6; background: transparent; box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.6); transition: transform 0.1s, background 0.1s; }
+body[data-look='ruins'] #crosshair.target { background: var(--rn-turq); transform: scale(1.3); }
+body[data-look='ruins'] #prompt { top: calc(50% + 26px); padding: 3px 13px; font: 400 17px Marcellus, serif; color: var(--rn-carve); }
+body[data-look='ruins'] #toast { padding: 8px 20px; font: 400 21px/1.35 Metamorphous, serif; color: var(--rn-carve); background: linear-gradient(170deg, var(--rn-sand-l), var(--rn-sand)); border: 2px solid var(--rn-sand-d);
+  border-radius: 8px 12px 6px 10px; box-shadow: 0 3px 8px rgba(60, 40, 20, 0.35); }
+body[data-look='ruins'] #map-status { padding: 6px 16px; font: 400 15px Metamorphous, serif; letter-spacing: 1px; color: #11332f; background: linear-gradient(180deg, #6fe3d8, var(--rn-turq)); border: 2px solid var(--rn-turq-d); }
+body[data-look='ruins'] #holding { padding: 4px 12px; font-size: 16px; }
+body[data-look='ruins'] #help { padding: 4px 12px; font-size: 14px; opacity: 0.96; }
+body[data-look='ruins'] #fps { font: 400 14px Marcellus, serif; }
+body[data-look='ruins'] kbd, body[data-look='ruins'] #holding kbd, body[data-look='ruins'] #help kbd {
+  font: 400 0.85em Metamorphous, serif; padding: 0 6px; border: none; border-radius: 3px; background: var(--rn-turq); color: #11332f; box-shadow: none;
+}
+body[data-look='ruins'] #chat-log { font-size: 16px; text-shadow: none; }
+body[data-look='ruins'] #chat-log .line { background: linear-gradient(170deg, var(--rn-sand-l), var(--rn-sand)); border: 2px solid var(--rn-sand-d); border-radius: 8px 12px 6px 10px; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--rn-carve); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='ruins'] .map-panel h2 { font-size: 30px; }
+body[data-look='ruins'] #panel-body .paper { border-radius: 4px; background: #f6ecd6; color: #3b2a1c; border: 1px solid var(--rn-sand-d);
+  font: 400 18px/1.55 Marcellus, serif; box-shadow: 2px 3px 0 rgba(90, 65, 35, 0.3); white-space: pre-wrap; }
+body[data-look='ruins'] #panel-body .screen-text { padding: 14px 16px; background: rgba(255, 245, 220, 0.45); color: var(--rn-carve); border: 2px solid rgba(138, 106, 69, 0.5); border-radius: 6px;
+  font: 400 17px/1.5 Marcellus, serif; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='ruins'] #panel-body .big { font: 400 30px Metamorphous, serif; color: var(--rn-turq-d); text-shadow: none; }
+body[data-look='ruins'] #panel-body .list button { text-align: left; font: 400 16px Marcellus, serif; letter-spacing: 0; }
+body[data-look='ruins'] #panel-body .list button small { font: 400 14px Marcellus, serif; color: var(--muted); margin-top: 2px; }
+body[data-look='ruins'] #panel-body .list button.on { background: linear-gradient(180deg, #6fe3d8, var(--rn-turq)); }
+body[data-look='ruins'] #panel-body .dial { font: 400 30px Metamorphous, serif; color: var(--rn-turq-d); background: rgba(90, 65, 35, 0.15); border: 2px solid var(--rn-sand-d); border-radius: 6px; text-shadow: none; }
+body[data-look='ruins'] #panel-body canvas { border-radius: 6px; box-shadow: 0 0 0 2px var(--rn-sand-d), 0 4px 10px rgba(60, 40, 20, 0.35) !important; }
+
+/* End card */
+body[data-look='ruins'] .end-panel h2 { font-size: 44px; }
+body[data-look='ruins'] #end-body { color: var(--rn-carve); font-size: 18px; }
+body[data-look='ruins'] #end-body .stat { font: 400 42px Metamorphous, serif; color: var(--rn-turq-d); margin: 6px 0; text-shadow: none; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='ruins'] .char-body { border-radius: 8px; border: 2px solid transparent; background: rgba(255, 245, 220, 0.35); box-shadow: none; }
+body[data-look='ruins'] .char-swatch:hover .char-body { background: rgba(255, 245, 220, 0.6); }
+body[data-look='ruins'] .char-swatch input:checked + .char-body { border-color: var(--rn-turq-d); background: rgba(255, 245, 220, 0.7); box-shadow: inset 0 -4px 0 var(--char-color); }
+body[data-look='ruins'] .char-style { border-radius: 8px; background: rgba(255, 245, 220, 0.35); border: 2px solid rgba(138, 106, 69, 0.5); box-shadow: none; }
+body[data-look='ruins'] .char-name, body[data-look='ruins'] .char-slot, body[data-look='ruins'] .char-legend, body[data-look='ruins'] .char-tagline { font-size: 15px; }
+body[data-look='ruins'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; letter-spacing: 0; }
+body[data-look='ruins'] .vc-self { font: 400 13px Marcellus, serif; background: var(--rn-turq); color: #11332f; border: none; border-radius: 4px; box-shadow: none; }
+body[data-look='ruins'] .vc-buttons button { font-size: 12px; padding: 6px 4px; letter-spacing: 0.5px; }
+body[data-look='ruins'] #emote-bar { border-radius: 10px; }

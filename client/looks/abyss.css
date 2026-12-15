@@ -1,0 +1,136 @@
+/* Abyssal Bioluminescence: deep-navy water with teal and pink glows (design/style-explore/sheets/
+   sheet-abyss.png, design/maps/12-songlight.md). Cards are rounded, glassy and dark, lit from the
+   top edge with teal like a jelly's bell; buttons are glowing pills; headings in Syne 800,
+   everything else in Nunito. main.js sets body[data-look] to the map's look (info.look in each
+   map's rules.js). The Sunset Lo-fi variables are redefined first, so feature modules (voice,
+   audio, characters) follow. */
+body[data-look='abyss'] {
+  --ab-deep: #010812; --ab-navy: #04182c; --ab-teal: #3ff0d0; --ab-teal-d: #14a58f; --ab-pink: #ff4fd8; --ab-cyan: #7fd8ff; --ab-foam: #d8fbff;
+  --plum: #9fe9ff; --plum-deep: #d8fbff; --pink: #ff4fd8; --peach: #3ff0d0; --gold: #3ff0d0;
+  --mint: #3ff0d0; --lilac: #7fd8ff; --fog: var(--ab-foam); --muted: rgba(216, 251, 255, 0.66);
+  --glass: rgba(2, 14, 28, 0.94); --glass-strong: #06223a; --line: rgba(63, 240, 208, 0.35); --danger: #ff6f9a;
+  --sunset: #3ff0d0; --title: Syne, sans-serif; --ink: var(--ab-foam);
+  --ab-card: radial-gradient(ellipse at 30% 0%, rgba(63, 240, 208, 0.16), transparent 60%), radial-gradient(ellipse at 90% 100%, rgba(255, 79, 216, 0.1), transparent 55%), rgba(2, 14, 28, 0.95);
+  background: var(--ab-deep); color: var(--ab-foam); font: 600 17px Nunito, sans-serif;
+}
+body[data-look='abyss'] b, body[data-look='abyss'] strong { font-weight: 800; color: var(--ab-teal); }
+
+/* ---------- Controls ---------- */
+body[data-look='abyss'] button {
+  font: 800 16px/1.25 Nunito, sans-serif; letter-spacing: 0.5px; text-transform: none;
+  padding: 10px 18px; margin: 4px; color: var(--ab-foam); background: rgba(63, 240, 208, 0.08);
+  border: 2px solid rgba(63, 240, 208, 0.5); border-radius: 999px; filter: none; box-shadow: none;
+}
+body[data-look='abyss'] button:hover { background: rgba(63, 240, 208, 0.18); box-shadow: 0 0 14px rgba(63, 240, 208, 0.35); }
+body[data-look='abyss'] button:active { transform: translateY(1px); }
+body[data-look='abyss'] button:focus-visible { outline: 2px solid var(--ab-pink); outline-offset: 3px; }
+body[data-look='abyss'] button:disabled { opacity: 0.4; }
+body[data-look='abyss'] button.primary { background: radial-gradient(circle at 30% 30%, #8fffe9, var(--ab-teal)); color: #02221f; border-color: transparent; box-shadow: 0 0 22px rgba(63, 240, 208, 0.6); }
+body[data-look='abyss'] button.ghost { background: transparent; border-color: rgba(255, 79, 216, 0.55); }
+body[data-look='abyss'] button.danger { color: var(--ab-pink); border-color: rgba(255, 79, 216, 0.6); }
+body[data-look='abyss'] input[type='text'], body[data-look='abyss'] input:not([type]) {
+  font: 700 18px Syne, sans-serif; padding: 10px 14px; margin: 4px; background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(63, 240, 208, 0.4); border-radius: 999px;
+  color: var(--ab-teal); outline: none; box-shadow: none;
+}
+body[data-look='abyss'] input::placeholder { color: rgba(127, 216, 255, 0.4); }
+body[data-look='abyss'] input[type='range'], body[data-look='abyss'] input[type='checkbox'] { accent-color: var(--ab-teal); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='abyss'] .screen { background: rgba(1, 8, 18, 0.45); }
+body[data-look='abyss'] .panel, body[data-look='abyss'] .glass {
+  background: var(--ab-card); border: 2px solid rgba(63, 240, 208, 0.5); border-radius: 34px 40px 30px 38px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 30px rgba(63, 240, 208, 0.22), inset 0 0 40px rgba(255, 79, 216, 0.07);
+}
+body[data-look='abyss'] .panel { padding: 34px 32px 28px; gap: 10px; }
+body[data-look='abyss'] .panel > * { max-width: 100%; }
+body[data-look='abyss'] .panel h2 { font: 800 38px/1.05 Syne, sans-serif; letter-spacing: -0.5px; text-align: center; color: var(--ab-teal); background: none; -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 0 16px rgba(63, 240, 208, 0.65); }
+body[data-look='abyss'] .field, body[data-look='abyss'] .check { font-size: 16px; color: var(--ab-foam); }
+body[data-look='abyss'] .note { font-size: 14px; color: var(--muted); }
+body[data-look='abyss'] .status { font: 700 15px Nunito, sans-serif; color: var(--ab-cyan); }
+body[data-look='abyss'] .divider { font: 800 13px Syne, sans-serif; letter-spacing: 3px; color: var(--ab-pink); }
+body[data-look='abyss'] .divider::before, body[data-look='abyss'] .divider::after { background: rgba(255, 79, 216, 0.5); }
+body[data-look='abyss'] .panel::-webkit-scrollbar-thumb { background: rgba(63, 240, 208, 0.5); }
+body[data-look='abyss'] .seg { border: 2px solid rgba(63, 240, 208, 0.45); border-radius: 999px; padding: 2px; background: rgba(0, 0, 0, 0.3); }
+body[data-look='abyss'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; box-shadow: none; border: none; }
+body[data-look='abyss'] .seg button[aria-checked='true'] { background: var(--ab-teal); color: #02221f; }
+
+/* Lobby */
+body[data-look='abyss'] #lobby { background: linear-gradient(90deg, rgba(1, 8, 18, 0.85), rgba(1, 8, 18, 0) 60%); }
+body[data-look='abyss'] .title-mark { align-self: center; position: relative; width: 64px; height: 42px; border-radius: 64px 64px 14px 14px; margin-bottom: 22px;
+  background: radial-gradient(circle at 50% 80%, var(--ab-pink), rgba(255, 79, 216, 0.25)); box-shadow: 0 0 24px var(--ab-pink); }
+body[data-look='abyss'] .title-mark::after { content: ''; position: absolute; top: 40px; left: 10px; right: 10px; height: 24px; background: repeating-linear-gradient(90deg, rgba(255, 79, 216, 0.7) 0 2px, transparent 2px 9px); }
+body[data-look='abyss'] .game-title { font: 800 46px/1 Syne, sans-serif; letter-spacing: -1px; text-align: center; color: var(--ab-teal); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none;
+  text-shadow: 0 0 18px rgba(63, 240, 208, 0.7); }
+body[data-look='abyss'] .byline { font: 700 17px Nunito, sans-serif; text-align: center; color: var(--ab-pink); text-shadow: 0 0 10px rgba(255, 79, 216, 0.6); margin-top: 0; }
+body[data-look='abyss'] .row input { letter-spacing: 6px; text-transform: uppercase; text-align: center; }
+body[data-look='abyss'] .maps-card-title { font: 800 22px/32px Syne, sans-serif; color: var(--ab-teal); }
+body[data-look='abyss'] .map-list::-webkit-scrollbar-thumb { background: rgba(63, 240, 208, 0.5); }
+body[data-look='abyss'] .map-row { margin: 0; padding: 0 14px; border: 2px solid rgba(63, 240, 208, 0.25); border-radius: 18px; background: rgba(4, 24, 44, 0.6); box-shadow: none; color: var(--ab-foam); }
+body[data-look='abyss'] .map-row:hover, body[data-look='abyss'] .map-row.shown { background: rgba(6, 40, 66, 0.85); border-color: rgba(63, 240, 208, 0.55); }
+body[data-look='abyss'] .map-row[aria-selected='true'] { border-color: var(--ab-teal); box-shadow: 0 0 14px rgba(63, 240, 208, 0.35), inset 5px 0 0 var(--ab-pink); }
+body[data-look='abyss'] .map-row[aria-selected='true'] .map-row-name { color: var(--ab-teal); }
+body[data-look='abyss'] .map-row-name { font: 800 16px/1.45 Syne, sans-serif; color: var(--ab-foam); }
+body[data-look='abyss'] .map-row-look { font: 700 13px/1.25 Nunito, sans-serif; text-transform: none; letter-spacing: 0; color: var(--ab-pink); }
+body[data-look='abyss'] .map-row-meta { font: 600 13px/1.25 Nunito, sans-serif; color: var(--muted); }
+body[data-look='abyss'] .map-detail b { font: 800 22px/1.2 Syne, sans-serif; color: var(--ab-teal); }
+body[data-look='abyss'] .map-detail small, body[data-look='abyss'] .map-blurb { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* Keypad */
+body[data-look='abyss'] #keypad-display { border-radius: 999px; border: 2px solid rgba(63, 240, 208, 0.5); background: #000a14; color: var(--ab-teal); font: 800 28px Syne, sans-serif; letter-spacing: 8px; text-shadow: 0 0 10px rgba(63, 240, 208, 0.7); }
+body[data-look='abyss'] #keypad-display.error { color: var(--ab-pink); text-shadow: 0 0 10px rgba(255, 79, 216, 0.7); }
+body[data-look='abyss'] .keys button { font: 800 20px Syne, sans-serif; margin: 0; letter-spacing: 0; border-radius: 50%; }
+body[data-look='abyss'] .keys button[data-key='enter'] { background: var(--ab-teal); color: #02221f; border-radius: 999px; }
+
+/* ---------- HUD ---------- */
+body[data-look='abyss'] .chip { background: rgba(2, 14, 28, 0.82); border: 1.5px solid rgba(63, 240, 208, 0.45); border-radius: 999px; box-shadow: 0 0 14px rgba(63, 240, 208, 0.18);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: var(--ab-foam); }
+body[data-look='abyss'] #room-label { padding: 4px 14px; font: 700 14px Nunito, sans-serif; }
+body[data-look='abyss'] #players { font-size: 15px; border-radius: 20px; }
+body[data-look='abyss'] #players small { color: var(--muted); }
+body[data-look='abyss'] #crosshair, body[data-look='abyss'] #crosshair.target { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: none; background: rgba(63, 240, 208, 0.7);
+  box-shadow: 0 0 10px var(--ab-teal), 0 0 0 5px rgba(63, 240, 208, 0.12); transition: transform 0.1s, background 0.1s; }
+body[data-look='abyss'] #crosshair.target { background: var(--ab-pink); box-shadow: 0 0 12px var(--ab-pink), 0 0 0 6px rgba(255, 79, 216, 0.18); transform: scale(1.3); }
+body[data-look='abyss'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 700 16px Nunito, sans-serif; color: var(--ab-foam); }
+body[data-look='abyss'] #toast { padding: 8px 22px; font: 800 20px/1.35 Syne, sans-serif; color: var(--ab-teal); background: rgba(2, 14, 28, 0.9); border: 1.5px solid rgba(63, 240, 208, 0.5);
+  border-radius: 999px; box-shadow: 0 0 18px rgba(63, 240, 208, 0.3); text-shadow: 0 0 10px rgba(63, 240, 208, 0.5); }
+body[data-look='abyss'] #map-status { padding: 6px 18px; font: 800 14px Syne, sans-serif; letter-spacing: 1px; color: #02221f; background: radial-gradient(circle at 30% 30%, #8fffe9, var(--ab-teal)); border: none;
+  box-shadow: 0 0 18px rgba(63, 240, 208, 0.55); }
+body[data-look='abyss'] #holding { padding: 4px 14px; font-size: 15px; }
+body[data-look='abyss'] #help { padding: 4px 14px; font-size: 13px; opacity: 0.96; }
+body[data-look='abyss'] #fps { font: 700 13px Nunito, sans-serif; }
+body[data-look='abyss'] kbd, body[data-look='abyss'] #holding kbd, body[data-look='abyss'] #help kbd {
+  font: 800 0.85em Syne, sans-serif; padding: 0 6px; border: none; border-radius: 6px; background: var(--ab-teal); color: #02221f; box-shadow: none;
+}
+body[data-look='abyss'] #chat-log { font-size: 15px; text-shadow: none; }
+body[data-look='abyss'] #chat-log .line { background: rgba(2, 14, 28, 0.85); border: 1.5px solid rgba(63, 240, 208, 0.35); border-radius: 16px; color: var(--ab-foam); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='abyss'] .map-panel h2 { font-size: 30px; }
+body[data-look='abyss'] #panel-body .paper { border-radius: 6px; background: #eaf6f4; color: #10303a; border: none;
+  font: 600 17px/1.55 Nunito, sans-serif; box-shadow: 0 0 0 2px rgba(63, 240, 208, 0.35), 0 4px 14px rgba(0, 0, 0, 0.5); white-space: pre-wrap; }
+body[data-look='abyss'] #panel-body .screen-text { padding: 14px 16px; background: #001a12; color: #5dffc9; border: 2px solid rgba(63, 240, 208, 0.4); border-radius: 14px;
+  font: 600 16px/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; box-shadow: inset 0 0 24px rgba(63, 240, 208, 0.15); text-shadow: 0 0 6px rgba(93, 255, 201, 0.5); }
+body[data-look='abyss'] #panel-body .big { font: 800 30px Syne, sans-serif; color: var(--ab-teal); text-shadow: 0 0 12px rgba(63, 240, 208, 0.6); }
+body[data-look='abyss'] #panel-body .list button { text-align: left; font: 700 15px Nunito, sans-serif; border-radius: 16px; }
+body[data-look='abyss'] #panel-body .list button small { font: 600 13px Nunito, sans-serif; color: var(--muted); margin-top: 2px; }
+body[data-look='abyss'] #panel-body .list button.on { background: var(--ab-teal); color: #02221f; }
+body[data-look='abyss'] #panel-body .dial { font: 800 30px Syne, sans-serif; color: var(--ab-teal); background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(63, 240, 208, 0.45); border-radius: 16px; text-shadow: 0 0 10px rgba(63, 240, 208, 0.5); }
+body[data-look='abyss'] #panel-body canvas { border-radius: 14px; box-shadow: 0 0 0 2px rgba(63, 240, 208, 0.45), 0 0 18px rgba(63, 240, 208, 0.25) !important; }
+
+/* End card */
+body[data-look='abyss'] .end-panel h2 { font-size: 42px; }
+body[data-look='abyss'] #end-body { color: var(--ab-foam); font-size: 17px; }
+body[data-look='abyss'] #end-body .stat { font: 800 42px Syne, sans-serif; color: var(--ab-teal); margin: 6px 0; text-shadow: 0 0 14px rgba(63, 240, 208, 0.6); }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='abyss'] .char-body { border-radius: 18px; border: 2px solid transparent; background: rgba(4, 24, 44, 0.6); box-shadow: none; }
+body[data-look='abyss'] .char-swatch:hover .char-body { background: rgba(6, 40, 66, 0.9); }
+body[data-look='abyss'] .char-swatch input:checked + .char-body { border-color: var(--ab-teal); background: rgba(6, 40, 66, 0.9); box-shadow: 0 0 12px rgba(63, 240, 208, 0.35), inset 0 -4px 0 var(--char-color); }
+body[data-look='abyss'] .char-style { border-radius: 18px; background: rgba(4, 24, 44, 0.6); border: 2px solid rgba(63, 240, 208, 0.3); box-shadow: none; }
+body[data-look='abyss'] .char-name, body[data-look='abyss'] .char-slot, body[data-look='abyss'] .char-legend, body[data-look='abyss'] .char-tagline { font-size: 14px; }
+body[data-look='abyss'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; letter-spacing: 0; }
+body[data-look='abyss'] .vc-self { font: 800 12px Nunito, sans-serif; background: var(--ab-teal); color: #02221f; border: none; border-radius: 999px; box-shadow: none; }
+body[data-look='abyss'] .vc-buttons button { font-size: 12px; padding: 6px 4px; }
+body[data-look='abyss'] #emote-bar { border-radius: 22px; }

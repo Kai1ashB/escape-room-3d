@@ -17,7 +17,7 @@
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir' or 'deco'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco' or 'ruins'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -35,6 +35,8 @@ const LOADERS = {
   nightbloom: () => import('./nightbloom/client.js'),
   'dead-heat': () => import('./dead-heat/client.js'),
   'the-vanishing-act': () => import('./the-vanishing-act/client.js'),
+  'many-hands': () => import('./many-hands/client.js'),
+  songlight: () => import('./songlight/client.js'),
 };
 
 export async function loadMap(id, ctx) {

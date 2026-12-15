@@ -17,6 +17,8 @@ export const CHARACTERS = Object.freeze(
     { id: 'frost', name: 'Frost', color: '#eeeeee', tagline: 'Old-school gentleman' },
     { id: 'honey', name: 'Honey', color: '#e69f00', tagline: 'Sweet but stubborn' },
     { id: 'marine', name: 'Marine', color: '#0072b2', tagline: 'Steady as the tide' },
+    { id: 'cocoa', name: 'Cocoa', color: '#8b5a3c', tagline: 'Cozy homebody' },
+    { id: 'slate', name: 'Slate', color: '#7d84a8', tagline: 'Quiet strategist' },
   ].map(Object.freeze),
 );
 
