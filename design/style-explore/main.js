@@ -47,6 +47,7 @@ import { buildRustic } from './looks/rustic.js';
 import { buildComic } from './looks/comic.js';
 import { buildDusk } from './looks/dusk.js';
 import { buildAtomic } from './looks/atomic.js';
+import { buildClinic } from './looks/clinic.js';
 import { buildGlass } from './looks/glass.js';
 import { buildWoodblock } from './looks/woodblock.js';
 import { buildNoir } from './looks/noir.js';
@@ -237,7 +238,7 @@ function buildClay() {
 }
 
 const ctx = { scene, camera, renderer, VIEW };
-const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco };
+const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco };
 // Canvas textures draw text, so load the fonts they use before building
 const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight'];
 Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {

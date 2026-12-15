@@ -24,6 +24,7 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `comic` | Comic Pop: ink outlines, halftone dots, speech bubbles, bold primaries |
 | `dusk` | Sunset Lo-fi: golden-hour room, string lights, neon clue, players in headphones |
 | `atomic` | Atomic Lounge: retro space-age, boomerang wallpaper, porthole planet, bubble helmets |
+| `clinic` | Atomic Clinic: the Atomic Lounge as a 1960s space-age hospital. Mint tile and checkerboard lino, chrome fittings, an X-ray light box, a round surgical lamp, an exam table on atomic legs, a boomerang-print privacy curtain, an eye chart carrying the clue; players in scrubs and masks with a head mirror, nurse's cap or scrub cap. Patient-chart cards on a clipboard, capsule buttons, a wristband room tag, a heartbeat line under the headings |
 | `glass` | Nouveau Glass: an Art Nouveau glass atelier after dark, teal tiles and a mosaic floor, botanical leaded panes (irises, a dragonfly) that cast coloured pools on the floor, a dragonfly lamp, faceted jewel players carrying torches (F) |
 | `woodblock` | Ukiyo-e Woodblock: flat printed colour with heavy keylines, shoji screens, wave-pattern wall, hanging scroll clue |
 | `noir` | Film Noir: black and white, venetian-blind stripes over a lamplit office, film grain, fedoras, typed case-file UI |

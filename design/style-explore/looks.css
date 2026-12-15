@@ -216,6 +216,65 @@
 [data-style='atomic'] .help { font-size: 13px; background: var(--cream); border: 2px solid var(--navy); border-radius: 999px; padding: 5px 14px; }
 
 /* =========================================================
+   ATOMIC CLINIC: the lounge as a 1960s space-age hospital.
+   Patient-chart cards on a clipboard, capsule buttons, red crosses, a heartbeat line
+   ========================================================= */
+[data-style='clinic'] {
+  --navy: #22385a; --deep: #2b7d72; --seafoam: #5db5a3; --mint: #a9dcc9; --cream: #f5f0e2; --red: #d9443b; --butter: #f3cd5d; --coral: #f08a6c;
+  --ekg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24'%3E%3Cpath d='M0 14 H110 l8 -6 l6 6 h10 l6 -13 l7 22 l6 -9 h14 l6 -4 l6 4 H300' fill='none' stroke='%23d9443b' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: var(--navy); font-family: 'Lexend', sans-serif; font-size: 16px;
+}
+[data-style='clinic'] .screen { background: rgba(245, 240, 226, 0.35); }
+[data-style='clinic'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='clinic'] .title-card, [data-style='clinic'] .panel {
+  position: relative; width: 410px; padding: 40px 32px 30px; border: 3px solid var(--navy); border-radius: 26px;
+  background: linear-gradient(var(--seafoam) 0 14px, transparent 14px), repeating-linear-gradient(#fffdf6 0 27px, #e3efe9 27px 28px);
+  box-shadow: 9px 9px 0 var(--mint);
+}
+/* the clipboard clip */
+[data-style='clinic'] .title-card::before, [data-style='clinic'] .panel::before {
+  content: ''; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 120px; height: 30px; border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(#f4f6f7, #b9c1c6); border: 3px solid var(--navy); box-shadow: inset 0 -5px 0 rgba(0,0,0,0.08);
+}
+/* red-cross badge in place of the starburst */
+[data-style='clinic'] .title-mark { position: absolute; top: -26px; right: -24px; width: 84px; height: 84px; border-radius: 50%; background: #fff; border: 3px solid var(--navy); box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 10px var(--red); }
+[data-style='clinic'] .title-mark::before, [data-style='clinic'] .title-mark::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--red); border-radius: 3px; }
+[data-style='clinic'] .title-mark::before { width: 38px; height: 13px; }
+[data-style='clinic'] .title-mark::after { width: 13px; height: 38px; }
+[data-style='clinic'] h1 { font-family: 'Righteous', sans-serif; font-weight: 400; font-size: 50px; line-height: 1.02; color: var(--deep); }
+[data-style='clinic'] h1::after, [data-style='clinic'] h2::after { content: ''; display: block; height: 22px; margin-top: 6px; background: var(--ekg) left center / 100% 100% no-repeat; }
+[data-style='clinic'] .byline { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 4px; text-transform: uppercase; color: var(--red); }
+[data-style='clinic'] .byline sub { vertical-align: baseline; }
+[data-style='clinic'] h2 { font-family: 'Righteous'; font-weight: 400; font-size: 44px; color: var(--deep); }
+[data-style='clinic'] h2::after { width: 70%; }
+/* capsule buttons: two-tone like a pill */
+[data-style='clinic'] .btn { font-weight: 600; padding: 12px 18px; border-radius: 999px; border: 3px solid var(--navy); background: #fff; box-shadow: 0 4px 0 var(--navy); }
+[data-style='clinic'] .btn.primary { background: linear-gradient(90deg, var(--red) 0 50%, #e85a50 50%); color: #fff; }
+[data-style='clinic'] .btn.ghost { background: linear-gradient(90deg, var(--seafoam) 0 50%, #74c3b2 50%); color: #fff; }
+[data-style='clinic'] .btn.danger { background: transparent; color: var(--red); box-shadow: none; border-style: dashed; border-color: var(--red); }
+[data-style='clinic'] input:not([type]) { font-family: 'Oswald'; font-weight: 600; padding: 10px; border-radius: 999px; border: 3px solid var(--navy); background: #fff; outline: none; }
+[data-style='clinic'] input[type='range'], [data-style='clinic'] input[type='checkbox'] { accent-color: var(--red); }
+[data-style='clinic'] .note { font-size: 13px; opacity: 0.75; }
+/* room tag as a patient wristband */
+[data-style='clinic'] .room-tag { font-family: 'Oswald'; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; background: #fff; border: 2px solid var(--navy); border-radius: 8px; padding: 5px 14px 5px 38px; position: absolute;
+  background-image: linear-gradient(90deg, var(--red) 0 26px, transparent 26px); }
+[data-style='clinic'] .room-tag::before { content: '+'; position: absolute; left: 6px; top: 50%; transform: translateY(-53%); color: #fff; font: 700 22px 'Lexend'; }
+[data-style='clinic'] .room-tag b { color: var(--red); }
+[data-style='clinic'] .players { top: 58px; background: #fffdf6; border: 2px solid var(--navy); border-top: 8px solid var(--seafoam); border-radius: 10px; padding: 10px 14px; box-shadow: 4px 4px 0 var(--mint); }
+[data-style='clinic'] .players .speaking { color: var(--deep); font-weight: 600; }
+[data-style='clinic'] .players small { opacity: 0.55; }
+[data-style='clinic'] .voice-pill { background: var(--butter); border: 2px solid var(--navy); border-radius: 999px; padding: 5px 14px; font-weight: 600; }
+[data-style='clinic'] .crosshair { width: 18px; height: 18px; background: linear-gradient(var(--red), var(--red)) center / 18px 6px no-repeat, linear-gradient(var(--red), var(--red)) center / 6px 18px no-repeat; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
+[data-style='clinic'] .prompt { background: #fff; border: 2px solid var(--navy); border-radius: 999px; padding: 3px 14px; }
+[data-style='clinic'] kbd { font-family: 'Lexend'; font-weight: 600; font-size: 13px; background: var(--deep); color: #fff; border-radius: 6px; padding: 1px 7px; }
+/* toast as a capsule: red cap with a cross, white body */
+[data-style='clinic'] .toast { font-family: 'Righteous'; font-size: 26px; color: var(--deep); border: 3px solid var(--navy); border-radius: 999px; padding: 6px 28px 6px 70px; box-shadow: 5px 5px 0 var(--mint);
+  background: linear-gradient(90deg, var(--red) 0 50px, var(--navy) 50px 53px, #fff 53px); }
+[data-style='clinic'] .toast::before { content: '+'; position: absolute; left: 13px; top: 50%; transform: translateY(-54%); color: #fff; font: 700 30px 'Lexend'; }
+[data-style='clinic'] .chat p { background: #fff; border: 2px solid var(--navy); border-left: 8px solid var(--seafoam); border-radius: 10px; padding: 2px 12px; }
+[data-style='clinic'] .help { font-size: 13px; background: #fff; border: 2px solid var(--navy); border-radius: 999px; padding: 5px 14px; }
+
+/* =========================================================
    NOUVEAU GLASS: botanical leaded panes, whiplash lines, Nouveau capitals
    ========================================================= */
 [data-style='glass'] {
