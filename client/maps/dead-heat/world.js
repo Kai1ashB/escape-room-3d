@@ -210,7 +210,9 @@ export function buildWorld() {
   }
   windowAt([-4.3, 1.75, LOBBY.z1 - WT / 2 - 0.01], Math.PI);
   windowAt([4.3, 1.75, LOBBY.z1 - WT / 2 - 0.01], Math.PI);
-  m.lights.lobby = blindsLight([-3.2, 2.7, LOBBY.z1 - 0.35], [-1.6, 0, 8.4], { intensity: 85, angle: 0.75 });
+  // aimed steeply and kept narrow: a wide, grazing cone stretched the slats into thick black bars
+  // across the far walls and floor of the lobby
+  m.lights.lobby = blindsLight([-3.2, 2.7, LOBBY.z1 - 0.35], [-2.2, 0, 9.8], { intensity: 70, angle: 0.52, distance: 11 });
   windowAt([OFFICE.x1 - WT / 2 - 0.01, 1.75, 7], -Math.PI / 2, 1.8);
   m.lights.office = blindsLight([OFFICE.x1 - 0.3, 2.6, 7.3], [9.2, 0, 6.2], { intensity: 55, angle: 0.8 });
   windowAt([ROOM.x1 - WT / 2 - 0.01, 1.75, -8], -Math.PI / 2, 1.6);
@@ -227,6 +229,9 @@ export function buildWorld() {
       const arm = new THREE.Group(); arm.rotation.y = (i * Math.PI) / 2; arm.add(b); blades.add(arm);
     }
     m.fans.push(blades);
+    // the fans hang level with the blinds' spotlights, so their shadows would stretch into long
+    // black bars sweeping the floor: they cast none
+    g.traverse((o) => { o.castShadow = false; });
     return g;
   }
   fan(-3, 8.5); fan(3, 10.5); fan(10, 7); fan(4.8, -8);
