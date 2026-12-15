@@ -7,6 +7,12 @@ import { BOARD, REEF, CREATURES, BEDS, MAST, HYDRO, STATION, SONAR_CELL, GREEN, 
 export const TEAL = '#3ff0d0', PINK = '#ff4fd8', CYAN = '#7fd8ff', DEEP = '#010812', NAVY = '#04182c', CRT = '#5dffc9';
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const font = (px, w = 700, fam = 'Nunito') => `${w} ${px}px ${fam}, sans-serif`;
+// set a font, shrunk until the text fits in maxW
+function fitFont(c, text, size, weight, family, maxW) {
+  let px = size;
+  c.font = font(px, weight, family);
+  while (px > 8 && c.measureText(text).width > maxW) { px *= 0.94; c.font = font(px, weight, family); }
+}
 function wrap(c, text, x, y, maxW, lh) {
   let line = '';
   for (const word of text.split(' ')) {
@@ -171,7 +177,7 @@ export function drawWheel(c, w, h, turn = 0) {
 export function drawBreaker(c, w, h, { power = false, low = false } = {}) {
   c.fillStyle = '#7d8a8f'; c.fillRect(0, 0, w, h);
   c.strokeStyle = '#3d474b'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8);
-  c.fillStyle = '#1d2326'; c.font = font(w * 0.08, 800, 'Syne'); c.textAlign = 'center'; c.fillText('MAIN BREAKER', w / 2, h * 0.14);
+  c.fillStyle = '#1d2326'; fitFont(c, 'MAIN BREAKER', w * 0.08, 800, 'Syne', w * 0.86); c.textAlign = 'center'; c.fillText('MAIN BREAKER', w / 2, h * 0.14);
   const lamp = (y, on, col, text) => {
     c.fillStyle = on ? col : '#3a3f42'; c.beginPath(); c.arc(w * 0.2, y, w * 0.06, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#1d2326'; c.font = font(w * 0.055, 800); c.textAlign = 'left'; c.fillText(text, w * 0.3, y + w * 0.02);
@@ -205,7 +211,7 @@ export function drawComputer(c, w, h, { on = false, signal = false, lights = [],
 export function drawSign(c, w, h, text, { bg = '#21465a', fg = '#e8f6f2' } = {}) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   c.strokeStyle = fg; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12);
-  c.fillStyle = fg; c.font = font(h * 0.42, 800, 'Syne'); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = fg; fitFont(c, text, h * 0.42, 800, 'Syne', w - 36); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, w / 2, h / 2 + 2);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
@@ -213,8 +219,8 @@ export function drawSign(c, w, h, text, { bg = '#21465a', fg = '#e8f6f2' } = {})
 export function drawPoster(c, w, h) {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#062a46'); g.addColorStop(1, '#011020');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  c.fillStyle = TEAL; c.font = font(w * 0.13, 800, 'Syne'); c.textAlign = 'center'; c.fillText('GLOW COUNT', w / 2, h * 0.14);
-  c.fillStyle = PINK; c.font = font(w * 0.08, 800); c.fillText('DARK NIGHT · DEC 14, 1997', w / 2, h * 0.22);
+  c.fillStyle = TEAL; fitFont(c, 'GLOW COUNT', w * 0.13, 800, 'Syne', w * 0.88); c.textAlign = 'center'; c.fillText('GLOW COUNT', w / 2, h * 0.14);
+  c.fillStyle = PINK; fitFont(c, 'DARK NIGHT · DEC 14, 1997', w * 0.08, 800, undefined, w * 0.88); c.fillText('DARK NIGHT · DEC 14, 1997', w / 2, h * 0.22);
   c.fillStyle = 'rgba(201,216,255,0.85)'; c.beginPath(); c.ellipse(w / 2, h * 0.46, w * 0.25, h * 0.12, 0, Math.PI, 0); c.fill();
   c.strokeStyle = 'rgba(201,216,255,0.7)'; c.lineWidth = 3;
   for (let i = 0; i < 9; i++) { const x = w * 0.28 + i * w * 0.055; c.beginPath(); c.moveTo(x, h * 0.46); c.bezierCurveTo(x + 10, h * 0.55, x - 10, h * 0.65, x + 4, h * 0.74); c.stroke(); }
