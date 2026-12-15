@@ -144,10 +144,11 @@ export function createMap(ctx) {
     m.gus.position.set(GUS[0] + Math.cos(ga) * 1.6, GUS[1] + Math.sin(t * 0.6) * 0.15, GUS[2] + Math.sin(ga) * 1.6);
     m.gus.rotation.y = -ga - Math.PI / 2 + Math.PI / 2;
     m.gus.children[0].rotation.y = Math.sin(t * 3) * 0.06;
-    if (!p) return;
     const now = hostNow();
-    // the creatures' glows: up when lit, fading out over their last few seconds
+    // the creatures' glows: up when lit, fading out over their last few seconds (and, in the
+    // lobby's preview before anyone has dived, the whole reef glowing)
     const level = (k) => {
+      if (!p) return 1;
       if (!lit(p, k, now)) return 0;
       const end = p.glow[k];
       return end ? Math.min(1, (end - now) / 4000 + 0.25) : 1;
@@ -161,6 +162,7 @@ export function createMap(ctx) {
       c.light.intensity = c.l * (k === 'lantern' ? 12 : k === 'stars' ? 18 : 30) * pulse;
       if (k === 'lantern') c.ringMat.color.set('#ff9fe0').multiplyScalar(0.3 + c.l * 1.3);
     }
+    if (!p) return;
     // the comb jellies' rainbow ripple
     m.lights.combs.intensity = damp(m.lights.combs.intensity, p.combs ? 3 : 0, 2, dt);
     if (p.combs) m.combMat.color.setHSL((t * 0.25) % 1, 0.9, 0.6).multiplyScalar(1.5);
