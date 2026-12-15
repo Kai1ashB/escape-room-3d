@@ -20,17 +20,19 @@ a "Uniqueness check" table against every design/maps/*.md) before anything is bu
 
 ## The order
 
-1. **Abyssal Bioluminescence** (first, as asked). Slot: **exactly 2 players**, difficulty 6.5,
+1. **Abyssal Bioluminescence** (first, as asked). Slot: **exactly 2 players**, difficulty 5.5,
    about 40 minutes, a sea-floor research station on a calm night. Kept clear of Nightbloom: **no
    flashlights**. The dark is lit only by what the players wake up (jellyfish, corals and shrimp
    that glow when you're near them, hum to them or feed them), so light is something you grow, not
    something you carry. No split start (Player Two and Golden Hour have that): both divers start
    in the same moon pool, and the two-person part is that the station's tasks need one inside and
    one outside on the sea floor, swapped freely. Friendly creatures only, nothing with teeth.
-2. **Sunlit Ruins** (already queued). Slot: **4 to 10 players**, difficulty 6, about 55 minutes,
-   the brightest map we'll have: full midday sun through a broken roof. The big group is the point:
-   a temple whose mechanisms need many hands at once (a frieze to read from across the hall, weights
-   on scales, a sun beam to steer). Story first, then the map, as with The Vanishing Act.
+2. **Sunlit Ruins** (already queued, now designed as **Many Hands**, `design/maps/11-many-hands.md`,
+   waiting for review). Slot: **4 to 10 players**, difficulty 6.5, about 55 minutes, the brightest
+   map we'll have: full afternoon sun through a broken roof, and rain at three o'clock as the clock.
+   The big group is the point, but without "everyone push at once" (that's Hollow Pine's): the work
+   spreads out (trading with monkeys, gates on the water terraces) and comes back together at the
+   council table.
 3. **Comic Pop**. Slot: **1 to 3 players, difficulty 3, about 25 minutes**: the easy, short map for
    newcomers and kids. You're inside a Sunday comic strip and walk from panel to panel; the speech
    bubbles and sound effects are physical things you pick up and move.
