@@ -116,11 +116,11 @@ const invitedCode = normalizeCode(new URLSearchParams(location.search).get('room
 let lobbyMap = sanitizeMap(new URLSearchParams(location.search).get('map') || localStorage.getItem('room.map'));
 showLobby(invitedCode);
 
-// The map list: hovering a map previews it (its room behind the title card, its look on the
-// page); clicking (or the arrow keys) chooses it for the next room.
+// The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
+// Hovering only highlights the row (and fetches the map's picture and fonts ahead), so
+// sweeping the mouse down the list costs nothing.
 const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass' };
 const playersText = (info) => (info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
-let shownMap = null; // the map on show: the chosen one, or the one being hovered
 for (const id of MAP_IDS) {
   const { info } = MAPS[id];
   const row = document.createElement('button');
@@ -137,7 +137,6 @@ for (const id of MAP_IDS) {
 }
 const mapRows = () => [...$('map-list').children];
 function showLobbyMap(id = lobbyMap) {
-  shownMap = id;
   const { info } = MAPS[id];
   $('map-title').textContent = info.title;
   $('map-meta').textContent = `${playersText(info)} · difficulty ${info.difficulty}/10${info.minutes ? ` · ~${info.minutes} min` : ''}`;
@@ -146,34 +145,24 @@ function showLobbyMap(id = lobbyMap) {
     row.setAttribute('aria-selected', String(row.dataset.id === lobbyMap));
     row.classList.toggle('shown', row.dataset.id === id);
   }
-  if (!session) useMap(id, { lobby: true });
+  if (session) return;
+  // The page takes the map's look at once; the map itself is only built when a game starts
+  document.body.dataset.look = info.look ?? 'lofi';
+  showBackdrop(id);
 }
 function chooseMap(id, { scroll = false } = {}) {
-  clearTimeout(previewTimer);
   lobbyMap = id;
   try { localStorage.setItem('room.map', lobbyMap); } catch {}
   showLobbyMap();
   if (scroll) $('map-list').querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
 }
-// Previews wait a moment, so sweeping the mouse down the list doesn't load every map on the
-// way, and only follow real mouse movement (the page can reflow under a still mouse when the
-// look changes).
-let previewTimer = 0, lastPointer = '';
-const previewSoon = (id, ms) => {
-  clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { if (id !== shownMap) showLobbyMap(id); }, ms);
-};
-$('map-list').addEventListener('pointermove', (e) => {
-  const at = `${e.clientX},${e.clientY}`;
-  if (at === lastPointer) return;
-  lastPointer = at;
-  const row = e.target.closest?.('.map-row');
-  if (row) previewSoon(row.dataset.id, 140);
+$('map-list').addEventListener('pointerover', (e) => {
+  const id = e.target.closest?.('.map-row')?.dataset.id;
+  if (id) prefetchMap(id);
 });
-$('map-list').addEventListener('pointerleave', (e) => { if (`${e.clientX},${e.clientY}` !== lastPointer) previewSoon(lobbyMap, 300); });
 $('map-list').addEventListener('click', (e) => {
   const row = e.target.closest?.('.map-row');
-  if (row) chooseMap(row.dataset.id);
+  if (row && row.dataset.id !== lobbyMap) chooseMap(row.dataset.id);
 });
 $('map-list').addEventListener('keydown', (e) => {
   const at = MAP_IDS.indexOf(lobbyMap);
@@ -182,6 +171,62 @@ $('map-list').addEventListener('keydown', (e) => {
   e.preventDefault();
   chooseMap(MAP_IDS[Math.max(0, Math.min(MAP_IDS.length - 1, to))], { scroll: true });
 });
+
+// The lobby's backdrop: a picture of each map's opening view (client/public/lobby/<id>.webp,
+// made with scripts/lobby-pictures.cjs), faded in over the last one. Building a map's 3D world
+// takes a second or more, so the lobby shows pictures and leaves the building to the game.
+const pictures = new Map(); // id -> promise of a decoded <img> (null if there's no picture)
+function picture(id) {
+  if (!pictures.has(id)) {
+    const img = new Image();
+    img.alt = '';
+    img.src = `./lobby/${id}.webp`;
+    pictures.set(id, img.decode().then(() => img, () => null));
+  }
+  return pictures.get(id);
+}
+let backdropFor = null;
+function showBackdrop(id) {
+  backdropFor = id;
+  $('lobby-backdrop').hidden = false;
+  picture(id).then((img) => {
+    if (backdropFor !== id) return;
+    const box = $('lobby-backdrop');
+    if (box.lastElementChild?.dataset.map === id) return;
+    const layer = img ? img.cloneNode() : document.createElement('div'); // no picture: the look's plain backdrop
+    layer.dataset.map = id;
+    layer.className = 'backdrop-layer';
+    layer.addEventListener('animationend', () => { while (box.firstElementChild !== layer) box.firstElementChild.remove(); }, { once: true });
+    box.append(layer);
+  });
+}
+// The fonts each look uses (only their Latin letters are fetched ahead)
+const LOOK_FONTS = {
+  lofi: ['Righteous', 'Quicksand'], pixel: ['Press Start 2P', 'VT323'], blueprint: ['Architects Daughter', 'IBM Plex Mono'],
+  paper: ['Fraunces', 'Patrick Hand'], rustic: ['Cinzel', 'Alegreya'], woodblock: ['Shippori Mincho'],
+  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'],
+};
+const fetchedLooks = new Set();
+function prefetchMap(id) {
+  picture(id);
+  const look = MAPS[id].info.look ?? 'lofi';
+  if (fetchedLooks.has(look)) return;
+  fetchedLooks.add(look);
+  const families = new Set(LOOK_FONTS[look] ?? []);
+  for (const face of document.fonts) {
+    const latin = /U\+0+-0*FF\b/i.test(face.unicodeRange) || face.unicodeRange === 'U+0-10FFFF';
+    if (families.has(face.family.replace(/["']/g, '')) && latin && face.status === 'unloaded') face.load().catch(() => {});
+  }
+}
+// Once the lobby is up, everything else is fetched quietly in the background, one map at a time
+{
+  const rest = [...MAP_IDS];
+  const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+  const next = () => { const id = rest.shift(); if (id) { prefetchMap(id); picture(id).then(() => idle(next)); } };
+  setTimeout(() => idle(next), 1500);
+}
+// ?debug=1: __game.showMap(id) builds the map behind the lobby, as the lobby pictures are taken
+if (DEBUG) (window.__game ??= {}).showMap = (id) => { $('lobby-backdrop').hidden = true; return useMap(sanitizeMap(id), { lobby: true }); };
 
 // Loads a map (if it isn't already showing) and puts it in the scene. A fresh copy each
 // game, so nothing from the last one lingers.
@@ -210,6 +255,17 @@ async function useMap(id, { lobby = false, fresh = false } = {}) {
   return map;
 }
 const DEFAULT_HELP = $('help').innerHTML;
+// Back in the lobby: the map is taken down (the lobby shows its picture)
+function dropMap() {
+  loading = null;
+  world.mount(null);
+  map = null;
+  torches?.dispose();
+  torches = null;
+  torchOn = false;
+  if (DEBUG) window.__game.map = null;
+  emit('map-changed', { map: null });
+}
 
 function showLobby(code, status = '', isError = false) {
   $('lobby').hidden = false;
@@ -343,6 +399,7 @@ async function enterGame({ you, state, characterFallback }) {
   inbox = null;
   setStatus('');
   $('lobby').hidden = true;
+  $('lobby-backdrop').hidden = true;
   $('hud').hidden = false;
   $('room-label').textContent = `Room ${session.code}`;
   $('pause-code').textContent = session.code;
@@ -378,7 +435,7 @@ function leaveGame(status) {
   history.replaceState(null, '', location.pathname);
   showLobby('', status, Boolean(status));
   $('map-status').textContent = $('holding').textContent = '';
-  useMap(lobbyMap, { lobby: true, fresh: true });
+  dropMap();
   showLobbyMap();
 }
 
@@ -759,6 +816,7 @@ function updateFps(now) {
 if (new URLSearchParams(location.search).has('debug')) {
   Object.assign((window.__game ??= {}), {
     quality,
+    world, THREE, // for the graphics checks (scripts and probes)
     torches: mapContext.torches,
     request: (action, payload) => request(action, payload),
     skip: (stage) => session?.send({ t: 'debug-skip', stage }),
@@ -949,7 +1007,7 @@ renderer.setAnimationLoop(() => {
   if (thirdOn()) thirdPerson.update(dt, map.root);
   syncSelf(dt);
   if (myself) thirdPerson.begin();
-  world.render();
+  if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
   thirdPerson.end();
   updateFps(performance.now());
 });

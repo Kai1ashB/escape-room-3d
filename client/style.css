@@ -79,6 +79,13 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 .byline sub { vertical-align: sub; }
 #join-normal, #join-invite { display: flex; flex-direction: column; gap: 12px; }
 
+/* ---------- Lobby backdrop: a picture of the chosen map, faded in over the last (main.js) ---------- */
+#lobby-backdrop { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #1c1630; }
+#lobby-backdrop[hidden] { display: none; }
+.backdrop-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: backdrop-in 0.3s ease-out both; }
+@keyframes backdrop-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .backdrop-layer { animation-duration: 0.01s; } }
+
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; }
 .chip { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(30, 10, 50, 0.3); }

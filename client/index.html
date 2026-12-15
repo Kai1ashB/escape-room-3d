@@ -8,6 +8,8 @@
   </head>
   <body>
     <div id="game"></div>
+    <!-- Behind the lobby: a picture of the chosen map (main.js) -->
+    <div id="lobby-backdrop" aria-hidden="true"></div>
 
     <!-- Lobby -->
     <div id="lobby" class="screen">
@@ -35,7 +37,7 @@
         </div>
         <p id="lobby-status" class="status"></p>
       </div>
-      <!-- Which map a new room plays: hover a map to preview it, click to choose it -->
+      <!-- Which map a new room plays: click a map to choose it -->
       <div id="map-picker" class="panel maps-card">
         <h3 class="maps-card-title">Choose a map</h3>
         <div id="map-list" class="map-list" role="listbox" tabindex="0" aria-label="Maps"></div>

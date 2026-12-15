@@ -8,7 +8,7 @@
 // { t: 'choose-accessory' } and comes back in the room state.
 import { CHARACTERS, DEFAULT_CHARACTER, ACCESSORIES, characterById, accessoryById, sanitizeAccessory } from './characters.js';
 import { on } from './events.js';
-import { renderCharacterPortraits } from './character-models.js';
+import { renderCharacterPortraits, STYLE_IDS } from './character-models.js';
 import './characters.css';
 
 const STORAGE_KEY = 'player.character';
@@ -38,11 +38,21 @@ const currentLook = () => document.body.dataset.look || 'lofi';
 // Plain portraits of each character, drawn once per look (falls back to the colour dot)
 const portraits = new Map();
 function portraitFor(id, look = currentLook()) {
-  if (!portraits.has(look)) { try { portraits.set(look, renderCharacterPortraits({ style: look })); } catch { portraits.set(look, {}); } }
-  return portraits.get(look)[id];
+  if (!portraits.has(look)) portraits.set(look, {});
+  const drawn = portraits.get(look);
+  if (!(id in drawn)) { try { drawn[id] = renderCharacterPortraits({ style: look, ids: [id] })[id]; } catch { drawn[id] = undefined; } }
+  return drawn[id];
 }
+const previews = new Map(); // look:character:accessory -> the big preview
 function previewOf(character, accessory, look = currentLook()) {
-  try { return renderCharacterPortraits({ size: 220, accessory, ids: [character], style: look })[character]; } catch { return null; }
+  const key = `${look}:${character}:${accessory}`;
+  if (!previews.has(key)) {
+    let src = null;
+    try { src = renderCharacterPortraits({ size: 220, accessory, ids: [character], style: look })[character] ?? null; } catch {}
+    if (previews.size > 40) previews.delete(previews.keys().next().value);
+    previews.set(key, src);
+  }
+  return previews.get(key);
 }
 const portraitImgs = new Set(); // every swatch's portrait, redrawn when the look changes
 const styleRenders = new Set(); // every preview's render()
@@ -127,10 +137,34 @@ function buildStyle(container, groupName, get, set) {
 
 // When the look changes (another map picked in the lobby, or a game starts), redraw the portraits
 // and previews in the new map's style
-new MutationObserver(() => {
+// and previews in the new map's style. Drawn ones swap straight away; a look not drawn yet waits
+// until the page has shown the new look, so picking a map never waits on the portraits.
+function redraw() {
   for (const img of portraitImgs) { const src = portraitFor(img.dataset.character); if (src) img.src = src; }
   for (const render of styleRenders) render();
+}
+const allDrawn = (look) => CHARACTERS.every((c) => c.id in (portraits.get(look) ?? {}));
+let redrawTimer = 0;
+new MutationObserver(() => {
+  cancelAnimationFrame(redrawTimer);
+  if (allDrawn(currentLook())) return redraw();
+  redrawTimer = requestAnimationFrame(() => { redrawTimer = requestAnimationFrame(redraw); });
 }).observe(document.body, { attributes: true, attributeFilter: ['data-look'] });
+
+// With the lobby up and nothing else going on, draw the portraits in every look ahead of time,
+// one look at a time
+{
+  const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 300));
+  const jobs = STYLE_IDS.flatMap((look) => [
+    ...CHARACTERS.map((c) => () => portraitFor(c.id, look)),
+    () => previewOf(preferredCharacter(), preferredAccessory(), look),
+  ]);
+  const next = () => {
+    jobs.shift()?.();
+    if (jobs.length) idle(next, { timeout: 4000 });
+  };
+  setTimeout(() => idle(next, { timeout: 4000 }), 2500);
+}
 
 function setup(container, groupName, onPick) {
   container.classList.add('char-picker');
