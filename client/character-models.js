@@ -194,6 +194,23 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Deco: a glazed porcelain figure in the player's colour, a gold ring collar at the neck and
+  // a slim gold mask band across the face with two dark eyes in it (sheet-deco.png). Gold is
+  // half metal with a faint warm glow of its own, so it reads as gold without an environment map
+  deco(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.16, metalness: 0.08 }), rig, [0, CENTRE, 0]);
+    const gold = mat('#d4af37', { metalness: 0.55, roughness: 0.28, emissive: '#5a4210', emissiveIntensity: 0.35 });
+    const collar = mesh(new THREE.TorusGeometry(RADIUS + 0.005, 0.035, 10, 36), gold, rig, [0, NECK_Y, 0]);
+    collar.rotation.x = Math.PI / 2;
+    mesh(new THREE.TorusGeometry(RADIUS + 0.004, 0.012, 6, 36), gold, rig, [0, 0.62, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.BoxGeometry(0.36, 0.06, 0.05), gold, rig, [0, EYE_Y, frontZ(EYE_Y, 0.93)]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#0d0d0f' });
+    const eyes = [-1, 1].map((s) => mesh(sphere(0.026, 10, 8), ink, rig, [s * 0.09, EYE_Y, frontZ(EYE_Y, 1.02)]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.08, 0.016, 0.01), gold, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modelling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second colour with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

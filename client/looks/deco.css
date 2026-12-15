@@ -1,0 +1,137 @@
+/* Art Deco Gilt: black lacquer and gold (design/style-explore/sheets/sheet-deco.png,
+   design/maps/10-the-vanishing-act.md). Cards are black lacquer with a double gold rule and cut
+   corners; buttons are gold outlines, the main one solid gilt; headings in Limelight, labels in
+   Poiret One capitals, and anything long (subtitles, notes) in Josefin Sans so it stays easy to
+   read. main.js sets body[data-look] to the map's look (info.look in each map's rules.js). The
+   Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='deco'] {
+  --dc-onyx: #0d0d0f; --dc-lacquer: #141417; --dc-gold: #d4af37; --dc-gold-hi: #f0d77a; --dc-gold-lo: #9c7a1f;
+  --dc-jade: #2f7a68; --dc-ivory: #f4ecd8; --dc-garnet: #8c2f39;
+  --plum: #141417; --plum-deep: #0d0d0f; --pink: #f4ecd8; --peach: #d4af37; --gold: #d4af37;
+  --mint: #2f7a68; --lilac: #f0d77a; --fog: var(--dc-ivory); --muted: rgba(244, 236, 216, 0.66);
+  --glass: rgba(13, 13, 15, 0.94); --glass-strong: var(--dc-onyx); --line: rgba(212, 175, 55, 0.35); --danger: #e07a85;
+  --sunset: #d4af37; --title: Limelight, serif; --ink: var(--dc-ivory);
+  --dc-cut: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  background: #08080a; color: var(--dc-ivory); font: 500 17px 'Josefin Sans', sans-serif;
+}
+body[data-look='deco'] b, body[data-look='deco'] strong { font-weight: 700; color: var(--dc-gold-hi); }
+
+/* ---------- Controls ---------- */
+body[data-look='deco'] button {
+  font: 400 16px/1.25 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  padding: 10px 16px; margin: 4px; border: 1.5px solid var(--dc-gold); border-radius: 0; color: var(--dc-gold);
+  background: transparent; box-shadow: none; filter: none; transition: background 0.12s, color 0.12s;
+}
+body[data-look='deco'] button:hover { background: rgba(212, 175, 55, 0.12); }
+body[data-look='deco'] button:active { background: rgba(212, 175, 55, 0.22); }
+body[data-look='deco'] button:focus-visible { outline: 1px solid var(--dc-gold-hi); outline-offset: 3px; }
+body[data-look='deco'] button:disabled { opacity: 0.4; }
+body[data-look='deco'] button.primary { background: linear-gradient(180deg, var(--dc-gold-hi), var(--dc-gold) 45%, var(--dc-gold-lo)); color: var(--dc-onyx); border-color: var(--dc-gold-hi); }
+body[data-look='deco'] button.primary:hover { filter: brightness(1.08); }
+body[data-look='deco'] button.ghost { color: var(--dc-ivory); border-color: var(--dc-jade); }
+body[data-look='deco'] button.danger { color: #e07a85; border-color: var(--dc-garnet); }
+body[data-look='deco'] input[type='text'], body[data-look='deco'] input:not([type]) {
+  font: 400 20px Limelight, serif; padding: 8px 10px; margin: 4px; border: none; border-bottom: 1.5px solid var(--dc-gold); border-radius: 0;
+  background: rgba(212, 175, 55, 0.06); color: var(--dc-gold); box-shadow: none; outline: none;
+}
+body[data-look='deco'] input::placeholder { color: rgba(212, 175, 55, 0.45); }
+body[data-look='deco'] input:not([type]):focus, body[data-look='deco'] input[type='text']:focus { background: rgba(212, 175, 55, 0.12); }
+body[data-look='deco'] input[type='range'], body[data-look='deco'] input[type='checkbox'] { accent-color: var(--dc-gold); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='deco'] .screen { background: rgba(8, 8, 10, 0.5); }
+body[data-look='deco'] .panel, body[data-look='deco'] .glass {
+  border: 2px solid var(--dc-gold); outline: 1px solid var(--dc-gold); outline-offset: -9px; border-radius: 0; background: var(--dc-onyx);
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; clip-path: var(--dc-cut);
+}
+body[data-look='deco'] .panel { position: relative; padding: 34px 32px 28px; gap: 10px; }
+body[data-look='deco'] .panel > * { max-width: 100%; }
+body[data-look='deco'] .panel h2 { font: 400 36px/1.1 Limelight, serif; letter-spacing: 2px; text-align: center; color: var(--dc-gold); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='deco'] .panel h2::after { content: ''; display: block; width: 120px; height: 7px; margin: 8px auto 0; border-top: 1px solid var(--dc-gold); border-bottom: 1px solid var(--dc-gold); }
+body[data-look='deco'] .field, body[data-look='deco'] .check { font-size: 17px; color: var(--dc-ivory); }
+body[data-look='deco'] .note { font-size: 15px; color: var(--muted); }
+body[data-look='deco'] .status { font: 700 15px 'Josefin Sans', sans-serif; color: var(--dc-gold); letter-spacing: 1px; }
+body[data-look='deco'] .divider { font: 400 14px 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 4px; color: var(--dc-gold); }
+body[data-look='deco'] .divider::before, body[data-look='deco'] .divider::after { height: 0; background: none; border-top: 1px solid var(--dc-gold); }
+body[data-look='deco'] .panel::-webkit-scrollbar-thumb { background: var(--dc-gold); border-radius: 0; }
+body[data-look='deco'] .seg { border: 1.5px solid var(--dc-gold); border-radius: 0; padding: 2px; background: transparent; }
+body[data-look='deco'] .seg button { margin: 0; padding: 6px 0; font-size: 12px; letter-spacing: 1px; background: transparent; color: var(--dc-gold); border: none; }
+body[data-look='deco'] .seg button[aria-checked='true'] { background: var(--dc-gold); color: var(--dc-onyx); }
+
+/* Lobby */
+body[data-look='deco'] #lobby { background: linear-gradient(90deg, rgba(8, 8, 10, 0.88), rgba(8, 8, 10, 0) 65%); }
+body[data-look='deco'] .title-card { position: relative; }
+body[data-look='deco'] .title-mark { align-self: center; width: 120px; height: 60px; border-radius: 120px 120px 0 0; background: repeating-conic-gradient(from 270deg at 50% 100%, var(--dc-gold) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 60px, transparent 61px); mask: radial-gradient(circle at 50% 100%, #000 60px, transparent 61px); }
+body[data-look='deco'] .game-title { font: 400 48px/1.08 Limelight, serif; letter-spacing: 2px; text-align: center; color: var(--dc-gold); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; filter: none; }
+body[data-look='deco'] .byline { font: 400 19px 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 4px; text-align: center; color: var(--dc-ivory); margin-top: 0; }
+body[data-look='deco'] .byline::before, body[data-look='deco'] .byline::after { content: ' ◆ '; color: var(--dc-jade); }
+body[data-look='deco'] .row input { letter-spacing: 8px; text-transform: uppercase; text-align: center; }
+body[data-look='deco'] .maps-card-title { font: 400 22px/32px Limelight, serif; letter-spacing: 2px; color: var(--dc-gold); }
+body[data-look='deco'] .map-list::-webkit-scrollbar-thumb { background: var(--dc-gold); border-radius: 0; }
+body[data-look='deco'] .map-row { margin: 0; padding: 0 12px; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 0; background: var(--dc-lacquer); box-shadow: none; color: var(--dc-ivory); }
+body[data-look='deco'] .map-row:hover, body[data-look='deco'] .map-row.shown { background: #1c1c21; border-color: var(--dc-gold); }
+body[data-look='deco'] .map-row[aria-selected='true'] { border: 1.5px solid var(--dc-gold); box-shadow: inset 5px 0 0 var(--dc-gold); }
+body[data-look='deco'] .map-row[aria-selected='true'] .map-row-name { color: var(--dc-gold); }
+body[data-look='deco'] .map-row-name { font: 700 17px/1.45 'Josefin Sans', sans-serif; color: var(--dc-ivory); }
+body[data-look='deco'] .map-row-look { font: 400 14px/1.25 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: none; color: var(--dc-gold); }
+body[data-look='deco'] .map-row-meta { font: 500 14px/1.25 'Josefin Sans', sans-serif; }
+body[data-look='deco'] .map-detail b { font: 400 22px/1.2 Limelight, serif; color: var(--dc-gold); }
+body[data-look='deco'] .map-detail small, body[data-look='deco'] .map-blurb { font-size: 15px; line-height: 1.4; color: var(--muted); }
+
+/* Keypad */
+body[data-look='deco'] .device { border-radius: 0; }
+body[data-look='deco'] #keypad-display { border-radius: 0; border: 1.5px solid var(--dc-gold); background: #050506; color: var(--dc-gold); font: 400 28px Limelight, serif; letter-spacing: 8px; text-shadow: none; }
+body[data-look='deco'] #keypad-display.error { color: #e07a85; }
+body[data-look='deco'] .keys button { font: 400 20px Limelight, serif; margin: 0; letter-spacing: 0; }
+body[data-look='deco'] .keys button[data-key='enter'] { background: linear-gradient(180deg, var(--dc-gold-hi), var(--dc-gold) 45%, var(--dc-gold-lo)); color: var(--dc-onyx); }
+
+/* ---------- HUD ---------- */
+body[data-look='deco'] .chip { background: rgba(13, 13, 15, 0.9); border: 1px solid var(--dc-gold); border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--dc-ivory); }
+body[data-look='deco'] #room-label { padding: 4px 14px; font: 700 15px 'Josefin Sans', sans-serif; letter-spacing: 1px; }
+body[data-look='deco'] #players { font-size: 16px; }
+body[data-look='deco'] #players small { color: var(--muted); }
+body[data-look='deco'] #crosshair, body[data-look='deco'] #crosshair.target {
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 0; border: 1.5px solid var(--dc-gold); background: transparent; transform: rotate(45deg); box-shadow: none; transition: transform 0.1s, background 0.1s;
+}
+body[data-look='deco'] #crosshair.target { background: var(--dc-gold); transform: rotate(45deg) scale(1.3); }
+body[data-look='deco'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 600 17px 'Josefin Sans', sans-serif; color: var(--dc-ivory); }
+body[data-look='deco'] #toast { padding: 8px 22px; font: 400 21px/1.35 Limelight, serif; letter-spacing: 1px; color: var(--dc-gold); background: var(--dc-onyx); border: 1px solid var(--dc-gold); outline: 1px solid var(--dc-gold); outline-offset: -6px; box-shadow: none; border-radius: 0; }
+body[data-look='deco'] #map-status { padding: 6px 16px; font: 400 15px 'Poiret One', sans-serif; font-weight: 700; letter-spacing: 3px; color: var(--dc-onyx); background: linear-gradient(180deg, var(--dc-gold-hi), var(--dc-gold) 45%, var(--dc-gold-lo)); border: none; }
+body[data-look='deco'] #holding { padding: 4px 12px; font-size: 16px; }
+body[data-look='deco'] #help { padding: 4px 12px; font-size: 14px; opacity: 0.96; }
+body[data-look='deco'] #fps { font: 500 14px 'Josefin Sans', sans-serif; }
+body[data-look='deco'] kbd, body[data-look='deco'] #holding kbd, body[data-look='deco'] #help kbd {
+  font: 700 0.85em 'Josefin Sans', sans-serif; padding: 0 6px; border: none; border-radius: 0; background: var(--dc-gold); color: var(--dc-onyx); box-shadow: none;
+}
+body[data-look='deco'] #chat-log { font-size: 16px; text-shadow: none; }
+body[data-look='deco'] #chat-log .line { background: rgba(13, 13, 15, 0.88); border: 1px solid rgba(212, 175, 55, 0.6); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--dc-ivory); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='deco'] .map-panel h2 { font-size: 30px; }
+body[data-look='deco'] #panel-body .paper { border-radius: 0; background: #f4ecd8; color: #1a1410; border: 1px solid var(--dc-gold);
+  font: 500 18px/1.55 'Josefin Sans', sans-serif; box-shadow: inset 0 0 0 5px #f4ecd8, inset 0 0 0 6px rgba(156, 122, 31, 0.6); white-space: pre-wrap; }
+body[data-look='deco'] #panel-body .screen-text { padding: 14px 16px; background: rgba(212, 175, 55, 0.06); color: var(--dc-ivory); border: 1px solid rgba(212, 175, 55, 0.5); border-radius: 0;
+  font: 500 17px/1.5 'Josefin Sans', sans-serif; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='deco'] #panel-body .big { font: 400 30px Limelight, serif; color: var(--dc-gold); letter-spacing: 2px; text-shadow: none; }
+body[data-look='deco'] #panel-body .list button { text-align: left; font: 700 15px 'Josefin Sans', sans-serif; letter-spacing: 0.5px; text-transform: none; }
+body[data-look='deco'] #panel-body .list button small { font: 500 14px 'Josefin Sans', sans-serif; letter-spacing: 0; color: var(--muted); margin-top: 2px; }
+body[data-look='deco'] #panel-body .list button.on { background: rgba(212, 175, 55, 0.2); }
+body[data-look='deco'] #panel-body .dial { font: 400 30px Limelight, serif; color: var(--dc-gold); background: #050506; border: 1.5px solid var(--dc-gold); border-radius: 0; text-shadow: none; }
+body[data-look='deco'] #panel-body canvas { box-shadow: 0 0 0 1px var(--dc-gold), 0 0 0 5px var(--dc-onyx), 0 0 0 6px var(--dc-gold) !important; }
+
+/* End card */
+body[data-look='deco'] .end-panel h2 { font-size: 44px; }
+body[data-look='deco'] #end-body { color: var(--dc-ivory); font-size: 18px; }
+body[data-look='deco'] #end-body .stat { font: 400 42px Limelight, serif; color: var(--dc-gold); margin: 6px 0; text-shadow: none; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='deco'] .char-body { border-radius: 0; border: 1px solid transparent; background: var(--dc-lacquer); box-shadow: none; }
+body[data-look='deco'] .char-swatch:hover .char-body { background: #1c1c21; }
+body[data-look='deco'] .char-swatch input:checked + .char-body { border-color: var(--dc-gold); background: #1c1c21; box-shadow: inset 0 -4px 0 var(--char-color); }
+body[data-look='deco'] .char-style { border-radius: 0; background: var(--dc-lacquer); border: 1px solid rgba(212, 175, 55, 0.5); box-shadow: none; }
+body[data-look='deco'] .char-name, body[data-look='deco'] .char-slot, body[data-look='deco'] .char-legend, body[data-look='deco'] .char-tagline { font-size: 15px; }
+body[data-look='deco'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; letter-spacing: 0; }
+body[data-look='deco'] .vc-self { font: 700 13px 'Josefin Sans', sans-serif; background: var(--dc-gold); color: var(--dc-onyx); border: none; border-radius: 0; box-shadow: none; }
+body[data-look='deco'] .vc-buttons button { font-size: 12px; padding: 6px 4px; letter-spacing: 1px; }
+body[data-look='deco'] #emote-bar { border-radius: 0; }

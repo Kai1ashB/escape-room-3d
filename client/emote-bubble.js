@@ -15,14 +15,14 @@ function bubbleTexture(icon, look) {
   if (look === 'pixel') {
     g.rect(x, y, w, h);
   } else {
-    const r = look === 'blueprint' ? 10 : look === 'paper' ? 6 : look === 'rustic' ? 4 : look === 'woodblock' ? 0 : look === 'clay' ? 30 : look === 'glass' ? 8 : look === 'noir' ? 0 : 36;
+    const r = look === 'blueprint' ? 10 : look === 'paper' ? 6 : look === 'rustic' ? 4 : look === 'woodblock' ? 0 : look === 'clay' ? 30 : look === 'glass' ? 8 : look === 'noir' ? 0 : look === 'deco' ? 0 : 36;
     g.roundRect(x, y, w, h, r);
   }
   g.moveTo(52, y + h); g.lineTo(64, y + h + 22); g.lineTo(76, y + h); // the tail
-  g.fillStyle = look === 'blueprint' ? 'rgba(23,71,138,0.92)' : look === 'pixel' ? '#1b1e34' : look === 'paper' ? '#fff8ec' : look === 'rustic' ? '#e9dcbc' : look === 'woodblock' ? '#efe6d2' : look === 'clay' ? '#fff6ec' : look === 'glass' ? 'rgba(20,18,28,0.94)' : look === 'noir' ? '#e6e3dc' : 'rgba(255,248,252,0.95)';
+  g.fillStyle = look === 'blueprint' ? 'rgba(23,71,138,0.92)' : look === 'pixel' ? '#1b1e34' : look === 'paper' ? '#fff8ec' : look === 'rustic' ? '#e9dcbc' : look === 'woodblock' ? '#efe6d2' : look === 'clay' ? '#fff6ec' : look === 'glass' ? 'rgba(20,18,28,0.94)' : look === 'noir' ? '#e6e3dc' : look === 'deco' ? '#0d0d0f' : 'rgba(255,248,252,0.95)';
   g.fill();
   g.lineWidth = look === 'pixel' ? 8 : 5;
-  g.strokeStyle = look === 'blueprint' ? '#eaf4ff' : look === 'pixel' ? '#ffd23f' : look === 'paper' ? '#e98b6d' : look === 'rustic' ? '#7a2e22' : look === 'woodblock' ? '#23201c' : look === 'clay' ? '#7f70ff' : look === 'glass' ? '#b8872c' : look === 'noir' ? '#111111' : '#ff8fb8';
+  g.strokeStyle = look === 'blueprint' ? '#eaf4ff' : look === 'pixel' ? '#ffd23f' : look === 'paper' ? '#e98b6d' : look === 'rustic' ? '#7a2e22' : look === 'woodblock' ? '#23201c' : look === 'clay' ? '#7f70ff' : look === 'glass' ? '#b8872c' : look === 'noir' ? '#111111' : look === 'deco' ? '#d4af37' : '#ff8fb8';
   if (look === 'blueprint') g.setLineDash([]);
   g.stroke();
   g.font = '68px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
