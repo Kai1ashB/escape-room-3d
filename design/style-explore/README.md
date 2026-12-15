@@ -30,6 +30,9 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `noir` | Film Noir: black and white, venetian-blind stripes over a lamplit office, film grain, fedoras, typed case-file UI |
 | `abyss` | Abyssal Bioluminescence: deep-sea dusk, caustics, softly glowing jellyfish and anemones (flat colour, light bloom: they mark the dark without washing it out), marine snow, divers with dive torches (F) |
 | `deco` | Art Deco Gilt: black lacquer and gold, marble chevron floor, sunburst panels, ring-collared porcelain players |
+| `ruins` | Sunlit Ruins: an ancient temple hall from no real civilisation, given back to the jungle. Warm sandstone blocks, a carved frieze of made-up glyphs, moss in the joints, vines through a broken roof, one big shaft of sunlight full of dust, turquoise inlay. Carved sandstone players painted in their own colour, turquoise eyes, moss on top. Stone-tablet UI (Metamorphous, Marcellus) |
+| `market` | Corner Supermarket: a bright neighbourhood grocery after closing. Speckled vinyl with a green walkway stripe, fluorescent tubes, a gondola of made-up groceries, a freezer run, produce crates, a checkout with a belt, an aisle sign and a trolley. Players in the shop's green apron with a name badge and paper cap. Shelf-label, price-tag and receipt UI (Rubik, Courier Prime) |
+| `cabin` | Window Seat: a wide-body airliner cabin at cruising height on a bright morning. A curved fuselage with real window holes that let the sun in, cloud sea below, overhead bins, navy-and-tangerine livery, floor-path lights, an exit door, a drinks trolley and a drop-down map screen. Players with a neck pillow and a sleep mask pushed up. Boarding-pass and cabin-sign UI (Barlow, Barlow Condensed) |
 
 ### Flashlights for dark looks
 

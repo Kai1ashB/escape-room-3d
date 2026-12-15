@@ -40,6 +40,16 @@ import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/poiret-one';
 import '@fontsource/limelight';
+import '@fontsource/metamorphous';
+import '@fontsource/marcellus';
+import '@fontsource/rubik/500.css';
+import '@fontsource/rubik/800.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
 import './styles.css';
 import './looks.css';
 import { buildPixel } from './looks/pixel.js';
@@ -53,6 +63,9 @@ import { buildWoodblock } from './looks/woodblock.js';
 import { buildNoir } from './looks/noir.js';
 import { buildAbyss } from './looks/abyss.js';
 import { buildDeco } from './looks/deco.js';
+import { buildRuins } from './looks/ruins.js';
+import { buildMarket } from './looks/market.js';
+import { buildCabin } from './looks/cabin.js';
 
 const params = new URLSearchParams(location.search);
 const STYLE = params.get('style') || 'blueprint';
@@ -238,9 +251,9 @@ function buildClay() {
 }
 
 const ctx = { scene, camera, renderer, VIEW };
-const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco };
+const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco, ruins: buildRuins, market: buildMarket, cabin: buildCabin };
 // Canvas textures draw text, so load the fonts they use before building
-const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight'];
+const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight', '40px Metamorphous', '40px Marcellus', '800 40px Rubik', '600 40px Rubik', '700 40px "Courier Prime"', '700 40px "Barlow Condensed"', '600 40px "Barlow Condensed"'];
 Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {
   const built = looks[STYLE](ctx);
   renderer.setAnimationLoop((ms) => {

@@ -440,3 +440,106 @@
 [data-style='deco'] .crosshair::after { content: ''; position: absolute; inset: 5px; background: var(--gold); }
 [data-style='deco'] .toast { font-family: 'Limelight'; font-size: 24px; color: var(--gold); letter-spacing: 2px; }
 [data-style='deco'] kbd { font-family: 'Limelight'; color: var(--onyx); background: var(--gold); padding: 0 6px; }
+
+/* =========================================================
+   SUNLIT RUINS: carved sandstone tablets, turquoise inlay, moss
+   ========================================================= */
+[data-style='ruins'] { --sand: #d9b98a; --sand-l: #ead2a8; --sand-d: #8a6a45; --carve: #4a3825; --turq: #2fbfb3; --moss: #6f9a3c; color: var(--carve); font-family: 'Marcellus', serif; font-size: 18px; }
+[data-style='ruins'] .screen { background: rgba(70, 50, 25, 0.2); }
+[data-style='ruins'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(60,40,20,0.55), rgba(60,40,20,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='ruins'] .title-card, [data-style='ruins'] .panel { position: relative; width: 430px; padding: 40px 38px 34px;
+  background: radial-gradient(circle at 18% 22%, rgba(120,85,45,0.18) 0 3px, transparent 4px) 0 0 / 23px 19px, radial-gradient(circle at 70% 60%, rgba(255,245,220,0.35) 0 2px, transparent 3px) 0 0 / 17px 29px, linear-gradient(170deg, var(--sand-l), var(--sand) 55%, #c9a574);
+  border: 3px solid var(--sand-d); border-radius: 14px 22px 10px 26px / 22px 12px 26px 14px;
+  box-shadow: inset 0 0 0 8px rgba(255,240,210,0.25), inset 0 0 0 10px rgba(110,80,45,0.35), 0 14px 30px rgba(60,40,20,0.45); }
+[data-style='ruins'] .title-card::after, [data-style='ruins'] .panel::after { content: ''; position: absolute; left: -6px; bottom: -8px; width: 120px; height: 46px; pointer-events: none;
+  background: radial-gradient(ellipse at 20% 70%, var(--moss) 0 14px, transparent 15px), radial-gradient(ellipse at 45% 80%, #4f7a2c 0 12px, transparent 13px), radial-gradient(ellipse at 70% 75%, #86b54d 0 10px, transparent 11px), radial-gradient(ellipse at 35% 45%, #7fae45 0 9px, transparent 10px); }
+[data-style='ruins'] .title-mark { align-self: center; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, var(--turq) 0 12px, transparent 13px 24px, var(--carve) 25px 28px, transparent 29px), repeating-conic-gradient(var(--carve) 0 5deg, transparent 5deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 41px, transparent 42px); mask: radial-gradient(circle, #000 41px, transparent 42px); filter: drop-shadow(1px 1px 0 rgba(255,240,210,0.8)); }
+[data-style='ruins'] h1 { font-family: 'Metamorphous', serif; font-weight: 400; font-size: 46px; line-height: 1.08; text-align: center; color: var(--carve); text-shadow: 1px 1px 0 rgba(255,240,210,0.8), -1px -1px 0 rgba(60,40,20,0.35); }
+[data-style='ruins'] .byline { text-align: center; font-size: 19px; letter-spacing: 3px; color: #6b5236; }
+[data-style='ruins'] .byline sub { vertical-align: baseline; }
+[data-style='ruins'] .byline::before, [data-style='ruins'] .byline::after { content: ' ◈ '; color: var(--turq); }
+[data-style='ruins'] h2 { font-family: 'Metamorphous'; font-weight: 400; font-size: 40px; text-align: center; color: var(--carve); text-shadow: 1px 1px 0 rgba(255,240,210,0.8), -1px -1px 0 rgba(60,40,20,0.35); }
+[data-style='ruins'] .btn { font-family: 'Metamorphous'; font-size: 18px; letter-spacing: 2px; padding: 11px 18px; color: var(--carve); background: linear-gradient(180deg, #e4c99c, #c9a574); border: 2px solid var(--sand-d); border-radius: 6px 10px 5px 9px;
+  box-shadow: inset 1px 1px 0 rgba(255,245,220,0.7), inset -2px -2px 0 rgba(90,65,35,0.35), 0 3px 0 rgba(90,65,35,0.5); }
+[data-style='ruins'] .btn.primary { background: linear-gradient(180deg, #6fe3d8, var(--turq)); color: #11332f; border-color: #1d7f77; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.25), 0 3px 0 #1d7f77, 0 0 16px rgba(63,208,196,0.5); }
+[data-style='ruins'] .btn.ghost { background: transparent; box-shadow: none; border-style: dashed; }
+[data-style='ruins'] .btn.danger { color: #8c2f1f; border-color: #8c2f1f; }
+[data-style='ruins'] input:not([type]) { font-family: 'Metamorphous'; font-size: 18px; padding: 10px; background: rgba(90,65,35,0.15); border: 2px solid var(--sand-d); border-radius: 6px; color: var(--carve); outline: none; box-shadow: inset 2px 2px 4px rgba(60,40,20,0.35); }
+[data-style='ruins'] input[type='range'], [data-style='ruins'] input[type='checkbox'] { accent-color: var(--turq); }
+[data-style='ruins'] .note { font-size: 15px; text-align: center; opacity: 0.85; }
+[data-style='ruins'] .room-tag, [data-style='ruins'] .players, [data-style='ruins'] .voice-pill, [data-style='ruins'] .prompt, [data-style='ruins'] .toast, [data-style='ruins'] .help, [data-style='ruins'] .chat p {
+  background: linear-gradient(170deg, var(--sand-l), var(--sand)); border: 2px solid var(--sand-d); border-radius: 8px 12px 6px 10px; padding: 5px 13px; box-shadow: 0 3px 8px rgba(60,40,20,0.35); }
+[data-style='ruins'] .room-tag b, [data-style='ruins'] .players .speaking { color: #1d7f77; }
+[data-style='ruins'] .players i { border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 0 2px rgba(74,56,37,0.5); }
+[data-style='ruins'] .crosshair { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff3d6; box-shadow: 0 0 0 1px rgba(60,40,20,0.6); }
+[data-style='ruins'] .crosshair::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--turq); }
+[data-style='ruins'] .toast { font-family: 'Metamorphous'; font-size: 22px; }
+[data-style='ruins'] kbd { font-family: 'Metamorphous'; color: #11332f; background: var(--turq); border-radius: 3px; padding: 0 6px; }
+
+/* =========================================================
+   CORNER SUPERMARKET: shelf-edge labels, price tags, receipts
+   ========================================================= */
+[data-style='market'] { --green: #1f9d55; --green-d: #14703c; --tomato: #e8412c; --banana: #ffd43b; --ink: #1d2430; color: var(--ink); font-family: 'Rubik', sans-serif; font-weight: 500; font-size: 17px; }
+[data-style='market'] .screen { background: rgba(240, 244, 240, 0.25); }
+[data-style='market'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(31,157,85,0.35), rgba(31,157,85,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='market'] .title-card { position: relative; width: 420px; padding: 58px 34px 30px; background: #ffffff; border-radius: 14px; box-shadow: 0 0 0 4px var(--green), 0 16px 30px rgba(20,60,35,0.3); }
+[data-style='market'] .title-card::before { content: 'OPEN 7 DAYS · 8 TILL LATE'; position: absolute; top: 0; left: 0; right: 0; padding: 8px 0; text-align: center; background: var(--green); color: #fff; font-weight: 800; font-size: 14px; letter-spacing: 3px; border-radius: 10px 10px 0 0; }
+[data-style='market'] .title-mark { position: absolute; top: 18px; right: -34px; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; transform: rotate(14deg);
+  background: var(--tomato); clip-path: polygon(50% 0, 61% 15%, 79% 9%, 82% 27%, 100% 32%, 91% 50%, 100% 68%, 82% 73%, 79% 91%, 61% 85%, 50% 100%, 39% 85%, 21% 91%, 18% 73%, 0 68%, 9% 50%, 0 32%, 18% 27%, 21% 9%, 39% 15%); }
+[data-style='market'] .title-mark::after { content: 'NEW!'; color: #fff; font-weight: 800; font-size: 22px; letter-spacing: 1px; }
+[data-style='market'] h1 { font-weight: 800; font-size: 50px; line-height: 0.98; color: var(--green-d); letter-spacing: -1px; }
+[data-style='market'] .byline { font-size: 16px; font-weight: 800; color: var(--tomato); letter-spacing: 2px; text-transform: uppercase; }
+[data-style='market'] .byline sub { vertical-align: baseline; }
+[data-style='market'] .btn { font-family: 'Rubik'; font-weight: 800; font-size: 17px; letter-spacing: 1px; text-transform: uppercase; padding: 12px 18px; background: #fff; color: var(--green-d); border: 3px solid var(--green); border-radius: 10px; }
+[data-style='market'] .btn.primary { position: relative; background: var(--banana); color: var(--ink); border: none; border-radius: 6px; clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%); padding-left: 34px; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.12); }
+[data-style='market'] .btn.primary::before { content: ''; position: absolute; left: 14px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15); }
+[data-style='market'] .btn.ghost { border-style: dashed; }
+[data-style='market'] .btn.danger { color: var(--tomato); border-color: var(--tomato); }
+[data-style='market'] input:not([type]) { font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 19px; padding: 10px; background: #f4f6f3; border: 3px solid var(--green); border-radius: 10px; outline: none; color: var(--ink); }
+[data-style='market'] input[type='range'], [data-style='market'] input[type='checkbox'] { accent-color: var(--green); }
+/* the pause menu is a till receipt */
+[data-style='market'] .panel { width: 380px; padding: 30px 30px 44px; background: #fffef8; font-family: 'Courier Prime', monospace; font-size: 16px; color: #2b2b2b;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.25)); }
+[data-style='market'] .panel h2 { font-family: 'Courier Prime'; font-weight: 700; font-size: 32px; text-align: center; letter-spacing: 6px; text-transform: uppercase; border-bottom: 2px dashed #888; padding-bottom: 10px; }
+[data-style='market'] .panel .note { text-align: center; font-size: 13px; opacity: 0.75; }
+[data-style='market'] .panel .btn { font-family: 'Courier Prime'; letter-spacing: 3px; }
+[data-style='market'] .room-tag, [data-style='market'] .players, [data-style='market'] .voice-pill, [data-style='market'] .prompt, [data-style='market'] .toast, [data-style='market'] .help, [data-style='market'] .chat p {
+  background: #ffffff; border-left: 8px solid var(--banana); border-radius: 4px; padding: 5px 12px; box-shadow: 0 2px 0 rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.1); }
+[data-style='market'] .room-tag b, [data-style='market'] .players .speaking { color: var(--green); }
+[data-style='market'] .toast { border-left-color: var(--tomato); font-weight: 800; font-size: 20px; }
+[data-style='market'] .crosshair { width: 12px; height: 12px; border-radius: 50%; background: var(--tomato); box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(0,0,0,0.25); }
+[data-style='market'] kbd { font-family: 'Rubik'; font-weight: 800; color: #fff; background: var(--green); border-radius: 5px; padding: 0 6px; }
+
+/* =========================================================
+   WINDOW SEAT: boarding passes, cabin signs, navy and tangerine
+   ========================================================= */
+[data-style='cabin'] { --navy: #1e3557; --tangerine: #ff7a2f; --cream: #fbf8f1; --amber: #ffd88a; color: var(--navy); font-family: 'Barlow', sans-serif; font-weight: 500; font-size: 17px; }
+[data-style='cabin'] .screen { background: rgba(20, 40, 80, 0.18); }
+[data-style='cabin'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(30,53,87,0.55), rgba(30,53,87,0) 60%); justify-content: flex-start; padding-left: 90px; }
+[data-style='cabin'] .title-card, [data-style='cabin'] .panel { position: relative; width: 430px; padding: 64px 34px 74px; background: var(--cream); border-radius: 16px; box-shadow: 0 18px 36px rgba(10,25,50,0.35);
+  -webkit-mask: radial-gradient(circle 14px at 0 calc(100% - 62px), #0000 98%, #000) , radial-gradient(circle 14px at 100% calc(100% - 62px), #0000 98%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 14px at 0 calc(100% - 62px), #0000 98%, #000) intersect, radial-gradient(circle 14px at 100% calc(100% - 62px), #0000 98%, #000); }
+[data-style='cabin'] .title-card::before, [data-style='cabin'] .panel::before { content: 'BOARDING PASS · AURORA AIR'; position: absolute; top: 0; left: 0; right: 0; padding: 12px 22px; background: var(--navy); color: #fff; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 17px; letter-spacing: 3px; border-radius: 16px 16px 0 0; }
+[data-style='cabin'] .panel::before { content: 'BOARDING PASS · SEAT 4A'; }
+[data-style='cabin'] .title-card::after, [data-style='cabin'] .panel::after { content: ''; position: absolute; left: 24px; right: 24px; bottom: 16px; height: 30px; border-top: 2px dashed rgba(30,53,87,0.3); padding-top: 8px;
+  background: repeating-linear-gradient(90deg, var(--navy) 0 2px, transparent 2px 4px, var(--navy) 4px 7px, transparent 7px 9px, var(--navy) 9px 10px, transparent 10px 14px) 0 10px / 100% 20px no-repeat; }
+[data-style='cabin'] .title-mark { position: absolute; top: 58px; right: 28px; width: 64px; height: 46px; background: linear-gradient(160deg, transparent 0 30%, var(--tangerine) 30% 52%, transparent 52% 60%, var(--navy) 60%); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+[data-style='cabin'] h1 { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 54px; line-height: 0.95; text-transform: uppercase; color: var(--navy); letter-spacing: 1px; }
+[data-style='cabin'] .byline { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 17px; letter-spacing: 3px; color: var(--tangerine); text-transform: uppercase; }
+[data-style='cabin'] .byline sub { vertical-align: baseline; }
+[data-style='cabin'] .byline::before { content: 'PASSENGER  '; color: rgba(30,53,87,0.55); }
+[data-style='cabin'] h2 { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 44px; text-transform: uppercase; letter-spacing: 1px; }
+[data-style='cabin'] .btn { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 19px; letter-spacing: 2px; text-transform: uppercase; padding: 11px 18px; background: #fff; color: var(--navy); border: 2px solid var(--navy); border-radius: 10px; }
+[data-style='cabin'] .btn.primary { background: var(--tangerine); color: #fff; border-color: var(--tangerine); box-shadow: 0 4px 0 #c9561a; }
+[data-style='cabin'] .btn.ghost { border-color: rgba(30,53,87,0.35); }
+[data-style='cabin'] .btn.danger { color: #c8102e; border-color: #c8102e; }
+[data-style='cabin'] input:not([type]) { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 20px; padding: 10px; background: #fff; border: 2px solid rgba(30,53,87,0.35); border-radius: 10px; outline: none; color: var(--navy); }
+[data-style='cabin'] input[type='range'], [data-style='cabin'] input[type='checkbox'] { accent-color: var(--tangerine); }
+[data-style='cabin'] .note { font-size: 14px; opacity: 0.7; }
+[data-style='cabin'] .room-tag, [data-style='cabin'] .players, [data-style='cabin'] .voice-pill, [data-style='cabin'] .prompt, [data-style='cabin'] .toast, [data-style='cabin'] .help, [data-style='cabin'] .chat p {
+  background: #23272e; color: #f2f2ee; border-radius: 8px; padding: 5px 13px; font-family: 'Barlow Condensed'; font-weight: 600; letter-spacing: 1px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 4px 10px rgba(0,0,0,0.25); }
+[data-style='cabin'] .room-tag b, [data-style='cabin'] .players .speaking, [data-style='cabin'] .toast { color: var(--amber); }
+[data-style='cabin'] .toast { font-size: 22px; font-weight: 700; text-transform: uppercase; }
+[data-style='cabin'] .crosshair { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.4); }
+[data-style='cabin'] kbd { font-family: 'Barlow Condensed'; font-weight: 700; color: var(--navy); background: #fff; border-radius: 4px; padding: 0 6px; }
