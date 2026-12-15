@@ -40,7 +40,8 @@ What's planned next, in rough order. Check items off as they land.
 - [x] **Eleventh map: Many Hands** (4 to 10 players, difficulty 8/10, about 60 minutes), a sunlit jungle ruin in 1972: Win Marlowe's return to the Gift Box she opened as a girl, in the Sunlit Ruins look. Rooms now hold up to 10 players, with two new characters (Cocoa and Slate). Design in `design/maps/11-many-hands.md`.
 - [ ] Playtest Many Hands with 4, 7 and 10 explorers: time it against the three o'clock rain, check the monkeys' nooks read clearly, the water marks are fair, and the 8/10 rating.
 - [x] **Twelfth map: Songlight** (exactly 2 players, difficulty 5.5/10, about 40 minutes), a sea-floor research station on Dark Night, 1997: wake glowing creatures to see by and record Mira the humpback's song, in the Abyssal Bioluminescence look. The lobby shows "exactly 2 players" for maps with one fixed size. Design in `design/maps/12-songlight.md`.
-- [ ] Playtest Songlight with two people: check the reef is dark but never frustrating, the sonar guidance is fun, the finale's glow timings (20, 20 and 12 seconds) are fair, and the 5.5/10 rating.
+- [ ] Playtest Songlight with two people: check the reef is dark but never frustrating, the sonar guidance is fun, the finale's glow timings (30, 30 and 12 seconds, and humming again restarts an anemone's glow) are fair, and the 5.5/10 rating.
+- [ ] Fix text spilling out of its boxes on the main page (the lobby) when Songlight is selected and the page takes the Abyssal Bioluminescence look (`client/looks/abyss.css`: the wide Syne headings and the pill-shaped chips and buttons).
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
