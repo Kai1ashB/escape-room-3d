@@ -166,6 +166,34 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Noir: a grey blob in a belted trench coat and a fedora, its tone taken from the player's
+  // colour (the noir map is drawn in black and white, so tone is what tells players apart),
+  // with a band on the hat in the opposite tone and two small dark eyes under the brim
+  noir(rig, color) {
+    const c = new THREE.Color(color);
+    const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; // (linear)
+    const v = 0.08 + Math.pow(lum, 0.6) * 0.75;
+    const tone = new THREE.Color(v, v, v), dark = v > 0.35;
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 16), mat(tone, { roughness: 0.75 }), rig, [0, CENTRE, 0]);
+    const shade = (k) => { const g = Math.max(0.02, Math.min(0.95, v * k)); return new THREE.Color(g, g, g); };
+    // the coat: a belt with a buckle and a turned-up collar
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.012, RADIUS + 0.012, 0.06, 18), mat(shade(0.45), { roughness: 0.6 }), rig, [0, 0.62, 0]);
+    mesh(new THREE.BoxGeometry(0.07, 0.07, 0.02), mat('#9a9a9a', { metalness: 0.7, roughness: 0.35 }), rig, [0, 0.62, -RADIUS - 0.02]);
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.02, RADIUS + 0.035, 0.14, 18, 1, true), mat(shade(0.8), { roughness: 0.8, side: THREE.DoubleSide }), rig, [0, NECK_Y + 0.02, 0]);
+    // the fedora
+    const felt = mat(dark ? new THREE.Color(0.06, 0.06, 0.06) : new THREE.Color(0.78, 0.78, 0.76), { roughness: 0.85 });
+    const band = mat(dark ? new THREE.Color(0.82, 0.82, 0.8) : new THREE.Color(0.05, 0.05, 0.05), { roughness: 0.7 });
+    const hatY = TOP + 0.17;
+    mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.03, 28), felt, rig, [0, hatY, 0]);
+    mesh(new THREE.CylinderGeometry(0.23, 0.27, 0.22, 24), felt, rig, [0, hatY + 0.12, 0]);
+    mesh(new THREE.CylinderGeometry(0.273, 0.273, 0.05, 24), band, rig, [0, hatY + 0.04, 0]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#0a0a0a' });
+    const eyes = [-1, 1].map((s) => mesh(sphere(0.032, 10, 8), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.09, 0.018, 0.01), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.99)]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modelling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second colour with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

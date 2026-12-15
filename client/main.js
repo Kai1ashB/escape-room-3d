@@ -27,6 +27,10 @@ import '@fontsource/eb-garamond/400-italic.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
 import '@fontsource/eb-garamond/700.css';
+import '@fontsource/special-elite';
+import '@fontsource/oswald/500.css';
+import '@fontsource/oswald/600.css';
+import '@fontsource/oswald/700.css';
 import './looks/pixel.css';
 import './looks/blueprint.css';
 import './looks/paper.css';
@@ -34,6 +38,7 @@ import './looks/rustic.css';
 import './looks/woodblock.css';
 import './looks/clay.css';
 import './looks/glass.css';
+import './looks/noir.css';
 import { buildScene } from './scene.js';
 import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -119,7 +124,7 @@ showLobby(invitedCode);
 // The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
 // Hovering only highlights the row (and fetches the map's picture and fonts ahead), so
 // sweeping the mouse down the list costs nothing.
-const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass' };
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir' };
 const playersText = (info) => (info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
 for (const id of MAP_IDS) {
   const { info } = MAPS[id];
@@ -204,7 +209,7 @@ function showBackdrop(id) {
 const LOOK_FONTS = {
   lofi: ['Righteous', 'Quicksand'], pixel: ['Press Start 2P', 'VT323'], blueprint: ['Architects Daughter', 'IBM Plex Mono'],
   paper: ['Fraunces', 'Patrick Hand'], rustic: ['Cinzel', 'Alegreya'], woodblock: ['Shippori Mincho'],
-  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'],
+  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'],
 };
 const fetchedLooks = new Set();
 function prefetchMap(id) {

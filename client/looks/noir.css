@@ -1,0 +1,141 @@
+/* Film Noir: a detective's case file in black and white (design/style-explore/sheets/sheet-noir.png,
+   design/maps/09-dead-heat.md). Cards are cream typing paper with a black edge, a hard shadow and a
+   CASE FILE tab; buttons are black with cream type; everything is typed in Special Elite, the big
+   headings in Oswald capitals; film grain and a vignette over the whole picture. main.js sets
+   body[data-look] to the map's look (info.look in each map's rules.js). The Sunset Lo-fi
+   variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='noir'] {
+  --nr-paper: #e6e3dc; --nr-paper-deep: #d4d0c6; --nr-ink: #111111; --nr-black: #111111; --nr-smoke: #8a8a8a;
+  --plum: #1b1b1b; --plum-deep: #0b0b0b; --pink: #e6e3dc; --peach: #bdbdbd; --gold: #d8d8d8;
+  --mint: #bdbdbd; --lilac: #cfcfcf; --fog: var(--nr-ink); --muted: rgba(17, 17, 17, 0.66);
+  --glass: rgba(230, 227, 220, 0.96); --glass-strong: var(--nr-paper); --line: rgba(17, 17, 17, 0.3); --danger: #8b1c1c;
+  --sunset: #e6e3dc; --title: Oswald, sans-serif; --ink: var(--nr-ink);
+  --nr-card: 2px solid var(--nr-ink);
+  --nr-offset: 6px 6px 0 rgba(0, 0, 0, 0.85);
+  background: #0e0e0e; color: var(--nr-ink); font: 400 18px 'Special Elite', monospace;
+}
+body[data-look='noir'] b, body[data-look='noir'] strong { font-weight: 700; color: inherit; }
+/* film grain and a vignette over the whole picture */
+body[data-look='noir'] #game::after { content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.6) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"); }
+
+/* ---------- Controls ---------- */
+body[data-look='noir'] button {
+  font: 700 16px/1.25 'Special Elite', monospace; letter-spacing: 0.5px; text-transform: none;
+  padding: 9px 16px; margin: 4px; border: 3px solid var(--nr-ink); border-radius: 0; color: var(--nr-paper);
+  background: var(--nr-ink); box-shadow: 3px 3px 0 var(--nr-ink); filter: none; transition: transform 0.08s, box-shadow 0.08s;
+}
+body[data-look='noir'] button:hover { background: #2a2a2a; }
+body[data-look='noir'] button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--nr-ink); }
+body[data-look='noir'] button:focus-visible { outline: 3px solid var(--nr-smoke); outline-offset: 2px; }
+body[data-look='noir'] button:disabled { opacity: 0.45; }
+body[data-look='noir'] button.primary { background: var(--nr-black); }
+body[data-look='noir'] button.primary:hover { background: #2a2a2a; }
+body[data-look='noir'] button.ghost { background: var(--nr-paper); color: var(--nr-ink); }
+body[data-look='noir'] button.ghost:hover { background: #f1eee8; }
+body[data-look='noir'] button.danger { background: var(--nr-paper); color: var(--nr-black); }
+body[data-look='noir'] input[type='text'], body[data-look='noir'] input:not([type]) {
+  font: 700 20px 'Special Elite', monospace; padding: 8px 10px; margin: 4px; border: 3px solid var(--nr-ink); border-radius: 0;
+  background: #f1eee8; color: var(--nr-ink); box-shadow: none; outline: none;
+}
+body[data-look='noir'] input::placeholder { color: rgba(17, 17, 17, 0.42); }
+body[data-look='noir'] input:not([type]):focus, body[data-look='noir'] input[type='text']:focus { border-color: var(--nr-black); }
+body[data-look='noir'] input[type='range'], body[data-look='noir'] input[type='checkbox'] { accent-color: var(--nr-black); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='noir'] .screen { background: rgba(0, 0, 0, 0.45); }
+body[data-look='noir'] .panel, body[data-look='noir'] .glass {
+  border: var(--nr-card); border-radius: 0; background: var(--nr-paper); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--nr-offset);
+}
+body[data-look='noir'] .panel { position: relative; padding: 44px 30px 26px; gap: 10px; }
+body[data-look='noir'] .panel > * { max-width: 100%; }
+body[data-look='noir'] .panel h2 { font: 700 36px/1.05 Oswald, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--nr-ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; border-bottom: 3px solid var(--nr-ink); padding-bottom: 6px; }
+body[data-look='noir'] .field, body[data-look='noir'] .check { font-size: 18px; color: var(--nr-ink); }
+body[data-look='noir'] .note { font-size: 16px; color: var(--muted); }
+body[data-look='noir'] .status { font: 800 16px 'Special Elite', monospace; color: var(--nr-black); }
+body[data-look='noir'] .divider { font: 800 14px 'Special Elite', monospace; letter-spacing: 2px; }
+body[data-look='noir'] .divider::before, body[data-look='noir'] .divider::after { height: 0; background: none; border-top: 2px solid var(--nr-ink); }
+body[data-look='noir'] .panel::-webkit-scrollbar-thumb { background: var(--nr-ink); border-radius: 0; }
+body[data-look='noir'] .seg { border: 3px solid var(--nr-ink); border-radius: 0; padding: 2px; background: #f1eee8; }
+body[data-look='noir'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; color: var(--nr-ink); border: none; box-shadow: none; }
+body[data-look='noir'] .seg button[aria-checked='true'] { background: var(--nr-ink); color: var(--nr-paper); }
+
+/* Lobby */
+body[data-look='noir'] #lobby { background: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 65%); }
+body[data-look='noir'] .title-mark { display: none; }
+body[data-look='noir'] .title-card { position: relative; }
+/* a CASE FILE tab on the title card and the panels, like a folder's */
+body[data-look='noir'] .title-card::before, body[data-look='noir'] .panel::before { content: 'CASE FILE'; position: absolute; top: 0; left: 22px; padding: 3px 14px 2px;
+  background: #c9c5bb; border: 2px solid var(--nr-ink); border-top: none; font: 600 13px Oswald, sans-serif; letter-spacing: 3px; color: var(--nr-ink); }
+body[data-look='noir'] .game-title { font: 700 50px/0.98 Oswald, sans-serif; text-transform: uppercase; letter-spacing: 0.5px; color: var(--nr-ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; filter: none; }
+body[data-look='noir'] .byline { font: 700 19px 'Special Elite', monospace; letter-spacing: 0; color: var(--nr-black); margin-top: 0; border-top: 2px solid var(--nr-ink); padding-top: 6px; }
+body[data-look='noir'] .row input { letter-spacing: 6px; text-transform: uppercase; }
+body[data-look='noir'] .maps-card-title { font: 600 22px/32px Oswald, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--nr-ink); }
+body[data-look='noir'] .map-list::-webkit-scrollbar-thumb { background: var(--nr-ink); border-radius: 0; }
+body[data-look='noir'] .map-row { margin: 0; padding: 0 12px; border: 2px solid rgba(17, 17, 17, 0.35); border-radius: 0; background: #f1eee8; box-shadow: none; color: var(--nr-ink); }
+body[data-look='noir'] .map-row:hover, body[data-look='noir'] .map-row.shown { background: #fbfaf6; border-color: var(--nr-ink); }
+body[data-look='noir'] .map-row[aria-selected='true'] { border: 2px solid var(--nr-ink); box-shadow: inset 5px 0 0 var(--nr-black), 3px 3px 0 var(--nr-ink); }
+body[data-look='noir'] .map-row[aria-selected='true'] .map-row-name { color: var(--nr-black); }
+body[data-look='noir'] .map-row-name { font: 800 17px/1.45 'Special Elite', monospace; color: var(--nr-ink); }
+body[data-look='noir'] .map-row-look { font: 500 14px/1.25 'Special Elite', monospace; letter-spacing: 0; text-transform: none; color: var(--nr-ink); }
+body[data-look='noir'] .map-row-meta { font: 500 14px/1.25 'Special Elite', monospace; }
+body[data-look='noir'] .map-detail b { font: 800 21px/1.2 'Special Elite', monospace; color: var(--nr-ink); }
+body[data-look='noir'] .map-detail small, body[data-look='noir'] .map-blurb { font-size: 15px; line-height: 1.35; color: var(--muted); }
+
+/* Keypad */
+body[data-look='noir'] .device { border-radius: 0; }
+body[data-look='noir'] #keypad-display { border-radius: 0; border: 3px solid var(--nr-ink); background: var(--nr-ink); color: var(--nr-paper); font: 800 28px 'Special Elite', monospace; letter-spacing: 8px; text-shadow: none; }
+body[data-look='noir'] #keypad-display.error { color: #ff9a9a; }
+body[data-look='noir'] .keys button { font-size: 20px; margin: 0; }
+body[data-look='noir'] .keys button[data-key='enter'] { background: var(--nr-black); }
+
+/* ---------- HUD ---------- */
+body[data-look='noir'] .chip { background: var(--nr-paper); border: 2px solid var(--nr-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--nr-ink); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--nr-ink); }
+body[data-look='noir'] #room-label { padding: 4px 14px; font: 800 15px 'Special Elite', monospace; }
+body[data-look='noir'] #players { font-size: 17px; }
+body[data-look='noir'] #players small { color: var(--muted); }
+body[data-look='noir'] #crosshair, body[data-look='noir'] #crosshair.target {
+  width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 3px solid var(--nr-ink); background: var(--nr-paper); box-shadow: none; transition: transform 0.1s, background 0.1s;
+}
+body[data-look='noir'] #crosshair.target { background: var(--nr-black); transform: scale(1.35); }
+body[data-look='noir'] #prompt { top: calc(50% + 26px); padding: 2px 12px; font: 700 19px 'Special Elite', monospace; color: var(--nr-ink); }
+body[data-look='noir'] #toast { padding: 8px 20px; font: 800 20px/1.35 'Special Elite', monospace; color: var(--nr-ink); background: var(--nr-paper); border: var(--nr-card); box-shadow: var(--nr-offset); border-radius: 0; }
+body[data-look='noir'] #map-status { padding: 5px 14px; font: 600 15px Oswald, sans-serif; letter-spacing: 2px; color: var(--nr-paper); background: var(--nr-ink); border: 2px solid var(--nr-ink); }
+body[data-look='noir'] #holding { padding: 4px 12px; font-size: 17px; }
+body[data-look='noir'] #help { padding: 4px 12px; font-size: 15px; opacity: 0.96; }
+body[data-look='noir'] #fps { font: 500 14px 'Special Elite', monospace; }
+body[data-look='noir'] kbd, body[data-look='noir'] #holding kbd, body[data-look='noir'] #help kbd {
+  font: 800 0.85em 'Special Elite', monospace; padding: 0 6px; border: none; border-radius: 0; background: var(--nr-ink); color: var(--nr-paper); box-shadow: none;
+}
+body[data-look='noir'] #chat-log { font-size: 17px; text-shadow: none; }
+body[data-look='noir'] #chat-log .line { background: var(--nr-paper); border: 2px solid var(--nr-ink); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--nr-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='noir'] .map-panel h2 { font-size: 30px; }
+body[data-look='noir'] #panel-body .paper { border-radius: 0; background: #f1eee8; color: var(--nr-ink); border: 2px solid rgba(17, 17, 17, 0.5);
+  font: 500 19px/1.55 'Special Elite', monospace; box-shadow: none; white-space: pre-wrap; }
+body[data-look='noir'] #panel-body .screen-text { padding: 14px 16px; background: rgba(17, 17, 17, 0.08); color: var(--nr-ink); border: 2px solid var(--nr-ink); border-radius: 0;
+  font: 500 18px/1.5 'Special Elite', monospace; white-space: pre-wrap; box-shadow: none; text-shadow: none; }
+body[data-look='noir'] #panel-body .big { font: 800 30px 'Special Elite', monospace; color: var(--nr-black); letter-spacing: 2px; text-shadow: none; }
+body[data-look='noir'] #panel-body .list button { text-align: left; font: 700 15px 'Special Elite', monospace; }
+body[data-look='noir'] #panel-body .list button small { font: 500 15px 'Special Elite', monospace; letter-spacing: 0; color: rgba(230, 227, 220, 0.8); margin-top: 2px; }
+body[data-look='noir'] #panel-body .list button.on { background: var(--nr-black); }
+body[data-look='noir'] #panel-body .dial { font: 800 30px 'Special Elite', monospace; color: var(--nr-paper); background: var(--nr-ink); border: 3px solid var(--nr-ink); border-radius: 0; text-shadow: none; }
+body[data-look='noir'] #panel-body canvas { box-shadow: 5px 5px 0 var(--nr-ink) !important; border: 2px solid var(--nr-ink); }
+
+/* End card */
+body[data-look='noir'] .end-panel h2 { font-size: 44px; }
+body[data-look='noir'] #end-body { color: var(--nr-ink); font-size: 19px; }
+body[data-look='noir'] #end-body .stat { font: 700 40px Oswald, sans-serif; color: var(--nr-black); margin: 6px 0; text-shadow: none; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='noir'] .char-body { border-radius: 0; border: 2px solid transparent; background: #f1eee8; box-shadow: none; }
+body[data-look='noir'] .char-swatch:hover .char-body { background: #fbfaf6; }
+body[data-look='noir'] .char-swatch input:checked + .char-body { border-color: var(--nr-ink); background: #fbfaf6; box-shadow: 3px 3px 0 var(--char-color); }
+body[data-look='noir'] .char-style { border-radius: 0; background: #f1eee8; border: 2px solid rgba(17, 17, 17, 0.4); box-shadow: none; }
+body[data-look='noir'] .char-name, body[data-look='noir'] .char-slot, body[data-look='noir'] .char-legend, body[data-look='noir'] .char-tagline { font-size: 16px; }
+body[data-look='noir'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='noir'] .vc-self { font: 800 14px 'Special Elite', monospace; background: var(--nr-ink); color: var(--nr-paper); border: none; border-radius: 0; box-shadow: none; }
+body[data-look='noir'] .vc-buttons button { font-size: 13px; padding: 6px 4px; }
+body[data-look='noir'] #emote-bar { border-radius: 0; }

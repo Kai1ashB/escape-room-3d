@@ -41,6 +41,11 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      its old cactus flowers. By torchlight and coloured glass, find the eight wings of a lamp
      nobody has ever seen lit, set them, and light it before the flower closes. Played in the
      dark with flashlights. Drawn in the Nouveau Glass look.
+   - **Dead Heat** (2 to 4 players, difficulty 6/10, about 45 minutes): Bay City, 1951, the
+     hottest night of the year. A gossip columnist has been knocked out cold in Room 104 of the
+     Hotel Corvina (he's fine). Every detective holds different statements, so talk it through,
+     dust for prints, develop his film in the darkroom and type up who did it, with what and
+     when, before the bar's ice melts. Drawn in the Film Noir look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -108,8 +113,9 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/ink-and-tide/` | Ink & Tide: `data.js` (story, prints, crests, bells, the inks and how they mix), `world.js` (the Print Room, the Carving Room, the deck and the bay with its four bell stations), `textures.js` (washi, the prints, carved blocks and the finished sheet, drawn in code), `sounds.js` (the water, a koto, the baren, the bells across the bay) |
 | `client/maps/small-hours/` | Small Hours: `data.js` (story, notes, the zoetrope's frames, the lift's buttons, the train's stations), `rules.js` (each game's answers and the toys' states), `world.js` (Juno's bedroom: the desk, the marble run, the rug and its railway, Gull Cottage, the bed and the chest), `textures.js` (wallpaper, drawings, photos and labels, drawn in code), `sounds.js` (the night outside, the marble run's bells, the music box, the train, the bed's boing, the birds at dawn) |
 | `client/maps/nightbloom/` | Nightbloom: `data.js` (story, notes, filters, wings, paints, hints), `rules.js` (each game's answers, carrying, filters on torches, holds, the winch), `world.js` (the palm house and its dome, the gallery and stair hall, the showroom, the atelier, the fern grotto, the boiler cellar, the Moth Lantern), `textures.js` (leaded panes, plates, tiles, the cartoon, drawn in code), `client.js` (what every beam reveals, each frame), `sounds.js` (the storm, the falls, glass, valves, the winch) |
+| `client/maps/dead-heat/` | Dead Heat: `data.js` (suspects, weapons, times, the statements, prints, the darkroom chart, photos, hints), `rules.js` (dealing statements, dusting and matching prints, developing, the safe-deposit box, the report), `world.js` (the lobby and bar, the house detective's office, the corridor, Room 104, the darkroom, with blinds throwing stripes), `textures.js` (fingerprints, print cards, the ribbon, photos, wallpaper, drawn in code), `client.js` (the casebook, the panels, the melting ice), `sounds.js` (fans, the night outside, paper, brushes, typing, trays) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
-| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `client/flashlights.js` | Torches for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |

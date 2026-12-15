@@ -28,7 +28,21 @@ const TiltShiftShader = {
       gl_FragColor = sum;
     }`,
 };
-const TILT = 1.4; // the blur's reach at the very top and bottom, in screen pixels per tap
+const TILT = 1.4;
+
+// The noir look's black and white: every colour drained to its grey, except a pure, deep red
+// (the darkroom's safelight), which keeps a little of itself
+const NoirShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      float grey = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+      float red = clamp(((c.r - max(c.g, c.b)) / max(c.r, 1e-4) - 0.7) * 3.0, 0.0, 1.0);
+      gl_FragColor = vec4(mix(vec3(grey), c.rgb, red * 0.8), c.a);
+    }`,
+}; // the blur's reach at the very top and bottom, in screen pixels per tap
 
 // Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
 // 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
@@ -42,7 +56,7 @@ const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
 const PIXEL_SIZE = 4; // the pixel look's chunky pixels, in screen pixels
 
-function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir }) {
   const GLOW = bloom.strength;
   let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
   const LEVELS = [
@@ -136,7 +150,9 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       if (level === LOW) plain = true; else if (level === 0) plain = false;
       setClayDetail(!(clay.on && plain));
       if (pixel.on) pixel.composer.render();
-      else if (glow > 0 || extras) composer.render();
+      // (the noir look's black and white is a pass too, so it always goes through the passes;
+      // the glow pass is skipped while it has nothing to add)
+      else if (glow > 0 || extras || noir.enabled) { bloom.enabled = glow > 0; composer.render(); }
       else renderer.render(scene, camera);
       if (movers) for (const m of movers) m.castShadow = true;
     },
@@ -186,6 +202,9 @@ export function buildScene(container) {
   clay.tiltX.enabled = clay.tiltY.enabled = false;
   composer.addPass(clay.tiltX);
   composer.addPass(clay.tiltY);
+  const noir = new ShaderPass(NoirShader);
+  noir.enabled = false;
+  composer.addPass(noir);
   composer.addPass(new OutputPass());
 
   // The Pixel Retrotech look (design/style-explore/looks/pixel.js): the scene drawn at a
@@ -209,7 +228,7 @@ export function buildScene(container) {
   // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
   // white ink lines, drawn straight to the screen with exact colours (no tone mapping or glow)
   const flat = { on: false, noGlow: false };
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay });
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir });
 
   // Each look sets up the renderer its own way
   function useLook(look) {
@@ -222,6 +241,8 @@ export function buildScene(container) {
     // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colours
     // candy-coloured (ACES turns pinks orange), plus contact shadows and a miniature blur
     clay.on = look === 'clay';
+    // The Noir look (design/maps/09-dead-heat.md): black and white after everything else
+    noir.enabled = look === 'noir';
     // pale clay under bright light would cross the usual glow threshold and haze everything:
     // in clay only lit things (lamps, fairy lights) glow
     bloom.threshold = clay.on ? 1.05 : 0.9;

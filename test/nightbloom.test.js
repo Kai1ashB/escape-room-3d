@@ -29,7 +29,7 @@ const flip = (code) => String(code).split('').map((d) => String((Number(d) % 9) 
 
 test('map registry: Nightbloom is a glass map with torches for 2-8, difficulty 9, about 70 minutes', () => {
   assert.ok(MAP_IDS.includes('nightbloom'));
-  assert.equal(MAP_IDS.at(-1), 'nightbloom');
+  assert.ok(MAP_IDS.indexOf('nightbloom') > MAP_IDS.indexOf('small-hours'));
   assert.equal(mapById('nightbloom').info.look, 'glass');
   assert.deepEqual([info.difficulty, info.minPlayers, info.maxPlayers, info.minutes, info.flashlights], [9, 2, 8, 70, true]);
   assert.ok(info.maxPlayers <= MAX_PLAYERS);

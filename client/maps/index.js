@@ -10,6 +10,7 @@ import * as hollowPine from './hollow-pine/rules.js';
 import * as inkAndTide from './ink-and-tide/rules.js';
 import * as smallHours from './small-hours/rules.js';
 import * as nightbloom from './nightbloom/rules.js';
+import * as deadHeat from './dead-heat/rules.js';
 
 // The lobby lists them in this order: the Practice Room first, then the maps.
 export const MAPS = Object.freeze({
@@ -22,6 +23,7 @@ export const MAPS = Object.freeze({
   'ink-and-tide': inkAndTide,
   'small-hours': smallHours,
   nightbloom,
+  'dead-heat': deadHeat,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

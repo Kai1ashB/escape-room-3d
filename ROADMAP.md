@@ -6,6 +6,7 @@ What's planned next, in rough order. Check items off as they land.
 
 - **Friendly, never creepy or scary.** No horror, jump scares, gore, dark threatening spaces or unsettling audio. Puzzles should feel clever and cosy, not tense.
 - **At least 60 fps for every player.** The game draws once per screen refresh, so faster screens (120, 144 Hz) get smoother play. Graphics **Auto** lowers quality (bloom, resolution, shadows) on computers that can't keep 60. Each new map is checked against this on a real mid-range laptop. Audio only needs position updates at 30 Hz or more (sound itself runs on the browser's audio thread).
+- **No two maps alike, in any aspect (must check before building).** Every new map design is checked against every existing map for layout (shape, split or shared start, how areas open up), puzzle types and mechanics, story and goal, timer, setting, era, weather, props and set pieces, and player count and difficulty. If any of these is too close to an earlier map, change it before building. Each design doc in `design/maps/` ends with a **Uniqueness check** table, one row per existing map, saying what could look alike and why it isn't.
 - One main theme across all menus and the HUD: **Sunset Lo-fi** (frosted glass, sunset gradients, soft glow). Each map can have its own look for its 3D room; the explored looks are in `design/style-explore/`.
 
 ## Now
@@ -32,6 +33,8 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Small Hours solo and with teams of 3 to 6: time each act and the Good-Night Machine, check the 7/10 rating.
 - [x] **Eighth map: Nightbloom** (2 to 8 players, difficulty 9/10, about 70 minutes), the largest map, played in the dark with flashlights, in the Nouveau Glass look. Design in `design/maps/08-nightbloom.md`.
 - [ ] Playtest Nightbloom with teams of 2, of 4 and of 6 to 8: time each act, check the 9/10 rating and that the panes and the kiln's beams are easy enough to line up.
+- [x] **Ninth map: Dead Heat** (2 to 4 players, difficulty 6/10, about 45 minutes), a 1951 hotel whodunit: name the culprit, the weapon and the time, in the Film Noir look. Design in `design/maps/09-dead-heat.md`.
+- [ ] Playtest Dead Heat with 2, 3 and 4 detectives: check the statements split fairly and the 6/10 rating.
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
 ## Next
@@ -44,11 +47,11 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom). Still to use: Comic Pop, Atomic Lounge, Film Noir, Abyssal Bioluminescence, Art Deco Gilt.
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat). Still to use: Comic Pop, Atomic Lounge, Abyssal Bioluminescence, Art Deco Gilt.
 
 ## Later
 
@@ -57,7 +60,7 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 
 - [ ] Keep exploring more visual styles for future maps.
-- [ ] Keep each new map's story, timer and puzzle types distinct from the earlier maps.
+- [ ] Keep each new map distinct from the earlier maps in every aspect (see the design rule above and each design doc's Uniqueness check).
 - [ ] More character customization (beyond the one accessory).
 - [x] Emotes: 1 to 8 (or the G bar) make your blob wave, dance, cheer, laugh, love, shrug, give a thumbs up or snooze, with a bubble over its head that suits the map's look.
 - [x] The character picker (lobby and pause menu) shows the figures in the look of the map being browsed or played.
