@@ -99,7 +99,7 @@ test('2 · the intake: the wheel turns only while PRIME is held, by the teal glo
   for (let t = VALVE_START; t < VALVE_RIGHT; t++) assert.equal(go('b', 'turn', { dir: 1 }).valve, t + 1);
   assert.equal(go('b', 'turn', { dir: 1 }).valve, VALVE_RIGHT + 1);
   assert.equal(go('b', 'turn', { dir: -1 }).valve, VALVE_RIGHT);
-  // the teal glow fades after 20 seconds
+  // the teal glow fades after 30 seconds
   assert.equal(go('b', 'turn', { dir: 1 }, s.now + CREATURES.teal.lasts * 1000 + 1).reason, 'too-dark');
   // the stops at each end
   p.valve = 0;
@@ -215,7 +215,7 @@ test('5 · Mira: RECORD needs power, the hydrophone and all five reef lights at 
   inside('a', 'engine');
   assert.equal(go('a', 'record', {}, s.now + 12000).reason, 'too-far');
   inside('a', 'lab');
-  r = go('a', 'record', {}, s.now + 21000);
+  r = go('a', 'record', {}, s.now + 31000);
   assert.equal(r.reason, 'dim');
   assert.ok(!r.on.includes('teal'));
   assert.equal(p.recordTries, 2);

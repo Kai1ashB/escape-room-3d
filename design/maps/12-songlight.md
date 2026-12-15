@@ -94,8 +94,8 @@ it, once the lab is lit):
 | Creature | Where | Wakes when you... | Stays lit |
 |---|---|---|---|
 | comb jellies | the lab tank | bubble the tank (pump it 4 times) | for good |
-| teal anemones | by the intake valve | hum to them (E) | 20 seconds |
-| pink anemones | east of the station | hum to them (E) | 20 seconds |
+| teal anemones | by the intake valve | hum to them (E) | 30 seconds |
+| pink anemones | east of the station | hum to them (E) | 30 seconds |
 | brittle stars | up the mast | feed them shrimp pellets | for good |
 | plankton | the plankton beds | stir them up (E) | 12 seconds |
 | Lantern, the moon jelly | by the ladder | hum to her | for good, and she follows whoever woke her |

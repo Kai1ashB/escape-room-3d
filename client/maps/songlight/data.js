@@ -36,8 +36,8 @@ export const SONAR_CELL = 2; // the sonar's grid squares, in meters
 // The creatures that light up. lasts: seconds they stay lit (0: for good once woken)
 export const CREATURES = {
   combs: { name: 'the comb jellies', at: [3.2, 4.15, 0.5], lasts: 0, color: '#9fe8ff', inside: true },
-  teal: { name: 'the teal anemones', at: [-7.6, 0, -5.8], lasts: 20, color: '#3ff0d0' },
-  pink: { name: 'the pink anemones', at: [12, 0, 2], lasts: 20, color: '#ff4fd8' },
+  teal: { name: 'the teal anemones', at: [-7.6, 0, -5.8], lasts: 30, color: '#3ff0d0' },
+  pink: { name: 'the pink anemones', at: [12, 0, 2], lasts: 30, color: '#ff4fd8' },
   stars: { name: 'the brittle stars', at: [MAST[0], 2.4, MAST[2]], lasts: 0, color: '#7dffb0' },
   plankton: { name: 'the plankton', at: [0, 0.4, 20], lasts: 12, color: '#4fa8ff' },
   lantern: { name: 'Lantern', at: [-2.6, 1.9, 6.2], lasts: 0, color: '#c9d8ff' },
@@ -98,8 +98,8 @@ export const BOARD = {
   intro: 'Night crew! Everything you need is on this board. Outside lights OFF all night, please: the Glow Count is tomorrow. — Ines',
   rows: [
     ['comb jellies', 'the lab tank', 'bubble the tank (pump it)', 'for good'],
-    ['teal anemones', 'by the intake, NW leg', 'hum to them', '20 seconds'],
-    ['pink anemones', 'east of the station', 'hum to them', '20 seconds'],
+    ['teal anemones', 'by the intake, NW leg', 'hum to them', '30 seconds'],
+    ['pink anemones', 'east of the station', 'hum to them', '30 seconds'],
     ['brittle stars', 'up the mast', 'feed them (pellets, galley)', 'for good'],
     ['plankton', 'the beds, south', 'stir them up', '12 seconds'],
     ['Lantern (moon jelly)', 'by the ladder', 'hum to her', 'for good; follows you'],
@@ -139,7 +139,7 @@ export const HINTS = [
   ] },
   { id: 'mira', name: 'Mira', hints: [
     'The REEF GLOW meter on the computer needs all five outside lights at once: teal, pink, stars, plankton and Lantern.',
-    'The anemones last 20 seconds and the plankton only 12. Which one should you wake last?',
+    'The anemones last 30 seconds and the plankton only 12. Which one should you wake last?',
     'Outside: teal anemones, then pink, then run and stir the plankton. Inside: watch the meter and press RECORD the moment all five are lit.',
   ] },
 ];
