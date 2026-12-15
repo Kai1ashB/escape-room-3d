@@ -92,12 +92,52 @@ function blob(g, x, y, rx, ry, fill) { g.beginPath(); g.ellipse(x, y, rx, ry, 0,
 const DASH = [14, 10];
 const DASH_DOT = [16, 8, 3, 8];
 
+// ---------- The three kinds of line printed in the book ----------
+// Cut lines are solid and marked with little scissors; fold lines are never solid: dashes for
+// a valley fold (towards you), dash-and-dot for a mountain fold (away from you).
+export function scissors(g, x, y, s, { rot = 0, color = PAL.ink } = {}) {
+  g.save();
+  g.translate(x, y); g.rotate(rot);
+  g.strokeStyle = color; g.fillStyle = color; g.lineWidth = Math.max(1.5, s * 0.09); g.lineCap = 'round'; g.setLineDash([]);
+  for (const k of [-1, 1]) {
+    g.beginPath(); g.ellipse(-s * 0.32, k * s * 0.2, s * 0.15, s * 0.11, 0, 0, Math.PI * 2); g.stroke(); // finger loops
+    g.beginPath(); g.moveTo(-s * 0.18, k * s * 0.15); g.lineTo(s * 0.5, -k * s * 0.12); g.stroke(); // blades
+  }
+  g.beginPath(); g.arc(0, 0, s * 0.05, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+export function lineSample(g, kind, x1, x2, y, width = 4, color = PAL.ink) {
+  pen(g, color, width, kind === 'valley' ? DASH.map((d) => d * width / 4) : kind === 'mountain' ? DASH_DOT.map((d) => d * width / 4) : []);
+  line(g, kind === 'cut' ? x1 + width * 6 : x1, y, x2, y);
+  g.setLineDash([]);
+  if (kind === 'cut') scissors(g, x1 + width * 2.2, y, width * 5, { color });
+}
+// The key to the lines, as a card of its own (and at the foot of the bookworm's note)
+export function lineKey(g, x, y, w, h, { title = true } = {}) {
+  const rows = [['cut', 'CUT', 'a solid line with scissors'], ['valley', 'VALLEY FOLD', 'dashes: fold it towards you'], ['mountain', 'MOUNTAIN FOLD', 'dash-dot: fold it away']];
+  const top = title ? h * 0.24 : 0;
+  if (title) write(g, 'The lines in this book', x + w / 2, y + h * 0.16, { size: h * 0.13, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
+  const rh = (h - top) / 3;
+  rows.forEach(([kind, name, how], i) => {
+    const cy = y + top + rh * (i + 0.5);
+    lineSample(g, kind, x + w * 0.02, x + w * 0.3, cy, Math.max(3, rh * 0.09), kind === 'cut' ? PAL.ink : PAL.coral);
+    write(g, name, x + w * 0.35, cy - rh * 0.06, { size: rh * 0.34, font: SERIF, weight: 800, color: PAL.ink, max: w * 0.63 });
+    write(g, how, x + w * 0.35, cy + rh * 0.3, { size: rh * 0.3, color: PAL.ink, max: w * 0.63 });
+  });
+}
+export function drawLineKey(g, w, h) { card(g, w, h, PAL.paper); lineKey(g, w * 0.06, h * 0.04, w * 0.88, h * 0.9); }
+
 // ---------- Notes and pages ----------
 export function drawNote(g, w, h, { title = '', lines = [], bg = PAL.paper, size = 30, titleColor = PAL.peach } = {}) {
   card(g, w, h, bg);
   paragraphs(g, title ? [title, ...lines] : lines, w * 0.08, h * 0.05, w * 0.84, h * 0.88, { size, first: title ? { scale: 1.35, color: titleColor } : null });
 }
-export const drawLetter = (g, w, h) => drawNote(g, w, h, { lines: STORY.letter, size: 30 });
+export function drawLetter(g, w, h) {
+  card(g, w, h, PAL.paper);
+  paragraphs(g, STORY.letter, w * 0.08, h * 0.04, w * 0.84, h * 0.66, { size: 30 });
+  pen(g, PAL.faint, 2); line(g, w * 0.08, h * 0.71, w * 0.92, h * 0.71);
+  lineKey(g, w * 0.08, h * 0.72, w * 0.84, h * 0.26);
+}
 export function drawPage(g, w, h, lines, { number } = {}) {
   card(g, w, h, PAL.paper);
   // a printed page: a serif heading, body in a book face, a page number at the foot
@@ -150,65 +190,156 @@ export function drawLastPage(g, w, h, { word = '', lit = false, closed = false }
 }
 
 // ---------- The flap creatures ----------
+// Each one is cut paper in layers (every layer throws a soft shadow on the one below), drawn
+// side on and facing right, its feet at (x, y), about s across. Returns where its front paw is,
+// for the number placard it holds up.
+function layer(g, s, draw) {
+  g.save();
+  g.shadowColor = 'rgba(74,52,40,0.32)'; g.shadowBlur = s * 0.025; g.shadowOffsetX = s * 0.006; g.shadowOffsetY = s * 0.012;
+  draw();
+  g.restore();
+}
+function path(g, pts, fill) { g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } }
+function oval(g, x, y, rx, ry, fill, rot = 0) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
+// a friendly eye: dark with a shine
+function eyeDot(g, x, y, r) { oval(g, x, y, r, r * 1.1, '#2b1f22'); oval(g, x + r * 0.35, y - r * 0.4, r * 0.35, r * 0.35, '#ffffff'); }
+function cheek(g, x, y, r) { oval(g, x, y, r, r * 0.7, 'rgba(233,120,110,0.45)'); }
 export function creature(g, kind, x, y, s) {
-  const ink = PAL.ink;
-  pen(g, ink, s * 0.03);
-  const eye = (ex, ey, r = s * 0.035) => blob(g, ex, ey, r, r, ink);
+  const P = (px, py) => [x + px * s, y - py * s]; // creature units: right and up
+  const L = (fn) => layer(g, s, fn);
   switch (kind) {
     case 'hedgehog': {
-      g.fillStyle = '#8a5a3c';
-      g.beginPath();
-      for (let i = 0; i <= 14; i++) { const a = Math.PI + (i / 14) * Math.PI, r = i % 2 ? s * 0.42 : s * 0.3; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
-      g.closePath(); g.fill();
-      blob(g, x + s * 0.32, y - s * 0.05, s * 0.14, s * 0.1, '#e8c39e'); eye(x + s * 0.34, y - s * 0.09); blob(g, x + s * 0.46, y - s * 0.04, s * 0.03, s * 0.03, ink);
-      break;
+      // spines: three rows of pointed paper, darker behind
+      for (const [col, k] of [['#6b4630', 1.06], ['#8a5a3c', 0.98], ['#a5704a', 0.9]]) L(() => {
+        g.beginPath();
+        const n = 15;
+        for (let i = 0; i <= n; i++) {
+          const a = Math.PI * (1.02 - (i / n) * 0.98), r = (i % 2 ? 0.44 : 0.33) * k;
+          const [px, py] = P(-0.05 + Math.cos(a) * r, 0.04 + Math.sin(a) * r * 0.95);
+          if (i) g.lineTo(px, py); else g.moveTo(px, py);
+        }
+        g.lineTo(...P(0.3, 0.04)); g.closePath(); g.fillStyle = col; g.fill();
+      });
+      // the face: a cream cone with a button nose
+      L(() => path(g, [P(0.12, 0.3), P(0.48, 0.12), P(0.44, 0.06), P(0.12, 0.02)], '#f0d2ae'));
+      oval(g, ...P(0.48, 0.1), s * 0.035, s * 0.03, '#2b1f22');
+      eyeDot(g, ...P(0.3, 0.19), s * 0.03); cheek(g, ...P(0.3, 0.1), s * 0.035);
+      L(() => oval(g, ...P(0.18, 0.28), s * 0.045, s * 0.055, '#e0b58c'));
+      for (const fx of [-0.18, 0.12]) L(() => oval(g, ...P(fx, 0.02), s * 0.06, s * 0.03, '#6b4630'));
+      return P(0.36, 0.2);
     }
-    case 'frog':
-      blob(g, x, y - s * 0.12, s * 0.32, s * 0.22, '#5ea67a');
-      blob(g, x - s * 0.15, y - s * 0.34, s * 0.09, s * 0.09, '#5ea67a'); blob(g, x + s * 0.15, y - s * 0.34, s * 0.09, s * 0.09, '#5ea67a');
-      eye(x - s * 0.15, y - s * 0.35); eye(x + s * 0.15, y - s * 0.35);
-      pen(g, ink, s * 0.02); g.beginPath(); g.arc(x, y - s * 0.16, s * 0.12, 0.2, Math.PI - 0.2); g.stroke();
-      break;
+    case 'frog': {
+      for (const sx of [-1, 1]) L(() => oval(g, ...P(sx * 0.26, 0.08), s * 0.15, s * 0.09, '#4f9468')); // back legs
+      L(() => oval(g, ...P(0, 0.2), s * 0.3, s * 0.21, '#64b07f'));
+      L(() => oval(g, ...P(0, 0.15), s * 0.18, s * 0.13, '#d7efc0'));
+      for (const sx of [-1, 1]) { L(() => oval(g, ...P(sx * 0.15, 0.4), s * 0.1, s * 0.1, '#64b07f')); oval(g, ...P(sx * 0.15, 0.41), s * 0.065, s * 0.065, '#ffffff'); eyeDot(g, ...P(sx * 0.15 + 0.01, 0.4), s * 0.035); }
+      g.strokeStyle = '#2f5c40'; g.lineWidth = s * 0.018; g.lineCap = 'round';
+      g.beginPath(); g.arc(...P(0, 0.3), s * 0.11, 0.25, Math.PI - 0.25); g.stroke();
+      cheek(g, ...P(-0.19, 0.24), s * 0.04); cheek(g, ...P(0.19, 0.24), s * 0.04);
+      L(() => oval(g, ...P(-0.14, 0.02), s * 0.08, s * 0.03, '#4f9468'));
+      return P(0.24, 0.16);
+    }
     case 'snail': {
-      blob(g, x, y - s * 0.02, s * 0.4, s * 0.08, '#c9a27a');
-      blob(g, x - s * 0.05, y - s * 0.25, s * 0.24, s * 0.24, '#e98b6d');
-      pen(g, '#a95f45', s * 0.025); g.beginPath();
-      for (let a = 0; a < Math.PI * 5; a += 0.2) { const r = s * 0.2 * (1 - a / (Math.PI * 5.4)); const px = x - s * 0.05 + Math.cos(a) * r, py = y - s * 0.25 + Math.sin(a) * r; if (a) g.lineTo(px, py); else g.moveTo(px, py); }
+      L(() => { g.beginPath(); g.moveTo(...P(-0.42, 0.02)); g.quadraticCurveTo(...P(-0.1, -0.02), ...P(0.3, 0.02)); g.quadraticCurveTo(...P(0.38, 0.06), ...P(0.36, 0.22)); g.quadraticCurveTo(...P(0.3, 0.3), ...P(0.24, 0.2)); g.quadraticCurveTo(...P(0.2, 0.1), ...P(-0.42, 0.09)); g.closePath(); g.fillStyle = '#e8cfa6'; g.fill(); });
+      // the shell: rings of paper, each a little smaller
+      [['#c8604a', 0.25], ['#e98b6d', 0.19], ['#f2a98c', 0.13], ['#f7c9a8', 0.07]].forEach(([col, r], k) => L(() => oval(g, ...P(-0.08 + k * 0.025, 0.28 - k * 0.012), s * r, s * r, col)));
+      g.strokeStyle = '#a5482f'; g.lineWidth = s * 0.012; g.beginPath();
+      for (let a = 0; a < Math.PI * 4.2; a += 0.15) { const r = 0.22 * (1 - a / (Math.PI * 4.6)); const [px, py] = P(-0.04 + Math.cos(a) * r, 0.27 + Math.sin(a) * r); if (a) g.lineTo(px, py); else g.moveTo(px, py); }
       g.stroke();
-      pen(g, ink, s * 0.02); line(g, x + s * 0.32, y - s * 0.08, x + s * 0.38, y - s * 0.28); line(g, x + s * 0.36, y - s * 0.08, x + s * 0.46, y - s * 0.25);
-      eye(x + s * 0.38, y - s * 0.29, s * 0.025); eye(x + s * 0.46, y - s * 0.26, s * 0.025);
-      break;
+      g.strokeStyle = '#b8966a'; g.lineWidth = s * 0.022;
+      for (const [tx, ty] of [[0.36, 0.44], [0.46, 0.4]]) { g.beginPath(); g.moveTo(...P(0.32, 0.22)); g.lineTo(...P(tx, ty)); g.stroke(); oval(g, ...P(tx, ty), s * 0.03, s * 0.03, '#e8cfa6'); eyeDot(g, ...P(tx + 0.005, ty), s * 0.017); }
+      cheek(g, ...P(0.33, 0.14), s * 0.03);
+      return P(0.34, 0.12);
     }
-    case 'mouse':
-      blob(g, x, y - s * 0.15, s * 0.3, s * 0.18, '#b8b0a8');
-      blob(g, x + s * 0.2, y - s * 0.34, s * 0.1, s * 0.1, '#d9cfc5');
-      eye(x + s * 0.28, y - s * 0.2); blob(g, x + s * 0.4, y - s * 0.15, s * 0.03, s * 0.03, '#e98b6d');
-      pen(g, '#8f857b', s * 0.02); g.beginPath(); g.moveTo(x - s * 0.3, y - s * 0.1); g.quadraticCurveTo(x - s * 0.5, y, x - s * 0.42, y - s * 0.25); g.stroke();
-      break;
-    case 'beetle':
-      pen(g, ink, s * 0.02);
-      for (const k of [-1, 0, 1]) { line(g, x - s * 0.2, y - s * 0.15 + k * s * 0.1, x - s * 0.36, y - s * 0.1 + k * s * 0.14); line(g, x + s * 0.2, y - s * 0.15 + k * s * 0.1, x + s * 0.36, y - s * 0.1 + k * s * 0.14); }
-      blob(g, x, y - s * 0.16, s * 0.22, s * 0.28, '#3f6f8f');
-      pen(g, '#24435a', s * 0.02); line(g, x, y - s * 0.4, x, y + s * 0.1);
-      blob(g, x, y - s * 0.46, s * 0.1, s * 0.08, '#24435a');
-      break;
-    case 'robin':
-      blob(g, x, y - s * 0.2, s * 0.26, s * 0.24, '#8a6a4f');
-      blob(g, x + s * 0.06, y - s * 0.14, s * 0.15, s * 0.14, '#d9574a');
-      eye(x + s * 0.12, y - s * 0.32);
-      g.fillStyle = PAL.butter; g.beginPath(); g.moveTo(x + s * 0.24, y - s * 0.3); g.lineTo(x + s * 0.36, y - s * 0.27); g.lineTo(x + s * 0.24, y - s * 0.24); g.fill();
-      break;
+    case 'mouse': {
+      g.strokeStyle = '#b79f96'; g.lineWidth = s * 0.02; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(...P(-0.3, 0.08)); g.bezierCurveTo(...P(-0.55, 0.0), ...P(-0.55, 0.3), ...P(-0.38, 0.32)); g.stroke();
+      L(() => { g.beginPath(); g.moveTo(...P(-0.32, 0.02)); g.bezierCurveTo(...P(-0.36, 0.34), ...P(0.12, 0.4), ...P(0.36, 0.16)); g.lineTo(...P(0.42, 0.12)); g.bezierCurveTo(...P(0.3, 0.02), ...P(0.1, 0.0), ...P(-0.32, 0.02)); g.fillStyle = '#c7bdb3'; g.fill(); });
+      L(() => oval(g, ...P(0.12, 0.36), s * 0.11, s * 0.12, '#c7bdb3'));
+      oval(g, ...P(0.12, 0.36), s * 0.07, s * 0.08, '#f1b8b0');
+      oval(g, ...P(0.42, 0.13), s * 0.03, s * 0.03, '#e98b8b');
+      eyeDot(g, ...P(0.25, 0.2), s * 0.028); cheek(g, ...P(0.26, 0.11), s * 0.03);
+      g.strokeStyle = 'rgba(74,52,40,0.55)'; g.lineWidth = s * 0.006;
+      for (const d of [-0.04, 0, 0.04]) { g.beginPath(); g.moveTo(...P(0.4, 0.12)); g.lineTo(...P(0.52, 0.12 + d * 1.5)); g.stroke(); }
+      return P(0.3, 0.08);
+    }
+    case 'beetle': {
+      g.strokeStyle = '#24353f'; g.lineWidth = s * 0.02; g.lineCap = 'round';
+      for (const lx of [-0.16, 0, 0.16]) { g.beginPath(); g.moveTo(...P(lx, 0.1)); g.lineTo(...P(lx - 0.06, 0.0)); g.stroke(); }
+      for (const ax of [0.4, 0.46]) { g.beginPath(); g.moveTo(...P(0.3, 0.2)); g.quadraticCurveTo(...P(ax, 0.36), ...P(ax + 0.04, 0.38)); g.stroke(); }
+      L(() => oval(g, ...P(0.28, 0.16), s * 0.09, s * 0.08, '#2f4a5c'));
+      L(() => { g.beginPath(); g.moveTo(...P(-0.32, 0.08)); g.bezierCurveTo(...P(-0.3, 0.42), ...P(0.2, 0.42), ...P(0.24, 0.1)); g.closePath(); g.fillStyle = '#3f7fa0'; g.fill(); });
+      oval(g, ...P(-0.08, 0.28), s * 0.1, s * 0.04, 'rgba(255,255,255,0.35)', -0.25);
+      g.strokeStyle = '#2f5f78'; g.lineWidth = s * 0.012; g.beginPath(); g.moveTo(...P(-0.04, 0.33)); g.lineTo(...P(-0.04, 0.1)); g.stroke();
+      eyeDot(g, ...P(0.32, 0.18), s * 0.022);
+      return P(0.32, 0.08);
+    }
+    case 'robin': {
+      L(() => path(g, [P(-0.2, 0.2), P(-0.44, 0.3), P(-0.4, 0.16)], '#7a5a42')); // tail
+      L(() => { g.beginPath(); g.moveTo(...P(-0.22, 0.2)); g.bezierCurveTo(...P(-0.2, 0.5), ...P(0.22, 0.6), ...P(0.26, 0.36)); g.bezierCurveTo(...P(0.3, 0.16), ...P(0.1, 0.06), ...P(-0.22, 0.2)); g.fillStyle = '#8a6a4f'; g.fill(); });
+      L(() => { g.beginPath(); g.moveTo(...P(0.02, 0.4)); g.bezierCurveTo(...P(0.22, 0.46), ...P(0.3, 0.24), ...P(0.1, 0.12)); g.bezierCurveTo(...P(0.04, 0.2), ...P(0.0, 0.3), ...P(0.02, 0.4)); g.fillStyle = '#e0573f'; g.fill(); });
+      L(() => oval(g, ...P(-0.06, 0.3), s * 0.13, s * 0.07, '#6e523c', -0.3));
+      path(g, [P(0.25, 0.42), P(0.34, 0.4), P(0.25, 0.37)], '#f2b340');
+      eyeDot(g, ...P(0.17, 0.43), s * 0.022);
+      g.strokeStyle = '#6e523c'; g.lineWidth = s * 0.012;
+      for (const lx of [0.0, 0.08]) { g.beginPath(); g.moveTo(...P(lx, 0.14)); g.lineTo(...P(lx, 0.0)); g.stroke(); }
+      return P(0.22, 0.22);
+    }
   }
+  return P(0.3, 0.2);
 }
-// What's under a flap: the creature holding up its number on a little card
+// The card behind each creature: the inside of the thing the flap was cut from
+const FLAP_SCENES = {
+  bush: { back: '#5e9c6f', ground: '#86bf86', dots: '#a7d39a' },
+  rock: { back: '#a99f93', ground: '#cfc6b8', dots: '#bdb3a6' },
+  log: { back: '#8a5c3e', ground: '#c99a6b', dots: '#b5835a' },
+  lily: { back: '#7fb8d2', ground: '#9ccbe0', dots: '#c4e3ef' },
+  hay: { back: '#d9a84a', ground: '#f0cf7c', dots: '#f7df9c' },
+  cloud: { back: '#a9d3e8', ground: '#fff8ec', dots: '#e3f1f8' },
+};
+// The number placard: a cream card on a stick, held up in the creature's paw
+function placard(g, x, y, w, h, n, tilt = -0.06) {
+  g.save();
+  g.translate(x, y); g.rotate(tilt);
+  layer(g, h * 2, () => { g.fillStyle = '#c9a477'; g.fillRect(-w * 0.04, 0, w * 0.08, h * 1.15); });
+  layer(g, h * 2, () => {
+    g.beginPath();
+    const r = w * 0.08, x0 = -w / 2, y0 = -h;
+    g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath();
+    g.fillStyle = '#fffaf0'; g.fill();
+  });
+  g.strokeStyle = PAL.peach; g.lineWidth = w * 0.02;
+  g.strokeRect(-w * 0.4, -h * 0.9, w * 0.8, h * 0.8);
+  write(g, String(n), 0, -h * 0.47, { size: h * 0.78, font: SERIF, weight: 800, align: 'center', base: 'middle', color: PAL.coral, max: w * 0.8 });
+  g.restore();
+}
+// What's under a flap: a little cut-paper scene, the creature holding up its number
 export function drawFlapInside(g, w, h, flapId) {
   const f = FLAPS.find((x) => x.id === flapId);
-  card(g, w, h, '#fbeedd');
+  const sc = FLAP_SCENES[flapId] ?? FLAP_SCENES.bush;
+  card(g, w, h, sc.back, { edge: false });
+  // a soft hollow of light behind the creature
+  const glow = g.createRadialGradient(w * 0.4, h * 0.55, 0, w * 0.4, h * 0.55, w * 0.55);
+  glow.addColorStop(0, 'rgba(255,248,236,0.55)'); glow.addColorStop(1, 'rgba(255,248,236,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  // speckles, then a scalloped ground cut from a second sheet
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 26; i++) oval(g, rnd() * w, rnd() * h * 0.7, w * 0.012, w * 0.012, sc.dots);
+  layer(g, Math.min(w, h), () => {
+    g.beginPath(); g.moveTo(0, h);
+    const bumps = 5;
+    g.lineTo(0, h * 0.8);
+    for (let i = 0; i < bumps; i++) { const x0 = (i / bumps) * w, x1 = ((i + 1) / bumps) * w; g.quadraticCurveTo((x0 + x1) / 2, h * (i % 2 ? 0.72 : 0.76), x1, h * 0.8); }
+    g.lineTo(w, h); g.closePath(); g.fillStyle = sc.ground; g.fill();
+  });
   if (!f) return;
-  creature(g, f.creature, w * 0.42, h * 0.86, Math.min(w, h) * 0.9);
-  g.fillStyle = PAL.paper; g.strokeStyle = PAL.ink; g.lineWidth = 3;
-  g.fillRect(w * 0.64, h * 0.12, w * 0.3, h * 0.42); g.strokeRect(w * 0.64, h * 0.12, w * 0.3, h * 0.42);
-  write(g, String(f.number), w * 0.79, h * 0.34, { size: h * 0.36, font: SERIF, weight: 800, align: 'center', base: 'middle', color: PAL.coral });
+  const s = Math.min(w * 0.58, h * 1.0);
+  const paw = creature(g, f.creature, w * 0.33, h * 0.86, s);
+  placard(g, w * 0.79, Math.min(paw[1], h * 0.6), w * 0.24, h * 0.36, f.number);
+  // a thin cream frame, like the edge of a pop-up page
+  g.strokeStyle = 'rgba(255,248,236,0.85)'; g.lineWidth = Math.max(2, w * 0.008);
+  g.strokeRect(w * 0.03, h * 0.04, w * 0.94, h * 0.92);
 }
 
 // ---------- Keys and the keyhole ----------
@@ -237,14 +368,15 @@ export function drawCard(g, w, h, { cut = null } = {}) {
   card(g, w, h, '#fdebd3');
   write(g, STORY.card, w / 2, h * 0.1, { size: h * 0.06, font: SERIF, weight: 800, align: 'center', color: PAL.coral });
   KEYS.forEach((k, i) => {
-    const y = h * (0.26 + i * 0.19);
+    const y = h * (0.22 + i * 0.18);
     write(g, String(k.n), w * 0.08, y + h * 0.03, { size: h * 0.08, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
     keyPath(g, w * 0.55, y, w * 0.7, k.teeth);
     if (cut === k.n) { g.fillStyle = 'rgba(74,52,40,0.25)'; g.fill(); } else { g.fillStyle = '#fff8ec'; g.fill(); }
-    pen(g, PAL.ink, 3, DASH); g.stroke();
-    g.setLineDash([]);
+    pen(g, PAL.ink, 3); g.stroke();
+    if (cut !== k.n) scissors(g, w * 0.94, y - h * 0.035, h * 0.05, { rot: Math.PI });
   });
-  write(g, '✂ dashed lines cut', w * 0.96, h * 0.97, { size: h * 0.045, align: 'right', color: PAL.faint });
+  lineSample(g, 'cut', w * 0.1, w * 0.3, h * 0.955, 3);
+  write(g, 'cut along the solid lines', w * 0.34, h * 0.97, { size: h * 0.042, color: PAL.ink });
 }
 // The padlock's keyhole as seen from the meadow: through the paper, back to front
 export function drawKeyhole(g, w, h, { open = false } = {}) {
@@ -341,7 +473,11 @@ export function drawDiagram(g, w, h) {
     pen(g, PAL.faint, 2); g.strokeRect(0, 0, c.width, c.height);
     g.restore();
   });
-  write(g, '- - - valley (towards you)    - · - mountain (away)', w / 2, h * 0.97, { size: h * 0.032, align: 'center', color: PAL.ink });
+  // the two fold lines, drawn (fold lines are never cut)
+  lineSample(g, 'valley', w * 0.05, w * 0.17, h * 0.962, 3, PAL.coral);
+  write(g, 'valley: fold towards you', w * 0.19, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
+  lineSample(g, 'mountain', w * 0.52, w * 0.64, h * 0.962, 3, PAL.coral);
+  write(g, 'mountain: fold away', w * 0.66, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
 }
 // The moon paper on the folding table: a silver square with its six lines
 export function drawMoonPaper(g, w, h) {
@@ -349,8 +485,12 @@ export function drawMoonPaper(g, w, h) {
   card(g, w, h, PAL.silver, { edge: false });
   const L = { A: [0, 0, w, h], B: [w, 0, 0, h], C: [0, h / 2, w, h / 2], D: [w / 2, 0, w / 2, h], E: [0, h / 4, w, h / 4], F: [0, h * 0.75, w, h * 0.75] };
   for (const [k, [a, b, c, d]] of Object.entries(L)) {
-    pen(g, 'rgba(74,52,40,0.25)', 2, [6, 6]); line(g, a, b, c, d);
-    write(g, k, a === c ? a + 6 : Math.min(a, c) + 8, a === c ? 22 : (b + d) / 2 - 6, { size: h * 0.08, font: SERIF, color: 'rgba(74,52,40,0.5)' });
+    pen(g, 'rgba(74,52,40,0.3)', 2, [1, 7]); line(g, a, b, c, d); // faint creases
+  }
+  // each line's letter beside it, clear of the others: the diagonals near the top corners
+  const AT = { A: [0.22, 0.17], B: [0.72, 0.17], C: [0.03, 0.47], D: [0.53, 0.08], E: [0.03, 0.22], F: [0.03, 0.72] };
+  for (const [k, [ax, ay]] of Object.entries(AT)) {
+    write(g, k, w * ax, h * ay, { size: h * 0.08, font: SERIF, weight: 800, color: 'rgba(74,52,40,0.6)' });
   }
   g.setLineDash([]);
 }

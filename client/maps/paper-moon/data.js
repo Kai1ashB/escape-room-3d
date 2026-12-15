@@ -59,7 +59,7 @@ export const STAMPS = [
 
 // Things you can carry, and where each one lives
 export const ITEMS = {
-  scissors: { name: 'paper scissors', home: 'basket', note: 'Little paper scissors. For dashed lines: dashed lines cut.' },
+  scissors: { name: 'paper scissors', home: 'basket', note: 'Little paper scissors, for the solid lines marked with scissors: those are the lines that cut.' },
   'paper-key': { name: 'paper key', home: 'card', note: 'A key cut from the punch-out card.' },
   'letter-thimble': { name: 'letter to Miss Thimble', home: 'post-bag', note: 'A letter addressed in round handwriting: "Miss Thimble". No house number.' },
   'letter-bramble': { name: 'letter to Mrs Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs Bramble". No house number.' },
@@ -77,7 +77,7 @@ export const STORY = {
   letter: [
     'Psst. Reader. Down here, by your shoe.',
     'A moth got onto the shelf last night and nibbled the moon clean out of the last page. Now the story can\'t end, the fox can\'t sleep, and the book won\'t close (with you in it).',
-    'Everything you need is in here. Lift the flaps. Pull the tabs. Dotted lines fold; dashed lines cut. A dash folds towards you (a valley); a dash-and-dot folds away (a mountain).',
+    'Everything you need is in here. Lift the flaps. Pull the tabs. And mind the lines printed on the paper: a solid line marked with scissors is for cutting. Fold lines are never solid: dashes fold towards you (a valley), and dash-and-dot folds away (a mountain).',
     'Help the fox find the moon-maker, fold a new moon, and write the last line. Then the book closes, and you\'re back in bed.',
     'Yours, from the spine · the Bookworm (I can help if you get stuck: just ask me)',
   ],
@@ -106,7 +106,7 @@ export const STORY = {
     'M · p.3',
   ],
   last: 'And under her paper moon, the little fox was finally',
-  card: 'PUNCH-OUT KEYS · cut along the dashed lines',
+  card: 'PUNCH-OUT KEYS · cut along the solid lines',
   basketTag: 'Three friends, in the order she asked them.',
 };
 

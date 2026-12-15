@@ -20,7 +20,7 @@ export const info = Object.freeze({
   id: 'paper-moon',
   title: 'Paper Moon',
   look: 'paper',
-  difficulty: 6,
+  difficulty: 4.5,
   minPlayers: 1,
   maxPlayers: 4,
   minutes: 35,

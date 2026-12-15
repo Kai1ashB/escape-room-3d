@@ -22,8 +22,8 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Player Two with real teams: time each act, tune clues, check the 7/10 rating.
 - [x] **Third map: Drawn In** (2 to 6 players, difficulty 5/10, about 40 minutes), in the Blueprint look. Design in `design/maps/03-drawn-in.md`.
 - [ ] Playtest Drawn In with real teams: time each act, tune clues, check the 5/10 rating.
-- [x] **Fourth map: Paper Moon** (1 to 4 players, difficulty 6/10, about 35 minutes), the first solo map, in the Papercraft look. Design in `design/maps/04-paper-moon.md`.
-- [ ] Playtest Paper Moon solo and in pairs: check the 6/10 rating.
+- [x] **Fourth map: Paper Moon** (1 to 4 players, difficulty 4.5/10, about 35 minutes), the first solo map, in the Papercraft look. Design in `design/maps/04-paper-moon.md`.
+- [ ] Playtest Paper Moon solo and in pairs: check the 4.5/10 rating (lowered from 6: it played easier than Drawn In).
 - [x] **Fifth map: Hollow Pine** (3 to 8 players, difficulty 8.5/10, about 55 minutes), in a worn Rustic Cabin look. Design in `design/maps/05-hollow-pine.md`.
 - [ ] Playtest Hollow Pine with teams of 3 and of 6 to 8: time each act, check the 8.5/10 rating.
 - [x] **Sixth map: Ink & Tide** (3 to 8 players, difficulty 8/10, about 50 minutes), in the Ukiyo-e Woodblock look. Design in `design/maps/06-ink-and-tide.md`.
@@ -44,7 +44,7 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom and the Practice Room so far); hovering or clicking a map previews its look. More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.

@@ -149,6 +149,42 @@ export const SHAPES = {
   },
 };
 
+// A perched paper bird, about 40 cm beak to tail, side on (it faces east, or west):
+// cream card with a dark outline so it reads against the roofs and the night page, a butter
+// wing, a coral beak, and wire legs down to `pos` (its feet)
+const BIRD_BODY = (() => {
+  const b = new THREE.Shape();
+  b.moveTo(-0.21, 0.17);
+  b.lineTo(-0.1, 0.1);
+  b.bezierCurveTo(-0.06, 0.03, 0.08, 0.03, 0.12, 0.09);
+  b.bezierCurveTo(0.16, 0.13, 0.16, 0.2, 0.12, 0.235);
+  b.bezierCurveTo(0.08, 0.275, 0.01, 0.265, -0.01, 0.205);
+  b.bezierCurveTo(-0.06, 0.175, -0.12, 0.17, -0.21, 0.17);
+  return b;
+})();
+export function paperBird(pos, east = true) {
+  const g = new THREE.Group();
+  g.position.set(...pos);
+  g.rotation.y = east ? 0 : Math.PI;
+  const part = (shp, color, z, depth, emissive) => {
+    const o = new THREE.Mesh(cutGeometry(shp, depth), paper(color, emissive ? { emissive, emissiveIntensity: 0.18 } : {}));
+    o.position.z = z; o.castShadow = true; g.add(o); return o;
+  };
+  part(BIRD_BODY, '#fff8ec', 0, 0.05);
+  const rim = part(BIRD_BODY, '#3a2a3f', 0, 0.03);
+  rim.scale.set(1.13, 1.13, 1); rim.position.set(0.02 * 0.13, -0.15 * 0.13, 0); // centred on the body
+  const wing = new THREE.Shape(); wing.moveTo(-0.12, 0.16); wing.quadraticCurveTo(-0.02, 0.21, 0.07, 0.155); wing.quadraticCurveTo(-0.01, 0.09, -0.12, 0.16);
+  const beak = new THREE.Shape(); beak.moveTo(0.14, 0.215); beak.lineTo(0.215, 0.195); beak.lineTo(0.14, 0.175); beak.closePath();
+  part(beak, '#e0644f', 0, 0.03);
+  for (const side of [-1, 1]) {
+    part(wing, '#ffc94d', side * 0.03, 0.01);
+    const eye = new THREE.Mesh(new THREE.CircleGeometry(0.016, 10), paper('#2b1f2a'));
+    eye.position.set(0.095, 0.21, side * 0.0265); if (side < 0) eye.rotation.y = Math.PI; g.add(eye);
+  }
+  for (const lx of [-0.015, 0.035]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.07, 0.01), paper('#3a2a3f')); leg.position.set(lx, 0.035, 0); g.add(leg); }
+  return g;
+}
+
 export function buildWorld() {
   const root = new THREE.Group();
   const interactables = [];
@@ -202,7 +238,7 @@ export function buildWorld() {
   }
   // the hilltop (spread 3), raised: its front is a green paper bank
   box([-7.2, 0, -8.2], [7.2, HILL_Y, -4], COL.hill);
-  for (let i = 0; i < 7; i++) cut(SHAPES.hill(2.6, 0.5 + (i % 3) * 0.15), i % 2 ? COL.mintDark : COL.hill, [-6 + i * 2, HILL_Y - 0.25, -3.99], 's', { depth: 0.02 });
+  for (let i = 0; i < 7; i++) cut(SHAPES.hill(2.6, 0.5 + (i % 3) * 0.15), i % 2 ? COL.mintDark : COL.hill, [-6 + i * 2, HILL_Y - 0.25, -3.99 + (i % 2) * 0.015], 's', { depth: 0.02 });
   // the walls: the book's edges, stood up
   box([-7.4, 0, -8.2], [-7, 6, 8.2], COL.peach);
   box([7, 0, -8.2], [7.4, 6, 8.2], COL.peach);
@@ -236,10 +272,12 @@ export function buildWorld() {
   // the hedge between the meadow and the village, with the paper gate
   const hedge = (x0, x1) => {
     box([x0, 0, 1.85], [x1, 2.4, 2.15], COL.mintDark);
-    for (let x = x0 + 0.35; x < x1 - 0.2; x += 0.7) cut(SHAPES.bush(0.9, 0.5), COL.hill, [x, 2.35, 2.16], 's', { depth: 0.02 });
+    let k = 0;
+    for (let x = x0 + 0.35; x < x1 - 0.2; x += 0.7) cut(SHAPES.bush(0.9, 0.5), COL.hill, [x, 2.35, 2.165 + (k++ % 2) * 0.014], 's', { depth: 0.02 });
   };
-  hedge(-7, GATE.x0);
-  hedge(GATE.x1, 7);
+  // (each hedge runs into its gate post, so their faces never share a plane)
+  hedge(-7, GATE.x0 - 0.06);
+  hedge(GATE.x1 + 0.06, 7);
   blocker([-7, 2.4, 1.85], [7, 6, 2.15]);
   box([GATE.x0 - 0.12, 0, 1.82], [GATE.x0, 2.55, 2.18], COL.wood);
   box([GATE.x1, 0, 1.82], [GATE.x1 + 0.12, 2.55, 2.18], COL.wood);
@@ -269,7 +307,7 @@ export function buildWorld() {
 
   // The bookworm's note on a little stand where you arrive
   deco([-1.55, 0, 6.05], [-1.45, 1.0, 6.15], COL.wood);
-  const letter = sheet(0.62, 0.8, [-1.5, 1.35, 6.15], [-0.25, 0, 0], drawLetter, { ppm: 700 });
+  const letter = sheet(0.72, 0.95, [-1.5, 1.38, 6.15], [-0.25, 0, 0], drawLetter, { ppm: 700 });
   touch(letter, 'letter');
   // the printed page, stood up on the west side of the meadow
   deco([-6.95, 0, 3.0], [-6.85, 2.9, 6.4], COL.cream);
@@ -321,7 +359,7 @@ export function buildWorld() {
       const r = cut(ray, COL.butter, [Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0], [0, 0, a - Math.PI / 2], { parent: sun, depth: 0.02 });
       r.castShadow = false;
     }
-    for (const x of [-3.5, -2.9]) deco([x, 4.1, 2.99], [x + 0.01, 6, 3.01], '#c9b79c', { shadow: false });
+    for (const x of [-3.5, -2.9]) deco([x, 4.1, 2.965], [x + 0.01, 6, 2.975], '#c9b79c', { shadow: false });
   }
   // the picnic: a gingham blanket and the basket with its three-dial lock
   {
@@ -344,7 +382,7 @@ export function buildWorld() {
     // the handle and the dial lock
     const handle = shade(place(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 6, 20, Math.PI), paper('#a97c45')), [0, 0.03, 0.2], 's', m.basketLid));
     same(handle, basket);
-    const dials = sheet(0.3, 0.12, [1.8, 0.2, 4.36], 's', (g, w, h) => {
+    const dials = sheet(0.3, 0.12, [1.8, 0.2, 4.372], 's', (g, w, h) => {
       g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h);
       g.fillStyle = PAL.ink; g.font = `800 ${h * 0.6}px "Fraunces", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       for (let i = 0; i < 3; i++) { g.strokeStyle = PAL.ink; g.lineWidth = 3; g.strokeRect(w * (0.06 + i * 0.32), h * 0.1, w * 0.24, h * 0.8); g.fillText('?', w * (0.18 + i * 0.32), h * 0.55); }
@@ -414,14 +452,24 @@ export function buildWorld() {
     const w = 2.0, wallH = 2.3;
     const wallCol = ['#fbe3d6', '#fff3d6', '#e3eef8', '#e6f3e4'][i];
     box([x - w / 2, 0, z0], [x + w / 2, wallH, z1], wallCol);
-    // roof: a cut-paper gable on the front and a slab over the top
-    const roofH = 0.9;
-    cut(SHAPES.roof(w, roofH), COL.roof, [x, wallH, z1 + 0.012], 's', { depth: 0.02 });
-    const slope = Math.hypot(w / 2 + 0.15, roofH);
-    for (const s of [-1, 1]) {
-      const slab = shade(place(new THREE.Mesh(new THREE.BoxGeometry(slope, 0.05, z1 - z0 + 0.2), paper(COL.roof)), [x + s * (w / 4 + 0.04), wallH + roofH / 2, (z0 + z1) / 2], [0, 0, -s * Math.atan2(roofH, w / 2 + 0.15)]));
-      slab.receiveShadow = true;
-    }
+    // the roof: a gable end of wall-coloured card front and back, and one folded sheet of roof
+    // card over the top, all closed (no gaps under the eaves or along the ridge)
+    const roofH = 0.9, over = 0.18, T = 0.06, eaveZ = 0.12;
+    const gableShape = new THREE.Shape(); gableShape.moveTo(-w / 2, 0); gableShape.lineTo(0, roofH); gableShape.lineTo(w / 2, 0); gableShape.closePath();
+    const gable = new THREE.ExtrudeGeometry(gableShape, { depth: z1 - z0, bevelEnabled: false });
+    shade(place(new THREE.Mesh(gable, paper(wallCol)), [x, wallH, z0], 's'));
+    const X = w / 2 + over, yE = -roofH * over / (w / 2); // the eaves, below the top of the wall
+    const sheetShape = new THREE.Shape();
+    sheetShape.moveTo(-X, yE); sheetShape.lineTo(0, roofH); sheetShape.lineTo(X, yE);
+    sheetShape.lineTo(X, yE + T); sheetShape.lineTo(0, roofH + T * 1.25); sheetShape.lineTo(-X, yE + T); sheetShape.closePath();
+    const roofGeo = new THREE.ExtrudeGeometry(sheetShape, { depth: z1 - z0 + 2 * eaveZ, bevelEnabled: false });
+    shade(place(new THREE.Mesh(roofGeo, paper(COL.roof)), [x, wallH, z0 - eaveZ], 's'));
+    // a darker paper trim along the front edge of the roof
+    const trim = new THREE.Shape();
+    trim.moveTo(-X, yE); trim.lineTo(0, roofH); trim.lineTo(X, yE); trim.lineTo(X, yE + T); trim.lineTo(0, roofH + T * 1.25); trim.lineTo(-X, yE + T); trim.closePath();
+    cut(trim, '#a9533f', [x, wallH, z1 + eaveZ + 0.008], 's', { depth: 0.016 }).scale.set(1.002, 1, 1);
+    // the height of the top of the roof, a distance dx from the ridge
+    const roofTop = (dx) => wallH + roofH * (1 - Math.abs(dx) / (w / 2)) + T * (1 + 0.25 * (1 - Math.abs(dx) / X));
     // the door, in its colour
     const door = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.04), paper(house.doorColor)), [x - 0.35, 0.68, z1 + 0.02]));
     shade(place(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), paper(COL.butter)), [x - 0.12, 0.7, z1 + 0.05]));
@@ -433,22 +481,23 @@ export function buildWorld() {
     else win(new THREE.PlaneGeometry(0.5, 0.5), [x + 0.45, 1.45, z1 + 0.012]);
     if (house.feature === 'square windows') win(new THREE.PlaneGeometry(0.34, 0.34), [x - 0.35, 1.85, z1 + 0.012]);
     // chimneys and the weathervane
-    const chimney = (cx) => box([cx - 0.14, wallH + 0.25, (z0 + z1) / 2 - 0.15], [cx + 0.14, wallH + roofH + 0.35, (z0 + z1) / 2 + 0.15], '#b86450', { collider: false });
+    const zc = (z0 + z1) / 2;
+    const chimney = (cx, cz = zc) => box([cx - 0.14, wallH + 0.25, cz - 0.15], [cx + 0.14, roofTop(0) + 0.38, cz + 0.15], '#b86450', { collider: false });
     if (house.feature === 'two chimneys') { chimney(x - 0.45); chimney(x + 0.5); }
-    if (i === 2) chimney(x + 0.35);
+    if (i === 2) chimney(x, zc + 0.1); // on the ridge: a bird sits behind it
     if (house.feature === 'a weathervane') {
-      deco([x - 0.015, wallH + roofH, -3.01], [x + 0.015, wallH + roofH + 0.6, -2.99], COL.ink);
-      cut(SHAPES.bird(0.4), COL.ink, [x, wallH + roofH + 0.5, -3.0], 's', { depth: 0.01 });
+      deco([x - 0.015, roofTop(0) - 0.05, zc - 0.015], [x + 0.015, roofTop(0) + 0.6, zc + 0.015], COL.ink);
+      cut(SHAPES.bird(0.4), COL.ink, [x, roofTop(0) + 0.5, zc], 's', { depth: 0.01 });
     }
-    // birds on the roof (the ones that count)
-    const ridge = wallH + roofH;
+    // birds on the roof (the ones that count): perched along the ridge and the eaves' front
+    // edge, where they stand out against the sky from the lane. [dx, z, facing east?]
     const spots = [
-      [[x - 0.55, ridge - 0.3, z1 - 0.3, 0], [x + 0.25, ridge - 0.05, z1 - 0.6, Math.PI]],
-      [[x + 0.1, ridge - 0.05, z1 - 0.7, 0]],
-      [[x - 0.6, ridge - 0.35, z1 - 0.35, 0], [x - 0.05, ridge - 0.02, z1 - 0.9, Math.PI], [x + 0.42, ridge + 0.25, (z0 + z1) / 2 - 0.32, 0]],
-      [[x - 0.4, ridge - 0.2, z1 - 0.5, Math.PI], [x + 0.6, ridge - 0.42, z1 - 0.3, 0]],
+      [[0, z1 - 0.15, false], [-0.62, z1 + 0.02, true]],
+      [[0.02, z1 - 0.2, true]],
+      [[0, z1 - 0.1, true], [0.64, z1 + 0.02, false], [0.16, zc - 0.32, true]], // the last one half hidden behind the chimney
+      [[0, z1 - 0.15, false], [0.6, z1 + 0.02, true]],
     ][i];
-    spots.forEach(([bx, by, bz, ry]) => m.birds.push(cut(SHAPES.bird(0.2), '#5a4a6b', [bx, by, bz], [0, ry, 0], { depth: 0.03 })));
+    for (const [dx, bz, east] of spots) m.birds.push(add(paperBird([x + dx, roofTop(dx) - 0.01, bz], east)));
     // the letterbox on its post, with a flag that goes up when its letter arrives
     const lx = x + 0.55, lz = -1.4;
     deco([lx - 0.03, 0, lz - 0.03], [lx + 0.03, 1.0, lz + 0.03], COL.wood);
@@ -466,7 +515,7 @@ export function buildWorld() {
     if (house.n === 3) anchor('letterbox-3', [lx, 1.27, lz + 0.05], [0.2, 0, Math.PI / 2]);
     // a neighbour in the window, popped up when the post is in
     const pop = new THREE.Group();
-    pop.position.set(x + 0.45, 1.2, z1 - 0.05);
+    pop.position.set(x + 0.45, 1.2, z1 + 0.02); // just in front of the window glass
     add(pop);
     const headCol = ['#e3b089', '#f0c7a0', '#9a8574', '#e8c39e'][i];
     shade(place(new THREE.Mesh(new THREE.CircleGeometry(0.14, 18), paper(headCol)), [0, 0.2, 0], 's', pop));
@@ -481,18 +530,19 @@ export function buildWorld() {
     const rope = add(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.4, 4), paper(COL.page)));
     rope.position.set(-5.6, 2.02, LZ); rope.rotation.z = Math.PI / 2;
     for (const [x, c] of [[-6.0, COL.peach], [-5.5, COL.mint], [-5.15, COL.butter]]) shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.01), paper(c)), [x, 1.84, LZ]));
-    for (const x of [-5.8, -5.3]) cut(SHAPES.bird(0.2), '#5a4a6b', [x, 2.03, LZ], 's', { depth: 0.03 });
+    for (const [x, east] of [[-5.85, true], [-5.3, false]]) add(paperBird([x, 2.025, LZ], east));
   }
   // the clock tower: a volvelle clock, stars cut through its top, a door that opens at moonrise
   {
     const { x0, x1, z0, z1, h } = TOWER;
     const cx = (x0 + x1) / 2;
     const col = '#f4dcc0';
+    // (the walls butt up against each other: overlapping boxes would flicker at the corners)
     box([x0, 0, z0], [x1, h, z0 + 0.12], col);
-    box([x0, 0, z0], [x0 + 0.12, h, z1], col);
-    box([x1 - 0.12, 0, z0], [x1, h, z1], col);
-    box([x0, 0, z1 - 0.12], [cx - 0.45, h, z1], col);
-    box([cx + 0.45, 0, z1 - 0.12], [x1, h, z1], col);
+    box([x0, 0, z0 + 0.12], [x0 + 0.12, h, z1], col);
+    box([x1 - 0.12, 0, z0 + 0.12], [x1, h, z1], col);
+    box([x0 + 0.12, 0, z1 - 0.12], [cx - 0.45, h, z1], col);
+    box([cx + 0.45, 0, z1 - 0.12], [x1 - 0.12, h, z1], col);
     box([cx - 0.45, 1.9, z1 - 0.12], [cx + 0.45, h, z1], col);
     cut(SHAPES.roof(x1 - x0, 1.0, 0.1), COL.roof, [cx, h, z1 + 0.01], 's', { depth: 0.03 });
     box([x0 - 0.05, h, z0 - 0.05], [x1 + 0.05, h + 0.06, z1 + 0.05], COL.roof, { collider: false });

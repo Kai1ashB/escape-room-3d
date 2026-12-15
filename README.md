@@ -6,7 +6,7 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character, choose a map from the list (hover or click one to preview its look), and click **Create a room**.
+1. Enter your name, pick a character, choose a map from the list (click one to see it: the page takes its look at once), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass. The clock (and the sun) waits until a second player arrives.
@@ -18,7 +18,7 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      architect's unfinished blueprint at five in the morning. Measure, draw and ink the Lantern
      House until you can walk out of its front door before the archive van comes at six. You
      start split between the Studio and the Workshop. Drawn in the Blueprint look.
-   - **Paper Moon** (1 to 4 players, difficulty 6/10, about 35 minutes): folded into a pop-up
+   - **Paper Moon** (1 to 4 players, difficulty 4.5/10, about 35 minutes): folded into a pop-up
      storybook whose moon a moth nibbled away. Lift the flaps, deliver the post and fold a new
      moon so the story can end. Made to be played alone; friends can split the work. Drawn in
      the Papercraft look.
@@ -96,7 +96,8 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 
 | Path | What it is |
 | --- | --- |
-| `client/main.js` | Game loop, lobby (the scrollable map list), HUD, keypad and panels, chat, pause menu, end card |
+| `client/main.js` | Game loop, lobby (the scrollable map list, with a picture of the chosen map behind it), HUD, keypad and panels, chat, pause menu, end card |
+| `client/public/lobby/` | The lobby's pictures of each map (`<map>.webp`), taken by `scripts/lobby-pictures.cjs`: run it again after changing how a map looks |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps, and each map's look (the pixel look renders at a quarter resolution with hard outlines; the blueprint look draws flat and unlit, with no tone mapping, glow or shadows) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
@@ -123,4 +124,5 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
 | `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |
 | `client/voice.js` | Proximity voice chat, relayed by the host (`voice-logic.js` unit tested, `voice-output.js` audio output) |
+| `scripts/lobby-pictures.cjs` | Takes the lobby pictures from a running build (needs Playwright) |
 | `test/` | `node --test` tests |

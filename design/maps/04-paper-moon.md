@@ -4,7 +4,7 @@
 | --- | --- |
 | **Look** | Papercraft Diorama (`design/style-explore/sheets/sheet-paper.png`) |
 | **Players** | 1 to 4 (made to be played alone; friends can split the work) |
-| **Difficulty** | **6 / 10** |
+| **Difficulty** | **4.5 / 10** (first built as 6; it played easier than Drawn In at 5) |
 | **Time** | about 35 minutes for one experienced player; 45 to 55 for first-timers |
 | **Status** | Built. Playable from the lobby's map picker. Timings still need real playtests. |
 
@@ -34,9 +34,15 @@ A note is pinned to a stand right where you landed, from the **bookworm** who li
 > *"Psst. Reader. Down here, by your shoe. A moth got onto the shelf last night and nibbled the
 > moon clean out of the last page. Now the story can't end, the fox can't sleep, and the book
 > won't close (with you in it). Everything you need is in here. Lift the flaps. Pull the tabs.
-> Dotted lines fold; dashed lines cut. A dash folds towards you (a valley); a dash-and-dot folds
-> away (a mountain). Help the fox find the moon-maker, fold a new moon, and write the last line.
+> And mind the lines printed on the paper: a solid line marked with scissors is for cutting.
+> Fold lines are never solid: dashes fold towards you (a valley), and dash-and-dot folds away
+> (a mountain). Help the fox find the moon-maker, fold a new moon, and write the last line.
 > Then the book closes, and you're back in bed. Yours, from the spine · the Bookworm"*
+
+Under the note is a drawn key to the three lines (cut, valley fold, mountain fold), and the same
+key shows in the note's close-up. The book keeps to it everywhere: the punch-out keys are solid
+outlines with little scissors on them, the fold diagram's lines are dashed or dash-dot, and the
+faint creases on the moon paper are dotted (they're neither cuts nor instructions).
 
 Unlike the other maps, nobody is missing and nothing is a farewell: no absent maker, no
 unfinished life's work. It's a small, cosy mishap inside a story, put right from the inside, and
@@ -116,7 +122,9 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
 - **The printed page:** *"She asked everyone she met. The one who sleeps in a coat of spines
   said, 'Not me.' The one who sings on a lily pad said, 'Not me.' And the one who carries her
   house on her back said, 'Ask the moon-maker in the village. And take the picnic.'"*
-- **The flaps:** under each of the six flaps is a cut-paper creature holding up a number. Three
+- **The flaps:** under each of the six flaps is a little cut-paper scene (layered paper with soft
+  shadows, in the colours of what the flap was cut from) and a creature holding up a number on a
+  placard; the card springs up as the flap lifts. Three
   are the fox's friends (a hedgehog, a frog, a snail); three are not (a mouse, a beetle, a
   robin). The creatures aren't labelled: you match them to the page's descriptions.
 - **The basket:** three dials, and a tag: *"Three friends, in the order she asked them."*
@@ -126,8 +134,8 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
 #### 3. The Punch-Out Key
 - **The gate** is locked by a paper padlock that hangs on the **village** side. From the
   meadow you see its keyhole faintly through the thin paper: a key-shaped slot.
-- **The punch-out card** on the fence has four keys drawn on it in dashed lines (dashed lines
-  cut), numbered 1 to 4. Their teeth differ.
+- **The punch-out card** on the fence has four keys printed on it as solid outlines marked with
+  scissors (cut lines), numbered 1 to 4. Their teeth differ.
 - **The twist:** you're seeing the keyhole from behind, so it's a mirror image. Key 1 matches
   the shape as you see it, and is wrong; key 2 is that shape flipped, and fits.
 - Cut a key out with the scissors (pick one on the card) and try it in the lock. A wrong key
@@ -160,8 +168,10 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
   hour. Every star cut into the top of my tower is five minutes more. Set my clock to moonrise
   and the tower will open."* It carries the third gold stamp: **M · p.3**.
 - **The birds:** eight paper birds sit on the roofs (two on the red house, one on the yellow,
-  three on the blue, one of them half hidden behind the chimney, two on the green). Two more
-  sit on the washing line, which isn't a roof.
+  three on the blue, one of them half hidden behind its chimney, two on the green). They're
+  cream card with a dark outline, perched on the ridges and along the front edges of the
+  eaves, so they stand out against the roofs and the night page from the lane. Two more sit on
+  the washing line, which isn't a roof.
 - **The stars:** six stars are cut through the top of the clock tower.
 - **The clock** is a volvelle: turn its paper wheels to set the hour and the minutes.
 - **Answer:** 8 birds and 6 × 5 minutes: **8:30**. The tower chimes and its door swings open;

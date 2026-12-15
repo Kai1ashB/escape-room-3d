@@ -18,10 +18,10 @@ const ok = (r) => { assert.ok(r.ok, JSON.stringify(r)); return r; };
 const no = (r, reason) => { assert.equal(r.ok, false, JSON.stringify(r)); assert.equal(r.reason, reason); };
 const STEPS = FOLDS.map((f) => ({ ...f }));
 
-test('map registry: Paper Moon is a papercraft map for 1-4 players, difficulty 6, about 35 minutes', () => {
+test('map registry: Paper Moon is a papercraft map for 1-4 players, difficulty 4.5, about 35 minutes', () => {
   assert.ok(MAP_IDS.includes('paper-moon'));
   assert.equal(mapById('paper-moon').info.look, 'paper');
-  assert.deepEqual([info.difficulty, info.minPlayers, info.maxPlayers, info.minutes], [6, 1, 4, 35]);
+  assert.deepEqual([info.difficulty, info.minPlayers, info.maxPlayers, info.minutes], [4.5, 1, 4, 35]);
 });
 
 test('the answers in the data hang together', () => {

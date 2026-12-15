@@ -8,7 +8,7 @@ import { audio } from '../../audio.js';
 import { buildWorld, makeItem, HOOK, SKY_MOON, HILL_Y, TOWER } from './world.js';
 import { registerSounds } from './sounds.js';
 import {
-  drawCard, drawKeyhole, drawClock, drawDiagram, drawMoonPaper, drawLastPage, drawReply, drawNews, drawFlapInside,
+  drawCard, drawKeyhole, drawClock, drawLineKey, drawDiagram, drawMoonPaper, drawLastPage, drawReply, drawNews, drawFlapInside,
 } from './textures.js';
 import {
   ITEMS, STORY, NOTES, FLAPS, HOUSES, LETTERS, STAMPS, FOLD_LINES, hintPuzzle, itemName, timeText,
@@ -27,7 +27,7 @@ const REASONS = {
   'already-open': "It's already open.",
   'bad-code': 'Turn all three dials first.',
   'wrong-code': "The lid won't lift. Those aren't the right numbers.",
-  'need-scissors': 'Dashed lines cut, but you need something to cut with.',
+  'need-scissors': 'Solid lines are for cutting, but you need something to cut with.',
   'bad-key': 'Pick a key to cut out.',
   'wrong-key': "The paper key won't turn: it's the wrong shape. It crumples in the lock.",
   'not-yet': 'Not yet.',
@@ -326,7 +326,12 @@ export function createMap(ctx) {
     for (const f of FLAPS) {
       const pv = m.flaps[f.id].pivot;
       pv.rotation.x = damp(pv.rotation.x, p.flaps[f.id] ? -2.0 : 0, 6, dt);
-      m.flaps[f.id].inside.visible = p.flaps[f.id] || pv.rotation.x < -0.05;
+      const inside = m.flaps[f.id].inside;
+      inside.visible = p.flaps[f.id] || pv.rotation.x < -0.05;
+      // the creature's card springs up as the flap lifts (a little overshoot, like a pop-up)
+      const t = inside.userData.pop = p.flaps[f.id] ? Math.min(1, (inside.userData.pop ?? 0) + dt * 2.4) : 0;
+      const e = 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; // ease out, with a bounce past 1
+      inside.scale.setScalar(p.flaps[f.id] ? 0.55 + 0.45 * e : 1);
     }
     m.basketLid.rotation.x = damp(m.basketLid.rotation.x, p.basket ? -1.9 : 0, 3, dt);
     m.gatePivot.rotation.y = damp(m.gatePivot.rotation.y, p.gate ? -1.7 : 0, 2, dt);
@@ -459,7 +464,7 @@ export function createMap(ctx) {
     const u = obj.userData.via ?? obj.userData;
     const held = carrying();
     switch (u.id) {
-      case 'letter': play('pm-paper', null, { volume: 0.4 }); return readLines('A note from the bookworm', STORY.letter);
+      case 'letter': play('pm-paper', null, { volume: 0.4 }); return open('A note from the bookworm', (b) => b.append(h('div', { class: 'paper', textContent: STORY.letter.join('\n\n') }), canvas(800, 360, drawLineKey, 'max-width:400px;margin-top:10px')), { wide: true });
       case 'page': play('pm-paper', null, { volume: 0.4 }); return u.page === 2 ? readLines('Fox and the Paper Moon · page 3', STORY.page2) : readLines('Fox and the Paper Moon · page 1', STORY.page1.slice(1));
       case 'flap': return act('flap', { flap: u.flap }).then((r) => { if (r?.ok && r.up) setTimeout(() => peekFlap(u.flap), 350); });
       case 'basket':
@@ -616,7 +621,7 @@ export function createMap(ctx) {
       const c = canvas(900, 1100, (g, w, hh) => drawCard(g, w, hh, { cut: P().keyShape }), 'max-width:360px');
       b.append(c);
       if (!cutting) {
-        b.append(h('p', { class: 'note', textContent: P().gate ? 'The key that opened the gate came from here.' : 'Four keys printed in dashed outlines. Dashed lines cut, if you have something to cut with.' }));
+        b.append(h('p', { class: 'note', textContent: P().gate ? 'The key that opened the gate came from here.' : 'Four keys printed in solid outlines, each marked with scissors: they are cut lines. You need something to cut with.' }));
         return;
       }
       b.append(h('p', { textContent: 'Which key will you cut out? (Paper keys only work once: a wrong one crumples in the lock.)' }),
@@ -666,10 +671,10 @@ export function createMap(ctx) {
       const draw = () => rows.replaceChildren(...steps.map((s, i) => h('div', { style: 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;justify-content:center' },
         h('b', { textContent: `Fold ${i + 1}`, style: 'min-width:62px' }),
         FOLD_LINES.map((L) => h('button', { type: 'button', class: s.line === L ? 'primary' : '', style: 'min-width:40px;padding:6px;margin:0', textContent: L, on: { click: () => { s.line = s.line === L ? null : L; play('pm-paper', null, { volume: 0.2, rate: 1.8 }); draw(); } } })),
-        h('button', { type: 'button', style: 'min-width:150px;padding:6px;margin:0 0 0 8px', textContent: s.type === 'valley' ? '- - -  valley' : '- · -  mountain', on: { click: () => { s.type = s.type === 'valley' ? 'mountain' : 'valley'; play('pm-paper', null, { volume: 0.2, rate: 1.5 }); draw(); } } }))));
+        h('button', { type: 'button', style: 'min-width:150px;padding:6px;margin:0 0 0 8px', textContent: s.type === 'valley' ? '– – –  valley fold' : '–·–·  mountain fold', on: { click: () => { s.type = s.type === 'valley' ? 'mountain' : 'valley'; play('pm-paper', null, { volume: 0.2, rate: 1.5 }); draw(); } } }))));
       draw();
       b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Fold it', on: { click: () => act('fold', { steps }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
-        h('p', { class: 'note', textContent: 'A valley fold comes towards you; a mountain fold goes away.' }));
+        h('p', { class: 'note', textContent: 'A valley fold (dashes) comes towards you; a mountain fold (dash-dot) goes away. Fold lines are never cut.' }));
       panelRefresh = () => { if (P().folded) ctx.closePanel(); };
     }, { wide: true });
   }
