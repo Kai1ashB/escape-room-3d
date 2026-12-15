@@ -9,7 +9,7 @@ import { registerSounds } from './sounds.js';
 import { drawPlan, drawElevation, drawOverlay, drawTitleBlock, drawTicket } from './textures.js';
 import {
   ITEMS, STORY, NOTES, FEATURES, MODEL_SCALE, PLAN_SCALE, GEAR_RACK, HOLD_SECONDS, CLOCK_MINUTES,
-  cellAt, cellCentre, clockText, itemName, hintPuzzle,
+  cellAt, cellCenter, clockText, itemName, hintPuzzle,
 } from './data.js';
 import { heldBy, itemAt, itemsAt, overlaid, availableHints, createPuzzle, doorOpen } from './rules.js';
 
@@ -24,7 +24,7 @@ const REASONS = {
   'drawer-full': 'Something is already waiting at the other end of the drawer.',
   'already-open': 'The plan chest is already open.',
   'wrong-width': 'It doesn\'t fit. The dashed door flickers: wrong width.',
-  'bad-width': 'Write a width in millimetres.',
+  'bad-width': 'Write a width in millimeters.',
   'already-inked': 'That is already inked.',
   'not-yet': 'Not yet.',
   'already-found': 'That board has already been lifted.',
@@ -486,7 +486,7 @@ export function createMap(ctx) {
       case 'floor': {
         const cell = aimedCell();
         if (!cell) return;
-        const [cx, cz] = cellCentre(cell);
+        const [cx, cz] = cellCenter(cell);
         play('bp-creak', [cx, 0.1, cz], { volume: 0.6 });
         return act('pry', { cell }).then((r) => { if (!r.ok && r.reason === 'creak') ctx.toast(`The board at ${cell} creaks. Nothing under this one.`); });
       }
@@ -554,7 +554,7 @@ export function createMap(ctx) {
   function openDoorTag(door) {
     const name = door === 'a' ? 'Door A · Studio to Hall' : 'Door B · Workshop to Hall';
     play('bp-pencil', null, { volume: 0.3 });
-    numberPanel(name, `A dashed door with a tag: DOOR ${door.toUpperCase()} · WIDTH ______ mm.\nWrite its full-size width in millimetres and it will be inked in.`, 'mm', (v) => act('door', { door, mm: v }));
+    numberPanel(name, `A dashed door with a tag: DOOR ${door.toUpperCase()} · WIDTH ______ mm.\nWrite its full-size width in millimeters and it will be inked in.`, 'mm', (v) => act('door', { door, mm: v }));
   }
   function openStairTag() {
     play('bp-pencil', null, { volume: 0.3 });

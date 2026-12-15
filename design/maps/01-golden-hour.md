@@ -16,7 +16,7 @@
 
 ## The story
 
-The harbour city of **Port Amberly** has an old joke: the sun sets slowly here because it's
+The harbor city of **Port Amberly** has an old joke: the sun sets slowly here because it's
 listening to the radio.
 
 Every evening for thirty years, at golden hour, a little pirate station called **Dusk FM** has
@@ -27,7 +27,7 @@ just above the sea for an extra twenty minutes, waiting.
 
 **You know who runs it.** It's **June Vale**, the retired session pianist who lives upstairs.
 She writes the crossword for the *Amberly Gazette*, hides everything she owns in clever places,
-and shares the flat with **Biscuit**, a large orange cat with opinions. For years you and your
+and shares the apartment with **Biscuit**, a large orange cat with opinions. For years you and your
 friends have snuck up the fire escape to sit on her windowsill and listen to her make the
 evening set.
 
@@ -35,7 +35,7 @@ This morning June finally left to do the thing she's talked about forever: take 
 to see the open sea. She left you a cassette in your letterbox:
 
 > *"Tonight's set is ready, all but the last track. It's called* Golden Hour, *and I wrote it as
-> a duet, because it takes two to finish it. The four parts are hidden around the flat, the way
+> a duet, because it takes two to finish it. The four parts are hidden around the apartment, the way
 > I always hide things. Mix them, take them up to the roof and put them on air before the sun
 > touches the sea. I'd never ask, but... the sun does like to be on time. Feed Biscuit.
 > Love, June. P.S. The booth door sticks. It needs a good groove."*
@@ -49,7 +49,7 @@ The sun is sitting just above the sea. It's waiting for you.
 
 ### Why it's a two-player-minimum map
 
-June wrote *Golden Hour* as a duet, and the flat is built the same way. In Act 1 the team starts
+June wrote *Golden Hour* as a duet, and the apartment is built the same way. In Act 1 the team starts
 on **two sides of the studio glass**, each with half of every puzzle. Later puzzles need two
 people in two places at the same time: one acts while the other watches, or two people turn two
 keys at once.
@@ -97,14 +97,14 @@ train. Knew you would."*
   crouch to move around. It holds June's crossword desk, her bed, moving boxes, a skylight and
   the roof hatch.
 - **Roof.** Water tank, string lights, the hand-built antenna and the transmitter, with the whole
-  harbour and the sea beyond.
+  harbor and the sea beyond.
 
-### One colour rule for the whole map
+### One color rule for the whole map
 
-The four parts of the track have the theme's four colours, and every clue keeps to them. Each
-colour also has a symbol, so nobody has to rely on colour alone.
+The four parts of the track have the theme's four colors, and every clue keeps to them. Each
+color also has a symbol, so nobody has to rely on color alone.
 
-| Part | Colour | Symbol |
+| Part | Color | Symbol |
 | --- | --- | --- |
 | Drums | peach `#ffb067` | ● circle |
 | Keys | mint `#7cf2d6` | ▲ triangle |
@@ -124,7 +124,7 @@ under *Answers*. Timings are for a good team.
 #### 1. Press Play (intro, about 2 min)
 - **Lounge:** the answering machine blinks. Pressing play gives the first half of June's message
   (the story above).
-- **Booth:** a cassette on the reel deck gives the second half: the four parts, the colour rule,
+- **Booth:** a cassette on the reel deck gives the second half: the four parts, the color rule,
   and how to use the hatch in the glass.
 - **Teaches:** the split. Voices carry through the glass as normal (decided: no muffling), so
   the challenge is describing what you see, not being heard.
@@ -134,12 +134,12 @@ under *Answers*. Timings are for a good team.
 - In the lounge window hang three glass suncatcher discs, amber, pink and mint, each with a
   cut-out shape: a **crescent**, a pair of **cat ears** and a **music note**. Pressing E turns a disc
   by 45°.
-- The evening sun shines through them and throws their coloured shapes through the studio glass
+- The evening sun shines through them and throws their colored shapes through the studio glass
   onto the booth's back wall. From the lounge you can't see that wall.
 - In the booth is a polaroid pinned to the wall: *"Biscuit on the moon"*. The crescent lies like a
   smile, the cat ears point straight up above it and the music note stands upright beside them.
 - The booth players talk the lounge player into turning each disc until the projection matches
-  the polaroid. Where all three colours overlap the light turns white, and tiny numbers etched
+  the polaroid. Where all three colors overlap the light turns white, and tiny numbers etched
   into the glass line up inside it: the **tape hatch code**. The digits are small, so someone
   has to walk up to the wall to read them.
 - **Why it's hard:** the person turning the discs is working blind. The booth has to describe
@@ -186,7 +186,7 @@ Biscuit has been "helping", and things have been batted into odd places.
   and placed in 3D at his position, and the clock tick is another 3D sound. The dial is a new
   panel UI with arrows and the value.
 
-**End of Act 1:** the booth door opens and the flat is one space again.
+**End of Act 1:** the booth door opens and the apartment is one space again.
 
 ### Act 2 · Crossfade (about 17 min, whole flat; three parts can be worked in parallel)
 
@@ -194,7 +194,7 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 
 #### 6. The ON AIR Filter · KEYS ▲ (about 5 min)
 - June's songbook is on the top shelf of the lounge bookcase; a quick jump reaches it. One page
-  is labelled *"Golden Hour: the right hand"*, but it's covered in a mess of red and blue
+  is labeled *"Golden Hour: the right hand"*, but it's covered in a mess of red and blue
   scribbles.
 - In the booth, the ON AIR lamp has been glowing red since the drums went on. **Hold the page
   under the red lamp**, and the red scribbles vanish while the blue ones stay: six note names,
@@ -202,22 +202,22 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 - Play those notes on the lounge piano, which has June's little beginner stickers on the white
   keys. The lid pops up, and inside is the mint **KEYS** tape.
 - **Why it's hard:** nothing says "use the lamp". The lamp has been on since the end of Act 1, and
-  the page looks like rubbish in normal light. A wrong note starts the tune again from the
+  the page looks like garbage in normal light. A wrong note starts the tune again from the
   beginning, so guessing won't work.
 - **3D:** the page has two textures, the scribbled one and the filtered one. It shows the
   filtered texture while it's held inside the lamp's red cone (a distance and angle check).
   The piano is a row of key interactables that play synthesized notes; the host checks the
   sequence.
 
-#### 7. Biscuit's Favourite Song · BASS ■ (about 6 min)
+#### 7. Biscuit's Favorite Song · BASS ■ (about 6 min)
 - After Act 1, Biscuit falls asleep **on the lilac bass case** in the lounge and won't budge. You
   can't open the case with him on it. Petting him gets a sleepy tail flick.
 - Up in the loft (crouch-walk), June's desk has her **unfinished crossword** for tomorrow's
-  *Gazette*, a 5×5 mini. Every clue is about the flat and its cat, for example *"Heard every
-  second on the lounge wall (5)"* (TICKS) or *"A certain orange lodger's favourite toy (5)"*
+  *Gazette*, a 5×5 mini. Every clue is about the apartment and its cat, for example *"Heard every
+  second on the lounge wall (5)"* (TICKS) or *"A certain orange lodger's favorite toy (5)"*
   (MOUSE). It's solved by looking around, not by trivia.
 - The shaded squares spell **TIDES**. In the lounge record crate, 12 records stand spine-out.
-  One is *Slow Tides*, with a sleeve note in June's handwriting: *"Biscuit's favourite. He only
+  One is *Slow Tides*, with a sleeve note in June's handwriting: *"Biscuit's favorite. He only
   likes it the way it was cut."* The run-out groove of the record is etched **"CUT AT 45"**.
 - Put it on the record player at **45**. Biscuit's ears perk up, he stretches, hops off the case,
   and trots off to sit in the sunny window. Open the case: the lilac **BASS** tape.
@@ -248,18 +248,18 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 ### Act 3 · Last Light (about 13 min)
 
 #### 9. The Golden Hour Mix (about 6 min, booth and lounge together)
-- Load the four tapes into the booth's four-track deck. Each channel strip is marked with a colour
+- Load the four tapes into the booth's four-track deck. Each channel strip is marked with a color
   and a symbol, so each tape has one right slot.
 - Each channel has a **fader** with 10 notches. June's mix note is taped to the desk: *"Mix it
   like the skyline at golden hour."*
-- Out of the **lounge window**, four buildings on the skyline each have one coloured, symbol-shaped
-  window lit on their roof (● ▲ ■ ♥). Count **how many storeys tall** each of those buildings is.
+- Out of the **lounge window**, four buildings on the skyline each have one colored, symbol-shaped
+  window lit on their roof (● ▲ ■ ♥). Count **how many stories tall** each of those buildings is.
   That's its fader level: **● 7, ▲ 3, ■ 9, ♥ 5**.
-- Set all four faders right and the whole of *Golden Hour* plays through the flat. This is the
+- Set all four faders right and the whole of *Golden Hour* plays through the apartment. This is the
   big payoff moment: all four parts you found, playing together for the first time. As it plays,
   the loft's roof hatch unlatches with a clunk.
 - **Why it's hard:** the skyline has been in plain sight all game, and nobody says "count the
-  storeys". The booth and the window are on opposite sides of the flat, so it's best done
+  stories". The booth and the window are on opposite sides of the apartment, so it's best done
   talking: one counts and one sets.
 - **3D:** the skyline is part of the sunset window texture (already canvas-drawn) with four
   marked buildings. The faders are a panel UI. The song is the four synthesized parts mixed in
@@ -279,7 +279,7 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 - The frequency is the neon sign that's been glowing in the lounge since the first second:
   **4 7 2 1**, which is **47.21**, Dusk FM. (Experienced players will try 4721 on every lock in the
   flat. It never works until now. That's the joke, and the payoff.)
-- The meter only climbs when the antenna points at the **lighthouse** out in the harbour. The
+- The meter only climbs when the antenna points at the **lighthouse** out in the harbor. The
   player at the wheel turns it, while the player at the meter calls "warmer / colder".
 - Tune to 47.21 with the meter in the green and press **BROADCAST**. The ending plays (see *The
   ending*).
@@ -310,11 +310,11 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
   clock, then rate, then dial; crossword, then record, then speed).
 - **Few signposts.** The world never says "count this" or "use the lamp". Clues are things June
   would really have left lying around.
-- **Different senses.** Counting a sound, finding a sound, a colour filter, spatial rotation,
-  counting storeys, and steering by ear.
+- **Different senses.** Counting a sound, finding a sound, a color filter, spatial rotation,
+  counting stories, and steering by ear.
 - **A big red herring** (4 7 2 1) that's in plain sight from the first second, and pays off at the
   very end.
-- **Still fair:** every answer is in the flat, the colour and symbol rule never changes, wrong
+- **Still fair:** every answer is in the apartment, the color and symbol rule never changes, wrong
   answers give feedback (Biscuit grumbles, the piano resets, the meter stays low), and the hint
   phone is always there.
 
@@ -326,7 +326,7 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 | 4 | Under and Over | 1 | both sides | 3 min |
 | 5 | Biscuit Keeps Time (Drums) | 1 | both sides | 5 min |
 | 6 | The ON AIR Filter (Keys) | 2 | anyone | 5 min |
-| 7 | Biscuit's Favourite Song (Bass) | 2 | anyone | 6 min |
+| 7 | Biscuit's Favorite Song (Bass) | 2 | anyone | 6 min |
 | 8 | The Duet Box (Vocal) | 2 | two at once | 5 min |
 | 9 | The Golden Hour Mix | 3 | best with two | 6 min |
 | 10 | Up and Out | 3 | two at once | 2 min |
@@ -392,7 +392,7 @@ From here a team can split up. That's on purpose: a good team will run 6, 7 and 
 | Under and Over | brass ● key under the sofa; toy mouse on the speaker stack |
 | Biscuit Keeps Time | 21 purrs in 15 s → **84** BPM |
 | ON AIR Filter | **G E A G C D** on the piano |
-| Biscuit's Favourite Song | crossword → **TIDES** → *Slow Tides* at **45** |
+| Biscuit's Favorite Song | crossword → **TIDES** → *Slow Tides* at **45** |
 | Duet Box | find the box by ear, two players wind together for 3 s |
 | Golden Hour Mix | ● **7**, ▲ **3**, ■ **9**, ♥ **5** |
 | On Air | **47.21**, antenna at the lighthouse |

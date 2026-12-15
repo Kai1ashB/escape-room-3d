@@ -3,7 +3,7 @@
 
 // ---------- The house, on a 1 m grid ----------
 // The house is x -5..5 (west → east), z -5..5 (north → south). Columns A..J run west to east,
-// rows 1..10 north to south, one per metre, like the grid on an architect's drawing.
+// rows 1..10 north to south, one per meter, like the grid on an architect's drawing.
 export const GRID_COLS = 'ABCDEFGHIJ';
 export const GRID_ROWS = 10;
 export function cellAt(x, z) {
@@ -11,7 +11,7 @@ export function cellAt(x, z) {
   if (c < 0 || c >= GRID_COLS.length || r < 0 || r >= GRID_ROWS) return null;
   return `${GRID_COLS[c]}${r + 1}`;
 }
-export function cellCentre(cell) {
+export function cellCenter(cell) {
   const c = GRID_COLS.indexOf(cell[0]), r = Number(cell.slice(1)) - 1;
   return [c - 5 + 0.5, r - 5 + 0.5];
 }
@@ -54,7 +54,7 @@ export const GEAR_ANSWER = Object.freeze(PEG_RADII.map((r) => r * 2)); // Ø30, 
 // ---------- Puzzle 7 · Rise and Run ----------
 export const RISER = 180;
 export const RISERS = GALLERY_HEIGHT / RISER; // 15
-export const STAIR_RUN = 0.25; // metres per step
+export const STAIR_RUN = 0.25; // meters per step
 
 // ---------- Puzzle 9 · Approved ----------
 export const DATE = '210951'; // 21 · 09 · 51, revealed by the lantern
@@ -90,7 +90,7 @@ export const STORY = {
     'Pinned to the Studio wall, in Wren\'s soft pencil, then gone over in ink:',
     '“A drawing isn\'t finished until it\'s measured, and a house isn\'t finished until somebody can walk out of its front door.”',
     '“Finish mine. Only ink is final; pencil is just a thought. Everything you need is on the paper.”',
-    '“Every drawing says its scale. Every number my house asks for is full size, in millimetres. · W.H.”',
+    '“Every drawing says its scale. Every number my house asks for is full size, in millimeters. · W.H.”',
   ],
   ticket: [
     'JOB TICKET · SHEET 03 · THE LANTERN HOUSE',
@@ -125,7 +125,7 @@ export const HINT_PUZZLES = Object.freeze([
     'Put each tool in the pass-through drawer in the wall between the rooms. It slides out on the other side.',
   ] },
   { id: 'measure', name: 'MEASURE TWICE', hints: [
-    'Each door needs its width in millimetres. Your own drawing can\'t show your own door.',
+    'Each door needs its width in millimeters. Your own drawing can\'t show your own door.',
     'The Workshop measures Door A on the 1:20 model with the calipers; the Studio measures Door B on the 1:50 plan with the scale rule. Then multiply by the scale and swap numbers.',
     'Door A (Studio) is 40 × 20 = 800. Door B (Workshop) is 18 × 50 = 900.',
   ] },

@@ -149,7 +149,7 @@ function farBell(base, seed) {
 }
 export const bellLighthouse = farBell(523, 17);
 export const bellTemple = farBell(262, 18);
-export const bellHarbour = farBell(698, 19);
+export const bellHarbor = farBell(698, 19);
 export const bellPine = farBell(392, 20);
 // The box's side sliding; the box clicking shut on a wrong order
 export function boxSlide(sr) {
@@ -206,7 +206,7 @@ export function koto(sr) {
 export const SOUNDS = Object.freeze({
   'it-slide': slide, 'it-notch': notch, 'it-wrong': wrong, 'it-unlock': unlock, 'it-turn': turn, 'it-brush': brush, 'it-swish': swish,
   'it-splash': splash, 'it-knock': knock, 'it-page': page, 'it-handbell': handbell, 'it-bell-lighthouse': bellLighthouse,
-  'it-bell-temple': bellTemple, 'it-bell-harbour': bellHarbour, 'it-bell-pine': bellPine, 'it-box-slide': boxSlide, 'it-box-open': boxOpen,
+  'it-bell-temple': bellTemple, 'it-bell-harbor': bellHarbor, 'it-bell-pine': bellPine, 'it-box-slide': boxSlide, 'it-box-open': boxOpen,
   'it-pass': pass, 'it-spoil': spoil, 'it-ending': ending, 'it-water': water, 'it-koto': koto,
 });
 

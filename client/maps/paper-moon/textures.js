@@ -25,7 +25,7 @@ export function drawing(w, h, draw) {
 }
 
 // ---------- Paper, pen and lettering ----------
-// Cardstock: a flat colour with fine fibres and a soft deckle shadow at the edges
+// Cardstock: a flat color with fine fibers and a soft deckle shadow at the edges
 export function card(g, w, h, color = PAL.paper, { edge = true, seed = 1 } = {}) {
   g.fillStyle = color; g.fillRect(0, 0, w, h);
   let s = seed * 9301;
@@ -94,7 +94,7 @@ const DASH_DOT = [16, 8, 3, 8];
 
 // ---------- The three kinds of line printed in the book ----------
 // Cut lines are solid and marked with little scissors; fold lines are never solid: dashes for
-// a valley fold (towards you), dash-and-dot for a mountain fold (away from you).
+// a valley fold (toward you), dash-and-dot for a mountain fold (away from you).
 export function scissors(g, x, y, s, { rot = 0, color = PAL.ink } = {}) {
   g.save();
   g.translate(x, y); g.rotate(rot);
@@ -114,7 +114,7 @@ export function lineSample(g, kind, x1, x2, y, width = 4, color = PAL.ink) {
 }
 // The key to the lines, as a card of its own (and at the foot of the bookworm's note)
 export function lineKey(g, x, y, w, h, { title = true } = {}) {
-  const rows = [['cut', 'CUT', 'a solid line with scissors'], ['valley', 'VALLEY FOLD', 'dashes: fold it towards you'], ['mountain', 'MOUNTAIN FOLD', 'dash-dot: fold it away']];
+  const rows = [['cut', 'CUT', 'a solid line with scissors'], ['valley', 'VALLEY FOLD', 'dashes: fold it toward you'], ['mountain', 'MOUNTAIN FOLD', 'dash-dot: fold it away']];
   const top = title ? h * 0.24 : 0;
   if (title) write(g, 'The lines in this book', x + w / 2, y + h * 0.16, { size: h * 0.13, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
   const rh = (h - top) / 3;
@@ -417,7 +417,7 @@ export function drawClock(g, w, h, { hour = 12, minute = 0, stars = 0 } = {}) {
 }
 
 // ---------- The fold diagram ----------
-// The paper at each stage of the fold, centred on (x, y), about s across
+// The paper at each stage of the fold, centered on (x, y), about s across
 export function shape(g, kind, x, y, s, fill = PAL.silver) {
   g.beginPath();
   const P = (px, py) => [x + px * s, y + py * s];
@@ -475,7 +475,7 @@ export function drawDiagram(g, w, h) {
   });
   // the two fold lines, drawn (fold lines are never cut)
   lineSample(g, 'valley', w * 0.05, w * 0.17, h * 0.962, 3, PAL.coral);
-  write(g, 'valley: fold towards you', w * 0.19, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
+  write(g, 'valley: fold toward you', w * 0.19, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
   lineSample(g, 'mountain', w * 0.52, w * 0.64, h * 0.962, 3, PAL.coral);
   write(g, 'mountain: fold away', w * 0.66, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
 }

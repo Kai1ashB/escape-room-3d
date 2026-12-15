@@ -6,7 +6,7 @@
 //   interactables   meshes you can aim at; userData.id or userData.action names them
 //   named           objects sounds come from by name (game-audio.js)
 //   lobbyView       { position, lookAt } for the camera behind the lobby
-//   background      scene background colour; fog: optional THREE.Fog
+//   background      scene background color; fog: optional THREE.Fog
 //   apply(state, prev)       the room state changed
 //   prompt(obj, state)       the text under the crosshair for an aimed-at object
 //   interact(obj)            E (or a click) on an object

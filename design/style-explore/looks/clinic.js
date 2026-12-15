@@ -7,7 +7,7 @@ import { ROOM, H, PLAYER_COLORS, LAYOUT, CLUE, canvasTexture, noise } from '../s
 // checkerboard lino, chrome on everything, an X-ray light box where the porthole was, a
 // round surgical lamp, an exam table on splayed atomic legs, an IV stand, a balance-beam
 // scale, a boomerang-print privacy curtain, and an eye chart that carries the clue.
-// Players wear scrubs in their own colour, surgical masks and a head mirror, nurse's cap
+// Players wear scrubs in their own color, surgical masks and a head mirror, nurse's cap
 // or scrub cap.
 const MINT = '#93d1b9', SEAFOAM = '#5db5a3', DEEP = '#2b7d72', CREAM = '#f5f0e2', WHITE = '#fbfaf5';
 const RED = '#d9443b', BUTTER = '#f3cd5d', NAVY = '#22385a', CORAL = '#f08a6c';
@@ -315,7 +315,7 @@ export function buildClinic({ scene, renderer }) {
   const rc = cross(0.22); rc.position.z = 0.02; roundel.add(rc);
   roundel.rotation.y = -Math.PI / 2; roundel.position.set(ROOM - 0.02, 2.15, 0.2); scene.add(roundel);
 
-  // Players: scrubs in their colour, surgical masks, and a head mirror, a nurse's cap or a scrub cap
+  // Players: scrubs in their color, surgical masks, and a head mirror, a nurse's cap or a scrub cap
   const maskTex = canvasTexture(256, 96, (c, w, h) => {
     c.fillStyle = '#d7f0e6'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(43,125,114,0.45)'; c.lineWidth = 3;
     for (const y of [0.3, 0.52, 0.74]) { c.beginPath(); c.moveTo(0, h * y); c.lineTo(w, h * y); c.stroke(); }

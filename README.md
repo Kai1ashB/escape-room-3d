@@ -13,13 +13,13 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
    - **Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes): locked in the Pixel
      Palace arcade on closing night, 1989. Rebuild the secret last level of STARFALL and fly it
      together, one stick each, before midnight. You start split between the arcade and the
-     programmers' lab upstairs. Drawn in the Pixel Retrotech look.
+     programrs' lab upstairs. Drawn in the Pixel Retrotech look.
    - **Drawn In** (2 to 6 players, difficulty 5/10, about 40 minutes): pulled into an
      architect's unfinished blueprint at five in the morning. Measure, draw and ink the Lantern
      House until you can walk out of its front door before the archive van comes at six. You
      start split between the Studio and the Workshop. Drawn in the Blueprint look.
    - **Paper Moon** (1 to 4 players, difficulty 4.5/10, about 35 minutes): folded into a pop-up
-     storybook whose moon a moth nibbled away. Lift the flaps, deliver the post and fold a new
+     storybook whose moon a moth nibbled away. Lift the flaps, deliver the mail and fold a new
      moon so the story can end. Made to be played alone; friends can split the work. Drawn in
      the Papercraft look.
    - **Hollow Pine** (3 to 8 players, difficulty 8.5/10, about 55 minutes): snowbound in an old
@@ -38,7 +38,7 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
      polished Candy Clay look.
    - **Nightbloom** (2 to 8 players, difficulty 9/10, about 70 minutes, the hardest and largest
      map): Night Keepers in an Art Nouveau glasshouse when the power goes out, on the one night
-     its old cactus flowers. By torchlight and coloured glass, find the eight wings of a lamp
+     its old cactus flowers. By flashlight and colored glass, find the eight wings of a lamp
      nobody has ever seen lit, set them, and light it before the flower closes. Played in the
      dark with flashlights. Drawn in the Nouveau Glass look.
    - **Dead Heat** (2 to 4 players, difficulty 6/10, about 45 minutes): Bay City, 1951, the
@@ -57,7 +57,7 @@ A 3D escape room you play together in the browser. Up to 8 players (depending on
 | Shift (hold) | Sprint |
 | Space | Jump (onto furniture, or to see what's on top of it) |
 | C (hold) | Crouch (Ctrl too in fullscreen) |
-| F | Torch on or off, on the dark maps (everyone sees everyone's beam) |
+| F | Flashlight on or off, on the dark maps (everyone sees everyone's beam) |
 | E or left click | Interact with what's under the crosshair (some things you hold E on) |
 | R | Look closely at what you're carrying |
 | Q | Put what you carry back where you found it |
@@ -106,21 +106,21 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps, and each map's look (the pixel look renders at a quarter resolution with hard outlines; the blueprint look draws flat and unlit, with no tone mapping, glow or shadows) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
-| `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the flat), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |
+| `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the apartment), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |
 | `client/maps/player-two/` | Player Two: `data.js` (story, clues, answers), `world.js` (the arcade, the lab, the stairs and the Dark Core), `textures.js` (pixel art drawn in code), `sounds.js` (chiptune effects and music) |
 | `client/maps/drawn-in/` | Drawn In: `data.js` (story, clues, answers, the grid), `world.js` (the Studio, the Workshop, the Hall and its gallery, drawn as white lines on blue), `textures.js` (the plan, the elevation, the tracing sheets and the title block, drawn in code), `sounds.js` (pencil, paper, ink, clockwork and a music box) |
 | `client/maps/paper-moon/` | Paper Moon: `data.js` (story, clues, answers), `world.js` (the pop-up book's three spreads: the Meadow, the Village and the Hilltop), `textures.js` (the note, pages, flap creatures and fold diagram, drawn in code), `sounds.js` (paper rustles, a wind-up clock, a music box and a lullaby) |
 | `client/maps/ink-and-tide/` | Ink & Tide: `data.js` (story, prints, crests, bells, the inks and how they mix), `world.js` (the Print Room, the Carving Room, the deck and the bay with its four bell stations), `textures.js` (washi, the prints, carved blocks and the finished sheet, drawn in code), `sounds.js` (the water, a koto, the baren, the bells across the bay) |
-| `client/maps/small-hours/` | Small Hours: `data.js` (story, notes, the zoetrope's frames, the lift's buttons, the train's stations), `rules.js` (each game's answers and the toys' states), `world.js` (Juno's bedroom: the desk, the marble run, the rug and its railway, Gull Cottage, the bed and the chest), `textures.js` (wallpaper, drawings, photos and labels, drawn in code), `sounds.js` (the night outside, the marble run's bells, the music box, the train, the bed's boing, the birds at dawn) |
-| `client/maps/nightbloom/` | Nightbloom: `data.js` (story, notes, filters, wings, paints, hints), `rules.js` (each game's answers, carrying, filters on torches, holds, the winch), `world.js` (the palm house and its dome, the gallery and stair hall, the showroom, the atelier, the fern grotto, the boiler cellar, the Moth Lantern), `textures.js` (leaded panes, plates, tiles, the cartoon, drawn in code), `client.js` (what every beam reveals, each frame), `sounds.js` (the storm, the falls, glass, valves, the winch) |
+| `client/maps/small-hours/` | Small Hours: `data.js` (story, notes, the zoetrope's frames, the elevator's buttons, the train's stations), `rules.js` (each game's answers and the toys' states), `world.js` (Juno's bedroom: the desk, the marble run, the rug and its railway, Gull Cottage, the bed and the chest), `textures.js` (wallpaper, drawings, photos and labels, drawn in code), `sounds.js` (the night outside, the marble run's bells, the music box, the train, the bed's boing, the birds at dawn) |
+| `client/maps/nightbloom/` | Nightbloom: `data.js` (story, notes, filters, wings, paints, hints), `rules.js` (each game's answers, carrying, filters on flashlights, holds, the winch), `world.js` (the palm house and its dome, the gallery and stair hall, the showroom, the atelier, the fern grotto, the boiler cellar, the Moth Lantern), `textures.js` (leaded panes, plates, tiles, the cartoon, drawn in code), `client.js` (what every beam reveals, each frame), `sounds.js` (the storm, the falls, glass, valves, the winch) |
 | `client/maps/dead-heat/` | Dead Heat: `data.js` (suspects, weapons, times, the statements, prints, the darkroom chart, photos, hints), `rules.js` (dealing statements, dusting and matching prints, developing, the safe-deposit box, the report), `world.js` (the lobby and bar, the house detective's office, the corridor, Room 104, the darkroom, with blinds throwing stripes), `textures.js` (fingerprints, print cards, the ribbon, photos, wallpaper, drawn in code), `client.js` (the casebook, the panels, the melting ice), `sounds.js` (fans, the night outside, paper, brushes, typing, trays) |
 | `client/maps/hollow-pine/` | Hollow Pine: `data.js` (story, clues, answers, the coach's countdown), `world.js` (the yard, the three buildings, the hayloft and the beacon tower), `textures.js` (weathered logs and the station's papers, drawn in code), `sounds.js` (the wind, the forge and anvil, the telegraph, a far coach bell) |
 | `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
-| `client/flashlights.js` | Torches for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
+| `client/flashlights.js` | Flashlights for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
-| `client/characters.js` | The 6 playable characters (name, colour, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
+| `client/characters.js` | The 6 playable characters (name, color, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
 | `client/emotes-data.js` | The emotes (keys, names, emoji, how long they last); `character-models.js` acts them out and `emote-bubble.js` draws the bubble over the player's head |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |

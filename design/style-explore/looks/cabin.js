@@ -10,7 +10,7 @@ import { ROOM, LAYOUT, CLUE, canvasTexture, noise } from '../shared.js';
 // Window Seat: the cabin of a wide-body airliner at cruising height on a bright morning. A curved
 // cream fuselage with real window holes that let the sun in (their light lands in patches on the
 // seats and the aisle), a sea of cloud below and deep blue above, overhead bins, a navy-and-
-// tangerine livery, floor-path lights, an exit door, a drinks trolley and a drop-down map
+// tangerine livery, floor-path lights, an exit door, a drinks cart and a drop-down map
 // screen. Calm and airy. The UI is a boarding pass, luggage tags and cabin signs. Players wear a
 // neck pillow and a sleep mask pushed up on their forehead.
 const NAVY = '#1e3557', TANGERINE = '#ff7a2f', CREAM = '#f4f0e6', SKYBLUE = '#2f6fd6', INK = '#18202c';
@@ -127,8 +127,8 @@ export function buildCabin({ scene, camera, renderer }) {
   const exSign = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.16), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTexture(256, 82, (c, w, h) => { c.fillStyle = '#c8102e'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '700 58px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('EXIT', w / 2, 62); }) })); exSign.rotation.y = Math.PI / 2; exSign.position.set(0.04, 1.1, 0); exitG.add(exSign);
   exitG.position.set(-halfFloor + 0.02, 0.98, 2.9); scene.add(exitG);
 
-  // Desk: the drinks trolley, parked in the galley gap
-  const trolley = place('desk', (s) => {
+  // Desk: the drinks cart, parked in the galley gap
+  const cart = place('desk', (s) => {
     const g = new THREE.Group(); const alu = new THREE.MeshStandardMaterial({ color: '#cfd4da', metalness: 0.85, roughness: 0.3 });
     const body = rbox([0.42, s[1], 0.78], alu, 0.03); g.add(body);
     for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.5), std(TANGERINE, { roughness: 0.5 })); p.rotation.y = sx * Math.PI / 2; p.position.set(sx * 0.215, 0.05, 0); g.add(p); }
@@ -138,7 +138,7 @@ export function buildCabin({ scene, camera, renderer }) {
     for (let k = 0; k < 4; k++) { const cup = solid(new THREE.CylinderGeometry(0.03, 0.022, 0.06, 10), std('#fff')); cup.position.set(-0.13, s[1] / 2 + 0.03 + k * 0.012, 0.05); g.add(cup); }
     return g;
   });
-  trolley.position.x += 0.45;
+  cart.position.x += 0.45;
   const key = place('key', (s) => solid(new THREE.BoxGeometry(...s), new THREE.MeshStandardMaterial({ color: '#d9b440', metalness: 1, roughness: 0.25 })));
   key.position.x += 0.45;
 
@@ -161,7 +161,7 @@ export function buildCabin({ scene, camera, renderer }) {
   const arm = rbox([0.06, 0.24, 0.06], '#2b2f36', 0.01); arm.position.y = 0.44; mapScreen.add(arm);
   mapScreen.position.set(0.3, 2.04, -1.2); mapScreen.rotation.x = 0.12; scene.add(mapScreen);
 
-  // Players: their own colour, a neck pillow and a sleep mask pushed up onto the forehead
+  // Players: their own color, a neck pillow and a sleep mask pushed up onto the forehead
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();
     g.add(solid(new THREE.CapsuleGeometry(0.3, 0.9, 6, 20), std(PLAYER_COLORS[i], { roughness: 0.55 })));

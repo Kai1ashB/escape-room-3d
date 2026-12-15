@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { solidBoxes } from './movement-browser.js';
 
-const BACK = 2.7; // metres behind the eyes
+const BACK = 2.7; // meters behind the eyes
 const UP = 0.45; // and above them
 const SIDE = 0.62; // and to the right, so you don't block the crosshair
 const MARGIN = 0.18; // kept clear of walls

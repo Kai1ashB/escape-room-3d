@@ -128,7 +128,7 @@ button, input { font: inherit; color: inherit; }
 [data-style='paper'] .help { font-size: 16px; background: rgba(255,248,236,0.85); padding: 4px 12px; }
 
 /* =========================================================
-   CANDY CLAY TOYBOX: squishy rounded shapes, bright candy colours
+   CANDY CLAY TOYBOX: squishy rounded shapes, bright candy colors
    ========================================================= */
 [data-style='clay'] {
   --grape: #6c63ff; --berry: #ff6f91; --lemon: #ffd23f; --mint: #7ee0a8; --cream: #fffaf0; --ink: #2b2240;

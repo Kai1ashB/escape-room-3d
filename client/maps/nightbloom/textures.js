@@ -1,6 +1,6 @@
 // Nightbloom's pictures and surfaces, drawn in code on canvases: Ottilie's leaded panes
 // (irises and a dragonfly, moths, wisteria, ginkgo, poppies), the teal wall tiles and the
-// mosaic compass floor, the colour plates (by ordinary and by red light), the lamps' moths,
+// mosaic compass floor, the color plates (by ordinary and by red light), the lamps' moths,
 // the light table's cartoon and its uranium-ink signs, the kiln's glaze tile, papers, and the
 // picture the Lantern throws on the dome. Federant for display, EB Garamond for writing.
 import { canvasTexture } from '../kit.js';
@@ -221,8 +221,8 @@ export function drawBrick(g, w, h) {
   for (let y = 0; y < 10; y++) for (let x = -1; x < 5; x++) { const v = 52 + rnd() * 26; g.fillStyle = `rgb(${v + 20},${v - 8},${v - 18})`; g.fillRect(x * bw + (y % 2) * bw / 2 + 2, y * bh + 2, bw - 4, bh - 4); }
 }
 
-// ---------- Ottilie's colour plates ----------
-// A plate of coloured dots with a number in it. 'white': the number she sees, in warm dots among
+// ---------- Ottilie's color plates ----------
+// A plate of colored dots with a number in it. 'white': the number she sees, in warm dots among
 // cool ones; 'red': what red light leaves, the number Anselm saw, in dark dots among washed-out
 // ones. mark: 'moth' | 'dragonfly' | null, engraved on the rim
 export function drawPlate(g, w, h, { white, red, mark, light = 'white', seed = 1 }) {
@@ -258,7 +258,7 @@ export function drawPlate(g, w, h, { white, red, mark, light = 'white', seed = 1
 export function drawLampThrow(g, w, h, { spots, motif = 'dragonfly', seed = 1 }) {
   g.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, R = w / 2;
-  // the shade's pattern, blown up: rings of leaded petals in its colours, fading at the edge
+  // the shade's pattern, blown up: rings of leaded petals in its colors, fading at the edge
   const colors = { dragonfly: ['#4fb0c0', '#2a7fb0', '#d8f0ea'], wisteria: ['#8a45c4', '#a05ad0', '#e8c86a'], peacock: ['#14875a', '#1d4fb8', '#f2a51a'], poppy: ['#d9241e', '#f2a51a', '#5aa83a'] }[motif];
   for (let ring = 5; ring >= 1; ring--) for (let i = 0; i < 16; i++) {
     const a0 = (i / 16) * Math.PI * 2, a1 = ((i + 1) / 16) * Math.PI * 2, r = (ring / 5) * R * 0.98;

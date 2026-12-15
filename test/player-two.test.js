@@ -5,7 +5,7 @@ import { availableHints, heldBy, skipTo, info, itemsAt } from '../client/maps/pl
 import {
   SPRITE_P1, SPRITE_P2, SPRITE_ANSWER, CABINETS, SWITCH_ANSWER, CLAW_PRIZE, CLAW_SECONDS, PASSWORD,
   HIGH_SCORES, PILOTS, DISK_ORDER, NOTES, CORE, FIELD, FIELD_START, HEARTS, KEYS_SECONDS, HINT_PUZZLES,
-  coreCell, coreCentre, clockText, DISKS,
+  coreCell, coreCenter, clockText, DISKS,
 } from '../client/maps/player-two/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
@@ -87,7 +87,7 @@ test('the Dark Core: there is a safe way to the pedestal, and the straight way i
   }
   assert.equal(CORE[y][x], 'P');
   // Cell lookup from world positions
-  const [cx, cz] = coreCentre(...entry);
+  const [cx, cz] = coreCenter(...entry);
   assert.equal(coreCell(cx, cz).kind, 'E');
   assert.equal(coreCell(cx, cz + 2), null, 'outside the maze');
 });

@@ -9,7 +9,7 @@
 //   act        1 Lights Out → 2 Iron and Glass (the hatch or the workshop is open) →
 //              3 The Gallery (the stair gate is open) → 4 The Nocturne (the Lantern is down)
 //   items[id]  where each carryable thing is: a place, 'p:<id>' carried, 'f:<id>' a filter
-//              clipped on someone's torch, or null while it can't be reached yet
+//              clipped on someone's flashlight, or null while it can't be reached yet
 //   lamps, plates, valves, kiln, table, glow, stair, panes   each game's answers
 //   holds      the pump's two ends, the winch's brake and handle: who's holding (since when)
 //   lantern    { at: 'up' | 'down', slots: point -> wing, set, lit, litAt }
@@ -30,7 +30,7 @@ export const info = Object.freeze({
   maxPlayers: 8,
   minutes: 70,
   flashlights: true,
-  blurb: 'The power\'s out in an Art Nouveau glasshouse on the one night its old cactus flowers. By torchlight, find the eight glass wings of a lamp nobody has ever seen lit, and light it before the flower closes. The hardest map: it takes teamwork and a good eye for light.',
+  blurb: 'The power\'s out in an Art Nouveau glasshouse on the one night its old cactus flowers. By flashlight, find the eight glass wings of a lamp nobody has ever seen lit, and light it before the flower closes. The hardest map: it takes teamwork and a good eye for light.',
 });
 export const HOLD_TARGETS = TARGETS;
 
@@ -62,7 +62,7 @@ const distinct = (random, n, lo, hi) => shuffle(Array.from({ length: hi - lo + 1
 export function createPuzzle(random = Math.random) {
   const items = {};
   for (const [id, item] of Object.entries(ITEMS)) items[id] = item.home === 'case' || id === 'filter-violet' || id === 'pump-handle' || id.startsWith('wing-') ? null : item.home;
-  // the lamps: a catalogue number each and the spots on their moths
+  // the lamps: a catalog number each and the spots on their moths
   const cats = distinct(random, LAMPS.length, 11, 59);
   const lamps = Object.fromEntries(LAMPS.map((l, i) => [l.id, { cat: cats[i], spots: digit(random) }]));
   // the plates: three moths, two dragonflies, one plain; a number in ordinary light and another by red
@@ -259,7 +259,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, item: carrying };
     }
     case 'fit': {
-      // clip the glass you carry over your torch (the one that was on comes off into your hands)
+      // clip the glass you carry over your flashlight (the one that was on comes off into your hands)
       if (!carrying || !FILTERS[carrying]) return fail('not-a-filter');
       const old = filterOf(p, id);
       p.items[carrying] = fitted(id);

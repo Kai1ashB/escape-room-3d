@@ -84,7 +84,7 @@ export class StrideTracker {
     airborneVy = 1.2, airborneHeight = 0.2, groundRise = 0.8,
   } = {}) {
     Object.assign(this, { stride, sprintStride, sprintSpeed, crouchSpeed, maxJump, airborneVy, airborneHeight, groundRise });
-    // id -> { x, y, z, ground, travelled, speed }. `ground` is the lowest recent height: it
+    // id -> { x, y, z, ground, traveled, speed }. `ground` is the lowest recent height: it
     // follows the avatar down at once and creeps up slowly, so a jump stands out above it.
     this.players = new Map();
   }
@@ -95,7 +95,7 @@ export class StrideTracker {
     const [x, y, z] = position;
     const p = this.players.get(id);
     if (!p) {
-      this.players.set(id, { x, y, z, ground: y, travelled: this.stride / 2, speed: 0 });
+      this.players.set(id, { x, y, z, ground: y, traveled: this.stride / 2, speed: 0 });
       return null;
     }
     const d = Math.hypot(x - p.x, z - p.z);
@@ -103,7 +103,7 @@ export class StrideTracker {
     Object.assign(p, { x, y, z });
     if (!(dt > 0)) return null;
     if (d > this.maxJump || Math.abs(dy) > this.maxJump) {
-      p.travelled = this.stride / 2;
+      p.traveled = this.stride / 2;
       p.speed = 0;
       p.ground = y;
       return null;
@@ -114,14 +114,14 @@ export class StrideTracker {
     if (Math.abs(dy / dt) > this.airborneVy || y - p.ground > this.airborneHeight) return null;
     if (p.speed < 0.3) {
       // Standing still: the first step after starting to walk should come quickly
-      p.travelled = Math.min(p.travelled, this.stride / 2);
+      p.traveled = Math.min(p.traveled, this.stride / 2);
       return null;
     }
-    p.travelled += d;
+    p.traveled += d;
     const sprinting = p.speed > this.sprintSpeed;
     const stride = sprinting ? this.sprintStride : this.stride;
-    if (p.travelled < stride) return null;
-    p.travelled = Math.min(p.travelled - stride, stride / 2);
+    if (p.traveled < stride) return null;
+    p.traveled = Math.min(p.traveled - stride, stride / 2);
     return { sprinting, crouching: p.speed < this.crouchSpeed, speed: p.speed };
   }
 

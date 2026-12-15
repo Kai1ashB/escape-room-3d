@@ -17,8 +17,8 @@ function setup(n = 2, t0 = 1000) {
 const ok = (r) => { assert.ok(r.ok, JSON.stringify(r)); return r; };
 const no = (r, reason) => { assert.equal(r.ok, false, JSON.stringify(r)); assert.equal(r.reason, reason); };
 
-test('map registry: Dead Heat is a noir map for 2-4, difficulty 6, 45 minutes, last in the list', () => {
-  assert.equal(MAP_IDS.at(-1), 'dead-heat');
+test('map registry: Dead Heat is a noir map for 2-4, difficulty 6, 45 minutes, after Nightbloom', () => {
+  assert.equal(MAP_IDS[MAP_IDS.indexOf('nightbloom') + 1], 'dead-heat');
   assert.equal(mapById('dead-heat').info.look, 'noir');
   assert.deepEqual([info.difficulty, info.minPlayers, info.maxPlayers, info.minutes], [6, 2, 4, 45]);
   assert.ok(info.maxPlayers <= MAX_PLAYERS);

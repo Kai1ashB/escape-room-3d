@@ -1,6 +1,6 @@
 // Small Hours, the players' side: draws Juno's bedroom from the room state, turns aiming and E
-// into actions for the host (rules.js), opens the close-ups (the zoetrope, the lift's buttons,
-// Gran's tin and album, the notes, the Night Mail's key), rides the Goods Lift, bounces you off
+// into actions for the host (rules.js), opens the close-ups (the zoetrope, the elevator's buttons,
+// Gran's tin and album, the notes, the Night Mail's key), rides the Freight Elevator, bounces you off
 // the pillow, plays the Good-Night Machine (the marble down the run, the train, the wheel, the
 // gull, the house, the groove, the latch) and brings the dawn up at the window.
 // The design is design/maps/07-small-hours.md.
@@ -36,9 +36,9 @@ const REASONS = {
   'bad-place': "That doesn't go there.",
   'already-open': "It's already open.",
   'bad-code': 'Press all four buttons.',
-  'wrong-code': 'The buttons pop back out. The lift stays put: that isn\'t how Gran pressed them.',
-  locked: 'The lift won\'t move until its buttons are pressed the right way.',
-  moving: 'The lift is moving. Wait for it.',
+  'wrong-code': 'The buttons pop back out. The elevator stays put: that isn\'t how Gran pressed them.',
+  locked: 'The elevator won\'t move until its buttons are pressed the right way.',
+  moving: 'The elevator is moving. Wait for it.',
   'already-there': "It's already here.",
   'no-lump': 'Put a lump of clay in the press first.',
   setting: 'The sugar is setting. Count to twenty.',
@@ -56,16 +56,16 @@ const REASONS = {
   finished: 'Everyone\'s safe in the chest.',
 };
 const ITEM_NOTES = {
-  pip: 'Pip: an old clay sailor, gone grey at the knees, with a crack down his side. Gran made him. He knows every one of her toys (H to ask him).',
+  pip: 'Pip: an old clay sailor, gone gray at the knees, with a crack down his side. Gran made him. He knows every one of her toys (H to ask him).',
   'lump-coin': 'A lump of clay with a coin pressed into it.',
   'lump-door': 'A lump of clay with a big front-door key pressed into it.',
   'lump-butterfly': 'A lump of clay pressed with a little key whose bow is shaped like a butterfly.',
   'sugar-key': 'A pink sugar key with a butterfly bow, hard as glass. It smells of strawberries.',
   'sugar-coin': 'A sugar coin. It looks delicious; it opens nothing.',
   'sugar-door': 'A sugar front-door key, far too big for anything here.',
-  gull: 'Gran\'s clay gull, white with grey wings, a hole in his beak just the size of a marble. He belongs on Gull Cottage\'s roof.',
+  gull: 'Gran\'s clay gull, white with gray wings, a hole in his beak just the size of a marble. He belongs on Gull Cottage\'s roof.',
   trunk: 'A little steamer trunk for the dolls\' house.', horse: 'A dolls\'-house rocking horse.', bed: 'A dolls\'-house bed.',
-  cot: 'A dolls\'-house cot, with a pink frame.', table: 'The dolls\'-house kitchen table.', dresser: 'The dolls\'-house dresser, with three plates.',
+  crib: 'A dolls\'-house crib, with a pink frame.', table: 'The dolls\'-house kitchen table.', dresser: 'The dolls\'-house dresser, with three plates.',
 };
 
 export function createMap(ctx) {
@@ -221,7 +221,7 @@ export function createMap(ctx) {
   function stateSounds(q, p) {
     if (!q.lift.open && p.lift.open) {
       play('sh-ding', m.liftPanel, { volume: 0.9 });
-      ctx.toast('Shell, moon, heart, star: the buttons stay down and the lift\'s gate swings open. Step in and ride it down', 6500);
+      ctx.toast('Shell, moon, heart, star: the buttons stay down and the elevator\'s gate swings open. Step in and ride it down', 6500);
     }
     if (q.lift.at !== p.lift.at) play('sh-lift', m.lift, { volume: 0.8 });
     if (q.act < 2 && p.act >= 2) ctx.toast('Down on the floorboards: Gran\'s toys, as big as houses · ACT 2 · GRAN\'S TOYS', 7000);
@@ -422,7 +422,7 @@ export function createMap(ctx) {
     if (!p) return;
     // The dawn at the window, and Juno's clock
     dawn();
-    // The lift: glides between the desk and the floor; it carries whoever stands in it
+    // The elevator: glides between the desk and the floor; it carries whoever stands in it
     {
       const target = p.lift.at === 'top' ? LIFT.high : LIFT.low;
       if (Math.abs(liftY - target) > 0.001) {
@@ -619,9 +619,9 @@ export function createMap(ctx) {
       case 'zoetrope': return 'E · The zoetrope (and its eight frames)';
       case 'sketchbook': return 'E · Juno\'s sketchbook';
       case 'railway': return 'E · Juno\'s drawing on the cork board';
-      case 'lift-panel': return p.lift.open ? `E · Send the lift ${p.lift.at === 'top' ? 'down' : 'up'}` : 'E · The Goods Lift\'s buttons';
-      case 'lift-call': return p.lift.open ? (p.lift.at === 'bottom' ? 'The lift is here' : 'E · Call the lift down') : 'The lift\'s call button (the lift is locked)';
-      case 'lift-cage': return p.lift.open ? `E · Ride the lift ${p.lift.at === 'top' ? 'down' : 'up'}` : 'The Goods Lift (locked)';
+      case 'lift-panel': return p.lift.open ? `E · Send the elevator ${p.lift.at === 'top' ? 'down' : 'up'}` : 'E · The Freight Elevator\'s buttons';
+      case 'lift-call': return p.lift.open ? (p.lift.at === 'bottom' ? 'The elevator is here' : 'E · Call the elevator down') : 'The elevator\'s call button (the elevator is locked)';
+      case 'lift-cage': return p.lift.open ? `E · Ride the elevator ${p.lift.at === 'top' ? 'down' : 'up'}` : 'The Freight Elevator (locked)';
       case 'press': {
         if (p.press) {
           const left = Math.ceil((p.press.at + SET_SECONDS * 1000 - now) / 1000);
@@ -719,8 +719,8 @@ export function createMap(ctx) {
       case 'lift-panel':
         if (!p.lift.open) return openLift();
         return act('lift', { to: p.lift.at === 'top' ? 'bottom' : 'top' });
-      case 'lift-call': return p.lift.open ? act('lift', { to: 'bottom' }) : ctx.toast('The call button clicks, but the lift stays at the top of the desk: it\'s locked till its buttons are pressed the right way.', 5500);
-      case 'lift-cage': return p.lift.open ? act('lift') : ctx.toast('The lift\'s gate is shut. The button panel is on its post by the desk\'s edge.');
+      case 'lift-call': return p.lift.open ? act('lift', { to: 'bottom' }) : ctx.toast('The call button clicks, but the elevator stays at the top of the desk: it\'s locked till its buttons are pressed the right way.', 5500);
+      case 'lift-cage': return p.lift.open ? act('lift') : ctx.toast('The elevator\'s gate is shut. The button panel is on its post by the desk\'s edge.');
       case 'press': {
         if (p.press) return act('open-press');
         const lump = itemAt(p, 'press');
@@ -730,7 +730,7 @@ export function createMap(ctx) {
         return openNote('Gran\'s sugar press', [STORY.press]);
       }
       case 'press-tray': { const it = itemAt(p, 'press-tray'); if (it && !held) return act('take', { item: it }); return ctx.toast(it ? REASONS['hands-full'] : 'The press\'s tray, where the sugar things come out.'); }
-      case 'sugar': return ctx.toast('A jar of sugar sticks in every colour. They melt in the warm cap of the lamp and pour into the press.', 5000);
+      case 'sugar': return ctx.toast('A jar of sugar sticks in every color. They melt in the warm cap of the lamp and pour into the press.', 5000);
       case 'flipper': return act('flip', { n: u.n });
       case 'test-run': return act('test-run');
       case 'run-tag': return openNote('A tag on the marble run', [STORY.runTag], { hand: true });
@@ -769,7 +769,7 @@ export function createMap(ctx) {
           return act('in-chest', { inside: false });
         }
         if (p.chestOpen && lidShown && held) return act('put', { place: 'chest' });
-        return openNote('Gran\'s sea chest', [STORY.chest, `Taped to it, Mum's note: "${STORY.mum}"`]);
+        return openNote('Gran\'s sea chest', [STORY.chest, `Taped to it, Mom's note: "${STORY.mom}"`]);
       }
       case 'item':
         if (!u.reachable) return;
@@ -859,7 +859,7 @@ export function createMap(ctx) {
         }, frameCanvas(f))));
         const full = order.every(Boolean);
         const view = h('div', { style: 'display:flex;justify-content:center;margin:6px 0' });
-        b.replaceChildren(h('div', { class: 'paper', textContent: 'The zoetrope\'s strip has come out of its drum: eight frames of Gran, in clay, at the Goods Lift\'s buttons. Click a loose frame, then a slot to put it there (click a full slot to take it out). Then spin the drum and watch through the slits.' }),
+        b.replaceChildren(h('div', { class: 'paper', textContent: 'The zoetrope\'s strip has come out of its drum: eight frames of Gran, in clay, at the Freight Elevator\'s buttons. Click a loose frame, then a slot to put it there (click a full slot to take it out). Then spin the drum and watch through the slits.' }),
           ...[slots, loose.length ? h('div', { textContent: 'On the desk:', style: 'text-align:center;font-weight:600' }) : null, tray,
             h('button', { type: 'button', class: 'primary', disabled: !full, textContent: full ? 'Spin the drum' : 'Fill every slot to spin it', on: { click: () => spin(order, view) } }), view].filter(Boolean));
       };
@@ -879,11 +879,11 @@ export function createMap(ctx) {
     }, 360);
   }
 
-  // The lift's buttons: press four
+  // The elevator's buttons: press four
   function openLift() {
     const pressed = [];
     play('sh-button', null, { volume: 0.4 });
-    open('The Goods Lift', (b) => {
+    open('The Freight Elevator', (b) => {
       const draw = () => {
         const row = h('div', { style: 'display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0' }, LIFT_BUTTONS.map((btn) => h('button', {
           type: 'button', style: 'margin:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px', 'aria-label': BUTTON_NAMES[btn],

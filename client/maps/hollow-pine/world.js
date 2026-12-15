@@ -8,7 +8,7 @@
 //   The yard       x  -5..5,  z -4..4    (open to the snow; hayloft up in the north-west corner)
 //   Beacon Tower   x -2.5..2.5, z -9..-4 (door south with three padlocks; stair up the east wall)
 //
-// Everything is old: logs weathered grey-brown with checks, sooty stone, rusty iron, frost.
+// Everything is old: logs weathered gray-brown with checks, sooty stone, rusty iron, frost.
 // Light comes from a few oil lamps and the cold moon.
 import * as THREE from 'three';
 import { boxBetween, interactive, canvasTexture } from '../kit.js';
@@ -71,7 +71,7 @@ export const COL = {
   wool: '#7a3b2e', woolGreen: '#3c5a44', hay: '#b39a5a', coal: '#1d1b1a', glass: '#a9c4d6', snow: '#dfe6ef', gold: '#d4a63a',
 };
 
-// World-aligned UVs for a box: textures keep one scale (metres per tile) whatever its size, and
+// World-aligned UVs for a box: textures keep one scale (meters per tile) whatever its size, and
 // logs line up from wall to wall
 function worldUV(geo, center, tile) {
   const pos = geo.attributes.position, uv = geo.attributes.uv;
@@ -106,7 +106,7 @@ export function buildWorld() {
   const FACE = { s: [0, 0, 0], n: [0, Math.PI, 0], e: [0, Math.PI / 2, 0], w: [0, -Math.PI / 2, 0], up: [-Math.PI / 2, 0, 0] };
   const place = (o, pos, face = 's', parent = root) => { o.position.set(...pos); o.rotation.set(...(Array.isArray(face) ? face : FACE[face])); return add(o, parent); };
   const mesh = (geo, material, pos, rot = [0, 0, 0], parent = root) => shade(place(new THREE.Mesh(geo, typeof material === 'string' ? plain(material) : material), pos, rot, parent));
-  // A picture drawn on a canvas (px per metre)
+  // A picture drawn on a canvas (px per meter)
   const sheet = (w, h, pos, face, draw, { ppm = 360, parent = root, transparent = false, lit = true, emissive = 0 } = {}) => {
     const t = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
     const mtl = lit ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, transparent, alphaTest: transparent ? 0.05 : 0, emissive: emissive ? '#ffffff' : '#000000', emissiveMap: emissive ? t : null, emissiveIntensity: emissive })

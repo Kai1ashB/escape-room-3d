@@ -1,16 +1,16 @@
 // Ink & Tide's pictures and surfaces, all drawn in code on canvases, in the manner of a woodblock
-// print: a few flat inks (indigo, vermilion, ochre, sage) on cream washi, sumi-black keylines,
+// print: a few flat inks (indigo, vermilion, ocher, sage) on cream washi, sumi-black keylines,
 // wave patterns and carved wood grain. The papers: Kaede's letter, the Seven Views, the pigment
 // chart, the design sketch, the blocks (carved backwards), the screen's three paintings, the
 // print as it's made, and tags. Shippori Mincho for everything.
 import { canvasTexture } from '../kit.js';
 import {
-  VIEWS, CREST_NAMES, STORY, PIGMENTS, PIGMENT_IDS, COLOUR_HEX, DESIGN_COLOURS, KEY_BLOCKS, SKETCH, BELLS, BELL_NAMES, BELL_DIRS,
-  COLOUR_BLOCKS, TIDE_MARKS, mixOf,
+  VIEWS, CREST_NAMES, STORY, PIGMENTS, PIGMENT_IDS, COLOR_HEX, DESIGN_COLORS, KEY_BLOCKS, SKETCH, BELLS, BELL_NAMES, BELL_DIRS,
+  COLOR_BLOCKS, TIDE_MARKS, mixOf,
 } from './data.js';
 
 export const PAL = {
-  paper: '#efe6d2', paperDark: '#e0d2b2', indigo: '#2c4a6e', pale: '#8fa8bf', red: '#c8402a', ochre: '#c99a3e', sage: '#8ea37a',
+  paper: '#efe6d2', paperDark: '#e0d2b2', indigo: '#2c4a6e', pale: '#8fa8bf', red: '#c8402a', ocher: '#c99a3e', sage: '#8ea37a',
   sumi: '#23201c', wood: '#a8794a', woodDark: '#7f5a36', woodPale: '#d2b088', sea: '#3d6e8a', seaPale: '#a9c3cf', pink: '#e9a3ae',
   sky: '#c9d8de', night: '#1f2b45', sand: '#dcc28c', stone: '#8d8a83', faint: 'rgba(35,32,28,0.45)',
 };
@@ -71,11 +71,11 @@ export function paragraphs(g, texts, x, y, w, h, { size = 26, color = PAL.sumi, 
 }
 
 // ---------- Paper, wood, walls ----------
-// Washi: cream paper with long soft fibres
-export function washi(g, w, h, { seed = 1, color = PAL.paper, fibres = 260 } = {}) {
+// Washi: cream paper with long soft fibers
+export function washi(g, w, h, { seed = 1, color = PAL.paper, fibers = 260 } = {}) {
   const r = seeded(seed);
   g.fillStyle = color; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < fibres; i++) {
+  for (let i = 0; i < fibers; i++) {
     const x = r() * w, y = r() * h, a = r() * Math.PI, len = 6 + r() * 26;
     g.strokeStyle = `rgba(${r() < 0.5 ? '120,100,70' : '255,255,250'},${0.08 + r() * 0.12})`; g.lineWidth = 0.8 + r();
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (r() - 0.5) * 6, y + Math.sin(a) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
@@ -85,7 +85,7 @@ export function washi(g, w, h, { seed = 1, color = PAL.paper, fibres = 260 } = {
 export function frame(g, w, h, { inset = 10, width = 4, color = PAL.sumi } = {}) {
   g.strokeStyle = color; g.lineWidth = width; g.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
 }
-// Carved wood: flat colour with grain lines cut in it, as a block would print them
+// Carved wood: flat color with grain lines cut in it, as a block would print them
 export function drawWood(g, w, h, { seed = 2, base = PAL.wood, line = PAL.woodDark, planks = 0, gap = 'rgba(35,32,28,0.75)', wave = 3 } = {}) {
   const r = seeded(seed);
   g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -122,7 +122,7 @@ export function seigaiha(g, w, h, { r = 40, ink = PAL.indigo, paper = PAL.paper,
 }
 // Plaster and paper walls: pale clay with a wooden rail and a band of waves along the bottom
 export function drawWall(g, w, h, { seed = 3, band = true } = {}) {
-  washi(g, w, h, { seed, color: '#e8dcc0', fibres: 120 });
+  washi(g, w, h, { seed, color: '#e8dcc0', fibers: 120 });
   if (band) {
     g.save(); g.beginPath(); g.rect(0, h * 0.72, w, h * 0.28); g.clip();
     g.translate(0, h * 0.72); seigaiha(g, w, h * 0.28, { r: 26, ink: PAL.pale, paper: '#e8dcc0', rings: 3 }); g.restore();
@@ -154,7 +154,7 @@ export function drawWater(g, w, h, { seed = 4 } = {}) {
     g.beginPath(); g.arc(x + s * 0.9, y - s * 0.2, s * 0.35, Math.PI, Math.PI * 2.2); g.stroke();
   }
 }
-// The evening sky: bands of colour fading into each other (bokashi), indigo at the top
+// The evening sky: bands of color fading into each other (bokashi), indigo at the top
 export function drawSky(g, w, h, { night = 0 } = {}) {
   const mix = (a, b, k) => {
     const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -289,7 +289,7 @@ export function drawView(g, w, h, view, { margin = true } = {}) {
   g.fillRect(px, horizon, pw, ph);
   g.strokeStyle = 'rgba(240,236,222,0.6)'; g.lineWidth = 2;
   for (let i = 0; i < 14; i++) { const x = px + r() * pw, y = horizon + ph * (0.05 + r() * 0.45); g.beginPath(); g.arc(x, y, 6 + r() * 6, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-  // the island, right of centre, with a little shrine gate
+  // the island, right of center, with a little shrine gate
   const ix = px + pw * 0.66, iy = horizon + ph * 0.1;
   g.fillStyle = night ? '#2f4a3a' : '#5f7d55';
   g.beginPath(); g.ellipse(ix, iy, pw * 0.13, ph * 0.06, 0, Math.PI, 0); g.fill();
@@ -351,9 +351,9 @@ function motif(g, kind, px, py, pw, ph, horizon, shore, r) {
       g.fillStyle = PAL.red; g.beginPath(); g.arc(px + pw * 0.22, py + ph * 0.17, ph * 0.08, 0, Math.PI * 2); g.fill();
       for (let i = 0; i < 4; i++) {
         const x = px + pw * (0.3 + i * 0.17), y = shore + ph * 0.09 + (i % 2) * ph * 0.03;
-        g.fillStyle = [PAL.indigo, PAL.red, PAL.indigo, PAL.ochre][i];
+        g.fillStyle = [PAL.indigo, PAL.red, PAL.indigo, PAL.ocher][i];
         g.beginPath(); g.ellipse(x, y, pw * 0.022, ph * 0.03, 0.9, 0, Math.PI * 2); g.fill();
-        g.fillStyle = PAL.ochre; g.beginPath(); g.moveTo(x - pw * 0.03, y - ph * 0.035); g.lineTo(x + pw * 0.03, y - ph * 0.035); g.lineTo(x + pw * 0.005, y - ph * 0.06); g.fill(); // straw hat
+        g.fillStyle = PAL.ocher; g.beginPath(); g.moveTo(x - pw * 0.03, y - ph * 0.035); g.lineTo(x + pw * 0.03, y - ph * 0.035); g.lineTo(x + pw * 0.005, y - ph * 0.06); g.fill(); // straw hat
         g.strokeStyle = PAL.sumi; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + ph * 0.02); g.lineTo(x - pw * 0.01, y + ph * 0.06); g.moveTo(x + pw * 0.01, y + ph * 0.02); g.lineTo(x + pw * 0.015, y + ph * 0.06); g.stroke();
         g.fillStyle = PAL.woodPale; g.fillRect(x + pw * 0.025, y + ph * 0.03, pw * 0.02, ph * 0.025); // basket
       }
@@ -460,7 +460,7 @@ export function drawDesign(g, x, y, w, h, { mirrored = false, lanterns = SKETCH.
   g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - h * 0.14); g.lineTo(bx + w * 0.07 * dir, by - h * 0.03); g.closePath(); g.stroke();
   g.restore();
 }
-// The parts of the picture each colour block is raised in (in design coordinates)
+// The parts of the picture each color block is raised in (in design coordinates)
 function region(g, part, x, y, w, h, lanterns = SKETCH.lanterns) {
   const H = h * DESIGN.horizon;
   g.beginPath();
@@ -468,21 +468,21 @@ function region(g, part, x, y, w, h, lanterns = SKETCH.lanterns) {
   if (part === 'sea') g.rect(x, y + H, w, h - H);
   if (part === 'lanterns') for (let i = 0; i < lanterns; i++) { const [lx, ly] = LANTERN_SPOTS[i]; g.rect(x + w * lx - w * 0.018, y + h * ly - h * 0.035, w * 0.036, h * 0.05); }
 }
-// The print as it's made: the layers so far, each laid down over the last (the colours mix where
+// The print as it's made: the layers so far, each laid down over the last (the colors mix where
 // they overlap, as inks do). damp: darker paper. Used for the sheet, painting B and the ending.
 export function drawPrint(g, w, h, { layers = [], damp = false, seal = false, names = '', margin = 0.06 } = {}) {
   washi(g, w, h, { seed: 31, color: damp ? '#ddd2b8' : PAL.paper });
   const x = w * margin, y = h * margin, pw = w - x * 2, ph = h - y * 2;
   g.save();
   g.beginPath(); g.rect(x, y, pw, ph); g.clip();
-  // Each part takes the colour of the inks laid on it: one ink is its own colour, two mix as the
+  // Each part takes the color of the inks laid on it: one ink is its own color, two mix as the
   // pigment chart says (anything else is mud)
-  const colours = layers.filter(([b]) => COLOUR_BLOCKS[b]);
+  const colors = layers.filter(([b]) => COLOR_BLOCKS[b]);
   for (const part of ['sky', 'sea', 'lanterns']) {
-    const inks = colours.filter(([b]) => COLOUR_BLOCKS[b].includes(part)).map(([, pig]) => pig);
+    const inks = colors.filter(([b]) => COLOR_BLOCKS[b].includes(part)).map(([, pig]) => pig);
     if (!inks.length) continue;
     const mixed = inks.length === 2 ? mixOf(...inks) : null;
-    g.fillStyle = inks.length === 1 ? PIGMENTS[inks[0]]?.colour ?? '#888' : mixed ? COLOUR_HEX[mixed] : '#5a4a3a';
+    g.fillStyle = inks.length === 1 ? PIGMENTS[inks[0]]?.color ?? '#888' : mixed ? COLOR_HEX[mixed] : '#5a4a3a';
     g.globalAlpha = inks.length === 1 ? 0.8 : 1;
     region(g, part, x, y, pw, ph); g.fill();
   }
@@ -506,12 +506,12 @@ function seigaihaIn(g, x, y, s) {
   g.strokeStyle = PAL.paper; g.lineWidth = Math.max(1.5, s / 20);
   for (const [dx, dy] of [[0.3, 0.7], [0.7, 0.7], [0.5, 0.45]]) for (let k = 1; k <= 3; k++) { g.beginPath(); g.arc(x + s * dx, y + s * dy, (s * 0.2 * k) / 3, Math.PI, 0); g.stroke(); }
 }
-// The colours the finished print should have (painting B), flat
+// The colors the finished print should have (painting B), flat
 export function drawNightPainting(g, w, h) {
   washi(g, w, h, { seed: 32 });
   const x = w * 0.04, y = h * 0.05, pw = w - x * 2, ph = h - y * 2;
   g.save(); g.beginPath(); g.rect(x, y, pw, ph); g.clip();
-  const c = (k) => COLOUR_HEX[DESIGN_COLOURS[k]];
+  const c = (k) => COLOR_HEX[DESIGN_COLORS[k]];
   region(g, 'sky', x, y, pw, ph); g.fillStyle = c('sky'); g.fill();
   region(g, 'sea', x, y, pw, ph); g.fillStyle = c('sea'); g.fill();
   region(g, 'lanterns', x, y, pw, ph); g.fillStyle = c('lanterns'); g.fill();
@@ -520,7 +520,7 @@ export function drawNightPainting(g, w, h) {
   g.strokeStyle = PAL.sumi; g.lineWidth = 5; g.strokeRect(x, y, pw, ph);
 }
 
-// ---------- The key blocks and colour blocks ----------
+// ---------- The key blocks and color blocks ----------
 // A block's carved face: the wood cut away, the lines left standing (and inked, if they are)
 export function drawKeyBlock(g, w, h, id, { ink = null } = {}) {
   const b = KEY_BLOCKS[id];
@@ -528,7 +528,7 @@ export function drawKeyBlock(g, w, h, id, { ink = null } = {}) {
   g.fillStyle = 'rgba(80,50,25,0.22)'; g.fillRect(w * 0.05, h * 0.06, w * 0.9, h * 0.88); // cut-away ground
   const variant = { lanterns: b.design === 'six-lanterns' ? 6 : SKETCH.lanterns, boat: b.design === 'boat-right' ? (SKETCH.boat === 'left' ? 'right' : 'left') : SKETCH.boat };
   // the lines a block prints come out mirrored; carved mirrored means the block shows it backwards
-  drawDesign(g, w * 0.05, h * 0.06, w * 0.9, h * 0.88, { mirrored: b.mirrored, ...variant, color: ink ? PIGMENTS[ink].colour : '#e2c193', width: Math.max(3, w / 90) });
+  drawDesign(g, w * 0.05, h * 0.06, w * 0.9, h * 0.88, { mirrored: b.mirrored, ...variant, color: ink ? PIGMENTS[ink].color : '#e2c193', width: Math.max(3, w / 90) });
   g.strokeStyle = PAL.sumi; g.lineWidth = Math.max(3, w / 80); g.strokeRect(2, 2, w - 4, h - 4);
   // the block's number, inked on its edge (written the right way round)
   const n = id.slice(-1);
@@ -537,13 +537,13 @@ export function drawKeyBlock(g, w, h, id, { ink = null } = {}) {
   write(g, n, w * 0.93, h * 0.095, { size: Math.round(h * 0.11), align: 'center', base: 'middle', weight: 800 });
 }
 const BLOCK_LABEL = { cloud: 'Cloud', wave: 'Wave', lamp: 'Lamp' };
-export function drawColourBlock(g, w, h, id, { ink = null } = {}) {
+export function drawColorBlock(g, w, h, id, { ink = null } = {}) {
   drawWood(g, w, h, { seed: 50 + id.length, base: '#b88a58', line: '#9c7244', wave: 1.5 });
   const x = w * 0.05, y = h * 0.06, pw = w * 0.9, ph = h * 0.88;
   g.fillStyle = 'rgba(80,50,25,0.3)'; g.fillRect(x, y, pw, ph);
   // the raised parts (carved backwards, so mirrored)
   g.save(); g.translate(x + pw, y); g.scale(-1, 1);
-  for (const part of COLOUR_BLOCKS[id]) { region(g, part, 0, 0, pw, ph); g.fillStyle = ink ? PIGMENTS[ink].colour : '#d8b47e'; g.fill(); g.strokeStyle = PAL.sumi; g.lineWidth = 2; g.stroke(); }
+  for (const part of COLOR_BLOCKS[id]) { region(g, part, 0, 0, pw, ph); g.fillStyle = ink ? PIGMENTS[ink].color : '#d8b47e'; g.fill(); g.strokeStyle = PAL.sumi; g.lineWidth = 2; g.stroke(); }
   g.restore();
   g.strokeStyle = PAL.sumi; g.lineWidth = Math.max(3, w / 80); g.strokeRect(2, 2, w - 4, h - 4);
   g.fillStyle = PAL.paper; g.fillRect(w * 0.03, h * 0.02, w * 0.3, h * 0.14);
@@ -567,7 +567,7 @@ export function drawLetter(g, w, h) {
   write(g, '楓', w * 0.83, h * 0.85 + w * 0.05, { size: Math.round(w * 0.075), color: PAL.paper, align: 'center', base: 'middle', weight: 800 });
 }
 export function drawTag(g, w, h, text, { seed = 7 } = {}) {
-  washi(g, w, h, { seed, fibres: 60 });
+  washi(g, w, h, { seed, fibers: 60 });
   g.strokeStyle = PAL.sumi; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8);
   g.fillStyle = PAL.red; g.beginPath(); g.arc(w * 0.08, h / 2, Math.min(w, h) * 0.06, 0, Math.PI * 2); g.fill();
   paragraphs(g, [text], w * 0.16, h * 0.12, w * 0.78, h * 0.76, { size: Math.round(h * 0.2), weight: 700 });
@@ -604,11 +604,11 @@ export function drawChart(g, w, h) {
   rows.forEach(([top, under, out], i) => {
     const yy = sy + i * (sh + h * 0.025);
     const sx = w * 0.06;
-    g.fillStyle = PIGMENTS[top].colour; g.fillRect(sx, yy, sw, sh);
+    g.fillStyle = PIGMENTS[top].color; g.fillRect(sx, yy, sw, sh);
     write(g, 'over', sx + sw + w * 0.04, yy + sh / 2, { size: Math.round(sh * 0.4), align: 'center', base: 'middle' });
-    g.fillStyle = PIGMENTS[under].colour; g.fillRect(sx + sw + w * 0.08, yy, sw, sh);
+    g.fillStyle = PIGMENTS[under].color; g.fillRect(sx + sw + w * 0.08, yy, sw, sh);
     write(g, '=', sx + sw * 2 + w * 0.11, yy + sh / 2, { size: Math.round(sh * 0.6), align: 'center', base: 'middle' });
-    g.fillStyle = COLOUR_HEX[out]; g.fillRect(sx + sw * 2 + w * 0.14, yy, sw, sh);
+    g.fillStyle = COLOR_HEX[out]; g.fillRect(sx + sw * 2 + w * 0.14, yy, sw, sh);
     g.strokeStyle = PAL.sumi; g.lineWidth = 2;
     for (const k of [0, 1, 2]) g.strokeRect(sx + k * (sw + w * 0.07) + (k === 2 ? w * 0.0 : 0) + (k === 1 ? w * 0.01 : 0) + (k === 2 ? w * 0.0 : 0), yy, 0, 0);
     g.strokeRect(sx, yy, sw, sh); g.strokeRect(sx + sw + w * 0.08, yy, sw, sh); g.strokeRect(sx + sw * 2 + w * 0.14, yy, sw, sh);
@@ -661,7 +661,7 @@ export function drawBellTower(g, cx, base, s, bell) {
     case 'lighthouse':
       g.fillStyle = PAL.paper; g.beginPath(); g.moveTo(-s * 0.12, 0); g.lineTo(-s * 0.07, -s * 0.75); g.lineTo(s * 0.07, -s * 0.75); g.lineTo(s * 0.12, 0); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = PAL.red; for (const k of [0.2, 0.45]) g.fillRect(-s * 0.11 + k * s * 0.05, -s * (k + 0.1), s * 0.22 - k * s * 0.1, s * 0.1);
-      g.fillStyle = PAL.ochre; g.fillRect(-s * 0.08, -s * 0.92, s * 0.16, s * 0.17); g.strokeRect(-s * 0.08, -s * 0.92, s * 0.16, s * 0.17);
+      g.fillStyle = PAL.ocher; g.fillRect(-s * 0.08, -s * 0.92, s * 0.16, s * 0.17); g.strokeRect(-s * 0.08, -s * 0.92, s * 0.16, s * 0.17);
       g.fillStyle = PAL.sumi; g.beginPath(); g.moveTo(-s * 0.1, -s * 0.92); g.lineTo(0, -s); g.lineTo(s * 0.1, -s * 0.92); g.fill();
       break;
     case 'temple':
@@ -671,18 +671,18 @@ export function drawBellTower(g, cx, base, s, bell) {
       for (const [yy, ww] of [[-0.55, 0.26], [-0.75, 0.2]]) { g.beginPath(); g.moveTo(-s * ww, s * yy); g.lineTo(0, s * (yy - 0.15)); g.lineTo(s * ww, s * yy); g.fill(); }
       g.fillRect(-s * 0.06, -s * 0.75, s * 0.12, s * 0.2);
       break;
-    case 'harbour':
+    case 'harbor':
       g.fillStyle = PAL.woodDark; g.fillRect(-s * 0.35, -s * 0.12, s * 0.7, s * 0.12); g.strokeRect(-s * 0.35, -s * 0.12, s * 0.7, s * 0.12);
       g.fillRect(-s * 0.03, -s * 0.7, s * 0.06, s * 0.6);
       g.fillStyle = PAL.paper; g.fillRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.18); g.strokeRect(-s * 0.15, -s * 0.66, s * 0.3, s * 0.18);
-      g.fillStyle = PAL.ochre; g.beginPath(); g.arc(0, -s * 0.75, s * 0.06, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = PAL.ocher; g.beginPath(); g.arc(0, -s * 0.75, s * 0.06, 0, Math.PI * 2); g.fill(); g.stroke();
       break;
     case 'pine':
       g.fillStyle = PAL.sand; g.beginPath(); g.ellipse(0, 0, s * 0.42, s * 0.1, 0, Math.PI, 0); g.fill();
       g.fillStyle = PAL.woodDark; g.beginPath(); g.moveTo(-s * 0.03, 0); g.quadraticCurveTo(s * 0.1, -s * 0.4, -s * 0.05, -s * 0.75); g.lineTo(s * 0.02, -s * 0.75); g.quadraticCurveTo(s * 0.16, -s * 0.4, s * 0.04, 0); g.fill();
       g.fillStyle = '#3f6a46';
       for (const [dx, dy, r] of [[-0.18, -0.62, 0.2], [0.14, -0.72, 0.17], [-0.02, -0.86, 0.15], [0.2, -0.5, 0.14]]) { g.beginPath(); g.ellipse(s * dx, s * dy, s * r, s * r * 0.4, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
-      g.fillStyle = PAL.ochre; g.fillRect(-s * 0.04, -s * 0.38, s * 0.08, s * 0.1);
+      g.fillStyle = PAL.ocher; g.fillRect(-s * 0.04, -s * 0.38, s * 0.08, s * 0.1);
       break;
   }
   g.restore();
@@ -704,7 +704,7 @@ export function drawRoomPainting(g, w, h) {
   g.fillStyle = PAL.wood; g.fillRect(sx, sy, sw, ph * 0.035); g.strokeRect(sx, sy, sw, ph * 0.035);
   PIGMENT_IDS.forEach((id, i) => {
     const jx = sx + (sw * (i + 0.5)) / PIGMENT_IDS.length, jw = sw * 0.075, jh = ph * 0.17;
-    g.fillStyle = PIGMENTS[id].colour;
+    g.fillStyle = PIGMENTS[id].color;
     g.beginPath(); g.moveTo(jx - jw / 2, sy); g.lineTo(jx - jw / 2, sy - jh * 0.8); g.quadraticCurveTo(jx - jw / 2, sy - jh, jx, sy - jh); g.quadraticCurveTo(jx + jw / 2, sy - jh, jx + jw / 2, sy - jh * 0.8); g.lineTo(jx + jw / 2, sy); g.closePath(); g.fill();
     g.lineWidth = 3; g.strokeStyle = PAL.sumi; g.stroke();
     if (id === 'indigo') { // a little brass key painted on it

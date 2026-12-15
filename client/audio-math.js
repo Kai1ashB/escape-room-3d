@@ -2,7 +2,7 @@
 // from a camera, and the distance model the engine uses for positional sounds.
 
 // The distance model for positional sounds (Web Audio "inverse" model). A sound is at full
-// volume within refDistance metres and halves in level each time the distance doubles, so
+// volume within refDistance meters and halves in level each time the distance doubles, so
 // something across the 8 m room is still audible but clearly far away.
 export const SPATIAL_DEFAULTS = Object.freeze({ refDistance: 1.5, maxDistance: 30, rolloffFactor: 1 });
 

@@ -142,7 +142,7 @@ export function buildRustic({ scene, renderer }) {
   const mapFace = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), std({ map: mapTex, roughness: 1 })); mapFace.position.z = 0.03; mapFrame.add(mapFace);
   mapFrame.position.set(LAYOUT.painting.pos[0] - 0.18, 1.7, -1); mapFrame.rotation.y = -Math.PI / 2; scene.add(mapFrame);
 
-  // Explorers: coloured bodies with a hat, a backpack and friendly eyes
+  // Explorers: colored bodies with a hat, a backpack and friendly eyes
   const hatMat = std({ color: '#c8a165' }); const bandMat = std({ color: '#6b4226' });
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();

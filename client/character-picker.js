@@ -1,5 +1,5 @@
 // Character UI: the picker in the lobby and the "Character" section of the pause menu.
-// A player picks a character (colour) and, optionally, one accessory to wear (a scarf, a
+// A player picks a character (color) and, optionally, one accessory to wear (a scarf, a
 // monocle, ...), with a live preview of their blob.
 //
 // Both choices are remembered in localStorage and sent with the join message; in game,
@@ -35,7 +35,7 @@ function saveAccessory(id) {
 // portraits and the preview are drawn in that map's style, as the player will look there
 const currentLook = () => document.body.dataset.look || 'lofi';
 
-// Plain portraits of each character, drawn once per look (falls back to the colour dot)
+// Plain portraits of each character, drawn once per look (falls back to the color dot)
 const portraits = new Map();
 function portraitFor(id, look = currentLook()) {
   if (!portraits.has(look)) portraits.set(look, {});

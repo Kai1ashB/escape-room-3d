@@ -29,9 +29,9 @@ export const HOUSES = [
 ];
 export const LETTERS = {
   'letter-thimble': { to: 'Miss Thimble', house: 1 },
-  'letter-bramble': { to: 'Mrs Bramble', house: 2 },
+  'letter-bramble': { to: 'Mrs. Bramble', house: 2 },
   'letter-hoot': { to: 'Professor Hoot', house: 3 },
-  'letter-wick': { to: 'Mr Wick', house: 4 },
+  'letter-wick': { to: 'Mr. Wick', house: 4 },
 };
 export const LETTER_IDS = Object.keys(LETTERS);
 export const LINE_BIRDS = 2; // on the washing line: not roofs
@@ -62,9 +62,9 @@ export const ITEMS = {
   scissors: { name: 'paper scissors', home: 'basket', note: 'Little paper scissors, for the solid lines marked with scissors: those are the lines that cut.' },
   'paper-key': { name: 'paper key', home: 'card', note: 'A key cut from the punch-out card.' },
   'letter-thimble': { name: 'letter to Miss Thimble', home: 'post-bag', note: 'A letter addressed in round handwriting: "Miss Thimble". No house number.' },
-  'letter-bramble': { name: 'letter to Mrs Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs Bramble". No house number.' },
+  'letter-bramble': { name: 'letter to Mrs. Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs. Bramble". No house number.' },
   'letter-hoot': { name: 'letter to Professor Hoot', home: 'post-bag', note: 'A letter with a feather stamp: "Professor Hoot". No house number.' },
-  'letter-wick': { name: 'letter to Mr Wick', home: 'post-bag', note: 'A letter with a wax seal: "Mr Wick". No house number.' },
+  'letter-wick': { name: 'letter to Mr. Wick', home: 'post-bag', note: 'A letter with a wax seal: "Mr. Wick". No house number.' },
   'hoot-reply': { name: 'reply from Professor Hoot', home: 'letterbox-3', note: '' },
   'moon-paper': { name: 'silver moon paper', home: 'tower', note: 'A square of silver paper, printed very faintly with six lettered lines, A to F.' },
   diagram: { name: 'fold diagram', home: 'tower', note: 'Four strips torn from the moon-maker\'s notes, shuffled.' },
@@ -77,7 +77,7 @@ export const STORY = {
   letter: [
     'Psst. Reader. Down here, by your shoe.',
     'A moth got onto the shelf last night and nibbled the moon clean out of the last page. Now the story can\'t end, the fox can\'t sleep, and the book won\'t close (with you in it).',
-    'Everything you need is in here. Lift the flaps. Pull the tabs. And mind the lines printed on the paper: a solid line marked with scissors is for cutting. Fold lines are never solid: dashes fold towards you (a valley), and dash-and-dot folds away (a mountain).',
+    'Everything you need is in here. Lift the flaps. Pull the tabs. And mind the lines printed on the paper: a solid line marked with scissors is for cutting. Fold lines are never solid: dashes fold toward you (a valley), and dash-and-dot folds away (a mountain).',
     'Help the fox find the moon-maker, fold a new moon, and write the last line. Then the book closes, and you\'re back in bed.',
     'Yours, from the spine · the Bookworm (I can help if you get stuck: just ask me)',
   ],
@@ -88,14 +88,14 @@ export const STORY = {
   ],
   page2: [
     'So the fox went to the village, where everybody knew everybody, and nobody\'s house had a number.',
-    'The post had come, but the postman had gone home with a cold. "If I deliver the letters," said the fox, "someone will help me."',
+    'The mail had come, but the mailman had gone home with a cold. "If I deliver the letters," said the fox, "someone will help me."',
   ],
   news: [
     'VILLAGE NEWS',
-    'Mrs Bramble\'s bread is the best in the book. Her door is the colour of butter, of course.',
-    'Miss Thimble pops next door to Mrs Bramble\'s every morning for a fresh roll.',
+    'Mrs. Bramble\'s bread is the best in the book. Her door is the color of butter, of course.',
+    'Miss Thimble pops next door to Mrs. Bramble\'s every morning for a fresh roll.',
     'Professor Hoot won\'t live anywhere without a round window to watch the sky from.',
-    'Mr Wick keeps his candles as far from the bakery ovens as the lane allows.',
+    'Mr. Wick keeps his candles as far from the bakery ovens as the lane allows.',
   ],
   reply: [
     'Dear little fox,',
@@ -126,10 +126,10 @@ export const HINT_PUZZLES = [
     'Through the paper, everything is the wrong way round: the key you need is the mirror image of the keyhole you see.',
     'Cut out key 2 and use it on the gate.',
   ] },
-  { id: 'post', name: 'The post', hints: [
+  { id: 'post', name: 'The mail', hints: [
     'Read the Village News on the noticeboard and look closely at each house: doors, chimneys, windows.',
-    'The yellow door is Mrs Bramble\'s. The round window is Professor Hoot\'s. Miss Thimble lives next door to the baker, and Mr Wick as far from her as he can.',
-    'West to east: Miss Thimble 1 (red), Mrs Bramble 2 (yellow), Professor Hoot 3 (blue), Mr Wick 4 (green).',
+    'The yellow door is Mrs. Bramble\'s. The round window is Professor Hoot\'s. Miss Thimble lives next door to the baker, and Mr. Wick as far from her as he can.',
+    'West to east: Miss Thimble 1 (red), Mrs. Bramble 2 (yellow), Professor Hoot 3 (blue), Mr. Wick 4 (green).',
   ] },
   { id: 'clock', name: 'The tower clock', hints: [
     'Professor Hoot\'s reply tells you how to work out moonrise. Count carefully, and only what he asks for.',

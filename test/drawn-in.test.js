@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRoom, addPlayer, removePlayer, interact } from '../client/rooms.js';
 import { availableHints, heldBy, skipTo, info, itemsAt, doorOpen } from '../client/maps/drawn-in/rules.js';
 import {
-  FEATURES, MODEL_SCALE, PLAN_SCALE, DOOR_A, DOOR_B, onModel, onPlan, KEY_CELL, PENCIL_CELLS, cellAt, cellCentre, roomAt,
+  FEATURES, MODEL_SCALE, PLAN_SCALE, DOOR_A, DOOR_B, onModel, onPlan, KEY_CELL, PENCIL_CELLS, cellAt, cellCenter, roomAt,
   GEAR_RACK, PEG_RADII, GEAR_ANSWER, RISER, RISERS, GALLERY_HEIGHT, DATE, DATE_TEXT, HOLD_SECONDS, NOTES, STORY, HINT_PUZZLES,
   clockText, ITEMS,
 } from '../client/maps/drawn-in/data.js';
@@ -40,9 +40,9 @@ test('the answers in the data hang together', () => {
   assert.notEqual(DOOR_A, DOOR_B, 'the two doors are different widths');
   assert.notEqual(onModel(f['door-a']) * PLAN_SCALE, DOOR_A, 'using the wrong scale gives a wrong answer');
   // Grid: the inked cross is in the Hall, the pencil ones are too, and they're all different
-  for (const cell of [KEY_CELL, ...PENCIL_CELLS]) assert.equal(roomAt(...cellCentre(cell)), 'hall', cell);
+  for (const cell of [KEY_CELL, ...PENCIL_CELLS]) assert.equal(roomAt(...cellCenter(cell)), 'hall', cell);
   assert.equal(new Set([KEY_CELL, ...PENCIL_CELLS]).size, 3);
-  assert.equal(cellAt(...cellCentre(KEY_CELL)), KEY_CELL);
+  assert.equal(cellAt(...cellCenter(KEY_CELL)), KEY_CELL);
   assert.equal(cellAt(-5, -5), 'A1');
   assert.equal(cellAt(4.99, 4.99), 'J10');
   assert.equal(cellAt(5.2, 0), null);
@@ -284,7 +284,7 @@ test('the house is built to the numbers on the drawings', async () => {
   assert.ok(W.STAIR.rise <= 0.35, 'each riser is a step you can walk up');
   assert.ok(W.LANDING_Z < 5 - 0.5, 'room for a landing at the top');
   // the key's cell is open floor in the Hall
-  const [kx, kz] = D.cellCentre(D.KEY_CELL);
+  const [kx, kz] = D.cellCenter(D.KEY_CELL);
   assert.equal(D.roomAt(kx, kz), 'hall');
 });
 

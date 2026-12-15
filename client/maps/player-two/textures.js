@@ -294,7 +294,7 @@ export function drawClawFront(g, w, h, claw) {
   void CLAW_ROWS;
 }
 
-// The STARFALL Cup '88 poster: the pilots alphabetically, with their squad's colour and symbol
+// The STARFALL Cup '88 poster: the pilots alphabetically, with their squad's color and symbol
 export function drawPoster(g, w, h) {
   g.fillStyle = PAL.navy; g.fillRect(0, 0, w, h);
   g.fillStyle = PAL.yellow; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4);

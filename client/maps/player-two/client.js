@@ -55,8 +55,8 @@ export function createMap(ctx) {
 
   // ---------- Light: a sky-blue fill, and one straight-down light per floor for crisp shadows ----------
   root.add(new THREE.HemisphereLight('#e9e6ff', '#3b3f72', 1.7));
-  const floorLight = (y, depth, colour) => {
-    const l = new THREE.DirectionalLight(colour, 1.1);
+  const floorLight = (y, depth, color) => {
+    const l = new THREE.DirectionalLight(color, 1.1);
     l.position.set(0.5, y, -3);
     l.target.position.set(0.5, y - 1, -3);
     l.castShadow = true;
@@ -262,7 +262,7 @@ export function createMap(ctx) {
     }
     // Spinning reels and blinking lights
     if (p?.won || t < thinkUntil) for (const r of m.reels) r.rotation.y += dt * (p?.won ? 2.5 : 1.2);
-    m.blinken.forEach((led, i) => led.material.color.copy(led.userData.colour).multiplyScalar(Math.sin(t * (1.3 + (i % 5) * 0.7) + i) > 0.2 ? 1 : 0.2));
+    m.blinken.forEach((led, i) => led.material.color.copy(led.userData.color).multiplyScalar(Math.sin(t * (1.3 + (i % 5) * 0.7) + i) > 0.2 ? 1 : 0.2));
     for (const [i, led] of m.coreLeds.entries()) led.visible = Math.sin(t * (0.8 + (i % 7) * 0.5) + i * 1.7) > -0.3;
     // Slower: screens, clock, monitor
     slowTick += dt;
@@ -639,7 +639,7 @@ export function createMap(ctx) {
       const controls = h('div', { class: 'row-buttons' },
         h('button', { type: 'button', textContent: '◀', title: 'left (A)', on: { click: () => move(-1, 0) } }),
         h('button', { type: 'button', textContent: '▲ in', title: 'in, away from you (W)', on: { click: () => move(0, 1) } }),
-        h('button', { type: 'button', textContent: '▼ out', title: 'out, towards you (S)', on: { click: () => move(0, -1) } }),
+        h('button', { type: 'button', textContent: '▼ out', title: 'out, toward you (S)', on: { click: () => move(0, -1) } }),
         h('button', { type: 'button', textContent: '▶', title: 'right (D)', on: { click: () => move(1, 0) } }),
       );
       const drop = h('button', { type: 'button', class: 'primary', textContent: 'DROP', on: { click: () => doDrop() } });
@@ -745,7 +745,7 @@ export function createMap(ctx) {
     const item = ITEMS[id];
     if (item.disk) {
       const d = diskById(item.disk);
-      return open(item.name, (b) => b.append(h('div', { class: 'paper', textContent: `A 3½-inch floppy disk with a ${d.name} label in ${d.symbol} colours.\nHandwritten on it: SECTOR 8 · ${d.name}` })));
+      return open(item.name, (b) => b.append(h('div', { class: 'paper', textContent: `A 3½-inch floppy disk with a ${d.name} label in ${d.symbol} colors.\nHandwritten on it: SECTOR 8 · ${d.name}` })));
     }
     return open(item.name, (b) => b.append(h('div', { class: 'paper', textContent: item.note ?? item.name })));
   }
@@ -753,7 +753,7 @@ export function createMap(ctx) {
   // ---------- The carryable things ----------
   function makeItem(id) {
     const g = new THREE.Group();
-    const s = (geo, colour, pos) => { const o = new THREE.Mesh(geo, lambert(colour)); o.position.set(...pos); o.castShadow = true; g.add(o); return o; };
+    const s = (geo, color, pos) => { const o = new THREE.Mesh(geo, lambert(color)); o.position.set(...pos); o.castShadow = true; g.add(o); return o; };
     const item = ITEMS[id];
     if (item.disk) {
       const d = diskById(item.disk);

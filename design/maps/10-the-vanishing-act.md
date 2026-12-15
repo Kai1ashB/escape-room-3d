@@ -2,13 +2,13 @@
 
 | | |
 | --- | --- |
-| **Look** | Art Deco Gilt (`design/style-explore/sheets/sheet-deco.png`): black lacquer and gold, marble chevron floors, sunburst panels, stepped gold mouldings, ring-collared porcelain players, a gold-on-black page theme with Limelight headings |
+| **Look** | Art Deco Gilt (`design/style-explore/sheets/sheet-deco.png`): black lacquer and gold, marble chevron floors, sunburst panels, stepped gold moldings, ring-collared porcelain players, a gold-on-black page theme with Limelight headings |
 | **Players** | 3 to 6 (minimum 3) |
 | **Difficulty** | **7.5 / 10** |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 60 to 70 for first-timers |
 | **Status** | Approved (name, 3 to 6 players, twelve tricks). Being built. |
 
-> You're the audience volunteers. The Marvellous Mirabel, the greatest illusionist in London,
+> You're the audience volunteers. The Marvelous Mirabel, the greatest illusionist in London,
 > called you up on stage, sat you in her golden cage, waved a silk over it and the floor
 > dropped. Ta-da: you've vanished, and you're sitting on a mattress under the stage. Now
 > comes the hard part. To finish the trick you have to *reappear* in the cage, and only Mirabel
@@ -24,23 +24,23 @@
 | Drawn In | escape an unfinished blueprint | the archive van | measuring, drawing, inking |
 | Paper Moon | finish a pop-up story (solo) | a clock | flaps, letters, folding |
 | Hollow Pine | snowbound; signal a coach | the coach's distance | split buildings, a forge, weighing, a hoist |
-| Ink & Tide | a master's final exam | the tide | reading pictures, colour mixing, bells, a print relay |
+| Ink & Tide | a master's final exam | the tide | reading pictures, color mixing, bells, a print relay |
 | Small Hours | get into the one box that moves house (solo+) | dawn at the window | a zoetrope, a marble run, a toy railway, bouncing on a bed |
-| Nightbloom | light a lamp nobody has seen lit | a flower that opens for one night | torches and coloured glass |
+| Nightbloom | light a lamp nobody has seen lit | a flower that opens for one night | flashlights and colored glass |
 | Dead Heat | name who knocked out a columnist, with what, and when | the hotel's last ice melting | statements dealt between players, prints, a darkroom, a typed report |
 | **The Vanishing Act** | **you are the trick: reappear on stage** | **how many tricks Mirabel has left to stall with** | **a code hidden in a speech, a picture you only see from one spot, a stacked deck of cards, a trunk that swaps two people, and the cage itself** |
 
 It's the first map whose goal is to **get out** (every other map gives you a job to finish),
 the first where the **timer is a person** stalling for you, the first where a clue arrives as
-**speech** you have to decode, and the first set in a theatre.
+**speech** you have to decode, and the first set in a theater.
 
 ---
 
 ## The story
 
-London, a Saturday matinee in March 1931, at the brand-new Aurum Theatre on the Strand: black
+London, a Saturday matinee in March 1931, at the brand-new Aurum Theater on the Strand: black
 lacquer, gold sunbursts and a proscenium like the rising sun. Top of the bill is **the
-Marvellous Mirabel** (Mirabel Okafor-Hale, 61, kind, a terrible punster) and her stage
+Marvelous Mirabel** (Mirabel Okafor-Hale, 61, kind, a terrible punster) and her stage
 manager **Henri**, who has worked her trapdoors for thirty years.
 
 Her famous closer is **the Vanishing Volunteers**: she calls people up from the audience, sits
@@ -75,7 +75,7 @@ Henri's **cue light**. Then on her next "Ta-da!" the silk comes off the cage and
 
 A compact, layered backstage: one shared start, with rooms opening one after another as you
 work out each of Mirabel's tricks. It's all indoors, lit by gold work lights and bulb-ringed
-mirrors (not dark, no torches).
+mirrors (not dark, no flashlights).
 
 ```
             ┌──────────── STAGE (seen, never walked) ────────────┐
@@ -134,7 +134,7 @@ that's "the card the volunteer always picks", and it's the setting for the cage 
 ### 5 · Henri's cues
 
 Henri's chalkboard of cues under the stage lists the revolve's marks in degrees and the cue light
-colours, half rubbed out. Mirabel's last coded line tells you which mark tonight's finale uses.
+colors, half rubbed out. Mirabel's last coded line tells you which mark tonight's finale uses.
 One player cranks the revolve (the gearwheel shows the degrees), one gets everyone into the
 compartment, one stands at the prompt corner for the cue light. Wrong mark: the audience sees an
 empty cage spin by and laughs ("A little *too* vanished!"), and Mirabel buys one more trick.
@@ -171,14 +171,14 @@ lift you ride up and down. It was dropped.
 | Drawn In | a trapdoor in the floor | In Drawn In you lift a floorboard to find a key; here the trap is how you arrived and is never opened. No drawing or measuring. |
 | Paper Moon | seeing a word only a certain way (mirror text) | Mirror text is reading reversed letters; here you find the one spot in a 3D room where streaks become a picture. No letters to deliver, no flaps. |
 | Hollow Pine | a crank and gears | The revolve is a turntable set to a mark, not a forge, a hoist or a weight. Indoors, warm, no snow, no split start. |
-| Ink & Tide | reading a picture; listening (the bells); a puzzle box | No puzzle box. The picture only appears from one spot (it isn't a print to read). Mirabel's lines are words in a code, not the timing of bells across water. No colour mixing. |
+| Ink & Tide | reading a picture; listening (the bells); a puzzle box | No puzzle box. The picture only appears from one spot (it isn't a print to read). Mirabel's lines are words in a code, not the timing of bells across water. No color mixing. |
 | Small Hours | props that look like toys | Stage props are only scenery; nothing is wound up, rolled or set off. No lift, no train, no miniature. |
-| Nightbloom | lining things up by line of sight; ornate early-20th-century decor | Nightbloom lines beams up through glass panes; here nothing is lit and you move yourself, not a pane. Lit and warm, no torches. Black lacquer and gold, not teal glass and verdigris. |
-| Dead Heat | cards (fingerprint cards); a 20th-century city; a lot of reading | Playing cards in a stacking rule, not fingerprint cards. London 1931 in the afternoon, not Bay City 1951 at night. No crime, no culprit, no report. Closest point: both are in a big 20th-century city building; the theatre, the era, the time of day and the look are all different. |
+| Nightbloom | lining things up by line of sight; ornate early-20th-century decor | Nightbloom lines beams up through glass panes; here nothing is lit and you move yourself, not a pane. Lit and warm, no flashlights. Black lacquer and gold, not teal glass and verdigris. |
+| Dead Heat | cards (fingerprint cards); a 20th-century city; a lot of reading | Playing cards in a stacking rule, not fingerprint cards. London 1931 in the afternoon, not Bay City 1951 at night. No crime, no culprit, no report. Closest point: both are in a big 20th-century city building; the theater, the era, the time of day and the look are all different. |
 
 Player count and difficulty: 3 to 6 is a new range (Hollow Pine and Ink & Tide start at 3 but go
 to 8; Golden Hour, Player Two and Drawn In end at 6 but start at 2) and 7.5 is a new rating, between Player Two and Small Hours (7) and Golden Hour and
 Ink & Tide (8).
 
 New to the game: a goal of getting out, a person as the timer, spoken clues in a code, a
-viewpoint puzzle in 3D, playing cards, a two-person swap, a theatre, London, the 1930s.
+viewpoint puzzle in 3D, playing cards, a two-person swap, a theater, London, the 1930s.

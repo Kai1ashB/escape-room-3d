@@ -2,14 +2,14 @@
 
 | | |
 | --- | --- |
-| **Look** | Candy Clay Toybox, polished (`design/style-explore/sheets/sheet-clay.png` was the first sketch): soft modelling clay with thumbprints and tool marks, rounded everything, warm lamp light, soft contact shadows, a little tilt-shift blur so the room reads as a miniature |
+| **Look** | Candy Clay Toybox, polished (`design/style-explore/sheets/sheet-clay.png` was the first sketch): soft modeling clay with thumbprints and tool marks, rounded everything, warm lamp light, soft contact shadows, a little tilt-shift blur so the room reads as a miniature |
 | **Players** | 1 to 6 (made to be played alone; friends split the toys between them) |
 | **Difficulty** | **7 / 10** |
 | **Time** | about 40 minutes for a team that's good at escape rooms; 55 to 60 alone or for first-timers |
 | **Status** | Built. Playable from the lobby's map list. Timings still need real playtests. |
 
 > A puzzle about a room full of toys that all turn out to be one machine. Every toy in the
-> room was made by the same toymaker, and each one has a secret: a zoetrope, a sugar mould, a
+> room was made by the same toymaker, and each one has a secret: a zoetrope, a sugar mold, a
 > marble run, a wind-up train, a dolls' house. Fix each one, then set them off together. Nothing
 > needs outside knowledge: the room's own notes, drawings and photos explain every rule.
 
@@ -24,8 +24,8 @@
 | Drawn In | escape an unfinished blueprint | the archive van | measuring, drawing, inking |
 | Paper Moon | finish a pop-up story (solo) | a clock | flaps, letters, folding |
 | Hollow Pine | snowbound; signal a coach | the coach's distance | split buildings, a forge, weighing, a hoist |
-| Ink & Tide | a master's final exam | the tide on a pillar | reading pictures, a blind-turned screen, colour mixing, bells, a print relay |
-| **Small Hours** | **toys packing themselves into the one box that moves house** | **dawn at the window: the sky greys, then the first birds** | **a zoetrope, a sugar-cast key, a marble run's flippers, a wind-up train's points and turns, a dolls' house set as an old photo shows, bouncing on a bed, a chain-reaction machine** |
+| Ink & Tide | a master's final exam | the tide on a pillar | reading pictures, a blind-turned screen, color mixing, bells, a print relay |
+| **Small Hours** | **toys packing themselves into the one box that moves house** | **dawn at the window: the sky grays, then the first birds** | **a zoetrope, a sugar-cast key, a marble run's flippers, a wind-up train's points and turns, a dolls' house set as an old photo shows, bouncing on a bed, a chain-reaction machine** |
 
 The players are small: about the size of a hand. The room is an ordinary child's bedroom, so the
 desk is a cliff, the bed is a soft hill and the dolls' house is a house you can walk through.
@@ -50,10 +50,10 @@ way, which Gran never got round to showing Juno.
 Tonight Juno sat at her desk long after bedtime with the very last of Gran's clay, an old tin
 marked *GOOD CLAY · for things you want to keep*, and made six small figures (**you**), lined
 them up by the lamp, and fell asleep with her head on her arms. Dad carried her to bed. The lid
-of the chest dropped shut. On the chest, Mum's note:
+of the chest dropped shut. On the chest, Mom's note:
 
 > *"Juno: whatever's IN the chest by morning comes with us. Everything on the desk goes in the
-> jumble bag. Love you. Mum x"*
+> jumble bag. Love you. Mom x"*
 
 At three in the morning, in the small hours, the figures wake. Inside the tin's lid, in Gran's
 hand:
@@ -82,13 +82,13 @@ where Gran left it.
 
 ### Why it works alone (and how it scales to six)
 
-Nothing needs two people at once: one figure can do it all, riding the lift up and down. With
+Nothing needs two people at once: one figure can do it all, riding the elevator up and down. With
 more players the toys split naturally: one on the desk, one on the run, one at the train, one in
 the cottage, one bouncing for the gull. With a group, someone reading the photo album while
 someone else moves the furniture is much faster than one person running between them.
 
 **The timer is the dawn.** The window shows the sky over the rooftops, and the HUD names it:
-*DEEP NIGHT*, *THE SMALL HOURS*, *FIRST GREY*, *FIRST BIRDS*, *DAWN*. After about 45 minutes Juno's
+*DEEP NIGHT*, *THE SMALL HOURS*, *FIRST GRAY*, *FIRST BIRDS*, *DAWN*. After about 45 minutes Juno's
 alarm goes off. The game carries on (Juno sleeps through her alarm, as she always does), and the
 end card says whether you were packed before it rang.
 
@@ -136,7 +136,7 @@ North is the window.
 - **The Desk** (north-west, its top at height 6). Everyone starts here, lined up by the
   **mushroom lamp** (with its pull cord). Gran's **tin** (the plan, the good-clay note), the
   **zoetrope**, Gran's toy **sugar press** with three **lumps of clay** and a jar of sugar
-  sticks, Juno's **sketchbook**, a **cork board** with Mum's list, and the **Goods Lift**, a toy
+  sticks, Juno's **sketchbook**, a **cork board** with Mom's list, and the **Freight Elevator**, a toy
   lift Gran built from the desk to the floor (four buttons: moon, star, shell, heart).
 - **The Floor.** A round rag rug with the **Night Mail**'s track: the wind-up engine and its
   wagon, two sets of **points** (with levers), stations and **lamp posts** along the line,
@@ -148,13 +148,13 @@ North is the window.
   A **test button** sends Gran's spare marble down the run on its own.
 - **The Bookshelf** next to it, with Gran's **photo album** on the bottom shelf.
 - **Gull Cottage**, Gran's dolls' house, against the south wall: a copy of her real cottage, big
-  enough to walk through. Parlour and kitchen downstairs, bedroom upstairs, an attic under the
-  roof. The parlour has a **music box**; the waterwheel just east of the cottage lifts marbles to
+  enough to walk through. Parlor and kitchen downstairs, bedroom upstairs, an attic under the
+  roof. The parlor has a **music box**; the waterwheel just east of the cottage lifts marbles to
   the roof, where the **gull's perch** is empty. Toy blocks stacked outside its west wall make
   steps up to the bedroom.
 - **The Bed** (north-east, top at 4), soft and bouncy. Its pillows are by the window, and a good
   bounce reaches the **windowsill**, where Juno left the gull beside her drawing of it.
-- **The Chest** at the foot of the bed, with Mum's note. A groove in the floorboards runs from
+- **The Chest** at the foot of the bed, with Mom's note. A groove in the floorboards runs from
   the cottage's front door to it. From the bed you can drop into it once it's open.
 - **The door** (south), with Juno's **height chart** on its frame: a pencil line for every year.
 
@@ -166,33 +166,33 @@ Eight puzzles in three acts. Answers are in the table under *Answers*.
 
 ### Act 1 · Lamp-light (the desk, about 10 min)
 
-#### 1. The zoetrope (the Goods Lift)
-- **The Goods Lift** has four buttons (moon, star, shell, heart) and a tag: *"Press them the
+#### 1. The zoetrope (the Freight Elevator)
+- **The Freight Elevator** has four buttons (moon, star, shell, heart) and a tag: *"Press them the
   way I do. You'll see me do it in the zoetrope. · T."*
 - **The zoetrope**'s strip has come out: eight frames lie on the desk in no order. Each shows
-  Gran, in clay, at the lift's buttons; in four of them a button is lit under her finger. In
-  every frame, the lift's cage (behind her) is a little lower than the frame before.
+  Gran, in clay, at the elevator's buttons; in four of them a button is lit under her finger. In
+  every frame, the elevator's cage (behind her) is a little lower than the frame before.
 - **Solving:** put the frames into the drum by the cage's height (highest first), spin it, and
-  watch Gran press **shell, moon, heart, star**. Press them on the lift and it goes down to the
+  watch Gran press **shell, moon, heart, star**. Press them on the elevator and it goes down to the
   floor. (It comes back up whenever anyone presses its call button, at either end.)
 
 #### 2. The sugar key (the train's key)
 - **Juno's sketchbook** has her drawing of the Night Mail: *"The key's lost. I pressed it into
   clay so I'd remember."* The engine's winder (drawn on its side) is shaped like a **butterfly**.
 - **Three lumps of clay** on the desk have dents: a coin, the front-door key, and a butterfly key.
-- **Gran's sugar press** (a toy sweet-shop mould): *"Lump in, sugar in, lid down. Count to
+- **Gran's sugar press** (a toy candy-store mold): *"Lump in, sugar in, lid down. Count to
   twenty."* Melting sugar sticks over the warm lamp shade, pouring, waiting.
 - **Solving:** the butterfly lump, in the press, with sugar; twenty seconds later, a **sugar key**.
   The others give a sugar coin or a sugar door key (no use, but they do look delicious).
 
-When the lift has been down: **Act 2.**
+When the elevator has been down: **Act 2.**
 
 ### Act 2 · Gran's Toys (the floor, about 22 min)
 
 These four can be done in any order, in parallel.
 
 #### 3. The marble run (the flippers)
-- **The music box** in Gull Cottage's parlour plays *Gran's Gull Song*, the words on its lid:
+- **The music box** in Gull Cottage's parlor plays *Gran's Gull Song*, the words on its lid:
   *"Hush, little wave, the moon's on the sea; hush, little gull, come home to me."*
 - **The run's tag:** *"It sings my song on the way down, and nothing else. · T."*
 - The run has four flippers and four bells (wave, moon, gull, star). Which bells the marble
@@ -216,9 +216,9 @@ These four can be done in any order, in parallel.
 #### 5. The summer Juno was born (Gull Cottage)
 - **The cottage's door sign:** *"Set it as it was the summer Juno was born, and the marble will
   find its way through. · T."*
-- **Gran's photo album** (bookshelf) has photos of her real cottage, labelled by year: *Summer '79*,
+- **Gran's photo album** (bookshelf) has photos of her real cottage, labeled by year: *Summer '79*,
   *Summer '98*, *Summer '16* and *Summer '21*, each showing the attic, the bedroom and the kitchen.
-  The rooms change over the years (a cot appears, the dresser moves, a rocking horse comes and goes).
+  The rooms change over the years (a crib appears, the dresser moves, a rocking horse comes and goes).
 - **The height chart** on the door frame: *Juno, 2 · 2018*, *Juno, 3 · 2019*, and on up to *10 · 2026*.
   So she was born in **2016**. (*Summer '21* is the trap: it's the one with Juno in it, aged five.)
 - **The dolls' house:** each of its three rooms on the marble's path has two movable pieces and
@@ -257,7 +257,7 @@ These four can be done in any order, in parallel.
 
 | Puzzle | Answer |
 | --- | --- |
-| The zoetrope | frames by the cage's height; the lift's code is shell, moon, heart, star |
+| The zoetrope | frames by the cage's height; the elevator's code is shell, moon, heart, star |
 | The sugar key | the butterfly lump in the press, with sugar |
 | The marble run | flippers 1 right, 2 left, 3 left, 4 right (the marble rings wave, moon, gull and ends at Run's End) |
 | The Night Mail | points: Bridge, then Gull Cottage; five turns of the key |
@@ -274,16 +274,16 @@ sound of the sea."* See `data.js`.
 
 ## Look and feel
 
-- **Polished clay, not plain plastic.** Every surface is modelling clay with a soft sheen,
+- **Polished clay, not plain plastic.** Every surface is modeling clay with a soft sheen,
   thumbprints and tool marks at a few sizes (so close-ups and far walls both have texture), and
   slightly uneven, hand-pressed shapes: no hard edge anywhere, rounded corners on every box.
   Seams where pieces of clay meet, little rolled-clay trims and beads, flat-pressed patterns on the
   rug and wallpaper.
-- **Candy colours with depth:** a warm cream, strawberry, mint, lemon, grape and sky palette, each
-  colour in a light and a shadow tone, so nothing reads as one flat colour.
+- **Candy colors with depth:** a warm cream, strawberry, mint, lemon, grape and sky palette, each
+  color in a light and a shadow tone, so nothing reads as one flat color.
 - **Light:** the warm mushroom lamp is the key light (soft shadows), the window's cool night sky
   is the fill, and a little rim light keeps figures off the walls. As dawn comes the window turns
-  grey, then pink, then gold, and the room warms with it. Never dark: it's a child's room with the
+  gray, then pink, then gold, and the room warms with it. Never dark: it's a child's room with the
   lamp left on.
 - **The render:** soft contact shadows (ambient occlusion) where clay meets clay, gentle bloom on
   the lamp, filmic tone mapping, and a slight tilt-shift blur at the top and bottom of the screen
@@ -291,7 +291,7 @@ sound of the sea."* See `data.js`.
 - **Page theme:** puffy clay cards (cream, with a rolled-clay rim and a pressed-in shadow), candy
   buttons that look pressable, Fredoka for everything.
 - **Characters:** proper little clay figures (a bean-shaped body with a thumbprint, stubby arms
-  and feet, shiny bead eyes, rosy cheeks), each in its player's colour.
+  and feet, shiny bead eyes, rosy cheeks), each in its player's color.
 - **Sound:** a ticking alarm clock, the house's small creaks, Juno breathing in her sleep, marbles
-  rolling on wood, bells, the train's clockwork, the lift's crank, the music box playing Gran's
+  rolling on wood, bells, the train's clockwork, the elevator's crank, the music box playing Gran's
   Gull Song, and at dawn the first birds.

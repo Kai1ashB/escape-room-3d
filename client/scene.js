@@ -30,7 +30,7 @@ const TiltShiftShader = {
 };
 const TILT = 1.4;
 
-// The noir look's black and white: every colour drained to its grey, except a pure, deep red
+// The noir look's black and white: every color drained to its gray, except a pure, deep red
 // (the darkroom's safelight), which keeps a little of itself
 const NoirShader = {
   uniforms: { tDiffuse: { value: null } },
@@ -38,9 +38,9 @@ const NoirShader = {
   fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
-      float grey = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+      float gray = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
       float red = clamp(((c.r - max(c.g, c.b)) / max(c.r, 1e-4) - 0.7) * 3.0, 0.0, 1.0);
-      gl_FragColor = vec4(mix(vec3(grey), c.rgb, red * 0.8), c.a);
+      gl_FragColor = vec4(mix(vec3(gray), c.rgb, red * 0.8), c.a);
     }`,
 }; // the blur's reach at the very top and bottom, in screen pixels per tap
 
@@ -226,7 +226,7 @@ export function buildScene(container) {
   });
 
   // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
-  // white ink lines, drawn straight to the screen with exact colours (no tone mapping or glow)
+  // white ink lines, drawn straight to the screen with exact colors (no tone mapping or glow)
   const flat = { on: false, noGlow: false };
   const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir });
 
@@ -235,11 +235,11 @@ export function buildScene(container) {
     const on = look === 'pixel';
     const isFlat = look === 'blueprint';
     // The Woodblock look (design/style-explore/sheets/sheet-woodblock.png): exact printed
-    // colours (no tone mapping) and no glow, but it keeps its light and shadows
+    // colors (no tone mapping) and no glow, but it keeps its light and shadows
     const print = look === 'woodblock';
     flat.noGlow = print;
-    // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colours
-    // candy-coloured (ACES turns pinks orange), plus contact shadows and a miniature blur
+    // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colors
+    // candy-colored (ACES turns pinks orange), plus contact shadows and a miniature blur
     clay.on = look === 'clay';
     // The Noir look (design/maps/09-dead-heat.md): black and white after everything else
     noir.enabled = look === 'noir';

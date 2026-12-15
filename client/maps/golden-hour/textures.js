@@ -5,7 +5,7 @@ import { canvasTexture } from '../kit.js';
 import { DISCS, PARTS, MIX, HATCH_CODE } from './data.js';
 
 // ---------- Shapes on the suncatcher discs ----------
-// Drawn upright at rotation 0, centred on (0, 0), about `s` pixels across. A disc's
+// Drawn upright at rotation 0, centered on (0, 0), about `s` pixels across. A disc's
 // rotation (0-7) turns its shape by 45° steps; the targets are in data.js.
 export const SHAPES = {
   // At 0 the crescent arches up like a frown; turned 180° it lies like a smile
@@ -60,7 +60,7 @@ export function discTexture(disc) {
 // Where each disc's light lands on the booth wall (in the projection's pixels)
 const SPOTS = { crescent: [512, 430], ears: [512, 240], note: [690, 330] };
 
-// The coloured light on the booth's back wall. Redrawn with the discs' rotations; when all
+// The colored light on the booth's back wall. Redrawn with the discs' rotations; when all
 // three are right, the white light in the middle shows the hatch code (small: read it close).
 export function projectionTexture() {
   return canvasTexture(1024, 640, (c, w, h, discs = DISCS.map((d) => d.start), solved = false) => {
@@ -122,8 +122,8 @@ export function polaroidTexture() {
 // Three layers, front to back: the city and the sea (this texture, transparent sky), the sun
 // (a glowing disc that sinks with the clock) and the sky (a gradient tinted as time passes).
 export const VIEW = { width: 2048, height: 640, horizon: 400 };
-const STOREY = 30;
-// Buildings left to right: [x, width, storeys, part (marked) or null]
+const STORY = 30;
+// Buildings left to right: [x, width, stories, part (marked) or null]
 export const BUILDINGS = [
   [20, 120, 6, null], [150, 140, 7, 'drums'], [300, 100, 4, null], [410, 150, 9, 'bass'], [570, 90, 2, null],
   [670, 110, 5, null],
@@ -150,19 +150,19 @@ export function viewTexture() {
     c.fillStyle = '#3b2a5c'; c.fillRect(0, h - 40, 760, 40); c.fillRect(1320, h - 40, w - 1320, 40);
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (const [x, bw, storeys, part] of BUILDINGS) {
-      const top = h - 40 - storeys * STOREY - 12;
+    for (const [x, bw, stories, part] of BUILDINGS) {
+      const top = h - 40 - stories * STORY - 12;
       c.fillStyle = '#4a2f6e'; c.fillRect(x, top, bw, h - top);
       c.fillStyle = '#3b2a5c'; c.fillRect(x - 4, top - 6, bw + 8, 10); // the roof edge
-      for (let s = 0; s < storeys; s++) {
-        const y = h - 40 - (s + 1) * STOREY;
-        c.fillStyle = 'rgba(30,15,50,0.7)'; c.fillRect(x, y + STOREY - 3, bw, 3); // the floor line
+      for (let s = 0; s < stories; s++) {
+        const y = h - 40 - (s + 1) * STORY;
+        c.fillStyle = 'rgba(30,15,50,0.7)'; c.fillRect(x, y + STORY - 3, bw, 3); // the floor line
         for (let wx = x + 10; wx < x + bw - 14; wx += 22) {
           c.fillStyle = rnd() < (night ? 0.75 : 0.45) ? '#ffd98a' : '#2d1f4a';
           c.fillRect(wx, y + 7, 12, 15);
         }
       }
-      if (part) { // a lit sign on a pole above the roof: colour and symbol
+      if (part) { // a lit sign on a pole above the roof: color and symbol
         const p = PARTS.find((q) => q.id === part);
         const cx = x + bw / 2;
         c.fillStyle = '#2d1f4a'; c.fillRect(cx - 2, top - 34, 4, 30);
@@ -175,9 +175,9 @@ export function viewTexture() {
     }
   });
 }
-// How many storeys the marked buildings have: the mix (checked by a unit test)
-export const markedStoreys = () => PARTS.map((p) => BUILDINGS.find((b) => b[3] === p.id)[2]);
-if (markedStoreys().join() !== MIX.join()) console.warn('Golden Hour: the skyline does not match the mix');
+// How many stories the marked buildings have: the mix (checked by a unit test)
+export const markedStories = () => PARTS.map((p) => BUILDINGS.find((b) => b[3] === p.id)[2]);
+if (markedStories().join() !== MIX.join()) console.warn('Golden Hour: the skyline does not match the mix');
 
 export function skyTexture() {
   return canvasTexture(32, 256, (c, w, h) => {

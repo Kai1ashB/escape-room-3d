@@ -7,12 +7,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ROOM, H, PLAYER_COLORS, LAYOUT, CLUE, canvasTexture, noise } from '../shared.js';
 
-// Corner Supermarket: a bright neighbourhood grocery after closing, every light still on. Glossy
+// Corner Supermarket: a bright neighborhood grocery after closing, every light still on. Glossy
 // speckled vinyl with a green walkway stripe, a ceiling grid of fluorescent tubes, a gondola of
-// colourful (made-up) groceries, a glowing freezer run, produce crates, a checkout with a belt,
-// a hanging aisle sign and a trolley. High-key, clean and cheerful. The UI is shelf-edge price
+// colorful (made-up) groceries, a glowing freezer run, produce crates, a checkout with a belt,
+// a hanging aisle sign and a cart. High-key, clean and cheerful. The UI is shelf-edge price
 // labels, yellow price tags, sale starbursts and receipt paper. Players wear the shop's green
-// apron over their own colour, a name badge and a little paper cap.
+// apron over their own color, a name badge and a little paper cap.
 const GREEN = '#1f9d55', GREEN_D = '#14703c', TOMATO = '#e8412c', BANANA = '#ffd43b', CREAM = '#f7f6f1', FREEZE = '#cfefff', INK = '#1d2430';
 
 export function buildMarket({ scene, camera, renderer }) {
@@ -166,20 +166,20 @@ export function buildMarket({ scene, camera, renderer }) {
   }) }));
   poster.position.set(...LAYOUT.painting.pos); poster.position.x -= 0.03; poster.rotation.y = -Math.PI / 2; scene.add(poster);
 
-  // A hanging aisle sign and a trolley
+  // A hanging aisle sign and a cart
   const aisle = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.42, 0.04), [std('#fff'), std('#fff'), std('#fff'), std('#fff'), new THREE.MeshStandardMaterial({ map: signTex('AISLE 3', 'cereal · jam · tea', GREEN) }), new THREE.MeshStandardMaterial({ map: signTex('AISLE 3', 'cereal · jam · tea', GREEN) })]);
   aisle.position.set(-1.6, 2.3, -1.3); scene.add(aisle);
   for (const sx of [-0.6, 0.6]) { const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.5, 4), std('#888')); wire.position.set(-1.6 + sx, 2.76, -1.3); scene.add(wire); }
   const meshTex = canvasTexture(64, 64, (c, w, h) => { c.strokeStyle = '#fff'; c.lineWidth = 6; for (let i = 0; i <= w; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } });
   meshTex.wrapS = meshTex.wrapT = THREE.RepeatWrapping; meshTex.repeat.set(5, 3);
-  const trolley = new THREE.Group();
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.85), new THREE.MeshStandardMaterial({ color: '#dfe4e8', metalness: 0.9, roughness: 0.25, alphaMap: meshTex, alphaTest: 0.5, side: THREE.DoubleSide })); basket.position.y = 0.72; basket.castShadow = true; trolley.add(basket);
-  const handle = solid(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 10), std(TOMATO)); handle.rotation.z = Math.PI / 2; handle.position.set(0, 0.98, 0.47); trolley.add(handle);
-  for (const [x, z] of [[-0.22, -0.36], [0.22, -0.36], [-0.22, 0.36], [0.22, 0.36]]) { const leg = solid(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), chrome); leg.position.set(x, 0.3, z); trolley.add(leg); const wh = solid(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 12), std('#333')); wh.rotation.z = Math.PI / 2; wh.position.set(x, 0.045, z); trolley.add(wh); }
-  const cereal = box(0.08, 0.3, 0.2, 0); cereal.position.set(-0.05, 0.75, 0.1); trolley.add(cereal);
-  trolley.position.set(1.4, 0, 2.6); trolley.rotation.y = 0.5; scene.add(trolley);
+  const cart = new THREE.Group();
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.85), new THREE.MeshStandardMaterial({ color: '#dfe4e8', metalness: 0.9, roughness: 0.25, alphaMap: meshTex, alphaTest: 0.5, side: THREE.DoubleSide })); basket.position.y = 0.72; basket.castShadow = true; cart.add(basket);
+  const handle = solid(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 10), std(TOMATO)); handle.rotation.z = Math.PI / 2; handle.position.set(0, 0.98, 0.47); cart.add(handle);
+  for (const [x, z] of [[-0.22, -0.36], [0.22, -0.36], [-0.22, 0.36], [0.22, 0.36]]) { const leg = solid(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), chrome); leg.position.set(x, 0.3, z); cart.add(leg); const wh = solid(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 12), std('#333')); wh.rotation.z = Math.PI / 2; wh.position.set(x, 0.045, z); cart.add(wh); }
+  const cereal = box(0.08, 0.3, 0.2, 0); cereal.position.set(-0.05, 0.75, 0.1); cart.add(cereal);
+  cart.position.set(1.4, 0, 2.6); cart.rotation.y = 0.5; scene.add(cart);
 
-  // Players: their own colour under the shop's green apron, a name badge and a paper cap
+  // Players: their own color under the shop's green apron, a name badge and a paper cap
   const apron = std(GREEN, { roughness: 0.85 });
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();

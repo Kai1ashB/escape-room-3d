@@ -1,7 +1,7 @@
 /* Clay: the polished Candy Clay Toybox look (design/maps/07-small-hours.md, Look and feel).
    Cards are soft cream clay with a rolled rim: a light edge on top, a pressed-in shade along the
    bottom and a thick soft "underside" below, so each card sits up off the page like a slab
-   of modelling clay. Buttons are candy-coloured clay beads that squash when pressed. A faint
+   of modeling clay. Buttons are candy-colored clay beads that squash when pressed. A faint
    thumbprint grain lies over the cards. One rounded font, Fredoka, everywhere. main.js sets
    body[data-look] to the map's look; the Sunset Lo-fi variables are redefined first, so feature
    modules (voice, audio, characters) follow. */

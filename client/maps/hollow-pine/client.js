@@ -635,7 +635,7 @@ export function createMap(ctx) {
         return takeFrom('trunk') ?? (held ? ctx.toast(REASONS['hands-full']) : undefined);
       case 'drum':
         if (held === 'oil-can') return act('fill');
-        return ctx.toast('A drum of lamp oil with a brass tap. You\'d need something to carry it in.');
+        return ctx.toast('A drum of lamp oil with a brass spigot. You\'d need something to carry it in.');
       case 'lamp':
         if (!p.tower) return;
         if ((held === 'oil-can' && !p.oil) || (held === 'matches' && !p.lit)) return act('put', { place: 'lamp' });
@@ -751,7 +751,7 @@ export function createMap(ctx) {
     openRings({ ...L, submit: (code) => act('door', { door: room, code }), done: () => doorOpen(P(), room) });
   }
   function openTrunk() {
-    openRings({ title: 'Agnes\'s trunk', intro: 'A battered travelling trunk with iron straps and a ring lock of five letters.', tag: STORY.trunkTag, slots: 5, letters: true, button: 'Lift the lid', submit: (word) => act('trunk', { word }), done: () => P().trunk });
+    openRings({ title: 'Agnes\'s trunk', intro: 'A battered traveling trunk with iron straps and a ring lock of five letters.', tag: STORY.trunkTag, slots: 5, letters: true, button: 'Lift the lid', submit: (word) => act('trunk', { word }), done: () => P().trunk });
   }
 
   function openTelegraph() {
@@ -853,7 +853,7 @@ export function createMap(ctx) {
       if (p.won) status = 'THE COACH TURNS FOR THE HIGH ROAD';
       else if (!s.startedAt) {
         const need = Math.max(0, info.minPlayers - (s.players?.length ?? 0));
-        status = need ? `WAITING FOR ${need} MORE TRAVELLER${need === 1 ? '' : 'S'}` : ACT[p.act];
+        status = need ? `WAITING FOR ${need} MORE TRAVELER${need === 1 ? '' : 'S'}` : ACT[p.act];
       } else {
         const ms = Math.max(0, hostNow - s.startedAt);
         status = `${coachText(ms)} · ${ACT[p.act]}`;

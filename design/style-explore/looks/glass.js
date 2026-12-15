@@ -8,7 +8,7 @@ import { ROOM, H, LAYOUT, CLUE, canvasTexture, noise } from '../shared.js';
 
 // Nouveau Glass: an Art Nouveau glass atelier after dark. Botanical leaded panes (irises,
 // dragonflies, ginkgo, moths) in whiplash lead lines, opalescent glass, verdigris and brass,
-// and the colours landing on the floor in pools.
+// and the colors landing on the floor in pools.
 const JEWELS = ['#b3122e', '#1d4fb8', '#14875a', '#f2a51a', '#6b2fa0', '#0f8fa8', '#d9541e'];
 export const GLASS_PLAYERS = ['#c8213a', '#2a63d4', '#1d9c68'];
 const SKY = ['#f2a51a', '#e8b84a', '#d9541e', '#f0c46a', '#c98a2a'];
@@ -63,7 +63,7 @@ function glassTexture(w, h, { seed = 1, shape = 'panel' } = {}) {
       }
       const beard = new Path2D(); beard.ellipse(fx, fy + r * 0.35, r * 0.18, r * 0.4, 0, 0, Math.PI * 2); cell(beard, '#f2a51a');
     }
-    // a dragonfly across the sky: four long pale wings, a jewelled body
+    // a dragonfly across the sky: four long pale wings, a jeweled body
     const dx = w * 0.42, dy = horizon * 0.5, L = w * 0.32;
     for (const [sx, sy, rot] of [[-1, -1, -0.25], [1, -1, 0.25], [-1, 1, 0.35], [1, 1, -0.35]]) {
       const wing = new Path2D(); wing.ellipse(dx + sx * L * 0.48, dy + sy * L * 0.05 + (sy > 0 ? L * 0.1 : 0), L * 0.5, L * 0.1, rot * sx, 0, Math.PI * 2);
@@ -131,7 +131,7 @@ export function buildGlass({ scene, camera, renderer }) {
   for (const [i, z] of [[0, -2.4], [1, 0.6]]) {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.25), glow(winTex[i]));
     win.position.set(-ROOM + 0.02, 1.6, z); win.rotation.y = Math.PI / 2; scene.add(win);
-    // the colours fall on the floor: a spotlight that projects the window
+    // the colors fall on the floor: a spotlight that projects the window
     const spot = new THREE.SpotLight('#ffffff', 60, 12, 0.42, 0.35, 1.2);
     spot.position.set(-ROOM - 1.6, 4.4, z); spot.target.position.set(-1.3, 0, z + 0.4);
     spot.map = winTex[i]; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0008;
@@ -173,7 +173,7 @@ export function buildGlass({ scene, camera, renderer }) {
   page.position.set(...LAYOUT.painting.pos); page.rotation.y = -Math.PI / 2; scene.add(page);
 
   // Players: faceted glass figures, each a jewel, with lead seams and bright little eyes,
-  // each carrying a torch (the atelier is dark between the windows)
+  // each carrying a flashlight (the atelier is dark between the windows)
   const holders = [];
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();
@@ -189,6 +189,6 @@ export function buildGlass({ scene, camera, renderer }) {
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.6, 0.82));
   composer.addPass(new OutputPass());
-  const torch = addFlashlights({ scene, camera, players: holders, color: '#ffe6bf' });
-  return { key, render: () => composer.render(), tick: (t) => torch.tick(t) };
+  const flashlight = addFlashlights({ scene, camera, players: holders, color: '#ffe6bf' });
+  return { key, render: () => composer.render(), tick: (t) => flashlight.tick(t) };
 }

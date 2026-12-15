@@ -1,5 +1,5 @@
 // Nightbloom, the players' side: draws the Winter Garden from the room state, turns aiming and E
-// into actions for the host (rules.js), and does everything torches do here: the lamps' moths on
+// into actions for the host (rules.js), and does everything flashlights do here: the lamps' moths on
 // the ceiling, the plates read by red light, the kiln's tile where beams mix, the light table lit
 // from below and read by Wood's glass, the glow-worms, the gallery panes' moths thrown on the
 // mosaic and the numbers where they cross. Then the winch, the wings, the match, the Nocturne.
@@ -12,8 +12,8 @@ import {
 import { registerSounds } from './sounds.js';
 import { drawPlate, drawLampThrow, drawPaneThrow, drawCrossing, drawKilnTile, drawCartoon, drawNocturne, drawSign, PAL, DISPLAY } from './textures.js';
 import {
-  COMPASS, COMPASS_NAMES, ITEMS, FILTERS, TORCH_COLOR, WINGS, ROMAN, LAMPS, VALVE_PAINTS, QUEEN_PARTS, PUMP_SECONDS, WINCH_SECONDS,
-  GAS_LOCK_SECONDS, BLOOM, ACTS, LETTER, INES_NOTE, TORCH_CARD, CASE_CARD, PLATES_CARD, ANSELM_POSTCARD, GAS_CARD, GAS_SCRAP, GLAZE_CARD,
+  COMPASS, COMPASS_NAMES, ITEMS, FILTERS, FLASHLIGHT_COLOR, WINGS, ROMAN, LAMPS, VALVE_PAINTS, QUEEN_PARTS, PUMP_SECONDS, WINCH_SECONDS,
+  GAS_LOCK_SECONDS, BLOOM, ACTS, LETTER, INES_NOTE, FLASHLIGHT_CARD, CASE_CARD, PLATES_CARD, ANSELM_POSTCARD, GAS_CARD, GAS_SCRAP, GLAZE_CARD,
   LIGHT_TABLE_CARD, GROTTO_CARD, PUMP_CARD, STAIR_NOTE, QUEEN_PLAQUE, WINCH_CARD_PAIRS, MOTH_BOOK, HINTS, END_LINES, INES_REPLY, SIGNS,
 } from './data.js';
 import { heldBy, filterOf, availableHints, createPuzzle, clockMinutes, bloomAt, pumped, pairKey, info } from './rules.js';
@@ -50,7 +50,7 @@ const REASONS = {
   'place-full': 'There\'s a wing in that gap already. Take it out first.',
   'bad-place': "That doesn't go there.",
   'not-a-filter': 'That isn\'t a filter.',
-  'no-filter': 'There\'s no glass on your torch.',
+  'no-filter': 'There\'s no glass on your flashlight.',
   'already-open': "It's already open.",
   'bad-code': 'Set every dial first.',
   'wrong-code': 'The dials won\'t give. That isn\'t it.',
@@ -70,7 +70,7 @@ const REASONS = {
   'already-drained': 'The pool is already drained.',
 };
 const ITEM_NOTES = {
-  'filter-red': 'A disc of red glass in a brass ring, clipped over your torch. By red light, red ink vanishes into the paper and green things go dark.',
+  'filter-red': 'A disc of red glass in a brass ring, clipped over your flashlight. By red light, red ink vanishes into the paper and green things go dark.',
   'filter-green': 'A disc of green glass in a brass ring. By green light, red things go dark, the way they looked to Anselm.',
   'filter-blue': 'A disc of blue glass in a brass ring.',
   'filter-violet': 'Wood\'s glass: a disc so dark a violet it\'s nearly black. By its light, uranium glass blazes green and hardly anything else shows at all.',
@@ -81,7 +81,7 @@ export function createMap(ctx) {
   registerSounds(audio);
   const { root, interactables, bounds, m } = buildWorld();
   const camera = ctx.camera;
-  const torches = ctx.torches;
+  const flashlights = ctx.flashlights;
   let state = null, last = null, panelRefresh = null;
   let holding = null, checkAt = 0, flash = 0, nextFlash = 6, wonShown = 0;
   const sounds = { storm: null, falls: null, winch: null };
@@ -321,7 +321,7 @@ export function createMap(ctx) {
       if (spot.distanceTo(camera.position) > HAND) release();
     }
 
-    // ----- What the torches show -----
+    // ----- What the flashlights show -----
     dtNow = dt;
     reveal(p);
 
@@ -339,16 +339,16 @@ export function createMap(ctx) {
     syncLoops(p);
   }
 
-  // Everything the beams reveal, worked out each frame from where every torch points
-  const best = (point, opts) => torches.lit(point, opts)[0]?.strength ?? 0;
+  // Everything the beams reveal, worked out each frame from where every flashlight points
+  const best = (point, opts) => flashlights.lit(point, opts)[0]?.strength ?? 0;
   let dtNow = 0;
   function reveal(p) {
-    const beams = torches.beams;
+    const beams = flashlights.beams;
     // the lamps: a beam pointing up into a shade throws its moth on the ceiling
     for (const l of LAMPS) {
       const L = m.lamps[l.id];
       let s = 0, color = null;
-      for (const { beam, strength } of torches.lit(L.shade, { angle: 0.5, range: 3 })) {
+      for (const { beam, strength } of flashlights.lit(L.shade, { angle: 0.5, range: 3 })) {
         if (beam.origin.y < L.shade.y - 0.06 && beam.dir.y > 0.3 && strength > s) { s = strength; color = beam.color; }
       }
       // the picture lingers a few seconds after the beam leaves (long enough to look up at it)
@@ -361,7 +361,7 @@ export function createMap(ctx) {
       const r = best(pl.center, { filter: 'red', range: 9 });
       pl.red.material.opacity = clamp01(r * 2.2);
     }
-    // the kiln's test tile: where beams of two colours meet, a number fired in the glaze
+    // the kiln's test tile: where beams of two colors meet, a number fired in the glaze
     {
       const r = best(TILE.center, { filter: 'red', range: 9 }), g = best(TILE.center, { filter: 'green', range: 9 }), bl = best(TILE.center, { filter: 'blue', range: 9 });
       const on = (v) => v > 0.12;
@@ -400,7 +400,7 @@ export function createMap(ctx) {
       const T = paneThrows[pt];
       T.mesh.visible = false; T.hit = null;
       for (const beam of beams) {
-        if (!torches.through(beam, PANES[pt])) continue;
+        if (!flashlights.through(beam, PANES[pt])) continue;
         if (beam.dir.y > -0.12) continue;
         const s = -beam.origin.y / beam.dir.y;
         const hit = beam.origin.clone().addScaledVector(beam.dir, s);
@@ -454,12 +454,12 @@ export function createMap(ctx) {
         if (u.onPump) return '';
         if (!u.reachable) return u.onLantern ? 'Out of reach' : '';
         if (held) return `Hands full (${itemName(held)})`;
-        if (FILTERS[u.item]) return `E · Take ${itemName(u.item)} and clip it on your torch`;
+        if (FILTERS[u.item]) return `E · Take ${itemName(u.item)} and clip it on your flashlight`;
         return `E · Pick up ${itemName(u.item)}`;
       }
-      case 'keepers-box': return 'E · The keepers\' box: letters, matches, a card about torches';
+      case 'keepers-box': return 'E · The keepers\' box: letters, matches, a card about flashlights';
       case 'plaque': return 'E · Read the Queen\'s plaque';
-      case 'lamp': return `${cap(LAMPS.find((l) => l.id === u.lamp).name)} · no power. Shine a torch up into its shade`;
+      case 'lamp': return `${cap(LAMPS.find((l) => l.id === u.lamp).name)} · no power. Shine a flashlight up into its shade`;
       case 'lamp-label': return `Cat. No. ${p.lamps[u.lamp].cat} · ${cap(LAMPS.find((l) => l.id === u.lamp).name)}`;
       case 'case': return p.caseOpen ? 'E · Read the card in the filter case\'s lid' : 'E · The filter case: a four-dial lock';
       case 'plate': return 'E · Look closely at the plates';
@@ -492,7 +492,7 @@ export function createMap(ctx) {
       case 'grotto-card': return 'E · Read the card';
       case 'shell': return p.glow.drained ? 'A carved shell' : p.pump.open ? `E · Press shell ${p.glow.shells[u.spot]}` : `Shell ${p.glow.shells[u.spot]}`;
       case 'stair-gate': return p.stair.open ? 'The stair gate is open' : 'E · The stair gate: four moth dials';
-      case 'pane': return `The ${COMPASS_NAMES[u.point]} pane (${u.point}): a moth etched in the glass. Crouch and shine a torch down through it`;
+      case 'pane': return `The ${COMPASS_NAMES[u.point]} pane (${u.point}): a moth etched in the glass. Crouch and shine a flashlight down through it`;
       case 'winch-box': return p.panes.open ? 'The winch\'s lock box' : 'E · The winch\'s lock: three dials';
       case 'winch-card': return 'E · Read the winch card';
       case 'brake': return p.panes.open ? holdText(p, 'brake', 'hold the brake off') : 'The brake lever: locked';
@@ -557,7 +557,7 @@ export function createMap(ctx) {
         }
         break;
       case 'fit':
-        if (mine) ctx.toast(`${cap(itemName(res.filter))} is clipped over your torch${res.off ? `; ${itemName(res.off)} came off into your hands (Q sets it down)` : ''}. Q takes it off.`, 5500);
+        if (mine) ctx.toast(`${cap(itemName(res.filter))} is clipped over your flashlight${res.off ? `; ${itemName(res.off)} came off into your hands (Q sets it down)` : ''}. Q takes it off.`, 5500);
         break;
       case 'unfit': if (mine) ctx.toast(`You unclip ${itemName(res.filter)}: it's in your hands now. Q sets it down.`, 4500); break;
       case 'drop': case 'put-back': if (mine) play('nb-glass', null, { volume: 0.35, rate: 0.8 }); break;
@@ -635,7 +635,7 @@ export function createMap(ctx) {
         play('nb-shell', m.shells[u.spot].shell, { volume: 0.6 });
         return act('shell', { n: p.glow.shells[u.spot] });
       case 'stair-gate': return p.stair.open ? ctx.toast('The gate is open.') : openStair();
-      case 'pane': return ctx.toast(`The ${COMPASS_NAMES[u.point]} pane: a moth etched in pale glass. Crouch at the rail (C) and shine a torch down through it: its moth lands on the floor where you aim.`, 6000);
+      case 'pane': return ctx.toast(`The ${COMPASS_NAMES[u.point]} pane: a moth etched in pale glass. Crouch at the rail (C) and shine a flashlight down through it: its moth lands on the floor where you aim.`, 6000);
       case 'winch-box': return p.panes.open ? ctx.toast('The lock box is open.') : keypad(3, 'winch-lock', 'Three dials on the winch\'s lock box.');
       case 'winch-card': return openNote('The winch card', [WINCH_CARD_PAIRS(p.panes.pairs)]);
       case 'brake': case 'crank':
@@ -666,7 +666,7 @@ export function createMap(ctx) {
     ctx.openKeypad({ length, submit: async (code) => (await act(action, { code })).ok });
   }
 
-  // Q: set down what you carry at your feet (or take the glass off your torch)
+  // Q: set down what you carry at your feet (or take the glass off your flashlight)
   function setDown() {
     const held = carrying();
     if (!held) { if (myFilter()) act('unfit'); return; }
@@ -700,7 +700,7 @@ export function createMap(ctx) {
     document.fonts?.ready.then(() => c.redraw()).catch(() => {});
     return c;
   };
-  // a canvas drawn again and again while it's on screen (things the torches change)
+  // a canvas drawn again and again while it's on screen (things the flashlights change)
   const live = (c, every = 150) => { const timer = setInterval(() => { if (!c.isConnected) { clearInterval(timer); return; } c.redraw(); }, every); return c; };
   function openNote(title, texts, { hand = false } = {}) {
     play('nb-page', null, { volume: 0.4 });
@@ -711,7 +711,7 @@ export function createMap(ctx) {
     open('The keepers\' box', (b) => {
       b.append(h('div', { class: 'paper', textContent: LETTER }),
         h('div', { class: 'paper', style: 'font-style:italic', textContent: INES_NOTE }),
-        h('div', { class: 'paper', textContent: TORCH_CARD }),
+        h('div', { class: 'paper', textContent: FLASHLIGHT_CARD }),
         h('p', { class: 'note', textContent: 'Also in the box: a book of matches, its cover inked "NOT in the glasshouse. Ines means it."' }));
     }, { wide: true });
   }
@@ -722,7 +722,7 @@ export function createMap(ctx) {
   // The six plates, as they look right now (by red light where a red beam falls on them)
   function openPlates() {
     play('nb-glass', null, { volume: 0.3 });
-    open('Ottilie\'s colour plates', (b) => {
+    open('Ottilie\'s color plates', (b) => {
       const p = P();
       const row = h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0' });
       p.plates.forEach((pl, i) => {
@@ -731,7 +731,7 @@ export function createMap(ctx) {
         c.redraw = ((orig) => () => { const now = m.plates[i].red.material.opacity > 0.5; if (now !== shown) { shown = now; orig(); } })(c.redraw);
         row.append(h('div', { style: 'text-align:center' }, live(c, 200), h('small', { textContent: `Plate ${i + 1}${pl.mark ? ` · a ${pl.mark} on the rim` : ''}` })));
       });
-      b.append(h('div', { class: 'paper', textContent: PLATES_CARD }), row, h('p', { class: 'note', textContent: 'The lightbox shines through them. A torch shone on a plate changes how it looks here.' }));
+      b.append(h('div', { class: 'paper', textContent: PLATES_CARD }), row, h('p', { class: 'note', textContent: 'The lightbox shines through them. A flashlight shone on a plate changes how it looks here.' }));
     }, { wide: true });
   }
   function openTile() {
@@ -746,7 +746,7 @@ export function createMap(ctx) {
     open('The light table', (b) => {
       const c = canvas(1024, 680, (g, w, hh) => drawCartoon(g, w, hh, { table: P().table, ...(m.tableLight ?? { lit: 0, uv: 0 }) }), 'max-height:44vh');
       b.append(live(c, 200), h('div', { class: 'paper', style: 'font-style:italic', textContent: LIGHT_TABLE_CARD }),
-        h('p', { class: 'note', textContent: 'A thick vellum cartoon on frosted glass, a mirror under it. It shows what the torches on it show.' }));
+        h('p', { class: 'note', textContent: 'A thick vellum cartoon on frosted glass, a mirror under it. It shows what the flashlights on it show.' }));
     }, { wide: true });
   }
   // The stair gate: four moth dials, each turned to light or dark, for four of the Queen's parts
@@ -787,10 +787,10 @@ export function createMap(ctx) {
       panelRefresh = draw;
     });
   }
-  // R: look at what you carry (or the glass on your torch)
+  // R: look at what you carry (or the glass on your flashlight)
   function read() {
     const id = carrying() ?? myFilter();
-    if (!id) return ctx.toast('Your hands are empty, and your torch is bare.');
+    if (!id) return ctx.toast('Your hands are empty, and your flashlight is bare.');
     play('nb-page', null, { volume: 0.3 });
     const w = wingOf(id);
     if (!w) return open(cap(itemName(id)), (b) => b.append(h('div', { class: 'paper', textContent: ITEM_NOTES[id] ?? '' })));
@@ -815,7 +815,7 @@ export function createMap(ctx) {
     bounds,
     interactables,
     named: { lantern: m.lantern },
-    // for tests: what the torches show right now, and what lies along your aim
+    // for tests: what the flashlights show right now, and what lies along your aim
     debug: {
       throws: () => Object.fromEntries(COMPASS.map((pt) => [pt, paneThrows[pt].mesh.visible])),
       crossings: () => crossings.filter((x) => x.mesh.visible).map((x) => digitTex.indexOf(x.mat.map)),
@@ -860,18 +860,18 @@ export function createMap(ctx) {
       },
     },
     lobbyView: { position: [0, 2.2, 10.5], lookAt: [0, 6.5, -4] },
-    flashlights: { color: TORCH_COLOR, strength: 1 },
-    torchColor(s, id) {
+    flashlights: { color: FLASHLIGHT_COLOR, strength: 1 },
+    flashlightColor(s, id) {
       const f = s?.puzzle ? filterOf(s.puzzle, id) : null;
-      return f ? { color: FILTERS[f].color, filter: FILTERS[f].filter } : { color: TORCH_COLOR, filter: null };
+      return f ? { color: FILTERS[f].color, filter: FILTERS[f].filter } : { color: FLASHLIGHT_COLOR, filter: null };
     },
-    help: 'WASD move · Shift sprint · Space jump · C crouch · F torch · E use (hold on some) · R look at what you carry · Q set it down (or take the glass off your torch) · H moth book · Enter chat · Esc menu',
+    help: 'WASD move · Shift sprint · Space jump · C crouch · F flashlight · E use (hold on some) · R look at what you carry · Q set it down (or take the glass off your flashlight) · H moth book · Enter chat · Esc menu',
     apply,
     prompt,
     interact,
     release,
     event(msg) {
-      if (msg.type === 'torch') { play('nb-click', null, { volume: 0.25, rate: msg.on ? 1.2 : 0.9 }); return; }
+      if (msg.type === 'flashlight') { play('nb-click', null, { volume: 0.25, rate: msg.on ? 1.2 : 0.9 }); return; }
       react(msg.action, msg.payload ?? {}, msg.result, false);
     },
     update,
@@ -888,9 +888,9 @@ export function createMap(ctx) {
       else if (!p.started) status = 'WAITING FOR A SECOND KEEPER';
       else status = `${clockText(minutes())} · ${bloomAt(minutes()).name} · WINGS ${wingsFound(p)}/8`;
       const held = carrying(), f = myFilter();
-      const glass = f ? ` · torch: <b>${escape(FILTERS[f].name)}</b>` : '';
+      const glass = f ? ` · flashlight: <b>${escape(FILTERS[f].name)}</b>` : '';
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> set down${glass}`
-        : holding ? `Holding on… (keep <kbd>E</kbd> held)${glass}` : f ? `Torch: <b>${escape(FILTERS[f].name)}</b> · <kbd>Q</kbd> take it off` : '';
+        : holding ? `Holding on… (keep <kbd>E</kbd> held)${glass}` : f ? `Flashlight: <b>${escape(FILTERS[f].name)}</b> · <kbd>Q</kbd> take it off` : '';
       return { status, holding: holdingText };
     },
     playerTag: (pl) => {

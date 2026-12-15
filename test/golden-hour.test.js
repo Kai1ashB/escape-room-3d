@@ -162,7 +162,7 @@ test('items: leavers drop what they carry back home; put-back; hatch lock', () =
   assert.equal(Object.keys(ITEMS).filter((k) => k.startsWith('record:')).length, RECORDS.length);
 });
 
-test("Biscuit only gets off the case for his favourite, at the speed it was cut", () => {
+test("Biscuit only gets off the case for his favorite, at the speed it was cut", () => {
   const { p, room, go } = setup(2);
   skipTo(room, 'act2');
   for (const r of RECORDS.filter((r) => r.id !== 'slow-tides')) {

@@ -97,11 +97,11 @@ over its east side.
 ### Drawing rules for the whole map
 
 - **Ink is real, pencil isn't.** Solid white lines are things you can touch. Dashed lines are
-  things still to be drawn: you can't walk through them, open them or stand on them. Faint grey
+  things still to be drawn: you can't walk through them, open them or stand on them. Faint gray
   pencil marks are Wren's old thoughts and are always wrong.
 - **Every drawing says its scale.** The plan is 1:50, the model 1:20. Every number the house
-  asks for is in millimetres, full size.
-- **The grid.** Columns A to J run west to east, rows 1 to 10 north to south, one per metre.
+  asks for is in millimeters, full size.
+- **The grid.** Columns A to J run west to east, rows 1 to 10 north to south, one per meter.
 
 ---
 
@@ -249,10 +249,10 @@ team.
   - the page theme (`client/looks/blueprint.css`): drafting-paper blue, white linework, hand
     lettering in Architects Daughter, labels in IBM Plex Mono, dashed outlines, the yellow
     ring crosshair, panels drawn as sheets with a title strip;
-  - the renderer: no tone mapping (colours stay exactly as drawn), no shadows, no bloom; the
+  - the renderer: no tone mapping (colors stay exactly as drawn), no shadows, no bloom; the
     map draws its own linework (white edges on every solid, grids on floors and walls, dashed
     outlines for things not yet drawn) and a blue fog;
-  - the player models: a capsule in the player's colour with faint white lines and a white
+  - the player models: a capsule in the player's color with faint white lines and a white
     visor, like the style sheet.
 
 ### Map files

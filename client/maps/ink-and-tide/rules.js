@@ -83,7 +83,7 @@ export function availableHints(p) {
     seasons: !p.doors.carving,
     screen: !p.doors.deck,
     mirror: p.doors.carving && !p.keyBlock,
-    colours: p.doors.carving && !p.printed,
+    colors: p.doors.carving && !p.printed,
     bells: p.doors.deck && !p.box,
     print: act2 && !p.printed,
     seal: p.printed && !p.won,
@@ -238,7 +238,7 @@ export function act(room, id, action, payload = {}, now = Date.now(), random = M
       const [wantBlock, wantPigment] = PASSES[p.layers.length];
       p.inks[block] = null; // the ink goes onto the paper, right or wrong
       if (block !== wantBlock) { spoil(p); return fail('spoiled', { why: 'order', block, pigment, changed: true }); }
-      if (pigment !== wantPigment) { spoil(p); return fail('spoiled', { why: 'colour', block, pigment, changed: true }); }
+      if (pigment !== wantPigment) { spoil(p); return fail('spoiled', { why: 'color', block, pigment, changed: true }); }
       p.layers.push([block, pigment]);
       if (p.layers.length === PASSES.length) {
         p.printed = true;

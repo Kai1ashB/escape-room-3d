@@ -4,7 +4,7 @@
 //
 // Made to be played alone: nothing needs two people at once. The dawn starts coming as soon as
 // the first figure wakes. State (room.puzzle) is plain JSON, sent to every player after each change:
-//   act        1 (the desk) → 2 (the floor: the lift has gone down) → 3 (the chest is open)
+//   act        1 (the desk) → 2 (the floor: the elevator has gone down) → 3 (the chest is open)
 //   items[id]  where each carryable thing is: a place name, 'p:<playerId>' when someone
 //              carries it, or null while it doesn't exist yet
 //   zoetrope   the frame in each of the drum's eight slots (null: empty)
@@ -314,7 +314,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return fail('unknown-action');
   }
 }
-export const LIFT_SECONDS = 4; // the lift's ride
+export const LIFT_SECONDS = 4; // the elevator's ride
 export const TEST_SECONDS = 6; // the spare marble's run
 export const TRAIN_TEST_SECONDS = 9; // the empty train there and back
 // How long the machine plays before the marble stops at `result.stop` (plus a beat to show it)
@@ -371,7 +371,7 @@ function put(room, p, id, carrying, place, now, payload = {}) {
 }
 
 // ---------- Testing aid: jump to a later point with everything before it done ----------
-// stage: 'floor' (the lift open and down, the sugar key made), 'set' (every toy set, the train
+// stage: 'floor' (the elevator open and down, the sugar key made), 'set' (every toy set, the train
 // wound: only the cord to pull), 'open' (the chest open: only climbing in left)
 export function skipTo(room, stage, now = Date.now()) {
   const p = room.puzzle;

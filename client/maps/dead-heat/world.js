@@ -3,7 +3,7 @@
 // desk, the corridor of rooms 101 to 106 with its ice machine, Room 104 where it happened, and
 // the photographer's darkroom at the end. Venetian blinds throw stripes in the lobby, the office
 // and Room 104.
-// Units are metres; +x east, +z south, y up.
+// Units are meters; +x east, +z south, y up.
 import * as THREE from 'three';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
@@ -406,7 +406,7 @@ export function buildWorld() {
   const notebook = at(new THREE.BoxGeometry(0.16, 0.025, 0.22), M.black, [11.45, 0.835, 8.0], [0, 0.3, 0]);
   tag(notebook, 'notebook');
   at(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 6), M.chrome, [11.3, 0.84, 7.95], [Math.PI / 2, 0, 0.6]);
-  // a desk lamp (green banker's lamp, grey here) giving a warm pool
+  // a desk lamp (green banker's lamp, gray here) giving a warm pool
   at(new THREE.CylinderGeometry(0.08, 0.09, 0.03, 14), M.brass, [11.8, 0.835, 5.6]);
   at(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 8), M.brass, [11.8, 1.0, 5.6]);
   at(new THREE.CylinderGeometry(0.06, 0.13, 0.12, 14, 1, true), std('#4a4a4a', { side: THREE.DoubleSide }), [11.72, 1.16, 5.66], [0, 0, 0.3]);
@@ -563,7 +563,7 @@ export function buildWorld() {
   for (const x of [5.72, 5.88]) at(new THREE.CylinderGeometry(0.01, 0.01, 0.14, 6), M.brass, [x, 1.1, ROOM.z1 - 0.66]);
   armchair(6.9, -6.0, Math.PI * 1.2);
   deco([3.0, 0.001, -8.4], [6.2, 0.012, -5.8], M.cloth, false);
-  // powder marks: grey dust that shows once a surface has been dusted
+  // powder marks: gray dust that shows once a surface has been dusted
   const dustAt = (id, pos, s = [0.12, 0.12]) => {
     const d = at(new THREE.PlaneGeometry(...s), M.powder, pos, [-Math.PI / 2, 0, 0]);
     d.castShadow = false; d.visible = false; m.dust[id] = d;

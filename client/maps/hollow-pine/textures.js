@@ -27,7 +27,7 @@ const seeded = (seed) => { let s = seed * 7919 + 13; return () => ((s = (s * 930
 
 // ---------- Wood, iron and weather ----------
 // Weathered logs, stacked: each a band with a rounded shading, checks (cracks along the grain),
-// knots, and grey bleaching. Tiles vertically (one texture repeat = `logs` logs).
+// knots, and gray bleaching. Tiles vertically (one texture repeat = `logs` logs).
 export function drawLogs(g, w, h, { logs = 4, seed = 1, tone = PAL.log } = {}) {
   const r = seeded(seed);
   const bh = h / logs;
@@ -95,7 +95,7 @@ export function drawBoards(g, w, h, { boards = 4, seed = 3, tone = '#5b4636', st
     for (let x = 18; x < w; x += 60) { g.fillStyle = '#2a2826'; g.beginPath(); g.arc(x, y * h, 5, 0, Math.PI * 2); g.fill(); }
   }
 }
-// Stone or brick for the forge and the chimney, sooty towards the top
+// Stone or brick for the forge and the chimney, sooty toward the top
 export function drawStone(g, w, h, { seed = 4, soot = 0.6 } = {}) {
   const r = seeded(seed);
   g.fillStyle = '#3a3532'; g.fillRect(0, 0, w, h);
@@ -199,7 +199,7 @@ export function parchment(g, w, h, { seed = 1, color = PAL.parch, nails = true }
   const edge = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
   edge.addColorStop(0, 'rgba(90,60,30,0)'); edge.addColorStop(1, 'rgba(90,60,30,0.45)');
   g.fillStyle = edge; g.fillRect(0, 0, w, h);
-  // fibres
+  // fibers
   g.strokeStyle = 'rgba(90,70,40,0.06)'; g.lineWidth = 1;
   for (let i = 0; i < (w * h) / 1500; i++) { const x = r() * w, y = r() * h, a = r() * Math.PI; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); g.stroke(); }
   if (nails) for (const [x, y] of [[0.04, 0.04], [0.96, 0.04], [0.04, 0.96], [0.96, 0.96]]) {

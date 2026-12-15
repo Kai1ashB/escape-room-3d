@@ -1,25 +1,25 @@
-// Torches for the dark maps. A map asks for them with `flashlights: { color }` in what its
-// client returns (maps/client.js); then F turns your own torch on and off, everyone's torch
+// Flashlights for the dark maps. A map asks for them with `flashlights: { color }` in what its
+// client returns (maps/client.js); then F turns your own flashlight on and off, everyone's flashlight
 // state and where they look go over the network with their moves, and everyone sees every beam.
 //
-// Your own torch is a spotlight that rides with the camera, the only one that casts shadows.
+// Your own flashlight is a spotlight that rides with the camera, the only one that casts shadows.
 // Other keepers' beams light the room through a fixed pool of spotlights given to the nearest
 // beams (the number of lights never changes during a game: if it did, the browser would have to
 // rebuild every material, a visible freeze), and every beam also shows as a faint cone of light
 // from its holder's hand, so you can see where someone is pointing.
 //
-// A map can colour a beam (a filter clipped on the torch) and ask what a point is lit by:
-//   torches.beams            [{ id, origin, dir, color, filter, mine }]: origin is the holder's eye
+// A map can color a beam (a filter clipped on the flashlight) and ask what a point is lit by:
+//   flashlights.beams            [{ id, origin, dir, color, filter, mine }]: origin is the holder's eye
 //                            (others' beams also carry hand, where their cone is drawn from)
-//   torches.lit(point, opts) [{ beam, strength }]: the beams reaching the point (strongest first)
+//   flashlights.lit(point, opts) [{ beam, strength }]: the beams reaching the point (strongest first)
 import * as THREE from 'three';
 
 export const BEAM = { angle: 0.36, range: 14 }; // half-angle (radians) and reach (m)
 const POOL = 4; // other keepers' beams that light the room (the rest still show their cones)
-const HAND = { right: 0.26, down: 0.42, forward: 0.22 }; // where a torch is held, from the eye
+const HAND = { right: 0.26, down: 0.42, forward: 0.22 }; // where a flashlight is held, from the eye
 
 function coneTexture() {
-  // a soft cone: brightest along the middle and near the torch, fading to nothing
+  // a soft cone: brightest along the middle and near the flashlight, fading to nothing
   const c = document.createElement('canvas'); c.width = 64; c.height = 256;
   const g = c.getContext('2d');
   const along = g.createLinearGradient(0, 0, 0, 256);
@@ -38,10 +38,10 @@ export function lookDir(yaw, pitch, out = new THREE.Vector3()) {
 }
 
 // root: the map's group (everything here is added to it and goes with it).
-// color: a plain torch's light; strength: how bright beams are.
-export function createTorches(root, { color = '#fff1d6', strength = 1 } = {}) {
+// color: a plain flashlight's light; strength: how bright beams are.
+export function createFlashlights(root, { color = '#fff1d6', strength = 1 } = {}) {
   const group = new THREE.Group();
-  group.name = 'torches';
+  group.name = 'flashlights';
   root.add(group);
   const white = new THREE.Color(color);
 
@@ -61,9 +61,9 @@ export function createTorches(root, { color = '#fff1d6', strength = 1 } = {}) {
     pool.push(s);
   }
 
-  // a torch in each other keeper's hand, and its cone
+  // a flashlight in each other keeper's hand, and its cone
   const coneTex = coneTexture();
-  const props = new Map(); // id -> { torch, lens, cone, pivot }
+  const props = new Map(); // id -> { flashlight, lens, cone, pivot }
   const prop = (id) => {
     let p = props.get(id);
     if (p) return p;
@@ -111,7 +111,7 @@ export function createTorches(root, { color = '#fff1d6', strength = 1 } = {}) {
         const dir = lookDir(o.yaw, o.pitch ?? 0);
         right.crossVectors(dir, up).normalize();
         const origin = tmp.copy(o.eye).addScaledVector(right, HAND.right).addScaledVector(up, -HAND.down).addScaledVector(dir, HAND.forward).clone();
-        // the cone leans in from the hand to meet their line of sight a few metres ahead
+        // the cone leans in from the hand to meet their line of sight a few meters ahead
         const toward = o.eye.clone().addScaledVector(dir, 6).sub(origin).normalize();
         p.pivot.position.copy(origin);
         p.pivot.lookAt(origin.clone().sub(toward)); // the pivot's -z points along the beam
@@ -135,7 +135,7 @@ export function createTorches(root, { color = '#fff1d6', strength = 1 } = {}) {
       });
     },
     // The beams that reach a point: inside the cone and in range, strongest first.
-    // opts.filter: only beams with this filter ('clear' for a bare torch); opts.angle: a
+    // opts.filter: only beams with this filter ('clear' for a bare flashlight); opts.angle: a
     // narrower or wider cone to count (default the beam's own)
     lit(point, { filter, angle = BEAM.angle, range = BEAM.range } = {}) {
       const out = [];

@@ -42,41 +42,41 @@ export const RIGHT_KEY = Object.keys(KEY_BLOCKS).find((k) => KEY_BLOCKS[k].mirro
 // The design sketch in the alcove (the true design)
 export const SKETCH = { moon: 'left', lanterns: 5, boat: 'left', house: 'right' };
 
-// The colour blocks and the parts of the picture each is raised in
-export const COLOUR_BLOCKS = { cloud: ['sky', 'lanterns'], wave: ['sea', 'sky'], lamp: ['lanterns', 'sea'] };
-export const COLOUR_BLOCK_NAMES = { cloud: 'the Cloud block', wave: 'the Wave block', lamp: 'the Lamp block' };
+// The color blocks and the parts of the picture each is raised in
+export const COLOR_BLOCKS = { cloud: ['sky', 'lanterns'], wave: ['sea', 'sky'], lamp: ['lanterns', 'sea'] };
+export const COLOR_BLOCK_NAMES = { cloud: 'the Cloud block', wave: 'the Wave block', lamp: 'the Lamp block' };
 // The eight jars on the pigment shelf, left to right
 export const PIGMENTS = {
-  sumi: { name: 'Sumi', colour: '#1d1a17' },
-  umber: { name: 'Umber', colour: '#7a4a2a' },
-  indigo: { name: 'Indigo', colour: '#22407a' },
-  rose: { name: 'Rose', colour: '#e58aa0' },
-  vermilion: { name: 'Vermilion', colour: '#d9452b' },
-  grey: { name: 'Grey', colour: '#8f8a80' },
-  yellow: { name: 'Yellow', colour: '#e8b832' },
-  white: { name: 'Shell White', colour: '#f3ecdc' },
+  sumi: { name: 'Sumi', color: '#1d1a17' },
+  umber: { name: 'Umber', color: '#7a4a2a' },
+  indigo: { name: 'Indigo', color: '#22407a' },
+  rose: { name: 'Rose', color: '#e58aa0' },
+  vermilion: { name: 'Vermilion', color: '#d9452b' },
+  gray: { name: 'Gray', color: '#8f8a80' },
+  yellow: { name: 'Yellow', color: '#e8b832' },
+  white: { name: 'Shell White', color: '#f3ecdc' },
 };
 export const PIGMENT_IDS = Object.keys(PIGMENTS);
-// The pigment chart: what two colours make when one is printed over the other, and lightest first
+// The pigment chart: what two colors make when one is printed over the other, and lightest first
 export const MIXES = { 'vermilion+yellow': 'orange', 'indigo+vermilion': 'purple', 'indigo+yellow': 'green' };
 export const LIGHT_ORDER = ['yellow', 'vermilion', 'indigo'];
 export const mixOf = (a, b) => MIXES[[a, b].sort().join('+')] ?? null;
-// Painting B on the screen: the Eighth View in colour
-export const DESIGN_COLOURS = { sky: 'purple', sea: 'green', lanterns: 'orange' };
-export const COLOUR_HEX = { purple: '#6b3f7a', green: '#3f8a6a', orange: '#e8802c' };
+// Painting B on the screen: the Eighth View in color
+export const DESIGN_COLORS = { sky: 'purple', sea: 'green', lanterns: 'orange' };
+export const COLOR_HEX = { purple: '#6b3f7a', green: '#3f8a6a', orange: '#e8802c' };
 
-// Which pigment each colour block needs: the one whose mixes, with the blocks it shares parts
-// with, give every part of the picture its colour (worked out from the chart and painting B)
+// Which pigment each color block needs: the one whose mixes, with the blocks it shares parts
+// with, give every part of the picture its color (worked out from the chart and painting B)
 function solveInks() {
-  const blocks = Object.keys(COLOUR_BLOCKS);
+  const blocks = Object.keys(COLOR_BLOCKS);
   const three = LIGHT_ORDER;
   const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
   const found = [];
   for (const perm of perms) {
     const inks = Object.fromEntries(blocks.map((b, i) => [b, three[perm[i]]]));
-    const ok = Object.entries(DESIGN_COLOURS).every(([part, colour]) => {
-      const over = blocks.filter((b) => COLOUR_BLOCKS[b].includes(part)).map((b) => inks[b]);
-      return over.length === 2 && mixOf(...over) === colour;
+    const ok = Object.entries(DESIGN_COLORS).every(([part, color]) => {
+      const over = blocks.filter((b) => COLOR_BLOCKS[b].includes(part)).map((b) => inks[b]);
+      return over.length === 2 && mixOf(...over) === color;
     });
     if (ok) found.push(inks);
   }
@@ -84,17 +84,17 @@ function solveInks() {
 }
 export const INK_SOLUTIONS = solveInks();
 export const RIGHT_INKS = INK_SOLUTIONS[0];
-// The four passes at the press: the outline in sumi, then the colours, lightest first
+// The four passes at the press: the outline in sumi, then the colors, lightest first
 export const PASSES = [
   [RIGHT_KEY, 'sumi'],
   ...LIGHT_ORDER.map((pig) => [Object.keys(RIGHT_INKS).find((b) => RIGHT_INKS[b] === pig), pig]),
 ];
 
 // The bells across the bay, by direction (N E S W), each seen from one place in the house
-export const BELLS = ['lighthouse', 'temple', 'harbour', 'pine'];
-export const BELL_NAMES = { lighthouse: 'the Lighthouse', temple: 'the Hill Temple', harbour: 'the Harbour', pine: 'the Pine Spit' };
-export const BELL_DIRS = { lighthouse: 'north', temple: 'east', harbour: 'south', pine: 'west' };
-export const BELL_SEEN_FROM = { lighthouse: 'the moon window', temple: 'the Tide Deck', harbour: 'the Tide Deck', pine: 'the Carving Room\'s window' };
+export const BELLS = ['lighthouse', 'temple', 'harbor', 'pine'];
+export const BELL_NAMES = { lighthouse: 'the Lighthouse', temple: 'the Hill Temple', harbor: 'the Harbor', pine: 'the Pine Spit' };
+export const BELL_DIRS = { lighthouse: 'north', temple: 'east', harbor: 'south', pine: 'west' };
+export const BELL_SEEN_FROM = { lighthouse: 'the moon window', temple: 'the Tide Deck', harbor: 'the Tide Deck', pine: 'the Carving Room\'s window' };
 export const BELL_GAP = 1.6; // seconds between answering bells
 export const BELL_DELAY = 2.0; // seconds from the hand bell to the first answer
 
@@ -118,9 +118,9 @@ export const ITEMS = {
   'block-2': { name: 'key block two', home: 'rack-2', note: 'A key block, the whole picture cut in fine lines. A "2" is cut in its edge.' },
   'block-3': { name: 'key block three', home: 'rack-3', note: 'A key block, the whole picture cut in fine lines. A "3" is cut in its edge.' },
   'block-4': { name: 'key block four', home: 'rack-4', note: 'A key block, the whole picture cut in fine lines. A "4" is cut in its edge.' },
-  cloud: { name: 'the Cloud block', home: 'rack-cloud', note: 'A colour block. "Cloud" is brushed on its back.' },
-  wave: { name: 'the Wave block', home: 'rack-wave', note: 'A colour block. "Wave" is brushed on its back.' },
-  lamp: { name: 'the Lamp block', home: 'rack-lamp', note: 'A colour block. "Lamp" is brushed on its back.' },
+  cloud: { name: 'the Cloud block', home: 'rack-cloud', note: 'A color block. "Cloud" is brushed on its back.' },
+  wave: { name: 'the Wave block', home: 'rack-wave', note: 'A color block. "Wave" is brushed on its back.' },
+  lamp: { name: 'the Lamp block', home: 'rack-lamp', note: 'A color block. "Lamp" is brushed on its back.' },
   'deck-key': { name: 'brass key', home: 'jar-indigo', note: 'A small brass key that was hidden in the indigo jar. Blue to the bow.' },
   sheet: { name: 'sheet of washi', home: 'box', note: 'A sheet of thick, soft washi paper.' },
   seal: { name: 'the workshop\'s seal', home: 'box', note: 'A square stone seal, the Tide-House\'s wave cut in its face. A tag: "I sign in red, and only in red."' },
@@ -128,14 +128,14 @@ export const ITEMS = {
 // Hidden until a puzzle gives them up
 export const HIDDEN_ITEMS = ['deck-key', 'sheet', 'seal'];
 export const KEY_BLOCK_IDS = Object.keys(KEY_BLOCKS);
-export const COLOUR_BLOCK_IDS = Object.keys(COLOUR_BLOCKS);
-export const BLOCK_IDS = [...KEY_BLOCK_IDS, ...COLOUR_BLOCK_IDS];
+export const COLOR_BLOCK_IDS = Object.keys(COLOR_BLOCKS);
+export const BLOCK_IDS = [...KEY_BLOCK_IDS, ...COLOR_BLOCK_IDS];
 
 // ---------- Words ----------
 export const STORY = {
   letter: [
     'Forty years you\'ve watched me work. Tonight, show me you were looking.',
-    'The Eighth View is in this house: designed, carved, inked and printed by nobody yet. Every block, every colour and every sheet you need is here, though I have hidden a few of them, as you\'d expect of me.',
+    'The Eighth View is in this house: designed, carved, inked and printed by nobody yet. Every block, every color and every sheet you need is here, though I have hidden a few of them, as you\'d expect of me.',
     'Print it before the tide turns, and seal it with the workshop\'s seal.',
     'One pair of hands never made a print.',
     '· K.',
@@ -149,8 +149,8 @@ export const STORY = {
     'Yellow over vermilion makes orange.',
     'Vermilion over indigo makes purple.',
     'Yellow over indigo makes green.',
-    'Outline first, in sumi. Then the colours, lightest first: yellow, vermilion, indigo.',
-    'A dark colour under a light one turns the sheet to mud.',
+    'Outline first, in sumi. Then the colors, lightest first: yellow, vermilion, indigo.',
+    'A dark color under a light one turns the sheet to mud.',
     'Damp paper takes ink. Dry paper takes nothing: soak it in the tub on the deck.',
   ],
   sketch: 'The Eighth View · design. The bay at night: the moon high on the left, the Tide-House on its stilts at the right, five lanterns on the water and a little boat sailing left.',
@@ -177,19 +177,19 @@ export const HINT_PUZZLES = [
     'A block is carved backwards. The one that looks exactly like the sketch would print backwards. Hold the blocks up to the bronze mirror and compare them with the sketch: count the lanterns, check the boat.',
     'Block 1. Put it on the press bed.',
   ] },
-  { id: 'colours', name: 'The colour blocks', hints: [
-    'Painting B on the screen (the bay at night) shows the colours. The pigment chart says which two colours make each.',
-    'Every part of the picture is printed by two blocks. The sky is purple and the lanterns orange: the block in both must carry the colour they share.',
+  { id: 'colors', name: 'The color blocks', hints: [
+    'Painting B on the screen (the bay at night) shows the colors. The pigment chart says which two colors make each.',
+    'Every part of the picture is printed by two blocks. The sky is purple and the lanterns orange: the block in both must carry the color they share.',
     'Cloud in vermilion, Wave in indigo, Lamp in yellow. Print them lightest first: Lamp, Cloud, Wave.',
   ] },
   { id: 'bells', name: 'Kaede\'s box', hints: [
     'Ring the hand bell on the deck and watch the bay. The answer changes every time you ring.',
-    'Each tower can only be seen from one place: the Lighthouse from the moon window, the Pine Spit from the Carving Room\'s window, the Temple and the Harbour from the deck. Stand at all three, ring once, call out the order.',
+    'Each tower can only be seen from one place: the Lighthouse from the moon window, the Pine Spit from the Carving Room\'s window, the Temple and the Harbor from the deck. Stand at all three, ring once, call out the order.',
     'Slide the box\'s sides in the order the towers answered after the last ring.',
   ] },
   { id: 'print', name: 'The press', hints: [
     'Soak a sheet in the tub, then lay it on the press over an inked block. One of you holds the paper, another rubs with the baren.',
-    'The order: the key block in sumi, then the colours lightest first. Ink the next block while the others rub; the sheet dries in two minutes.',
+    'The order: the key block in sumi, then the colors lightest first. Ink the next block while the others rub; the sheet dries in two minutes.',
     'Block 1 in sumi; Lamp in yellow; Cloud in vermilion; Wave in indigo. Hold the paper and rub for each.',
   ] },
   { id: 'seal', name: 'The seal', hints: [

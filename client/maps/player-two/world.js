@@ -82,7 +82,7 @@ export function buildWorld() {
   box([-5.2, AC, -10.2], [1.2, LF, -4.2], W.coreWall, { shadow: false }); // core ceiling
   box([5.2, -0.2, -3.6], [6.6, 0, 3.6], W.checker); // stairwell floor
   box([5.2, LC, -3.8], [6.8, LC + 0.2, 3.8], W.ceiling, { shadow: false }); // (the lab's ceiling covers x 5..5.2)
-  box([-3, -0.2, 4.2], [1, 0, 6], W.deep); // the pavement outside the shutter
+  box([-3, -0.2, 4.2], [1, 0, 6], W.deep); // the sidewalk outside the shutter
 
   // ---------- Walls (periwinkle panels, yellow trim at the bottom of each floor) ----------
   const wall = (min, max) => box(min, max, wallMat(Math.max(max[0] - min[0], max[2] - min[2]), max[1] - min[1]));
@@ -429,7 +429,7 @@ export function buildWorld() {
     m.labClock = plane(1.8, 0.43, basic('#ffffff', { map: m.clockTex }), [1.5, LF + 2.1, -3.19], 's');
     touch(m.labClock, 'clock');
   }
-  // Coloured light in the arcade
+  // Colored light in the arcade
   for (const [color, pos] of [['#5cf2d6', [2.5, 2.6, -2.5]], ['#ff8ad8', [3.5, 2.6, 2]], ['#7b5cff', [-1.5, 2.6, 1.5]]]) {
     const l = new THREE.PointLight(color, 1.0, 6);
     l.position.set(...pos);
@@ -462,7 +462,7 @@ export function buildWorld() {
     for (let i = 0; i < 24; i++) {
       const led = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), basic('#ffffff'));
       led.position.set(-1.3 + (i % 8) * 0.14, LF + 1.05 - Math.floor(i / 8) * 0.12, -3.19);
-      led.userData.colour = new THREE.Color([PAL.coral, PAL.yellow, PAL.teal, '#39ff88'][i % 4]);
+      led.userData.color = new THREE.Color([PAL.coral, PAL.yellow, PAL.teal, '#39ff88'][i % 4]);
       root.add(led);
       m.blinken.push(led);
     }

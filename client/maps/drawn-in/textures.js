@@ -3,7 +3,7 @@
 // blueprint blue, hand lettering in Architects Daughter, labels in IBM Plex Mono. The close-up
 // panels draw the same pictures bigger.
 import { canvasTexture } from '../kit.js';
-import { GRID_COLS, KEY_CELL, PENCIL_CELLS, PEG_RADII, DATE_TEXT, STORY, NOTES, cellCentre } from './data.js';
+import { GRID_COLS, KEY_CELL, PENCIL_CELLS, PEG_RADII, DATE_TEXT, STORY, NOTES, cellCenter } from './data.js';
 
 export const PAL = { bp: '#1f5aa6', dark: '#17478a', deep: '#163f78', ink: '#eaf4ff', faint: 'rgba(234,244,255,0.35)', grid: 'rgba(234,244,255,0.12)', sun: '#ffd166', pencil: 'rgba(205,215,230,0.45)', red: '#ffb3a1' };
 export const HAND = '"Architects Daughter", cursive';
@@ -115,7 +115,7 @@ function inkBlot(g, x, y, r) {
 }
 
 // ---------- The plan (Studio drafting table) and the model's top view (Workshop) ----------
-// The house is drawn in a square; (x, z) in metres → canvas
+// The house is drawn in a square; (x, z) in meters → canvas
 export function drawPlan(g, w, h, { model = false } = {}) {
   paper(g, w, h, { bg: PAL.bp });
   const S = Math.min(w * 0.58, h * 0.82) / 10, X0 = h * 0.1, Y0 = h * 0.1;
@@ -176,8 +176,8 @@ export function drawPlan(g, w, h, { model = false } = {}) {
   write(g, 'HALL', ...P(-3.9, 1.3), { size: S * 0.5, align: 'center' });
   // the crosses: pencil (faint thoughts) and one in ink, on the plan only
   if (!model) {
-    for (const cell of PENCIL_CELLS) { const [x, z] = cellCentre(cell); cross(g, ...P(x, z), S * 0.22, PAL.pencil, 1.5); }
-    const [x, z] = cellCentre(KEY_CELL);
+    for (const cell of PENCIL_CELLS) { const [x, z] = cellCenter(cell); cross(g, ...P(x, z), S * 0.22, PAL.pencil, 1.5); }
+    const [x, z] = cellCenter(KEY_CELL);
     cross(g, ...P(x, z), S * 0.26, PAL.ink, 4);
   }
   // the side column
@@ -206,7 +206,7 @@ export function drawPlan(g, w, h, { model = false } = {}) {
 export function drawElevation(g, w, h, { lit = false, glow = 0 } = {}) {
   paper(g, w, h);
   const S = h / 6.2, X0 = w * 0.08, Y0 = h - S * 0.6;
-  const P = (x, y) => [X0 + x * S, Y0 - y * S]; // x: metres along the Hall (west → east), y: up
+  const P = (x, y) => [X0 + x * S, Y0 - y * S]; // x: meters along the Hall (west → east), y: up
   write(g, 'ELEVATION · HALL, LOOKING EAST', w * 0.04, S * 0.55, { size: S * 0.32 });
   write(g, 'SCALE 1:50', w * 0.96, S * 0.55, { size: S * 0.22, font: MONO, weight: 600, align: 'right', color: PAL.sun });
   pen(g, PAL.ink, 3);
@@ -249,7 +249,7 @@ export function drawElevation(g, w, h, { lit = false, glow = 0 } = {}) {
 }
 
 // ---------- The tracing sheets and the light table ----------
-// Peg positions as on the gear wall (world.js PEGS): x in metres along the wall, all at one height
+// Peg positions as on the gear wall (world.js PEGS): x in meters along the wall, all at one height
 export const PEG_X = [0, 0.27, 0.57, 0.93];
 export function drawOverlay(g, w, h, { s1 = false, s2 = false, bg = '#dbe9ff' } = {}) {
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -279,7 +279,7 @@ export function drawOverlay(g, w, h, { s1 = false, s2 = false, bg = '#dbe9ff' } 
     slots.forEach((i, k) => {
       const x = X0 + PEG_X[i] * K;
       const tx = w * (0.13 + k * 0.245), ty = Y - h * (k % 2 ? 0.27 : 0.33);
-      const a = Math.atan2(Y - ty, x - tx), ex = x - Math.cos(a) * 9, ey = Y - Math.sin(a) * 9; // each arrow ends at its circle's centre
+      const a = Math.atan2(Y - ty, x - tx), ex = x - Math.cos(a) * 9, ey = Y - Math.sin(a) * 9; // each arrow ends at its circle's center
       pen(g, '#b23a48', 2);
       line(g, tx, ty + h * 0.08, ex, ey);
       line(g, ex, ey, ex - 12 * Math.cos(a - 0.4), ey - 12 * Math.sin(a - 0.4));

@@ -1,12 +1,12 @@
 // The playable characters. Shared by the room rules (which run on the host, and in unit
 // tests under Node) and the UI, so keep this file free of DOM and Three.js code.
 //
-// A character is a name, a colour and a short personality line. Everyone is a blob in their
-// colour (built in character-models.js); players may add one accessory on top. Add fields
+// A character is a name, a color and a short personality line. Everyone is a blob in their
+// color (built in character-models.js); players may add one accessory on top. Add fields
 // freely, players only store the character's id (and their accessory's id).
 //
-// Colours come from the Okabe-Ito palette, plus white: they stay distinguishable with common
-// colour blindness. Eight characters, one for each player in the biggest rooms.
+// Colors come from the Okabe-Ito palette, plus white: they stay distinguishable with common
+// color blindness. Eight characters, one for each player in the biggest rooms.
 export const CHARACTERS = Object.freeze(
   [
     { id: 'ember', name: 'Ember', color: '#d55e00', tagline: 'Toasty optimist' },
@@ -26,7 +26,7 @@ export function characterById(id) {
   return CHARACTERS.find((c) => c.id === id) ?? null;
 }
 
-// Colour for a player object; falls back to its stored colour (or grey) if the id is unknown.
+// Color for a player object; falls back to its stored color (or gray) if the id is unknown.
 export function playerColor(player) {
   return characterById(player?.character)?.color ?? player?.color ?? '#888888';
 }

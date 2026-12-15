@@ -1,10 +1,10 @@
 // Golden Hour's clues that live in sound and pictures: Biscuit's purr has to be exactly 84
 // a minute (players count it), the four parts have to loop together, and the skyline's
-// marked buildings have to have the mix's storeys.
+// marked buildings have to have the mix's stories.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { purr, PURR_SECONDS, LOOP_SECONDS, stemDrums, stemKeys, stemBass, stemVocal, fullMix, musicBox, recordLoop, SOUNDS } from '../client/maps/golden-hour/sounds.js';
-import { markedStoreys, BUILDINGS } from '../client/maps/golden-hour/textures.js';
+import { markedStories, BUILDINGS } from '../client/maps/golden-hour/textures.js';
 import { TEMPO, PURRS_PER_15S, MIX, RECORDS, PARTS } from '../client/maps/golden-hour/data.js';
 
 const SR = 8000;
@@ -36,8 +36,8 @@ test('every record has its own tune, and every sound is registered', () => {
   for (const p of PARTS) assert.ok(SOUNDS[`gh-${p.id}`], p.id);
 });
 
-test('the skyline: the marked buildings are 7, 3, 9 and 5 storeys (the mix)', () => {
-  assert.deepEqual(markedStoreys(), MIX);
+test('the skyline: the marked buildings are 7, 3, 9 and 5 stories (the mix)', () => {
+  assert.deepEqual(markedStories(), MIX);
   // Each part is marked on exactly one building
   for (const p of PARTS) assert.equal(BUILDINGS.filter((b) => b[3] === p.id).length, 1);
 });

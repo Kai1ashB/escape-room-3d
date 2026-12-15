@@ -36,7 +36,7 @@ test('the answers in the data hang together', () => {
   const seen = KEYS.find((k) => JSON.stringify(k.teeth) === JSON.stringify([...fits.teeth].reverse()));
   assert.ok(seen && seen.n !== GATE_KEY, 'the mirrored keyhole looks like another key on the card');
   assert.equal(new Set(KEYS.map((k) => k.teeth.join())).size, KEYS.length);
-  // Postman's Round: the gossip pins down one answer
+  // Mailman's Round: the gossip pins down one answer
   const houses = [1, 2, 3, 4];
   const solutions = [];
   for (const t of houses) for (const b of houses) for (const h of houses) for (const w of houses) {

@@ -53,7 +53,7 @@ test('setAccessory swaps it in place; players wear the accessory from the room s
   assert.equal(modelForPlayer({ character: 'frost' }).accessory, 'none');
 });
 
-test('accessory ids are sanitised', () => {
+test('accessory ids are sanitized', () => {
   assert.equal(sanitizeAccessory('scarf'), 'scarf');
   assert.equal(sanitizeAccessory('nope'), 'none');
   assert.equal(sanitizeAccessory({}), 'none');

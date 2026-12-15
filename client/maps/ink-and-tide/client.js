@@ -8,7 +8,7 @@ import { audio } from '../../audio.js';
 import { buildWorld, makeItem, screenFaceY, BELL_SPOTS, WATER, DOORS, DOOR } from './world.js';
 import { registerSounds } from './sounds.js';
 import {
-  drawView, drawChart, drawLetter, drawSketch, drawKeyBlock, drawColourBlock, drawMirrored, drawPrint, drawCrest, drawBellTower,
+  drawView, drawChart, drawLetter, drawSketch, drawKeyBlock, drawColorBlock, drawMirrored, drawPrint, drawCrest, drawBellTower,
   drawDayPainting, drawNightPainting, drawRoomPainting, drawFinished, slice, PAL,
 } from './textures.js';
 import {
@@ -156,7 +156,7 @@ export function createMap(ctx) {
       for (const id of BLOCK_IDS) itemMeshes[id].userData.tex.userData.redraw(p.inks[id]);
       itemMeshes.seal.userData.ink.visible = Boolean(p.inks.seal);
       itemMeshes.seal.userData.ink.material = itemMeshes.seal.userData.ink.material.clone();
-      if (p.inks.seal) itemMeshes.seal.userData.ink.material.color.set(PIGMENTS[p.inks.seal].colour);
+      if (p.inks.seal) itemMeshes.seal.userData.ink.material.color.set(PIGMENTS[p.inks.seal].color);
     }
     if (changed('layers') || changed('damp') || changed('won') || changed('printed')) drawSheet(p);
     if (changed('items') || changed('inks')) {
@@ -212,9 +212,9 @@ export function createMap(ctx) {
     }
     if (p.spoiled > q.spoiled) {
       play('it-spoil', m.baren, { volume: 0.9 });
-      ctx.toast('The colours run to mud and the sheet is spoiled. It goes back in the box: soak a fresh one', 6000);
+      ctx.toast('The colors run to mud and the sheet is spoiled. It goes back in the box: soak a fresh one', 6000);
     }
-    if (!q.printed && p.printed) ctx.toast('The fourth pass lifts away clean. The Eighth View, in all its colours. Now sign it', 7000);
+    if (!q.printed && p.printed) ctx.toast('The fourth pass lifts away clean. The Eighth View, in all its colors. Now sign it', 7000);
     if (!q.won && p.won) {
       play('it-ending', null, { volume: 0.9, bus: 'music' });
       ctx.toast('The seal goes down in vermilion. The Eighth View is printed', 6000);
@@ -332,8 +332,8 @@ export function createMap(ctx) {
         if (['keep-rubbing', 'need-two', 'already-printed'].includes(res.reason)) return;
         if (res.reason === 'spoiled') {
           ctx.toast(res.why === 'order'
-            ? `Mud. ${cap(itemName(res.block))} went down in the wrong order: the outline first, then the colours lightest first. The sheet is spoiled`
-            : `Mud. ${cap(itemName(res.block))} wanted another colour than ${PIGMENTS[res.pigment].name.toLowerCase()}. The sheet is spoiled`, 7000);
+            ? `Mud. ${cap(itemName(res.block))} went down in the wrong order: the outline first, then the colors lightest first. The sheet is spoiled`
+            : `Mud. ${cap(itemName(res.block))} wanted another color than ${PIGMENTS[res.pigment].name.toLowerCase()}. The sheet is spoiled`, 7000);
           return;
         }
         if (res.reason === 'no-ink') return ctx.toast('The block on the press has no ink on it. Ink it at the inking table.');
@@ -515,13 +515,13 @@ export function createMap(ctx) {
       case 'jar':
         if (u.pigment === 'indigo' && itemAt(p, 'jar-indigo')) return takeFrom('jar-indigo') ?? ctx.toast(REASONS['hands-full']);
         play('it-brush', null, { volume: 0.3 });
-        return ctx.toast(`A jar of ${PIGMENTS[u.pigment].name.toLowerCase()}, ground fine. Inking happens at the inking table, which has a dish of every colour.`, 5000);
+        return ctx.toast(`A jar of ${PIGMENTS[u.pigment].name.toLowerCase()}, ground fine. Inking happens at the inking table, which has a dish of every color.`, 5000);
       case 'inking': {
         const on = itemAt(p, 'inking');
         if (held && (BLOCK_IDS.includes(held) || held === 'seal')) return on ? ctx.toast(REASONS['place-full']) : act('put', { place: 'inking' });
         if (held) return ctx.toast(held === 'sheet' ? REASONS['cant-ink'] : REASONS['wrong-item']);
         if (on) return openInking();
-        return ctx.toast('A dish of every colour and three brushes. Lay a block (or the seal) on the table to ink it.');
+        return ctx.toast('A dish of every color and three brushes. Lay a block (or the seal) on the table to ink it.');
       }
       case 'press': {
         if (p.printed) {
@@ -565,7 +565,7 @@ export function createMap(ctx) {
       case 'sketchbook': return openHints();
       case 'moon-window': return ctx.toast('Through the round window, north across the water: the Lighthouse on the far headland, its lantern glowing.', 5000);
       case 'west-window': return ctx.toast('Through the bars, west across the water: the Pine Spit, a lone pine on a sandbar with a lantern under it.', 5000);
-      case 'bay': return ctx.toast(u.dir === 'east' ? 'East across the bay: the Hill Temple on its green hill. South, along the rail: the Harbour.' : 'South across the bay: the Harbour\'s lantern on its post. East, round the corner: the Hill Temple.', 5000);
+      case 'bay': return ctx.toast(u.dir === 'east' ? 'East across the bay: the Hill Temple on its green hill. South, along the rail: the Harbor.' : 'South across the bay: the Harbor\'s lantern on its post. East, round the corner: the Hill Temple.', 5000);
       case 'item':
         if (!u.reachable) return;
         return act('take', { item: u.item });
@@ -673,13 +673,13 @@ export function createMap(ctx) {
         const on = itemAt(p, 'inking');
         if (!on) { ctx.closePanel(); return; }
         const pic = on === 'seal'
-          ? canvas(200, 200, (g, w, hh) => { g.fillStyle = '#7d8a7a'; g.fillRect(0, 0, w, hh); if (p.inks.seal) { g.fillStyle = PIGMENTS[p.inks.seal].colour; g.fillRect(20, 20, w - 40, hh - 40); } g.strokeStyle = PAL.sumi; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, hh - 6); }, 'max-height:24vh')
-          : canvas(680, 500, (g, w, hh) => (KEY_BLOCK_IDS.includes(on) ? drawKeyBlock(g, w, hh, on, { ink: p.inks[on] }) : drawColourBlock(g, w, hh, on, { ink: p.inks[on] })), 'max-height:30vh');
+          ? canvas(200, 200, (g, w, hh) => { g.fillStyle = '#7d8a7a'; g.fillRect(0, 0, w, hh); if (p.inks.seal) { g.fillStyle = PIGMENTS[p.inks.seal].color; g.fillRect(20, 20, w - 40, hh - 40); } g.strokeStyle = PAL.sumi; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, hh - 6); }, 'max-height:24vh')
+          : canvas(680, 500, (g, w, hh) => (KEY_BLOCK_IDS.includes(on) ? drawKeyBlock(g, w, hh, on, { ink: p.inks[on] }) : drawColorBlock(g, w, hh, on, { ink: p.inks[on] })), 'max-height:30vh');
         const dishes = h('div', { style: 'display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0' }, PIGMENT_IDS.map((id) => h('button', {
-          type: 'button', style: `margin:0;min-width:92px;border-left:18px solid ${PIGMENTS[id].colour}`, textContent: PIGMENTS[id].name,
+          type: 'button', style: `margin:0;min-width:92px;border-left:18px solid ${PIGMENTS[id].color}`, textContent: PIGMENTS[id].name,
           on: { click: () => act('ink', { pigment: id }) },
         })));
-        b.replaceChildren(h('div', { class: 'paper', textContent: `${cap(itemName(on))} lies on the inking table${p.inks[on] ? `, inked in ${PIGMENTS[p.inks[on]].name.toLowerCase()}` : ', clean'}. Choose a dish and brush the colour on (it covers whatever was there).` }),
+        b.replaceChildren(h('div', { class: 'paper', textContent: `${cap(itemName(on))} lies on the inking table${p.inks[on] ? `, inked in ${PIGMENTS[p.inks[on]].name.toLowerCase()}` : ', clean'}. Choose a dish and brush the color on (it covers whatever was there).` }),
           pic, dishes, h('button', { type: 'button', textContent: `Take ${itemName(on)}`, on: { click: () => act('take', { item: on }).then((r) => { if (r.ok) ctx.closePanel(); }) } }));
       };
       draw();
@@ -694,7 +694,7 @@ export function createMap(ctx) {
         const p = P();
         const on = itemAt(p, 'mirror');
         if (!on) { ctx.closePanel(); return; }
-        const face = (g, w, hh) => (KEY_BLOCK_IDS.includes(on) ? drawKeyBlock(g, w, hh, on, { ink: p.inks[on] }) : drawColourBlock(g, w, hh, on, { ink: p.inks[on] }));
+        const face = (g, w, hh) => (KEY_BLOCK_IDS.includes(on) ? drawKeyBlock(g, w, hh, on, { ink: p.inks[on] }) : drawColorBlock(g, w, hh, on, { ink: p.inks[on] }));
         b.replaceChildren(h('div', { class: 'paper', textContent: `${cap(itemName(on))} stands on the shelf, its face to the mirror. In the bronze, it shows the other way round, as it would print.` }),
           canvas(680, 500, (g, w, hh) => drawMirrored(g, w, hh, face), 'max-height:42vh'),
           h('button', { type: 'button', textContent: `Take ${itemName(on)}`, on: { click: () => act('take', { item: on }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
@@ -756,7 +756,7 @@ export function createMap(ctx) {
     const p = P();
     if (BLOCK_IDS.includes(id)) {
       return open(cap(item.name), (b) => b.append(h('div', { class: 'paper', textContent: `${item.note}${p.inks[id] ? ` Inked in ${PIGMENTS[p.inks[id]].name.toLowerCase()}.` : ''}` }),
-        canvas(680, 500, (g, w, hh) => (KEY_BLOCK_IDS.includes(id) ? drawKeyBlock(g, w, hh, id, { ink: p.inks[id] }) : drawColourBlock(g, w, hh, id, { ink: p.inks[id] })), 'max-height:40vh')));
+        canvas(680, 500, (g, w, hh) => (KEY_BLOCK_IDS.includes(id) ? drawKeyBlock(g, w, hh, id, { ink: p.inks[id] }) : drawColorBlock(g, w, hh, id, { ink: p.inks[id] })), 'max-height:40vh')));
     }
     if (id === 'sheet') {
       return open('The sheet', (b) => b.append(h('div', { class: 'paper', textContent: `${item.note} ${isDamp(p, ctx.hostNow()) ? 'It\'s damp, ready to take ink.' : 'It\'s dry.'}${p.layers.length ? ` ${p.layers.length} of ${PASSES.length} passes on it.` : ''}` }),

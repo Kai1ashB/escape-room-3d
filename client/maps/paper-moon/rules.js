@@ -24,7 +24,7 @@ export const info = Object.freeze({
   minPlayers: 1,
   maxPlayers: 4,
   minutes: 35,
-  blurb: 'Folded into a pop-up storybook. Lift the flaps, deliver the post and fold a new moon so the story can end. Made for one player; friends welcome.',
+  blurb: 'Folded into a pop-up storybook. Lift the flaps, deliver the mail and fold a new moon so the story can end. Made for one player; friends welcome.',
 });
 
 // Eye positions (feet + 1.6 m) for each part of the book

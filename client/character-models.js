@@ -1,4 +1,4 @@
-// 3D models for the players: blobs in their character's colour, drawn in the look of the
+// 3D models for the players: blobs in their character's color, drawn in the look of the
 // map being played (STYLES below; the Sunset Lo-fi blob is the main one), with one optional
 // accessory on top (a scarf, a monocle, ...).
 //
@@ -19,8 +19,8 @@ import { clayMat } from './clay-material.js';
 const FRONT = -1; // faces point down -Z
 const RADIUS = 0.3; // blob radius
 const BODY = 1.0; // straight part of the capsule: 1.6 m tall in all
-const CENTRE = 0.8;
-const TOP = CENTRE + BODY / 2; // centre of the top cap
+const CENTER = 0.8;
+const TOP = CENTER + BODY / 2; // center of the top cap
 const EYE_Y = 1.2;
 const MOUTH_Y = 1.07;
 const NECK_Y = 0.93;
@@ -55,7 +55,7 @@ function frontZ(y, k = 1) {
 const STYLES = {
   // Sunset Lo-fi: a soft faceted low-poly blob, relaxed line eyes and pink headphones
   lofi(rig, color) {
-    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 12), soft(color), rig, [0, CENTRE, 0]);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 12), soft(color), rig, [0, CENTER, 0]);
     const ink = new THREE.MeshBasicMaterial({ color: '#2b1f40' });
     const eyes = [-1, 1].map((s) => mesh(new THREE.CapsuleGeometry(0.02, 0.05, 4, 6), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.93)], [0, 0, Math.PI / 2]));
     const mouth = mesh(sphere(0.04, 10, 8), mat('#7a2e4a', { roughness: 0.5 }), rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.97)], null, [1, 0.3, 0.4]);
@@ -88,10 +88,10 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Blueprint: a flat capsule in the character's colour, outlined in faint white ink like a
+  // Blueprint: a flat capsule in the character's color, outlined in faint white ink like a
   // drawn figure, with a white visor across the face and two ink slits for eyes
   blueprint(rig, color) {
-    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 12), bpFill(color), rig, [0, CENTRE, 0]);
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 12), bpFill(color), rig, [0, CENTER, 0]);
     body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 30), bpLine));
     const z = frontZ(EYE_Y) + FRONT * 0.02;
     const visor = mesh(new THREE.BoxGeometry(0.34, 0.1, 0.12), new THREE.MeshBasicMaterial({ color: '#eaf4ff' }), rig, [0, EYE_Y, z + 0.04]);
@@ -107,7 +107,7 @@ const STYLES = {
   // a pop-up book character
   paper(rig, color) {
     const card = new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true });
-    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 9), card, rig, [0, CENTRE, 0]);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 9), card, rig, [0, CENTER, 0]);
     const ink = new THREE.MeshBasicMaterial({ color: '#2a1e18' });
     const eyes = [-1, 1].map((s) => mesh(new THREE.SphereGeometry(0.038, 10, 8), ink, rig, [s * 0.1, EYE_Y, frontZ(EYE_Y, 0.94)], null, [1, 1.15, 0.4]));
     for (const e of eyes) e.castShadow = false;
@@ -115,11 +115,11 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Rustic: an old felt blob, the colour faded toward brown, with a stitched patch and two
+  // Rustic: an old felt blob, the color faded toward brown, with a stitched patch and two
   // mismatched button eyes (no hat, so it never fights a head accessory)
   rustic(rig, color) {
     const felt = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#6b5a48'), 0.3), roughness: 1 });
-    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 5, 10), felt, rig, [0, CENTRE, 0]);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 5, 10), felt, rig, [0, CENTER, 0]);
     const a = 0.9, r = RADIUS + 0.004;
     const patchMat = mat(new THREE.Color(color).lerp(new THREE.Color('#3a2c22'), 0.55).getStyle(), { roughness: 1 });
     mesh(new THREE.BoxGeometry(0.15, 0.15, 0.015), patchMat, rig, [Math.sin(a) * r, 0.62, -Math.cos(a) * r], [0, Math.PI - a, 0.12]);
@@ -133,10 +133,10 @@ const STYLES = {
     return { eyes, mouth };
   },
   // Woodblock: a toon blob in two flat tones with a heavy sumi keyline (an inside-out hull a
-  // little bigger than the body), a sash in a second colour and brush-stroke eyes
+  // little bigger than the body), a sash in a second color and brush-stroke eyes
   woodblock(rig, color) {
-    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 14), toonMat(color), rig, [0, CENTRE, 0]);
-    const hull = mesh(new THREE.CapsuleGeometry(RADIUS + 0.028, BODY + 0.01, 4, 14), wbSumi, rig, [0, CENTRE, 0]);
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 4, 14), toonMat(color), rig, [0, CENTER, 0]);
+    const hull = mesh(new THREE.CapsuleGeometry(RADIUS + 0.028, BODY + 0.01, 4, 14), wbSumi, rig, [0, CENTER, 0]);
     hull.castShadow = false; void body;
     // the sash: indigo, or vermilion on a blue figure
     const hue = new THREE.Color(color).getHSL({}).h;
@@ -151,11 +151,11 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Glass: a faceted jewel of stained glass in the player's colour, glowing a little from
+  // Glass: a faceted jewel of stained glass in the player's color, glowing a little from
   // inside, with black lead along its facets and two bright little diamond eyes
   glass(rig, color) {
     const jewel = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.15, metalness: 0.1, emissive: color, emissiveIntensity: 0.35 });
-    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 2, 7), jewel, rig, [0, CENTRE, 0]);
+    const body = mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 2, 7), jewel, rig, [0, CENTER, 0]);
     const lead = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 20), new THREE.LineBasicMaterial({ color: '#0a0a0c' }));
     lead.position.copy(body.position); lead.raycast = () => {};
     rig.add(lead);
@@ -166,15 +166,15 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Noir: a grey blob in a belted trench coat and a fedora, its tone taken from the player's
-  // colour (the noir map is drawn in black and white, so tone is what tells players apart),
+  // Noir: a gray blob in a belted trench coat and a fedora, its tone taken from the player's
+  // color (the noir map is drawn in black and white, so tone is what tells players apart),
   // with a band on the hat in the opposite tone and two small dark eyes under the brim
   noir(rig, color) {
     const c = new THREE.Color(color);
     const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; // (linear)
     const v = 0.08 + Math.pow(lum, 0.6) * 0.75;
     const tone = new THREE.Color(v, v, v), dark = v > 0.35;
-    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 16), mat(tone, { roughness: 0.75 }), rig, [0, CENTRE, 0]);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 16), mat(tone, { roughness: 0.75 }), rig, [0, CENTER, 0]);
     const shade = (k) => { const g = Math.max(0.02, Math.min(0.95, v * k)); return new THREE.Color(g, g, g); };
     // the coat: a belt with a buckle and a turned-up collar
     mesh(new THREE.CylinderGeometry(RADIUS + 0.012, RADIUS + 0.012, 0.06, 18), mat(shade(0.45), { roughness: 0.6 }), rig, [0, 0.62, 0]);
@@ -194,11 +194,11 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Deco: a glazed porcelain figure in the player's colour, a gold ring collar at the neck and
+  // Deco: a glazed porcelain figure in the player's color, a gold ring collar at the neck and
   // a slim gold mask band across the face with two dark eyes in it (sheet-deco.png). Gold is
   // half metal with a faint warm glow of its own, so it reads as gold without an environment map
   deco(rig, color) {
-    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.16, metalness: 0.08 }), rig, [0, CENTRE, 0]);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.16, metalness: 0.08 }), rig, [0, CENTER, 0]);
     const gold = mat('#d4af37', { metalness: 0.55, roughness: 0.28, emissive: '#5a4210', emissiveIntensity: 0.35 });
     const collar = mesh(new THREE.TorusGeometry(RADIUS + 0.005, 0.035, 10, 36), gold, rig, [0, NECK_Y, 0]);
     collar.rotation.x = Math.PI / 2;
@@ -211,9 +211,9 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
-  // Clay: a little sculpted figure in polished modelling clay. A gumdrop body turned on a
+  // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
-  // in a second colour with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
+  // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
   clay(rig, color) {
     const base = new THREE.Color(color);
     const body = clayMat(color);
@@ -228,7 +228,7 @@ const STYLES = {
       mesh(new THREE.CapsuleGeometry(0.065, 0.2, 6, 12), body, arm, [0, -0.13, 0]);
       mesh(sphere(0.08, 14, 10), body, arm, [0, -0.28, 0]);
     }
-    // the belt: a rolled coil in a complementary candy colour, with three bead buttons
+    // the belt: a rolled coil in a complementary candy color, with three bead buttons
     const hsl = base.getHSL({});
     const belt = new THREE.Color().setHSL((hsl.h + 0.45) % 1, 0.72, 0.68).getStyle();
     mesh(new THREE.TorusGeometry(0.345, 0.032, 10, 44), clayMat(belt), rig, [0, 0.56, 0], [Math.PI / 2, 0, 0]);
@@ -257,7 +257,7 @@ const STYLES = {
     return { eyes, mouth };
   },
 };
-// Two flat tones per colour, like two passes of the same block
+// Two flat tones per color, like two passes of the same block
 const wbSteps = (() => {
   const t = new THREE.DataTexture(new Uint8Array([150, 255]), 2, 1, THREE.RedFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
@@ -461,7 +461,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
   function update(dt) {
     dt = Math.min(dt, 0.1);
     t += dt;
-    // How fast did we move? (main.js eases the group towards the network position)
+    // How fast did we move? (main.js eases the group toward the network position)
     const p = group.position;
     let speed = 0, vy = 0;
     if (lastPos && dt > 0) { speed = Math.hypot(p.x - lastPos.x, p.z - lastPos.z) / dt; vy = (p.y - lastY) / dt; }
@@ -566,10 +566,10 @@ export function renderCharacterPortraits({ size = 160, accessory = 'none', ids =
     model.group.rotation.y = -0.4;
     scene.add(model.group);
     const box = new THREE.Box3().setFromObject(model.group);
-    const centre = box.getCenter(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
     const height = Math.max(1.7, box.max.y - box.min.y);
-    camera.position.set(centre.x, centre.y + 0.05, -(height * 1.95));
-    camera.lookAt(centre.x, centre.y, centre.z);
+    camera.position.set(center.x, center.y + 0.05, -(height * 1.95));
+    camera.lookAt(center.x, center.y, center.z);
     renderer.render(scene, camera);
     out[id] = renderer.domElement.toDataURL('image/png');
     scene.remove(model.group);

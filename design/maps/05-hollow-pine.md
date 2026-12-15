@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Rustic Cabin (`design/style-explore/sheets/sheet-rustic.png`), pushed older and more worn: weathered grey-brown logs, soot, rust and frost, lit by oil lamps in a blizzard |
+| **Look** | Rustic Cabin (`design/style-explore/sheets/sheet-rustic.png`), pushed older and more worn: weathered gray-brown logs, soot, rust and frost, lit by oil lamps in a blizzard |
 | **Players** | 3 to 8 (minimum 3; best with 3 to 5) |
 | **Difficulty** | **8.5 / 10** |
 | **Time** | about 55 minutes for a team that's good at escape rooms; 70 to 80 for first-timers |
@@ -25,14 +25,14 @@ in the dark could find the turning at **Widow's Fork**, where the low road runs 
 of **Widow's Drop**. **Silas** was the smith. **Josiah** ran the telegraph and weighed the gold
 the miners brought down.
 
-When the mine closed, the brothers quarrelled over Josiah's last nugget and stopped speaking.
+When the mine closed, the brothers quarreled over Josiah's last nugget and stopped speaking.
 Agnes, who had had enough of it, put **three padlocks** on the beacon tower and gave each of
 them one key. *"The light goes on when the three of you are in one room."* Silas hid his key,
 half forged, in the cold forge. Josiah locked his in his strongbox. Agnes kept hers in her
 trunk up in the hayloft. She died in the autumn; the brothers went down the mountain; the
 station has been dark since.
 
-Tonight a blizzard has caught you on the pass: a handful of travellers who ran for the nearest
+Tonight a blizzard has caught you on the pass: a handful of travelers who ran for the nearest
 shelter in the dark. You're spread through three buildings round the yard (the **Trading
 Post**, the **Smithy** and the **Telegraph Office**) and the wind has slammed and frozen every
 door. At eleven the telegraph wakes and starts to chatter: the last coach of the year, with the
@@ -56,7 +56,7 @@ A note in Agnes's hand is pinned up in each building:
 
 With more than three, each job has more hands and more eyes: fours and fives split up to work
 two puzzles at once (the scale and the forge, say), and big groups can station someone at every
-clue. The night starts when the third traveller arrives; the HUD shows how many more are needed
+clue. The night starts when the third traveler arrives; the HUD shows how many more are needed
 until then.
 
 **The timer is the coach, not a clock.** The other maps count time on a clock. Here the HUD
@@ -157,7 +157,7 @@ Each building's door needs a clue from both of the others.
 - **The dial's plate (Office):** *"Set me to the minute the last coach of the year pulled out. · J.T."*
 - **The timetable (Post):** the coaches' days and times, and a pencilled note: *"Last coach of
   the year: Thursday 3rd November."* Thursday's coaches run at 7:05 and 2:50.
-- **The chalkboard (Smithy):** *"Thu 3 Nov · the 2:50, rear wheel re-tyred. She left 35 min
+- **The chalkboard (Smithy):** *"Thu Nov 3 · the 2:50, rear tire replaced. She left 35 min
   late."* (and other jobs, with other coaches and delays)
 - **Answer:** 2:50 plus 35 minutes is **3:25** (the dial reads **0 3 2 5**).
 
@@ -210,7 +210,7 @@ When all three doors are open the storm drops for a moment and the yard is yours
   - at the **Bridge**: long long, *cross*; short long short, *wait*
   - at the **Fork**: short short long, *take the high road*; long short short, *take the low road*
   - at the **Drop**: long long long, *stop*
-- **The chalkboard (Smithy):** *"30 Oct · LOW ROAD washed out below the Drop. High road only."*
+- **The chalkboard (Smithy):** *"Oct 30 · LOW ROAD washed out below the Drop. High road only."*
 - **Solving:** the coach is at the Fork, and the low road is gone: **short short long**.
 - **The shutter:** at the lamp, set three flashes (each short or long) and send. A wrong signal
   sends the coach's lamps creeping the wrong way and you have to signal again. The right one
@@ -238,13 +238,13 @@ Three levels per puzzle (a nudge, a clue, the answer), shown to everyone. See `d
 
 ## Look and feel
 
-- **Older and more worn than the sheet:** logs weathered to grey-brown with checks and splits,
+- **Older and more worn than the sheet:** logs weathered to gray-brown with checks and splits,
   soot above the stove and forge, rusty nail heads, frost creeping in at the corners, snow
   drifting through the yard's broken roof, patched woollen blankets instead of a bright rug.
 - **Light:** almost all from oil lamps (warm, flickering, small pools), with cold blue
   moonlight through the windows and the yard. The forge glows when the bellows work.
 - **Page theme:** aged, stained parchment cards with torn edges and nailed corners, pine green
-  and oxblood, iron-grey type: Cinzel small caps for titles, Alegreya for text.
-- **Characters:** the blobs are old felt, their colour faded toward brown, with a stitched patch and two mismatched button eyes (no hat, so it never fights a head accessory).
+  and oxblood, iron-gray type: Cinzel small caps for titles, Alegreya for text.
+- **Characters:** the blobs are old felt, their color faded toward brown, with a stitched patch and two mismatched button eyes (no hat, so it never fights a head accessory).
 - **Sound:** the wind, always; the stove's tick; the forge's roar and the anvil's ring; the
   telegraph's clicks; the coach's bell, far down the pass, at the end.

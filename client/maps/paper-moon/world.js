@@ -6,7 +6,7 @@
 //   Village  x -7..7, z -4..2               (four houses, letterboxes, the clock tower, the folded stair)
 //   Hilltop  x -7..7, z -8..-4, 1.8 m up    (the folding table, the moon hook, the last page, the den)
 //
-// Everything is thin card: extruded cut shapes and boxes in matte paper colours with a fibre
+// Everything is thin card: extruded cut shapes and boxes in matte paper colors with a fiber
 // texture, lit warm and soft. Flaps hinge up to show what's under them.
 import * as THREE from 'three';
 import { boxBetween, interactive, canvasTexture } from '../kit.js';
@@ -26,10 +26,10 @@ export const SKY_MOON = [0, 6.05, -7.9];
 export const HOOK = [1.28, HILL_Y + 1.05, -6.78];
 
 // ---------- Paper ----------
-let fibres = null;
-function fibreTexture() {
-  if (fibres) return fibres;
-  fibres = canvasTexture(256, 256, (g, w, h) => {
+let fibers = null;
+function fiberTexture() {
+  if (fibers) return fibers;
+  fibers = canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
     let s = 3;
     const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -39,14 +39,14 @@ function fibreTexture() {
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
     }
   });
-  fibres.wrapS = fibres.wrapT = THREE.RepeatWrapping;
-  fibres.repeat.set(2, 2);
-  return fibres;
+  fibers.wrapS = fibers.wrapT = THREE.RepeatWrapping;
+  fibers.repeat.set(2, 2);
+  return fibers;
 }
 const mats = new Map();
 export function paper(color, opts = {}) {
   const key = color + JSON.stringify(opts);
-  if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, map: fibreTexture(), roughness: 0.96, metalness: 0, ...opts }));
+  if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, map: fiberTexture(), roughness: 0.96, metalness: 0, ...opts }));
   return mats.get(key);
 }
 export const COL = {
@@ -172,7 +172,7 @@ export function paperBird(pos, east = true) {
   };
   part(BIRD_BODY, '#fff8ec', 0, 0.05);
   const rim = part(BIRD_BODY, '#3a2a3f', 0, 0.03);
-  rim.scale.set(1.13, 1.13, 1); rim.position.set(0.02 * 0.13, -0.15 * 0.13, 0); // centred on the body
+  rim.scale.set(1.13, 1.13, 1); rim.position.set(0.02 * 0.13, -0.15 * 0.13, 0); // centered on the body
   const wing = new THREE.Shape(); wing.moveTo(-0.12, 0.16); wing.quadraticCurveTo(-0.02, 0.21, 0.07, 0.155); wing.quadraticCurveTo(-0.01, 0.09, -0.12, 0.16);
   const beak = new THREE.Shape(); beak.moveTo(0.14, 0.215); beak.lineTo(0.215, 0.195); beak.lineTo(0.14, 0.175); beak.closePath();
   part(beak, '#e0644f', 0, 0.03);
@@ -202,7 +202,7 @@ export function buildWorld() {
     const mat = emissive ? paper(color, { emissive, emissiveIntensity: 0.8 }) : paper(color);
     return shade(place(new THREE.Mesh(cutGeometry(shp, depth), mat), pos, face, parent));
   };
-  // A picture drawn on a canvas (px per metre), on lit paper
+  // A picture drawn on a canvas (px per meter), on lit paper
   const sheet = (w, h, pos, face, draw, { ppm = 400, parent = root, transparent = false, lit = true } = {}) => {
     const tex = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
     const mat = lit ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, transparent, alphaTest: transparent ? 0.05 : 0 })
@@ -435,7 +435,7 @@ export function buildWorld() {
     m.news = board(-2.3, drawNews, 'news', 1.45, 1.6);
     m.page2 = board(2.3, (g, w, h) => drawPage(g, w, h, ['Fox and the Paper Moon', ...STORY.page2], { number: 3 }), 'page', 1.3, 1.4);
     m.page2.userData.page = 2;
-    // the post bag on its stand by the gate
+    // the mailbag on its stand by the gate
     deco([-0.95, 0, 0.55], [-0.88, 1.3, 0.62], COL.wood);
     const bag = shade(place(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.42, 14), paper('#b3483c')), [-0.92, 0.95, 0.78]));
     touch(bag, 'post-bag');
@@ -452,7 +452,7 @@ export function buildWorld() {
     const w = 2.0, wallH = 2.3;
     const wallCol = ['#fbe3d6', '#fff3d6', '#e3eef8', '#e6f3e4'][i];
     box([x - w / 2, 0, z0], [x + w / 2, wallH, z1], wallCol);
-    // the roof: a gable end of wall-coloured card front and back, and one folded sheet of roof
+    // the roof: a gable end of wall-colored card front and back, and one folded sheet of roof
     // card over the top, all closed (no gaps under the eaves or along the ridge)
     const roofH = 0.9, over = 0.18, T = 0.06, eaveZ = 0.12;
     const gableShape = new THREE.Shape(); gableShape.moveTo(-w / 2, 0); gableShape.lineTo(0, roofH); gableShape.lineTo(w / 2, 0); gableShape.closePath();
@@ -470,11 +470,11 @@ export function buildWorld() {
     cut(trim, '#a9533f', [x, wallH, z1 + eaveZ + 0.008], 's', { depth: 0.016 }).scale.set(1.002, 1, 1);
     // the height of the top of the roof, a distance dx from the ridge
     const roofTop = (dx) => wallH + roofH * (1 - Math.abs(dx) / (w / 2)) + T * (1 + 0.25 * (1 - Math.abs(dx) / X));
-    // the door, in its colour
+    // the door, in its color
     const door = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.04), paper(house.doorColor)), [x - 0.35, 0.68, z1 + 0.02]));
     shade(place(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), paper(COL.butter)), [x - 0.12, 0.7, z1 + 0.05]));
     touch(door, 'house', { house: house.n });
-    // windows: square ones, or a round one; they light up once the post is delivered
+    // windows: square ones, or a round one; they light up once the mail is delivered
     const winMat = () => new THREE.MeshStandardMaterial({ color: '#7d8fb0', roughness: 0.9, emissive: '#ffcf7a', emissiveIntensity: 0 });
     const win = (geo, pos) => { const wm = place(new THREE.Mesh(geo, winMat()), pos); same(wm, door); m.windows.push({ mesh: wm, house: house.n }); return wm; };
     if (house.feature === 'a round window') win(new THREE.CircleGeometry(0.3, 28), [x + 0.45, 1.45, z1 + 0.012]);
@@ -513,7 +513,7 @@ export function buildWorld() {
     flag.rotation.x = Math.PI / 2;
     m.flags.push(flag);
     if (house.n === 3) anchor('letterbox-3', [lx, 1.27, lz + 0.05], [0.2, 0, Math.PI / 2]);
-    // a neighbour in the window, popped up when the post is in
+    // a neighbor in the window, popped up when the mail is in
     const pop = new THREE.Group();
     pop.position.set(x + 0.45, 1.2, z1 + 0.02); // just in front of the window glass
     add(pop);
@@ -521,7 +521,7 @@ export function buildWorld() {
     shade(place(new THREE.Mesh(new THREE.CircleGeometry(0.14, 18), paper(headCol)), [0, 0.2, 0], 's', pop));
     if (i === 2) for (const s of [-1, 1]) shade(place(new THREE.Mesh(new THREE.CircleGeometry(0.045, 12), paper('#fff8ec')), [s * 0.055, 0.22, 0.003], 's', pop));
     pop.visible = false;
-    m[`neighbour${house.n}`] = pop;
+    m[`neighbor${house.n}`] = pop;
   });
   // the washing line, with two birds that sit on it (not on a roof)
   {
@@ -694,7 +694,7 @@ export function makeItem(id, { key = 1 } = {}) {
       part(new THREE.BoxGeometry(0.22, 0.008, 0.14), '#fff8ec', [0, 0.004, 0]);
       const seal = { 'letter-thimble': COL.coral, 'letter-bramble': COL.butter, 'letter-hoot': '#5b8fc9', 'letter-wick': COL.mintDark }[id];
       part(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), seal, [0, 0.011, 0.02]);
-      const to = { 'letter-thimble': 'Miss Thimble', 'letter-bramble': 'Mrs Bramble', 'letter-hoot': 'Prof. Hoot', 'letter-wick': 'Mr Wick' }[id];
+      const to = { 'letter-thimble': 'Miss Thimble', 'letter-bramble': 'Mrs. Bramble', 'letter-hoot': 'Prof. Hoot', 'letter-wick': 'Mr. Wick' }[id];
       face(0.2, 0.06, (gg, w, h) => drawLabel(gg, w, h, to, { color: PAL.ink, size: h * 0.6 }), [0, 0.0095, -0.035], undefined, 800);
       break;
     }

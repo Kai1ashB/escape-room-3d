@@ -10,7 +10,7 @@
 
 > The first map you can play on your own. Nothing needs two people at once, and nothing is
 > split between rooms, so a single player can do every step. With friends along, the work
-> splits naturally: one reads the gossip while another carries the post. Every clue is printed
+> splits naturally: one reads the gossip while another carries the mail. Every clue is printed
 > somewhere in the book, and every puzzle is a real pop-up book mechanism: flaps, tabs,
 > punch-outs, a volvelle clock and a fold diagram.
 
@@ -25,7 +25,7 @@ can't end.
 
 You open the book in bed. The first spread rises off the page with a papery *fwump*, and the next
 thing you know you're standing in it: cut-paper hills, a scalloped mint bunting for a sky, a
-sun the colour of butter, and a small orange fox sitting by a paper pond looking sad. You're
+sun the color of butter, and a small orange fox sitting by a paper pond looking sad. You're
 paper too.
 
 A note is pinned to a stand right where you landed, from the **bookworm** who lives in the spine
@@ -35,7 +35,7 @@ A note is pinned to a stand right where you landed, from the **bookworm** who li
 > moon clean out of the last page. Now the story can't end, the fox can't sleep, and the book
 > won't close (with you in it). Everything you need is in here. Lift the flaps. Pull the tabs.
 > And mind the lines printed on the paper: a solid line marked with scissors is for cutting.
-> Fold lines are never solid: dashes fold towards you (a valley), and dash-and-dot folds away
+> Fold lines are never solid: dashes fold toward you (a valley), and dash-and-dot folds away
 > (a mountain). Help the fox find the moon-maker, fold a new moon, and write the last line.
 > Then the book closes, and you're back in bed. Yours, from the spine · the Bookworm"*
 
@@ -45,7 +45,7 @@ outlines with little scissors on them, the fold diagram's lines are dashed or da
 faint creases on the moon paper are dotted (they're neither cuts nor instructions).
 
 Unlike the other maps, nobody is missing and nothing is a farewell: no absent maker, no
-unfinished life's work. It's a small, cosy mishap inside a story, put right from the inside, and
+unfinished life's work. It's a small, cozy mishap inside a story, put right from the inside, and
 the moon-maker is one of the book's own characters (Professor Hoot).
 
 ### Why it works for one player
@@ -79,7 +79,7 @@ run from south to north. 14 m wide (x −7 to 7), 16 m deep (z −8 to 8).
    │  │ (pops up)  [H1]   [H2]   [H3]   [H4]   [tower] │
    │  │            red    yellow  blue   green   clock   │
    │  │  letterboxes on posts in front of each house     │
-   │ VILLAGE   noticeboard          post bag    bookworm │
+   │ VILLAGE   noticeboard          mailbag    bookworm │
    ├──────────────────────[ gate ]──────────────────────┤ z = 2
    │ MEADOW   flaps: bush, rock, log, lily pad, haystack, │
    │          cloud    picnic basket   punch-out card    │
@@ -97,7 +97,7 @@ run from south to north. 14 m wide (x −7 to 7), 16 m deep (z −8 to 8).
   the village side.
 - **The Village** (spread 2, z −4 to 2). Four pop-up **houses** in a row facing south, each
   with a letterbox on a post in front of it; a **clock tower** at the east end with a volvelle
-  clock face; a **noticeboard** of village gossip; the **post bag** hanging inside the gate;
+  clock face; a **noticeboard** of village gossip; the **mailbag** hanging inside the gate;
   a washing line with paper birds on it. A folded-flat **pop-up stair** lies along the west
   wall: it stands up when the clock tower strikes.
 - **The Hilltop** (spread 3, z −8 to −4, 1.8 m up). The **night-sky page** stands behind it
@@ -123,10 +123,10 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
   said, 'Not me.' The one who sings on a lily pad said, 'Not me.' And the one who carries her
   house on her back said, 'Ask the moon-maker in the village. And take the picnic.'"*
 - **The flaps:** under each of the six flaps is a little cut-paper scene (layered paper with soft
-  shadows, in the colours of what the flap was cut from) and a creature holding up a number on a
+  shadows, in the colors of what the flap was cut from) and a creature holding up a number on a
   placard; the card springs up as the flap lifts. Three
   are the fox's friends (a hedgehog, a frog, a snail); three are not (a mouse, a beetle, a
-  robin). The creatures aren't labelled: you match them to the page's descriptions.
+  robin). The creatures aren't labeled: you match them to the page's descriptions.
 - **The basket:** three dials, and a tag: *"Three friends, in the order she asked them."*
 - **Answer:** hedgehog 3, frog 8, snail 5: **3 8 5**. The basket holds a pair of **paper
   scissors**, and inside the lid is a gold stamp: **H · p.1**.
@@ -144,23 +144,23 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
 
 ### Act 2 · The Village (about 15 min)
 
-#### 4. Postman's Round
-- **The post bag** inside the gate holds four letters, addressed by name only: Mrs Bramble, Miss
-  Thimble, Professor Hoot and Mr Wick. The houses have no names or numbers.
+#### 4. Mailman's Round
+- **The mailbag** inside the gate holds four letters, addressed by name only: Mrs. Bramble, Miss
+  Thimble, Professor Hoot and Mr. Wick. The houses have no names or numbers.
 - **The houses**, west to east: a **red** door with square windows; a **butter yellow** door
   with two chimneys; a **blue** door with a **round** window; a **green** door with a
   weathervane.
 - **The noticeboard (Village News):**
-  1. *"Mrs Bramble's bread is the best in the book. Her door is the colour of butter, of course."*
-  2. *"Miss Thimble pops next door to Mrs Bramble's every morning for a fresh roll."*
+  1. *"Mrs. Bramble's bread is the best in the book. Her door is the color of butter, of course."*
+  2. *"Miss Thimble pops next door to Mrs. Bramble's every morning for a fresh roll."*
   3. *"Professor Hoot won't live anywhere without a round window to watch the sky from."*
-  4. *"Mr Wick keeps his candles as far from the bakery ovens as the lane allows."*
+  4. *"Mr. Wick keeps his candles as far from the bakery ovens as the lane allows."*
 - **Solving:** Bramble has the yellow door (house 2). Hoot has the round window (house 3).
   Thimble lives next to Bramble, and 3 is taken, so she's in house 1. Wick is as far from house
   2 as possible: house 4.
 - Carry each letter to a letterbox. A letter in the wrong box pops back out (*"Not at this
   address!"*). A right one stays, and its flag goes up. With all four delivered every window
-  lights, the neighbours pop up in them, and **Professor Hoot's reply** drops into his box.
+  lights, the neighbors pop up in them, and **Professor Hoot's reply** drops into his box.
 
 #### 5. Moonrise o'clock
 - **Hoot's reply:** *"Dear little fox, moons are made at moonrise, and in this book the moon
@@ -207,7 +207,7 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
 | --- | --- |
 | Flap Friends (basket) | 3 8 5 |
 | Punch-Out Key | key 2 (the mirror image of what you see) |
-| Postman's Round | Thimble 1, Bramble 2, Hoot 3, Wick 4 |
+| Mailman's Round | Thimble 1, Bramble 2, Hoot 3, Wick 4 |
 | Moonrise o'clock | 8:30 |
 | Fold the Moon | B valley, C mountain, A valley, F mountain |
 | The last line | HOME |
@@ -224,6 +224,6 @@ right now. The words are in `client/maps/paper-moon/data.js`.
   in `sounds.js`; the players' side in `client.js`.
 - The clock starts when the first player arrives (`minPlayers: 1`).
 - Things carried go back to where they came from if their carrier leaves; letters go back
-  into the post bag.
+  into the mailbag.
 - The Papercraft look (`look: 'paper'`): warm unlit-ish pastels with soft shadows, page UI in
   Patrick Hand and Fraunces with washi-tape panels, and players as folded-paper blobs.

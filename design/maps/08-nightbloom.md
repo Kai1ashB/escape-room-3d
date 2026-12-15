@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Nouveau Glass (`design/style-explore/sheets/sheet-glass.png`): an Art Nouveau glasshouse after dark, botanical leaded panes in whiplash lead, teal glazed tiles, mosaic floors, verdigris iron and brass, faceted jewel figures carrying torches |
+| **Look** | Nouveau Glass (`design/style-explore/sheets/sheet-glass.png`): an Art Nouveau glasshouse after dark, botanical leaded panes in whiplash lead, teal glazed tiles, mosaic floors, verdigris iron and brass, faceted jewel figures carrying flashlights |
 | **Players** | 2 to 8 (minimum 2; best with 3 to 5) |
 | **Difficulty** | **9 / 10**, the hardest map so far |
 | **Time** | about 65 minutes for a team that's good at escape rooms; 80 to 95 for first-timers |
@@ -10,10 +10,10 @@
 | **Status** | Built. Playable from the lobby's map list. Timings still need real playtests. |
 
 > A puzzle about light. The power is out, the garden is dark, and every answer is hidden in
-> glass: in what a pane throws on the wall when a torch shines through it, in what coloured light
+> glass: in what a pane throws on the wall when a flashlight shines through it, in what colored light
 > hides and what it shows, in what one man saw who couldn't tell red from green. Nothing needs
 > outside knowledge: the garden's own notes, plates and drawings explain every rule (that red
-> light washes out red ink, that two coloured beams make a third colour where they meet, that
+> light washes out red ink, that two colored beams make a third color where they meet, that
 > one kind of old glass glows green under a dark violet lamp).
 
 ---
@@ -27,12 +27,12 @@
 | Drawn In | escape an unfinished blueprint | the archive van | measuring, drawing, inking |
 | Paper Moon | finish a pop-up story (solo) | a clock | flaps, letters, folding |
 | Hollow Pine | snowbound; signal a coach | the coach's distance | split buildings, a forge, weighing, a hoist |
-| Ink & Tide | a master's final exam | the tide | reading pictures, colour mixing, bells, a print relay |
+| Ink & Tide | a master's final exam | the tide | reading pictures, color mixing, bells, a print relay |
 | Small Hours | get into the one box that moves house (solo+) | dawn at the window | a zoetrope, a marble run, a toy railway, bouncing on a bed |
-| **Nightbloom** | **light a lamp nobody has seen lit** | **a flower that opens for one night** | **torches and coloured glass: projections through panes, red light, mixing beams, a glowing glass, a two-person winch, a lantern of eight wings** |
+| **Nightbloom** | **light a lamp nobody has seen lit** | **a flower that opens for one night** | **flashlights and colored glass: projections through panes, red light, mixing beams, a glowing glass, a two-person winch, a lantern of eight wings** |
 
-It is the first map played **in the dark**. Everyone carries a torch (F turns yours on and off),
-everyone sees everyone else's beam, and the puzzles are built around what torches do to glass.
+It is the first map played **in the dark**. Everyone carries a flashlight (F turns yours on and off),
+everyone sees everyone else's beam, and the puzzles are built around what flashlights do to glass.
 Nobody is trapped or in danger: the Keepers stay the night on purpose, every year. The worst that
 can happen is that the flower closes before the lamp is lit (the game goes on; it just shows on
 the end card).
@@ -48,7 +48,7 @@ and sixty leaded panes: irises, dragonflies, moths, wisteria, ginkgo, poppies. P
 all over the country to stand under the dome on a sunny day.
 
 Anselm never saw it the way they do. He was born unable to tell red from green. To him the
-windows his sister spent her life on were grey and gold.
+windows his sister spent her life on were gray and gold.
 
 In the middle of the palm house grows the garden's oldest plant: the **Queen of the Night**, a
 climbing cactus that flowers once a year, for one night only. Its great white flower opens after
@@ -74,15 +74,15 @@ should be.
 
 At ten o'clock the night gates lock (Anselm's clockwork still runs them: locked at ten, open at
 six). At five past ten a summer storm takes the city's power, and the palm house goes black.
-Torches on. Under the dome, you open the envelope.
+Flashlights on. Under the dome, you open the envelope.
 
 > *"To the Keepers.*
 >
-> *My brother built this house and I filled it with colour, and the joke of our lives was that he
-> could never see it. Red and green were one colour to him. My windows, he said, were 'very
-> handsome in grey.'*
+> *My brother built this house and I filled it with color, and the joke of our lives was that he
+> could never see it. Red and green were one color to him. My windows, he said, were 'very
+> handsome in gray.'*
 >
-> *So I made him a lamp that needs no colour. Lit from inside, the Moth Lantern throws one picture
+> *So I made him a lamp that needs no color. Lit from inside, the Moth Lantern throws one picture
 > across the whole of the dome, in light and shadow alone, the only kind of picture Anselm saw
 > as well as anyone. I meant to light it for him on the night the Queen bloomed. He died the
 > winter before it was done.*
@@ -92,7 +92,7 @@ Torches on. Under the dome, you open the envelope.
 > lesson in light. Find them. Set them. Light it while the Queen is open, which is what it was
 > for.*
 >
-> *Light shows what colour hides. Remember that, all night.*
+> *Light shows what color hides. Remember that, all night.*
 >
 > *· Ottilie Hask, 1949"*
 
@@ -102,9 +102,9 @@ The Winter Garden is five places joined around the dome:
 
 - **The Palm House**, under the great dome: palms, the Queen of the Night in her raised bed, a
   mosaic floor laid as a compass, and the Moth Lantern hanging in the dark 12 m up.
-- **The Showroom**, the entrance hall to the south: Ottilie's lamps on plinths, her colour
+- **The Showroom**, the entrance hall to the south: Ottilie's lamps on plinths, her color
   plates in a lightbox, the night gates (locked till six).
-- **The Atelier**, Ottilie's glass workshop to the west: cutting benches, racks of coloured
+- **The Atelier**, Ottilie's glass workshop to the west: cutting benches, racks of colored
   sheet glass, a kiln, a light table, drawers of cartoons (full-size drawings for windows).
 - **The Fern Grotto**, to the east: a damp rock grotto with a pool and a little waterfall, tree
   ferns, and glass "glow-worms" set into the rock.
@@ -129,7 +129,7 @@ The Lantern is lit. The gas catches, the light swells inside the glass, and the 
 their shapes up onto the dome: a single picture across every pane, in light and shadow alone. Two
 children in a garden at night, a boy holding up a lamp, a girl with a net, and moths in a ring
 around the light. Around the base of the dome, in light letters: **FOR ANSELM, WHO SAW BY
-MOONLIGHT.** Then the storm clears, the moon comes out, the dome's own colours come back over the
+MOONLIGHT.** Then the storm clears, the moon comes out, the dome's own colors come back over the
 picture, and the moths come in through the open vents to the Queen of the Night.
 
 End card: every keeper's name, the time it was lit, the Queen's state, the hints used, and Ines's
@@ -140,14 +140,14 @@ next year. We're lighting it every bloom night from now on. · I."*
 
 ## How it plays
 
-### Torches and glass (the rules the garden teaches)
+### Flashlights and glass (the rules the garden teaches)
 
 | | How it works in the game | Where it's taught |
 | --- | --- | --- |
-| **Your torch** | F turns it on and off. Everyone sees every beam: a cone of light from each keeper's hand, pointing where they look. | the keepers' box note |
-| **A filter on your torch** | Each keeper can clip one disc of coloured glass over their torch (red, green, blue, and later violet *Wood's glass*). The beam takes its colour. Taking a filter clips it straight onto your torch (the one that was on comes off into your hands); Q takes yours off. | the filter case's lid |
+| **Your flashlight** | F turns it on and off. Everyone sees every beam: a cone of light from each keeper's hand, pointing where they look. | the keepers' box note |
+| **A filter on your flashlight** | Each keeper can clip one disc of colored glass over their flashlight (red, green, blue, and later violet *Wood's glass*). The beam takes its color. Taking a filter clips it straight onto your flashlight (the one that was on comes off into your hands); Q takes yours off. | the filter case's lid |
 | **Red light washes out red** | Red ink under red light vanishes into the paper; what's beneath shows. Green things look dark under red light. | Ottilie's lid card: *"Red glass makes red ink disappear; look through red at a red scribble and you read what's under it."* |
-| **Beams mix** | Two beams on the same white tile make a third colour where they overlap: red + green = gold, red + blue = rose, green + blue = sea-blue, all three = white. | the kiln's glaze card |
+| **Beams mix** | Two beams on the same white tile make a third color where they overlap: red + green = gold, red + blue = rose, green + blue = sea-blue, all three = white. | the kiln's glaze card |
 | **Projection** | A beam shone through a pane throws the pane's picture onto whatever is behind it, bigger the further it goes. | the showroom lamps |
 | **Wood's glass** | A disc of dark violet glass; under its light, *uranium glass* glows bright green and nothing else does. | the Atelier's sample tray |
 
@@ -159,22 +159,22 @@ with a small sign (crescent, star, eye, comet, leaf, wave, key, flame). The HUD 
 
 ### Act 1 · Lights Out (Palm House and Showroom)
 
-The keepers start under the dome, by the Queen's bed, torches in hand. The keepers' box holds
-Ottilie's letter, Ines's note, a **book of matches** (labelled *"NOT in the glasshouse. Ines
-means it."*) and a card about torches.
+The keepers start under the dome, by the Queen's bed, flashlights in hand. The keepers' box holds
+Ottilie's letter, Ines's note, a **book of matches** (labeled *"NOT in the glasshouse. Ines
+means it."*) and a card about flashlights.
 
 **1. The showroom lamps** *(projection)*. Four Nouveau lamps on plinths in the Showroom
 (Dragonfly, Wisteria, Peacock, Poppy), unlit with the power gone. Crouch beside one and shine
-your torch up into its shade: the shade's pattern is thrown across the ceiling, huge, and in it a
+your flashlight up into its shade: the shade's pattern is thrown across the ceiling, huge, and in it a
 moth with a number of dark spots on its wings. Each lamp throws a different count (random per
 game, 1 to 9). The brass **filter case** on the counter has a four-dial lock; the order is the
-lamps' catalogue numbers, stamped on each base (*Cat. No. 23, Dragonfly*...), smallest first. Opening it gives
+lamps' catalog numbers, stamped on each base (*Cat. No. 23, Dragonfly*...), smallest first. Opening it gives
 **three filters** (red, green, blue: more can't be carried than there are keepers, but three is
 enough) and **Wing I** (crescent). Its lid card explains filters and red light.
 
 **2. Ottilie's plates** *(red light)*. In the Showroom's alcove, a lightbox frames six round glass
-plates of coloured dots, each showing a number (random per game). A typed museum card: *"Colour
-plates made by Ottilie Hask for her brother, c. 1905."* Under red torch light, the red dots wash
+plates of colored dots, each showing a number (random per game). A typed museum card: *"Color
+plates made by Ottilie Hask for her brother, c. 1905."* Under red flashlight light, the red dots wash
 out and **a different number** shows in each plate: the one Anselm saw. Three plates have a
 little moth engraved on the rim; two have a dragonfly. Pinned on the lightbox is a postcard in
 Anselm's hand:
@@ -195,7 +195,7 @@ gas card for the Lantern's line:
 > line. · A. H."*
 
 Five valve wheels on the gas manifold, each painted a red (crimson, brick, rose) or a green (leaf,
-olive, moss): random per game, with at least two of each. In ordinary light they're just colours,
+olive, moss): random per game, with at least two of each. In ordinary light they're just colors,
 and some of the reds and greens are close in brightness. Through **green light** the reds go dark
 and the greens stay light, as they did for Anselm (the desk also holds Ottilie's scrap: *"He says
 red looks to him the way a shadow does. Shine green light on a red thing and you'll see what he
@@ -216,7 +216,7 @@ The drawer takes the gold number. Inside: the **Wood's glass** (violet filter) a
 (comet). With two players: both shine. With more: anyone can.
 
 **5. The light table** *(projection, a cartoon to keep)*. Ottilie's light table has a frosted top
-and a dusty mirror underneath, tilted to catch light from the side. Shine a torch onto the mirror
+and a dusty mirror underneath, tilted to catch light from the side. Shine a flashlight onto the mirror
 and the cartoon on the table lights up from below: the full-size drawing for the
 Moth Lantern, seen from above, eight wing positions around a compass (N, NE, E...) each drawn
 with its sign. The signs are faded to nothing in ordinary light; Ottilie drew them in **uranium
@@ -228,7 +228,7 @@ them, and a violet beam on the mirror does both jobs at once. This is the wing m
 gate) needs the cellar's pump handle, and pumping lowers the pool by half and lifts the gate
 (hold E: one person pumps; with two, it goes twice as fast). Inside, the rock is studded with
 glass beads, "glow-worms", each on a carved shell: nine shells down the rock from the waterfall to
-the pool, numbered 1 to 9 at random. In torch light the beads are all the same pale green. Under
+the pool, numbered 1 to 9 at random. In flashlight light the beads are all the same pale green. Under
 the Wood's glass, five of them blaze bright green: uranium glass, the "true glow". Ottilie's
 grotto card: *"Follow the true glow from the waterfall down, and press the shells it sits on."*
 Press those five shells from the top down (a wrong shell pops every pressed one back out) and the
@@ -237,7 +237,7 @@ bottom.
 
 ### Act 3 · The Gallery
 
-**7. The stair gate** *(seeing as he saw, without a torch)*. The stair hall's door leads from the
+**7. The stair gate** *(seeing as he saw, without a flashlight)*. The stair hall's door leads from the
 Palm House's north wall to a long flight of twenty steps up to the Gallery, with a gate at its
 foot: four moth-shaped dials, each turning between LIGHT and DARK, a part of the Queen engraved
 over each (four of her eight parts, random per game). Anselm's note tied on: *"What the Queen
@@ -245,10 +245,10 @@ looks like in my eyes."* The brass plaque on the Queen's bed says what each part
 flower white, her stems and leaves green, her pollen yellow, her buds tipped red, her fruit
 crimson, her outer petals wine-red, her moths a reddish brown. Through Anselm's eyes (as the gas
 lesson taught), the white, yellow and green parts are light and the red ones dark. (A hard one:
-it needs the Act 2 idea, used without a torch.)
+it needs the Act 2 idea, used without a flashlight.)
 
 **8. The gallery panes** *(two beams, read from below)*. The Gallery's balustrade has eight
-pale panes, one at each compass point, each with a moth etched in it. A torch shone down through
+pale panes, one at each compass point, each with a moth etched in it. A flashlight shone down through
 one throws its moth onto the mosaic floor below, wherever the beam lands. Two at once throw two
 moths; aim them at the same spot and where they cross, a number in the mosaic lights up (random
 per game, one for each pair of panes). The winch's lock wants three numbers: a brass card on the
@@ -292,12 +292,12 @@ answer, for everyone at once. The end card counts hints used. H opens it.
 
 ## The map
 
-Units are metres. +x east, +z south, y up. The palm house dome is centred at the origin.
+Units are meters. +x east, +z south, y up. The palm house dome is centered at the origin.
 
 | Place | Extent | Notes |
 | --- | --- | --- |
-| Palm House | square, x and z -14..14, walls 9 high; dome from 9 (radius 14, 8 high) | Queen's bed at the centre (r 2.2, h 0.8); mosaic compass on the floor; palms; the Lantern hangs at 12.5, lowered to 2.7 |
-| Gallery | a walkway at y 7 between the walls and a balustrade at 12.4 from the centre (corners cut) | 8 etched panes in the balustrade (1.3 × 0.8); the winch (brake, handle, lock box, card) on the north side |
+| Palm House | square, x and z -14..14, walls 9 high; dome from 9 (radius 14, 8 high) | Queen's bed at the center (r 2.2, h 0.8); mosaic compass on the floor; palms; the Lantern hangs at 12.5, lowered to 2.7 |
+| Gallery | a walkway at y 7 between the walls and a balustrade at 12.4 from the center (corners cut) | 8 etched panes in the balustrade (1.3 × 0.8); the winch (brake, handle, lock box, card) on the north side |
 | Stair hall | x -7.6..7.2, z -17.2..-14.4, ceiling 9 | door from the Palm House at x 4.8..6.6; the gate at the foot; 20 steps rising westwards to the Gallery |
 | Showroom | x -9..9, z 14.4..28, ceiling 6 | 4 lamps on plinths, the filter case on the counter, the lightbox alcove (east, x 9..11.6), the night gates (south wall, locked) |
 | Atelier | x -32..-14.4, z -9..9, ceiling 6 | the dragonfly door, benches, glass racks, kiln (-29, -6.4) with its test tile, light table (-23, 0) with the mirror under it, the uranium samples |
@@ -310,14 +310,14 @@ open; the gate at the stair's foot).
 
 ## Building notes
 
-- Engine: torches (`client/flashlights.js`). Each player's torch on/off and look pitch go with
-  their moves so beams point where they look; the filter on a torch is part of the map's state
-  (a filter's place is the player's torch). The map asks `torches.lit(point, {filter, angle,
-  range})` (which beams reach a point, how strongly) and `torches.through(beam, pane)` (where a
+- Engine: flashlights (`client/flashlights.js`). Each player's flashlight on/off and look pitch go with
+  their moves so beams point where they look; the filter on a flashlight is part of the map's state
+  (a filter's place is the player's flashlight). The map asks `flashlights.lit(point, {filter, angle,
+  range})` (which beams reach a point, how strongly) and `flashlights.through(beam, pane)` (where a
   beam crosses a pane), and works out every reveal from those each frame, on every player's
   screen.
 - Light count must not change during play (the browser would rebuild every material): the own
-  torch is one shadowed spotlight; up to four other keepers' beams light the scene through four
+  flashlight is one shadowed spotlight; up to four other keepers' beams light the scene through four
   pooled spotlights given to the nearest beams; every beam also has a soft visible cone.
 - The look: `glass` (page theme in `client/looks/glass.css`, Federant and EB Garamond), dark
   render with bloom on glowing glass, jewel figures.

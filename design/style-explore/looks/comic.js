@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ROOM, H, PLAYER_COLORS, LAYOUT, CLUE, canvasTexture } from '../shared.js';
 
 // Comic Pop: a comic-book panel come to life. Thick ink outlines,
-// two-tone shading, halftone dots and bold primary colours.
+// two-tone shading, halftone dots and bold primary colors.
 export function buildComic({ scene }) {
   scene.background = new THREE.Color('#ffffff');
   const gradientMap = new THREE.DataTexture(new Uint8Array([150, 255]), 2, 1, THREE.RedFormat);

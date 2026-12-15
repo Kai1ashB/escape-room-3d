@@ -315,7 +315,7 @@
    WOODBLOCK: flat inks on washi, a vermilion seal
    ========================================================= */
 [data-style='woodblock'] {
-  --paper: #efe6d2; --indigo: #2c4a6e; --red: #c8402a; --ochre: #c99a3e; --sage: #8ea37a; --sumi: #23201c;
+  --paper: #efe6d2; --indigo: #2c4a6e; --red: #c8402a; --ocher: #c99a3e; --sage: #8ea37a; --sumi: #23201c;
   color: var(--sumi); font-family: 'Shippori Mincho', serif; font-size: 18px; font-weight: 500;
 }
 /* paper grain over the whole picture */

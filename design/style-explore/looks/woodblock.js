@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { ROOM, H, LAYOUT, CLUE, canvasTexture } from '../shared.js';
 
-// Woodblock: the room as a woodblock print. A handful of flat inks (indigo, vermilion, ochre,
+// Woodblock: the room as a woodblock print. A handful of flat inks (indigo, vermilion, ocher,
 // sage) on cream washi paper, sumi-black keylines, carved wood grain and wave patterns.
-// Exact flat colours: no tone mapping, no glow; the paper grain is an overlay in looks.css.
-const INK = { paper: '#efe6d2', indigo: '#2c4a6e', pale: '#8fa8bf', red: '#c8402a', ochre: '#c99a3e', sage: '#8ea37a', sumi: '#23201c', wood: '#a8794a' };
+// Exact flat colors: no tone mapping, no glow; the paper grain is an overlay in looks.css.
+const INK = { paper: '#efe6d2', indigo: '#2c4a6e', pale: '#8fa8bf', red: '#c8402a', ocher: '#c99a3e', sage: '#8ea37a', sumi: '#23201c', wood: '#a8794a' };
 export const WOODBLOCK_PLAYERS = [INK.red, INK.indigo, INK.sage];
 
 export function buildWoodblock({ scene, renderer }) {
@@ -67,12 +67,12 @@ export function buildWoodblock({ scene, renderer }) {
   }
 
   place('door', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.red)));
-  place('keypad', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ochre), 0.015));
+  place('keypad', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ocher), 0.015));
   place('desk', (s) => keyline(new THREE.BoxGeometry(...s), flat('#ffffff', grain(INK.wood, '#7f5a36'))));
   place('shelf', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.wood), 0.015));
   place('crate', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.indigo)));
-  place('crate2', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ochre)));
-  const key = place('key', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ochre), 0.012));
+  place('crate2', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ocher)));
+  const key = place('key', (s) => keyline(new THREE.BoxGeometry(...s), flat(INK.ocher), 0.012));
   // a paper lantern and a pine branch in a pot
   const lantern = keyline(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16), flat('#f3d9a4'), 0.02); lantern.position.set(1.4, H - 0.6, 1.2); scene.add(lantern);
   const pot = keyline(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 12), flat(INK.indigo)); pot.position.set(3.3, 0.15, 2.8); scene.add(pot);

@@ -1,6 +1,6 @@
 // Small Hours' sounds, all synthesized (no sound files): a music box playing Gran's gull song,
 // the lamp's pull cord, glass marbles rolling and clinking, the run's four little bells, the
-// Night Mail's clockwork (winding, chuffing, the buffers), the lift's hum, the sugar press, soft
+// Night Mail's clockwork (winding, chuffing, the buffers), the elevator's hum, the sugar press, soft
 // clay thumps, a bounce on the bed, the waterwheel's slosh, the gull's cry, the chest's latch,
 // the room's night hush and the first birds at dawn. Generators are pure,
 // (sampleRate) => Float32Array; registerSounds(audio) registers them under 'sh-*' names.

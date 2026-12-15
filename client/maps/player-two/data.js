@@ -1,7 +1,7 @@
 // Player Two: the words and facts of the map, shared by the host's rules and the players'
 // screens. Pure data (no DOM, no Three.js). The design is in design/maps/02-player-two.md.
 
-// ---------- The four disks: one colour and one symbol each, everywhere in the building ----------
+// ---------- The four disks: one color and one symbol each, everywhere in the building ----------
 export const DISKS = Object.freeze([
   { id: 'ship', name: 'SHIP', color: '#7b5cff', symbol: '▲', item: 'disk-ship' },
   { id: 'music', name: 'MUSIC', color: '#5cf2d6', symbol: '◆', item: 'disk-music' },
@@ -72,10 +72,10 @@ export function coreCell(x, z) {
   if (r < 0 || r >= CORE.length || c < 0 || c >= CORE[0].length) return null;
   return { c, r, kind: CORE[r][c] };
 }
-export const coreCentre = (c, r) => [CORE_ORIGIN[0] + (c + 0.5) * CORE_CELL, CORE_ORIGIN[1] + (r + 0.5) * CORE_CELL];
+export const coreCenter = (c, r) => [CORE_ORIGIN[0] + (c + 0.5) * CORE_CELL, CORE_ORIGIN[1] + (r + 0.5) * CORE_CELL];
 
 // STARFALL's high-score table (best first), and the STARFALL Cup '88 poster (alphabetical),
-// which gives each pilot's ship colour. The yellow ★ pilots, best first, spell the password.
+// which gives each pilot's ship color. The yellow ★ pilots, best first, spell the password.
 export const HIGH_SCORES = Object.freeze([
   ['SAM', 98450], ['OZV', 93120], ['PIP', 91200], ['KEL', 88760], ['ACE', 85010],
   ['DOT', 81990], ['RAY', 79500], ['IVY', 74230], ['ROB', 70120], ['KIT', 65540],
@@ -139,7 +139,7 @@ export const STORY = {
   ],
   printout: [
     'LOCKDOWN 23:00 · PIXEL PALACE CLOSING NIGHT',
-    'SECTOR 8 IS STORED ON 4 DISKS. EACH HAS A COLOUR AND A SYMBOL THAT NEVER CHANGE:',
+    'SECTOR 8 IS STORED ON 4 DISKS. EACH HAS A COLOR AND A SYMBOL THAT NEVER CHANGE:',
     '▲ SHIP = VIOLET · ◆ MUSIC = TEAL · ♥ LIVES = CORAL · ★ STARS = YELLOW',
     'THE TICKET TUBE CARRIES ONE THING BETWEEN FLOORS. PUT IT IN, IT ARRIVES AT THE OTHER END.',
     'TUBE POWER IS OFF UNTIL PLAYER TWO IS DRAWN.',
@@ -156,7 +156,7 @@ export const NOTES = {
     'Apr 1 \'88 · The starfield! Dot says it twinkles too much. It\'s perfect.',
     'Mar 3 \'88 · Dot drew the little ship. Then she drew it again, backwards.',
   ] },
-  poster: { title: 'STARFALL CUP \'88 · the pilots', text: 'Every pilot flies for a squad, and every squad has its colour and symbol.' },
+  poster: { title: 'STARFALL CUP \'88 · the pilots', text: 'Every pilot flies for a squad, and every squad has its color and symbol.' },
   claw: { title: 'Claw-O-Matic', text: 'ONE TOKEN · ONE GO · 30 SECONDS\nThe big sticker on the front glass says PRIZES!!! and hides most of the view.' },
   shutter: { title: 'Front shutter', text: 'Rolled down and locked. MAXINE opens it at closing time.' },
   'stair-door': { title: 'Stair door', text: 'LOCKDOWN · DOOR SEALED' },

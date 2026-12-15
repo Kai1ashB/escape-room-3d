@@ -85,8 +85,8 @@ export function buildAbyss({ scene, camera, renderer }) {
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#cfefff', size: 0.025, transparent: true, opacity: 0.6, depthWrite: false }));
   scene.add(snow);
 
-  // Players: dark diving suits with a glowing visor, a little lamp in their own colour, and a
-  // dive torch for the dark
+  // Players: dark diving suits with a glowing visor, a little lamp in their own color, and a
+  // dive flashlight for the dark
   const holders = [];
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();
@@ -98,7 +98,7 @@ export function buildAbyss({ scene, camera, renderer }) {
     g.position.set(x, 0.76, z); g.rotation.y = ry; scene.add(g);
   }
 
-  const torch = addFlashlights({ scene, camera, players: holders, color: '#d8f6ff', lens: '#bff4ff', strength: 1.25 });
+  const flashlight = addFlashlights({ scene, camera, players: holders, color: '#d8f6ff', lens: '#bff4ff', strength: 1.25 });
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.35, 0.85));
@@ -107,7 +107,7 @@ export function buildAbyss({ scene, camera, renderer }) {
     key,
     render: () => composer.render(),
     tick(t) {
-      torch.tick(t);
+      flashlight.tick(t);
       caustics.offset.set(Math.sin(t * 0.3) * 0.05, t * 0.02);
       for (const { j, y, ph } of jellies) { j.position.y = y + Math.sin(t * 0.8 + ph) * 0.12; j.scale.y = 1 + Math.sin(t * 2.2 + ph) * 0.08; }
       for (const [i, a] of life.entries()) a.rotation.y = Math.sin(t * 0.7 + i) * 0.3;

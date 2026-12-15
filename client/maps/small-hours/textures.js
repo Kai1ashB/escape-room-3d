@@ -129,7 +129,7 @@ export function drawBoxLabel(g, w, h, text) {
   paragraphs(g, [text], w * 0.06, h * 0.25, w * 0.88, h * 0.7, { size: 64, font: HAND, weight: 400, align: 'center', color: '#3a2c4a' });
 }
 
-// ---------- The lift's buttons and the zoetrope ----------
+// ---------- The elevator's buttons and the zoetrope ----------
 export function drawButton(g, x, y, s, button, lit = false) {
   g.save(); g.translate(x, y);
   g.fillStyle = lit ? '#fff07a' : '#f3e6ff';
@@ -146,7 +146,7 @@ export function drawButton(g, x, y, s, button, lit = false) {
   g.restore();
 }
 const BUTTON_POS = { moon: [0, 0], star: [1, 0], shell: [0, 1], heart: [1, 1] };
-// A zoetrope frame: Gran (in clay) at the Goods Lift's buttons, the cage lower in each frame
+// A zoetrope frame: Gran (in clay) at the Freight Elevator's buttons, the cage lower in each frame
 export function drawFrame(g, w, h, frame) {
   g.fillStyle = '#fff3e4'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#ffe1ea'; g.fillRect(0, h * 0.82, w, h * 0.18);
@@ -162,7 +162,7 @@ export function drawFrame(g, w, h, frame) {
   const px = w * 0.3, py = h * 0.24, bs = w * 0.065;
   round(g, px - bs * 1.9, py - bs * 1.9, bs * 5.8, bs * 5.8, 12); g.fillStyle = '#b9a8e8'; g.fill();
   for (const [b, [i, j]] of Object.entries(BUTTON_POS)) drawButton(g, px + i * bs * 2.3 - bs * 0.2 + bs * 0.2, py + j * bs * 2.3, bs, b, frame.press === b);
-  // Gran: a clay figure in a cardigan with a grey bun, her arm out to a button
+  // Gran: a clay figure in a cardigan with a gray bun, her arm out to a button
   const gx = w * 0.14, gy = h * 0.83;
   g.fillStyle = '#b48fd8'; round(g, gx - w * 0.08, gy - h * 0.36, w * 0.16, h * 0.36, 30); g.fill();
   g.fillStyle = '#ffd9c2'; g.beginPath(); g.arc(gx, gy - h * 0.44, w * 0.065, 0, Math.PI * 2); g.fill();
@@ -196,7 +196,7 @@ export function drawPiece(g, piece, x, y, s) {
     g.strokeStyle = '#8a5a44'; g.lineWidth = s * 0.05; for (const lx of [-0.28, 0.12]) { g.beginPath(); g.moveTo(lx * s, -s * 0.4); g.lineTo(lx * s, -s * 0.12); g.stroke(); }
   }
   if (piece === 'bed') { round(g, -s * 0.6, -s * 0.38, s * 1.2, s * 0.3, s * 0.06); g.fillStyle = '#7cc4ff'; g.fill(); stroke(); g.fillStyle = '#fff'; round(g, -s * 0.55, -s * 0.48, s * 0.32, s * 0.14, s * 0.06); g.fill(); g.fillStyle = '#c4844a'; g.fillRect(-s * 0.66, -s * 0.7, s * 0.1, s * 0.7); g.fillRect(s * 0.56, -s * 0.5, s * 0.1, s * 0.5); }
-  if (piece === 'cot') { g.fillStyle = '#ffe1ea'; g.fillRect(-s * 0.42, -s * 0.5, s * 0.84, s * 0.12); g.strokeStyle = '#e9a0b4'; g.lineWidth = s * 0.05; for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(-s * 0.42 + (i * s * 0.84) / 6, -s * 0.72); g.lineTo(-s * 0.42 + (i * s * 0.84) / 6, -s * 0.05); g.stroke(); } g.fillRect(-s * 0.45, -s * 0.75, s * 0.9, s * 0.06); }
+  if (piece === 'crib') { g.fillStyle = '#ffe1ea'; g.fillRect(-s * 0.42, -s * 0.5, s * 0.84, s * 0.12); g.strokeStyle = '#e9a0b4'; g.lineWidth = s * 0.05; for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(-s * 0.42 + (i * s * 0.84) / 6, -s * 0.72); g.lineTo(-s * 0.42 + (i * s * 0.84) / 6, -s * 0.05); g.stroke(); } g.fillRect(-s * 0.45, -s * 0.75, s * 0.9, s * 0.06); }
   if (piece === 'table') { g.fillStyle = '#e2a66b'; round(g, -s * 0.55, -s * 0.55, s * 1.1, s * 0.12, s * 0.04); g.fill(); stroke(); g.fillRect(-s * 0.45, -s * 0.45, s * 0.08, s * 0.45); g.fillRect(s * 0.37, -s * 0.45, s * 0.08, s * 0.45); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, -s * 0.6, s * 0.14, s * 0.05, 0, 0, Math.PI * 2); g.fill(); }
   if (piece === 'dresser') { round(g, -s * 0.4, -s * 1.1, s * 0.8, s * 1.1, s * 0.05); g.fillStyle = '#77d9ac'; g.fill(); stroke(); g.fillStyle = '#4fae84'; g.fillRect(-s * 0.36, -s * 0.5, s * 0.72, s * 0.06); g.fillRect(-s * 0.36, -s * 0.8, s * 0.72, s * 0.05);
     for (const [px, c] of [[-0.2, '#7cc4ff'], [0.05, '#ff6f96'], [0.25, '#ffd25e']]) { g.fillStyle = c; g.beginPath(); g.arc(px * s, -s * 0.92, s * 0.09, 0, Math.PI * 2); g.fill(); }
@@ -228,7 +228,7 @@ export function drawHouseSection(g, x, y, w, h, layout, { year = null, people = 
     }
   });
   g.strokeStyle = '#8a5a44'; g.lineWidth = 6; g.strokeRect(x, y + roomH * 0.2, w, h - roomH * 0.2);
-  // people in the photo: Juno as a baby (in the cot) or a child
+  // people in the photo: Juno as a baby (in the crib) or a child
   for (const pp of people) {
     const [room, fx, kind] = pp;
     const ry = y + roomH * (ROOMS.indexOf(room) + 1);
@@ -314,7 +314,7 @@ export function drawCrayon(g, w, h, kind) {
   } else if (kind === 'family') {
     const cols = ['#ff6f96', '#7cc4ff', '#77d9ac', '#ffd25e'];
     cols.forEach((c, i) => { const x = 0.2 + i * 0.2; g.fillStyle = c; g.beginPath(); g.ellipse(x * w, 0.62 * h, w * 0.06, h * 0.16, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffd9c2'; g.beginPath(); g.arc(x * w, 0.38 * h, w * 0.05, 0, Math.PI * 2); g.fill(); });
-    write(g, 'MUM  DAD  ME  GRAN', w / 2, h * 0.92, { size: Math.round(w * 0.07), align: 'center', font: HAND, weight: 400, max: w * 0.9 });
+    write(g, 'MOM  DAD  ME  GRAN', w / 2, h * 0.92, { size: Math.round(w * 0.07), align: 'center', font: HAND, weight: 400, max: w * 0.9 });
     scribble('#ffd25e', 8, [[0.8, 0.1], [0.9, 0.2]]);
   } else {
     g.fillStyle = '#ffc2d4'; g.beginPath(); g.moveTo(w * 0.2, h * 0.5); g.lineTo(w * 0.5, h * 0.22); g.lineTo(w * 0.8, h * 0.5); g.fill();
@@ -327,7 +327,7 @@ export function drawCrayon(g, w, h, kind) {
 
 // ---------- The sky, the clock ----------
 // The view through the window: rooftops and chimneys against the sky, from deep night (k 0)
-// through grey to a pink and gold dawn (k 1)
+// through gray to a pink and gold dawn (k 1)
 export function drawSky(g, w, h, k = 0) {
   const mix = (a, b, t) => { const pa = a.match(/\w\w/g).map((x) => parseInt(x, 16)), pb = b.match(/\w\w/g).map((x) => parseInt(x, 16)); return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(',')})`; };
   const stops = [[0, '2d2f6b', '5a4f9a'], [0.55, '4a5a9a', 'a99cc8'], [0.8, '8a8fc8', 'f5b8c8'], [1, 'ffc8a8', 'ffe7a0']];

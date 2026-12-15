@@ -13,7 +13,7 @@ import {
 import {
   ITEMS, STORY, NOTES, FLAPS, HOUSES, LETTERS, STAMPS, FOLD_LINES, hintPuzzle, itemName, timeText,
 } from './data.js';
-import { heldBy, itemAt, delivered, availableHints, createPuzzle, LETTERBOXES } from './rules.js';
+import { heldBy, itemAt, delivered, availableHints, createPuzzle, stampsFound, LETTERBOXES } from './rules.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const TAKE_FROM = new Set(['basket', 'card', 'post-bag', 'letterbox-3', 'tower', 'fold-table']);
@@ -145,10 +145,10 @@ export function createMap(ctx) {
       ctx.emit?.('colliders-changed');
     }
     if (!live && p.gate) m.gatePivot.rotation.y = -1.7;
-    // Act 2: the post, the clock and the tower
+    // Act 2: the mail, the clock and the tower
     const done = delivered(p).map((id) => LETTERS[id].house);
     m.flags.forEach((flag, i) => { if (!live) flag.rotation.x = done.includes(i + 1) ? 0 : Math.PI / 2; });
-    HOUSES.forEach((house) => { m[`neighbour${house.n}`].visible = done.includes(house.n); });
+    HOUSES.forEach((house) => { m[`neighbor${house.n}`].visible = done.includes(house.n); });
     if (changed('clock')) tex(m.clock).redraw(p.clock);
     if (changed('tower')) {
       m.towerBlock.visible = !p.tower;
@@ -204,28 +204,28 @@ export function createMap(ctx) {
     for (const f of FLAPS) if (q.flaps[f.id] !== p.flaps[f.id]) play('pm-flap', m.flaps[f.id].pivot, { rate: p.flaps[f.id] ? 1 : 0.85 });
     if (!q.basket && p.basket) {
       play('pm-chime', m.basketLid);
-      ctx.toast('Click, click, click: the basket\'s lid lifts. Inside, a pair of little paper scissors', 5000);
+      ctx.toast('Click, click, click: the basket\'s lid lifts. Inside, a pair of little paper scissors, and under the lid a gold stamp: H · p.1', 6000);
     }
     if (q.keyShape !== p.keyShape && p.keyShape && p.items['paper-key']) play('pm-snip', m.card);
     if (!q.gate && p.gate) {
       play('pm-gate', m.gatePivot, { volume: 1 });
       play('pm-chime', m.gatePivot, { volume: 0.6, delay: 0.7 });
-      ctx.toast('The paper key turns and the gate swings open · ACT 2 · THE VILLAGE', 6000);
+      ctx.toast('The paper key turns and the gate swings open · ACT 2 · THE VILLAGE. On the back of the padlock, a gold stamp: O · p.2', 7000);
     }
     const dq = delivered(q), dp = delivered(p);
     for (const id of dp) if (!dq.includes(id)) {
       const n = LETTERS[id].house;
       play('pm-post', m.flags[n - 1]);
-      if (!p.post) ctx.toast(`A face pops up at the window and the flag goes up: ${LETTERS[id].to} has her letter`.replace('Professor Hoot has her', 'Professor Hoot has his').replace('Mr Wick has her', 'Mr Wick has his'), 4500);
+      if (!p.post) ctx.toast(`A face pops up at the window and the flag goes up: ${LETTERS[id].to} has her letter`.replace('Professor Hoot has her', 'Professor Hoot has his').replace('Mr. Wick has her', 'Mr. Wick has his'), 4500);
     }
     if (!q.post && p.post) {
       play('pm-chime', null, { volume: 0.7, delay: 0.4 });
-      ctx.toast('All the post is delivered and every window lights up. There\'s something in the blue letterbox: a reply!', 6500);
+      ctx.toast('All the mail is delivered and every window lights up. There\'s something in the blue letterbox: a reply, with a gold stamp on it!', 6500);
     }
     if (!q.tower && p.tower) {
       play('pm-bell', m.clock, { volume: 1 });
       play('pm-popup', m.steps[0], { volume: 0.9, delay: 1.6 });
-      ctx.toast('The clock strikes moonrise. The tower door swings open, and along the west wall a stair pops up to the hilltop · ACT 3', 7000);
+      ctx.toast('The clock strikes moonrise. The tower door swings open, and along the west wall a stair pops up to the hilltop · ACT 3. Inside the tower, a gold stamp: E · p.4', 8000);
     }
     if (!q.folded && p.folded) {
       play('pm-paper', m.foldTable, { volume: 1 });
@@ -386,9 +386,9 @@ export function createMap(ctx) {
       case 'worm': return 'E · Ask the bookworm (hints)';
       case 'news': return 'E · Read the Village News';
       case 'post-bag': {
-        if (held && held in LETTERS) return `E · Put the ${itemName(held)} back in the post bag`;
+        if (held && held in LETTERS) return `E · Put the ${itemName(held)} back in the mailbag`;
         const n = Object.values(p.items).filter((w) => w === 'post-bag').length;
-        return n ? `E · The post bag · ${n} letter${n === 1 ? '' : 's'}` : 'The post bag · empty';
+        return n ? `E · The mailbag · ${n} letter${n === 1 ? '' : 's'}` : 'The mailbag · empty';
       }
       case 'house': { const h = HOUSES[u.house - 1]; return `A house with a ${h.door} door`; }
       case 'letterbox': {
@@ -486,7 +486,7 @@ export function createMap(ctx) {
         const inBag = Object.keys(p.items).filter((k) => p.items[k] === 'post-bag');
         if (inBag.length === 1) return act('take', { item: inBag[0] });
         if (inBag.length) return openBag();
-        return ctx.toast('The post bag is empty.');
+        return ctx.toast('The mailbag is empty.');
       }
       case 'house': {
         const h = HOUSES[u.house - 1];
@@ -572,10 +572,10 @@ export function createMap(ctx) {
     }, { wide: true });
   }
 
-  // The post bag: pick a letter out
+  // The mailbag: pick a letter out
   function openBag() {
     play('pm-paper', null, { volume: 0.4 });
-    open('The post bag', (b) => {
+    open('The mailbag', (b) => {
       b.append(h('p', { textContent: 'Four letters, addressed by name only: no house numbers. Take one to deliver.' }));
       const list = h('div', { class: 'list' });
       const draw = () => {
@@ -674,7 +674,7 @@ export function createMap(ctx) {
         h('button', { type: 'button', style: 'min-width:150px;padding:6px;margin:0 0 0 8px', textContent: s.type === 'valley' ? '– – –  valley fold' : '–·–·  mountain fold', on: { click: () => { s.type = s.type === 'valley' ? 'mountain' : 'valley'; play('pm-paper', null, { volume: 0.2, rate: 1.5 }); draw(); } } }))));
       draw();
       b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Fold it', on: { click: () => act('fold', { steps }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
-        h('p', { class: 'note', textContent: 'A valley fold (dashes) comes towards you; a mountain fold (dash-dot) goes away. Fold lines are never cut.' }));
+        h('p', { class: 'note', textContent: 'A valley fold (dashes) comes toward you; a mountain fold (dash-dot) goes away. Fold lines are never cut.' }));
       panelRefresh = () => { if (P().folded) ctx.closePanel(); };
     }, { wide: true });
   }
@@ -686,6 +686,8 @@ export function createMap(ctx) {
       b.append(c);
       const p = P();
       if (p.won) { b.append(h('p', { textContent: 'The End.' })); return; }
+      const found = stampsFound(p).map((f, i) => (f ? `${STAMPS[i].letter} (p.${STAMPS[i].page})` : null)).filter(Boolean);
+      b.append(h('p', { class: 'note', textContent: found.length ? `Gold stamps you've found: ${found.join(' · ')}` : 'No gold stamps found yet.' }));
       if (!p.risen) { b.append(h('p', { class: 'note', textContent: 'The last line is unfinished: four empty spaces, the ink too faint to write in. It needs moonlight.' })); return; }
       const input = h('input', { type: 'text', maxLength: 8, placeholder: '_ _ _ _', autocomplete: 'off', spellcheck: false, style: 'text-align:center;letter-spacing:10px;font-size:28px;text-transform:uppercase' });
       const go = () => act('last', { word: input.value }).then((r) => { if (r.ok) { c.redraw(); setTimeout(() => ctx.closePanel(), 1200); } else input.select(); });
@@ -759,6 +761,8 @@ export function createMap(ctx) {
         const secs = Math.max(0, Math.floor((hostNow - s.startedAt) / 1000));
         status = `${p.risen ? 'MOONRISE' : PLACE[p.act]} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
       }
+      const stamps = stampsFound(p).map((f, i) => (f ? STAMPS[i].letter : '_')).join(' ');
+      if (!p.won && stampsFound(p).some(Boolean)) status += ` · STAMPS ${stamps}`;
       const held = carrying();
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> put back` : '';
       return { status, holding: holdingText };

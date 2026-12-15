@@ -27,7 +27,7 @@ const ok = (r) => { assert.ok(r.ok, JSON.stringify(r)); return r; };
 const no = (r, reason) => { assert.equal(r.ok, false, JSON.stringify(r)); assert.equal(r.reason, reason); };
 const flip = (code) => String(code).split('').map((d) => String((Number(d) % 9) + 1)).join('');
 
-test('map registry: Nightbloom is a glass map with torches for 2-8, difficulty 9, about 70 minutes', () => {
+test('map registry: Nightbloom is a glass map with flashlights for 2-8, difficulty 9, about 70 minutes', () => {
   assert.ok(MAP_IDS.includes('nightbloom'));
   assert.ok(MAP_IDS.indexOf('nightbloom') > MAP_IDS.indexOf('small-hours'));
   assert.equal(mapById('nightbloom').info.look, 'glass');
@@ -39,7 +39,7 @@ test('map registry: Nightbloom is a glass map with torches for 2-8, difficulty 9
 test('every game draws its own answers, and they hang together', () => {
   const games = Array.from({ length: 40 }, (_, i) => createPuzzle(seeded(i + 1)));
   for (const p of games) {
-    // the lamps: distinct catalogue numbers, spots 1-9
+    // the lamps: distinct catalog numbers, spots 1-9
     assert.equal(new Set(Object.values(p.lamps).map((l) => l.cat)).size, LAMPS.length);
     assert.ok(Object.values(p.lamps).every((l) => l.spots >= 1 && l.spots <= 9));
     assert.match(caseCode(p), /^[1-9]{4}$/);
@@ -100,7 +100,7 @@ test('the Queen starts opening when the second keeper comes, and the clock runs 
   for (const pl of room.players.values()) assert.ok(Math.hypot(pl.position[0], pl.position[2]) < 5);
 });
 
-test('Act 1: the filter case, filters on torches, the hatch and the workshop door', () => {
+test('Act 1: the filter case, filters on flashlights, the hatch and the workshop door', () => {
   const { p, go } = setup();
   no(go('p0', 'take', { item: 'filter-red' }), 'cant-take');
   no(go('p0', 'case', { code: flip(caseCode(p)) }), 'wrong-code');

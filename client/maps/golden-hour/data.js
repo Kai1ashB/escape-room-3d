@@ -6,11 +6,11 @@ export const HATCH_CODE = '6039';
 export const TEMPO = 84; // Biscuit purrs 21 times in 15 seconds
 export const PURRS_PER_15S = 21;
 export const MELODY = ['G', 'E', 'A', 'G', 'C', 'D'];
-export const FAVOURITE = 'slow-tides';
-export const FAVOURITE_SPEED = 45;
+export const FAVORITE = 'slow-tides';
+export const FAVORITE_SPEED = 45;
 export const MUSIC_BOX = 7; // which of the loft's 9 boxes (0-8)
 export const DUET_SECONDS = 3;
-export const MIX = [7, 3, 9, 5]; // drums, keys, bass, vocal: storeys of the marked buildings
+export const MIX = [7, 3, 9, 5]; // drums, keys, bass, vocal: stories of the marked buildings
 export const FREQUENCY = '47.21';
 export const LIGHTHOUSE_BEARING = 250; // degrees, the way the antenna must point
 export const ANTENNA_STEP = 10;
@@ -23,7 +23,7 @@ export const DISCS = Object.freeze([
   { id: 'note', name: 'mint music note', color: '#7cf2d6', start: 6, target: 0 },
 ]);
 
-// The four parts of the track: one colour and one symbol each, everywhere in the flat
+// The four parts of the track: one color and one symbol each, everywhere in the apartment
 export const PARTS = Object.freeze([
   { id: 'drums', name: 'Drums', color: '#ffb067', symbol: '●' },
   { id: 'keys', name: 'Keys', color: '#7cf2d6', symbol: '▲' },
@@ -36,8 +36,8 @@ export const SPEEDS = [33, 45, 78];
 // ---------- Things you can carry ----------
 // home: where it starts (or appears). Records live in the crate.
 export const RECORDS = Object.freeze([
-  { id: 'slow-tides', title: 'Slow Tides', artist: 'Harbour Lights', cut: 45, note: "Biscuit's favourite. He only likes it the way it was cut.", etching: 'CUT AT 45' },
-  { id: 'rainy-waltz', title: 'Rainy Window Waltz', artist: 'The Kettle Club', cut: 33, note: 'For grey Sundays.', etching: 'KC-002' },
+  { id: 'slow-tides', title: 'Slow Tides', artist: 'Harbor Lights', cut: 45, note: "Biscuit's favorite. He only likes it the way it was cut.", etching: 'CUT AT 45' },
+  { id: 'rainy-waltz', title: 'Rainy Window Waltz', artist: 'The Kettle Club', cut: 33, note: 'For gray Sundays.', etching: 'KC-002' },
   { id: 'ferry-dusk', title: 'Ferry at Dusk', artist: 'June Vale Trio', cut: 33, note: "Our first record. Don't laugh at the hat.", etching: 'JVT-1' },
   { id: 'tidal-lullaby', title: 'Tidal Lullaby', artist: 'Moss & Moon', cut: 33, note: 'Puts me to sleep. Puts Biscuit to sleep faster.', etching: 'M&M 7' },
   { id: 'low-tide', title: 'Low Tide Lounge', artist: 'The Pier Quartet', cut: 78, note: "Grandad's. Handle like an egg.", etching: 'PQ 78-11' },
@@ -68,12 +68,12 @@ export const STORY = {
   answering: [
     '“Hello, it\'s June. If you\'re hearing this you came in the front door, so you\'re one of my fire-escape listeners. Hello.”',
     '“Tonight\'s set is ready, all but the last track. It\'s called Golden Hour, and I wrote it as a duet, because it takes two to finish it.”',
-    '“The four parts are hidden around the flat, the way I always hide things. Mix them, take them up to the roof and put them on air before the sun touches the sea.”',
+    '“The four parts are hidden around the apartment, the way I always hide things. Mix them, take them up to the roof and put them on air before the sun touches the sea.”',
     '“The booth door sticks. It needs a good groove. Feed Biscuit. Love, June.” · beep',
   ],
   cassette: [
     '“Side two, booth edition. If you climbed in the fire escape: the window shuts itself, sorry. Use the hatch in the glass to pass things across.”',
-    '“The four parts each have a colour and a shape, and they never change: Drums are peach ●, Keys are mint ▲, Bass is lilac ■, my Vocal is pink ♥.”',
+    '“The four parts each have a color and a shape, and they never change: Drums are peach ●, Keys are mint ▲, Bass is lilac ■, my Vocal is pink ♥.”',
     '“Load them into the four-track, mix them right, and Port Amberly gets its sunset. The sun does like to be on time.”',
   ],
 };
@@ -82,7 +82,7 @@ export const NOTES = {
   polaroid: { title: 'A polaroid on the booth wall', text: '“Biscuit on the moon.” A crescent moon lying like a smile, a pair of cat ears pointing straight up above it, and a music note standing upright beside them, all glowing on the wall.' },
   'drum-note': { title: 'Sticky note on the drum machine', text: '“Biscuit sets the tempo. Always. (Per minute, of course.)”' },
   'speaker-note': { title: 'Note on the speakers', text: "“Biscuit's mouse. He won't purr without it.”" },
-  'mix-note': { title: 'Mix note taped to the desk', text: '“Mix it like the skyline at golden hour.” Four faders, each marked with a colour and a shape: ● ▲ ■ ♥.' },
+  'mix-note': { title: 'Mix note taped to the desk', text: '“Mix it like the skyline at golden hour.” Four faders, each marked with a color and a shape: ● ▲ ■ ♥.' },
   'crate-sign': { title: 'Record crate', text: 'Twelve records, spines out. A label in June\'s writing: “Put them back where you found them, please.”' },
   'transmitter-note': { title: 'Taped to the transmitter', text: '“Dusk FM. Point the aerial at the light that keeps the ships safe.”' },
   'piano-sticker': { title: 'Piano', text: 'Little beginner stickers on the white keys: C D E F G A B C.' },
@@ -99,14 +99,14 @@ export const CROSSWORD = {
     { clue: "It's upright, with stickers on its keys (5)", answer: 'PIANO', shade: 1 },
     { clue: 'The peach part of tonight\'s track (5)', answer: 'DRUMS', shade: 0 },
     { clue: "What I've gone to see at last (5)", answer: 'OCEAN', shade: 2 },
-    { clue: "A certain orange lodger's favourite toy (5)", answer: 'MOUSE', shade: 3 },
+    { clue: "A certain orange lodger's favorite toy (5)", answer: 'MOUSE', shade: 3 },
   ],
 };
 export const crosswordAnswer = () => CROSSWORD.rows.map((r) => r.answer[r.shade]).join('');
 
 // ---------- Hints, three per puzzle: a nudge, a clue, the answer ----------
 export const HINT_PUZZLES = Object.freeze([
-  { id: 'suncatcher', name: 'The coloured light', hints: [
+  { id: 'suncatcher', name: 'The colored light', hints: [
     'The sun is shining through something in the lounge window. Where does that light land?',
     'The three glass discs in the window throw shapes onto the booth\'s back wall. The polaroid next to it shows how they should look. Booth: talk the lounge through turning them.',
     'Crescent lying like a smile, cat ears pointing straight up, music note upright. Then read the small numbers on the wall: 6 0 3 9.',
@@ -128,7 +128,7 @@ export const HINT_PUZZLES = Object.freeze([
   ] },
   { id: 'keys', name: 'The scribbled page', hints: [
     'There\'s a book up high in the lounge that you can only reach with a jump.',
-    'The songbook page looks like a mess of red and blue. Some colours disappear under coloured light. Which lamp has been on since the drums?',
+    'The songbook page looks like a mess of red and blue. Some colors disappear under colored light. Which lamp has been on since the drums?',
     'Hold the page (R to read it) next to the red ON AIR lamp in the booth: G E A G C D. Play that on the lounge piano.',
   ] },
   { id: 'bass', name: 'Biscuit on the bass case', hints: [
@@ -143,7 +143,7 @@ export const HINT_PUZZLES = Object.freeze([
   ] },
   { id: 'mix', name: 'The mix', hints: [
     'Every part has its slot in the four-track. Then read June\'s mix note.',
-    '“Mix it like the skyline.” Out of the lounge window, four buildings have a coloured window on top. Count how many storeys tall each one is.',
+    '“Mix it like the skyline.” Out of the lounge window, four buildings have a colored window on top. Count how many stories tall each one is.',
     'Faders: ● 7, ▲ 3, ■ 9, ♥ 5.',
   ] },
   { id: 'roof', name: 'The roof hatch', hints: [
@@ -154,7 +154,7 @@ export const HINT_PUZZLES = Object.freeze([
   { id: 'broadcast', name: 'Going on air', hints: [
     'The station has a frequency. You\'ve been looking at it since you walked in.',
     'The neon sign in the lounge says 4 7 2 1. The note on the transmitter says to point the aerial at the light that keeps ships safe.',
-    'Tune to 47.21, turn the aerial towards the lighthouse until the meter is in the green, then press BROADCAST.',
+    'Tune to 47.21, turn the aerial toward the lighthouse until the meter is in the green, then press BROADCAST.',
   ] },
 ]);
 export const hintPuzzle = (id) => HINT_PUZZLES.find((h) => h.id === id) ?? null;

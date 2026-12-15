@@ -61,7 +61,7 @@ import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
 import { isCrouching, teleport, launch, velocity, grounded, poseOther } from './movement-browser.js';
 import { view, createThirdPerson } from './third-person.js';
-import { createTorches } from './flashlights.js';
+import { createFlashlights } from './flashlights.js';
 import './voice.js';
 
 const $ = (id) => document.getElementById(id);
@@ -80,7 +80,7 @@ const pending = new Map(); // reqId -> resolve
 let reqSeq = 0;
 const keys = new Set();
 let map = null; // the map being shown (maps/client.js describes what it offers)
-let torches = null, torchOn = false; // the dark maps' torches (flashlights.js) and whether yours is on
+let flashlights = null, flashlightOn = false; // the dark maps' flashlights (flashlights.js) and whether yours is on
 let hostOffset = 0; // host clock minus ours, from the last state
 let inbox = null; // messages that arrive while a map is still loading
 
@@ -249,10 +249,10 @@ async function useMap(id, { lobby = false, fresh = false } = {}) {
   if (loading !== want) { next.dispose?.(); return map; } // another map was picked meanwhile
   world.mount(next);
   map = next;
-  // Dark maps hand out torches (flashlights.js): yours starts on
-  torches?.dispose();
-  torches = map.flashlights ? createTorches(map.root, map.flashlights) : null;
-  torchOn = Boolean(torches);
+  // Dark maps hand out flashlights (flashlights.js): yours starts on
+  flashlights?.dispose();
+  flashlights = map.flashlights ? createFlashlights(map.root, map.flashlights) : null;
+  flashlightOn = Boolean(flashlights);
   // The map's look themes the whole page and the other players' models
   document.body.dataset.look = map.look;
   for (const p of roomState?.players ?? []) { const o = others.get(p.id); if (o && o.look !== lookKey(p)) swapModel(o, p); }
@@ -271,9 +271,9 @@ function dropMap() {
   loading = null;
   world.mount(null);
   map = null;
-  torches?.dispose();
-  torches = null;
-  torchOn = false;
+  flashlights?.dispose();
+  flashlights = null;
+  flashlightOn = false;
   if (DEBUG) window.__game.map = null;
   emit('map-changed', { map: null });
 }
@@ -359,7 +359,7 @@ $('code').addEventListener('input', (e) => { e.target.value = normalizeCode(e.ta
 
 // ---------- Messages from the room ----------
 function onMessage(msg) {
-  // While the room's map loads, keep everything else for afterwards
+  // While the room's map loads, keep everything else for afterward
   if (inbox && msg.t !== 'host-left') return void inbox.push(msg);
   switch (msg.t) {
     case 'welcome': return enterGame(msg);
@@ -482,7 +482,7 @@ function placeOther(p, snap = false) {
   o.target.set(p.position[0], p.position[1] - STAND_EYE, p.position[2]); // feet
   o.yaw = p.rotationY;
   o.pitch = p.pitch ?? 0;
-  o.torch = p.torch === true;
+  o.flashlight = p.flashlight === true;
   // movement-browser.js poses the mesh from these (crouched players are shorter)
   o.eyeY = p.position[1];
   o.crouching = p.crouching === true;
@@ -623,11 +623,11 @@ function tryInteract() {
   if (target) map.interact(target);
 }
 
-// Everyone's torches: yours from the camera, the others' from where they stand and look.
-// The map colours each one (a filter on the torch) with torchColor(state, id) -> { color, filter }
+// Everyone's flashlights: yours from the camera, the others' from where they stand and look.
+// The map colors each one (a filter on the flashlight) with flashlightColor(state, id) -> { color, filter }
 const eyeAt = new THREE.Vector3(), lookAt = new THREE.Vector3();
-function updateTorches() {
-  const tint = (id) => map.torchColor?.(roomState, id) ?? {};
+function updateFlashlights() {
+  const tint = (id) => map.flashlightColor?.(roomState, id) ?? {};
   camera.getWorldPosition(eyeAt);
   camera.getWorldDirection(lookAt);
   const selfId = session.selfId;
@@ -636,9 +636,9 @@ function updateTorches() {
     if (p.id === selfId) continue;
     const o = others.get(p.id);
     if (!o) continue;
-    list.push({ id: p.id, on: o.torch, eye: o.mesh.position.clone().setY(o.mesh.position.y + (o.eyeY ?? 0) - (o.target.y ?? 0)), yaw: o.yaw, pitch: o.pitch, ...tint(p.id) });
+    list.push({ id: p.id, on: o.flashlight, eye: o.mesh.position.clone().setY(o.mesh.position.y + (o.eyeY ?? 0) - (o.target.y ?? 0)), yaw: o.yaw, pitch: o.pitch, ...tint(p.id) });
   }
-  torches.update(performance.now() / 1000, { id: selfId, on: torchOn, origin: eyeAt.clone(), dir: lookAt.clone(), ...tint(selfId) }, list);
+  flashlights.update(performance.now() / 1000, { id: selfId, on: flashlightOn, origin: eyeAt.clone(), dir: lookAt.clone(), ...tint(selfId) }, list);
 }
 
 // What a map can use (see maps/client.js)
@@ -654,13 +654,13 @@ const mapContext = {
   launch: (vy) => launch(vy),
   velocity: () => velocity(),
   grounded: () => grounded(),
-  // the dark maps' torches: every beam, what a point is lit by, yours on or off
-  torches: {
-    get beams() { return torches?.beams ?? []; },
-    lit: (point, opts) => torches?.lit(point, opts) ?? [],
-    through: (beam, rect) => torches?.through(beam, rect) ?? null,
-    get on() { return torchOn; },
-    set on(v) { if (torches) torchOn = Boolean(v); },
+  // the dark maps' flashlights: every beam, what a point is lit by, yours on or off
+  flashlights: {
+    get beams() { return flashlights?.beams ?? []; },
+    lit: (point, opts) => flashlights?.lit(point, opts) ?? [],
+    through: (beam, rect) => flashlights?.through(beam, rect) ?? null,
+    get on() { return flashlightOn; },
+    set on(v) { if (flashlights) flashlightOn = Boolean(v); },
   },
   openKeypad: (opts) => openKeypad(opts),
   openPanel: (opts) => openPanel(opts),
@@ -828,7 +828,7 @@ if (new URLSearchParams(location.search).has('debug')) {
   Object.assign((window.__game ??= {}), {
     quality,
     world, THREE, // for the graphics checks (scripts and probes)
-    torches: mapContext.torches,
+    flashlights: mapContext.flashlights,
     request: (action, payload) => request(action, payload),
     skip: (stage) => session?.send({ t: 'debug-skip', stage }),
     controls,
@@ -897,7 +897,7 @@ addEventListener('keydown', (e) => {
       if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && emoteByKey(e.key)) { e.preventDefault(); return sendEmote(emoteByKey(e.key).id); }
       if (e.key === 'Enter' || e.code === 'KeyT') { e.preventDefault(); return setMode('chat'); }
       if (e.code === 'KeyE') { if (!e.repeat) tryInteract(); return; }
-      if (e.code === 'KeyF' && torches) { if (!e.repeat) { torchOn = !torchOn; map.event?.({ type: 'torch', on: torchOn }); } return; }
+      if (e.code === 'KeyF' && flashlights) { if (!e.repeat) { flashlightOn = !flashlightOn; map.event?.({ type: 'flashlight', on: flashlightOn }); } return; }
       if (!e.repeat && map?.key?.(e)) return;
       keys.add(e.code);
   }
@@ -1005,7 +1005,7 @@ renderer.setAnimationLoop(() => {
   if (session && roomState && sendTimer > 0.05) {
     sendTimer = 0;
     const msg = { t: 'move', position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
-    if (torches) Object.assign(msg, { pitch: +controls.pitch.toFixed(2), torch: torchOn });
+    if (flashlights) Object.assign(msg, { pitch: +controls.pitch.toFixed(2), flashlight: flashlightOn });
     const key = JSON.stringify(msg);
     if (key !== lastSent) {
       lastSent = key;
@@ -1013,7 +1013,7 @@ renderer.setAnimationLoop(() => {
     }
   }
 
-  if (torches && session && roomState) updateTorches();
+  if (flashlights && session && roomState) updateFlashlights();
 
   if (thirdOn()) thirdPerson.update(dt, map.root);
   syncSelf(dt);

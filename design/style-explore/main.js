@@ -139,7 +139,7 @@ function buildBlueprint() {
     c.fillStyle = '#eaf4ff'; c.font = '96px "Architects Daughter"'; c.textAlign = 'center'; c.fillText(CLUE, w / 2, 160);
   }) }));
   paint.position.set(...LAYOUT.painting.pos); paint.rotation.y = -Math.PI / 2; scene.add(paint);
-  // Players: character-coloured fill, white outline
+  // Players: character-colored fill, white outline
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = outlined(new THREE.CapsuleGeometry(0.3, 1.0, 6, 14), fill(PLAYER_COLORS[i]), lineFaint);
     g.position.set(x, 0.8, z); g.rotation.y = ry; scene.add(g);

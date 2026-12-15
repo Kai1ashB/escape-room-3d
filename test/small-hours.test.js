@@ -87,7 +87,7 @@ test('one player: the night starts at once; everyone spawns on the desk', () => 
   for (const pl of room.players.values()) assert.ok(pl.position[1] > 7, 'on the desk top');
 });
 
-test('the lift: the zoetrope order is kept for all; the code opens it; going down is Act 2', () => {
+test('the elevator: the zoetrope order is kept for all; the code opens it; going down is Act 2', () => {
   const { p, go } = setup(2);
   no(go('p0', 'zoetrope', { order: ['f-a', 'f-a', null, null, null, null, null, null] }), 'bad-order');
   ok(go('p0', 'zoetrope', { order: ['f-d', 'f-g', null, null, null, null, null, null] }));
@@ -176,9 +176,9 @@ test('Gull Cottage: furniture moves between spots; each room is right only as in
   ok(go('p0', 'put', { place: 'attic-window' }));
   ok(carry(go, 'p0', 'horse', 'attic-middle'));
   assert.equal(houseRooms(p).attic, true);
-  // the bedroom: the bed's in the window spot the cot needs; move it out first
+  // the bedroom: the bed's in the window spot the crib needs; move it out first
   ok(carry(go, 'p0', 'bed', 'bedroom-fire'));
-  const r = ok(carry(go, 'p0', 'cot', 'bedroom-window'));
+  const r = ok(carry(go, 'p0', 'crib', 'bedroom-window'));
   assert.equal(r.right, true);
   ok(carry(go, 'p0', 'dresser', 'kitchen-range'));
   ok(carry(go, 'p0', 'table', 'kitchen-middle'));
@@ -238,11 +238,11 @@ test('the whole machine opens the chest; then everyone in, with Pip, and it\'s o
 test('a player who leaves drops what they carried; the last one outside leaving ends it', () => {
   const { room, p, go } = setup(2);
   skipTo(room, 'open', 5000);
-  ok(go('p0', 'take', { item: 'cot' }, 6000));
-  assert.equal(heldBy(p, 'p0'), 'cot');
+  ok(go('p0', 'take', { item: 'crib' }, 6000));
+  assert.equal(heldBy(p, 'p0'), 'crib');
   delete p.house['bedroom-window'];
   removePlayer(room, 'p0');
-  assert.ok(Object.values(p.house).includes('cot'));
+  assert.ok(Object.values(p.house).includes('crib'));
   ok(go('p1', 'take', { item: 'pip' }, 7000));
   ok(go('p1', 'put', { place: 'chest' }, 7000));
   addPlayer(room, 'p2', 'P2', undefined, undefined, 8000);

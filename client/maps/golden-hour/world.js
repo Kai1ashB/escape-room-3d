@@ -1,6 +1,6 @@
-// Golden Hour's flat, in metres (y up, -z north). The lounge is x -4..4, z -4..4 (3 m
+// Golden Hour's apartment, in meters (y up, -z north). The lounge is x -4..4, z -4..4 (3 m
 // high); the booth is east of the studio glass, x 4..8.5, z -2.5..2.5; the loft is above
-// the booth (floor 3.15, ceiling 4.45: crouch); the roof is on top (4.6), with the harbour,
+// the booth (floor 3.15, ceiling 4.45: crouch); the roof is on top (4.6), with the harbor,
 // the sea and the lighthouse around it. Stairs go up from the booth (north wall) to the loft
 // and from the loft (south side) to the roof hatch.
 //
@@ -14,7 +14,7 @@ import { discTexture, projectionTexture, polaroidTexture, viewTexture, skyTextur
 export const LOFT_FLOOR = 3.15;
 export const LOFT_CEILING = 4.45;
 export const ROOF = 4.6;
-export const LIGHTHOUSE = [-59.8, 0, 23.9]; // bearing 250° from the flat (see data.js)
+export const LIGHTHOUSE = [-59.8, 0, 23.9]; // bearing 250° from the apartment (see data.js)
 // Kept clear of the walk from the top of the booth stairs to the roof steps (a crouched player needs 0.6 m)
 export const BOX_SPOTS = [[4.5, -2.1], [5.15, -2.1], [4.45, -1.25], [4.45, -0.3], [8.15, -0.6], [5.75, 0.85], [8.15, 1.95], [4.45, 0.55], [5.6, -0.6]];
 
@@ -159,7 +159,7 @@ export function buildWorld() {
     }
   }
   anchors['bookcase-top'] = [-3.5, 2.02, -3.75];
-  // Front door (locked; flavour)
+  // Front door (locked; flavor)
   box([-2.1, 0, -4.02], [-0.9, 2.2, -3.94], soft('#ffb067'), { collider: false });
   add(solid(new THREE.SphereGeometry(0.05, 10, 8), soft('#ffe08a'), [-1.0, 1.05, -3.9]));
   const doorNote = add(sticky('Finish the set first.', { w: 0.22, h: 0.16, size: 34 }));
@@ -509,7 +509,7 @@ export function buildWorld() {
   }
   anchors.roof = [5.6, ROOF, 0.9];
 
-  // ---------- Outside: the harbour, the sea, the lighthouse, the sky ----------
+  // ---------- Outside: the harbor, the sea, the lighthouse, the sky ----------
   m.outside = buildOutside(root, m);
 
   return { root, interactables, m, anchors };
@@ -583,7 +583,7 @@ function buildOutside(root, m) {
   land.rotation.x = -Math.PI / 2;
   land.position.set(40, -1.0, 0);
   out.add(land);
-  // The town: blocks of flats round the flat (not over the sea)
+  // The town: blocks of flats round the apartment (not over the sea)
   const town = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), soft('#5b4a80', { flatShading: true }), 140);
   const lit = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), glow('#ffd98a', 1.6), 140);
   const mat = new THREE.Matrix4();
@@ -592,8 +592,8 @@ function buildOutside(root, m) {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   while (n < 140) {
     const x = -14 + rnd() * 70, z = -70 + rnd() * 140;
-    if (Math.abs(z) < 7 && x > -6 && x < 12) continue; // the flat itself
-    if (x < -8 && Math.abs(z) < 25) continue; // the harbour mouth
+    if (Math.abs(z) < 7 && x > -6 && x < 12) continue; // the apartment itself
+    if (x < -8 && Math.abs(z) < 25) continue; // the harbor mouth
     const w = 3 + rnd() * 4, d = 3 + rnd() * 4, h = 3 + rnd() * (x < 0 ? 6 : 16);
     mat.compose(new THREE.Vector3(x, h / 2 - 1, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d));
     town.setMatrixAt(n, mat);

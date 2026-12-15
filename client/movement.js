@@ -2,7 +2,7 @@
 // Pure logic with no DOM or Three.js, so it runs (and is tested) in Node. The browser
 // side (keys, camera, events, fullscreen) lives in movement-browser.js.
 //
-// Coordinates: metres, y up. A body's `pos` is its FEET (bottom centre); the camera sits
+// Coordinates: meters, y up. A body's `pos` is its FEET (bottom center); the camera sits
 // at feet + eyeHeight(body). The body is an axis-aligned box: 0.6 x 0.6 footprint
 // (radius 0.3) and `height` tall. Colliders are boxes { min: [x, y, z], max: [x, y, z] }.
 //
@@ -49,7 +49,7 @@ export const STAND_EYE = MOVE.standHeight - MOVE.headroom; // 1.6
 export const CROUCH_EYE = MOVE.crouchHeight - MOVE.headroom; // 1.0
 
 const EPS = 1e-4;
-const MAX_SUBSTEP = 0.1; // metres per collision substep, well under the thinnest collider
+const MAX_SUBSTEP = 0.1; // meters per collision substep, well under the thinnest collider
 
 export function createBody(feet = [0, 0, 0]) {
   return {
@@ -72,7 +72,7 @@ export function requestJump(body) {
   body.jumpBuffer = MOVE.jumpBuffer;
 }
 
-// Floor, ceiling and four walls of a room centred on the origin, as thick boxes so
+// Floor, ceiling and four walls of a room centered on the origin, as thick boxes so
 // nothing can tunnel through them.
 export function roomColliders(half, height, t = 1) {
   const o = half + t;
@@ -220,10 +220,10 @@ export function stepBody(body, input, dt, colliders) {
   }
 
   // Footsteps
-  const travelled = Math.hypot(body.pos[0] - start[0], body.pos[2] - start[2]);
-  if (body.grounded && moving && travelled > 1e-4) {
+  const traveled = Math.hypot(body.pos[0] - start[0], body.pos[2] - start[2]);
+  if (body.grounded && moving && traveled > 1e-4) {
     const stride = body.crouched ? MOVE.strideCrouch : body.sprinting ? MOVE.strideSprint : MOVE.strideWalk;
-    body.stride += travelled;
+    body.stride += traveled;
     if (body.stride >= stride) {
       body.stride %= stride;
       events.push({ type: 'step', sprinting: body.sprinting, crouching: body.crouched });

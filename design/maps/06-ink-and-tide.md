@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Ukiyo-e Woodblock (`design/style-explore/sheets/sheet-woodblock.png`): flat printed colour, heavy sumi keylines, wave-pattern walls, washi paper |
+| **Look** | Ukiyo-e Woodblock (`design/style-explore/sheets/sheet-woodblock.png`): flat printed color, heavy sumi keylines, wave-pattern walls, washi paper |
 | **Players** | 3 to 8 (minimum 3; best with 3 to 5) |
 | **Difficulty** | **8 / 10** |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 65 to 75 for first-timers |
@@ -11,8 +11,8 @@
 > A puzzle about looking carefully and working as a print shop does: one person can't see
 > everything, can't hold the paper and rub it at once, and can't watch four bells in four
 > directions. Nothing needs outside knowledge: the workshop's own prints, charts and notes
-> explain every rule (how woodblocks are carved backwards, how colours mix when printed one
-> over another, why light colours go first).
+> explain every rule (how woodblocks are carved backwards, how colors mix when printed one
+> over another, why light colors go first).
 
 ---
 
@@ -25,7 +25,7 @@
 | Drawn In | escape an unfinished blueprint | the archive van | measuring, drawing, inking |
 | Paper Moon | finish a pop-up story (solo) | a clock | flaps, letters, folding |
 | Hollow Pine | snowbound; signal a coach | the coach's distance | split buildings, a forge, weighing, a hoist |
-| **Ink & Tide** | **a master's final exam, on a festival night** | **the tide rising up a pillar** | **reading pictures, a blind-turned screen, a mirror trap, colour mixing, bells in four directions, a timed print relay** |
+| **Ink & Tide** | **a master's final exam, on a festival night** | **the tide rising up a pillar** | **reading pictures, a blind-turned screen, a mirror trap, color mixing, bells in four directions, a timed print relay** |
 
 Nobody is trapped or in danger here: the doors are locked as part of a test, and the worst that
 happens is the tide turns before you finish (the game goes on; it just shows on the end card).
@@ -48,7 +48,7 @@ printing bench she left a letter:
 > *"Forty years you've watched me work. Tonight, show me you were looking.*
 >
 > *The Eighth View is in this house: designed, carved, inked and printed by nobody yet. Every
-> block, every colour and every sheet you need is here, though I have hidden a few of them, as
+> block, every color and every sheet you need is here, though I have hidden a few of them, as
 > you'd expect of me. Print it before the tide turns, and seal it with the workshop's seal.*
 >
 > *One pair of hands never made a print. · K."*
@@ -79,7 +79,7 @@ and the game simply carries on: the end card says whether you printed before the
 
 ### The ending
 
-The last colour goes down, the seal goes on in vermilion, and the Eighth View hangs on the line:
+The last color goes down, the seal goes on in vermilion, and the Eighth View hangs on the line:
 the bay at night, purple sky, green water, five orange lanterns and a little boat. Out on the
 water the town's lanterns are set afloat, and one small boat lantern blinks three times. The end
 card: *"Printed by the apprentices of the Tide-House. The first of the eight she didn't make
@@ -102,7 +102,7 @@ One floor on stilts over the water, 16 m by 12 m (x −8 to 8, z −6 to 6). Nor
    │ CARVING ROOM               │ TIDE DECK (open east and south)  │
    │ west window (Pine Spit)    │ tide pillar, soaking tub,        │
    │ block rack, carving desk   │ hand bell, Kaede's box           │
-   │ bronze mirror, alcove      │ (Temple east, Harbour south)     │
+   │ bronze mirror, alcove      │ (Temple east, Harbor south)     │
    └────────────────────────────┴──────────────────────────────────┘ z = 6
         x −8                   x = 0                            x 8
 ```
@@ -112,16 +112,16 @@ One floor on stilts over the water, 16 m by 12 m (x −8 to 8, z −6 to 6). Nor
   table** with brushes, the **pigment shelf** of eight jars, the **pigment chart**, the **drying
   line** with seven of the Eight Views, the **folding screen** of six panels with its red
   **viewing cushion**, and the round **moon window** looking north to the Lighthouse.
-- **The Carving Room** (south-west). The **block rack** (four key blocks and three colour
+- **The Carving Room** (south-west). The **block rack** (four key blocks and three color
   blocks), the carving desk, a **bronze mirror** on a stand, the **alcove** with Kaede's design
   sketch hung as a scroll, and a west window toward the Pine Spit. Its door has a **crest lock**:
   four wheels, each turning through eight crests.
 - **The Tide Deck** (south-east), open to the bay on two sides. The **tide pillar** with eight
   marks, the **soaking tub**, the **hand bell** on its post, and **Kaede's box** (a puzzle box) on
-  a low table. You can see the Hill Temple to the east and the Harbour to the south. Its door is
+  a low table. You can see the Hill Temple to the east and the Harbor to the south. Its door is
   locked with a plain brass lock.
 - **Across the water**, a bell in each direction: the **Lighthouse** (north), the **Hill
-  Temple** (east), the **Harbour** (south) and the **Pine Spit** (west). Each has a lantern that
+  Temple** (east), the **Harbor** (south) and the **Pine Spit** (west). Each has a lantern that
   flares when its bell rings.
 - **Kaede's sketchbook** lies in every room: ask it for hints (a nudge, a clue, the answer),
   shared with everyone. Hints are free; the end card counts them.
@@ -155,7 +155,7 @@ Eight puzzles in three acts. Answers are in the table under *Answers*.
   front only reads as one painting from the red **cushion**.
 - **The screen's tag:** *"From my cushion I look at my workshop, not the sea."*
 - **The three paintings:** (A) the bay by day, with the four bell towers named (useful later);
-  (B) the Eighth View at night, in colour (needed for puzzle 4); (C) the Print Room itself,
+  (B) the Eighth View at night, in color (needed for puzzle 4); (C) the Print Room itself,
   with a little key painted on the **indigo** jar.
 - **Solving:** someone on the cushion calls out while someone behind turns the panels, until all
   six show painting C. Then the **brass key** is in the indigo jar on the shelf, and it opens
@@ -180,14 +180,14 @@ When both doors are open: **Act 2.**
   round, ready to compare with the sketch.
 - **Solving:** put Block 1 on the press bed. Any other is refused (*"That isn't the bay I drew."*).
 
-#### 4. Three colours (the colour blocks)
-- **The colour blocks:** *Cloud* (raised in the sky and the lanterns), *Wave* (the sea and the
+#### 4. Three colors (the color blocks)
+- **The color blocks:** *Cloud* (raised in the sky and the lanterns), *Wave* (the sea and the
   sky) and *Lamp* (the lanterns and the sea). Each part of the picture is printed by exactly two
-  of them, one colour over another.
+  of them, one color over another.
 - **The pigment chart:** *"Yellow over vermilion makes orange; vermilion over indigo, purple;
-  yellow over indigo, green. Outline first, in sumi. Then the colours, lightest first: yellow,
-  vermilion, indigo. A dark colour under a light one turns the sheet to mud."*
-- **Painting B** on the screen shows the Eighth View in colour: purple sky, green sea, orange
+  yellow over indigo, green. Outline first, in sumi. Then the colors, lightest first: yellow,
+  vermilion, indigo. A dark color under a light one turns the sheet to mud."*
+- **Painting B** on the screen shows the Eighth View in color: purple sky, green sea, orange
   lanterns.
 - **Solving:** the sky is purple (vermilion + indigo) and the lanterns orange (vermilion +
   yellow); the block in both, Cloud, takes **vermilion**. Wave (sky and sea) takes **indigo**;
@@ -196,11 +196,11 @@ When both doors are open: **Act 2.**
 
 #### 5. The bells (Kaede's box)
 - **Kaede's box** on the deck has four sliding sides, painted with a lighthouse, a temple, a
-  harbour and a pine. Its lid: *"Ring, and listen to the bay. Slide me in the order it answers."*
+  harbor and a pine. Its lid: *"Ring, and listen to the bay. Slide me in the order it answers."*
 - **The hand bell:** ring it, and a moment later the four bells across the bay answer one after
   another, each lantern flaring as it rings, **in a new order every time**.
 - Only the Lighthouse can be seen from the moon window, only the Pine Spit from the carving
-  room's window, and the Temple and Harbour from the deck. Painting A names the towers. (The
+  room's window, and the Temple and Harbor from the deck. Painting A names the towers. (The
   bells are heard from their directions, too.)
 - **Solving:** people at the three windows, one ring, the order called out; slide the box's sides
   in that order. Wrong: the box clicks shut and the bell must be rung again.
@@ -219,7 +219,7 @@ When the box is open and the key block is on the press: **Act 3.**
   **holds the paper** on the registration marks (hold E) while another **rubs with the baren**
   (hold E) for three seconds.
 - The order: Block 1 in **sumi**, then **Lamp** in yellow, **Cloud** in vermilion, **Wave** in
-  indigo. A wrong block or colour spoils the sheet (it goes back to the box: soak a fresh one);
+  indigo. A wrong block or color spoils the sheet (it goes back to the box: soak a fresh one);
   a sheet that dries is soaked again.
 - Inking ahead (all blocks, before the sheet is laid) is allowed and wise.
 
@@ -236,7 +236,7 @@ When the box is open and the key block is on the press: **Act 3.**
 | Low water (crest lock) | Crane, Wave, Boat, Plum |
 | The screen | all six panels on painting C (the Print Room); the key is in the indigo jar |
 | Carved backwards | Block 1 |
-| Three colours | Cloud vermilion, Wave indigo, Lamp yellow; printed Lamp, Cloud, Wave |
+| Three colors | Cloud vermilion, Wave indigo, Lamp yellow; printed Lamp, Cloud, Wave |
 | The bells | slide the sides in the order the bells answer (new every ring) |
 | Four passes | Block 1 in sumi, Lamp yellow, Cloud vermilion, Wave indigo; hold the paper + rub |
 | The seal | vermilion, onto the finished print |
@@ -247,12 +247,12 @@ Three levels per puzzle (a nudge, a clue, the answer), shown to everyone. See `d
 
 ## Look and feel
 
-- **Ukiyo-e woodblock:** flat colour in a small palette (indigo, vermilion, sumi black, cream,
-  pale green, ochre), thick sumi keylines round everything, toon shading in two or three steps,
+- **Ukiyo-e woodblock:** flat color in a small palette (indigo, vermilion, sumi black, cream,
+  pale green, ocher), thick sumi keylines round everything, toon shading in two or three steps,
   wave patterns (seigaiha) on the walls, shoji screens with a paper glow, no tone mapping.
 - **Light:** evening. A warm low sun at first, sliding into lantern light; the moon window glows.
 - **Page theme:** washi cards with a printed frame, sumi and indigo text, a vermilion seal mark;
   Shippori Mincho for everything.
-- **Characters:** toon blobs with a heavy outline, brush-stroke eyes and a sash in a second colour.
+- **Characters:** toon blobs with a heavy outline, brush-stroke eyes and a sash in a second color.
 - **Sound:** water under the floor, the wind in the shoji, chisel taps, the baren's swish, bells
   across the water, a plucked-string melody (pentatonic) in the quiet moments.

@@ -189,7 +189,7 @@ export function createMap(ctx) {
       }
       if (['over', 'under', 'milky'].includes(res.reason)) {
         play('dh-wrong', null, { volume: 0.5 });
-        const how = { over: 'The negatives come out nearly black: overdeveloped.', under: 'The negatives come out thin and grey: nothing you could print. Underdeveloped.', milky: 'The prints come up, then go milky as you watch: not fixed long enough.' }[res.reason];
+        const how = { over: 'The negatives come out nearly black: overdeveloped.', under: 'The negatives come out thin and gray: nothing you could print. Underdeveloped.', milky: 'The prints come up, then go milky as you watch: not fixed long enough.' }[res.reason];
         return mine ? ctx.toast(`${how} You load the spare roll: give it ${Math.round(res.left / 1000)} seconds.`, 7000) : null;
       }
       if (!mine) return;
@@ -200,7 +200,7 @@ export function createMap(ctx) {
       return;
     }
     switch (action) {
-      case 'brush': if (mine) ctx.toast('You take a squirrel-hair brush and a jar of grey powder from the kit.', 3500); break;
+      case 'brush': if (mine) ctx.toast('You take a squirrel-hair brush and a jar of gray powder from the kit.', 3500); break;
       case 'dust': play('dh-brush', null, { volume: mine ? 0.7 : 0.3 }); break;
       case 'match': if (res.fresh) { play('dh-found', null, { volume: 0.4 }); if (!mine) ctx.toast(`${who ?? 'Someone'} matched the print on ${SURFACES[payload.surface].name}: ${PRINT_CARDS[res.who].name}.`, 5000); } break;
       case 'unlock': if (mine) ctx.toast('The darkroom key turns. Mind the light.', 3500); else ctx.toast(`${who ?? 'Someone'} unlocked the darkroom.`, 3500); break;
@@ -561,7 +561,7 @@ export function createMap(ctx) {
           p.wrong ? `${p.wrong} report${p.wrong === 1 ? '' : 's'} torn up first` : 'Ruiz took the first report you sent him',
           n ? `${n} hunch${n === 1 ? '' : 'es'} from the notebook` : 'No hunches: the house dick could learn a thing or two',
           names() ? `Detectives: ${names()}` : '',
-          'Lyle Whitaker woke up at St Vincent\'s with a sore head and a column to write. For once, he left your names out of it.',
+          'Lyle Whitaker woke up at St. Vincent\'s with a sore head and a column to write. For once, he left your names out of it.',
         ].filter(Boolean),
         delay: 4500,
       };

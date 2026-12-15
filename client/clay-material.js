@@ -1,4 +1,4 @@
-// Modelling clay, for the Clay look (design/maps/07-small-hours.md, Look and feel): a soft
+// Modeling clay, for the Clay look (design/maps/07-small-hours.md, Look and feel): a soft
 // physical material with a sheen, and a surface of thumbprints, tool marks and fine grain drawn
 // in code as a normal map. handmade() pushes a shape's surface in and out a little, so nothing
 // looks machine-made. Used by the clay player figures and by maps in the clay look.
@@ -83,7 +83,7 @@ export function clayNormalMap() {
   return normalMap;
 }
 
-// Clay of a colour. repeat: how many times the surface pattern tiles per unit of UV (bigger
+// Clay of a color. repeat: how many times the surface pattern tiles per unit of UV (bigger
 // for big flat things, so the thumbprints stay thumb-sized); bump: how deep they look.
 const cache = new Map();
 let detail = true;

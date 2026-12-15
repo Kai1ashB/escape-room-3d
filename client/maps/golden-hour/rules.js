@@ -11,7 +11,7 @@
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import {
-  HATCH_CODE, TEMPO, MELODY, FAVOURITE, FAVOURITE_SPEED, MUSIC_BOX, DUET_SECONDS, MIX,
+  HATCH_CODE, TEMPO, MELODY, FAVORITE, FAVORITE_SPEED, MUSIC_BOX, DUET_SECONDS, MIX,
   FREQUENCY, LIGHTHOUSE_BEARING, ANTENNA_STEP, ANTENNA_TOLERANCE, DISCS, PARTS, SPEEDS, ITEMS,
   HINT_PUZZLES, recordById,
 } from './data.js';
@@ -358,12 +358,12 @@ function startAct2(p) {
 // Biscuit reacts to whatever's on the record player
 function biscuitListens(p) {
   if (!p.record || p.biscuit !== 'bass-case') return {};
-  if (p.record === FAVOURITE && p.speed === FAVOURITE_SPEED) {
+  if (p.record === FAVORITE && p.speed === FAVORITE_SPEED) {
     p.biscuit = 'window';
     p.items['tape-bass'] = 'bass-case';
     return { biscuit: 'leaves' };
   }
-  if (p.record === FAVOURITE) return { biscuit: 'grumble' };
+  if (p.record === FAVORITE) return { biscuit: 'grumble' };
   return { biscuit: recordById(p.record)?.id === 'biscuit-blues' ? 'grumble' : 'ignores' };
 }
 

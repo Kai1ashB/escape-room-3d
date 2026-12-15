@@ -5,11 +5,11 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ROOM, H, LAYOUT, CLUE, canvasTexture, noise } from '../shared.js';
 
-// Sunlit Ruins: an ancient temple hall from no real civilisation, long since given back to the
+// Sunlit Ruins: an ancient temple hall from no real civilization, long since given back to the
 // jungle and to the sun. Warm sandstone blocks, a carved frieze of made-up glyphs (spirals, step
 // frets, suns), moss in every joint, vines through a broken roof, and one big shaft of sunlight
 // full of drifting dust. Turquoise inlay glows faintly in the carvings. Friendly and bright, never
-// spooky: birdsong, not bats. Players are carved sandstone figures painted in their own colour,
+// spooky: birdsong, not bats. Players are carved sandstone figures painted in their own color,
 // with turquoise eyes and a tuft of moss on top.
 const SAND = '#d9b98a', SAND_D = '#a8865c', STONE_SHADE = '#7a6248', MOSS = '#6f9a3c', MOSS_D = '#3f6b2a', TURQ = '#3fd0c4', SKY = '#8fd0ff';
 export const RUIN_PIGMENTS = ['#c8552f', '#3d7fb8', '#3f9a55'];
@@ -174,7 +174,7 @@ export function buildRuins({ scene, camera, renderer }) {
   face.rotation.y = -Math.PI / 2; face.position.x = -0.065; tablet.add(face);
   tablet.position.set(ROOM - 0.08, 1.7, -1); scene.add(tablet);
 
-  // Players: carved sandstone figures, painted with a band of their colour, turquoise eyes, moss on top
+  // Players: carved sandstone figures, painted with a band of their color, turquoise eyes, moss on top
   const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(TURQ).multiplyScalar(1.6), toneMapped: false });
   for (const [i, [x, , z, ry]] of LAYOUT.players.entries()) {
     const g = new THREE.Group();

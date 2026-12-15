@@ -24,10 +24,10 @@ export const TIMETABLE = [
   { day: 'Thursday', times: ['7:05', '2:50'] },
 ];
 export const CHALKBOARD = [
-  'Mon 31 Oct · the 11:20 threw a shoe. Off 10 min late.',
-  'Thu 3 Nov · the 7:05 on time. Lead horse lame after.',
-  'Thu 3 Nov · the 2:50, rear wheel re-tyred. She left 35 min late.',
-  '30 Oct · LOW ROAD washed out below the Drop. High road only.',
+  'Mon Oct 31 · the 11:20 threw a shoe. Off 10 min late.',
+  'Thu Nov 3 · the 7:05 on time. Lead horse lame after.',
+  'Thu Nov 3 · the 2:50, rear tire replaced. She left 35 min late.',
+  'Oct 30 · LOW ROAD washed out below the Drop. High road only.',
   'Iron for J.\'s strongbox hinge. Not paid.',
 ];
 
@@ -96,9 +96,9 @@ export const STORY = {
   forgeNote: 'Coal, wind, a steady grip and three good blows. Never could do it on my own. · S.',
   ledger: [
     'ASSAY LEDGER · J. Thorne',
-    '12 Aug · dust, Cooper\'s claim: 2 oz',
-    '9 Sep · quartz w/ colour, Ridge mine: 11 oz',
-    '3 Nov · Nugget, Widow\'s Creek: 20 oz. Box set to its weight. Let S. try to guess it.',
+    'Aug 12 · dust, Cooper\'s claim: 2 oz',
+    'Sep 9 · quartz w/ color, Ridge mine: 11 oz',
+    'Nov 3 · Nugget, Widow\'s Creek: 20 oz. Box set to its weight. Let S. try to guess it.',
   ],
   scalePlate: 'Weigh it true.',
   trunkTag: 'For the one who carried me up here.',

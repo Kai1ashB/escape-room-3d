@@ -7,19 +7,19 @@ export const DAWN_MINUTES = 45;
 export const SKY = [
   [0, 'DEEP NIGHT'],
   [0.3, 'THE SMALL HOURS'],
-  [0.6, 'FIRST GREY'],
+  [0.6, 'FIRST GRAY'],
   [0.8, 'FIRST BIRDS'],
   [1, 'DAWN'],
 ];
 export const skyName = (k) => [...SKY].reverse().find(([at]) => k >= at)[1];
 
 // ---------- Act 1 · Lamp-light (the desk) ----------
-// The Goods Lift's buttons, and the order Gran presses them in the zoetrope
+// The Freight Elevator's buttons, and the order Gran presses them in the zoetrope
 export const LIFT_BUTTONS = ['moon', 'star', 'shell', 'heart'];
 export const BUTTON_NAMES = { moon: 'Moon', star: 'Star', shell: 'Shell', heart: 'Heart' };
 export const LIFT_CODE = ['shell', 'moon', 'heart', 'star'];
 // The zoetrope's eight frames, as they lie on the desk (left to right). cage: how far down the
-// lift's cage is in the picture (0 at the top); press: the button lit under Gran's finger.
+// elevator's cage is in the picture (0 at the top); press: the button lit under Gran's finger.
 // In order (cage 0 → 7) she reaches, presses shell, reaches, presses moon, and so on.
 export const FRAMES = [
   { id: 'f-a', cage: 5, press: 'heart' },
@@ -112,18 +112,18 @@ export const SPOT_NAMES = {
   'bedroom-window': 'by the bedroom window', 'bedroom-fire': 'by the bedroom fire', 'bedroom-middle': 'in the middle of the bedroom',
   'kitchen-window': 'by the kitchen window', 'kitchen-range': 'by the range', 'kitchen-middle': 'in the middle of the kitchen',
 };
-export const PIECES = ['trunk', 'horse', 'bed', 'cot', 'table', 'dresser'];
+export const PIECES = ['trunk', 'horse', 'bed', 'crib', 'table', 'dresser'];
 // Gran's photo album: the real cottage's rooms, summer by summer (spot → piece; missing = empty)
 export const PHOTOS = {
-  '79': { 'attic-window': 'horse', 'attic-eaves': 'trunk', 'bedroom-window': 'bed', 'bedroom-fire': 'cot', 'kitchen-middle': 'table', 'kitchen-window': 'dresser' },
-  '98': { 'attic-eaves': 'cot', 'attic-middle': 'horse', 'attic-window': 'trunk', 'bedroom-middle': 'bed', 'kitchen-range': 'dresser', 'kitchen-window': 'table' },
-  '16': { 'attic-window': 'trunk', 'attic-middle': 'horse', 'bedroom-window': 'cot', 'bedroom-fire': 'bed', 'kitchen-range': 'dresser', 'kitchen-middle': 'table' },
-  '21': { 'attic-eaves': 'cot', 'attic-window': 'trunk', 'bedroom-fire': 'bed', 'bedroom-middle': 'horse', 'kitchen-range': 'dresser', 'kitchen-window': 'table' },
+  '79': { 'attic-window': 'horse', 'attic-eaves': 'trunk', 'bedroom-window': 'bed', 'bedroom-fire': 'crib', 'kitchen-middle': 'table', 'kitchen-window': 'dresser' },
+  '98': { 'attic-eaves': 'crib', 'attic-middle': 'horse', 'attic-window': 'trunk', 'bedroom-middle': 'bed', 'kitchen-range': 'dresser', 'kitchen-window': 'table' },
+  '16': { 'attic-window': 'trunk', 'attic-middle': 'horse', 'bedroom-window': 'crib', 'bedroom-fire': 'bed', 'kitchen-range': 'dresser', 'kitchen-middle': 'table' },
+  '21': { 'attic-eaves': 'crib', 'attic-window': 'trunk', 'bedroom-fire': 'bed', 'bedroom-middle': 'horse', 'kitchen-range': 'dresser', 'kitchen-window': 'table' },
 };
 export const PHOTO_YEARS = ['79', '98', '16', '21'];
 export const RIGHT_YEAR = '16'; // the summer Juno was born (the height chart: 2 in 2018)
 // How Juno left the dolls' house (none of the rooms right)
-export const HOUSE_START = { 'attic-eaves': 'horse', 'attic-middle': 'trunk', 'bedroom-middle': 'cot', 'bedroom-window': 'bed', 'kitchen-window': 'table', 'kitchen-middle': 'dresser' };
+export const HOUSE_START = { 'attic-eaves': 'horse', 'attic-middle': 'trunk', 'bedroom-middle': 'crib', 'bedroom-window': 'bed', 'kitchen-window': 'table', 'kitchen-middle': 'dresser' };
 export const roomRight = (house, room) => SPOTS[room].every((s) => (house[s] ?? null) === (PHOTOS[RIGHT_YEAR][s] ?? null));
 // Juno's height chart on the door frame: [age, year]
 export const HEIGHTS = [[2, 2018], [3, 2019], [4, 2020], [5, 2021], [6, 2022], [7, 2023], [8, 2024], [9, 2025], [10, 2026]];
@@ -153,7 +153,7 @@ export const ITEMS = {
   trunk: { home: 'attic-middle', name: 'the little trunk' },
   horse: { home: 'attic-eaves', name: 'the rocking horse' },
   bed: { home: 'bedroom-window', name: 'the little bed' },
-  cot: { home: 'bedroom-middle', name: 'the cot' },
+  crib: { home: 'bedroom-middle', name: 'the crib' },
   table: { home: 'kitchen-window', name: 'the kitchen table' },
   dresser: { home: 'kitchen-middle', name: 'the dresser' },
 };
@@ -167,7 +167,7 @@ export const STORY = {
     'Good clay remembers the hands that made it. Made with love, it wakes for one night, long enough to put itself somewhere safe.',
     '· T. M.',
   ],
-  mum: 'Juno: whatever\'s IN the chest by morning comes with us. Everything on the desk goes in the jumble bag. Love you. Mum x',
+  mom: 'Juno: whatever\'s IN the chest by morning comes with us. Everything on the desk goes in the jumble bag. Love you. Mom x',
   plan: [
     'THE GOOD-NIGHT MACHINE · for Juno, to open the chest at bedtime',
     '1. Pull the lamp\'s cord. The marble drops into the run.',
@@ -182,7 +182,7 @@ export const STORY = {
     'THE NIGHT MAIL (by Juno). Its key\'s lost! I pressed it into clay so I\'d remember the shape: the one like a butterfly.',
     'My clay people: Gran\'s last clay. I\'m making them tonight so they come too.',
   ],
-  press: 'GRAN\'S SWEET-SHOP · lump in, sugar in, lid down. Count to twenty.',
+  press: 'GRAN\'S CANDY STORE · lump in, sugar in, lid down. Count to twenty.',
   runTag: 'It sings my song on the way down, and nothing else. · T.',
   runTest: 'TEST · sends the spare marble down on its own',
   musicBox: ['GRAN\'S GULL SONG', 'Hush, little wave, the moon\'s on the sea;', 'hush, little gull, come home to me.'],
@@ -200,9 +200,9 @@ export const STORY = {
 
 // Hints: Pip remembers. Three levels each (a nudge, a clue, the answer).
 export const HINT_PUZZLES = [
-  { id: 'lift', name: 'The Goods Lift', hints: [
-    'She always worked the lift the same way, and she drew herself doing it. The zoetrope\'s frames are on the desk.',
-    'Put the frames in the drum in order and spin it. The order\'s in the pictures: the lift\'s cage behind her is a little lower in each one.',
+  { id: 'lift', name: 'The Freight Elevator', hints: [
+    'She always worked the elevator the same way, and she drew herself doing it. The zoetrope\'s frames are on the desk.',
+    'Put the frames in the drum in order and spin it. The order\'s in the pictures: the elevator\'s cage behind her is a little lower in each one.',
     'She does shell, moon, heart, star. Said the shell was the sound of the sea.',
   ] },
   { id: 'key', name: 'The train\'s key', hints: [
@@ -211,7 +211,7 @@ export const HINT_PUZZLES = [
     'The butterfly lump in the press, then the sugar. Twenty seconds and you\'ve a sugar key.',
   ] },
   { id: 'run', name: 'The marble run', hints: [
-    'The run sings Gran\'s song. The words are on the music box in Gull Cottage\'s parlour.',
+    'The run sings Gran\'s song. The words are on the music box in Gull Cottage\'s parlor.',
     'The song goes wave, moon, gull. Follow the tracks with your eye from the top: each flipper sends the marble left or right. The test button shows you what it does.',
     'Flippers: first right, second left, third left, fourth right.',
   ] },
@@ -223,7 +223,7 @@ export const HINT_PUZZLES = [
   { id: 'cottage', name: 'Gull Cottage', hints: [
     'The sign says to set the house as it was the summer Juno was born. Gran\'s photo album is on the bottom shelf of the bookcase.',
     'The album has four summers. Juno\'s height chart on the door frame tells you the year she was born. (She\'s in one of the photos, but not as a baby.)',
-    'Summer \'16: attic, the trunk by the window and the horse in the middle; bedroom, the cot by the window and the bed by the fire; kitchen, the dresser by the range and the table in the middle.',
+    'Summer \'16: attic, the trunk by the window and the horse in the middle; bedroom, the crib by the window and the bed by the fire; kitchen, the dresser by the range and the table in the middle.',
   ] },
   { id: 'gull', name: 'The gull', hints: [
     'The plan has a gull on the cottage roof. Juno had him out to draw him; where would she sit to draw?',

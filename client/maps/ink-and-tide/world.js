@@ -1,5 +1,5 @@
 // Ink & Tide's Tide-House: a printmakers' workshop on stilts over Kasumi Bay, built like a
-// woodblock print (flat toon colour, sumi keylines). Pure geometry: client.js brings it to life
+// woodblock print (flat toon color, sumi keylines). Pure geometry: client.js brings it to life
 // from the room state. Coordinates: x east, y up, z south; yaw 0 looks north (-z).
 //
 //   Print Room    x -8..8, z -6..0   (moon window north; shelf, chart, press, inking table,
@@ -8,12 +8,12 @@
 //   Tide Deck     x  0..8, z 0..6    (door at x 4, brass lock; open to the bay east and south)
 //
 // Across the water, a bell in each direction: the Lighthouse north, the Hill Temple east, the
-// Harbour south and the Pine Spit west, each seen from one place in the house.
+// Harbor south and the Pine Spit west, each seen from one place in the house.
 import * as THREE from 'three';
 import { boxBetween, interactive } from '../kit.js';
 import {
   drawing, PAL, drawWood, drawWall, drawShoji, drawWater, drawSky, drawView, drawChart, drawLetter, drawSketch, drawTag, drawSign,
-  drawKeyBlock, drawColourBlock, drawPrint, drawBoxSide, drawSketchbook, seigaiha, write, slice, drawDayPainting, drawNightPainting,
+  drawKeyBlock, drawColorBlock, drawPrint, drawBoxSide, drawSketchbook, seigaiha, write, slice, drawDayPainting, drawNightPainting,
   drawRoomPainting, drawCrest, drawMirrored,
 } from './textures.js';
 import { VIEWS, PIGMENTS, PIGMENT_IDS, STORY, PANELS, BELLS, TIDE_MARKS, KEY_BLOCK_IDS, CRESTS } from './data.js';
@@ -28,7 +28,7 @@ export const CUSHION = [3.6, 0, -3.0];
 export const BELL_SPOTS = {
   lighthouse: { pos: [0, 0, -62], lamp: [0, 9.6, -62], pitch: 1.0 },
   temple: { pos: [62, 0, 3], lamp: [58.6, 5.0, 3], pitch: 0.75 },
-  harbour: { pos: [4, 0, 62], lamp: [4, 5.0, 62], pitch: 1.25 },
+  harbor: { pos: [4, 0, 62], lamp: [4, 5.0, 62], pitch: 1.25 },
   pine: { pos: [-62, 0, 3], lamp: [-59.8, 3.4, 3], pitch: 0.9 },
 };
 export const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
@@ -67,7 +67,7 @@ function tiled(name, w, h, draw, repeat = [1, 1]) {
   }
   return tiles[name];
 }
-// World-aligned UVs for a box, so a texture keeps one scale (metres per tile) whatever its size
+// World-aligned UVs for a box, so a texture keeps one scale (meters per tile) whatever its size
 function worldUV(geo, center, tile) {
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
@@ -94,7 +94,7 @@ export function buildWorld() {
     if (line) keyline(o, line);
     return o;
   };
-  // A box between two corners: textured with world UVs (tile in metres) or a flat colour
+  // A box between two corners: textured with world UVs (tile in meters) or a flat color
   const box = (min, max, material, { collider = true, tile = null, line = 0, parent = root, shadow = true } = {}) => {
     const mtl = typeof material === 'string' ? toon(material) : material;
     const b = boxBetween(min, max, mtl, { collider, shadow });
@@ -104,7 +104,7 @@ export function buildWorld() {
   };
   const deco = (min, max, material, opts = {}) => box(min, max, material, { ...opts, collider: false });
   const blocker = (min, max) => add(boxBetween(min, max, HIDDEN, { collider: true, shadow: false }));
-  // A picture drawn on a canvas (px per metre)
+  // A picture drawn on a canvas (px per meter)
   const sheet = (w, h, pos, face, draw, { ppm = 400, parent = root, transparent = false } = {}) => {
     const t = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
     const p = place(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ map: t, gradientMap: steps, transparent, alphaTest: transparent ? 0.05 : 0 })), pos, face, parent);
@@ -259,8 +259,8 @@ export function buildWorld() {
     PIGMENT_IDS.forEach((id, i) => {
       const x = x0 + 0.2 + i * ((x1 - x0 - 0.4) / 7);
       const jar = place(new THREE.Group(), [x, 0.95, -5.76]);
-      mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 14), toon(PIGMENTS[id].colour), [0, 0.1, 0], undefined, jar, { line: 0.012 });
-      mesh(new THREE.CylinderGeometry(0.075, 0.1, 0.04, 14), toon(PIGMENTS[id].colour), [0, 0.22, 0], undefined, jar);
+      mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 14), toon(PIGMENTS[id].color), [0, 0.1, 0], undefined, jar, { line: 0.012 });
+      mesh(new THREE.CylinderGeometry(0.075, 0.1, 0.04, 14), toon(PIGMENTS[id].color), [0, 0.22, 0], undefined, jar);
       mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 14), toon(PAL.woodDark), [0, 0.255, 0], undefined, jar, { line: 0.008 });
       sheet(0.12, 0.06, [0, 0.08, 0.1], 's', (g, w, h) => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h); write(g, PIGMENTS[id].name, w / 2, h * 0.68, { size: 30, align: 'center', weight: 700, max: w * 0.9 }); }, { ppm: 1500, parent: jar });
       const hit = add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.3), HIDDEN), jar);
@@ -327,7 +327,7 @@ export function buildWorld() {
     for (const [lx, lz] of [[-0.62, -0.28], [0.62, -0.28], [-0.62, 0.28], [0.62, 0.28]]) box([x + lx - 0.04, 0, z + lz - 0.04], [x + lx + 0.04, 0.74, z + lz + 0.04], BEAM);
     PIGMENT_IDS.forEach((id, i) => {
       mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.025, 12), toon(PAL.paper), [x - 0.58 + i * 0.165, 0.812, z - 0.25], undefined, root, { line: 0.005 });
-      mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.005, 12), toon(PIGMENTS[id].colour), [x - 0.58 + i * 0.165, 0.826, z - 0.25]);
+      mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.005, 12), toon(PIGMENTS[id].color), [x - 0.58 + i * 0.165, 0.826, z - 0.25]);
     });
     for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.01, 0.025, 0.22, 6), toon(PAL.woodPale), [x + 0.5, 0.82, z + 0.05 + i * 0.07], [0, 0, Math.PI / 2], root, { line: 0.004 });
     anchor('inking', [x - 0.1, 0.805, z + 0.06], [0, 0, 0]);
@@ -382,13 +382,13 @@ export function buildWorld() {
     // the red viewing cushion
     const [cx, , cz] = CUSHION;
     m.cushion = mesh(new THREE.BoxGeometry(0.62, 0.12, 0.62), toon(PAL.red), [cx, 0.06, cz], undefined, root, { line: 0.012 });
-    mesh(new THREE.SphereGeometry(0.03, 8, 6), toon(PAL.ochre), [cx, 0.13, cz]);
+    mesh(new THREE.SphereGeometry(0.03, 8, 6), toon(PAL.ocher), [cx, 0.13, cz]);
     touch(m.cushion, 'cushion');
     hitBox([cx - 0.35, 0, cz - 0.35], [cx + 0.35, 0.5, cz + 0.35], 'cushion');
   }
 
   // ---------- The Carving Room ----------
-  // The block rack on the south wall: four key blocks, three colour blocks, standing on edge
+  // The block rack on the south wall: four key blocks, three color blocks, standing on edge
   {
     box([-7.2, 0, 5.62], [-3.4, 0.08, 5.98], WOOD, { line: 0.01 });
     box([-7.2, 0.7, 5.62], [-3.4, 0.76, 5.98], WOOD, { line: 0.01 });
@@ -400,7 +400,7 @@ export function buildWorld() {
       const y = i < 4 ? 0.76 : 0.08;
       // (seen from the room, facing south: left to right is east to west)
       const xx = i < 4 ? -4.0 - i * 0.8 : -4.3 - (i - 4) * 1.0;
-      // key blocks on the middle shelf, colour blocks on the bottom one, face out to the room
+      // key blocks on the middle shelf, color blocks on the bottom one, face out to the room
       anchor(slot, [xx, y + 0.13, 5.8], [-Math.PI / 2 + 0.25, Math.PI, 0]);
       sheet(0.3, 0.08, [xx, y + 0.02, 5.615], 'n', (g, w, h) => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h); g.strokeStyle = PAL.sumi; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); write(g, label[slot], w / 2, h * 0.7, { size: 40, align: 'center', weight: 800, max: w * 0.85 }); }, { ppm: 700 });
       hitBox([xx - 0.25, y, 5.55], [xx + 0.25, y + 0.42, 5.98], 'rack', { slot });
@@ -432,7 +432,7 @@ export function buildWorld() {
       if (item) {
         const bw = w * 0.82, bh = bw * (250 / 340);
         g.save(); g.translate((w - bw) / 2, (h - bh) / 2);
-        drawMirrored(g, bw, bh, (gg, ww, hh) => (KEY_BLOCK_IDS.includes(item) ? drawKeyBlock(gg, ww, hh, item, { ink }) : drawColourBlock(gg, ww, hh, item, { ink })));
+        drawMirrored(g, bw, bh, (gg, ww, hh) => (KEY_BLOCK_IDS.includes(item) ? drawKeyBlock(gg, ww, hh, item, { ink }) : drawColorBlock(gg, ww, hh, item, { ink })));
         g.restore();
       }
       const grd = g.createRadialGradient(w * 0.35, h * 0.3, 0, w / 2, h / 2, w * 0.6);
@@ -517,7 +517,7 @@ export function buildWorld() {
     m.box = g;
     mesh(new THREE.BoxGeometry(0.4, 0.3, 0.4), toon('#8a5a32'), [0, 0.15, 0], undefined, g, { line: 0.012 });
     // the sides, in the order N E S W round the box (each slides out a little when pressed)
-    const sides = { lighthouse: [0, 's'], temple: [1, 'e'], harbour: [2, 'n'], pine: [3, 'w'] };
+    const sides = { lighthouse: [0, 's'], temple: [1, 'e'], harbor: [2, 'n'], pine: [3, 'w'] };
     for (const [bell, [, face]] of Object.entries(sides)) {
       const s = sheet(0.32, 0.24, [0, 0.15, 0], face, (gg, w, h, slid) => drawBoxSide(gg, w, h, bell, { slid }), { ppm: 700, parent: g });
       const dir = { s: [0, 0, 0.205], e: [0.205, 0, 0], n: [0, 0, -0.205], w: [-0.205, 0, 0] }[face];
@@ -584,7 +584,7 @@ export function buildWorld() {
         mesh(new THREE.ConeGeometry(3.4, 1.6, 4, 1, false, Math.PI / 4), toon(PAL.sumi), [0, 6.6, 0], undefined, g);
         mesh(new THREE.ConeGeometry(2.4, 1.2, 4, 1, false, Math.PI / 4), toon(PAL.sumi), [0, 7.6, 0], undefined, g);
         break;
-      case 'harbour':
+      case 'harbor':
         land(10, 3.5, '#8d7a5e');
         for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(1.8, 1.2, 2.2), toon(i % 2 ? PAL.paper : '#d8c6a0'), [-6 + i * 3.5, 1.4, 2], undefined, g, { line: 0.08 });
         mesh(new THREE.BoxGeometry(0.3, 4.0, 0.3), BEAM, [0, 2.9, 0], undefined, g, { line: 0.05 });
@@ -649,7 +649,7 @@ export function makeItem(id) {
     keyline(slab, 0.006);
     g.add(slab);
     const key = KEY_BLOCK_IDS.includes(id);
-    const tex = drawing(340, 250, (gg, w, h, ink = null) => (key ? drawKeyBlock(gg, w, h, id, { ink }) : drawColourBlock(gg, w, h, id, { ink })));
+    const tex = drawing(340, 250, (gg, w, h, ink = null) => (key ? drawKeyBlock(gg, w, h, id, { ink }) : drawColorBlock(gg, w, h, id, { ink })));
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.25), new THREE.MeshToonMaterial({ map: tex, gradientMap: steps }));
     face.rotation.x = -Math.PI / 2; face.position.y = 0.0355;
     g.add(face);
@@ -682,5 +682,5 @@ export function makeItem(id) {
   }
   return g;
 }
-export { PAL, VIEWS, drawView, drawKeyBlock, drawColourBlock, drawPrint };
+export { PAL, VIEWS, drawView, drawKeyBlock, drawColorBlock, drawPrint };
 void [drawSketch, drawChart, drawLetter, PIGMENTS, drawRoomPainting];

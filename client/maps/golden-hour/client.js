@@ -1,4 +1,4 @@
-// Golden Hour, the players' side: draws the flat from the room state, turns aiming and E
+// Golden Hour, the players' side: draws the apartment from the room state, turns aiming and E
 // into actions for the host (rules.js), opens the close-up panels, and plays the map's
 // sounds. The design is design/maps/01-golden-hour.md.
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ const REASONS = {
   'biscuit-on-case': 'Biscuit is asleep on the case.',
   'cover-locked': 'The cover is locked.',
   'wrong-item': "That doesn't go there.",
-  'wrong-slot': "That tape has a different colour and shape. Try another slot.",
+  'wrong-slot': "That tape has a different color and shape. Try another slot.",
   'player-busy': 'There is already a record on.',
   'biscuit-busy': 'Biscuit is busy.',
   'loft-closed': "You can't get up there yet.",
@@ -194,7 +194,7 @@ export function createMap(ctx) {
     }
     if (!q.mix && p.mix) {
       play('gh-clunk', m.roofLid, { volume: 1, rate: 0.8 });
-      ctx.toast('Golden Hour plays through the flat · somewhere above, a latch clunks', 5000);
+      ctx.toast('Golden Hour plays through the apartment · somewhere above, a latch clunks', 5000);
     }
     if (q.roofHatch !== 'propped' && p.roofHatch === 'propped') play('gh-clunk', m.roofLid);
     PARTS.forEach((part) => { if (q.items[`tape-${part.id}`] !== `deck-${part.id}` && p.items[`tape-${part.id}`] === `deck-${part.id}`) play('gh-clunk', anchors[`deck-${part.id}`], { rate: 1.8, volume: 0.6 }); });
@@ -242,7 +242,7 @@ export function createMap(ctx) {
   }
 
   function startEnding(live) {
-    ended = live ? 0.0001 : 30; // joined afterwards: already night
+    ended = live ? 0.0001 : 30; // joined afterward: already night
     sounds.mix = audio.emitter('gh-mix', { volume: 0.9, bus: 'music' });
     m.townLights.visible = true;
   }
@@ -570,7 +570,7 @@ export function createMap(ctx) {
     g.drawImage(view, 0, 0);
     open('Out of the window', (b) => {
       c.style.cssText = 'width:100%;border-radius:12px';
-      b.append(c, h('p', { textContent: 'Port Amberly at golden hour: the harbour, the lighthouse, and the rooftops along the shore.' }));
+      b.append(c, h('p', { textContent: 'Port Amberly at golden hour: the harbor, the lighthouse, and the rooftops along the shore.' }));
     }, { wide: true });
   }
   function openPiano() {
@@ -653,7 +653,7 @@ export function createMap(ctx) {
       b.append(row);
       panelRefresh = () => {
         row.querySelectorAll('input').forEach((inp, i) => { if (document.activeElement !== inp) { inp.value = P().faders[i]; inp.nextSibling.textContent = `${P().faders[i]}`; } });
-        if (P().mix) ctx.toast('The mix is right · Golden Hour plays through the flat', 4000);
+        if (P().mix) ctx.toast('The mix is right · Golden Hour plays through the apartment', 4000);
       };
     });
   }

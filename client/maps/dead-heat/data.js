@@ -34,16 +34,16 @@ export const STATEMENTS = [
   {
     id: 'teddy', who: 'Teddy Vance', role: 'bellhop, 19',
     lines: [
-      '"Mr Whitaker rang down for ice at, what, twenty-eight past twelve? It\'s in the book. I took a bucket up and chipped it for him with the pick right there, because the machine downstairs makes it in one big lump. So yeah, my prints are on that pick. Of course they are."',
+      '"Mr. Whitaker rang down for ice at, what, twenty-eight past twelve? It\'s in the book. I took a bucket up and chipped it for him with the pick right there, because the machine downstairs makes it in one big lump. So yeah, my prints are on that pick. Of course they are."',
       '"He was on his own, in his shirtsleeves like everybody. There was a bottle of champagne already on the stand, and two glasses. He said, \'Leave it, kid, I\'m expecting company.\' He gave me a dime. A dime."',
-      '"I was back at the desk with Mr Bloom by twenty to one and I didn\'t leave it till after Mrs Whitaker came in screaming. Ask him."',
+      '"I was back at the desk with Mr. Bloom by twenty to one and I didn\'t leave it till after Mrs. Whitaker came in screaming. Ask him."',
     ],
   },
   {
     id: 'harold', who: 'Harold Bloom', role: 'night clerk',
     lines: [
-      '"I\'m on from eleven till seven. I sit at that desk and I see every soul who goes through this lobby to the rooms. After half past twelve? Nobody. Nobody except Mr Pell, the salesman, who checked into 105 at quarter to one, and the boy carried his bags and came straight back."',
-      '"So if you\'re asking me who went to Mr Whitaker\'s room, it was somebody who was already inside, Detective. Or somebody who came in the back."',
+      '"I\'m on from eleven till seven. I sit at that desk and I see every soul who goes through this lobby to the rooms. After half past twelve? Nobody. Nobody except Mr. Pell, the salesman, who checked into 105 at quarter to one, and the boy carried his bags and came straight back."',
+      '"So if you\'re asking me who went to Mr. Whitaker\'s room, it was somebody who was already inside, Detective. Or somebody who came in the back."',
       '"Teddy was right here with me from twenty to one until long after. I wrote everything down. It\'s all in the register: I write everything down."',
     ],
   },
@@ -51,7 +51,7 @@ export const STATEMENTS = [
     id: 'vivian', who: 'Vivian Hale', role: 'singer at the Starlight Room, Room 106',
     lines: [
       '"Sure, I had a drink with Lyle. Midnight, in his room. My lipstick\'s on that glass and I won\'t insult you by lying about it. He wanted to talk about a photograph. I told him what he could do with his photograph and I left at quarter past."',
-      '"I couldn\'t sleep in that oven. About half past twelve I went down the hall for some ice. The machine had quit, and Mrs Ortiz from 101 was already there giving it a piece of her mind. We stood there banging on it like a couple of fools until one, and then we gave up."',
+      '"I couldn\'t sleep in that oven. About half past twelve I went down the hall for some ice. The machine had quit, and Mrs. Ortiz from 101 was already there giving it a piece of her mind. We stood there banging on it like a couple of fools until one, and then we gave up."',
     ],
   },
   {
@@ -86,7 +86,7 @@ export const STATEMENTS = [
     ],
   },
   {
-    id: 'pratt', who: 'Dr Amos Pratt', role: 'the hotel doctor',
+    id: 'pratt', who: 'Dr. Amos Pratt', role: 'the hotel doctor',
     lines: [
       '"One blow to the back of the head, from behind. Something heavy, with a hard, square corner: the bump has a square edge to it like the corner of a brick. He\'ll have a headache for a week and a story for his column. He\'ll be fine."',
       '"I can tell you what it wasn\'t. There\'s no puncture, so put away that ice pick. No marks on his neck. He wasn\'t shot. And he wasn\'t drugged: he woke up in the ambulance asking for a typewriter."',
@@ -107,7 +107,7 @@ export function deal(order) {
 // The cards on the office corkboard: how each person's print looks
 export const PRINT_CARDS = {
   teddy: { name: 'Teddy Vance', pattern: 'loop', opens: 'left', ridge: 'medium', scar: 'across', note: 'a loop opening to the left, a scar straight across it' },
-  whitaker: { name: 'Lyle Whitaker', pattern: 'loop', opens: 'right', ridge: 'medium', scar: null, note: 'a loop opening to the right (taken at St Vincent\'s)' },
+  whitaker: { name: 'Lyle Whitaker', pattern: 'loop', opens: 'right', ridge: 'medium', scar: null, note: 'a loop opening to the right (taken at St. Vincent\'s)' },
   crane: { name: 'Rupert Crane', pattern: 'whorl', ridge: 'fine', scar: 'slant', note: 'a whorl, fine ridges, a scar on the slant' },
   nora: { name: 'Nora Whitaker', pattern: 'whorl', ridge: 'wide', scar: null, note: 'a whorl with wide ridges' },
   vivian: { name: 'Vivian Hale', pattern: 'arch', ridge: 'medium', scar: null, note: 'a plain arch' },
@@ -122,7 +122,7 @@ export const SURFACES = {
   pick: { name: 'the ice pick', print: 'teddy', turn: 60, found: 'A print on the wooden handle of the ice pick.' },
   revolver: { name: 'the revolver', print: 'whitaker', turn: -15, found: 'A print on the revolver\'s grip.' },
   pills: { name: 'the pill bottle', print: 'nora', turn: 100, found: 'A print on the brown glass of the pill bottle.' },
-  knob: { name: 'the doorknob', print: null, smear: true, found: 'The doorknob is a mess of smears: the bellhop, the doctor, the ambulance men, Mrs Whitaker. Nothing you could use.' },
+  knob: { name: 'the doorknob', print: null, smear: true, found: 'The doorknob is a mess of smears: the bellhop, the doctor, the ambulance men, Mrs. Whitaker. Nothing you could use.' },
   lamp: { name: 'the desk lamp', print: null, clean: true, found: 'Nothing. Not a print, not a smudge. Not even Whitaker\'s own, on the lamp on his own desk. Somebody wiped it clean.' },
 };
 export const SURFACE_IDS = Object.keys(SURFACES);
@@ -146,7 +146,7 @@ export const PHOTOS = [
   { id: 'track', title: 'The racetrack', scene: 'A man in a good suit hands a fat envelope to a man in a bookie\'s cap, by the rail at a racetrack. The man in the suit is Rupert Crane.', back: 'R.C. & friend, Del Oro, July' },
   { id: 'wedding', title: 'The wedding', scene: 'Vivian Hale in a short veil beside a bandleader with a carnation, both laughing, outside a little chapel.', back: 'V.H. married? since when?' },
   { id: 'tips', title: 'The tip jar', scene: 'The bellhop, Teddy Vance, tipping the band\'s tip jar into his cap behind a potted palm.', back: 'T.V. the band\'s tips' },
-  { id: 'corridor', title: 'The corridor', scene: 'Taken from a doorway, looking down this hotel\'s ground-floor corridor: Vivian Hale and Mrs Ortiz thumping the ice machine. The electric clock above it says 12:41. At the edge of the picture, the brass numbers on the door frame: 104.', back: '(nothing written)' },
+  { id: 'corridor', title: 'The corridor', scene: 'Taken from a doorway, looking down this hotel\'s ground-floor corridor: Vivian Hale and Mrs. Ortiz thumping the ice machine. The electric clock above it says 12:41. At the edge of the picture, the brass numbers on the door frame: 104.', back: '(nothing written)' },
 ];
 
 // ---------- The hotel safe ----------
@@ -164,7 +164,7 @@ export const DOCS = {
     lines: [
       'Detectives,',
       'Five people in the bar who could have done it: the bellhop, the night clerk, the singer from 106, the wife, and the Councilman from 102. My sergeant typed up what everybody told us; you\'ve got those between you.',
-      'Whitaker was found at 1:32 by his wife, out cold on the floor of 104. He\'s at St Vincent\'s and remembers nothing after half past twelve. Nobody\'s touched the room except the doctor and the ambulance men.',
+      'Whitaker was found at 1:32 by his wife, out cold on the floor of 104. He\'s at St. Vincent\'s and remembers nothing after half past twelve. Nobody\'s touched the room except the doctor and the ambulance men.',
       'Use the house dick\'s office behind the desk: his powder kit, his corkboard, his typewriter. I\'ll be in the lobby. When you know, type it up: WHO, WITH WHAT, and WHEN. I need all three or the judge laughs at me.',
       'The manager\'s keeping them sweet with cold drinks on the house. When the ice runs out, so does their patience. — R.',
     ],
@@ -172,19 +172,19 @@ export const DOCS = {
   register: {
     title: 'The hotel register (tonight\'s page)', where: 'lobby',
     lines: [
-      'Room 101  Mrs Inés Ortiz  (since Aug 14)',
+      'Room 101  Mrs. Inés Ortiz  (since Aug 14)',
       'Room 102  Hon. Rupert Crane  (since Aug 16)',
       'Room 103  — empty —',
-      'Room 104  Mr Lyle Whitaker  (since Aug 15)',
-      'Room 105  Mr Walter Pell, Sacramento. Arrived 12:44 a.m. Bags: T.V.',
+      'Room 104  Mr. Lyle Whitaker  (since Aug 15)',
+      'Room 105  Mr. Walter Pell, Sacramento. Arrived 12:44 a.m. Bags: T.V.',
       'Room 106  Miss Vivian Hale  (since Aug 10)',
-      'Room 104  Mrs Nora Whitaker, joining her husband. Arrived 1:32 a.m.',
+      'Room 104  Mrs. Nora Whitaker, joining her husband. Arrived 1:32 a.m.',
       'NIGHT NOTES (H.B.)',
       '11:00  On duty.',
       '12:10  Lights dipped (the heat). Came back.',
       '12:45  Lights dipped again. Ice machine quit for good.',
       '12:51  Rang Acme Refrigeration. No answer.',
-      '1:34  Mrs W. at the desk, screaming. Called Dr Pratt and the police.',
+      '1:34  Mrs. W. at the desk, screaming. Called Dr. Pratt and the police.',
     ],
   },
   service: {
@@ -199,7 +199,7 @@ export const DOCS = {
     title: 'The key rack', where: 'lobby',
     lines: [
       'A board of brass hooks behind the desk, a key on most of them. Guests leave their keys here when they go out.',
-      'The hook marked DARKROOM is empty. A paper tag hangs on it: "Lent to Rm 104 (Mr Whitaker), Tue. — H.B."',
+      'The hook marked DARKROOM is empty. A paper tag hangs on it: "Lent to Rm 104 (Mr. Whitaker), Tue. — H.B."',
     ],
   },
   ice: {
@@ -228,11 +228,11 @@ export const DOCS = {
   },
   lamp: {
     title: 'The desk lamp', where: '104',
-    lines: ['A heavy brass desk lamp with a square base and a green glass shade, which in this light is grey. The shade has a dent in it. The lamp\'s been set back on the desk crooked, as if in a hurry, and its base is very shiny.'],
+    lines: ['A heavy brass desk lamp with a square base and a green glass shade, which in this light is gray. The shade has a dent in it. The lamp\'s been set back on the desk crooked, as if in a hurry, and its base is very shiny.'],
   },
   window: {
     title: 'The window', where: '104',
-    lines: ['Open as far as it goes, the blinds half down. A fire escape outside, but the dust on its rail hasn\'t been touched, and the drop to the alley is two storeys of bare brick. Nobody came in this way.'],
+    lines: ['Open as far as it goes, the blinds half down. A fire escape outside, but the dust on its rail hasn\'t been touched, and the drop to the alley is two stories of bare brick. Nobody came in this way.'],
   },
   jacket: {
     title: 'Whitaker\'s jacket', where: '104', needs: 'jacket',
@@ -288,17 +288,17 @@ export const HINTS = [
   ] },
   { id: 'who', name: 'Who', hints: [
     'Everyone with a motive has a photo or a line in the ledger. Now find who couldn\'t have been in 104 when it happened, and who lied about being there.',
-    'The register and Teddy, Harold, Vivian, Mrs Ortiz and Whitaker\'s last photo account for four of them. Who says he never set foot in 104, and what in 104 says otherwise?',
+    'The register and Teddy, Harold, Vivian, Mrs. Ortiz and Whitaker\'s last photo account for four of them. Who says he never set foot in 104, and what in 104 says otherwise?',
     'Rupert Crane: his prints on the bottle, his cufflink under the bed, his champagne sent to 104, R.C. in the ledger and on the ribbon, and his driver saw him leave by the alley at 12:55.',
   ] },
   { id: 'what', name: 'With what', hints: [
-    'Dr Pratt\'s statement says what kind of thing it was, and what it wasn\'t.',
+    'Dr. Pratt\'s statement says what kind of thing it was, and what it wasn\'t.',
     'Something heavy with a hard square corner, not a blade, a rope, a gun or a drug. And what in that room would someone bother to wipe clean?',
     'The brass desk lamp: square base, dented shade, set back crooked, and wiped clean of every print.',
   ] },
   { id: 'when', name: 'When', hints: [
-    'The travel clock was stopped on purpose. When was Whitaker last seen on his feet? Then: what did Mrs Ortiz hear, and at what moment?',
-    'He was alive at 12:41 (his own photo of the corridor). Mrs Ortiz heard the crash as the lights dipped the second time. The register says when they dipped.',
+    'The travel clock was stopped on purpose. When was Whitaker last seen on his feet? Then: what did Mrs. Ortiz hear, and at what moment?',
+    'He was alive at 12:41 (his own photo of the corridor). Mrs. Ortiz heard the crash as the lights dipped the second time. The register says when they dipped.',
     'The lights dipped at 12:10 and 12:45. The crash came at the second dip: 12:45 a.m.',
   ] },
 ];

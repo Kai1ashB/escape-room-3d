@@ -79,7 +79,7 @@ let players = []; // latest state.players
 let others = null; // Map id -> { mesh, target } from main.js
 const peers = new Map(); // id -> peer record (see newPeer)
 const remoteMic = new Map(); // id -> micOn, from the room
-const mic = { stream: null, track: null, pending: false, error: '', source: null, analyser: null, buf: null, level: 0, detector: createSpeakingDetector(), speaking: false };
+const mic = { stream: null, track: null, pending: false, error: '', source: null, analyzer: null, buf: null, level: 0, detector: createSpeakingDetector(), speaking: false };
 let micGen = 0;
 let silent = null; // { context, track }
 let pttHeld = false;
@@ -97,11 +97,11 @@ function ensureOutput() {
 export function setOutput(adapter) {
   const old = output;
   for (const rec of peers.values()) disconnectGraph(rec);
-  detachMicAnalyser();
+  detachMicAnalyzer();
   output = adapter;
   if (old && old !== adapter) old.dispose();
   for (const rec of peers.values()) connectGraph(rec);
-  attachMicAnalyser();
+  attachMicAnalyzer();
   syncSenders(); // the silent placeholder lives on the output's context
 }
 
@@ -222,7 +222,7 @@ async function enableMic() {
       micFailed({ name: 'ended' });
     });
     mic.pending = false;
-    attachMicAnalyser();
+    attachMicAnalyzer();
     syncSenders();
     applyTransmit();
   } catch (err) {
@@ -252,7 +252,7 @@ function disableMic({ keepWanted = false } = {}) {
     settings.micWanted = false;
     saveSettings(settings);
   }
-  detachMicAnalyser();
+  detachMicAnalyzer();
   mic.stream?.getTracks().forEach((t) => t.stop());
   mic.stream = mic.track = null;
   mic.speaking = false;
@@ -260,19 +260,19 @@ function disableMic({ keepWanted = false } = {}) {
   applyTransmit();
 }
 
-function attachMicAnalyser() {
-  if (!mic.stream || mic.analyser) return;
+function attachMicAnalyzer() {
+  if (!mic.stream || mic.analyzer) return;
   const { context } = ensureOutput();
   mic.source = context.createMediaStreamSource(mic.stream);
-  mic.analyser = context.createAnalyser();
-  mic.analyser.fftSize = 1024;
-  mic.buf = new Float32Array(mic.analyser.fftSize);
-  mic.source.connect(mic.analyser); // analysers are pulled without reaching the speakers: no self-monitoring
+  mic.analyzer = context.createAnalyser();
+  mic.analyzer.fftSize = 1024;
+  mic.buf = new Float32Array(mic.analyzer.fftSize);
+  mic.source.connect(mic.analyzer); // analyzers are pulled without reaching the speakers: no self-monitoring
 }
 
-function detachMicAnalyser() {
+function detachMicAnalyzer() {
   mic.source?.disconnect();
-  mic.source = mic.analyser = mic.buf = null;
+  mic.source = mic.analyzer = mic.buf = null;
   mic.detector.reset();
 }
 
@@ -305,7 +305,7 @@ function newPeer(id) {
     stream: null,
     audioEl: null,
     source: null,
-    analyser: null,
+    analyzer: null,
     buf: null,
     panner: null,
     pos: null, // last position given to the panner
@@ -494,20 +494,20 @@ function connectGraph(rec) {
   const out = ensureOutput();
   const { context } = out;
   rec.source = context.createMediaStreamSource(rec.stream);
-  rec.analyser = context.createAnalyser(); // before the volume, so speaking shows even when deafened
-  rec.analyser.fftSize = 1024;
-  rec.buf = new Float32Array(rec.analyser.fftSize);
+  rec.analyzer = context.createAnalyser(); // before the volume, so speaking shows even when deafened
+  rec.analyzer.fftSize = 1024;
+  rec.buf = new Float32Array(rec.analyzer.fftSize);
   rec.panner = out.createPanner({ position: positionOf(rec.id) });
-  rec.source.connect(rec.analyser);
-  rec.analyser.connect(rec.panner.input);
+  rec.source.connect(rec.analyzer);
+  rec.analyzer.connect(rec.panner.input);
   applyVolume(rec);
 }
 
 function disconnectGraph(rec) {
   rec.source?.disconnect();
-  rec.analyser?.disconnect();
+  rec.analyzer?.disconnect();
   rec.panner?.disconnect();
-  rec.source = rec.analyser = rec.buf = rec.panner = null;
+  rec.source = rec.analyzer = rec.buf = rec.panner = null;
 }
 
 function applyVolume(rec) {
@@ -525,8 +525,8 @@ function measureLevels() {
   const now = performance.now();
   let changed = false;
   for (const rec of peers.values()) {
-    if (!rec.analyser) continue;
-    rec.analyser.getFloatTimeDomainData(rec.buf);
+    if (!rec.analyzer) continue;
+    rec.analyzer.getFloatTimeDomainData(rec.buf);
     rec.level = rmsLevel(rec.buf);
     const speaking = rec.detector.update(rec.level, now);
     if (speaking !== rec.speaking) {
@@ -537,11 +537,11 @@ function measureLevels() {
   }
   let selfSpeaking = false;
   mic.level = 0;
-  if (mic.analyser) {
-    mic.analyser.getFloatTimeDomainData(mic.buf);
+  if (mic.analyzer) {
+    mic.analyzer.getFloatTimeDomainData(mic.buf);
     mic.level = rmsLevel(mic.buf);
   }
-  if (mic.analyser && status().transmitting) selfSpeaking = mic.detector.update(mic.level, now);
+  if (mic.analyzer && status().transmitting) selfSpeaking = mic.detector.update(mic.level, now);
   else mic.detector.reset();
   if (selfSpeaking !== mic.speaking) {
     mic.speaking = selfSpeaking;
@@ -819,13 +819,13 @@ if (DEBUG) {
     sampleOutput: (ms = 1500) => new Promise((resolve) => {
       const out = ensureOutput();
       if (!out.bus) return resolve(null);
-      const analyser = out.context.createAnalyser();
-      analyser.fftSize = 1024;
-      const buf = new Float32Array(analyser.fftSize);
-      out.bus.connect(analyser);
+      const analyzer = out.context.createAnalyser();
+      analyzer.fftSize = 1024;
+      const buf = new Float32Array(analyzer.fftSize);
+      out.bus.connect(analyzer);
       let max = 0;
-      const t = setInterval(() => { analyser.getFloatTimeDomainData(buf); max = Math.max(max, rmsLevel(buf)); }, 20);
-      setTimeout(() => { clearInterval(t); out.bus.disconnect(analyser); resolve(max); }, ms);
+      const t = setInterval(() => { analyzer.getFloatTimeDomainData(buf); max = Math.max(max, rmsLevel(buf)); }, 20);
+      setTimeout(() => { clearInterval(t); out.bus.disconnect(analyzer); resolve(max); }, ms);
     }),
     self: () => ({ id: selfId, ...status(), micOn: Boolean(mic.track), trackEnabled: mic.track?.enabled ?? null, error: mic.error, speaking: mic.speaking, level: mic.level ?? 0 }),
     settings: () => JSON.parse(JSON.stringify(settings)),

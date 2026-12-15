@@ -5,15 +5,15 @@
 export const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export const COMPASS_NAMES = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
 
-// ---------- Torches and filters ----------
-// The light a filter gives a beam (null: a bare torch)
+// ---------- Flashlights and filters ----------
+// The light a filter gives a beam (null: a bare flashlight)
 export const FILTERS = {
   'filter-red': { name: 'red glass', filter: 'red', color: '#ff3b2e' },
   'filter-green': { name: 'green glass', filter: 'green', color: '#3dff6a' },
   'filter-blue': { name: 'blue glass', filter: 'blue', color: '#4f7dff' },
   'filter-violet': { name: 'Wood\'s glass', filter: 'violet', color: '#8a4dff' },
 };
-export const TORCH_COLOR = '#ffe6bf';
+export const FLASHLIGHT_COLOR = '#ffe6bf';
 
 // ---------- The eight wings ----------
 export const SIGNS = ['crescent', 'star', 'eye', 'comet', 'leaf', 'wave', 'key', 'flame'];
@@ -92,13 +92,13 @@ export const ACTS = { 1: 'LIGHTS OUT', 2: 'IRON AND GLASS', 3: 'THE GALLERY', 4:
 // ---------- Words ----------
 export const LETTER = `To the Keepers.
 
-My brother built this house and I filled it with colour, and the joke of our lives was that he could never see it. Red and green were one colour to him. My windows, he said, were "very handsome in grey."
+My brother built this house and I filled it with color, and the joke of our lives was that he could never see it. Red and green were one color to him. My windows, he said, were "very handsome in gray."
 
-So I made him a lamp that needs no colour. Lit from inside, the Moth Lantern throws one picture across the whole of the dome, in light and shadow alone, the only kind of picture Anselm saw as well as anyone. I meant to light it for him on the night the Queen bloomed. He died the winter before it was done.
+So I made him a lamp that needs no color. Lit from inside, the Moth Lantern throws one picture across the whole of the dome, in light and shadow alone, the only kind of picture Anselm saw as well as anyone. I meant to light it for him on the night the Queen bloomed. He died the winter before it was done.
 
 I could not light it without him, and I could not bear to break it. So I took out its eight wings and hid them in this house, in the places he and I loved best, each one behind a little lesson in light. Find them. Set them. Light it while the Queen is open, which is what it was for.
 
-Light shows what colour hides. Remember that, all night.
+Light shows what color hides. Remember that, all night.
 
 · Ottilie Hask, 1949`;
 
@@ -108,18 +108,18 @@ The matches in this box are for the Lantern and NOTHING ELSE. Not in my glasshou
 
 · I.`;
 
-export const TORCH_CARD = `TORCHES
+export const FLASHLIGHT_CARD = `FLASHLIGHTS
 F turns yours on and off. Everyone sees everyone's beam: point at what you mean.
-Shine a torch through a pane and its picture lands on whatever is behind it.`;
+Shine a flashlight through a pane and its picture lands on whatever is behind it.`;
 
-export const CASE_CARD = `Ottilie's filter case: clip a glass over your torch (E), take it off with Q.
+export const CASE_CARD = `Ottilie's filter case: clip a glass over your flashlight (E), take it off with Q.
 
 Red glass makes red ink disappear: look at a red scribble by red light and you read what's under it. Green things go dark by red light, and red things go dark by green.
 
-One glass to a torch.`;
+One glass to a flashlight.`;
 
-export const PLATES_CARD = `COLOUR PLATES
-Made by Ottilie Hask for her brother Anselm, c. 1905. Each plate hides a number in coloured dots. Ottilie wanted to know what her brother saw.`;
+export const PLATES_CARD = `COLOR PLATES
+Made by Ottilie Hask for her brother Anselm, c. 1905. Each plate hides a number in colored dots. Ottilie wanted to know what her brother saw.`;
 
 export const ANSELM_POSTCARD = `Otti,
 I've made the cellar hatch take my numbers, not yours: the moth plates, left to right.
@@ -159,8 +159,8 @@ Hints, if the night gets the better of you. Each one you read is written on the 
 export const HINTS = [
   { id: 'lamps', name: 'The showroom lamps', hints: [
     'The lamps have no power. What else could light them from inside?',
-    'Crouch beside a lamp and shine your torch up into its shade. Look at the ceiling.',
-    'Count the dark spots on each moth thrown on the ceiling, then put the counts in the order of the lamps\' catalogue numbers (on their bases), smallest first.',
+    'Crouch beside a lamp and shine your flashlight up into its shade. Look at the ceiling.',
+    'Count the dark spots on each moth thrown on the ceiling, then put the counts in the order of the lamps\' catalog numbers (on their bases), smallest first.',
   ] },
   { id: 'plates', name: 'Ottilie\'s plates', hints: [
     'Read Anselm\'s postcard on the lightbox: two locks, two ways of seeing.',
@@ -174,12 +174,12 @@ export const HINTS = [
   ] },
   { id: 'kiln', name: 'The kiln drawer', hints: [
     'The glaze card wants the tile to look gold.',
-    'Two torches at once: one with red glass, one with green, both on the white tile.',
+    'Two flashlights at once: one with red glass, one with green, both on the white tile.',
     'Where the red and green beams overlap, a number shows in gold. Set the drawer\'s dial to it.',
   ] },
   { id: 'table', name: 'The light table', hints: [
     'A light table is lit from underneath. There\'s a mirror under this one.',
-    'Shine a torch at the mirror under the table. The signs on the drawing are faded: they\'re in uranium ink.',
+    'Shine a flashlight at the mirror under the table. The signs on the drawing are faded: they\'re in uranium ink.',
     'Light the table from below and read it by the Wood\'s glass: each compass point shows the sign of the wing that goes there.',
   ] },
   { id: 'pump', name: 'The grotto gate', hints: [
@@ -188,7 +188,7 @@ export const HINTS = [
     'Fit the handle and hold E on the pump until the gate lifts. Two people on the two ends pump twice as fast.',
   ] },
   { id: 'glow', name: 'The glow-worms', hints: [
-    'In torch light the glow-worms all look the same. Ottilie says only some are "true".',
+    'In flashlight light the glow-worms all look the same. Ottilie says only some are "true".',
     'Shine the Wood\'s glass on the rock: uranium glass blazes green under it.',
     'Starting at the waterfall, follow the brightest beads down the rock to the pool and press the shells under them in that order.',
   ] },
@@ -198,7 +198,7 @@ export const HINTS = [
     'White, yellow and green parts are light to Anselm; red, crimson, wine and reddish-brown parts are dark.',
   ] },
   { id: 'panes', name: 'The dome panes', hints: [
-    'Crouch at the gallery rail and shine a torch through one of its panes, down at the floor.',
+    'Crouch at the gallery rail and shine a flashlight through one of its panes, down at the floor.',
     'Two panes lit at once throw two moths that cross; where they cross, a number in the mosaic lights up.',
     'Light each pair the winch card names (two people, one pane each) and read the number where their moths cross. Enter the three in the card\'s order.',
   ] },

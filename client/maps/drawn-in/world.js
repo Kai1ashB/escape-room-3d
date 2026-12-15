@@ -8,7 +8,7 @@
 //   Gallery   x  2..5, z  0..5, floor 2.7     (the lantern), up a 15-riser stair at x 1..2
 //
 // Everything solid is a flat fill with white edges (EdgesGeometry); things still to be drawn
-// are dashed outlines (LineDashedMaterial) with an invisible blocker; pencil is faint grey.
+// are dashed outlines (LineDashedMaterial) with an invisible blocker; pencil is faint gray.
 import * as THREE from 'three';
 import { boxBetween, interactive } from '../kit.js';
 import { GRID_COLS, RISER, RISERS, STAIR_RUN, NOTES, PEG_RADII, GEAR_RACK } from './data.js';
@@ -68,7 +68,7 @@ export function outline(min, max, material) {
   l.raycast = () => {};
   return l;
 }
-// A grid of lines on a w × h rectangle in its own XY plane, centred
+// A grid of lines on a w × h rectangle in its own XY plane, centered
 function gridGeometry(w, h, step) {
   const pts = [];
   for (let x = -w / 2 + step; x < w / 2 - 1e-6; x += step) pts.push(x, -h / 2, 0, x, h / 2, 0);
@@ -125,7 +125,7 @@ export function buildWorld() {
     p.rotation.set(...FACE[face]);
     return add(p, parent);
   };
-  // A picture drawn on a canvas (px per metre), with a white frame
+  // A picture drawn on a canvas (px per meter), with a white frame
   const sheet = (w, h, pos, face, draw, { ppm = 500, frame = true, transparent = false, parent = root } = {}) => {
     const tex = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
     const p = plane(w, h, new THREE.MeshBasicMaterial({ map: tex, transparent }), pos, face, parent);

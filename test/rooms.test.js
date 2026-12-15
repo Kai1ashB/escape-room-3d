@@ -5,7 +5,7 @@ import { CHARACTERS, characterById, playerColor } from '../client/characters.js'
 
 const PRACTICE_MAX = 6;
 
-test('players get distinct colours and the room caps at the map\'s player limit', () => {
+test('players get distinct colors and the room caps at the map\'s player limit', () => {
   const room = createRoom('ABC');
   const colors = new Set();
   for (let i = 0; i < PRACTICE_MAX; i++) colors.add(addPlayer(room, `p${i}`, `P${i}`).color);
@@ -57,7 +57,7 @@ test('rooms hold up to eight players, and there is a character for each', () => 
   assert.ok(CHARACTERS.length >= MAX_PLAYERS);
 });
 
-test('characters have unique ids, names and colours', () => {
+test('characters have unique ids, names and colors', () => {
   for (const key of ['id', 'name', 'color']) assert.equal(new Set(CHARACTERS.map((c) => c[key])).size, CHARACTERS.length, key);
   for (const c of CHARACTERS) {
     assert.match(c.color, /^#[0-9a-f]{6}$/);
@@ -106,7 +106,7 @@ test('spawn points are distinct for every character, whatever order players arri
   assert.equal(new Set(CHARACTERS.map((c) => spawnPoint(c.id).join(','))).size, CHARACTERS.length);
 });
 
-test('player colour follows the character and tolerates unknown fields', () => {
+test('player color follows the character and tolerates unknown fields', () => {
   assert.equal(playerColor({ character: 'sky', crouching: true }), characterById('sky').color);
   assert.equal(playerColor({ color: '#123456' }), '#123456');
 });

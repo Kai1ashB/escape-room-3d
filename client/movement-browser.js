@@ -182,7 +182,7 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
 
 // Other players send their eye position; crouching lowers the eye from 1.6 to 1.0 m.
 // The character model stands on its feet (origin at the feet), so put the feet below the
-// eye and let the model play its crouch pose. Runs before main.js eases the mesh towards
+// eye and let the model play its crouch pose. Runs before main.js eases the mesh toward
 // o.target.
 export function poseOther(o, dt) {
   if (o.eyeY === undefined) return;

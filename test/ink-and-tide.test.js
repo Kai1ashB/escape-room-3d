@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createRoom, addPlayer, removePlayer, interact, MAX_PLAYERS } from '../client/rooms.js';
 import { availableHints, heldBy, skipTo, info, act, isDamp, screenSolved, HOLD_TARGETS } from '../client/maps/ink-and-tide/rules.js';
 import {
-  CRESTS, CREST_CODE, SEASONS, VIEWS, PANELS, FACES, RIGHT_FACE, SCREEN_START, KEY_BLOCKS, RIGHT_KEY, SKETCH, COLOUR_BLOCKS, MIXES,
-  LIGHT_ORDER, DESIGN_COLOURS, INK_SOLUTIONS, RIGHT_INKS, PASSES, PIGMENTS, BELLS, BELL_SEEN_FROM, DAMP_SECONDS, RUB_SECONDS, STORY,
+  CRESTS, CREST_CODE, SEASONS, VIEWS, PANELS, FACES, RIGHT_FACE, SCREEN_START, KEY_BLOCKS, RIGHT_KEY, SKETCH, COLOR_BLOCKS, MIXES,
+  LIGHT_ORDER, DESIGN_COLORS, INK_SOLUTIONS, RIGHT_INKS, PASSES, PIGMENTS, BELLS, BELL_SEEN_FROM, DAMP_SECONDS, RUB_SECONDS, STORY,
   HINT_PUZZLES, ITEMS, tideText, tideLevel, mixOf,
 } from '../client/maps/ink-and-tide/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
@@ -46,11 +46,11 @@ test('the answers in the data hang together', () => {
   assert.ok(Object.values(KEY_BLOCKS).some((b) => !b.mirrored && b.design === 'true'), 'the trap block');
   assert.equal(SKETCH.lanterns, 5);
   assert.ok(STORY.chart.some((l) => l.includes('backwards')));
-  // The colours: every part under exactly two blocks, one solution, mixes from the chart
-  for (const part of Object.keys(DESIGN_COLOURS)) assert.equal(Object.values(COLOUR_BLOCKS).filter((ps) => ps.includes(part)).length, 2, part);
+  // The colors: every part under exactly two blocks, one solution, mixes from the chart
+  for (const part of Object.keys(DESIGN_COLORS)) assert.equal(Object.values(COLOR_BLOCKS).filter((ps) => ps.includes(part)).length, 2, part);
   assert.equal(INK_SOLUTIONS.length, 1, 'exactly one way to ink the blocks');
   assert.deepEqual(RIGHT_INKS, { cloud: 'vermilion', wave: 'indigo', lamp: 'yellow' });
-  for (const [pair, colour] of Object.entries(MIXES)) assert.ok(STORY.chart.some((l) => l.includes(colour)), pair);
+  for (const [pair, color] of Object.entries(MIXES)) assert.ok(STORY.chart.some((l) => l.includes(color)), pair);
   assert.equal(mixOf('yellow', 'indigo'), 'green');
   assert.deepEqual(PASSES, [['block-1', 'sumi'], ['lamp', 'yellow'], ['cloud', 'vermilion'], ['wave', 'indigo']]);
   assert.deepEqual(LIGHT_ORDER, ['yellow', 'vermilion', 'indigo']);
@@ -101,7 +101,7 @@ test('Act 1: the screen gives up the brass key; the key opens the deck', () => {
   for (let i = 0; i < PANELS; i++) while (p.screen[i] !== RIGHT_FACE) { const r = ok(go('p1', 'turn', { panel: i })); if (r.solved) solved = r; }
   assert.ok(solved && p.screenDone);
   assert.equal(p.items['deck-key'], 'jar-indigo');
-  // still turns afterwards (to look at painting B); the key stays found
+  // still turns afterward (to look at painting B); the key stays found
   ok(go('p1', 'turn', { panel: 0 }));
   assert.equal(p.screen[0], (RIGHT_FACE + 1) % FACES.length);
   assert.ok(p.screenDone);
@@ -220,7 +220,7 @@ test('the press: damp sheet, two people, four passes in order; mistakes spoil th
   assert.equal(r.why, 'order');
   assert.ok(r.changed, 'a spoiled sheet is still sent to everyone');
   assert.ok(p.items.sheet === 'box' && p.layers.length === 0 && p.damp === null && p.spoiled === 1);
-  // a fresh sheet; wrong colour this time
+  // a fresh sheet; wrong color this time
   const lay = () => { ok(go('p0', 'hold-end', { target: 'paper' }, t)); ok(carry(go, 'p0', 'sheet', 'tub', t)); ok(carry(go, 'p0', 'sheet', 'kento', t)); ok(go('p0', 'hold-start', { target: 'paper' }, t)); };
   lay();
   ink('block-1', 'sumi'); onPress('block-1');
@@ -228,7 +228,7 @@ test('the press: damp sheet, two people, four passes in order; mistakes spoil th
   ink('lamp', 'rose'); onPress('lamp');
   r = go('p1', 'rub-check', {}, t += RUB_SECONDS * 1000);
   no(r, 'spoiled');
-  assert.equal(r.why, 'colour');
+  assert.equal(r.why, 'color');
   // the sheet dries if it takes too long
   lay();
   ink('block-1', 'sumi'); onPress('block-1');
@@ -287,7 +287,7 @@ test('hints follow the story', () => {
   ok(go('p0', 'hint', { puzzle: 'seasons' }));
   assert.equal(p.hints.seasons, 2);
   skipTo(room, 'act2');
-  assert.deepEqual(availableHints(p), ['mirror', 'colours', 'bells', 'print']);
+  assert.deepEqual(availableHints(p), ['mirror', 'colors', 'bells', 'print']);
   skipTo(room, 'printed');
   assert.deepEqual(availableHints(p), ['seal']);
   assert.equal(p.hintCount, 2);

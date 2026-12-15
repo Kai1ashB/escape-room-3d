@@ -23,7 +23,7 @@
 //
 //   audio.play(name, { position, volume = 1, rate = 1, bus = 'sfx', delay = 0,
 //                      refDistance, maxDistance, rolloffFactor })  -> { stop() } | null
-//       One-shot. With `position` ([x, y, z] or THREE.Vector3, in world metres) the sound is
+//       One-shot. With `position` ([x, y, z] or THREE.Vector3, in world meters) the sound is
 //       3D (HRTF panning, inverse distance falloff; see SPATIAL_DEFAULTS in audio-math.js),
 //       otherwise it plays straight to the ears (UI sounds, your own footsteps).
 //       Sounds requested while the context is suspended are dropped, not queued.

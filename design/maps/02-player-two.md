@@ -101,12 +101,12 @@ the hints they used.
 - **Dark Core.** MAXINE's server room behind the arcade's north wall: a pitch-black maze of
   server racks with blinking LEDs, and a floor wired to zap intruders.
 
-### One colour rule for the whole map
+### One color rule for the whole map
 
-The four disks of Sector 8 use the theme's four colours, and every clue keeps to them. Each
-colour also has a symbol, so nobody has to rely on colour alone.
+The four disks of Sector 8 use the theme's four colors, and every clue keeps to them. Each
+color also has a symbol, so nobody has to rely on color alone.
 
-| Disk | Colour | Symbol |
+| Disk | Color | Symbol |
 | --- | --- | --- |
 | SHIP | violet `#7b5cff` | ▲ triangle |
 | MUSIC | teal `#5cf2d6` | ◆ diamond |
@@ -124,7 +124,7 @@ team.
 
 #### 1. Boot Up (intro, about 2 min)
 - **Arcade:** Oz's letter on STARFALL (the story above).
-- **Lab:** MAXINE's printer has printed the lockdown notice: four disks, the colour rule, and
+- **Lab:** MAXINE's printer has printed the lockdown notice: four disks, the color rule, and
   how the ticket tube works.
 - **Teaches:** the split. You can hear each other through the floor, so the challenge is
   describing what you see.
@@ -187,7 +187,7 @@ team.
 - Put a token in STARFALL: its attract mode shows the **high-score table**. Ten pilots,
   initials and scores, on a green monochrome screen.
 - Upstairs, the **tournament poster** for the *STARFALL Cup '88* lists the same pilots
-  alphabetically, each with their ship's colour and symbol.
+  alphabetically, each with their ship's color and symbol.
 - The dev kit terminal in the lab says: `★ LOCKED · ASK THE YELLOW SQUAD, BEST FIRST`.
 - The yellow ★ pilots, read from the best score down, give five first letters: the password.
 - **Why it's hard:** two lists on two floors that have to be joined, and read in alphabetical
@@ -239,7 +239,7 @@ team.
   through a dark maze are all about clear instructions, not hidden tricks.
 - **A twist in most puzzles:** the mirror, sorting by year, depth only from the side, a maze
   whose left and right flip, alphabetical order as a trap, and pages out of order.
-- **Fewer chains than Golden Hour** (8/10): most puzzles are one or two steps, and the colour
+- **Fewer chains than Golden Hour** (8/10): most puzzles are one or two steps, and the color
   rule tells you where every disk belongs.
 - **Still fair:** every answer is in the building, wrong answers give feedback, and help is a
   terminal away.

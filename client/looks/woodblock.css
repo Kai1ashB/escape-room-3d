@@ -5,9 +5,9 @@
    (info.look in each map's rules.js). The Sunset Lo-fi variables are redefined first, so feature
    modules (voice, audio, characters) follow. */
 body[data-look='woodblock'] {
-  --wb-paper: #efe6d2; --wb-paper-deep: #e4d7bb; --wb-indigo: #2c4a6e; --wb-red: #c8402a; --wb-ochre: #c99a3e; --wb-sage: #8ea37a;
+  --wb-paper: #efe6d2; --wb-paper-deep: #e4d7bb; --wb-indigo: #2c4a6e; --wb-red: #c8402a; --wb-ocher: #c99a3e; --wb-sage: #8ea37a;
   --wb-sumi: #23201c; --wb-wood: #a8794a;
-  --plum: #2c4a6e; --plum-deep: #1f3550; --pink: var(--wb-red); --peach: var(--wb-ochre); --gold: var(--wb-ochre);
+  --plum: #2c4a6e; --plum-deep: #1f3550; --pink: var(--wb-red); --peach: var(--wb-ocher); --gold: var(--wb-ocher);
   --mint: var(--wb-sage); --lilac: var(--wb-indigo); --fog: var(--wb-sumi); --muted: rgba(35, 32, 28, 0.66);
   --glass: rgba(239, 230, 210, 0.95); --glass-strong: var(--wb-paper); --line: rgba(35, 32, 28, 0.3); --danger: var(--wb-red);
   --sunset: var(--wb-red); --title: 'Shippori Mincho', serif; --ink: var(--wb-sumi);
@@ -28,7 +28,7 @@ body[data-look='woodblock'] button {
 }
 body[data-look='woodblock'] button:hover { background: #355a85; }
 body[data-look='woodblock'] button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--wb-sumi); }
-body[data-look='woodblock'] button:focus-visible { outline: 3px solid var(--wb-ochre); outline-offset: 2px; }
+body[data-look='woodblock'] button:focus-visible { outline: 3px solid var(--wb-ocher); outline-offset: 2px; }
 body[data-look='woodblock'] button:disabled { opacity: 0.45; }
 body[data-look='woodblock'] button.primary { background: var(--wb-red); }
 body[data-look='woodblock'] button.primary:hover { background: #d65038; }

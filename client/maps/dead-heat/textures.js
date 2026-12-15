@@ -1,7 +1,7 @@
 // Dead Heat's pictures, drawn on canvases: fingerprints (a ridge field per pattern), the print
 // cards, the typewriter ribbon, Whitaker's photographs, the darkroom chart, signs and paper, and
-// the surfaces of the hotel (striped wallpaper, carpet, lino, wood). Everything is grey: the noir
-// look drains colour anyway, and the close-up panels match the 3D room.
+// the surfaces of the hotel (striped wallpaper, carpet, lino, wood). Everything is gray: the noir
+// look drains color anyway, and the close-up panels match the 3D room.
 import { PRINT_CARDS, SURFACES, RIBBON, CHART, PHOTOS, THERMOMETER } from './data.js';
 
 export const TYPE = '"Special Elite", "Courier New", monospace';
@@ -62,7 +62,7 @@ function phase(card, x, y) {
     }
   }
 }
-// One print: the whole card print, or a lift (partial: an off-centre patch, turned, a bit smudged)
+// One print: the whole card print, or a lift (partial: an off-center patch, turned, a bit smudged)
 export function drawPrint(c, w, h, { who, turn = 0, lift = false, seed = 1 } = {}) {
   const card = PRINT_CARDS[who];
   c.fillStyle = lift ? '#1c1c1c' : '#f3f1ec'; c.fillRect(0, 0, w, h);

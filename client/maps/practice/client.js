@@ -1,11 +1,11 @@
-// Practice Room, the players' side: a cosy room at golden hour with a big sunset window,
+// Practice Room, the players' side: a cozy room at golden hour with a big sunset window,
 // string lights, a neon sign (the keypad clue), a record player and cushions. Find the key,
 // read the code, open the door.
 import * as THREE from 'three';
 import { roomColliders } from '../../movement.js';
 import { soft, glow, canvasTexture, solid } from '../kit.js';
 
-export const ROOM = 4; // half-size of the room in metres
+export const ROOM = 4; // half-size of the room in meters
 export const ROOM_HEIGHT = 3;
 const H = ROOM_HEIGHT;
 export const KEYPAD_COLORS = { locked: '#3b2a5c', solved: '#7cf2d6' };
@@ -164,7 +164,7 @@ export function createMap(ctx) {
   neon.rotation.y = -Math.PI / 2;
   root.add(neon);
 
-  // ---------- Cosy things ----------
+  // ---------- Cozy things ----------
   const player = new THREE.Group();
   player.add(solid(new THREE.BoxGeometry(0.5, 0.1, 0.4), soft('#f6e6ff')));
   player.add(solid(new THREE.CylinderGeometry(0.17, 0.17, 0.015, 24), soft('#2b1f40', { roughness: 0.4 }), [0, 0.06, 0]));

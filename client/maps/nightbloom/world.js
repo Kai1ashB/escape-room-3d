@@ -2,7 +2,7 @@
 // Queen of the Night in her bed, the mosaic compass, the gallery and its eight moth panes, the
 // Moth Lantern on its winch), the stair hall, the Boiler Cellar under the floor, the Showroom to
 // the south, Ottilie's Atelier to the west and the Fern Grotto to the east.
-// Units are metres; +x east, +z south, y up; the dome is centred on the origin.
+// Units are meters; +x east, +z south, y up; the dome is centered on the origin.
 // The walls and floors are plain collision boxes (bounds); what moves is a mesh collider.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -44,7 +44,7 @@ export const KEEPERS_BOX = [0, 0.62, 3.25];
 
 // The compass points around the dome: N is -z, E is +x
 export const pointDir = (pt) => { const a = COMPASS.indexOf(pt) * (Math.PI / 4); return new THREE.Vector3(Math.sin(a), 0, -Math.cos(a)); };
-// The gallery's eight panes, in the balustrade facing the middle: rectangles for torches.through()
+// The gallery's eight panes, in the balustrade facing the middle: rectangles for flashlights.through()
 export const PANES = Object.fromEntries(COMPASS.map((pt, i) => {
   const out = pointDir(pt);
   const diag = i % 2 === 1;
@@ -68,7 +68,7 @@ export const PLACE_AT = {
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o });
 const repeat = (tex) => { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex; };
 
-// A box whose texture repeats every `tile` metres on each face
+// A box whose texture repeats every `tile` meters on each face
 function boxGeo(size, tile = 0) {
   const g = new THREE.BoxGeometry(...size);
   if (!tile) return g;
@@ -85,7 +85,7 @@ function box(min, max, mat, { tile = 0, shadow = true } = {}) {
   return m;
 }
 const mesh = (geo, mat, pos, rot) => { const o = new THREE.Mesh(geo, mat); if (pos) o.position.set(...pos); if (rot) o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; return o; };
-// A flat floor (or ceiling) with rectangular holes, its texture repeating every `tile` metres
+// A flat floor (or ceiling) with rectangular holes, its texture repeating every `tile` meters
 function floor(x0, x1, z0, z1, y, mat, { tile = 2, holes = [], down = false } = {}) {
   const s = new THREE.Shape();
   s.moveTo(x0, -z0); s.lineTo(x1, -z0); s.lineTo(x1, -z1); s.lineTo(x0, -z1); s.closePath();
@@ -282,7 +282,7 @@ export function buildWorld() {
         solid([Math.min(px, px - sx * 0.3) - 0.12, y, Math.min(pz, pz - sz * 0.3) - 0.12], [Math.max(px, px - sx * 0.3) + 0.12, y + 1.05, Math.max(pz, pz - sz * 0.3) + 0.12]);
       }
     }
-    // the gallery's undersides: iron brackets every few metres
+    // the gallery's undersides: iron brackets every few meters
     for (let a = -12; a <= 12; a += 3) for (const s of [-1, 1]) {
       add(box([a - 0.08, y - 1.4, s * H - s * 1.4], [a + 0.08, y - 0.2, s * H], M.iron));
       add(box([s * H - s * 1.4, y - 1.4, a - 0.08], [s * H, y - 0.2, a + 0.08], M.iron));
@@ -424,7 +424,7 @@ export function buildWorld() {
     const lid = mesh(new THREE.BoxGeometry(0.62, 0.03, 0.42), M.wood, [0, 0.08, -0.21]);
     lid.geometry.translate(0, 0, 0.21); lid.rotation.x = -1.2;
     b.add(lid);
-    const letter = paperMesh(0.3, 0.2, (g, w, h) => drawPaper(g, w, h, { title: 'To the Keepers', text: 'My brother built this house and I filled it with colour…', size: 26 }), [-0.1, 0.09, 0.02], [-Math.PI / 2, 0, 0.1]);
+    const letter = paperMesh(0.3, 0.2, (g, w, h) => drawPaper(g, w, h, { title: 'To the Keepers', text: 'My brother built this house and I filled it with color…', size: 26 }), [-0.1, 0.09, 0.02], [-Math.PI / 2, 0, 0.1]);
     tag(letter, 'keepers-box'); b.add(letter);
     const matches = mesh(new THREE.BoxGeometry(0.1, 0.02, 0.06), std('#b3122e'), [0.18, 0.09, 0.08]);
     b.add(matches);
@@ -692,7 +692,7 @@ export function buildWorld() {
       const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshStandardMaterial({ map: label, roughness: 0.5 }));
       lab.position.set(x, 0.55, z + (z < 21 ? 0.41 : -0.41)); if (z > 21) lab.rotation.y = Math.PI;
       tag(lab, 'lamp-label', { lamp: l.id }); add(lab);
-      // the moth the shade throws on the ceiling when a torch shines up into it
+      // the moth the shade throws on the ceiling when a flashlight shines up into it
       const throwMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
       const throwMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), throwMat);
       throwMesh.rotation.x = Math.PI / 2; throwMesh.position.set(x, h - 0.02, z); throwMesh.raycast = () => {};
@@ -731,7 +731,7 @@ export function buildWorld() {
       add(base); add(red);
       m.plates.push({ base, red, whiteTex, redTex, center: new THREE.Vector3(x - 0.06, y, z) });
     }
-    const museum = paperMesh(0.5, 0.3, (g, w, hh) => drawPaper(g, w, hh, { title: 'Colour Plates', text: 'Made by Ottilie Hask for her brother Anselm, c. 1905.', size: 26 }), [ALCOVE.x1 - 0.27, 2.45, ALCOVE.z0 + 0.9], [0, -Math.PI / 2, 0]);
+    const museum = paperMesh(0.5, 0.3, (g, w, hh) => drawPaper(g, w, hh, { title: 'Color Plates', text: 'Made by Ottilie Hask for her brother Anselm, c. 1905.', size: 26 }), [ALCOVE.x1 - 0.27, 2.45, ALCOVE.z0 + 0.9], [0, -Math.PI / 2, 0]);
     tag(museum, 'plates-card'); add(museum);
     const post = paperMesh(0.34, 0.24, (g, w, hh) => drawPaper(g, w, hh, { text: 'Otti, I\'ve made the cellar hatch take my numbers, not yours…', size: 24, hand: true }), [ALCOVE.x1 - 0.27, 2.4, ALCOVE.z1 - 0.8], [0, -Math.PI / 2, 0.06]);
     tag(post, 'postcard'); add(post);
@@ -772,7 +772,7 @@ export function buildWorld() {
     const lock = mesh(new THREE.BoxGeometry(0.06, 0.3, 0.22), M.brass, [0.08, 1.15, 2.6]);
     tag(lock, 'atelier-door'); pivot.add(lock);
     m.atelierDoor = add(pivot);
-    // benches and racks of coloured sheet glass
+    // benches and racks of colored sheet glass
     for (const [x0, z0, x1, z1] of [[-31.6, 3, -27, 4.2], [-20, -8.6, -15.5, -7.4], [-20, 7.4, -15.5, 8.6]]) {
       add(box([x0, 0, z0], [x1, 0.92, z1], M.wood));
       solid([x0, 0, z0], [x1, 0.92, z1]);
@@ -976,7 +976,7 @@ function paperMesh(w, h, draw, pos, rot) {
 }
 
 // The dome's glass: iron ribs from the foot to the crown, rings across, night-blue and teal
-// panes with a border of jewel-coloured flowers round the bottom
+// panes with a border of jewel-colored flowers round the bottom
 function drawDome(g, w, h) {
   const rnd = seeded(61);
   const ribs = 32, rings = 9;

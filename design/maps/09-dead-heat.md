@@ -25,9 +25,9 @@
 | Drawn In | escape an unfinished blueprint | the archive van | measuring, drawing, inking |
 | Paper Moon | finish a pop-up story (solo) | a clock | flaps, letters, folding |
 | Hollow Pine | snowbound; signal a coach | the coach's distance | split buildings, a forge, weighing, a hoist |
-| Ink & Tide | a master's final exam | the tide | reading pictures, colour mixing, bells, a print relay |
+| Ink & Tide | a master's final exam | the tide | reading pictures, color mixing, bells, a print relay |
 | Small Hours | get into the one box that moves house (solo+) | dawn at the window | a zoetrope, a marble run, a toy railway, bouncing on a bed |
-| Nightbloom | light a lamp nobody has seen lit | a flower that opens for one night | torches and coloured glass |
+| Nightbloom | light a lamp nobody has seen lit | a flower that opens for one night | flashlights and colored glass |
 | **Dead Heat** | **name who knocked out a columnist, with what, and when** | **the hotel's last ice melting** | **statements dealt between players, dusting for prints and matching them, developing film on a hot night, reading a typewriter ribbon, a typed report naming who, what and when** |
 
 It is the first **deduction** map: nothing is opened with a code, and the last puzzle is an
@@ -45,7 +45,7 @@ the ice machine in the ground-floor corridor died just before one.
 
 At 1:32 a.m. Nora Whitaker arrived on the late train to surprise her husband, **Lyle Whitaker**,
 who writes the *Keyhole* gossip column for the Bay City Star. She found him on the floor of Room
-104, out cold. He's at St Vincent's now with a bump on the back of his head, asking for a
+104, out cold. He's at St. Vincent's now with a bump on the back of his head, asking for a
 typewriter. He remembers nothing after half past twelve.
 
 The Corvina's house detective is off sick, so the manager called your agency. **Lieutenant Ruiz**
@@ -78,9 +78,9 @@ car, where his driver was waiting.
 
 | | Who | Why they look guilty | Why they didn't do it |
 | --- | --- | --- | --- |
-| **Teddy Vance** | the bellhop | his prints are on the ice pick; Whitaker caught him pocketing tips meant for the band | He took ice up at 12:28, then was at the desk with the clerk from 12:40, carrying Mr Pell's bags at 12:44 (the register, in the clerk's hand, initialled T.V.). |
-| **Harold Bloom** | the night clerk | knew everyone's room; Whitaker had been threatening to tell the manager about his card games | He wrote in the register at 12:44 and 12:45, and Teddy and Mr Pell were with him. |
-| **Vivian Hale** | the singer, Room 106 | her lipstick and her prints are on a glass in 104; Whitaker had a photo of her secret wedding | Whitaker's own photo shows her at the ice machine at 12:41, with Mrs Ortiz; Mrs Ortiz says they stayed there together until one. |
+| **Teddy Vance** | the bellhop | his prints are on the ice pick; Whitaker caught him pocketing tips meant for the band | He took ice up at 12:28, then was at the desk with the clerk from 12:40, carrying Mr. Pell's bags at 12:44 (the register, in the clerk's hand, initialled T.V.). |
+| **Harold Bloom** | the night clerk | knew everyone's room; Whitaker had been threatening to tell the manager about his card games | He wrote in the register at 12:44 and 12:45, and Teddy and Mr. Pell were with him. |
+| **Vivian Hale** | the singer, Room 106 | her lipstick and her prints are on a glass in 104; Whitaker had a photo of her secret wedding | Whitaker's own photo shows her at the ice machine at 12:41, with Mrs. Ortiz; Mrs. Ortiz says they stayed there together until one. |
 | **Nora Whitaker** | the wife | her prints on the pill bottle; she inherits the column's money | The register: she checked in at 1:32 off the late train. |
 | **Rupert Crane** | the councilman, Room 102 | his prints on the champagne bottle, though he swears he never set foot in 104; his R.C. cufflink under the bed; the room-service log sent *his* champagne to 104; the typewriter ribbon and the ledger name **R.C.**; his driver saw him leave by the alley at 12:55 in a hurry, wiping his hands | |
 
@@ -88,11 +88,11 @@ car, where his driver was waiting.
 
 | | Ruled out by |
 | --- | --- |
-| the revolver | Whitaker's own, in the nightstand: six in the cylinder, not fired, only his prints. Dr Pratt: he wasn't shot. |
-| the ice pick | in the ice bucket, Teddy's prints (he chipped the ice). Dr Pratt: no puncture. |
-| the curtain cord | still tied back, and dusty all along. Dr Pratt: no marks on his neck. |
-| the sleeping pills | the bottle's full count is on the label and it's all there; Dr Pratt: he wasn't drugged. |
-| the champagne bottle | unopened, and round. Dr Pratt: the bump has a hard, **square** corner. |
+| the revolver | Whitaker's own, in the nightstand: six in the cylinder, not fired, only his prints. Dr. Pratt: he wasn't shot. |
+| the ice pick | in the ice bucket, Teddy's prints (he chipped the ice). Dr. Pratt: no puncture. |
+| the curtain cord | still tied back, and dusty all along. Dr. Pratt: no marks on his neck. |
+| the sleeping pills | the bottle's full count is on the label and it's all there; Dr. Pratt: he wasn't drugged. |
+| the champagne bottle | unopened, and round. Dr. Pratt: the bump has a hard, **square** corner. |
 | **the brass desk lamp** | a heavy square base; **wiped clean**, not even Whitaker's own prints on his own desk lamp, and it's been set back crooked, its shade dented. |
 
 ### The time
@@ -105,7 +105,7 @@ The report takes a time between 11:00 p.m. and 2:00 a.m., in quarter hours.
   he was still on his feet then.
 - The register: *"12:10 lights dipped (the heat)"* and *"12:45 lights dipped again, ice machine
   quit for good"*.
-- Mrs Ortiz (a statement): the crash from 104 came *"the very moment the lights dipped, the second
+- Mrs. Ortiz (a statement): the crash from 104 came *"the very moment the lights dipped, the second
   time; the first time I was still in bed"*. She and Vivian went to the ice machine at half past.
 - Crane's driver (a statement): the boss came out of the alley door at **12:55**.
 - Nora found him at **1:32**.
@@ -136,13 +136,13 @@ read them out (voice or chat). The eight:
 | | | What matters |
 | --- | --- | --- |
 | Teddy Vance | bellhop | took ice to 104 at 12:28, chipped it with the pick; Whitaker alone, "expecting company"; at the desk with Harold from 12:40 |
-| Harold Bloom | night clerk | Teddy with him from 12:40 till after one; checked in Mr Pell at 12:44; nobody came through the lobby to the rooms after 12:30 except Mr Pell (so it was someone already inside) |
-| Vivian Hale | singer | had a drink in 104 at midnight ("my lipstick's on that glass, I won't lie"), left at quarter past; went to the ice machine at half past with Mrs Ortiz |
+| Harold Bloom | night clerk | Teddy with him from 12:40 till after one; checked in Mr. Pell at 12:44; nobody came through the lobby to the rooms after 12:30 except Mr. Pell (so it was someone already inside) |
+| Vivian Hale | singer | had a drink in 104 at midnight ("my lipstick's on that glass, I won't lie"), left at quarter past; went to the ice machine at half past with Mrs. Ortiz |
 | Inés Ortiz | guest, Room 101 | at the ice machine with Vivian from 12:30 till one; the crash came as the lights dipped the second time |
 | Nora Whitaker | the wife | the late train, a cab, checked in at 1:32 and found him; "his heart pills, I packed them myself" |
 | Rupert Crane | councilman | "I never set foot in that man's room. I was in 102 all night with the radio on." |
 | Sal Moretti | Crane's driver | waiting in the alley from midnight; the boss came out of the alley door at five to one, in a hurry, wiping his hands on his handkerchief, said drive |
-| Dr Amos Pratt | hotel doctor | one blow to the back of the head from something heavy with a hard square corner; no puncture, no rope marks, not shot, not drugged |
+| Dr. Amos Pratt | hotel doctor | one blow to the back of the head from something heavy with a hard square corner; no puncture, no rope marks, not shot, not drugged |
 
 ### 2 · Prints
 
@@ -191,7 +191,7 @@ a thermometer clipped in the developer, and the photographer's chart pinned up:
 The thermometer reads **80°F** (the hottest night of the year): 12 degrees over, six half
 minutes off, so **6 minutes** in the developer, then stop, then fix. Set the three times and develop:
 
-- Too long: *"the negatives come out nearly black"*. Too short: *"thin and grey, nothing to print"*.
+- Too long: *"the negatives come out nearly black"*. Too short: *"thin and gray, nothing to print"*.
   Fixer too short: *"the prints go milky as you watch"*. Then you load the spare roll, which takes
   20 seconds.
 
@@ -201,7 +201,7 @@ Four prints hang on the line (and go in the casebook):
    Whitaker's hand: *R.C. & friend, Del Oro, July*.
 2. Vivian in a wedding veil beside a bandleader. *V.H. married? since when?*
 3. Teddy pocketing a tip jar. *T.V. the band's tips*.
-4. The corridor from 104's doorway: Vivian and Mrs Ortiz thumping the ice machine, the clock above
+4. The corridor from 104's doorway: Vivian and Mrs. Ortiz thumping the ice machine, the clock above
    it at **12:41**, the brass 104 on the door frame at the edge of the picture.
 
 ### 4 · The hotel safe
@@ -256,7 +256,7 @@ who, what, when. The end card counts them.
 
 ## The map
 
-Units are metres. +x east, +z south, y up. One ground floor, 3.6 m ceilings.
+Units are meters. +x east, +z south, y up. One ground floor, 3.6 m ceilings.
 
 | Place | Extent | Notes |
 | --- | --- | --- |
@@ -279,9 +279,9 @@ a chalkboard of times, a jazz club in the rain) and was thrown away.
 | Drawn In | a desk lamp, drawings | The lamp is evidence, not a light source; nothing is measured or drawn. |
 | Paper Moon | a clock you read | The clocks here are testimony (a planted clock, a clock in a photo); nothing is set. No mirror text, no letters to deliver. |
 | Hollow Pine | a timetable, a ledger, a split start | No timetable (the late train is only mentioned). The ledger is read, not used to weigh anything. Shared start. Summer heat, not a blizzard. |
-| Ink & Tide | doing steps in the right order (the print relay), reading pictures | The darkroom is a calculation (a time corrected for heat), and the trays' order is printed on the chart; the photos are evidence, not picture puzzles. No colour at all, no bells. |
+| Ink & Tide | doing steps in the right order (the print relay), reading pictures | The darkroom is a calculation (a time corrected for heat), and the trays' order is printed on the chart; the photos are evidence, not picture puzzles. No color at all, no bells. |
 | Small Hours | photographs, a film | Gran's album is a reference book of places; here photos are developed by the players and serve as alibis. No toys, no machines, no trains. |
-| Nightbloom | night, a red light, a weather-heavy 20th-century setting | Not dark (the rooms are lit, stripes from blinds); the darkroom's safelight reveals nothing. A dry heatwave, not rain. No torches, no glass. |
+| Nightbloom | night, a red light, a weather-heavy 20th-century setting | Not dark (the rooms are lit, stripes from blinds); the darkroom's safelight reveals nothing. A dry heatwave, not rain. No flashlights, no glass. |
 
 New to the game: per-player private information, fingerprint dusting and matching, darkroom
 developing, a typewriter ribbon, a timer that is ice melting, a deduction answer instead of a lock,
@@ -290,7 +290,7 @@ the first map with no codes, the first hotel, the first player range of 2 to 4.
 ## Building notes
 
 - The look: `noir` (page theme in `client/looks/noir.css`, Special Elite and Oswald), black and
-  white everything (the renderer adds a grey-scale pass, so even the players' colours are greys and
+  white everything (the renderer adds a gray-scale pass, so even the players' colors are grays and
   the darkroom's safelight is the one deep tone), venetian-blind spotlights with a canvas `map`,
   dust in the air. Players are blobs in fedoras, told apart by tone and hatband.
 - Statements are dealt by the host (the order players joined); the state carries only the deal

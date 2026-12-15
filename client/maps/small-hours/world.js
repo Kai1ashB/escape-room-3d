@@ -1,15 +1,15 @@
 // Small Hours' world: Juno's bedroom at the size of a clay figure (one unit is about 12 cm of
 // the real room, so the desk is a cliff and the dolls' house is a house), built in polished
-// modelling clay. Pure geometry: client.js brings it to life from the room state.
+// modeling clay. Pure geometry: client.js brings it to life from the room state.
 // Coordinates: x east, y up, z south; yaw 0 looks north (-z), at the window.
 //
 //   the desk        north-west, top at 6 (the lamp, Pip, the tin, the zoetrope, the sugar press)
-//   the Goods Lift  the desk's south-east corner, floor to desk top
+//   the Freight Elevator  the desk's south-east corner, floor to desk top
 //   the marble run  the west wall, from the desk's edge down to Run's End
 //   the bookshelf   the west wall, south (Gran's album on the bottom shelf)
 //   the railway     across the rug: Run's End, the points, tunnel and bridge, the lighthouse,
 //                   the Toy Box siding and Gull Cottage's siding
-//   Gull Cottage    against the south wall: kitchen and parlour, bedroom, attic; a waterwheel
+//   Gull Cottage    against the south wall: kitchen and parlor, bedroom, attic; a waterwheel
 //   the bed         north-east, top at 4 (Juno asleep); the window and its sill above the radiator
 //   the chest       at the foot of the bed; a groove runs to it from the cottage
 import * as THREE from 'three';
@@ -269,8 +269,8 @@ export function buildWorld() {
     // drawers under the north end, with bead handles
     slab([D.x0 + 0.1, 2.2, D.z0 + 0.1], [D.x1 - 0.2, D.top - 0.5, D.z0 + 3.4], '#ffe7ef', { r: 0.2 });
     for (const y of [2.9, 4.4]) { deco([D.x1 - 0.3, y - 0.55, D.z0 + 0.4], [D.x1 - 0.1, y + 0.55, D.z0 + 3.1], '#ffd2e0', { r: 0.12 }); ball(0.18, '#7f70ff', [D.x1 - 0.05, y, D.z0 + 1.75]); }
-    // an invisible fence round the desk's open edges: it's a cliff. The gate over the lift
-    // goes once the lift's code is in.
+    // an invisible fence round the desk's open edges: it's a cliff. The gate over the elevator
+    // goes once the elevator's code is in.
     blocker([D.x1 - 0.1, D.top, D.z0], [D.x1 + 0.1, D.top + 1.5, LIFT.z0]);
     blocker([D.x0, D.top, D.z1 - 0.1], [D.x1 + 0.1, D.top + 1.5, D.z1 + 0.1]);
     m.liftGate = blocker([D.x1 - 0.1, D.top, LIFT.z0], [D.x1 + 0.1, D.top + 1.5, LIFT.z1]);
@@ -338,7 +338,7 @@ export function buildWorld() {
     });
     hitBox([-13.6, D.top, -11.2], [-10.9, D.top + 0.6, -9.9], 'zoetrope');
 
-    // Gran's sweet-shop sugar press, its tray, the sugar jar and three lumps of clay
+    // Gran's candy-store sugar press, its tray, the sugar jar and three lumps of clay
     const px = -15.3, pz = -6.6;
     m.press = add(new THREE.Group()); m.press.position.set(px, D.top, pz);
     slab([-0.75, 0, -0.75], [0.75, 1.0, 0.75], '#77d9ac', { r: 0.25, parent: m.press, collider: false });
@@ -346,7 +346,7 @@ export function buildWorld() {
     m.pressLid = add(new THREE.Group(), m.press); m.pressLid.position.set(-0.75, 1.15, 0);
     slab([0, 0, -0.7], [1.5, 0.22, 0.7], '#ff8fb8', { r: 0.1, parent: m.pressLid, collider: false });
     ball(0.16, '#ffd25e', [1.35, 0.3, 0], null, m.pressLid);
-    sheet(1.2, 0.55, [0.76, 0.55, 0], [0, Math.PI / 2, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, w, h); write(g, 'GRAN\'S SWEET-SHOP', w / 2, h * 0.45, { size: 30, weight: 700, align: 'center', color: PAL.berry, max: w * 0.92 }); write(g, 'lump in · sugar in · lid down', w / 2, h * 0.8, { size: 20, align: 'center', max: w * 0.92 }); }, { parent: m.press, ppm: 220 });
+    sheet(1.2, 0.55, [0.76, 0.55, 0], [0, Math.PI / 2, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, w, h); write(g, 'GRAN\'S CANDY STORE', w / 2, h * 0.45, { size: 30, weight: 700, align: 'center', color: PAL.berry, max: w * 0.92 }); write(g, 'lump in · sugar in · lid down', w / 2, h * 0.8, { size: 20, align: 'center', max: w * 0.92 }); }, { parent: m.press, ppm: 220 });
     blocker([px - 0.75, D.top, pz - 0.75], [px + 0.75, D.top + 1.15, pz + 0.75]);
     hitBox([px - 0.8, D.top, pz - 0.8], [px + 0.8, D.top + 1.8, pz + 0.8], 'press');
     anchor('press', [px, D.top + 1.17, pz]);
@@ -388,7 +388,7 @@ export function buildWorld() {
     hitBox([ROOM.x0 + 0.1, 8.2, -12.4], [ROOM.x0 + 1.4, 11.2, -8.8], 'railway');
   }
 
-  // ---------- The Goods Lift (the desk's south-east corner) ----------
+  // ---------- The Freight Elevator (the desk's south-east corner) ----------
   {
     const L = LIFT, cx = (L.x0 + L.x1) / 2, cz = (L.z0 + L.z1) / 2;
     for (const [x, z] of [[L.x0 - 0.15, L.z0 - 0.15], [L.x1 + 0.15, L.z0 - 0.15], [L.x0 - 0.15, L.z1 + 0.15], [L.x1 + 0.15, L.z1 + 0.15]]) {
@@ -504,7 +504,7 @@ export function buildWorld() {
     slab([B.x0, 0, B.z1 - 0.3], [B.x1, B.h, B.z1], '#ffffff', { r: 0.12 });
     deco([B.x0, 0, B.z0], [B.x0 + 0.2, B.h, B.z1], '#ffe6ee', { r: 0.05 });
     for (const y of [0, 3.6, 7.2, 10.8, 14.1]) slab([B.x0, y, B.z0], [B.x1, y + 0.3, B.z1], '#ffffff', { r: 0.1 });
-    // books in candy colours, some leaning
+    // books in candy colors, some leaning
     const rr = (i) => ((i * 9301 + 49297) % 233280) / 233280;
     let n = 0;
     for (const y of [3.9, 7.5, 11.1]) {
@@ -674,7 +674,7 @@ export function buildWorld() {
     slab([C.x1, 0, C.z0], [C.x1 + 0.25, C.eaves, 12.4], wallC);
     slab([C.x1, 0, 13.6], [C.x1 + 0.25, C.eaves, C.z1], wallC);
     slab([C.x1, 2.6, 12.4], [C.x1 + 0.25, C.eaves, 13.6], wallC);
-    // the parlour/kitchen wall, with an archway at the front
+    // the parlor/kitchen wall, with an archway at the front
     slab([3.9, C.ground, 11.2], [4.1, C.first - 0.2, C.z1], '#ffe6ee');
     // gables and the roof (a ceiling collider keeps heads inside the attic)
     const gable = new THREE.Shape([S([C.z0, C.eaves]), S([C.z1, C.eaves]), S([(C.z0 + C.z1) / 2, C.ridge])]);
@@ -714,7 +714,7 @@ export function buildWorld() {
     deco([7.25, C.first + 0.2, 11.2], [7.35, C.first + 1.0, 12.0], '#ffb347', { r: 0.05 });
     slab([7.3, C.ground, 9.9], [7.95, C.ground + 1.5, 11.3], '#6d6480', { r: 0.12 });
     for (const z of [10.3, 10.9]) mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 14), '#3d2b4f', [7.6, C.ground + 1.53, z]);
-    // the parlour: a rug, an armchair, the music box on a little table
+    // the parlor: a rug, an armchair, the music box on a little table
     deco([0.6, C.ground, 10.0], [3.4, C.ground + 0.04, 12.8], '#cdbfff', { r: 0.02, shadow: false });
     slab([0.4, C.ground, 12.6], [1.6, C.ground + 1.0, 13.8], '#ff8fb8', { r: 0.3 });
     slab([2.2, C.ground, 12.4], [3.4, C.ground + 0.9, 13.4], '#ffd25e', { r: 0.15 });
@@ -840,7 +840,7 @@ export function buildWorld() {
     hitBox([7.6, 4.2, -13.6], [9.4, 5.8, -12.0], 'clock');
   }
 
-  // ---------- The chest (Gran's sea chest), Mum's note, the latch ----------
+  // ---------- The chest (Gran's sea chest), Mom's note, the latch ----------
   {
     const C = CHEST;
     const T = 0.3;
@@ -880,8 +880,8 @@ export function buildWorld() {
     m.latch = add(new THREE.Group()); m.latch.position.set(13.4, 0, C.z1 + 0.05);
     mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.16, 20), '#ffd25e', [0, 0.45, 0.35], [0, 0, 0], m.latch);
     deco([-0.25, 0.6, -0.05], [0.25, 2.2, 0.12], '#ffd25e', { r: 0.08, parent: m.latch });
-    // Mum's note, taped on the front (north)
-    sheet(2.4, 1.4, [13.4, 2.3, C.z0 - 0.03], [0, Math.PI, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.mum], hand: true, size: 30, color: '#fffdf2' }), { ppm: 180 });
+    // Mom's note, taped on the front (north)
+    sheet(2.4, 1.4, [13.4, 2.3, C.z0 - 0.03], [0, Math.PI, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.mom], hand: true, size: 30, color: '#fffdf2' }), { ppm: 180 });
     hitBox([C.x0, 0, C.z0 - 0.8], [C.x1, C.h + 0.8, C.z1 + 0.8], 'chest');
     // inside: where Pip is set down, and the way out (onto the bed)
     for (const [x, z] of [[13.4, 3.0], [12.2, 2.4], [14.6, 2.4], [11.6, 3.4], [15.2, 3.4]]) anchor('chest', [x, C.floor + 0.25, z], [0, Math.PI, 0]);
@@ -966,7 +966,7 @@ export function makeItem(id) {
   const hit = (w, h, d, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HIDDEN); o.position.y = y; g.add(o); };
   switch (id) {
     case 'pip': {
-      // an old clay sailor: a white body gone grey at the knees, a blue collar, a little hat, a crack
+      // an old clay sailor: a white body gone gray at the knees, a blue collar, a little hat, a crack
       const body = add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.26, 0.12], [0.27, 0.4], [0.24, 0.62], [0.2, 0.75], [0.1, 0.83], [0, 0.85]].map(([r, y]) => new THREE.Vector2(r, y)), 24), clayMat('#f3eee6')));
       void body;
       cyl(0.27, 0.27, 0.12, '#4a7fd0', [0, 0.5, 0]);
@@ -1022,7 +1022,7 @@ export function makeItem(id) {
       break;
     }
     case 'bed': rbox([1.0, 0.3, 1.6], '#7cc4ff', [0, 0.35, 0]); rbox([0.9, 0.16, 0.38], '#ffffff', [0, 0.56, -0.55]); rbox([1.04, 0.9, 0.1], '#c4844a', [0, 0.45, -0.82]); rbox([1.04, 0.6, 0.1], '#c4844a', [0, 0.3, 0.82]); hit(1.1, 1.0, 1.8, 0.45); break;
-    case 'cot': {
+    case 'crib': {
       rbox([0.9, 0.1, 1.2], '#ffe1ea', [0, 0.25, 0]);
       for (let i = 0; i <= 6; i++) for (const s of [-1, 1]) cyl(0.025, 0.025, 0.7, '#ffffff', [-0.42 + i * 0.14, 0.5, s * 0.58]);
       for (const s of [-1, 1]) rbox([0.92, 0.06, 0.06], '#ff8fb8', [0, 0.86, s * 0.58], 0.02);
@@ -1035,5 +1035,5 @@ export function makeItem(id) {
   }
   return g;
 }
-export const PIECE_IDS = ['trunk', 'horse', 'bed', 'cot', 'table', 'dresser'];
+export const PIECE_IDS = ['trunk', 'horse', 'bed', 'crib', 'table', 'dresser'];
 void SPOTS; void ROOMS;
