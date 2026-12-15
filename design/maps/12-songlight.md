@@ -101,7 +101,8 @@ it, once the lab is lit):
 | Lantern, the moon jelly | by the ladder | hum to her | for good, and she follows whoever woke her |
 
 Lantern is the one light you can bring with you: she drifts after whoever hummed to her, slowly,
-and lights whatever is near her.
+and lights whatever is near her. Humming to anemones that are still glowing starts their 30
+seconds over, and the prompt shows how long they have left.
 
 ### 1 · Light the lab (both, about 5 min)
 
