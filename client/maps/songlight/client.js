@@ -367,7 +367,7 @@ export function createMap(ctx) {
         return ctx.toast(p.plugged ? 'The brittle stars glow all the way up the mast, and the hydrophone sits in its socket.' : 'The brittle stars glow green all the way up the mast. There\'s a yellow socket at waist height, empty.', 5000);
       }
       case 'beds': if (inside()) return; return act('stir');
-      case 'gus': return ctx.toast('Gus the grouper, as big as a armchair, looks at you with enormous, friendly eyes. He doesn\'t look a bit sorry about the intake.', 5000);
+      case 'gus': return ctx.toast('Gus the grouper, as big as an armchair, looks at you with enormous, friendly eyes. He doesn\'t look a bit sorry about the intake.', 5000);
     }
   }
   function hum(who) {
