@@ -35,7 +35,7 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Nightbloom with teams of 2, of 4 and of 6 to 8: time each act, check the 9/10 rating and that the panes and the kiln's beams are easy enough to line up.
 - [x] **Ninth map: Dead Heat** (2 to 4 players, difficulty 6/10, about 45 minutes), a 1951 hotel whodunit: name the culprit, the weapon and the time, in the Film Noir look. Design in `design/maps/09-dead-heat.md`.
 - [ ] Playtest Dead Heat with 2, 3 and 4 detectives: check the statements split fairly and the 6/10 rating.
-- [x] **Tenth map: The Vanishing Act** (3 to 6 players, difficulty 7.5/10, about 48 minutes), a 1929 magic show seen from underneath: the volunteers bring off Mirabel's vanishing act themselves, in the Art Deco Gilt look. Design in `design/maps/10-the-vanishing-act.md`.
+- [x] **Tenth map: The Vanishing Act** (3 to 6 players, difficulty 7.5/10, about 48 minutes), a 1931 London matinee magic show seen from underneath: the volunteers bring off Mirabel's vanishing act themselves, in the Art Deco Gilt look. Design in `design/maps/10-the-vanishing-act.md`.
 - [ ] Playtest The Vanishing Act with 3, 4 and 6 volunteers: time the 12 tricks, check the trunks and the star picture are fair, and the 7.5/10 rating.
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
