@@ -261,7 +261,7 @@ export function createMap(ctx) {
       }
       case 'anemones': {
         const k = u.who;
-        if (lit(p, k, hostNow())) return `${cap(CREATURES[k].name)}, glowing`;
+        if (lit(p, k, hostNow())) return `E · Hum again to ${CREATURES[k].name} (glowing ${Math.ceil(Math.max(0, p.glow[k] - hostNow()) / 1000)}s more)`;
         return `E · Hum to ${CREATURES[k].name}`;
       }
       case 'lantern': {
