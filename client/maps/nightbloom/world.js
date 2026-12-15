@@ -1107,7 +1107,7 @@ function buildLantern(M) {
   const crown = mesh(new THREE.ConeGeometry(R * 0.9, 0.4, 8), M.brass, [0, hh / 2 + 0.2, 0], [0, Math.PI / 8, 0]);
   L.add(crown);
   L.add(mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), M.brass, [0, hh / 2 + 0.46, 0]));
-  const crownHit = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+  const crownHit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
   crownHit.position.set(0, hh / 2 + 0.35, 0);
   L.add(crownHit);
   // N on the top bar
@@ -1118,7 +1118,7 @@ function buildLantern(M) {
   // the gaps: an empty frame you can aim at; a wing set in one shows there
   for (const pt of COMPASS) {
     const d = pointDir(pt);
-    const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.5, hh * 0.85), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+    const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.5, hh * 0.6), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
     slot.position.copy(d.clone().multiplyScalar(R * 0.9));
     slot.lookAt(d.clone().multiplyScalar(R * 2));
     const letter = drawing(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, pt, w / 2, h * 0.7, { font: DISPLAY, size: 34, align: 'center', color: PAL.brass }); });

@@ -503,6 +503,7 @@ export function createMap(ctx) {
         if (p.lantern.set) return p.lantern.lit ? 'The Lantern is burning. Wind it up to the dome!' : 'E · Strike one of Ines\'s matches and light the burner';
         if (held?.startsWith('wing-')) return w ? `${u.point}: ${itemName(w)} is in this gap` : `E · Set ${itemName(held)} in the ${u.point} gap`;
         if (w) return held ? `Hands full (${itemName(held)})` : `E · Take ${itemName(w)} out of the ${u.point} gap`;
+        if (!held && p.items['wing-8'] === 'crown') return 'E · Reach up to the crown and take Wing VIII';
         return `The ${u.point} gap (${COMPASS_NAMES[u.point]})`;
       }
       case 'crown':
@@ -514,7 +515,9 @@ export function createMap(ctx) {
         if (p.lantern.lit) return 'The burner is lit';
         return 'E · Strike one of Ines\'s matches and light the burner';
       }
-      case 'lantern': return p.lantern.at === 'down' ? 'The Moth Lantern' : 'The Moth Lantern, up in the dark';
+      case 'lantern':
+        if (p.lantern.at === 'down' && !held && p.items['wing-8'] === 'crown') return 'E · Reach up to the crown and take Wing VIII';
+        return p.lantern.at === 'down' ? 'The Moth Lantern' : 'The Moth Lantern, up in the dark';
     }
     return '';
   }
@@ -646,11 +649,14 @@ export function createMap(ctx) {
         if (held?.startsWith('wing-')) return act('slot', { point: u.point });
         if (w && !held) return act('take', { item: w });
         if (held) return ctx.toast(REASONS['wrong-item']);
+        if (p.items['wing-8'] === 'crown') return act('take', { item: 'wing-8' });
         return ctx.toast(`The ${COMPASS_NAMES[u.point]} gap. A wing goes here.`);
       }
       case 'crown': if (p.items['wing-8'] === 'crown' && p.lantern.at === 'down') return act('take', { item: 'wing-8' }); return undefined;
       case 'burner': return p.lantern.lit ? undefined : act('light');
-      case 'lantern': return ctx.toast(p.lantern.at === 'down' ? 'The Moth Lantern: eight gaps in a brass frame, the top bar marked N, a burner inside.' : REASONS['out-of-reach'], 4500);
+      case 'lantern':
+        if (p.lantern.at === 'down' && !held && p.items['wing-8'] === 'crown') return act('take', { item: 'wing-8' });
+        return ctx.toast(p.lantern.at === 'down' ? 'The Moth Lantern: eight gaps in a brass frame, the top bar marked N, a burner inside.' : REASONS['out-of-reach'], 4500);
     }
     return undefined;
   }
