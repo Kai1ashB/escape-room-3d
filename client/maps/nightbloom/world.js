@@ -216,9 +216,20 @@ export function buildWorld() {
     for (const s of [-1, 1]) {
       add(box([-H, W - 0.4, s * H - 0.25], [H, W, s * H + 0.25], M.verd));
       add(box([s * H - 0.25, W - 0.4, -H], [s * H + 0.25, W, H], M.verd));
-      add(box([-H, 1.35, s * H - 0.12], [H, 1.5, s * H + 0.12], M.brass));
-      add(box([s * H - 0.12, 1.35, -H], [s * H + 0.12, 1.5, H], M.brass));
     }
+    // a satin brass band round the walls at waist height, broken at every doorway it would cross
+    const bandMat = std('#a57a2e', { metalness: 0.45, roughness: 0.6 });
+    const bandRun = (axis, fixed, gaps) => {
+      let a = -H;
+      for (const [g0, g1] of [...gaps, [H, H]]) {
+        if (g0 > a + 0.01) add(box(axis === 'x' ? [a, 1.35, fixed - 0.12] : [fixed - 0.12, 1.35, a], axis === 'x' ? [g0, 1.5, fixed + 0.12] : [fixed + 0.12, 1.5, g0], bandMat));
+        a = g1;
+      }
+    };
+    bandRun('x', H, [[ARCH.a0, ARCH.a1]]);
+    bandRun('x', -H, [[4.8, 6.6]]);
+    bandRun('z', -H, [[-1.5, 1.5]]);
+    bandRun('z', H, [[-1.5, 1.5]]);
     // the arch's frame: two iron columns and a brass whiplash over the top
     for (const x of [ARCH.a0, ARCH.a1]) add(mesh(new THREE.CylinderGeometry(0.16, 0.2, ARCH.y1, 12), M.verd, [x, ARCH.y1 / 2, H]));
     const curve = new THREE.CatmullRomCurve3([[-2.6, 4.6], [-1.6, 5.3], [0, 5.0], [1.2, 5.5], [2.6, 4.6]].map(([x, y]) => new THREE.Vector3(x, y, H - 0.05)));
@@ -536,7 +547,12 @@ export function buildWorld() {
       add(box([HATCH.x0, CELLAR.floor, z0], [HATCH.x1, top - 0.05, z1], M.brick, { tile: 1.5 }));
     }
     // a rail in the opening so nobody walks off the sides into the dark
-    for (const x of [HATCH.x0 - 0.04, HATCH.x1 + 0.04]) add(box([x - 0.03, 0.85, HATCH.z0], [x + 0.03, 0.9, HATCH.z1], M.brass));
+    // (on iron posts, and solid: it used to float there and could be walked through)
+    for (const x of [HATCH.x0 - 0.04, HATCH.x1 + 0.04]) {
+      add(box([x - 0.03, 0.85, HATCH.z0], [x + 0.03, 0.9, HATCH.z1], M.brass));
+      for (const z of [HATCH.z0 + 0.03, (HATCH.z0 + HATCH.z1) / 2, HATCH.z1 - 0.03]) add(box([x - 0.025, 0, z - 0.025], [x + 0.025, 0.85, z + 0.025], M.iron));
+      solid([x - 0.05, 0, HATCH.z0], [x + 0.05, 0.9, HATCH.z1]);
+    }
   }
 
   // ================= The Boiler Cellar =================
