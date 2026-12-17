@@ -7,7 +7,7 @@ import {
   DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, MATCH_RETRY_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
 } from '../client/maps/dead-heat/data.js';
 import * as THREE from 'three';
-import { addClickTarget, DARKROOM_DOOR } from '../client/maps/dead-heat/world.js';
+import { addClickTarget, DARKROOM_DOOR, wallSpans, CORR, DOOR_104, DARK } from '../client/maps/dead-heat/world.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
 function setup(n = 2, t0 = 1000) {
@@ -42,6 +42,18 @@ test('the answer is one of the choices, and every choice list is complete', () =
 test('the darkroom door and wall opening share a wide, centered passage', () => {
   assert.equal(DARKROOM_DOOR.x0, -DARKROOM_DOOR.x1);
   assert.equal(DARKROOM_DOOR.x1 - DARKROOM_DOOR.x0, 1.5);
+});
+
+test('wall trim spans stop at corridor ends and leave the room and darkroom doorways clear', () => {
+  assert.deepEqual(wallSpans(DARK.x0, DARK.x1, [[DARKROOM_DOOR.x0, DARKROOM_DOOR.x1]]), [
+    [DARK.x0, DARKROOM_DOOR.x0],
+    [DARKROOM_DOOR.x1, DARK.x1],
+  ]);
+  assert.deepEqual(wallSpans(CORR.z0, 4, [[DOOR_104.z0, DOOR_104.z1]]), [
+    [CORR.z0, DOOR_104.z0],
+    [DOOR_104.z1, 4],
+  ]);
+  assert.deepEqual(wallSpans(0, 4, [[-2, 1], [3, 5]]), [[1, 3]]);
 });
 
 test('small Dead Heat targets receive a transparent enlarged hit area', () => {

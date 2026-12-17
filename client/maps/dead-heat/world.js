@@ -40,6 +40,19 @@ export const SPOTS = {
   lamp: [7.55, 0.82, -9.0],
 };
 
+export function wallSpans(a, b, gaps = []) {
+  const spans = [];
+  let start = a;
+  for (const [g0, g1] of [...gaps].sort((x, y) => x[0] - y[0])) {
+    const from = Math.min(b, Math.max(start, g0));
+    const to = Math.min(b, Math.max(from, g1));
+    if (from > start) spans.push([start, from]);
+    start = Math.max(start, to);
+  }
+  if (start < b) spans.push([start, b]);
+  return spans;
+}
+
 export function addClickTarget(mesh, interactables) {
   if (!mesh.isMesh || !mesh.geometry || !mesh.parent) return null;
   mesh.geometry.computeBoundingSphere();
@@ -132,9 +145,9 @@ export function buildWorld() {
     return add(o, parent);
   };
   const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw()).catch(() => {}); return t; };
-  const sign = (w, h, opts, pos, rotY = 0, px = 512) => {
+  const sign = (w, h, opts, pos, rotY = 0, px = 512, parent = root) => {
     const t = tex(px, Math.round((px * h) / w), (c, cw, ch) => drawSign(c, cw, ch, opts));
-    const o = plane(w, h, new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), pos, rotY);
+    const o = plane(w, h, new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), pos, rotY, parent);
     o.userData.tex = t;
     return o;
   };
@@ -156,8 +169,10 @@ export function buildWorld() {
     // a dark dado rail and skirting along both faces
     for (const side of [-1, 1]) {
       const o = WT / 2 + 0.012;
-      if (axis === 'x') { deco([a, 0.95, fixed + side * o - 0.012], [b, 1.0, fixed + side * o + 0.012], M.dado, false); deco([a, 0, fixed + side * o - 0.015], [b, 0.14, fixed + side * o + 0.015], M.dado, false); }
-      else { deco([fixed + side * o - 0.012, 0.95, a], [fixed + side * o + 0.012, 1.0, b], M.dado, false); deco([fixed + side * o - 0.015, 0, a], [fixed + side * o + 0.015, 0.14, b], M.dado, false); }
+      for (const [p, q] of wallSpans(a, b, gaps)) {
+        if (axis === 'x') { deco([p, 0.95, fixed + side * o - 0.012], [q, 1.0, fixed + side * o + 0.012], M.dado, false); deco([p, 0, fixed + side * o - 0.015], [q, 0.14, fixed + side * o + 0.015], M.dado, false); }
+        else { deco([fixed + side * o - 0.012, 0.95, p], [fixed + side * o + 0.012, 1.0, q], M.dado, false); deco([fixed + side * o - 0.015, 0, p], [fixed + side * o + 0.015, 0.14, q], M.dado, false); }
+      }
     }
   }
   const floor = (r, mat, tx = 1, ty = 1) => {
@@ -611,7 +626,7 @@ export function buildWorld() {
     root.remove(leaf); pivot.add(leaf); leaf.position.set(width / 2, DOOR_H / 2, 0);
     tag(leaf, 'darkroom-door');
     at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [width - 0.12, 1.0, 0.06], null, pivot);
-    sign(0.6, 0.22, { lines: [{ text: 'DARKROOM', size: 54, font: HEAD }, { text: 'KEEP DOOR SHUT', size: 26 }] }, [0, 1.75, CORR.z0 + WT / 2 + 0.06], 0, 256);
+    sign(0.6, 0.22, { lines: [{ text: 'DARKROOM', size: 54, font: HEAD }, { text: 'KEEP DOOR SHUT', size: 26 }] }, [width / 2, 1.75, 0.06], 0, 256, pivot);
     m.darkDoor = pivot;
     m.darkLeaf = leaf;
   }
