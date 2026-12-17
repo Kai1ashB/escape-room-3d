@@ -4,8 +4,10 @@ import { createRoom, addPlayer, removePlayer, interact, MAX_PLAYERS } from '../c
 import { info, createPuzzle, availableHints, skipTo, statementsOf, dealt, canRead, iceLeft, spawn } from '../client/maps/dead-heat/rules.js';
 import {
   SUSPECTS, WEAPONS, TIMES, ANSWER, STATEMENTS, SURFACES, SURFACE_IDS, MATCHABLE, PRINT_CARDS, DEVELOP, CHART, THERMOMETER,
-  DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
+  DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, MATCH_RETRY_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
 } from '../client/maps/dead-heat/data.js';
+import * as THREE from 'three';
+import { addClickTarget, DARKROOM_DOOR } from '../client/maps/dead-heat/world.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
 function setup(n = 2, t0 = 1000) {
@@ -37,22 +39,55 @@ test('the answer is one of the choices, and every choice list is complete', () =
   assert.equal(new Set(STATEMENTS.map((s) => s.id)).size, 8);
 });
 
+test('the darkroom door and wall opening share a wide, centered passage', () => {
+  assert.equal(DARKROOM_DOOR.x0, -DARKROOM_DOOR.x1);
+  assert.equal(DARKROOM_DOOR.x1 - DARKROOM_DOOR.x0, 1.5);
+});
+
+test('small Dead Heat targets receive a transparent enlarged hit area', () => {
+  const parent = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), new THREE.MeshBasicMaterial());
+  mesh.position.set(1, 2, 3);
+  mesh.userData = { id: 'surface', surface: 'glass' };
+  parent.add(mesh);
+  const interactables = [mesh];
+  const hit = addClickTarget(mesh, interactables);
+  assert.ok(hit);
+  assert.equal(hit.parent, parent);
+  assert.deepEqual(hit.userData, { id: 'surface', surface: 'glass', enlargedHitTarget: true });
+  assert.equal(hit.position.x, 1);
+  assert.equal(hit.material.opacity, 0);
+  assert.ok(hit.geometry.parameters.radius >= 0.2);
+  assert.equal(interactables.includes(hit), true);
+
+  const large = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  parent.add(large);
+  assert.equal(addClickTarget(large, interactables), null);
+});
+
 test('the clues that pin the answer are all in the game', () => {
   const all = JSON.stringify({ STATEMENTS, DOCS });
-  // the time: alive at 12:41, the lights dipped at 12:10 and 12:45, the crash at the second dip
+  // the time: only a quarter-hour between the last photo and the driver's 12:55 sighting
   assert.match(DOCS.register.lines.join(' '), /12:10\s+Lights dipped/);
-  assert.match(DOCS.register.lines.join(' '), /12:45\s+Lights dipped again/);
+  assert.match(DOCS.register.lines.join(' '), /lights dipped again/i);
+  assert.doesNotMatch(DOCS.register.lines.join(' '), /12:45/);
   assert.match(STATEMENTS.find((s) => s.id === 'ortiz').lines.join(' '), /lights dipped, the second time/);
   assert.match(DOCS.photos.lines.join(' '), /12:41/);
-  // the weapon: a square corner, and the lamp wiped clean
-  assert.match(STATEMENTS.find((s) => s.id === 'pratt').lines.join(' '), /square corner/);
+  assert.match(all, /five to one/);
+  assert.equal(TIMES.filter((t) => {
+    const [hour, minute] = t.match(/^(\d+):(\d+)/).slice(1).map(Number);
+    const minutes = 24 * 60 + (hour === 12 ? minute : hour * 60 + minute);
+    return minutes > 24 * 60 + 41 && minutes < 24 * 60 + 55;
+  }).length, 1);
+  assert.equal(ANSWER.time, '12:45 a.m.');
+  // the weapon: a flat-edged impact, and the lamp wiped clean
+  assert.match(STATEMENTS.find((s) => s.id === 'pratt').lines.join(' '), /flat-edged bruise/);
   assert.equal(SURFACES.lamp.clean, true);
-  // the culprit: his print on the bottle, R.C. on the ribbon and in the ledger, the cufflink
+  // the culprit: his print on the bottle and matching initials in the ribbon and ledger
   assert.equal(SURFACES.bottle.print, 'crane');
   assert.ok(RIBBON.startsWith('RCBYONE'));
   assert.match(DOCS.ledger.lines.join(' '), /R\.C\.\s+\$5,000/);
-  assert.match(DOCS.cufflink.lines.join(' '), /R\.C\./);
-  assert.match(all, /five to one/);
+  assert.doesNotMatch(DOCS.cufflink.lines.join(' '), /R\.C\./);
   // the darkroom sum: 9 minutes at 68°F, half a minute off per 2 degrees
   assert.equal(DEVELOP.dev, 9 - ((THERMOMETER - 68) / 2) * 0.5);
   assert.ok(CHART.rows.some(([f, t]) => f === 'Pan 400' && t === '9 min'));
@@ -108,14 +143,21 @@ test('prints: a brush each, dust, then match against the cards', () => {
   no(go('p1', 'match', { surface: 'bottle', who: 'crane' }), 'not-dusted');
   assert.equal(ok(go('p0', 'dust', { surface: 'bottle' })).fresh, true);
   assert.equal(ok(go('p0', 'dust', { surface: 'bottle' })).fresh, false);
-  no(go('p1', 'match', { surface: 'bottle', who: 'nora' }), 'no-match');
-  no(go('p1', 'match', { surface: 'bottle', who: 'nobody' }), 'bad-card');
-  ok(go('p1', 'match', { surface: 'bottle', who: 'crane' }));
+  ok(go('p0', 'dust', { surface: 'glass' }));
+  const wrong = go('p1', 'match', { surface: 'bottle', who: 'nora' }, 5000);
+  no(wrong, 'no-match');
+  assert.equal(wrong.changed, true);
+  assert.equal(wrong.left, MATCH_RETRY_SECONDS * 1000);
+  assert.equal(p.matchWrong, 1);
+  no(go('p1', 'match', { surface: 'bottle', who: 'crane' }, 5000 + 1000), 'match-wait');
+  no(go('p1', 'match', { surface: 'glass', who: 'vivian' }, 5000 + 1000), 'match-wait');
+  no(go('p1', 'match', { surface: 'bottle', who: 'nobody' }, 5000 + 1000), 'bad-card');
+  ok(go('p1', 'match', { surface: 'bottle', who: 'crane' }, 5000 + MATCH_RETRY_SECONDS * 1000));
   assert.equal(p.matched.bottle, 'crane');
   ok(go('p0', 'dust', { surface: 'lamp' }));
   no(go('p0', 'match', { surface: 'lamp', who: 'crane' }), 'bad-surface');
   for (const s of SURFACE_IDS) ok(go('p0', 'dust', { surface: s }));
-  for (const s of MATCHABLE) ok(go('p1', 'match', { surface: s, who: SURFACES[s].print }));
+  for (const s of MATCHABLE) ok(go('p1', 'match', { surface: s, who: SURFACES[s].print }, 5000 + MATCH_RETRY_SECONDS * 1000));
   assert.ok(!availableHints(p).includes('prints'));
 });
 

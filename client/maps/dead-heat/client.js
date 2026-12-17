@@ -145,7 +145,7 @@ export function createMap(ctx) {
       case 'register': return 'E · Read the hotel register';
       case 'service': return 'E · Read the room-service log';
       case 'keys': return 'E · Look at the key rack';
-      case 'boxes': return u.box === SAFE_BOX && p.box ? 'Box 23 · open' : `E · The guests' valuables · box ${u.box}`;
+      case 'boxes': return u.box === SAFE_BOX && p.box ? 'Box 23 · open' : u.box === SAFE_BOX && p.jacket ? 'E · Open box 23 with the claim ticket' : `E · The guests' valuables · box ${u.box}`;
       case 'bucket': return 'E · The bar\'s ice bucket';
       case 'front-door': return 'The front doors · police outside';
       case 'kit': return hasBrush() ? 'The powder kit' : 'E · Take a brush from the powder kit';
@@ -187,6 +187,10 @@ export function createMap(ctx) {
         play('dh-tear', null, { volume: 0.8 });
         return ctx.toast(mine ? 'Ruiz reads it, sighs, and tears it in half. "This wouldn\'t get past a night court judge." He won\'t read another for a minute.' : `${who ?? 'Someone'} sent Ruiz a report. He tore it in half. He won't read another for a minute.`, 7000);
       }
+      if (['no-match', 'match-wait'].includes(res.reason)) {
+        if (res.reason === 'no-match') play('dh-wrong', null, { volume: 0.4 });
+        return mine ? ctx.toast(`The lift smudges when the ridges don't line up. Let the powder settle for ${Math.ceil(res.left / 1000)} seconds before trying another card.`, 5000) : null;
+      }
       if (['over', 'under', 'milky'].includes(res.reason)) {
         play('dh-wrong', null, { volume: 0.5 });
         const how = { over: 'The negatives come out nearly black: overdeveloped.', under: 'The negatives come out thin and gray: nothing you could print. Underdeveloped.', milky: 'The prints come up, then go milky as you watch: not fixed long enough.' }[res.reason];
@@ -196,7 +200,7 @@ export function createMap(ctx) {
       if (res.reason === 'torn-up') return ctx.toast(`Ruiz is still fanning himself with the last one. Give him ${Math.ceil(res.left / 1000)} seconds.`);
       if (res.reason === 'reloading') return ctx.toast(`Still loading the spare roll: ${Math.ceil(res.left / 1000)} seconds.`);
       ctx.toast(REASONS[res.reason] ?? 'That didn\'t work.', 5000);
-      if (['no-match', 'wrong-box'].includes(res.reason)) play('dh-wrong', null, { volume: 0.4 });
+      if (res.reason === 'wrong-box') play('dh-wrong', null, { volume: 0.4 });
       return;
     }
     switch (action) {
@@ -206,7 +210,10 @@ export function createMap(ctx) {
       case 'unlock': if (mine) ctx.toast('The darkroom key turns. Mind the light.', 3500); else ctx.toast(`${who ?? 'Someone'} unlocked the darkroom.`, 3500); break;
       case 'develop': ctx.toast(mine ? 'Developer, stop, fixer: four pictures come up out of nothing. You hang them on the line.' : `${who ?? 'Someone'} developed Whitaker's film. The photos are on the line in the darkroom.`, 6000); break;
       case 'box': if (res.fresh) { ctx.toast(mine ? 'The ticket matches: box 23 opens. Inside, a little black ledger.' : `${who ?? 'Someone'} opened box 23 in the hotel safe.`, 5000); } break;
-      case 'jacket': if (!mine && res.fresh) ctx.toast(`${who ?? 'Someone'} found a key and a claim ticket in Whitaker's jacket.`, 4500); break;
+      case 'jacket':
+        if (mine && res.fresh) ctx.toast('You found the darkroom key and claim ticket 23. The darkroom is at the end of the hall; box 23 is behind the front desk.', 6500);
+        else if (!mine && res.fresh) ctx.toast(`${who ?? 'Someone'} found the darkroom key and claim ticket 23.`, 4500);
+        break;
       case 'film': if (!mine && res.fresh) ctx.toast(`${who ?? 'Someone'} took the film out of Whitaker's camera.`, 4500); break;
       case 'hint': {
         const h = hintPuzzle(res.puzzle);
@@ -330,9 +337,17 @@ export function createMap(ctx) {
             kids.push(canvas(300, 300, (g, w, hh) => drawPrint(g, w, hh, { who: s.print, turn: s.turn, lift: true, seed: id.length * 7 }), 'max-width:240px'));
             if (p.matched[id]) kids.push(h('p', { class: 'big', textContent: PRINT_CARDS[p.matched[id]].name }));
             else {
-              kids.push(h('p', { class: 'note', textContent: 'The lift is partial and turned. Compare it with the print cards on the office corkboard (pattern, which way a loop opens, how fine the ridges are, scars). Whose is it?' }));
+              const wait = Math.max(0, p.matchUntil - hostNow());
+              kids.push(h('p', { class: wait ? 'status' : 'note', textContent: wait
+                ? `The powder is settling after a bad comparison. Try again in ${Math.ceil(wait / 1000)} seconds.`
+                : 'The lift is partial and turned. Compare it with the print cards on the office corkboard (pattern, which way a loop opens, how fine the ridges are, scars). Whose is it?' }));
               kids.push(h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center' },
-                CARD_ORDER.map((who) => btn(PRINT_CARDS[who].name, () => act('match', { surface: id, who })))));
+                CARD_ORDER.map((who) => {
+                  const choice = btn(PRINT_CARDS[who].name, () => act('match', { surface: id, who }));
+                  choice.disabled = wait > 0;
+                  return choice;
+                })));
+              if (wait) setTimeout(() => { if (document.body.contains(body)) draw(); }, wait);
             }
           }
         }
@@ -559,6 +574,7 @@ export function createMap(ctx) {
           { text: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, stat: true },
           iceHeld ? 'The ice held. Ruiz walked across the bar and asked the Councilman to finish his drink.' : 'The ice was long gone, and so were the guests. Ruiz knocked on the door of 102 at breakfast.',
           p.wrong ? `${p.wrong} report${p.wrong === 1 ? '' : 's'} torn up first` : 'Ruiz took the first report you sent him',
+          p.matchWrong ? `${p.matchWrong} fingerprint comparison${p.matchWrong === 1 ? '' : 's'} smudged the powder` : '',
           n ? `${n} hunch${n === 1 ? '' : 'es'} from the notebook` : 'No hunches: the house dick could learn a thing or two',
           names() ? `Detectives: ${names()}` : '',
           'Lyle Whitaker woke up at St. Vincent\'s with a sore head and a column to write. For once, he left your names out of it.',

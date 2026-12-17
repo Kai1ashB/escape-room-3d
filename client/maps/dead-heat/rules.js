@@ -16,7 +16,7 @@
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import {
   SUSPECTS, WEAPONS, TIMES, ANSWER, TORN_UP_SECONDS, ICE_MINUTES, SURFACES, SURFACE_IDS, PRINT_CARDS, DEVELOP,
-  RELOAD_SECONDS, SAFE_BOX, SAFE_BOXES, DOCS, HINTS, deal,
+  RELOAD_SECONDS, MATCH_RETRY_SECONDS, SAFE_BOX, SAFE_BOXES, DOCS, HINTS, deal,
 } from './data.js';
 
 export const info = Object.freeze({
@@ -51,6 +51,8 @@ export function createPuzzle() {
     seen: ['ruiz'],
     tornUntil: 0,
     wrong: 0,
+    matchUntil: 0,
+    matchWrong: 0,
     report: null,
     won: false,
     hints: {},
@@ -152,7 +154,12 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!p.dusted[surface]) return fail('not-dusted');
       if (!PRINT_CARDS[who]) return fail('bad-card');
       if (p.matched[surface]) return { ok: true, surface, who: p.matched[surface] };
-      if (who !== s.print) return fail('no-match');
+      if (now < p.matchUntil) return fail('match-wait', { left: p.matchUntil - now });
+      if (who !== s.print) {
+        p.matchWrong++;
+        p.matchUntil = now + MATCH_RETRY_SECONDS * 1000;
+        return fail('no-match', { changed: true, left: MATCH_RETRY_SECONDS * 1000 });
+      }
       p.matched[surface] = who;
       return { ok: true, surface, who, fresh: true };
     }

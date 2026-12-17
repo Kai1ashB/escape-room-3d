@@ -72,17 +72,17 @@ down at about twenty to one with a bottle of champagne from room service as a pe
 argued; when Whitaker turned his back, Crane hit him with the lamp from the desk. He wiped the lamp
 clean, set the travel clock on the floor at 12:20 to muddy the time, lost a cufflink under the
 bed, missed the champagne bottle with his handkerchief, and went out through the alley door to his
-car, where his driver was waiting.
+car, where his driver was waiting. The cufflink's face was scuffed beyond reading.
 
 ### The suspects
 
 | | Who | Why they look guilty | Why they didn't do it |
 | --- | --- | --- | --- |
 | **Teddy Vance** | the bellhop | his prints are on the ice pick; Whitaker caught him pocketing tips meant for the band | He took ice up at 12:28, then was at the desk with the clerk from 12:40, carrying Mr. Pell's bags at 12:44 (the register, in the clerk's hand, initialled T.V.). |
-| **Harold Bloom** | the night clerk | knew everyone's room; Whitaker had been threatening to tell the manager about his card games | He wrote in the register at 12:44 and 12:45, and Teddy and Mr. Pell were with him. |
+| **Harold Bloom** | the night clerk | knew everyone's room; Whitaker had been threatening to tell the manager about his card games | He wrote in the register at 12:44 and was at the desk with Teddy and Mr. Pell. |
 | **Vivian Hale** | the singer, Room 106 | her lipstick and her prints are on a glass in 104; Whitaker had a photo of her secret wedding | Whitaker's own photo shows her at the ice machine at 12:41, with Mrs. Ortiz; Mrs. Ortiz says they stayed there together until one. |
 | **Nora Whitaker** | the wife | her prints on the pill bottle; she inherits the column's money | The register: she checked in at 1:32 off the late train. |
-| **Rupert Crane** | the councilman, Room 102 | his prints on the champagne bottle, though he swears he never set foot in 104; his R.C. cufflink under the bed; the room-service log sent *his* champagne to 104; the typewriter ribbon and the ledger name **R.C.**; his driver saw him leave by the alley at 12:55 in a hurry, wiping his hands | |
+| **Rupert Crane** | the councilman, Room 102 | his prints on the champagne bottle, though he swears he never set foot in 104; an unreadable cufflink under the bed; the room-service log sent *his* champagne to 104; the typewriter ribbon and the ledger name **R.C.**; his driver saw him leave by the alley at 12:55 in a hurry, wiping his hands | |
 
 ### The weapons
 
@@ -92,8 +92,8 @@ car, where his driver was waiting.
 | the ice pick | in the ice bucket, Teddy's prints (he chipped the ice). Dr. Pratt: no puncture. |
 | the curtain cord | still tied back, and dusty all along. Dr. Pratt: no marks on his neck. |
 | the sleeping pills | the bottle's full count is on the label and it's all there; Dr. Pratt: he wasn't drugged. |
-| the champagne bottle | unopened, and round. Dr. Pratt: the bump has a hard, **square** corner. |
-| **the brass desk lamp** | a heavy square base; **wiped clean**, not even Whitaker's own prints on his own desk lamp, and it's been set back crooked, its shade dented. |
+| the champagne bottle | unopened, and round. Dr. Pratt: the bruise has a hard, **flat edge**. |
+| **the brass desk lamp** | **wiped clean**, not even Whitaker's own prints on his own desk lamp, and it's been set back crooked, its shade dented. |
 
 ### The time
 
@@ -103,14 +103,16 @@ The report takes a time between 11:00 p.m. and 2:00 a.m., in quarter hours.
 - Teddy brought ice up at **12:28** and Whitaker was fine (Teddy's statement; the room-service log).
 - Whitaker's last photograph, taken from his own doorway, shows the corridor clock at **12:41**, so
   he was still on his feet then.
-- The register: *"12:10 lights dipped (the heat)"* and *"12:45 lights dipped again, ice machine
-  quit for good"*.
+- The register records one dip at 12:10, then notes that the lights dipped again as the ice machine
+  quit, but gives no time for the second dip.
 - Mrs. Ortiz (a statement): the crash from 104 came *"the very moment the lights dipped, the second
   time; the first time I was still in bed"*. She and Vivian went to the ice machine at half past.
 - Crane's driver (a statement): the boss came out of the alley door at **12:55**.
 - Nora found him at **1:32**.
 
-So: the second dip, **12:45**.
+The photo puts the attack after 12:41; the driver puts Crane's exit at 12:55. Of the report's
+quarter-hour choices, only **12:45** fits between those two times. Ortiz's statement confirms the
+crash happened at the second dip, but the register doesn't give that dip a timestamp.
 
 ---
 
@@ -142,7 +144,7 @@ read them out (voice or chat). The eight:
 | Nora Whitaker | the wife | the late train, a cab, checked in at 1:32 and found him; "his heart pills, I packed them myself" |
 | Rupert Crane | councilman | "I never set foot in that man's room. I was in 102 all night with the radio on." |
 | Sal Moretti | Crane's driver | waiting in the alley from midnight; the boss came out of the alley door at five to one, in a hurry, wiping his hands on his handkerchief, said drive |
-| Dr. Amos Pratt | hotel doctor | one blow to the back of the head from something heavy with a hard square corner; no puncture, no rope marks, not shot, not drugged |
+| Dr. Amos Pratt | hotel doctor | one blow to the back of the head from something heavy and blunt that left a clean, flat-edged bruise; no puncture, no rope marks, not shot, not drugged |
 
 ### 2 · Prints
 
@@ -224,7 +226,7 @@ typed tonight is punched into the ribbon in a row, with no spaces. Wind it throu
 ### 6 · The rest of the scene
 
 Things to look at, each a line or two: the travel clock (stopped at 12:20, cracked); Crane's
-**R.C.** cufflink under the bed; the curtain cord; the revolver (loaded, unfired); the pill bottle
+scuffed cufflink under the bed; the curtain cord; the revolver (loaded, unfired); the pill bottle
 (full); the lamp (crooked, dented shade); the open window and its blinds; the register and the
 room-service log on the desk (*12:20 Rm 102 champagne, the '42, sent up to Rm 104 at the guest's
 request. T.V.* · *12:28 Rm 104 ice. T.V.*); the key rack; the corridor clock; the ice machine

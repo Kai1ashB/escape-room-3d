@@ -20,6 +20,7 @@ export const OFFICE = { x0: 7, x1: 13, z0: 4, z1: 10 };
 export const CORR = { x0: -1.5, x1: 1.5, z0: -20, z1: 4 };
 export const ROOM = { x0: 1.5, x1: 8, z0: -11, z1: -5 }; // Room 104
 export const DARK = { x0: -2.5, x1: 2.5, z0: -25, z1: -20 };
+export const DARKROOM_DOOR = { x0: -0.75, x1: 0.75 };
 export const ALCOVE = { x0: -3, x1: -1.5, z0: -19.5, z1: -17 };
 export const DOOR_104 = { z0: -8.5, z1: -7.5 };
 export const OFFICE_DOOR = { z0: 7, z1: 8 };
@@ -39,6 +40,22 @@ export const SPOTS = {
   lamp: [7.55, 0.82, -9.0],
 };
 
+export function addClickTarget(mesh, interactables) {
+  if (!mesh.isMesh || !mesh.geometry || !mesh.parent) return null;
+  mesh.geometry.computeBoundingSphere();
+  if (mesh.geometry.boundingSphere?.radius >= 0.2) return null;
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 10, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  );
+  hit.position.copy(mesh.position).add(mesh.geometry.boundingSphere.center.clone().applyQuaternion(mesh.quaternion));
+  hit.scale.copy(mesh.scale);
+  hit.userData = { ...mesh.userData, enlargedHitTarget: true };
+  mesh.parent.add(hit);
+  interactables.push(hit);
+  return hit;
+}
+
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
 const repeat = (tex, x = 1, y = 1) => { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(x, y); return tex; };
 
@@ -48,7 +65,12 @@ export function buildWorld() {
   const interactables = [];
   const m = { fans: [], dust: {}, lights: {} }; // the parts the client moves, shows or lights
   const add = (o, parent = root) => { parent.add(o); return o; };
-  const tag = (o, id, extra = {}) => { Object.assign(o.userData, { id, ...extra }); interactables.push(o); return o; };
+  const tag = (o, id, extra = {}) => {
+    Object.assign(o.userData, { id, ...extra });
+    interactables.push(o);
+    addClickTarget(o, interactables);
+    return o;
+  };
 
   // ----- Materials -----
   const T = {
@@ -167,7 +189,7 @@ export function buildWorld() {
   // corridor: the alcove (west), Room 104's door (east), the darkroom door (north)
   wall('z', CORR.x0, CORR.z0, LOBBY.z0, [[ALCOVE.z0, ALCOVE.z1, 2.6]]);
   wall('z', CORR.x1, CORR.z0, LOBBY.z0, [[DOOR_104.z0, DOOR_104.z1]]);
-  wall('x', CORR.z0, DARK.x0, DARK.x1, [[-0.5, 0.5]]);
+  wall('x', CORR.z0, DARK.x0, DARK.x1, [[DARKROOM_DOOR.x0, DARKROOM_DOOR.x1]]);
   // the alcove
   wall('z', ALCOVE.x0, ALCOVE.z0, ALCOVE.z1, [], M.plaster);
   wall('x', ALCOVE.z0, ALCOVE.x0, CORR.x0, [], M.plaster);
@@ -583,11 +605,12 @@ export function buildWorld() {
   // ================= THE DARKROOM =================
   // the door (locked until the key turns), with a red bulb over it
   {
-    const pivot = add(new THREE.Group()); pivot.position.set(-0.5, 0, CORR.z0 + WT / 2);
-    const leaf = box([-0.5, 0, -0.03], [0.5, DOOR_H - 0.02, 0.03], M.darkwood, { collider: true });
-    root.remove(leaf); pivot.add(leaf); leaf.position.set(0.5, DOOR_H / 2, 0);
+    const width = DARKROOM_DOOR.x1 - DARKROOM_DOOR.x0;
+    const pivot = add(new THREE.Group()); pivot.position.set(DARKROOM_DOOR.x0, 0, CORR.z0 + WT / 2);
+    const leaf = box([0, 0, -0.03], [width, DOOR_H - 0.02, 0.03], M.darkwood, { collider: true });
+    root.remove(leaf); pivot.add(leaf); leaf.position.set(width / 2, DOOR_H / 2, 0);
     tag(leaf, 'darkroom-door');
-    at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [0.88, 1.0, 0.06], null, pivot);
+    at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [width - 0.12, 1.0, 0.06], null, pivot);
     sign(0.6, 0.22, { lines: [{ text: 'DARKROOM', size: 54, font: HEAD }, { text: 'KEEP DOOR SHUT', size: 26 }] }, [0, 1.75, CORR.z0 + WT / 2 + 0.06], 0, 256);
     m.darkDoor = pivot;
     m.darkLeaf = leaf;

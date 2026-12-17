@@ -26,6 +26,7 @@ export const TIMES = Array.from({ length: 13 }, (_, i) => {
 });
 export const ANSWER = { suspect: 'crane', weapon: 'lamp', time: '12:45 a.m.' };
 export const TORN_UP_SECONDS = 60; // after a wrong report Ruiz won't read another for this long
+export const MATCH_RETRY_SECONDS = 30; // a bad comparison smudges the lift while its powder settles
 export const ICE_MINUTES = 45; // the bar's last ice, from when the second detective arrives
 export const nameOf = (list, id) => list.find((x) => x.id === id)?.name ?? '';
 
@@ -88,7 +89,7 @@ export const STATEMENTS = [
   {
     id: 'pratt', who: 'Dr. Amos Pratt', role: 'the hotel doctor',
     lines: [
-      '"One blow to the back of the head, from behind. Something heavy, with a hard, square corner: the bump has a square edge to it like the corner of a brick. He\'ll have a headache for a week and a story for his column. He\'ll be fine."',
+      '"One blow to the back of the head, from behind. Something heavy and blunt left a clean, flat-edged bruise. He\'ll have a headache for a week and a story for his column. He\'ll be fine."',
       '"I can tell you what it wasn\'t. There\'s no puncture, so put away that ice pick. No marks on his neck. He wasn\'t shot. And he wasn\'t drugged: he woke up in the ambulance asking for a typewriter."',
       '"When? Don\'t ask me when. I can tell you how; the living will have to tell you when."',
     ],
@@ -182,7 +183,7 @@ export const DOCS = {
       'NIGHT NOTES (H.B.)',
       '11:00  On duty.',
       '12:10  Lights dipped (the heat). Came back.',
-      '12:45  Lights dipped again. Ice machine quit for good.',
+      'Later: the lights dipped again. The ice machine quit for good.',
       '12:51  Rang Acme Refrigeration. No answer.',
       '1:34  Mrs. W. at the desk, screaming. Called Dr. Pratt and the police.',
     ],
@@ -212,7 +213,7 @@ export const DOCS = {
   },
   cufflink: {
     title: 'A cufflink', where: '104',
-    lines: ['Under the bed, half under the fringe of the bedspread: a gold cufflink, engraved R.C.', 'Whitaker\'s initials are L.W.; his cuffs are buttoned.'],
+    lines: ['Under the bed, half under the fringe of the bedspread: a gold cufflink. Its face is badly scuffed; no initials are legible.', 'Whitaker\'s cuffs are buttoned.'],
   },
   cord: {
     title: 'The curtain cord', where: '104',
@@ -236,7 +237,7 @@ export const DOCS = {
   },
   jacket: {
     title: 'Whitaker\'s jacket', where: '104', needs: 'jacket',
-    lines: ['A linen jacket in the wardrobe, too hot to wear tonight. In the pockets: a key on a big wooden tag marked DARKROOM, and a claim ticket for the hotel safe:', 'HOTEL CORVINA · GUESTS\' VALUABLES · BOX No. 23'],
+    lines: ['A linen jacket in the wardrobe, too hot to wear tonight. In the pockets: a key on a big wooden tag marked DARKROOM, and a claim ticket for the hotel safe:', 'HOTEL CORVINA · GUESTS\' VALUABLES · BOX No. 23', 'The darkroom is at the far end of the hall. The guests\' valuables are behind the front desk; use the ticket on box 23.'],
   },
   camera: {
     title: 'Whitaker\'s camera', where: '104', needs: 'film',
@@ -289,17 +290,17 @@ export const HINTS = [
   { id: 'who', name: 'Who', hints: [
     'Everyone with a motive has a photo or a line in the ledger. Now find who couldn\'t have been in 104 when it happened, and who lied about being there.',
     'The register and Teddy, Harold, Vivian, Mrs. Ortiz and Whitaker\'s last photo account for four of them. Who says he never set foot in 104, and what in 104 says otherwise?',
-    'Rupert Crane: his prints on the bottle, his cufflink under the bed, his champagne sent to 104, R.C. in the ledger and on the ribbon, and his driver saw him leave by the alley at 12:55.',
+    'Rupert Crane: his prints on the bottle, a scuffed cufflink beneath the bed, his champagne sent to 104, R.C. in the ledger and on the ribbon, and his driver saw him leave by the alley at 12:55.',
   ] },
   { id: 'what', name: 'With what', hints: [
     'Dr. Pratt\'s statement says what kind of thing it was, and what it wasn\'t.',
-    'Something heavy with a hard square corner, not a blade, a rope, a gun or a drug. And what in that room would someone bother to wipe clean?',
-    'The brass desk lamp: square base, dented shade, set back crooked, and wiped clean of every print.',
+    'Something heavy and blunt left a flat-edged bruise. It was not a blade, a rope, a shot or a drug. What in that room was wiped clean?',
+    'The brass desk lamp: its shade is dented, it was set back crooked, and it has no prints at all.',
   ] },
   { id: 'when', name: 'When', hints: [
-    'The travel clock was stopped on purpose. When was Whitaker last seen on his feet? Then: what did Mrs. Ortiz hear, and at what moment?',
-    'He was alive at 12:41 (his own photo of the corridor). Mrs. Ortiz heard the crash as the lights dipped the second time. The register says when they dipped.',
-    'The lights dipped at 12:10 and 12:45. The crash came at the second dip: 12:45 a.m.',
+    'The travel clock was stopped on purpose. Find the last proof Whitaker was alive and the first proof Crane was gone.',
+    'Whitaker was still up at 12:41 in his own photo. Crane left at 12:55, according to his driver. Ortiz places the crash between those events.',
+    'Only one quarter-hour choice falls between 12:41 and 12:55: 12:45 a.m.',
   ] },
 ];
 export const hintPuzzle = (id) => HINTS.find((h) => h.id === id);
