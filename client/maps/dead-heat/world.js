@@ -711,6 +711,6 @@ export function buildWorld() {
 
   // ---------- Merge the still pieces ----------
   m.blinds = [m.lights.lobby, m.lights.office, m.lights.room];
-  mergeStatic(root, [m.fans, m.ice, m.brushes, Object.values(m.boxDoors), Object.values(m.dust), m.darkDoor, m.photos, m.ruiz, interactables, wallClock].flat().filter(Boolean));
+  mergeStatic(root, [m.fans, m.ice, m.brushes, Object.values(m.boxDoors), Object.values(m.dust), m.darkDoor, m.photos, m.ruiz, interactables, clock].flat().filter(Boolean));
   return { root, interactables, m };
 }
