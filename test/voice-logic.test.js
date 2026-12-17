@@ -44,12 +44,14 @@ test('mic status covers off, pending, muted, push-to-talk and open mic', () => {
   assert.deepEqual(micStatus({ hasMic: true, mode: 'open' }), { state: 'open', transmitting: true });
   assert.deepEqual(micStatus({ hasMic: true, mode: 'open', muted: true }), { state: 'muted', transmitting: false });
   assert.deepEqual(micStatus({ hasMic: true, mode: 'ptt', muted: true, pttHeld: true }), { state: 'muted', transmitting: false });
+  assert.deepEqual(micStatus({ hasMic: true, mode: 'open', sourceMuted: true }), { state: 'muted', transmitting: false });
   assert.deepEqual(micStatus({ hasMic: false, pttHeld: true }), { state: 'off', transmitting: false });
 });
 
 test('the room is told the mic is on only when it is acquired and not muted', () => {
   assert.equal(micOnSignal({ hasMic: true }), true);
   assert.equal(micOnSignal({ hasMic: true, muted: true }), false);
+  assert.equal(micOnSignal({ hasMic: true, sourceMuted: true }), false);
   assert.equal(micOnSignal({ hasMic: false }), false);
 });
 

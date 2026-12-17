@@ -66,10 +66,10 @@ export function diffPeers(currentIds, wantedIds) {
 }
 
 // ---------- Mic state ----------
-export function micStatus({ hasMic = false, pending = false, mode = 'ptt', muted = false, pttHeld = false } = {}) {
+export function micStatus({ hasMic = false, pending = false, mode = 'ptt', muted = false, sourceMuted = false, pttHeld = false } = {}) {
   if (pending) return { state: 'pending', transmitting: false };
   if (!hasMic) return { state: 'off', transmitting: false };
-  if (muted) return { state: 'muted', transmitting: false };
+  if (muted || sourceMuted) return { state: 'muted', transmitting: false };
   if (mode === 'open') return { state: 'open', transmitting: true };
   return pttHeld ? { state: 'live', transmitting: true } : { state: 'ptt', transmitting: false };
 }
@@ -84,8 +84,8 @@ export const MIC_LABELS = {
 };
 
 // What the rest of the room is told: "my mic is on" (acquired and not muted).
-export function micOnSignal({ hasMic = false, muted = false } = {}) {
-  return Boolean(hasMic && !muted);
+export function micOnSignal({ hasMic = false, muted = false, sourceMuted = false } = {}) {
+  return Boolean(hasMic && !muted && !sourceMuted);
 }
 
 export function micErrorMessage(err) {

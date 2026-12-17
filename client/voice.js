@@ -79,7 +79,7 @@ let players = []; // latest state.players
 let others = null; // Map id -> { mesh, target } from main.js
 const peers = new Map(); // id -> peer record (see newPeer)
 const remoteMic = new Map(); // id -> micOn, from the room
-const mic = { stream: null, track: null, pending: false, error: '', source: null, analyzer: null, buf: null, level: 0, detector: createSpeakingDetector(), speaking: false };
+const mic = { stream: null, track: null, hardwareMuted: false, pending: false, error: '', source: null, analyzer: null, buf: null, level: 0, detector: createSpeakingDetector(), speaking: false };
 let micGen = 0;
 let silent = null; // { context, track }
 let pttHeld = false;
@@ -122,7 +122,7 @@ function silentTrack() {
   return silent.track;
 }
 
-const sendTrack = () => mic.track || silentTrack();
+const sendTrack = () => mic.track && !mic.hardwareMuted ? mic.track : silentTrack();
 const outStream = () => new MediaStream([sendTrack()]);
 
 // The audio channels of a call, in m-line order
@@ -149,8 +149,8 @@ function syncSenders() {
 
 // Host: forward each voice to every other guest, on the speaker's channel
 function routeHost() {
-  const sending = (id) => (id === selfId ? Boolean(mic.track) : remoteMic.get(id) === true && Boolean(peers.get(id)?.inTrack));
-  const trackOf = (id) => (id == null ? null : id === selfId ? mic.track : peers.get(id)?.inTrack ?? null);
+  const sending = (id) => (id === selfId ? Boolean(mic.track) && !mic.hardwareMuted : remoteMic.get(id) === true && Boolean(peers.get(id)?.inTrack));
+  const trackOf = (id) => (id == null ? null : id === selfId ? (mic.hardwareMuted ? null : mic.track) : peers.get(id)?.inTrack ?? null);
   for (const rec of peers.values()) {
     if (rec.state !== 'connected') continue;
     const chans = lines(rec.call?.peerConnection);
@@ -180,17 +180,18 @@ function routeGuest() {
 
 // ---------- Mic ----------
 function status() {
-  return micStatus({ hasMic: Boolean(mic.track), pending: mic.pending, mode: settings.mode, muted: settings.muted, pttHeld });
+  return micStatus({ hasMic: Boolean(mic.track), pending: mic.pending, mode: settings.mode, muted: settings.muted, sourceMuted: mic.hardwareMuted, pttHeld });
 }
 
 function applyTransmit() {
   const st = status();
   if (mic.track) mic.track.enabled = st.transmitting;
-  const micOn = micOnSignal({ hasMic: Boolean(mic.track), muted: settings.muted });
+  const micOn = micOnSignal({ hasMic: Boolean(mic.track), muted: settings.muted, sourceMuted: mic.hardwareMuted });
   if (session && micOn !== lastSentMicOn) {
     lastSentMicOn = micOn;
     session.send({ t: 'voice', micOn });
   }
+  syncSenders();
   renderHud();
   renderSettings();
 }
@@ -216,6 +217,14 @@ async function enableMic() {
     track.enabled = false; // applyTransmit decides; never leak audio while push-to-talk is idle
     mic.stream = stream;
     mic.track = track;
+    mic.hardwareMuted = track.muted;
+    const onSourceMuteChange = () => {
+      if (mic.track !== track || mic.hardwareMuted === track.muted) return;
+      mic.hardwareMuted = track.muted;
+      applyTransmit();
+    };
+    track.addEventListener('mute', onSourceMuteChange);
+    track.addEventListener('unmute', onSourceMuteChange);
     track.addEventListener('ended', () => {
       if (mic.track !== track) return;
       disableMic();
@@ -255,6 +264,7 @@ function disableMic({ keepWanted = false } = {}) {
   detachMicAnalyzer();
   mic.stream?.getTracks().forEach((t) => t.stop());
   mic.stream = mic.track = null;
+  mic.hardwareMuted = false;
   mic.speaking = false;
   syncSenders();
   applyTransmit();
@@ -827,7 +837,7 @@ if (DEBUG) {
       const t = setInterval(() => { analyzer.getFloatTimeDomainData(buf); max = Math.max(max, rmsLevel(buf)); }, 20);
       setTimeout(() => { clearInterval(t); out.bus.disconnect(analyzer); resolve(max); }, ms);
     }),
-    self: () => ({ id: selfId, ...status(), micOn: Boolean(mic.track), trackEnabled: mic.track?.enabled ?? null, error: mic.error, speaking: mic.speaking, level: mic.level ?? 0 }),
+    self: () => ({ id: selfId, ...status(), micOn: Boolean(mic.track) && !mic.hardwareMuted, trackEnabled: mic.track?.enabled ?? null, hardwareMuted: mic.hardwareMuted, error: mic.error, speaking: mic.speaking, level: mic.level ?? 0 }),
     settings: () => JSON.parse(JSON.stringify(settings)),
     remoteMic: () => Object.fromEntries(remoteMic),
     output: () => ({ kind: output?.kind ?? null, state: output?.context.state ?? null }),
