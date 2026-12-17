@@ -255,7 +255,7 @@ export function createMap(ctx) {
       case 'cork': return openCork();
       case 'door': play('dh-key', obj, { volume: 0.25, rate: 0.7 }); return ctx.toast(`Room ${u.room}. Locked.${u.room === 102 || u.room === 106 ? ' A DO NOT DISTURB card on the knob.' : ''} Its guest is in the bar with Ruiz.`);
       case 'ice': return readDoc('ice');
-      case 'cclock': return ctx.toast(`An electric clock in a wire cage above the ice machine. It says ${hotelTime()}.`);
+      case 'cclock': return ctx.toast(`An electric clock in a wire cage above the ice machine. It says ${hotelTime()}`);
       case 'alley': return ctx.toast('The alley door. Taped shut by the police: they\'ve been over the alley already. It\'s how you\'d leave without passing the front desk.', 5000);
       case 'surface': return openSurface(u.surface);
       case 'look': return readDoc(u.doc);

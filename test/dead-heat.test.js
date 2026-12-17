@@ -7,7 +7,7 @@ import {
   DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, MATCH_RETRY_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
 } from '../client/maps/dead-heat/data.js';
 import * as THREE from 'three';
-import { addClickTarget, DARKROOM_DOOR, wallSpans, doorwayFrameSpans, DOOR_H, CORR, DOOR_104, ALLEY_DOOR, DARK } from '../client/maps/dead-heat/world.js';
+import { addClickTarget, DARKROOM_DOOR, wallSpans, doorwayFrameSpans, DOOR_H, CORR, DOOR_104, ALLEY_DOOR, ALLEY_TRIM_GAP, DARK } from '../client/maps/dead-heat/world.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
 function setup(n = 2, t0 = 1000) {
@@ -56,13 +56,19 @@ test('wall trim spans stop at corridor ends and leave the room and darkroom door
   assert.deepEqual(wallSpans(0, 4, [[-2, 1], [3, 5]]), [[1, 3]]);
 });
 
-test('alley door is an opening in the corridor wall and its trim', () => {
-  const spans = wallSpans(CORR.z0, 4, [[ALLEY_DOOR.z0, ALLEY_DOOR.z1], [DOOR_104.z0, DOOR_104.z1]]);
-  assert.deepEqual(spans, [
-    [CORR.z0, ALLEY_DOOR.z0],
-    [ALLEY_DOOR.z1, DOOR_104.z0],
+test('alley door is backed by the wall while waist trim clears the doorway', () => {
+  const wall = wallSpans(CORR.z0, 4, [[DOOR_104.z0, DOOR_104.z1]]);
+  assert.deepEqual(wall, [
+    [CORR.z0, DOOR_104.z0],
     [DOOR_104.z1, 4],
   ]);
+  const trim = wallSpans(CORR.z0, 4, [[ALLEY_TRIM_GAP.z0, ALLEY_TRIM_GAP.z1], [DOOR_104.z0, DOOR_104.z1]]);
+  assert.deepEqual(trim, [
+    [CORR.z0, ALLEY_TRIM_GAP.z0],
+    [ALLEY_TRIM_GAP.z1, DOOR_104.z0],
+    [DOOR_104.z1, 4],
+  ]);
+  assert.ok(ALLEY_TRIM_GAP.z0 < ALLEY_DOOR.z0 && ALLEY_TRIM_GAP.z1 > ALLEY_DOOR.z1);
 });
 
 test('Room 104 frame pieces fit inside the wall opening without overlapping the transom', () => {

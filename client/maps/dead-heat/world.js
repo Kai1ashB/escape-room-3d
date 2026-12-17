@@ -24,6 +24,7 @@ export const DARKROOM_DOOR = { x0: -0.75, x1: 0.75 };
 export const ALCOVE = { x0: -3, x1: -1.5, z0: -19.5, z1: -17 };
 export const DOOR_104 = { z0: -8.5, z1: -7.5 };
 export const ALLEY_DOOR = { z0: -19.4, z1: -18.3 };
+export const ALLEY_TRIM_GAP = { z0: ALLEY_DOOR.z0 - 0.12, z1: ALLEY_DOOR.z1 + 0.12 };
 export const OFFICE_DOOR = { z0: 7, z1: 8 };
 export const DESK = { x0: 4.2, x1: 4.8, z0: 5, z1: 10.5, top: 1.08 }; // the front desk's counter
 export const ROOM_DOORS = [
@@ -164,7 +165,7 @@ export function buildWorld() {
   };
   // A wall along x (fixed z) or z (fixed x), from a to b, with openings [from, to, top]
   const WT = 0.2;
-  function wall(axis, fixed, a, b, gaps = [], mat = M.wall) {
+  function wall(axis, fixed, a, b, gaps = [], mat = M.wall, trimGaps = gaps) {
     const piece = (p, q, y0, y1) => {
       if (q - p < 0.01) return;
       if (axis === 'x') box([p, y0, fixed - WT / 2], [q, y1, fixed + WT / 2], mat);
@@ -180,7 +181,7 @@ export function buildWorld() {
     // a dark dado rail and skirting along both faces
     for (const side of [-1, 1]) {
       const o = WT / 2 + 0.012;
-      for (const [p, q] of wallSpans(a, b, gaps)) {
+      for (const [p, q] of wallSpans(a, b, trimGaps)) {
         if (axis === 'x') { deco([p, 0.95, fixed + side * o - 0.012], [q, 1.0, fixed + side * o + 0.012], M.dado, false); deco([p, 0, fixed + side * o - 0.015], [q, 0.14, fixed + side * o + 0.015], M.dado, false); }
         else { deco([fixed + side * o - 0.012, 0.95, p], [fixed + side * o + 0.012, 1.0, q], M.dado, false); deco([fixed + side * o - 0.015, 0, p], [fixed + side * o + 0.015, 0.14, q], M.dado, false); }
       }
@@ -214,7 +215,10 @@ export function buildWorld() {
   wall('z', OFFICE.x1, OFFICE.z0, OFFICE.z1);
   // corridor: the alcove (west), Room 104's door (east), the darkroom door (north)
   wall('z', CORR.x0, CORR.z0, LOBBY.z0, [[ALCOVE.z0, ALCOVE.z1, 2.6]]);
-  wall('z', CORR.x1, CORR.z0, LOBBY.z0, [[ALLEY_DOOR.z0, ALLEY_DOOR.z1], [DOOR_104.z0, DOOR_104.z1]]);
+  wall('z', CORR.x1, CORR.z0, LOBBY.z0, [[DOOR_104.z0, DOOR_104.z1]], M.wall, [
+    [ALLEY_TRIM_GAP.z0, ALLEY_TRIM_GAP.z1],
+    [DOOR_104.z0, DOOR_104.z1],
+  ]);
   wall('x', CORR.z0, DARK.x0, DARK.x1, [[DARKROOM_DOOR.x0, DARKROOM_DOOR.x1]]);
   // the alcove
   wall('z', ALCOVE.x0, ALCOVE.z0, ALCOVE.z1, [], M.plaster);
@@ -527,7 +531,7 @@ export function buildWorld() {
   tag(ice, 'ice');
   const clockTex = canvasTexture(512, 512, (c, w, h) => drawClock(c, w, h, 2, 50));
   const clock = add(new THREE.Group());
-  clock.position.set(ALCOVE.x1 - 0.1, 2.2, -18.25);
+  clock.position.set(ALCOVE.x1 + 0.08, 2.2, -18.25);
   clock.rotation.y = Math.PI / 2;
   const clockCase = std('#302c24', { metalness: 0.78, roughness: 0.3 });
   const clockBrass = std('#b28b4d', { metalness: 0.85, roughness: 0.24 });
@@ -549,11 +553,20 @@ export function buildWorld() {
   for (const x of [-0.21, 0.21]) for (const y of [-0.21, 0.21]) {
     at(new THREE.SphereGeometry(0.012, 8, 6), clockBrass, [x, y, 0.13], null, clock);
   }
+  for (const side of [-1, 1]) {
+    const chain = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.17, 0.46, -0.04),
+      new THREE.Vector3(side * 0.17, 0.37, -0.01),
+      new THREE.Vector3(side * 0.15, 0.29, 0.06),
+      new THREE.Vector3(side * 0.12, 0.24, 0.12),
+    ]);
+    at(new THREE.TubeGeometry(chain, 16, 0.009, 6, false), clockBrass, [0, 0, 0], null, clock);
+  }
   m.clockTex = clockTex;
   // the alley door at the far end, taped shut
   {
     const x = CORR.x1 - WT / 2 - 0.02;
-    const leaf = box([x - 0.03, 0, ALLEY_DOOR.z0], [x + 0.01, DOOR_H, ALLEY_DOOR.z1], std('#3a3a3a', { metalness: 0.4, roughness: 0.6 }), { collider: false });
+    const leaf = box([x - 0.03, 0, ALLEY_DOOR.z0], [x + 0.02, DOOR_H, ALLEY_DOOR.z1], std('#3a3a3a', { metalness: 0.4, roughness: 0.6 }), { collider: false });
     tag(leaf, 'alley');
     deco([x - 0.06, 1.0, ALLEY_DOOR.z0 + 0.15], [x - 0.04, 1.06, ALLEY_DOOR.z1 - 0.15], M.chrome, false);
     sign(0.5, 0.16, { lines: [{ text: 'ALLEY · STAFF ONLY', size: 40, font: HEAD }] }, [x - 0.04, 1.85, (ALLEY_DOOR.z0 + ALLEY_DOOR.z1) / 2], -Math.PI / 2, 256);
