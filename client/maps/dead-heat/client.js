@@ -86,6 +86,7 @@ export function createMap(ctx) {
     for (const [id, d] of Object.entries(m.dust)) d.visible = Boolean(p.dusted[id]);
     m.brushes.forEach((b, i) => { b.visible = i >= p.brushes.length; });
     m.photos.visible = p.developed;
+    m.darkLeaf.userData.collider = !p.darkroom;
     if (snap) {
       m.boxDoors[SAFE_BOX].rotation.y = p.box ? -1.6 : 0;
       m.darkDoor.rotation.y = p.darkroom ? 1.5 : 0;

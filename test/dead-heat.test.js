@@ -7,7 +7,7 @@ import {
   DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, MATCH_RETRY_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
 } from '../client/maps/dead-heat/data.js';
 import * as THREE from 'three';
-import { addClickTarget, DARKROOM_DOOR, wallSpans, CORR, DOOR_104, DARK } from '../client/maps/dead-heat/world.js';
+import { addClickTarget, DARKROOM_DOOR, wallSpans, doorwayFrameSpans, DOOR_H, CORR, DOOR_104, DARK } from '../client/maps/dead-heat/world.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
 function setup(n = 2, t0 = 1000) {
@@ -54,6 +54,16 @@ test('wall trim spans stop at corridor ends and leave the room and darkroom door
     [DOOR_104.z1, 4],
   ]);
   assert.deepEqual(wallSpans(0, 4, [[-2, 1], [3, 5]]), [[1, 3]]);
+});
+
+test('Room 104 frame pieces fit inside the wall opening without overlapping the transom', () => {
+  const parts = doorwayFrameSpans(DOOR_104.z0, DOOR_104.z1);
+  assert.deepEqual(parts, [
+    { z0: DOOR_104.z0, z1: DOOR_104.z0 + 0.06, y0: 0, y1: DOOR_H },
+    { z0: DOOR_104.z1 - 0.06, z1: DOOR_104.z1, y0: 0, y1: DOOR_H },
+    { z0: DOOR_104.z0 + 0.06, z1: DOOR_104.z1 - 0.06, y0: DOOR_H - 0.12, y1: DOOR_H },
+  ]);
+  assert.ok(parts.every(({ z0, z1, y1 }) => z0 >= DOOR_104.z0 && z1 <= DOOR_104.z1 && y1 <= DOOR_H));
 });
 
 test('small Dead Heat targets receive a transparent enlarged hit area', () => {

@@ -53,6 +53,16 @@ export function wallSpans(a, b, gaps = []) {
   return spans;
 }
 
+export function doorwayFrameSpans(z0, z1, height = DOOR_H, jamb = 0.06, header = 0.12) {
+  const inner0 = z0 + jamb;
+  const inner1 = z1 - jamb;
+  return [
+    { z0, z1: inner0, y0: 0, y1: height },
+    { z0: inner1, z1, y0: 0, y1: height },
+    { z0: inner0, z1: inner1, y0: height - header, y1: height },
+  ];
+}
+
 export function addClickTarget(mesh, interactables) {
   if (!mesh.isMesh || !mesh.geometry || !mesh.parent) return null;
   mesh.geometry.computeBoundingSphere();
@@ -479,9 +489,15 @@ export function buildWorld() {
       at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [face - d.side * 0.04, 1.0, d.z + 0.36]);
       if (d.n === 102 || d.n === 106) { const hanger = sign(0.11, 0.24, { lines: [{ text: 'PLEASE', size: 22 }, { text: 'DO NOT', size: 22 }, { text: 'DISTURB', size: 22 }] }, [face - d.side * 0.03, 1.15, d.z + 0.36], d.side < 0 ? Math.PI / 2 : -Math.PI / 2, 128); void hanger; }
     }
-    // frame and brass number
-    for (const dz of [-0.56, 0.56]) deco([x - 0.13, 0, d.z + dz - 0.06], [x + 0.13, DOOR_H + 0.08, d.z + dz + 0.06], M.wood);
-    deco([x - 0.13, DOOR_H, d.z - 0.62], [x + 0.13, DOOR_H + 0.12, d.z + 0.62], M.wood);
+    // Keep Room 104's frame inside the opening so it doesn't overlap the wall faces.
+    if (d.n === 104) {
+      for (const part of doorwayFrameSpans(DOOR_104.z0, DOOR_104.z1)) {
+        deco([x - 0.13, part.y0, part.z0], [x + 0.13, part.y1, part.z1], M.wood);
+      }
+    } else {
+      for (const dz of [-0.56, 0.56]) deco([x - 0.13, 0, d.z + dz - 0.06], [x + 0.13, DOOR_H + 0.08, d.z + dz + 0.06], M.wood);
+      deco([x - 0.13, DOOR_H, d.z - 0.62], [x + 0.13, DOOR_H + 0.12, d.z + 0.62], M.wood);
+    }
     const num = plane(0.3, 0.15, new THREE.MeshStandardMaterial({ map: numberTex(d.n), transparent: true, roughness: 0.4, metalness: 0.6 }), [x - d.side * 0.14, DOOR_H + 0.28, d.z], d.side < 0 ? Math.PI / 2 : -Math.PI / 2);
     void num;
   }
