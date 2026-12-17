@@ -521,10 +521,11 @@ export function buildWorld() {
   tag(machine, 'ice');
   deco([ALCOVE.x0 + 0.08, 1.5, -19.12], [ALCOVE.x1 - 0.13, 1.56, -17.38], M.chrome);
   deco([ALCOVE.x1 - 0.16, 0.9, -18.7], [ALCOVE.x1 - 0.14, 1.3, -17.8], M.chrome, false);
-  const ice = sign(0.5, 0.36, { lines: [{ text: 'OUT OF ORDER', size: 50, font: HEAD }, { text: "DON'T BANG ON IT", size: 30 }, { text: '— H.B.', size: 26 }] }, [ALCOVE.x1 - 0.14, 1.12, -18.25], Math.PI / 2, 256);
+  const iceSignX = ALCOVE.x1 - 0.11; // 3 cm in front of the chrome panel
+  const ice = sign(0.5, 0.36, { lines: [{ text: 'OUT OF ORDER', size: 50, font: HEAD }, { text: "DON'T BANG ON IT", size: 30 }, { text: '— H.B.', size: 26 }] }, [iceSignX, 1.12, -18.25], Math.PI / 2, 256);
   tag(ice, 'ice');
-  const clockTex = canvasTexture(256, 256, (c, w, h) => drawClock(c, w, h, 2, 50, { cage: true }));
-  const wallClock = plane(0.42, 0.42, new THREE.MeshStandardMaterial({ map: clockTex, transparent: true, roughness: 0.5 }), [ALCOVE.x1 - 0.1, 2.2, -18.25], Math.PI / 2);
+  const clockTex = canvasTexture(512, 512, (c, w, h) => drawClock(c, w, h, 2, 50, { cage: true }));
+  const wallClock = plane(0.52, 0.52, new THREE.MeshStandardMaterial({ map: clockTex, transparent: true, roughness: 0.5 }), [ALCOVE.x1 - 0.1, 2.2, -18.25], Math.PI / 2);
   m.clockTex = clockTex;
   tag(wallClock, 'cclock');
   // the alley door at the far end, taped shut

@@ -261,18 +261,66 @@ export function drawThermometer(c, w, h) {
 // A clock face (hours, minutes)
 export function drawClock(c, w, h, hh, mm, { cage = false } = {}) {
   c.clearRect(0, 0, w, h);
-  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.46;
-  c.fillStyle = '#f0efea'; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#111'; c.lineWidth = r * 0.06; c.stroke();
-  c.fillStyle = '#111';
+  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.47;
+  const caseGradient = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  caseGradient.addColorStop(0, cage ? '#e5c986' : '#373633');
+  caseGradient.addColorStop(0.48, cage ? '#8a6939' : '#171717');
+  caseGradient.addColorStop(1, cage ? '#c7a45e' : '#45423d');
+  c.fillStyle = caseGradient; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = cage ? '#27251f' : '#111'; c.lineWidth = r * 0.07; c.stroke();
+  c.beginPath(); c.arc(cx, cy, r * 0.91, 0, Math.PI * 2);
+  c.strokeStyle = cage ? '#ead59d' : '#99958c'; c.lineWidth = r * 0.025; c.stroke();
+  const faceRadius = r * 0.84;
+  const face = c.createRadialGradient(cx - r * 0.28, cy - r * 0.32, r * 0.08, cx, cy, faceRadius);
+  face.addColorStop(0, '#fffdf4'); face.addColorStop(1, '#d8d1bd');
+  c.fillStyle = face; c.beginPath(); c.arc(cx, cy, faceRadius, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#534b3a'; c.lineWidth = r * 0.018; c.stroke();
+
+  c.save();
+  c.translate(cx, cy);
   for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2, l = i % 5 ? 0.05 : 0.12;
-    c.save(); c.translate(cx, cy); c.rotate(a); c.fillRect(-r * (i % 5 ? 0.008 : 0.02), -r * 0.92, r * (i % 5 ? 0.016 : 0.04), r * l); c.restore();
+    const major = i % 5 === 0;
+    c.save(); c.rotate((i / 60) * Math.PI * 2);
+    c.fillStyle = major ? '#383226' : '#736a58';
+    c.fillRect(-r * (major ? 0.014 : 0.006), -faceRadius * 0.91, r * (major ? 0.028 : 0.012), faceRadius * (major ? 0.12 : 0.045));
+    c.restore();
   }
-  const hand = (a, l, wd) => { c.save(); c.translate(cx, cy); c.rotate(a); c.fillRect(-wd / 2, -r * l, wd, r * l + r * 0.08); c.restore(); };
-  hand((((hh % 12) + mm / 60) / 12) * Math.PI * 2, 0.5, r * 0.07);
-  hand((mm / 60) * Math.PI * 2, 0.8, r * 0.04);
-  if (cage) { c.strokeStyle = 'rgba(30,30,30,0.85)'; c.lineWidth = r * 0.03; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(cx + i * r * 0.28, cy - r); c.lineTo(cx + i * r * 0.28, cy + r); c.stroke(); } }
+  const numerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  c.fillStyle = '#302b22'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `700 ${Math.round(r * 0.15)}px Georgia, serif`;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    c.fillText(numerals[i], Math.sin(a) * faceRadius * 0.72, -Math.cos(a) * faceRadius * 0.72);
+  }
+  c.fillStyle = '#70664f'; c.font = `600 ${Math.round(r * 0.075)}px Georgia, serif`;
+  c.fillText('CORVINA', 0, faceRadius * 0.38);
+  const hand = (a, length, width, color) => {
+    c.save(); c.rotate(a); c.fillStyle = color; c.strokeStyle = '#332d22'; c.lineWidth = r * 0.012;
+    c.beginPath(); c.moveTo(0, r * 0.12); c.lineTo(-width * 0.6, -r * 0.12);
+    c.lineTo(-width * 0.35, -r * length * 0.82); c.lineTo(0, -r * length);
+    c.lineTo(width * 0.35, -r * length * 0.82); c.lineTo(width * 0.6, -r * 0.12);
+    c.closePath(); c.fill(); c.stroke(); c.restore();
+  };
+  hand((((hh % 12) + mm / 60) / 12) * Math.PI * 2, 0.48, r * 0.08, '#242522');
+  hand((mm / 60) * Math.PI * 2, 0.7, r * 0.045, '#4e3822');
+  c.beginPath(); c.arc(0, 0, r * 0.045, 0, Math.PI * 2); c.fillStyle = '#b48a42'; c.fill();
+  c.strokeStyle = '#382c19'; c.lineWidth = r * 0.012; c.stroke();
+  c.restore();
+
+  if (cage) {
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r * 0.96, 0, Math.PI * 2); c.clip();
+    c.strokeStyle = 'rgba(35,32,27,0.3)'; c.lineWidth = r * 0.009;
+    for (let i = -1; i <= 1; i++) {
+      const x = cx + i * r * 0.5;
+      c.beginPath(); c.moveTo(x, cy - r); c.lineTo(x, cy + r); c.stroke();
+      const y = cy + i * r * 0.5;
+      c.beginPath(); c.moveTo(cx - r, y); c.lineTo(cx + r, y); c.stroke();
+    }
+    c.restore();
+    c.beginPath(); c.arc(cx, cy, r * 0.96, 0, Math.PI * 2);
+    c.strokeStyle = '#d7c18f'; c.lineWidth = r * 0.025; c.stroke();
+  }
 }
 // The bar's ice bucket gauge on the HUD: how much of the ice is left (0..1)
 export function iceText(left) {
