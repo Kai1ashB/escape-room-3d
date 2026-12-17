@@ -65,6 +65,14 @@ export function doorwayFrameSpans(z0, z1, height = DOOR_H, jamb = 0.06, header =
   ];
 }
 
+export function doorwayCasingSpans(z0, z1, height = DOOR_H, width = 0.06, header = 0.12) {
+  return [
+    { z0: z0 - width, z1: z0, y0: 0, y1: height },
+    { z0: z1, z1: z1 + width, y0: 0, y1: height },
+    { z0: z0 - width, z1: z1 + width, y0: height, y1: height + header },
+  ];
+}
+
 export function addClickTarget(mesh, interactables) {
   if (!mesh.isMesh || !mesh.geometry || !mesh.parent) return null;
   mesh.geometry.computeBoundingSphere();
@@ -165,7 +173,7 @@ export function buildWorld() {
   };
   // A wall along x (fixed z) or z (fixed x), from a to b, with openings [from, to, top]
   const WT = 0.2;
-  function wall(axis, fixed, a, b, gaps = [], mat = M.wall, trimGaps = gaps) {
+  function wall(axis, fixed, a, b, gaps = [], mat = M.wall, trimGaps = gaps, skirtingGaps = gaps) {
     const piece = (p, q, y0, y1) => {
       if (q - p < 0.01) return;
       if (axis === 'x') box([p, y0, fixed - WT / 2], [q, y1, fixed + WT / 2], mat);
@@ -182,8 +190,12 @@ export function buildWorld() {
     for (const side of [-1, 1]) {
       const o = WT / 2 + 0.012;
       for (const [p, q] of wallSpans(a, b, trimGaps)) {
-        if (axis === 'x') { deco([p, 0.95, fixed + side * o - 0.012], [q, 1.0, fixed + side * o + 0.012], M.dado, false); deco([p, 0, fixed + side * o - 0.015], [q, 0.14, fixed + side * o + 0.015], M.dado, false); }
-        else { deco([fixed + side * o - 0.012, 0.95, p], [fixed + side * o + 0.012, 1.0, q], M.dado, false); deco([fixed + side * o - 0.015, 0, p], [fixed + side * o + 0.015, 0.14, q], M.dado, false); }
+        if (axis === 'x') deco([p, 0.95, fixed + side * o - 0.012], [q, 1.0, fixed + side * o + 0.012], M.dado, false);
+        else deco([fixed + side * o - 0.012, 0.95, p], [fixed + side * o + 0.012, 1.0, q], M.dado, false);
+      }
+      for (const [p, q] of wallSpans(a, b, skirtingGaps)) {
+        if (axis === 'x') deco([p, 0, fixed + side * o - 0.015], [q, 0.14, fixed + side * o + 0.015], M.dado, false);
+        else deco([fixed + side * o - 0.015, 0, p], [fixed + side * o + 0.015, 0.14, q], M.dado, false);
       }
     }
   }
@@ -218,7 +230,7 @@ export function buildWorld() {
   wall('z', CORR.x1, CORR.z0, LOBBY.z0, [[DOOR_104.z0, DOOR_104.z1]], M.wall, [
     [ALLEY_TRIM_GAP.z0, ALLEY_TRIM_GAP.z1],
     [DOOR_104.z0, DOOR_104.z1],
-  ]);
+  ], [[DOOR_104.z0, DOOR_104.z1]]);
   wall('x', CORR.z0, DARK.x0, DARK.x1, [[DARKROOM_DOOR.x0, DARKROOM_DOOR.x1]]);
   // the alcove
   wall('z', ALCOVE.x0, ALCOVE.z0, ALCOVE.z1, [], M.plaster);
@@ -533,6 +545,7 @@ export function buildWorld() {
   const clock = add(new THREE.Group());
   clock.position.set(ALCOVE.x1 + 0.08, 2.2, -18.25);
   clock.rotation.y = Math.PI / 2;
+  tag(clock, 'cclock');
   const clockCase = std('#302c24', { metalness: 0.78, roughness: 0.3 });
   const clockBrass = std('#b28b4d', { metalness: 0.85, roughness: 0.24 });
   at(new THREE.CylinderGeometry(0.29, 0.29, 0.12, 48), clockCase, [0, 0, 0], [Math.PI / 2, 0, 0], clock);
@@ -568,6 +581,9 @@ export function buildWorld() {
     const x = CORR.x1 - WT / 2 - 0.02;
     const leaf = box([x - 0.03, 0, ALLEY_DOOR.z0], [x + 0.02, DOOR_H, ALLEY_DOOR.z1], std('#3a3a3a', { metalness: 0.4, roughness: 0.6 }), { collider: false });
     tag(leaf, 'alley');
+    for (const part of doorwayCasingSpans(ALLEY_DOOR.z0, ALLEY_DOOR.z1)) {
+      deco([x - 0.12, part.y0, part.z0], [x + 0.02, part.y1, part.z1], M.wood);
+    }
     deco([x - 0.06, 1.0, ALLEY_DOOR.z0 + 0.15], [x - 0.04, 1.06, ALLEY_DOOR.z1 - 0.15], M.chrome, false);
     sign(0.5, 0.16, { lines: [{ text: 'ALLEY · STAFF ONLY', size: 40, font: HEAD }] }, [x - 0.04, 1.85, (ALLEY_DOOR.z0 + ALLEY_DOOR.z1) / 2], -Math.PI / 2, 256);
     for (const r of [0.6, -0.6]) { const t = plane(1.3, 0.08, M.tape, [x - 0.05, 1.1, (ALLEY_DOOR.z0 + ALLEY_DOOR.z1) / 2], -Math.PI / 2); t.rotation.z = r; }

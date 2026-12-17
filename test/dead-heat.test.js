@@ -7,7 +7,7 @@ import {
   DEV_CHOICES, STOP_CHOICES, FIX_CHOICES, RELOAD_SECONDS, MATCH_RETRY_SECONDS, TORN_UP_SECONDS, SAFE_BOX, DOCS, HINTS, RIBBON, ICE_MINUTES, deal,
 } from '../client/maps/dead-heat/data.js';
 import * as THREE from 'three';
-import { addClickTarget, DARKROOM_DOOR, wallSpans, doorwayFrameSpans, DOOR_H, CORR, DOOR_104, ALLEY_DOOR, ALLEY_TRIM_GAP, DARK } from '../client/maps/dead-heat/world.js';
+import { addClickTarget, DARKROOM_DOOR, wallSpans, doorwayFrameSpans, doorwayCasingSpans, DOOR_H, CORR, DOOR_104, ALLEY_DOOR, ALLEY_TRIM_GAP, DARK } from '../client/maps/dead-heat/world.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
 function setup(n = 2, t0 = 1000) {
@@ -69,6 +69,11 @@ test('alley door is backed by the wall while waist trim clears the doorway', () 
     [DOOR_104.z1, 4],
   ]);
   assert.ok(ALLEY_TRIM_GAP.z0 < ALLEY_DOOR.z0 && ALLEY_TRIM_GAP.z1 > ALLEY_DOOR.z1);
+  assert.deepEqual(doorwayCasingSpans(ALLEY_DOOR.z0, ALLEY_DOOR.z1), [
+    { z0: ALLEY_DOOR.z0 - 0.06, z1: ALLEY_DOOR.z0, y0: 0, y1: DOOR_H },
+    { z0: ALLEY_DOOR.z1, z1: ALLEY_DOOR.z1 + 0.06, y0: 0, y1: DOOR_H },
+    { z0: ALLEY_DOOR.z0 - 0.06, z1: ALLEY_DOOR.z1 + 0.06, y0: DOOR_H, y1: DOOR_H + 0.12 },
+  ]);
 });
 
 test('Room 104 frame pieces fit inside the wall opening without overlapping the transom', () => {
