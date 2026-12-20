@@ -127,7 +127,7 @@ export function buildWorld() {
     brick: std('#b09080', { map: T.brick, roughness: 0.9 }),
     iron: std('#23232a', { metalness: 0.7, roughness: 0.45 }),
     verd: std('#3f8a74', { metalness: 0.55, roughness: 0.45 }),
-    brass: std('#8a6526', { metalness: 0.25, roughness: 0.7 }),
+    brass: std('#6e521f', { metalness: 0.2, roughness: 0.75 }),
     wood: std('#4a2e1c', { roughness: 0.7 }),
     darkwood: std('#2a1a12', { roughness: 0.7 }),
     soil: std('#2a1e16', { roughness: 1 }),
