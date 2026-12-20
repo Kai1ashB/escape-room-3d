@@ -64,7 +64,8 @@ body[data-look='abyss'] .title-mark::after { content: ''; position: absolute; to
 body[data-look='abyss'] .game-title { font: 800 38px/1.05 Syne, sans-serif; letter-spacing: -1px; overflow-wrap: anywhere; text-align: center; color: var(--ab-teal); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none;
   text-shadow: 0 0 18px rgba(63, 240, 208, 0.7); }
 body[data-look='abyss'] .byline { font: 700 17px Nunito, sans-serif; text-align: center; color: var(--ab-pink); text-shadow: 0 0 10px rgba(255, 79, 216, 0.6); margin-top: 0; }
-body[data-look='abyss'] .row input { letter-spacing: 6px; text-transform: uppercase; text-align: center; }
+body[data-look='abyss'] .row input { letter-spacing: 2px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='abyss'] .row input::placeholder { letter-spacing: 1px; }
 body[data-look='abyss'] .maps-card-title { font: 800 22px/32px Syne, sans-serif; color: var(--ab-teal); }
 body[data-look='abyss'] .map-list::-webkit-scrollbar-thumb { background: rgba(63, 240, 208, 0.5); }
 body[data-look='abyss'] .map-row { margin: 0; padding: 0 14px; border: 2px solid rgba(63, 240, 208, 0.25); border-radius: 18px; background: rgba(4, 24, 44, 0.6); box-shadow: none; color: var(--ab-foam); }
