@@ -205,6 +205,7 @@ export function createMap(ctx) {
     m.kilnDrawer.position.x = -29 + 1.3 + (p.kiln.open ? 0.5 : 0);
     m.lockLid.rotation.x = p.panes.open ? -1.8 : 0;
     m.poolHit.visible = !p.glow.drained;
+    m.grottoBlock.visible = !p.pump.open; // nobody gets into the grotto until the gate is all the way up
     m.lanternParts.flame.visible = p.lantern.lit;
     if (live) {
       if (!q.hatch && p.hatch || !q.atelier && p.atelier || !q.stair.open && p.stair.open || !q.pump.open && p.pump.open) ctx.emit?.('colliders-changed');
@@ -309,7 +310,9 @@ export function createMap(ctx) {
     m.pumpPivot.rotation.x = pumping ? Math.sin(t * (p.holds['pump-a'] && p.holds['pump-b'] ? 9 : 5)) * 0.35 : 0;
     const handle = itemMeshes['pump-handle'];
     if (handle.userData.onPump) { handle.visible = true; handle.position.copy(m.pumpPivot.position); handle.rotation.set(m.pumpPivot.rotation.x, 0, 0); }
-    m.grottoGate.position.y += (pk * 3.0 - m.grottoGate.position.y) * Math.min(1, dt * 4);
+    // while pumping the gate strains up a hand's width at most (still shut); it lifts once the pump is done
+    const gateY = p.pump.open ? 3.0 : pk * 0.25;
+    m.grottoGate.position.y += (gateY - m.grottoGate.position.y) * Math.min(1, dt * 4);
     const water = p.glow.drained ? -0.6 : 0.2 - pk * 0.25;
     m.water.position.y += (water - m.water.position.y) * Math.min(1, dt * 0.8);
     m.water.visible = m.water.position.y > -0.27;

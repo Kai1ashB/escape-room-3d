@@ -38,6 +38,20 @@ function hitBoxes(from, dir, max, boxes) {
   return best;
 }
 
+// The nearest thing in the map a ray meets: what's drawn and opaque (glass, water and see-through
+// leaves don't stop the view), so the camera never ends up behind a wall, roof or dome that
+// isn't a collider
+function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function hitMeshes(raycaster, root, solidOnly) {
+  for (const h of raycaster.intersectObject(root, true)) {
+    const o = h.object, mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!o.isMesh || mat?.visible === false || !shown(o)) continue;
+    if (solidOnly && (mat?.transparent || mat?.side === THREE.DoubleSide || mat?.alphaTest > 0)) continue;
+    return h.distance;
+  }
+  return Infinity;
+}
+
 export function createThirdPerson(camera) {
   const eye = new THREE.Vector3(), quat = new THREE.Quaternion();
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -60,17 +74,7 @@ export function createThirdPerson(camera) {
       // What the eyes are aiming at: the crosshair has to land there
       raycaster.set(camera.position, fwd);
       let target = FAR;
-      if (root) {
-        for (const h of raycaster.intersectObject(root, true)) {
-          const o = h.object;
-          if (o.isLine || o.isPoints || o.material?.visible === false) continue;
-          let shown = true;
-          for (let p = o; p; p = p.parent) if (!p.visible) { shown = false; break; }
-          if (!shown) continue;
-          target = h.distance;
-          break;
-        }
-      }
+      if (root) target = Math.min(FAR, hitMeshes(raycaster, root, false));
       target = Math.max(0.6, target);
       aim = target < aim ? target : THREE.MathUtils.damp(aim, target, 6, dt);
       focus.copy(camera.position).addScaledVector(fwd, aim);
@@ -79,10 +83,15 @@ export function createThirdPerson(camera) {
       offset.copy(right).multiplyScalar(SIDE).addScaledVector(up, UP);
       let leg = offset.length();
       dir.copy(offset).divideScalar(leg);
-      leg = Math.max(0, Math.min(leg, hitBoxes(camera.position, dir, leg + MARGIN, boxes) - MARGIN));
+      let stop = hitBoxes(camera.position, dir, leg + MARGIN, boxes);
+      if (root) { raycaster.set(camera.position, dir); raycaster.far = leg + MARGIN; stop = Math.min(stop, hitMeshes(raycaster, root, true)); }
+      leg = Math.max(0, Math.min(leg, stop - MARGIN));
       shoulder.copy(camera.position).addScaledVector(dir, leg);
       dir.copy(fwd).negate();
-      let room = hitBoxes(shoulder, dir, BACK + MARGIN, boxes) - MARGIN;
+      let back = hitBoxes(shoulder, dir, BACK + MARGIN, boxes);
+      if (root) { raycaster.set(shoulder, dir); raycaster.far = BACK + MARGIN; back = Math.min(back, hitMeshes(raycaster, root, true)); }
+      raycaster.far = FAR;
+      let room = back - MARGIN;
       if (dir.y < 0) room = Math.min(room, (shoulder.y - 0.15) / -dir.y); // nor below the ground
       room = Math.max(0, Math.min(BACK, room));
       pull = room < pull ? room : THREE.MathUtils.damp(pull, room, 4, dt);

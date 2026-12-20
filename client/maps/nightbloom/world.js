@@ -316,8 +316,10 @@ export function buildWorld() {
     COMPASS.forEach((pt, i) => {
       const P = PANES[pt];
       const tex = drawing(256, 160, (g, w, h) => drawPaneGlass(g, w, h, pt, i));
-      const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.12, roughness: 0.25, side: THREE.DoubleSide });
+      const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.12, roughness: 0.25, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false });
+      // see-through, so a keeper crouched behind it can watch where its moth lands below
       const o = new THREE.Mesh(new THREE.PlaneGeometry(P.width, P.height), mat);
+      o.castShadow = false;
       o.position.copy(P.center);
       o.lookAt(P.center.clone().add(P.normal));
       tag(o, 'pane', { point: pt });
@@ -511,9 +513,10 @@ export function buildWorld() {
     for (let i = 0; i < 8; i++) gate.add(mesh(new THREE.BoxGeometry(0.06, 3.1, 0.06), M.iron, [0, 1.55, -1.4 + i * 0.4]));
     for (const yy of [0.5, 1.5, 2.5]) gate.add(mesh(new THREE.BoxGeometry(0.08, 0.08, 3.0), M.iron, [0, yy, 0]));
     const block = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.1, 3.0), new THREE.MeshBasicMaterial({ visible: false }));
-    block.position.set(0, 1.55, 0); block.userData.collider = true; block.userData.blocksAim = false;
-    gate.add(block);
+    // the blocker stays put (it doesn't rise with a half-lifted gate) until the pump is done
+    block.position.set(H + 0.2, 1.55, 0); block.userData.collider = true; block.userData.blocksAim = false;
     tag(block, 'grotto-gate');
+    m.grottoBlock = add(block);
     gate.position.set(H + 0.2, 0, 0);
     m.grottoGate = add(gate);
   }
