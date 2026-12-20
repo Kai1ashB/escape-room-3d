@@ -14,8 +14,10 @@
 // into every call with RTCRtpSender.replaceTrack (no renegotiation). Push-to-talk, mute and
 // open mic just toggle the mic track's `enabled` flag (a disabled track sends silence).
 //
-// Remote voices are proximity audio: each plays through a PannerNode at that player's
-// position, with the listener at the camera. Output goes through a pluggable adapter
+// Remote voices are plain room-wide audio: everyone hears everyone at full volume, wherever they
+// stand. A map whose puzzles depend on distance opts in with `proximityVoice: true` (none do
+// yet); then each voice plays through its PannerNode at that player's position, with the
+// listener at the camera. Output goes through a pluggable adapter
 // (voice-output.js): by default voice.js runs its own AudioContext; call
 // useAudioEngine(audio) to route through the shared audio engine instead.
 //
@@ -537,7 +539,10 @@ function applyVolume(rec) {
   rec.panner?.setVolume(effectiveGain({ volume: volumeFor(settings, nameOf(rec.id)), deafened: settings.deafened }));
 }
 
+let proximity = false; // the current map's proximityVoice
+let listenerAt = null; // the camera, for room-wide voices (they sit right on the listener)
 function positionOf(id) {
+  if (!proximity) return listenerAt ? { x: listenerAt.x, y: listenerAt.y, z: listenerAt.z } : null;
   const o = others?.get(id);
   const p = o?.mesh?.position;
   return p ? { x: p.x, y: p.y + (o.eye ?? HEAD_OFFSET), z: p.z } : null; // o.eye is lower while crouching
@@ -743,7 +748,9 @@ onVoice('game-enter', () => {
   if (audio.context && audio.buses?.voice) useAudioEngine(audio);
 });
 
-onVoice('game-enter', ({ session: s, state, camera, others: o }) => {
+onVoice('game-enter', ({ session: s, state, camera, others: o, map }) => {
+  proximity = map?.proximityVoice === true;
+  listenerAt = camera?.position ?? null;
   if (session) leave();
   session = s;
   selfId = s.selfId;
@@ -790,6 +797,7 @@ onVoice('net:voice', (msg) => {
 onVoice('tick', ({ camera, others: o }) => {
   if (!session || !output) return;
   others = o ?? others;
+  listenerAt = camera?.position ?? listenerAt;
   output.updateListener(camera);
   for (const rec of peers.values()) {
     if (!rec.panner) continue;
