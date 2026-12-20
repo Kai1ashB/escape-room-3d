@@ -29,6 +29,9 @@ const REASONS = {
   'wrong-code': "The lid won't lift. Those aren't the right numbers.",
   'need-scissors': 'Solid lines are for cutting, but you need something to cut with.',
   'bad-key': 'Pick a key to cut out.',
+  'already-cut': 'That key has already been cut out of the card: there is only a key-shaped hole left.',
+  'key-out': 'One paper key at a time: try the one already cut out in the gate first.',
+  'no-stamp': 'There is no stamp to see there yet.',
   'wrong-key': "The paper key won't turn: it's the wrong shape. It crumples in the lock.",
   'not-yet': 'Not yet.',
   'wrong-address': "The letterbox flap stays shut. This isn't the right house for that letter.",
@@ -137,7 +140,7 @@ export function createMap(ctx) {
     // Act 1: the flaps, the basket, the card and the gate
     if (!live) for (const f of FLAPS) { m.flaps[f.id].pivot.rotation.x = p.flaps[f.id] ? -2.0 : 0; m.flaps[f.id].inside.visible = p.flaps[f.id]; }
     if (!live && p.basket) m.basketLid.rotation.x = -1.9;
-    if (changed('keyShape') || changed('gate')) tex(m.card).redraw({ cut: p.keyShape });
+    if (changed('cutKeys') || changed('gate')) tex(m.card).redraw({ cut: p.cutKeys });
     if (p.keyShape) itemMeshes['paper-key'].userData.keyFace.userData.tex.userData.redraw(p.keyShape);
     if (changed('gate')) {
       tex(m.keyhole).redraw({ open: p.gate });
@@ -204,13 +207,13 @@ export function createMap(ctx) {
     for (const f of FLAPS) if (q.flaps[f.id] !== p.flaps[f.id]) play('pm-flap', m.flaps[f.id].pivot, { rate: p.flaps[f.id] ? 1 : 0.85 });
     if (!q.basket && p.basket) {
       play('pm-chime', m.basketLid);
-      ctx.toast('Click, click, click: the basket\'s lid lifts. Inside, a pair of little paper scissors, and under the lid a gold stamp: H · p.1', 6000);
+      ctx.toast('Click, click, click: the basket\'s lid lifts. Inside, a pair of little paper scissors, and something gold glints under the lid.', 6000);
     }
     if (q.keyShape !== p.keyShape && p.keyShape && p.items['paper-key']) play('pm-snip', m.card);
     if (!q.gate && p.gate) {
       play('pm-gate', m.gatePivot, { volume: 1 });
       play('pm-chime', m.gatePivot, { volume: 0.6, delay: 0.7 });
-      ctx.toast('The paper key turns and the gate swings open · ACT 2 · THE VILLAGE. On the back of the padlock, a gold stamp: O · p.2', 7000);
+      ctx.toast('The paper key turns and the gate swings open · ACT 2 · THE VILLAGE. Something gold glints on the back of the padlock.', 7000);
     }
     const dq = delivered(q), dp = delivered(p);
     for (const id of dp) if (!dq.includes(id)) {
@@ -225,7 +228,7 @@ export function createMap(ctx) {
     if (!q.tower && p.tower) {
       play('pm-bell', m.clock, { volume: 1 });
       play('pm-popup', m.steps[0], { volume: 0.9, delay: 1.6 });
-      ctx.toast('The clock strikes moonrise. The tower door swings open, and along the west wall a stair pops up to the hilltop · ACT 3. Inside the tower, a gold stamp: E · p.4', 8000);
+      ctx.toast('The clock strikes moonrise. The tower door swings open, and along the west wall a stair pops up to the hilltop · ACT 3. Something gold glints inside the tower.', 8000);
     }
     if (!q.folded && p.folded) {
       play('pm-paper', m.foldTable, { volume: 1 });
@@ -470,7 +473,7 @@ export function createMap(ctx) {
       case 'basket':
         if (!p.basket) return openDials();
         if (itemAt(p, 'basket')) return act('take', { item: itemAt(p, 'basket') });
-        return ctx.toast('The basket is empty now. Under the lid, a little gold stamp.');
+        return ctx.toast('The basket is empty now. Something gold glints under the lid.');
       case 'card':
         if (held === 'scissors' && !p.gate) return openCard(true);
         return openCard(false);
@@ -507,7 +510,7 @@ export function createMap(ctx) {
         if (p.tower) return;
         play('pm-click', m.towerDoor, { rate: 0.5 });
         return ctx.toast('Locked. A little brass plate says: OPENS AT MOONRISE.');
-      case 'stamp': { const s = STAMPS[u.stamp]; play('pm-paper', null, { volume: 0.25, rate: 1.8 }); return ctx.toast(NOTES.stamp(s), 4000); }
+      case 'stamp': return lookAtStamp(u.stamp);
       case 'stair':
         if (p.tower) return;
         return ctx.toast('A pop-up stair, folded flat against the page. It\'ll spring up when the book is ready.');
@@ -614,18 +617,24 @@ export function createMap(ctx) {
     } });
   }
 
+  // A gold stamp: it only goes on the stamp list once someone has looked at it
+  function lookAtStamp(i) {
+    play('pm-paper', null, { volume: 0.25, rate: 1.8 });
+    return act('stamp', { stamp: i }).then((r) => { if (r?.ok) ctx.toast(`${NOTES.stamp(STAMPS[i])}${r.fresh ? ' · added to the stamps up top' : ''}`, 4000); });
+  }
+
   // The punch-out card: look at it, or cut a key out with the scissors
   function openCard(cutting) {
     play('pm-paper', null, { volume: 0.4 });
     open('The punch-out card', (b) => {
-      const c = canvas(900, 1100, (g, w, hh) => drawCard(g, w, hh, { cut: P().keyShape }), 'max-width:360px');
+      const c = canvas(900, 1100, (g, w, hh) => drawCard(g, w, hh, { cut: P().cutKeys }), 'max-width:360px');
       b.append(c);
       if (!cutting) {
         b.append(h('p', { class: 'note', textContent: P().gate ? 'The key that opened the gate came from here.' : 'Four keys printed in solid outlines, each marked with scissors: they are cut lines. You need something to cut with.' }));
         return;
       }
       b.append(h('p', { textContent: 'Which key will you cut out? (Paper keys only work once: a wrong one crumples in the lock.)' }),
-        h('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, [1, 2, 3, 4].map((n) => h('button', { type: 'button', class: 'primary', style: 'min-width:110px', textContent: `Cut out key ${n}`, on: { click: () => act('cut', { key: n }).then((r) => { if (r.ok) { play('pm-snip', m.card); ctx.closePanel(); } }) } }))));
+        h('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, [1, 2, 3, 4].map((n) => h('button', { type: 'button', class: 'primary', style: 'min-width:110px', disabled: P().cutKeys.includes(n), textContent: P().cutKeys.includes(n) ? `Key ${n} · cut out` : `Cut out key ${n}`, on: { click: () => act('cut', { key: n }).then((r) => { if (r.ok) { play('pm-snip', m.card); ctx.closePanel(); } }) } }))));
     }, { wide: true });
   }
 
@@ -724,7 +733,7 @@ export function createMap(ctx) {
     if (!id) return ctx.toast('Your hands are empty.');
     const item = ITEMS[id];
     play('pm-paper', null, { volume: 0.4 });
-    if (id === 'hoot-reply') return open(item.name, (b) => b.append(canvas(630, 810, drawReply, 'max-width:380px'), h('div', { class: 'paper', textContent: STORY.reply.slice(0, -1).join('\n\n') })), { wide: true });
+    if (id === 'hoot-reply') { act('stamp', { stamp: 2 }).then((r) => { if (r?.fresh) ctx.toast(`${NOTES.stamp(STAMPS[2])} · added to the stamps up top`, 4000); }); return open(item.name, (b) => b.append(canvas(630, 810, drawReply, 'max-width:380px'), h('div', { class: 'paper', textContent: STORY.reply.slice(0, -1).join('\n\n') })), { wide: true }); }
     if (id === 'diagram') return open(item.name, (b) => b.append(canvas(720, 960, drawDiagram, 'max-width:420px'), h('p', { textContent: item.note })), { wide: true });
     if (id === 'moon-paper') return open(item.name, (b) => b.append(canvas(480, 480, drawMoonPaper, 'max-width:260px'), h('p', { textContent: item.note })));
     if (id === 'paper-key') return open(item.name, (b) => b.append(h('div', { class: 'paper', textContent: `Key ${P().keyShape ?? '?'}, cut from the punch-out card.` })));

@@ -104,6 +104,7 @@ function setMode(next) {
   mode = next;
   controls.enabled = next === 'play';
   document.body.classList.toggle('playing', next === 'play');
+  document.body.classList.toggle('panel-open', next === 'panel' || next === 'keypad');
   $('pause').hidden = next !== 'pause';
   $('keypad').hidden = next !== 'keypad';
   $('panel').hidden = next !== 'panel';
@@ -308,6 +309,7 @@ function dropMap() {
 function showLobby(code, status = '', isError = false) {
   $('lobby').hidden = false;
   $('hud').hidden = true;
+  $('toast').textContent = '';
   const invited = Boolean(code) && !status;
   $('join-invite').hidden = !invited;
   $('join-normal').hidden = invited;

@@ -365,15 +365,17 @@ export function keyPath(g, x, y, len, teeth, { mirror = false } = {}) {
 }
 // The punch-out card: four keys in dashed outlines (cut ones leave a hole)
 export function drawCard(g, w, h, { cut = null } = {}) {
+  // cut: the keys already cut out (a list, or one key)
+  const isCut = (n) => (Array.isArray(cut) ? cut.includes(n) : cut === n);
   card(g, w, h, '#fdebd3');
   write(g, STORY.card, w / 2, h * 0.1, { size: h * 0.06, font: SERIF, weight: 800, align: 'center', color: PAL.coral });
   KEYS.forEach((k, i) => {
     const y = h * (0.22 + i * 0.18);
     write(g, String(k.n), w * 0.08, y + h * 0.03, { size: h * 0.08, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
     keyPath(g, w * 0.55, y, w * 0.7, k.teeth);
-    if (cut === k.n) { g.fillStyle = 'rgba(74,52,40,0.25)'; g.fill(); } else { g.fillStyle = '#fff8ec'; g.fill(); }
+    if (isCut(k.n)) { g.fillStyle = 'rgba(74,52,40,0.25)'; g.fill(); } else { g.fillStyle = '#fff8ec'; g.fill(); }
     pen(g, PAL.ink, 3); g.stroke();
-    if (cut !== k.n) scissors(g, w * 0.94, y - h * 0.035, h * 0.05, { rot: Math.PI });
+    if (!isCut(k.n)) scissors(g, w * 0.94, y - h * 0.035, h * 0.05, { rot: Math.PI });
   });
   lineSample(g, 'cut', w * 0.1, w * 0.3, h * 0.955, 3);
   write(g, 'cut along the solid lines', w * 0.34, h * 0.97, { size: h * 0.042, color: PAL.ink });
@@ -463,9 +465,9 @@ export function drawStrip(g, w, h, i) {
 export function drawDiagram(g, w, h) {
   card(g, w, h, PAL.paper);
   write(g, 'How to fold a moon · P. Hoot', w / 2, h * 0.07, { size: h * 0.05, font: SERIF, weight: 800, align: 'center', color: PAL.peach });
-  const sh = h * 0.19;
+  const sh = h * 0.18; // (the four strips end at 0.9 h, leaving the key below them clear)
   STRIP_ORDER.forEach((idx, k) => {
-    const y = h * 0.12 + k * (sh + h * 0.025);
+    const y = h * 0.12 + k * (sh + h * 0.02);
     g.save(); g.translate(w * 0.06, y); g.rotate((k % 2 ? 1 : -1) * 0.012);
     const c = document.createElement('canvas'); c.width = Math.round(w * 0.88); c.height = Math.round(sh);
     drawStrip(c.getContext('2d'), c.width, c.height, idx);
@@ -474,10 +476,10 @@ export function drawDiagram(g, w, h) {
     g.restore();
   });
   // the two fold lines, drawn (fold lines are never cut)
-  lineSample(g, 'valley', w * 0.05, w * 0.17, h * 0.962, 3, PAL.coral);
-  write(g, 'valley: fold toward you', w * 0.19, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
-  lineSample(g, 'mountain', w * 0.52, w * 0.64, h * 0.962, 3, PAL.coral);
-  write(g, 'mountain: fold away', w * 0.66, h * 0.972, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
+  lineSample(g, 'valley', w * 0.05, w * 0.17, h * 0.935, 3, PAL.coral);
+  write(g, 'valley: fold toward you', w * 0.19, h * 0.945, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
+  lineSample(g, 'mountain', w * 0.52, w * 0.64, h * 0.935, 3, PAL.coral);
+  write(g, 'mountain: fold away', w * 0.66, h * 0.945, { size: h * 0.028, color: PAL.ink, max: w * 0.3 });
 }
 // The moon paper on the folding table: a silver square with its six lines
 export function drawMoonPaper(g, w, h) {

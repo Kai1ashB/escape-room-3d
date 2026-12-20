@@ -149,7 +149,7 @@ The rules of the book (above). It teaches flaps, tabs, the two fold lines and th
   Thimble, Professor Hoot and Mr. Wick. The houses have no names or numbers.
 - **The houses**, west to east: a **red** door with square windows; a **butter yellow** door
   with two chimneys; a **blue** door with a **round** window; a **green** door with a
-  weathervane.
+  flower box under its window.
 - **The noticeboard (Village News):**
   1. *"Mrs. Bramble's bread is the best in the book. Her door is the color of butter, of course."*
   2. *"Miss Thimble pops next door to Mrs. Bramble's every morning for a fresh roll."*

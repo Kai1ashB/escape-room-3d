@@ -97,8 +97,10 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #crosshair.target { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: transparent; border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255, 224, 138, 0.8); }
 #prompt { position: absolute; top: calc(50% + 26px); left: 50%; transform: translateX(-50%); max-width: min(92vw, 760px); width: max-content; padding: 4px 14px; border-radius: 999px; font-weight: 700; text-align: center; }
 #prompt:empty { display: none; }
-#toast { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); max-width: 80vw; padding: 9px 24px; border-radius: 999px; text-align: center; font: 400 22px var(--title); color: var(--gold); }
+#toast { position: fixed; z-index: 30; pointer-events: none; top: 20%; left: 50%; transform: translateX(-50%); max-width: 80vw; padding: 9px 24px; border-radius: 999px; text-align: center; font: 400 22px var(--title); color: var(--gold); }
 #toast:empty { display: none; }
+/* with a panel or keypad open, the message shows under it instead of over its contents */
+body.panel-open #toast { top: auto; bottom: 5%; }
 #fps { position: absolute; bottom: 14px; left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); }
 .seg button { flex: 1; padding: 6px 0; border: 0; border-radius: 999px; background: transparent; color: var(--fog); font-size: 13px; }

@@ -55,7 +55,6 @@
       <div id="players" class="chip"></div>
       <div id="crosshair"></div>
       <div id="prompt" class="chip"></div>
-      <div id="toast" class="chip"></div>
       <div id="map-status" class="chip"></div>
       <div id="holding" class="chip"></div>
       <div id="chat">
@@ -141,5 +140,7 @@
     </div>
 
     <script type="module" src="./main.js"></script>
+    <!-- above every panel, so what happens is never hidden behind one -->
+    <div id="toast" class="chip"></div>
   </body>
 </html>

@@ -25,13 +25,13 @@ export const HOUSES = [
   { n: 1, door: 'red', doorColor: '#d9574a', feature: 'square windows', birds: 2 },
   { n: 2, door: 'butter yellow', doorColor: '#f2c14e', feature: 'two chimneys', birds: 1 },
   { n: 3, door: 'blue', doorColor: '#5b8fc9', feature: 'a round window', birds: 3 },
-  { n: 4, door: 'green', doorColor: '#5ea67a', feature: 'a weathervane', birds: 2 },
+  { n: 4, door: 'green', doorColor: '#5ea67a', feature: 'a flower box', birds: 2 },
 ];
 export const LETTERS = {
-  'letter-thimble': { to: 'Miss Thimble', house: 1 },
-  'letter-bramble': { to: 'Mrs. Bramble', house: 2 },
-  'letter-hoot': { to: 'Professor Hoot', house: 3 },
   'letter-wick': { to: 'Mr. Wick', house: 4 },
+  'letter-thimble': { to: 'Miss Thimble', house: 1 },
+  'letter-hoot': { to: 'Professor Hoot', house: 3 },
+  'letter-bramble': { to: 'Mrs. Bramble', house: 2 },
 };
 export const LETTER_IDS = Object.keys(LETTERS);
 export const LINE_BIRDS = 2; // on the washing line: not roofs
@@ -61,10 +61,10 @@ export const STAMPS = [
 export const ITEMS = {
   scissors: { name: 'paper scissors', home: 'basket', note: 'Little paper scissors, for the solid lines marked with scissors: those are the lines that cut.' },
   'paper-key': { name: 'paper key', home: 'card', note: 'A key cut from the punch-out card.' },
-  'letter-thimble': { name: 'letter to Miss Thimble', home: 'post-bag', note: 'A letter addressed in round handwriting: "Miss Thimble". No house number.' },
-  'letter-bramble': { name: 'letter to Mrs. Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs. Bramble". No house number.' },
-  'letter-hoot': { name: 'letter to Professor Hoot', home: 'post-bag', note: 'A letter with a feather stamp: "Professor Hoot". No house number.' },
   'letter-wick': { name: 'letter to Mr. Wick', home: 'post-bag', note: 'A letter with a wax seal: "Mr. Wick". No house number.' },
+  'letter-thimble': { name: 'letter to Miss Thimble', home: 'post-bag', note: 'A letter addressed in round handwriting: "Miss Thimble". No house number.' },
+  'letter-hoot': { name: 'letter to Professor Hoot', home: 'post-bag', note: 'A letter with a feather stamp: "Professor Hoot". No house number.' },
+  'letter-bramble': { name: 'letter to Mrs. Bramble', home: 'post-bag', note: 'A letter that smells faintly of bread: "Mrs. Bramble". No house number.' },
   'hoot-reply': { name: 'reply from Professor Hoot', home: 'letterbox-3', note: '' },
   'moon-paper': { name: 'silver moon paper', home: 'tower', note: 'A square of silver paper, printed very faintly with six lettered lines, A to F.' },
   diagram: { name: 'fold diagram', home: 'tower', note: 'Four strips torn from the moon-maker\'s notes, shuffled.' },
@@ -92,10 +92,10 @@ export const STORY = {
   ],
   news: [
     'VILLAGE NEWS',
-    'Mrs. Bramble\'s bread is the best in the book. Her door is the color of butter, of course.',
-    'Miss Thimble pops next door to Mrs. Bramble\'s every morning for a fresh roll.',
     'Professor Hoot won\'t live anywhere without a round window to watch the sky from.',
+    'Mrs. Bramble\'s bread is the best in the book. Her door is the color of butter, of course.',
     'Mr. Wick keeps his candles as far from the bakery ovens as the lane allows.',
+    'Miss Thimble pops next door to Mrs. Bramble\'s every morning for a fresh roll.',
   ],
   reply: [
     'Dear little fox,',
@@ -147,7 +147,7 @@ export const HINT_PUZZLES = [
     'Put the moon on the hook (E while carrying it), then pull the MOONRISE tab next to it.',
   ] },
   { id: 'last', name: 'The last line', hints: [
-    'You\'ve found four gold stamps on your way through the book.',
+    'There are four gold stamps along the way (under the basket lid, behind the padlock, on Hoot\'s reply, inside the tower). Click each one to add it to the stamps up top.',
     'Each stamp is a letter with a page number. Put them in page order.',
     'H, O, M, E: the fox was finally HOME.',
   ] },

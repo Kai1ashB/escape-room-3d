@@ -12,7 +12,7 @@
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import {
-  BASKET_CODE, FLAPS, KEYS, GATE_KEY, LETTERS, LETTER_IDS, MOONRISE, FOLDS, FOLD_LINES, LAST_WORD,
+  BASKET_CODE, FLAPS, STAMPS, KEYS, GATE_KEY, LETTERS, LETTER_IDS, MOONRISE, FOLDS, FOLD_LINES, LAST_WORD,
   ITEMS, HIDDEN_ITEMS, HINT_PUZZLES,
 } from './data.js';
 
@@ -47,6 +47,8 @@ export function createPuzzle() {
     flaps: Object.fromEntries(FLAPS.map((f) => [f.id, false])), // lifted
     basket: false,
     keyShape: null, // which key the paper key was cut as
+    cutKeys: [], // keys already cut out of the card (each one only once)
+    stamps: [false, false, false, false], // gold stamps someone has actually looked at
     gate: false,
     post: false, // all four letters delivered
     clock: { hour: 12, minute: 0 }, // the tower clock's hands
@@ -65,7 +67,10 @@ export const heldBy = (puzzle, playerId) => Object.keys(puzzle.items).find((k) =
 export const itemAt = (puzzle, place) => Object.keys(puzzle.items).find((k) => puzzle.items[k] === place) ?? null;
 export const delivered = (puzzle) => LETTER_IDS.filter((id) => puzzle.items[id] === `delivered-${LETTERS[id].house}`);
 // Gold stamps found so far (letters of the last word, with their page numbers)
-export const stampsFound = (p) => [p.basket, p.gate, p.post, p.tower];
+// (a stamp only counts once someone clicks on it, so it pays to look closely)
+export const stampsFound = (p) => [...p.stamps];
+// which stamps can be seen yet: under the basket lid, behind the open padlock, on the reply, in the tower
+const stampOpen = (p) => [p.basket, p.gate, p.post, p.tower];
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
 
 // Which puzzles the bookworm can help with right now
@@ -150,8 +155,12 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const n = Number(payload.key);
       if (!KEYS.some((k) => k.n === n)) return fail('bad-key');
       if (p.gate) return fail('already-open');
-      // The scissors are laid by the card and you hold the new key (an older one crumples)
+      if (p.cutKeys.includes(n)) return fail('already-cut', { key: n });
+      // one paper key at a time: try the one you've cut first
+      if (p.items['paper-key']) return fail('key-out', { key: p.keyShape });
+      // The scissors are laid by the card and you hold the new key
       p.items.scissors = 'card';
+      p.cutKeys.push(n);
       p.items['paper-key'] = holder(id);
       p.keyShape = n;
       return { ok: true, key: n };
@@ -194,6 +203,13 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       p.risen = true;
       p.items.moon = 'sky';
       return { ok: true };
+    }
+    case 'stamp': {
+      const i = Number(payload.stamp);
+      if (!Number.isInteger(i) || i < 0 || i >= STAMPS.length || !stampOpen(p)[i]) return fail('no-stamp');
+      const fresh = !p.stamps[i];
+      p.stamps[i] = true;
+      return { ok: true, stamp: i, fresh };
     }
     case 'last': {
       if (!p.risen) return fail('not-yet');
@@ -243,7 +259,7 @@ function put(room, id, carrying, place) {
         p.items['paper-key'] = null; // it won't turn, and crumples
         return fail('wrong-key', { key: p.keyShape });
       }
-      p.items['paper-key'] = 'gate-lock';
+      p.items['paper-key'] = null; // it turns once and is used up
       p.gate = true;
       p.act = Math.max(p.act, 2);
       return { ok: true };
@@ -273,7 +289,8 @@ export function skipTo(room, stage, now = Date.now()) {
   p.basket = true;
   p.items.scissors = 'card';
   p.keyShape = GATE_KEY;
-  p.items['paper-key'] = 'gate-lock';
+  if (!p.cutKeys.includes(GATE_KEY)) p.cutKeys.push(GATE_KEY);
+  p.items['paper-key'] = null;
   p.gate = true;
   p.act = Math.max(p.act, 2);
   if (stage === 'act2') return;
@@ -292,4 +309,5 @@ export function skipTo(room, stage, now = Date.now()) {
   if (stage === 'moon') return;
   p.items.moon = 'sky';
   p.risen = true;
+  p.stamps = [true, true, true, true];
 }

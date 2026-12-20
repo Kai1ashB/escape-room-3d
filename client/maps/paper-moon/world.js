@@ -480,14 +480,15 @@ export function buildWorld() {
     if (house.feature === 'a round window') win(new THREE.CircleGeometry(0.3, 28), [x + 0.45, 1.45, z1 + 0.012]);
     else win(new THREE.PlaneGeometry(0.5, 0.5), [x + 0.45, 1.45, z1 + 0.012]);
     if (house.feature === 'square windows') win(new THREE.PlaneGeometry(0.34, 0.34), [x - 0.35, 1.85, z1 + 0.012]);
-    // chimneys and the weathervane
+    // chimneys and the flower box
     const zc = (z0 + z1) / 2;
     const chimney = (cx, cz = zc) => box([cx - 0.14, wallH + 0.25, cz - 0.15], [cx + 0.14, roofTop(0) + 0.38, cz + 0.15], '#b86450', { collider: false });
     if (house.feature === 'two chimneys') { chimney(x - 0.45); chimney(x + 0.5); }
     if (i === 2) chimney(x, zc + 0.1); // on the ridge: a bird sits behind it
-    if (house.feature === 'a weathervane') {
-      deco([x - 0.015, roofTop(0) - 0.05, zc - 0.015], [x + 0.015, roofTop(0) + 0.6, zc + 0.015], COL.ink);
-      cut(SHAPES.bird(0.4), COL.ink, [x, roofTop(0) + 0.5, zc], 's', { depth: 0.01 });
+    if (house.feature === 'a flower box') {
+      // a paper flower box under the window (no weathervane: a bird on a stick read as one more bird)
+      deco([x + 0.17, 1.06, z1], [x + 0.73, 1.18, z1 + 0.14], '#9a6a44');
+      ['#e86a8a', '#f2c14e', '#ffffff', '#e86a8a', '#b48ad8'].forEach((c, k) => shade(place(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), paper(c)), [x + 0.23 + k * 0.11, 1.23, z1 + 0.07])));
     }
     // birds on the roof (the ones that count): perched along the ridge and the eaves' front
     // edge, where they stand out against the sky from the lane. [dx, z, facing east?]
@@ -544,7 +545,9 @@ export function buildWorld() {
     box([x0 + 0.12, 0, z1 - 0.12], [cx - 0.45, h, z1], col);
     box([cx + 0.45, 0, z1 - 0.12], [x1 - 0.12, h, z1], col);
     box([cx - 0.45, 1.9, z1 - 0.12], [cx + 0.45, h, z1], col);
-    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), COL.roof, [cx, h, z1 + 0.01], 's', { depth: 0.03 });
+    // the pointed roof: a whole folded prism over the tower (front to back), with a trim on its front
+    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), COL.roof, [cx, h, (z0 + z1) / 2], 's', { depth: z1 - z0 + 0.1 });
+    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), '#a9533f', [cx, h, z1 + 0.066], 's', { depth: 0.03 }).scale.set(1.01, 1.01, 1);
     box([x0 - 0.05, h, z0 - 0.05], [x1 + 0.05, h + 0.06, z1 + 0.05], COL.roof, { collider: false });
     // the stars: four through the front, two through the west side, glowing from inside
     const starAt = (pos, face) => cut(SHAPES.star(0.09), '#fff1b8', pos, face, { depth: 0.005, emissive: '#ffd166' });
@@ -660,8 +663,15 @@ export function buildWorld() {
     cut(belly, '#fff8ec', [0, 0, 0.025], 's', { parent: m.fox, depth: 0.01 }).scale.setScalar(1.3);
     const tip = new THREE.Shape(); tip.absarc(-0.44, 0.22, 0.07, 0, Math.PI * 2, false);
     cut(tip, '#fff8ec', [0, 0, 0.025], 's', { parent: m.fox, depth: 0.01 }).scale.setScalar(1.3);
-    const eye = shade(place(new THREE.Mesh(new THREE.CircleGeometry(0.022, 10), paper(COL.ink)), [0.27 * 1.3, 0.56 * 1.3, 0.035], 's', m.fox));
-    eye.castShadow = false;
+    // an eye on each side of the cut-out, inside the head and part of the body (so it breathes
+    // with her and never floats off on its own)
+    for (const side of [1, -1]) {
+      const eye = new THREE.Mesh(new THREE.CircleGeometry(0.017, 10), paper(COL.ink));
+      eye.position.set(0.2, 0.545, side * 0.0215);
+      if (side < 0) eye.rotation.y = Math.PI;
+      eye.castShadow = false;
+      body.add(eye);
+    }
     m.foxBody = body;
     touch(body, 'fox');
   }

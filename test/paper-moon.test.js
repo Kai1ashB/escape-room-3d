@@ -50,7 +50,9 @@ test('the answers in the data hang together', () => {
     solutions.push([t, b, h, w]);
   }
   assert.deepEqual(solutions, [[1, 2, 3, 4]]);
-  assert.deepEqual(LETTER_IDS.map((id) => LETTERS[id].house), [1, 2, 3, 4]);
+  assert.deepEqual(LETTER_IDS.map((id) => LETTERS[id].house).sort(), [1, 2, 3, 4]);
+  // the letters aren't listed in the houses' west-to-east order (that would give it away)
+  assert.notDeepEqual(LETTER_IDS.map((id) => LETTERS[id].house), [1, 2, 3, 4]);
   // Moonrise: roof birds are the hour, stars are five minutes each
   assert.equal(HOUSES.reduce((s, h) => s + h.birds, 0), MOONRISE.hour);
   assert.equal(TOWER_STARS * 5, MOONRISE.minute);
@@ -80,7 +82,7 @@ test('Act 1: flaps lift, the basket opens with 3 8 5 and holds the scissors', ()
 });
 
 test('Act 1: cut a key with the scissors; the mirror-image key crumples, key 2 opens the gate', () => {
-  const { p, go } = setup();
+  const { p, go } = setup(2);
   ok(go('p0', 'basket', { code: BASKET_CODE }));
   no(go('p0', 'cut', { key: 1 }), 'need-scissors');
   ok(go('p0', 'take', { item: 'scissors' }));
@@ -92,11 +94,31 @@ test('Act 1: cut a key with the scissors; the mirror-image key crumples, key 2 o
   assert.equal(p.gate, false);
   no(go('p0', 'put', { place: 'letterbox-1' }), 'empty-hands');
   ok(go('p0', 'take', { item: 'scissors' }));
-  ok(go('p0', 'cut', { key: GATE_KEY }));
-  ok(go('p0', 'put', { place: 'gate' }));
+  // each key can only be cut out once
+  no(go('p0', 'cut', { key: 1 }), 'already-cut');
+  ok(go('p0', 'cut', { key: 3 }));
+  ok(go('p1', 'take', { item: 'scissors' }));
+  // one paper key at a time
+  no(go('p1', 'cut', { key: GATE_KEY }), 'key-out');
+  no(go('p0', 'put', { place: 'gate' }), 'wrong-key');
+  ok(go('p1', 'cut', { key: GATE_KEY }));
+  assert.deepEqual(p.cutKeys, [1, 3, GATE_KEY]);
+  ok(go('p1', 'put', { place: 'gate' }));
   assert.equal(p.gate, true);
   assert.equal(p.act, 2);
-  assert.equal(p.items['paper-key'], 'gate-lock');
+  assert.equal(p.items['paper-key'], null, 'the key is used up once it opens the gate');
+});
+
+test('Gold stamps only count once someone has looked at them', () => {
+  const { room, p, go } = setup();
+  no(go('p0', 'stamp', { stamp: 0 }), 'no-stamp');
+  skipTo(room, 'act2');
+  assert.deepEqual(stampsFound(p), [false, false, false, false]);
+  assert.equal(ok(go('p0', 'stamp', { stamp: 1 })).fresh, true);
+  assert.equal(ok(go('p0', 'stamp', { stamp: 1 })).fresh, false);
+  no(go('p0', 'stamp', { stamp: 2 }), 'no-stamp');
+  no(go('p0', 'stamp', { stamp: 9 }), 'no-stamp');
+  assert.deepEqual(stampsFound(p), [false, true, false, false]);
 });
 
 test('Act 2: letters go to the right houses only; all four bring Professor Hoot\'s reply', () => {
