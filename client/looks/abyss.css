@@ -61,7 +61,7 @@ body[data-look='abyss'] #lobby { background: linear-gradient(90deg, rgba(1, 8, 1
 body[data-look='abyss'] .title-mark { align-self: center; position: relative; width: 64px; height: 42px; border-radius: 64px 64px 14px 14px; margin-bottom: 22px;
   background: radial-gradient(circle at 50% 80%, var(--ab-pink), rgba(255, 79, 216, 0.25)); box-shadow: 0 0 24px var(--ab-pink); }
 body[data-look='abyss'] .title-mark::after { content: ''; position: absolute; top: 40px; left: 10px; right: 10px; height: 24px; background: repeating-linear-gradient(90deg, rgba(255, 79, 216, 0.7) 0 2px, transparent 2px 9px); }
-body[data-look='abyss'] .game-title { font: 800 46px/1 Syne, sans-serif; letter-spacing: -1px; text-align: center; color: var(--ab-teal); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none;
+body[data-look='abyss'] .game-title { font: 800 38px/1.05 Syne, sans-serif; letter-spacing: -1px; overflow-wrap: anywhere; text-align: center; color: var(--ab-teal); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none;
   text-shadow: 0 0 18px rgba(63, 240, 208, 0.7); }
 body[data-look='abyss'] .byline { font: 700 17px Nunito, sans-serif; text-align: center; color: var(--ab-pink); text-shadow: 0 0 10px rgba(255, 79, 216, 0.6); margin-top: 0; }
 body[data-look='abyss'] .row input { letter-spacing: 6px; text-transform: uppercase; text-align: center; }
@@ -71,7 +71,7 @@ body[data-look='abyss'] .map-row { margin: 0; padding: 0 14px; border: 2px solid
 body[data-look='abyss'] .map-row:hover, body[data-look='abyss'] .map-row.shown { background: rgba(6, 40, 66, 0.85); border-color: rgba(63, 240, 208, 0.55); }
 body[data-look='abyss'] .map-row[aria-selected='true'] { border-color: var(--ab-teal); box-shadow: 0 0 14px rgba(63, 240, 208, 0.35), inset 5px 0 0 var(--ab-pink); }
 body[data-look='abyss'] .map-row[aria-selected='true'] .map-row-name { color: var(--ab-teal); }
-body[data-look='abyss'] .map-row-name { font: 800 16px/1.45 Syne, sans-serif; color: var(--ab-foam); }
+body[data-look='abyss'] .map-row-name { font: 800 14px/1.45 Syne, sans-serif; color: var(--ab-foam); }
 body[data-look='abyss'] .map-row-look { font: 700 13px/1.25 Nunito, sans-serif; text-transform: none; letter-spacing: 0; color: var(--ab-pink); }
 body[data-look='abyss'] .map-row-meta { font: 600 13px/1.25 Nunito, sans-serif; color: var(--muted); }
 body[data-look='abyss'] .map-detail b { font: 800 22px/1.2 Syne, sans-serif; color: var(--ab-teal); }
