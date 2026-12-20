@@ -203,3 +203,24 @@ export function applyVoiceMessage(map, msg) {
   map.set(msg.id, micOn);
   return true;
 }
+
+// Voice codec settings, written into each call's SDP (both ways). Opus as a clear mono voice:
+// stereo off, about 32 kbit/s (well above what speech needs), in-band error correction so a lost
+// packet is rebuilt instead of heard as a stutter, and DTX: silence sends almost nothing, so the
+// host forwards next to nothing for an open mic that nobody is talking into.
+export const OPUS_PARAMS = { stereo: '0', 'sprop-stereo': '0', useinbandfec: '1', usedtx: '1', maxaveragebitrate: '32000' };
+export function tuneOpus(sdp) {
+  if (typeof sdp !== 'string') return sdp;
+  const pts = [...sdp.matchAll(/a=rtpmap:(\d+) opus\/48000/gi)].map((m) => m[1]);
+  let out = sdp;
+  for (const pt of pts) {
+    const re = new RegExp(`a=fmtp:${pt} ([^\\r\\n]*)`);
+    const found = out.match(re);
+    const params = new Map((found?.[1] ?? '').split(';').map((kv) => kv.trim()).filter(Boolean).map((kv) => { const i = kv.indexOf('='); return i < 0 ? [kv, ''] : [kv.slice(0, i), kv.slice(i + 1)]; }));
+    for (const [k, v] of Object.entries(OPUS_PARAMS)) params.set(k, v);
+    const line = `a=fmtp:${pt} ${[...params].map(([k, v]) => (v === '' ? k : `${k}=${v}`)).join(';')}`;
+    if (found) out = out.replace(re, line);
+    else out = out.replace(new RegExp(`(a=rtpmap:${pt} opus/48000[^\\r\\n]*)(\\r?\\n)`, 'i'), `$1$2${line}$2`);
+  }
+  return out;
+}

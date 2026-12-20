@@ -189,3 +189,14 @@ test('there is a voice channel for every player a room can hold', async () => {
   const { MAX_PLAYERS } = await import('../client/rooms.js');
   assert.equal(VOICE_SLOTS, MAX_PLAYERS);
 });
+
+test('voice calls ask Opus for mono, error correction and silence suppression', async () => {
+  const { tuneOpus } = await import('../client/voice-logic.js');
+  const sdp = 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 0\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=0\r\na=rtpmap:0 PCMU/8000\r\n';
+  const out = tuneOpus(sdp);
+  assert.match(out, /a=fmtp:111 minptime=10;useinbandfec=1;stereo=0;sprop-stereo=0;usedtx=1;maxaveragebitrate=32000\r\n/);
+  assert.ok(out.includes('a=rtpmap:0 PCMU/8000'));
+  // no fmtp line yet: one is added after the rtpmap
+  const bare = tuneOpus('m=audio 9 x 96\r\na=rtpmap:96 opus/48000/2\r\na=other\r\n');
+  assert.match(bare, /a=rtpmap:96 opus\/48000\/2\r\na=fmtp:96 stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=32000\r\na=other/);
+});

@@ -45,7 +45,7 @@ import './voice.css';
 import { on, emit } from './events.js';
 import {
   micStatus, MIC_LABELS, VOICE_SLOTS, relaySlots, voiceLines, micOnSignal, micErrorMessage, volumeFor, effectiveGain,
-  loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME,
+  loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME, tuneOpus,
 } from './voice-logic.js';
 import { createDefaultOutput, createEngineOutput } from './voice-output.js';
 import { audio } from './audio.js';
@@ -133,6 +133,18 @@ function lines(pc) {
 
 function audioSenders(pc) {
   return lines(pc).map((t) => t.sender);
+}
+
+// Voice goes ahead of other traffic when the connection is busy (and the browser allows it)
+function prioritize(pc) {
+  for (const sender of audioSenders(pc)) {
+    try {
+      const p = sender.getParameters();
+      if (!p.encodings?.length) continue;
+      for (const e of p.encodings) { e.priority = 'high'; e.networkPriority = 'high'; }
+      sender.setParameters(p).catch(() => {});
+    } catch {}
+  }
 }
 
 function setSender(sender, track) {
@@ -357,7 +369,7 @@ function placeCall(rec) {
     // on its channel (or nothing).
     const { context } = ensureOutput();
     const chans = Array.from({ length: VOICE_SLOTS }, () => context.createMediaStreamDestination().stream.getAudioTracks()[0]);
-    if (peerId) call = session.peer.call(peerId, new MediaStream(chans), { metadata: { voice: 2, room: session.code } });
+    if (peerId) call = session.peer.call(peerId, new MediaStream(chans), { metadata: { voice: 2, room: session.code }, sdpTransform: tuneOpus });
   } catch (err) {
     console.warn('[voice] call failed', err);
   }
@@ -376,7 +388,7 @@ function onIncomingCall(call) {
   }
   if (rec.call) dropCall(rec); // a fresh call from them replaces a stale one
   clearTimer(rec, 'retry');
-  call.answer(outStream());
+  call.answer(outStream(), { sdpTransform: tuneOpus });
   bindCall(rec, call);
 }
 
@@ -398,6 +410,7 @@ function bindCall(rec, call) {
   call.on('stream', () => {
     if (rec.call !== call) return;
     rec.state = 'connected';
+    prioritize(call.peerConnection);
     rec.retries = 0;
     clearTimer(rec, 'connect');
     if (isHost) {
