@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoom, addPlayer, removePlayer, movePlayer, interact, roomFull } from '../client/rooms.js';
-import { info, availableHints, skipTo, heldBy, lit, reefLit, lanternAt, elapsedMinutes } from '../client/maps/songlight/rules.js';
+import { info, availableHints, skipTo, heldBy, lit, reefLit, lanternAt, jellyAt, elapsedMinutes } from '../client/maps/songlight/rules.js';
 import {
   CREATURES, REEF, PUMPS, VALVE, VALVE_START, VALVE_RIGHT, VALVE_STEPS, pressure, GREEN, MAST, BEDS, HYDRO, FLOOR_Y, ROOMS,
-  miraKm, catchOf, clockText, START_CLOCK, MIRA_PASS, roomAt, HINTS, POOL, STATION,
+  miraKm, catchOf, clockText, START_CLOCK, MIRA_PASS, roomAt, HINTS, POOL, STATION, EARS, range,
 } from '../client/maps/songlight/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
 
@@ -28,8 +28,8 @@ test('the map is listed with its info', () => {
   assert.equal(info.look, 'abyss');
   assert.equal(info.minPlayers, 2);
   assert.equal(info.maxPlayers, 2);
-  assert.equal(info.difficulty, 5.5);
-  assert.equal(info.minutes, 40);
+  assert.equal(info.difficulty, 6.5);
+  assert.equal(info.minutes, 50);
 });
 
 test('exactly two: the third is turned away; the night starts with the second', () => {
@@ -49,14 +49,14 @@ test('exactly two: the third is turned away; the night starts with the second', 
   for (const pos of [a, b]) assert.ok(Math.abs(pos[0] - POOL.x) > POOL.half + 0.3 || Math.abs(pos[2] - POOL.z) > POOL.half + 0.3, 'not over the pool');
 });
 
-test('Mira: 8 km at 11:00 pm, by the porthole at 11:40, then away again', () => {
-  assert.equal(miraKm(0), 8);
-  assert.equal(miraKm(20), 4);
+test('Mira: 10 km at 11:00 pm, by the porthole at 11:50, then away again', () => {
+  assert.equal(miraKm(0), 10);
+  assert.equal(miraKm(25), 5);
   assert.equal(miraKm(MIRA_PASS), 0);
-  assert.equal(MIRA_PASS, 40);
-  assert.equal(miraKm(50), 2);
+  assert.equal(MIRA_PASS, 50);
+  assert.equal(miraKm(60), 2);
   assert.equal(clockText(START_CLOCK), '11:00 PM');
-  assert.equal(clockText(START_CLOCK + 40), '11:40 PM');
+  assert.equal(clockText(START_CLOCK + 50), '11:50 PM');
   assert.equal(clockText(START_CLOCK + 75), '12:15 AM');
   assert.equal(catchOf(0.4), 'every');
   assert.equal(catchOf(2), 'most');
@@ -157,6 +157,45 @@ test('Lantern follows whoever hummed last, and drifts home when they leave', () 
   assert.equal(go('a', 'hum', { who: 'teal' }).reason, 'inside');
 });
 
+test('Pip wakes only for Lantern, and goes to whoever is not with Lantern', () => {
+  const { p, go, put, by, room } = setup();
+  const [px, , pz] = CREATURES.pip.at;
+  put('b', px + 1, pz);
+  assert.equal(go('b', 'hum', { who: 'pip' }).reason, 'pip-asleep');
+  assert.equal(p.pipAwake, false);
+  // Lantern, still far away, doesn't count
+  by('a', 'lantern');
+  go('a', 'hum', { who: 'lantern' });
+  assert.equal(go('b', 'hum', { who: 'pip' }).reason, 'pip-asleep');
+  // brought over: Lantern's friend can't have Pip too, the other one can
+  put('a', px - 1, pz + 1);
+  assert.equal(go('a', 'hum', { who: 'pip' }).reason, 'pip-shy');
+  assert.deepEqual(go('b', 'hum', { who: 'pip' }), { ok: true, who: 'pip', fresh: true });
+  assert.equal(p.pip, 'b');
+  assert.ok(lit(p, 'pip', 0));
+  // she lights the way for b: the brittle stars can be fed by Pip's light too
+  p.items.tin = 'p:b';
+  put('b', MAST[0] + 1, MAST[2] - 1);
+  assert.deepEqual(jellyAt(room, 'pip'), [MAST[0] + 1, 2, MAST[2] - 1]);
+  assert.deepEqual(go('b', 'feed'), { ok: true, fresh: true });
+  // awake for good; leaving lets her drift home
+  removePlayer(room, 'b');
+  assert.equal(p.pip, null);
+  assert.equal(p.pipAwake, true);
+  assert.deepEqual(jellyAt(room, 'pip'), CREATURES.pip.at);
+});
+
+test('the sonar\'s two range rings cross at the hydrophone, inside the beds', () => {
+  const rw = range('west', HYDRO), re = range('east', HYDRO);
+  // the other crossing (mirrored across the line between the legs) is up north, off the beds
+  assert.equal(EARS.west[1], EARS.east[1]);
+  const north = [HYDRO[0], 2 * EARS.west[1] - HYDRO[1]];
+  assert.equal(range('west', north), rw);
+  assert.equal(range('east', north), re);
+  assert.ok(north[1] < BEDS.z0);
+  assert.notEqual(rw, re);
+});
+
 test('4 · the hydrophone: stirring lights the plankton; right on the beacon it turns up', () => {
   const { p, go, put } = setup();
   put('a', 0, 10);
@@ -204,18 +243,19 @@ test('5 · Mira: RECORD needs power, the hydrophone and all five reef lights at 
   skipTo(room, 'signal');
   let r = go('a', 'record');
   assert.equal(r.reason, 'dim');
-  assert.deepEqual(r.on, ['stars', 'lantern']);
+  assert.deepEqual(r.on, ['stars', 'lantern', 'pip']);
   // wake the teal, the pink and the plankton, in a hurry
   by('b', 'teal'); go('b', 'hum', { who: 'teal' }, s.now);
   by('b', 'pink'); go('b', 'hum', { who: 'pink' }, s.now + 6000);
   put('b', 0, 15); go('b', 'stir', {}, s.now + 10000);
   // the plankton first and the anemones after would be too late for it; this order works
   assert.deepEqual(reefLit(p, s.now + 12000), REEF);
+  assert.equal(REEF.length, 6);
   // too late: the teal has faded
   inside('a', 'engine');
   assert.equal(go('a', 'record', {}, s.now + 12000).reason, 'too-far');
   inside('a', 'lab');
-  r = go('a', 'record', {}, s.now + 31000);
+  r = go('a', 'record', {}, s.now + CREATURES.teal.lasts * 1000 + 1000);
   assert.equal(r.reason, 'dim');
   assert.ok(!r.on.includes('teal'));
   assert.equal(p.recordTries, 2);
@@ -229,7 +269,7 @@ test('5 · Mira: RECORD needs power, the hydrophone and all five reef lights at 
 
 test('Ines\'s notes: three a puzzle, only for what\'s open, counted', () => {
   const { room, p, go } = setup();
-  assert.deepEqual(availableHints(p), ['lab', 'intake', 'mast', 'hydrophone']);
+  assert.deepEqual(availableHints(p), ['lab', 'intake', 'mast', 'hydrophone', 'pip']);
   for (const h of HINTS) assert.equal(h.hints.length, 3);
   assert.equal(go('a', 'hint', { puzzle: 'mira' }).reason, 'no-hint');
   for (let i = 1; i <= 4; i++) assert.equal(go('a', 'hint', { puzzle: 'lab' }).level, Math.min(i, 3));
@@ -244,7 +284,7 @@ test('the layout: rooms inside the hull, creatures outside it, the pool in the m
   for (const r of Object.values(ROOMS)) assert.ok(r.x0 >= STATION.x0 && r.x1 <= STATION.x1 && r.z0 >= STATION.z0 && r.z1 <= STATION.z1);
   assert.equal(roomAt([POOL.x, EYE_IN, POOL.z]), 'pool');
   assert.equal(roomAt([POOL.x, 1.6, POOL.z]), 'outside');
-  for (const k of ['teal', 'pink', 'plankton', 'lantern']) {
+  for (const k of ['teal', 'pink', 'plankton', 'lantern', 'pip']) {
     const [x, , z] = CREATURES[k].at;
     assert.ok(x < STATION.x0 || x > STATION.x1 || z < STATION.z0 || z > STATION.z1, `${k} is outside`);
   }

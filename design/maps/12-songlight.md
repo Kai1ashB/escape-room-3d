@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Look** | Abyssal Bioluminescence (`design/style-explore/sheets/sheet-abyss.png`): near-black blue water, marine snow, rippling caustics on the sand, and light that is alive (teal and pink anemones, comb jellies, a moon jelly, brittle stars, a cloud of plankton). Players are glossy dark figures with a glowing lamp on the forehead and a glowing band in their own color. A deep-navy page theme with teal and pink glows, Syne headings and Nunito text |
+| **Look** | Abyssal Bioluminescence (`design/style-explore/sheets/sheet-abyss.png`): near-black blue water, marine snow, rippling caustics on the sand, and light that is alive (teal and pink anemones, comb jellies, two moon jellies, brittle stars, a cloud of plankton). Players are glossy dark figures with a glowing lamp on the forehead and a glowing band in their own color. A deep-navy page theme with teal and pink glows, Syne headings and Nunito text |
 | **Players** | exactly 2 |
-| **Difficulty** | **5.5 / 10** |
-| **Time** | about 40 minutes for a team that's good at escape rooms; 50 to 55 for first-timers |
+| **Difficulty** | **6.5 / 10** (raised from 5.5 on Dec 20: Pip, the sonar's range rings, shorter glows, a longer night) |
+| **Time** | about 50 minutes for a team that's good at escape rooms; 60 to 70 for first-timers |
 | **Status** | Built. |
 
 > The two-player map: one of you inside the station, one outside on the sea floor, swapping
@@ -19,8 +19,8 @@
 |---|---|---|---|---|
 | **Songlight** | **exactly 2** | **a whale getting closer, then farther** | **dark; light comes from creatures you wake (hum, feed, stir)** | **one inside, one outside, talking through the hull** |
 
-It fills the "strictly two players" gap in `design/next-styles.md`, sits at 5.5 (between Drawn
-In's 5 and Dead Heat's 6), and is the first map under water, the first set in the 1990s, and the
+It fills the "strictly two players" gap in `design/next-styles.md`, sits at 6.5 (between Dead
+Heat's 6 and The Vanishing Act's 7; no other map is at 6.5), and is the first map under water, the first set in the 1990s, and the
 first with an animal as the clock.
 
 ## The story
@@ -32,7 +32,7 @@ with two bunks, and an engine nook, with one big round porthole looking out over
 Every December, a humpback whale the station calls **Mira** swims past Halcyon Bay on her way
 south, singing. The station has recorded her every year since 1989 (the tapes are a long shelf
 of labeled floppy disks). Tonight is the night: the surface boat's sonar saw her this evening,
-eight kilometers out, coming this way. She'll pass the station at about **11:40 pm**.
+ten kilometers out, coming this way. She'll pass the station at about **11:50 pm**.
 
 Tonight is also **Dark Night**, the one night a year the station keeps every outside light off,
 so the reef's night life can be counted for the yearly **Glow Count** without being dazzled. The
@@ -48,14 +48,14 @@ outside! The reef will give you all the light you need, if you ask it nicely."*
 
 ### The timer: Mira
 
-The HUD shows the time and how far away Mira is: 8 km at 11:00, 4 km at 11:20, right past the
-station at 11:40. After that she's swimming away again. There's no failing: the later you
+The HUD shows the time and how far away Mira is: 10 km at 11:00, 5 km at 11:25, right past the
+station at 11:50. After that she's swimming away again. There's no failing: the later you
 record her, the farther off she is, and the ending says how much of her song you caught (every
 note, most of it, or faint but there).
 
 ### How you finish (spoilers)
 
-Light the lab, get the power back, light the mast, find the hydrophone, plug it in, then light
+Light the lab, get the power back, light the mast, wake Pip, find the hydrophone, plug it in, then light
 the whole reef at once so Mira comes close, and record her as she sings past the porthole.
 
 ## The map
@@ -94,15 +94,18 @@ it, once the lab is lit):
 | Creature | Where | Wakes when you... | Stays lit |
 |---|---|---|---|
 | comb jellies | the lab tank | bubble the tank (pump it 4 times) | for good |
-| teal anemones | by the intake valve | hum to them (E) | 30 seconds |
-| pink anemones | east of the station | hum to them (E) | 30 seconds |
+| teal anemones | by the intake valve | hum to them (E) | 20 seconds |
+| pink anemones | east of the station | hum to them (E) | 20 seconds |
 | brittle stars | up the mast | feed them shrimp pellets | for good |
-| plankton | the plankton beds | stir them up (E) | 12 seconds |
+| plankton | the plankton beds | stir them up (E) | 10 seconds |
 | Lantern, the moon jelly | by the ladder | hum to her | for good, and she follows whoever woke her |
+| Pip, her little sister | in the coral, far south-east | only when Lantern is right by her; then hum | for good, and she follows whoever woke her |
 
-Lantern is the one light you can bring with you: she drifts after whoever hummed to her, slowly,
-and lights whatever is near her. Humming to anemones that are still glowing starts their 30
-seconds over, and the prompt shows how long they have left.
+Lantern and Pip are the lights you can bring with you: each drifts after whoever hummed to her
+last, slowly, and lights whatever is near her (the intake wheel, the brittle stars). Humming to
+anemones that are still glowing starts their 20 seconds over, and the prompt shows how long they
+have left. Every player sees each jelly following whoever she follows, live, in first or third
+person.
 
 ### 1 · Light the lab (both, about 5 min)
 
@@ -128,13 +131,25 @@ board says the brittle stars that live on the mast wake when they're fed. The sh
 is in the galley: carry it out through the moon pool and feed them. The mast lights up, top to
 bottom, and its socket can be seen.
 
-### 4 · The hydrophone (one in, one out, about 10 min)
+### 3½ · Pip (both outside, about 6 min)
+
+Far to the south-east, in a little coral nursery, a second moon jelly is curled up asleep. Humming
+does nothing ("moon jellies wake for each other"). Whoever has Lantern brings her over, and then
+the *other* player hums: Pip won't go to whoever Lantern is already with ("she wants a friend of
+her own"). From then on each of you can have a jelly, and Pip is the sixth light on the REEF GLOW
+meter. The only step that needs you both out on the reef together.
+
+### 4 · The hydrophone (one in, one out, about 12 min)
 
 The hydrophone is buried in the sand somewhere in the plankton beds, a big dark field. The sonar
-screen inside shows the reef as a grid, a dot for whoever's outside, and the hydrophone's
-beacon, pinging. Outside you hear the ping, faintly, but you can't see a thing. The inside player
-guides ("two squares east, one south"), and when you're on it, stir the plankton: the sand
-sparkles blue and there's the hydrophone's outline. Dig it up, carry it to the mast, plug it in.
+can't see it. It hears the beacon's ping at two receivers on the station's south legs, one after
+the other, and draws a yellow ring for each: how far the ping is from that leg (the range in
+meters is printed underneath). The rings take turns, so the inside player has to watch both and
+work out where they cross inside the beds (the other crossing is up north, off the screen). The
+screen also shows a dot for whoever's outside (an arrow at the edge when they're off the grid).
+Outside you hear the ping, faintly, but you can't see a thing. The inside player guides ("two
+squares east, one south"), and when you're on it, stir the plankton: the sand sparkles blue and
+there's the hydrophone's outline. Dig it up, carry it to the mast, plug it in.
 The computer shows SIGNAL.
 
 ### 5 · Mira (one in, one out, about 8 min)
@@ -143,8 +158,8 @@ The recorder is ready, but Mira is a whale, not a tape: she only comes close to 
 interesting. Ines's note on the computer: *"She always comes right up to the porthole when the
 reef is glowing all over. Light everything at once, then press RECORD."* Outside, wake the teal
 anemones, the pink anemones and the plankton (each fades on its own clock) with the brittle stars
-and Lantern already lit; inside, the computer shows a REEF GLOW meter (five lights), and RECORD
-only works when all five are lit at once. Too slow and one fades first ("try again"). When it
+and both jellies already lit; inside, the computer shows a REEF GLOW meter (six lights), and RECORD
+only works when all six are lit at once. Too slow and one fades first ("try again"). When it
 works, Mira comes in out of the dark, huge and gentle, sings right past the porthole, and the
 whole bay sparkles with plankton as she goes by.
 
@@ -161,7 +176,7 @@ finale needs both at once. Nothing stops you swapping roles whenever you like.
 
 | Map | Closest overlap | How Songlight differs |
 |---|---|---|
-| Golden Hour | two people in two places talking through a barrier; audio gear (a radio show) | Golden Hour's split is forced at the start until a door opens; here you choose who's where and swap any time. Golden Hour broadcasts music; here you record a whale. Sunset vs. midnight; a flat vs. under the sea. |
+| Golden Hour | two people in two places talking through a barrier; audio gear (a radio show); guiding someone by a screen | Golden Hour's split is forced at the start until a door opens; here you choose who's where and swap any time. Golden Hour broadcasts music and steers an antenna by a signal meter (warmer/colder); here you record a whale, and the sonar is read as two range rings to find a spot on a grid, with nothing to tune or aim. Sunset vs. midnight; a flat vs. under the sea. |
 | Player Two | a building split for two | Player Two splits you by floor at the start and is about an arcade. No split start here, no codes or high scores. |
 | Drawn In | gentle difficulty (5) | Drawn In reads answers off drawings in a split house. Here nothing is read off a drawing; the puzzles are light, guidance and timing. |
 | Paper Moon | none worth naming | Solo-friendly pop-up book vs. strictly two under water. |
@@ -171,7 +186,7 @@ finale needs both at once. Nothing stops you swapping roles whenever you like.
 | Nightbloom | darkness; light as the theme | **The biggest overlap.** Nightbloom is dark and played with flashlights, and its puzzles hide clues in glass and colored light. Here there are no flashlights at all, no colored filters, no glass: light is grown from creatures (by humming, feeding, stirring), it fades, and it's what lets you see and act, never a code itself. |
 | Dead Heat | a two-player-minimum map built on talking | Dead Heat deals out statements for 2 to 4 detectives to compare. Here the talking is live guidance (a gauge, a sonar screen) between exactly two people. |
 | The Vanishing Act | moving between two places (trunks / moon pool) | The trunks swap whoever is inside only when someone else raps. The moon pool is a free way down and up. No codes, no stage, no picture from one spot. |
-| Many Hands | animals; carrying things | Many Hands' monkeys trade; here the creatures don't take or give anything, they glow. Carrying (the pellets, the hydrophone) is the ordinary engine thing. Bright sun and up to ten players vs. the dark and exactly two. |
+| Many Hands | animals; carrying things | Many Hands' monkeys trade; here the creatures don't take or give anything, they glow, and the moon jellies just drift along as lights. Carrying (the pellets, the hydrophone) is the ordinary engine thing. Bright sun and up to ten players vs. the dark and exactly two. |
 
 Honest summary: the dark is shared with Nightbloom (flashlights there, none here) and "two
 people in two places talking" with Golden Hour (forced split there, free swapping here). Nothing

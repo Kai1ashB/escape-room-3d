@@ -297,7 +297,7 @@ export function buildWorld() {
   tag(monitor, 'computer'); tag(m.screens.computer, 'computer');
   m.lights.screens = add(new THREE.PointLight('#5dffc9', 0, 4, 1.4)); m.lights.screens.position.set(4.9, F + 1.5, 1.8);
   // the disk shelf over the desk
-  const shelf = pic(1.6, 0.34, drawDisks, [4.6, F + 1.95, z1 - 0.03], Math.PI, 512);
+  const shelf = m.disks = pic(1.6, 0.34, drawDisks, [4.6, F + 1.95, z1 - 0.03], Math.PI, 512);
   box([3.8, F + 1.75, z1 - 0.3], [5.4, F + 1.78, z1], M.wood, { collider: false });
   tag(shelf, 'disks');
   // a bench by the porthole
@@ -385,23 +385,29 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(1.2, 5, 1.2), M.invisible, [0, 2.5, 0], null, mast);
   tag(mast, 'mast');
   m.creatures.stars = { group: mast, mat: starMat, light: starLight, color: new THREE.Color(CREATURES.stars.color) };
-  // Lantern, the moon jelly: a big pale bell, four rings inside, trailing tentacles
-  const lantern = new THREE.Group(); lantern.position.set(...CREATURES.lantern.at); add(lantern);
-  const bellMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#c9d8ff').multiplyScalar(0.25), toneMapped: false, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false });
-  m.bell = at(new THREE.SphereGeometry(0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), bellMat, [0, 0, 0], null, lantern);
-  m.bell.scale.y = 0.6;
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9fe0').multiplyScalar(0.3), toneMapped: false });
-  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2; at(new THREE.TorusGeometry(0.07, 0.015, 6, 14), ringMat, [Math.cos(a) * 0.13, 0.06, Math.sin(a) * 0.13], [Math.PI / 2, 0, 0], lantern); }
-  m.tentacles = [];
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    const t = at(new THREE.CylinderGeometry(0.006, 0.004, 0.9, 4), bellMat, [Math.cos(a) * 0.36, -0.45, Math.sin(a) * 0.36], null, lantern);
-    m.tentacles.push(t);
-  }
-  const lanternLight = new THREE.PointLight('#c9d8ff', 0, 8, 1.2); lantern.add(lanternLight);
-  at(new THREE.SphereGeometry(0.6, 10, 8), M.invisible, [0, -0.1, 0], null, lantern);
-  tag(lantern, 'lantern');
-  m.creatures.lantern = { group: lantern, mat: bellMat, ringMat, light: lanternLight, color: new THREE.Color('#c9d8ff') };
+  // The moon jellies: Lantern (a big pale bell by the ladder) and Pip, her little sister, asleep in
+  // the coral far to the south-east. Each: a bell, four rings inside, trailing tentacles, a light
+  const jelly = (k, size, bell, rings) => {
+    const g = new THREE.Group(); g.position.set(...CREATURES[k].at); add(g);
+    const bellMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(bell).multiplyScalar(0.25), toneMapped: false, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false });
+    const dome = at(new THREE.SphereGeometry(0.42 * size, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), bellMat, [0, 0, 0], null, g);
+    dome.scale.y = 0.6;
+    const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(rings).multiplyScalar(0.3), toneMapped: false });
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; at(new THREE.TorusGeometry(0.07 * size, 0.015 * size, 6, 14), ringMat, [Math.cos(a) * 0.13 * size, 0.06 * size, Math.sin(a) * 0.13 * size], [Math.PI / 2, 0, 0], g); }
+    const tentacles = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      tentacles.push(at(new THREE.CylinderGeometry(0.006, 0.004, 0.9 * size, 4), bellMat, [Math.cos(a) * 0.36 * size, -0.45 * size, Math.sin(a) * 0.36 * size], null, g));
+    }
+    const light = new THREE.PointLight(bell, 0, 8, 1.2); g.add(light);
+    at(new THREE.SphereGeometry(0.6, 10, 8), M.invisible, [0, -0.1, 0], null, g);
+    tag(g, k === 'lantern' ? 'lantern' : 'pip');
+    m.creatures[k] = { group: g, mat: bellMat, ringMat, rings, light, bell: dome, tentacles, color: new THREE.Color(bell) };
+  };
+  jelly('lantern', 1, '#c9d8ff', '#ff9fe0');
+  jelly('pip', 0.6, CREATURES.pip.color, '#9fd8ff');
+  // a little coral nursery round Pip's bed
+  for (const [dx, dz, sc] of [[-0.8, 0.4, 0.5], [0.7, -0.5, 0.6], [0.2, 0.9, 0.4]]) at(new THREE.IcosahedronGeometry(sc, 0), M.coral, [CREATURES.pip.at[0] + dx, sc * 0.4, CREATURES.pip.at[2] + dz]).scale.y = 0.7;
   // The plankton beds: sea grass tufts and a cloud of tiny specks that glow blue when stirred
   const grass = [];
   const tuft = new THREE.ConeGeometry(0.05, 0.4, 4);

@@ -9,7 +9,7 @@ import { buildWorld, PORTHOLE } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawBoard, drawSonar, drawGauge, drawWheel, drawBreaker, drawComputer, sonarSquare } from './textures.js';
 import {
-  ITEMS, CREATURES, REEF, PUMPS, VALVE, VALVE_RIGHT, pressure, GREEN, MAST, SOCKET, BEDS, HYDRO, FLOOR_Y, INSIDE_Y, DIVE_TO, CLIMB_TO,
+  ITEMS, CREATURES, REEF, PUMPS, VALVE, VALVE_RIGHT, pressure, GREEN, MAST, SOCKET, BEDS, HYDRO, FLOOR_Y, INSIDE_Y, DIVE_TO, CLIMB_TO, JELLIES, EARS, range,
   START_CLOCK, MIRA_PASS, miraKm, clockText, catchOf, INES_RADIO, COMPUTER_NOTE, DISKS, HINTS, GUS, roomAt, in2,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, lit, reefLit, elapsedMinutes, info } from './rules.js';
@@ -32,6 +32,8 @@ const REASONS = {
   'no-signal': 'The recorder says NO SIGNAL: the hydrophone isn\'t plugged in at the mast.',
   finished: 'Mira\'s song is on tape!',
   'no-hint': 'Ines has no more notes about that.',
+  'pip-asleep': 'A little moon jelly, curled up tight in the coral, fast asleep. Your humming doesn\'t even make her twitch. Moon jellies wake for each other...',
+  'pip-shy': 'Pip peeks at Lantern, then at you, and hides her face. Lantern is already your friend: Pip wants one of her own. Your partner should hum to her.',
 };
 
 export function createMap(ctx) {
@@ -61,7 +63,14 @@ export function createMap(ctx) {
   const labLit = (p) => p.combs || p.power;
   const near = (a, r) => Math.hypot(eye().x - a[0], eye().z - a[2]) <= r;
   // can I see what I'm doing out here? (the teal glow at the wheel, or Lantern with me)
-  const lanternWithMe = (p) => p.lantern === me() && !inside();
+  const lanternWithMe = (p) => JELLIES.some((k) => p[k] === me()) && !inside();
+  // where everyone is right now: you from your own eyes, the others from their live moves (the
+  // room state only carries positions from the last time someone did something)
+  const live = (s) => (s?.players ?? []).map((pl) => {
+    if (pl.id === me()) return { ...pl, position: eye().toArray(), rotationY: undefined, self: true };
+    const o = ctx.others?.get(pl.id);
+    return o ? { ...pl, position: [o.mesh.position.x, o.eyeY ?? pl.position?.[1] ?? 0, o.mesh.position.z], rotationY: o.yaw } : pl;
+  });
 
   let gaugeNeedle = -1, breakerKey = '';
   draw(createPuzzle(), true);
@@ -99,6 +108,9 @@ export function createMap(ctx) {
     for (const l of m.lights.night) l.intensity = p.power ? 2.2 : 0;
     m.lights.screens.intensity = p.power ? 1.4 : 0;
     m.primeButton.material.color.set(p.holds?.prime ? '#ff9a7a' : '#ff3a2a');
+    // too dark to read means too dark to read: the board and the disk shelf stay black until the
+    // lab is lit, the galley poster until the power is back
+    for (const [o, on] of [[m.board, labLit(p)], [m.disks, labLit(p)], [m.poster, p.power]]) o.material.color.set(on ? '#ffffff' : '#050607');
   }
 
   function stateChanges(q, p) {
@@ -112,9 +124,13 @@ export function createMap(ctx) {
       ctx.toast('CLUNK. The pumps cough, then purr. Dim red night lights come on all over the station, and the sonar and the computer flicker awake.', 7000);
     }
     if (!q.stars && p.stars) { play('sl-glow', m.creatures.stars.group); ctx.toast('The brittle stars gobble the pellets and light up, one by one, all the way to the top of the mast. Its socket glows in the green.', 7000); }
-    if (!q.lanternAwake && p.lanternAwake) play('sl-glow', m.creatures.lantern.group, { volume: 0.7 });
-    if (q.lantern !== p.lantern && p.lantern === me()) ctx.toast('Lantern pulses softly and drifts after you, lighting up the sand around you.', 5000);
-    else if (q.lantern === me() && p.lantern !== me()) ctx.toast(p.lantern ? `Lantern drifts off after ${whoName(p.lantern) ?? 'your partner'}.` : 'Lantern drifts back to the ladder.', 4000);
+    for (const k of JELLIES) {
+      const name = CREATURES[k].name;
+      if (!q[`${k}Awake`] && p[`${k}Awake`]) play('sl-glow', m.creatures[k].group, { volume: 0.7 });
+      if (k === 'pip' && !q.pipAwake && p.pipAwake) ctx.toast(`Lantern bobs down to the coral and pulses, and a little bell lights up pink in answer: Pip is awake! She drifts after ${p.pip === me() ? 'you' : whoName(p.pip) ?? 'your partner'}. One moon jelly each.`, 7000);
+      else if (q[k] !== p[k] && p[k] === me()) ctx.toast(`${name} pulses softly and drifts after you, lighting up the sand around you.`, 5000);
+      else if (q[k] === me() && p[k] !== me()) ctx.toast(p[k] ? `${name} drifts off after ${whoName(p[k]) ?? 'your partner'}.` : `${name} drifts back home.`, 4000);
+    }
     for (const k of ['teal', 'pink']) if (p.glow[k] > q.glow[k]) play('sl-glow', m.creatures[k].group, { volume: 0.8 });
     if (p.glow.plankton > q.glow.plankton) play('sl-glow', CREATURES.plankton.at, { volume: 0.6 });
     if (!q.found && p.found) play('sl-dig', [HYDRO[0], 0.2, HYDRO[1]]);
@@ -153,37 +169,39 @@ export function createMap(ctx) {
       const end = p.glow[k];
       return end ? Math.min(1, (end - now) / 4000 + 0.25) : 1;
     };
-    for (const k of ['teal', 'pink', 'stars', 'plankton', 'lantern']) {
+    for (const k of ['teal', 'pink', 'stars', 'plankton', ...JELLIES]) {
       const c = m.creatures[k], target = level(k);
       c.l = damp(c.l ?? 0, target, target > (c.l ?? 0) ? 3 : 1.5, dt);
       const pulse = 1 + Math.sin(t * 2.2 + k.length) * 0.08;
       if (k === 'plankton') { c.mat.opacity = c.l; c.light.intensity = c.l * 40; continue; }
       c.mat.color.copy(c.color).multiplyScalar(0.12 + c.l * 1.6 * pulse);
-      c.light.intensity = c.l * (k === 'lantern' ? 12 : k === 'stars' ? 18 : 30) * pulse;
-      if (k === 'lantern') c.ringMat.color.set('#ff9fe0').multiplyScalar(0.3 + c.l * 1.3);
+      c.light.intensity = c.l * (k === 'lantern' ? 12 : k === 'pip' ? 9 : k === 'stars' ? 18 : 30) * pulse;
+      if (c.ringMat) c.ringMat.color.set(c.rings).multiplyScalar(0.3 + c.l * 1.3);
     }
     if (!p) return;
     // the comb jellies' rainbow ripple
     m.lights.combs.intensity = damp(m.lights.combs.intensity, p.combs ? 3 : 0, 2, dt);
     if (p.combs) m.combMat.color.setHSL((t * 0.25) % 1, 0.9, 0.6).multiplyScalar(1.5);
     for (const [i, g] of m.combs.entries()) { g.position.y += Math.sin(t * 1.3 + i) * 0.0008; g.rotation.y = t * 0.3 + i; }
-    // Lantern: bobbing by the ladder, or following someone
-    const lg = m.creatures.lantern.group;
-    let home = CREATURES.lantern.at;
-    if (p.lantern) {
-      const pl = p.lantern === me() ? { position: eye().toArray() } : s.players?.find((x) => x.id === p.lantern);
+    // Lantern and Pip: bobbing at home, or following someone (wherever they are right now)
+    const players = live(s);
+    for (const [j, k] of JELLIES.entries()) {
+      const c = m.creatures[k], lg = c.group;
+      let home = CREATURES[k].at;
+      const pl = p[k] ? players.find((x) => x.id === p[k]) : null;
       if (pl?.position && pl.position[1] <= INSIDE_Y) {
-        // a little ahead of them, off to their right and up above eye level, out of the way
-        const yaw = pl.rotationY ?? 0;
-        const fwd = p.lantern === me() ? ctx.camera.getWorldDirection(v).setY(0).normalize() : v.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-        home = [pl.position[0] + fwd.x * 0.9 - fwd.z * 1.3, pl.position[1] + 0.9, pl.position[2] + fwd.z * 0.9 + fwd.x * 1.3];
+        // a little ahead of them, off to the side (Lantern right, Pip left) and up above eye level
+        const fwd = pl.self ? ctx.camera.getWorldDirection(v).setY(0).normalize() : v.set(-Math.sin(pl.rotationY ?? 0), 0, -Math.cos(pl.rotationY ?? 0));
+        const side = j === 0 ? 1.3 : -1.1;
+        home = [pl.position[0] + fwd.x * 0.9 - fwd.z * side, pl.position[1] + (j === 0 ? 0.9 : 0.6), pl.position[2] + fwd.z * 0.9 + fwd.x * side];
       }
+      lg.position.x = damp(lg.position.x, home[0], 1.6, dt);
+      lg.position.y = damp(lg.position.y, home[1] + Math.sin(t * 1.4 + j) * 0.12, 1.6, dt);
+      lg.position.z = damp(lg.position.z, home[2], 1.6, dt);
+      const b = t * (2.6 + j * 0.7);
+      c.bell.scale.set(1 + Math.sin(b) * 0.08, 0.6 - Math.sin(b) * 0.06, 1 + Math.sin(b) * 0.08);
+      for (const [i, tt] of c.tentacles.entries()) tt.rotation.z = Math.sin(t * 1.5 + i + j) * 0.15;
     }
-    lg.position.x = damp(lg.position.x, home[0], 1.6, dt);
-    lg.position.y = damp(lg.position.y, home[1] + Math.sin(t * 1.4) * 0.12, 1.6, dt);
-    lg.position.z = damp(lg.position.z, home[2], 1.6, dt);
-    m.bell.scale.set(1 + Math.sin(t * 2.6) * 0.08, 0.6 - Math.sin(t * 2.6) * 0.06, 1 + Math.sin(t * 2.6) * 0.08);
-    for (const [i, tt] of m.tentacles.entries()) tt.rotation.z = Math.sin(t * 1.5 + i) * 0.15;
     // the pump handle
     m.pumpHandle.rotation.x = damp(m.pumpHandle.rotation.x, 0, 4, dt);
     // the hydrophone's beacon pings from the sand until someone digs it up
@@ -205,9 +223,17 @@ export function createMap(ctx) {
     // Mira swims past the porthole
     if (miraT >= 0) tickMira(dt);
   }
-  const outsiders = (s) => (s?.players ?? []).map((pl) => (pl.id === me() ? { ...pl, position: eye().toArray() } : pl)).filter((pl) => pl.position && pl.position[1] <= INSIDE_Y);
+  const outsiders = (s) => live(s).filter((pl) => pl.position && pl.position[1] <= INSIDE_Y);
+  // the beacon pings every 2.6 s, heard by the west leg and the east leg in turn; its ring fades
+  const PING = 2.6;
+  const lastPing = () => { const k = Math.floor(t / PING); return { ear: k % 2 ? 'east' : 'west', fresh: 1 - (t % PING) / PING }; };
   function sonarData(s, p) {
-    return { on: p.power, sweep: (t * 0.9) % (Math.PI * 2), beacon: p.found ? null : HYDRO, divers: outsiders(s).map((pl) => ({ x: pl.position[0], z: pl.position[2], name: pl.name, color: pl.color })) };
+    const ping = lastPing();
+    return {
+      on: p.power, sweep: (t * 0.9) % (Math.PI * 2),
+      rings: p.found ? [] : [{ ear: ping.ear, r: range(ping.ear, HYDRO), fresh: ping.fresh }],
+      divers: outsiders(s).map((pl) => ({ x: pl.position[0], z: pl.position[2], name: pl.name, color: pl.color })),
+    };
   }
   function computerData(s, p, now) {
     return { on: p.power, signal: p.plugged, lights: p.plugged ? reefLit(p, now) : [], km: s?.startedAt ? miraKm(elapsedMinutes(s, now)) : null, recorded: p.won };
@@ -270,6 +296,10 @@ export function createMap(ctx) {
         if (p.lantern === me()) return 'Lantern, drifting along with you';
         return `E · Hum to Lantern${p.lanternAwake ? ' (she\'ll follow you)' : ', the sleepy moon jelly'}`;
       }
+      case 'pip': {
+        if (p.pip === me()) return 'Pip, drifting along with you';
+        return p.pipAwake ? 'E · Hum to Pip (she\'ll follow you)' : 'E · Hum to the little moon jelly, asleep in the coral';
+      }
       case 'mast': {
         if (held === 'tin' && !p.stars) return 'E · Feed the brittle stars';
         if (held === 'hydrophone' && !p.plugged) return p.stars ? 'E · Plug the hydrophone into the socket' : 'The mast · too dark to find the socket';
@@ -295,7 +325,7 @@ export function createMap(ctx) {
     if (!res.ok) {
       if (!mine) return;
       if (res.reason === 'low-pressure') return ctx.toast(`The breaker snaps straight back to OFF. LOW INTAKE PRESSURE. ${res.needle >= GREEN[0] ? 'Too much pressure now!' : 'The pump needs more water.'}`, 5000);
-      if (res.reason === 'dim') return ctx.toast(`The recorder beeps: REEF GLOW ${res.on.length}/5. Mira won't come that close to a dark reef. ${res.on.length ? `Lit: ${res.on.join(', ')}.` : ''}`, 6000);
+      if (res.reason === 'dim') return ctx.toast(`The recorder beeps: REEF GLOW ${res.on.length}/${REEF.length}. Mira won't come that close to a dark reef. ${res.on.length ? `Lit: ${res.on.join(', ')}.` : ''}`, 6000);
       return ctx.toast(REASONS[res.reason] ?? 'That didn\'t work.', 5000);
     }
     switch (action) {
@@ -304,8 +334,9 @@ export function createMap(ctx) {
       case 'pump': if (mine && !res.combs) { m.pumpHandle.rotation.x = 0.6; ctx.toast(`Squeak, gush. A few bubbles rise. (${res.pumps}/${PUMPS})`, 2000); } break;
       case 'hum': {
         const c = CREATURES[res.who];
-        if (!mine) { play('sl-hum', res.who === 'lantern' ? m.creatures.lantern.group : c.at, { volume: 0.7 }); break; }
+        if (!mine) { play('sl-hum', JELLIES.includes(res.who) ? m.creatures[res.who].group : c.at, { volume: 0.7 }); break; }
         if (res.who === 'lantern') { if (res.fresh) ctx.toast('You hum a little tune. Lantern\'s bell pulses, glows pale blue and pink, and she drifts over to you.', 6000); }
+        else if (res.who === 'pip') break;
         else ctx.toast(`You hum, and ${c.name} unfurl and glow ${res.who === 'teal' ? 'a bright teal' : 'hot pink'}. They'll stay lit for ${c.lasts} seconds.`, 5000);
         break;
       }
@@ -362,6 +393,7 @@ export function createMap(ctx) {
       }
       case 'anemones': return hum(u.who);
       case 'lantern': if (p.lantern === me()) return; return hum('lantern');
+      case 'pip': if (p.pip === me()) return; return hum('pip');
       case 'mast': {
         if (held === 'tin' && !p.stars) return act('feed');
         if (held === 'hydrophone' && !p.plugged) return act('plug');
@@ -376,7 +408,7 @@ export function createMap(ctx) {
     if (inside()) return;
     if (t - humming < 1.5) return;
     humming = t;
-    const at = who === 'lantern' ? m.creatures.lantern.group : CREATURES[who].at;
+    const at = JELLIES.includes(who) ? m.creatures[who].group : CREATURES[who].at;
     play('sl-hum', at, { volume: 0.8 });
     setTimeout(() => act('hum', { who }), 1100);
   }
@@ -393,6 +425,7 @@ export function createMap(ctx) {
     if (lit(p, 'pink', now)) seen.push('a pink glow off to the east');
     if (lit(p, 'teal', now)) seen.push('a teal glow behind the station');
     if (p.lanternAwake) seen.push('Lantern\'s soft pale light');
+    if (p.pipAwake) seen.push('a tiny pink bell bobbing along: Pip');
     return seen.length ? `Through the big porthole, out over the reef: ${seen.join(', ')}.` : 'Through the big porthole: inky dark water, and a few specks of marine snow drifting down. You can\'t see the reef at all.';
   }
 
@@ -437,11 +470,13 @@ export function createMap(ctx) {
         const p = P();
         c.redraw(sonarData(state, p));
         const divers = outsiders(state);
-        const beacon = p.found ? 'the beacon has gone quiet (found!)' : `beacon in square ${sonarSquare(HYDRO[0], HYDRO[1])}`;
-        read.textContent = `${divers.length ? divers.map((d) => `${d.name}: ${sonarSquare(d.position[0], d.position[2]) ?? 'off the grid'}`).join(' · ') : 'Nobody outside.'}\n${beacon} · squares are 2 m · A–L west to east, 1–12 north to south`;
+        const ping = lastPing();
+        const beacon = p.found ? 'the beacon has gone quiet (found!)' : `PING heard at the ${ping.ear.toUpperCase()} LEG · range ${range(ping.ear, HYDRO).toFixed(1)} m`;
+        const where = (d) => sonarSquare(d.position[0], d.position[2]) ?? (d.position[2] < 4 ? 'by the station, north of the grid' : 'off the grid');
+        read.textContent = `${divers.length ? divers.map((d) => `${d.name}: ${where(d)}`).join(' · ') : 'Nobody outside.'}\n${beacon} · squares are 2 m · A–L west to east, 1–12 north to south`;
       };
       refresh();
-      b.append(h('p', { class: 'note', textContent: 'The reef south of the station, from above. Dots are whoever is outside; the ring is the hydrophone\'s beacon.' }), c, read);
+      b.append(h('p', { class: 'note', textContent: 'The reef south of the station, from above. Dots are whoever is outside (arrows at the edge: off the grid). The yellow ring is how far the hydrophone\'s ping is from the leg that heard it; the two legs take turns.' }), c, read);
       tick(refresh);
     });
   }
@@ -546,7 +581,7 @@ export function createMap(ctx) {
       const p = state?.puzzle;
       if (!p) return '';
       const it = heldBy(p, pl.id);
-      return `${it ? ` · ${short(it)}` : ''}${p.lantern === pl.id ? ' · with Lantern' : ''}`;
+      return `${it ? ` · ${short(it)}` : ''}${p.lantern === pl.id ? ' · with Lantern' : ''}${p.pip === pl.id ? ' · with Pip' : ''}`;
     },
     ending(s) {
       const p = s.puzzle;
@@ -576,4 +611,4 @@ export function createMap(ctx) {
     },
   };
 }
-void VALVE; void VALVE_RIGHT; void MAST; void BEDS; void in2; void FLOOR_Y; void info; void REEF;
+void VALVE; void VALVE_RIGHT; void MAST; void BEDS; void in2; void FLOOR_Y; void info; void EARS;

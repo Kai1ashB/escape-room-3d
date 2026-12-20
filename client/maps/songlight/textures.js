@@ -2,7 +2,7 @@
 // floor grating, Ines's whiteboard (the glow table and the station plan), the sonar screen, the
 // intake gauge and wheel, the breaker panel, the computer's REEF GLOW meter, room signs and a
 // 1997 Glow Count poster. Every draw(c, w, h, ...) paints the whole canvas.
-import { BOARD, REEF, CREATURES, BEDS, MAST, HYDRO, STATION, SONAR_CELL, GREEN, VALVE_STEPS } from './data.js';
+import { BOARD, REEF, CREATURES, BEDS, MAST, HYDRO, STATION, SONAR_CELL, GREEN, VALVE_STEPS, EARS } from './data.js';
 
 export const TEAL = '#3ff0d0', PINK = '#ff4fd8', CYAN = '#7fd8ff', DEEP = '#010812', NAVY = '#04182c', CRT = '#5dffc9';
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -87,14 +87,16 @@ export function drawBoard(c, w, h) {
   dot(CREATURES.teal.at[0], CREATURES.teal.at[2], '#18b89a', 'teal', 22);
   dot(CREATURES.pink.at[0], CREATURES.pink.at[2], '#e03cba', 'pink');
   dot(MAST[0], MAST[2], green, 'mast');
+  dot(CREATURES.pip.at[0], CREATURES.pip.at[2], '#d88ac0', 'Pip', 22);
   c.fillStyle = 'rgba(79,168,255,0.25)'; c.fillRect(X(BEDS.x0), Z(BEDS.z0), X(BEDS.x1) - X(BEDS.x0), Z(BEDS.z1) - Z(BEDS.z0));
   c.fillStyle = blue; c.font = font(16, 800); c.fillText('PLANKTON BEDS', X(0), Z((BEDS.z0 + BEDS.z1) / 2));
   c.font = font(15, 600); c.fillText('(hydrophone somewhere here!)', X(0), Z((BEDS.z0 + BEDS.z1) / 2) + 20);
   c.textAlign = 'left';
 }
-// The sonar: a green grid over the reef south of the station, the beacon and whoever's outside
+// The sonar: a green grid over the reef south of the station, the range ring of the beacon's last
+// ping (from one of the two south legs) and whoever's outside (at the edge, with an arrow, if off it)
 export const SONAR = { x0: -12, x1: 12, z0: 4, z1: 28 };
-export function drawSonar(c, w, h, { divers = [], beacon = null, sweep = 0, on = true } = {}) {
+export function drawSonar(c, w, h, { divers = [], rings = [], sweep = 0, on = true } = {}) {
   c.fillStyle = '#00130d'; c.fillRect(0, 0, w, h);
   if (!on) { c.fillStyle = '#0c2a20'; c.font = font(26, 700, 'IBM Plex Mono'); c.textAlign = 'center'; c.fillText('NO POWER', w / 2, h / 2); c.textAlign = 'left'; return; }
   const m = 46, gw = w - m - 12, gh = h - m - 12;
@@ -117,17 +119,32 @@ export function drawSonar(c, w, h, { divers = [], beacon = null, sweep = 0, on =
   c.save(); c.translate(sx, sz); c.rotate(sweep);
   const g = c.createLinearGradient(0, 0, gh * 1.2, 0); g.addColorStop(0, 'rgba(93,255,201,0.35)'); g.addColorStop(1, 'rgba(93,255,201,0)');
   c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, gh * 1.25, -0.08, 0.08); c.fill(); c.restore();
-  // the beacon: a pulsing ring
-  if (beacon) {
-    const pulse = (sweep * 2) % 1;
-    c.strokeStyle = `rgba(255,220,120,${1 - pulse})`; c.lineWidth = 2;
-    c.beginPath(); c.arc(X(beacon[0]), Z(beacon[1]), 4 + pulse * 16, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = '#ffdc78'; c.beginPath(); c.arc(X(beacon[0]), Z(beacon[1]), 4, 0, Math.PI * 2); c.fill();
+  // the receivers on the south legs, and the beacon's range ring from the one that heard it last
+  for (const [ear, [ex, ez]] of Object.entries(EARS)) {
+    c.fillStyle = CRT; c.fillRect(X(ex) - 5, Z(Math.max(ez, SONAR.z0)) - 2, 10, 6);
+    c.font = font(12, 700, 'IBM Plex Mono'); c.fillText(ear === 'west' ? 'W LEG' : 'E LEG', X(ex), m + 32);
   }
+  c.save(); c.beginPath(); c.rect(m, m, gw, gh); c.clip();
+  for (const r of rings) {
+    const [ex, ez] = EARS[r.ear];
+    c.strokeStyle = `rgba(255,220,120,${0.35 + 0.65 * (r.fresh ?? 1)})`; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(X(ex), Z(ez), (r.r / (SONAR.x1 - SONAR.x0)) * gw, (r.r / (SONAR.z1 - SONAR.z0)) * gh, 0, 0, Math.PI * 2); c.stroke();
+  }
+  c.restore();
+  const inX = (x) => Math.min(SONAR.x1, Math.max(SONAR.x0, x)), inZ = (z) => Math.min(SONAR.z1, Math.max(SONAR.z0, z));
   for (const d of divers) {
-    if (d.x < SONAR.x0 || d.x > SONAR.x1 || d.z < SONAR.z0 || d.z > SONAR.z1) continue;
-    c.fillStyle = d.color ?? CRT; c.beginPath(); c.arc(X(d.x), Z(d.z), 6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = CRT; c.font = font(13, 700, 'IBM Plex Mono'); c.fillText(d.name ?? '', X(d.x), Z(d.z) - 10);
+    const off = d.x < SONAR.x0 || d.x > SONAR.x1 || d.z < SONAR.z0 || d.z > SONAR.z1;
+    const x = X(inX(d.x)), z = Z(inZ(d.z));
+    c.fillStyle = d.color ?? CRT; c.beginPath();
+    if (off) {
+      // an arrow on the edge, pointing the way they are
+      const a = Math.atan2(Z(d.z) - z, X(d.x) - x);
+      c.moveTo(x + Math.cos(a) * 10, z + Math.sin(a) * 10);
+      c.lineTo(x + Math.cos(a + 2.4) * 9, z + Math.sin(a + 2.4) * 9);
+      c.lineTo(x + Math.cos(a - 2.4) * 9, z + Math.sin(a - 2.4) * 9);
+    } else c.arc(x, z, 6, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = CRT; c.font = font(13, 700, 'IBM Plex Mono'); c.fillText(d.name ?? '', Math.min(w - 40, Math.max(m + 30, x)), z + (z < m + 20 ? 22 : -10));
   }
   c.textAlign = 'left';
 }
@@ -190,7 +207,7 @@ export function drawBreaker(c, w, h, { power = false, low = false } = {}) {
   c.fillText('ON', w * 0.5, h * 0.54); c.fillText('OFF', w * 0.5, h * 0.97);
   c.textAlign = 'left';
 }
-// The computer's screen: REEF GLOW meter (five lights), SIGNAL, and Mira's distance
+// The computer's screen: REEF GLOW meter (six lights), SIGNAL, and Mira's distance
 export function drawComputer(c, w, h, { on = false, signal = false, lights = [], km = null, recorded = false } = {}) {
   c.fillStyle = '#04120e'; c.fillRect(0, 0, w, h);
   if (!on) return;
@@ -200,10 +217,10 @@ export function drawComputer(c, w, h, { on = false, signal = false, lights = [],
   if (km != null) c.fillText(`MIRA: ${km.toFixed(1)} KM`, w * 0.05, h * 0.39);
   c.fillText('REEF GLOW', w * 0.05, h * 0.56);
   REEF.forEach((k, i) => {
-    const x = w * (0.1 + i * 0.19), y = h * 0.72, onK = lights.includes(k);
+    const x = w * (0.09 + i * 0.164), y = h * 0.72, onK = lights.includes(k);
     c.fillStyle = onK ? CREATURES[k].color : '#12302a';
-    c.beginPath(); c.arc(x, y, h * 0.07, 0, Math.PI * 2); c.fill();
-    c.fillStyle = CRT; c.font = font(h * 0.045, 600, 'IBM Plex Mono'); c.textAlign = 'center';
+    c.beginPath(); c.arc(x, y, h * 0.065, 0, Math.PI * 2); c.fill();
+    c.fillStyle = CRT; c.font = font(h * 0.04, 600, 'IBM Plex Mono'); c.textAlign = 'center';
     c.fillText(k.toUpperCase(), x, y + h * 0.14); c.textAlign = 'left';
   });
   if (recorded) { c.fillStyle = '#ff5a8a'; c.font = font(h * 0.08, 700, 'IBM Plex Mono'); c.fillText('● REC', w * 0.75, h * 0.13); }

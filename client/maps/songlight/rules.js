@@ -8,6 +8,7 @@
 //   glow        { teal, pink, plankton: host ms } each glows until then
 //   stars       the brittle stars on the mast are lit (for good)
 //   lanternAwake, lantern   Lantern the moon jelly is lit, and who she follows (a player id or null)
+//   pipAwake, pip   the same for Pip, her little sister (woken only by Lantern)
 //   holds       { prime: { id, since } | null } someone holding the PRIME button
 //   valve       the intake wheel's position, 0..11; power: the breaker is reset
 //   items[id]   where each thing is: a place, 'p:<player>', 'ground' (with ground[id] = [x, y, z]),
@@ -18,18 +19,18 @@
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import {
   ITEMS, CREATURES, REEF, PUMPS, VALVE_STEPS, VALVE_START, VALVE_RIGHT, pressure, VALVE, MAST, BEDS, HYDRO,
-  FIND_REACH, NEAR, FLOOR_Y, INSIDE_Y, MIRA_PASS, miraKm, HINTS, roomAt, in2, CLIMB_TO,
+  FIND_REACH, NEAR, FLOOR_Y, INSIDE_Y, MIRA_PASS, miraKm, HINTS, roomAt, in2, CLIMB_TO, JELLIES,
 } from './data.js';
 
 export const info = Object.freeze({
   id: 'songlight',
   title: 'Songlight',
   look: 'abyss',
-  difficulty: 5.5,
+  difficulty: 6.5,
   minPlayers: 2,
   maxPlayers: 2,
-  minutes: 40,
-  blurb: 'December, 1997. Tethys Station sits on the sea floor of a calm bay, all its outside lights off for Dark Night, and Mira the humpback is singing her way past at 11:40. A grouper has knocked out the power. The two of you, one inside and one out on the reef, wake the glowing creatures, find the hydrophone and record her song.',
+  minutes: 50,
+  blurb: 'December, 1997. Tethys Station sits on the sea floor of a calm bay, all its outside lights off for Dark Night, and Mira the humpback is singing her way past at 11:50. A grouper has knocked out the power. The two of you, one inside and one out on the reef, wake the glowing creatures, find the hydrophone and record her song.',
 });
 
 export const HOLD_TARGETS = ['prime'];
@@ -50,6 +51,8 @@ export function createPuzzle() {
     stars: false,
     lanternAwake: false,
     lantern: null,
+    pipAwake: false,
+    pip: null,
     holds: { prime: null },
     valve: VALVE_START,
     power: false,
@@ -80,18 +83,20 @@ export function lit(p, k, now) {
   if (k === 'combs') return p.combs;
   if (k === 'stars') return p.stars;
   if (k === 'lantern') return p.lanternAwake;
+  if (k === 'pip') return p.pipAwake;
   return now < (p.glow[k] ?? 0);
 }
 export const reefLit = (p, now) => REEF.filter((k) => lit(p, k, now));
-// Where Lantern is: with whoever she follows, or drifting by the ladder
-export function lanternAt(room) {
+// Where a moon jelly is: with whoever she follows, or drifting at home
+export function jellyAt(room, k) {
   const p = room.puzzle;
-  const f = p.lantern ? room.players.get(p.lantern) : null;
+  const f = p[k] ? room.players.get(p[k]) : null;
   if (f?.position && outside(f)) return [f.position[0], f.position[1] + 0.4, f.position[2]];
-  return CREATURES.lantern.at;
+  return CREATURES[k].at;
 }
-// Lantern lights whatever is near whoever she's following (outside)
-const lanternWith = (room, id) => room.puzzle.lantern === id && outside(room.players.get(id));
+export const lanternAt = (room) => jellyAt(room, 'lantern');
+// A moon jelly lights whatever is near whoever she's following (outside)
+const lanternWith = (room, id) => JELLIES.some((k) => room.puzzle[k] === id) && outside(room.players.get(id));
 
 export function elapsedMinutes(room, now) {
   return room.startedAt ? Math.max(0, (now - room.startedAt) / 60000) : 0;
@@ -104,6 +109,7 @@ export function availableHints(p) {
     intake: !p.power,
     mast: !p.stars,
     hydrophone: !p.plugged,
+    pip: !p.pipAwake,
     mira: p.power && p.plugged && !p.won,
   };
   return HINTS.filter((h) => open[h.id]).map((h) => h.id);
@@ -136,7 +142,7 @@ export function onLeave(room, id, player) {
     p.ground[item] = groundAt(pos);
   }
   if (p.holds.prime?.id === id) p.holds.prime = null;
-  if (p.lantern === id) p.lantern = null;
+  for (const k of JELLIES) if (p[k] === id) p[k] = null;
 }
 const r2 = (n) => Math.round(n * 100) / 100;
 const groundAt = (eye) => [r2(eye[0]), eye[1] > INSIDE_Y ? FLOOR_Y : 0, r2(eye[2])];
@@ -211,14 +217,19 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     // ----- The creatures: hum to the anemones and to Lantern -----
     case 'hum': {
       const who = String(payload.who);
-      if (!['teal', 'pink', 'lantern'].includes(who)) return fail('no-one-to-hum-to');
+      if (!['teal', 'pink', 'lantern', 'pip'].includes(who)) return fail('no-one-to-hum-to');
       if (me?.position && !outside(me)) return fail('inside');
-      const at = who === 'lantern' ? lanternAt(room) : CREATURES[who].at;
+      const at = JELLIES.includes(who) ? jellyAt(room, who) : CREATURES[who].at;
       if (me?.position && flat(me.position, at) > NEAR) return fail('too-far');
-      if (who === 'lantern') {
-        const fresh = !p.lanternAwake;
-        p.lanternAwake = true;
-        p.lantern = id;
+      if (who === 'pip' && !p.pipAwake) {
+        // she only wakes when Lantern is right by her, and not for whoever Lantern is with
+        if (!p.lanternAwake || flat(lanternAt(room), at) > NEAR) return fail('pip-asleep');
+        if (p.lantern === id) return fail('pip-shy');
+      }
+      if (JELLIES.includes(who)) {
+        const fresh = !p[`${who}Awake`];
+        p[`${who}Awake`] = true;
+        p[who] = id;
         return { ok: true, who, fresh };
       }
       p.glow[who] = now + CREATURES[who].lasts * 1000;
@@ -258,7 +269,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, fresh: true };
     }
 
-    // ----- 5 · Mira: all five reef lights at once, then RECORD -----
+    // ----- 5 · Mira: all six reef lights at once, then RECORD -----
     case 'record': {
       if (me?.position && roomOf(me) !== 'lab') return fail('too-far');
       if (!p.power) return fail('no-power');
@@ -288,7 +299,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
 
 // ---------- Testing aid: jump to a later point with everything before it done ----------
 // stage: 'lab' (the comb jellies lit), 'power' (also the breaker reset), 'mast' (also Lantern
-// awake and the brittle stars fed), 'signal' (also the hydrophone plugged in)
+// and Pip awake and the brittle stars fed), 'signal' (also the hydrophone plugged in)
 export function skipTo(room, stage, now = Date.now()) {
   const p = room.puzzle;
   p.started = true;
@@ -297,7 +308,7 @@ export function skipTo(room, stage, now = Date.now()) {
   if (stage === 'lab') return;
   p.valve = VALVE_RIGHT; p.power = true;
   if (stage === 'power') return;
-  p.lanternAwake = true; p.stars = true; p.items.tin = null;
+  p.lanternAwake = true; p.stars = true; p.items.tin = null; p.pipAwake = true;
   if (stage === 'mast') return;
   p.found = true; p.plugged = true; p.items.hydrophone = 'mast';
 }
