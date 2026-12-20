@@ -123,7 +123,7 @@ export function buildWorld() {
     carpet: std('#ffffff', { map: T.carpet, roughness: 1 }),
     runner: std('#ffffff', { map: T.runner, roughness: 1 }),
     lino: std('#ffffff', { map: T.lino, roughness: 0.5 }),
-    tiles: std('#ffffff', { map: T.tiles, roughness: 0.45 }),
+    tiles: std('#ffffff', { map: T.tiles, roughness: 0.8 }),
     wood: std('#ffffff', { map: T.wood, roughness: 0.55 }),
     darkwood: std('#ffffff', { map: T.dark, roughness: 0.5 }),
     brass: std('#b9b2a2', { metalness: 0.75, roughness: 0.35 }),
@@ -230,7 +230,7 @@ export function buildWorld() {
   wall('z', CORR.x1, CORR.z0, LOBBY.z0, [[DOOR_104.z0, DOOR_104.z1]], M.wall, [
     [ALLEY_TRIM_GAP.z0, ALLEY_TRIM_GAP.z1],
     [DOOR_104.z0, DOOR_104.z1],
-  ], [[DOOR_104.z0, DOOR_104.z1]]);
+  ], [[ALLEY_TRIM_GAP.z0, ALLEY_TRIM_GAP.z1], [DOOR_104.z0, DOOR_104.z1]]);
   wall('x', CORR.z0, DARK.x0, DARK.x1, [[DARKROOM_DOOR.x0, DARKROOM_DOOR.x1]]);
   // the alcove
   wall('z', ALCOVE.x0, ALCOVE.z0, ALCOVE.z1, [], M.plaster);
@@ -506,31 +506,40 @@ export function buildWorld() {
       at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [face - d.side * 0.04, 1.0, d.z + 0.36]);
       if (d.n === 102 || d.n === 106) { const hanger = sign(0.11, 0.24, { lines: [{ text: 'PLEASE', size: 22 }, { text: 'DO NOT', size: 22 }, { text: 'DISTURB', size: 22 }] }, [face - d.side * 0.03, 1.15, d.z + 0.36], d.side < 0 ? Math.PI / 2 : -Math.PI / 2, 128); void hanger; }
     }
-    // Keep Room 104's frame inside the opening so it doesn't overlap the wall faces.
-    if (d.n === 104) {
-      for (const part of doorwayFrameSpans(DOOR_104.z0, DOOR_104.z1)) {
-        deco([x - 0.13, part.y0, part.z0], [x + 0.13, part.y1, part.z1], M.wood);
-      }
-    } else {
-      for (const dz of [-0.56, 0.56]) deco([x - 0.13, 0, d.z + dz - 0.06], [x + 0.13, DOOR_H + 0.08, d.z + dz + 0.06], M.wood);
-      deco([x - 0.13, DOOR_H, d.z - 0.62], [x + 0.13, DOOR_H + 0.12, d.z + 0.62], M.wood);
-    }
+    // every door's frame, Room 104's too: posts and a head, each a few millimeters into the
+    // opening so no face of the frame lies flat on a face of the wall (that would flicker)
+    for (const sz of [-1, 1]) deco([x - 0.13, 0, d.z + sz * 0.495 - (sz > 0 ? 0 : 0.125)], [x + 0.13, DOOR_H + 0.08, d.z + sz * 0.495 + (sz > 0 ? 0.125 : 0)], M.wood);
+    deco([x - 0.13, DOOR_H - 0.005, d.z - 0.62], [x + 0.13, DOOR_H + 0.12, d.z + 0.62], M.wood);
     const num = plane(0.3, 0.15, new THREE.MeshStandardMaterial({ map: numberTex(d.n), transparent: true, roughness: 0.4, metalness: 0.6 }), [x - d.side * 0.14, DOOR_H + 0.28, d.z], d.side < 0 ? Math.PI / 2 : -Math.PI / 2);
     void num;
   }
   // Room 104's door stands open against the inside wall, police tape across the frame
   {
-    const pivot = add(new THREE.Group()); pivot.position.set(CORR.x1 + WT / 2, 0, DOOR_104.z0); pivot.rotation.y = 1.5;
+    const pivot = add(new THREE.Group()); pivot.position.set(CORR.x1 + 0.14, 0, DOOR_104.z0 - 0.0); pivot.rotation.y = 1.5;
     at(new THREE.BoxGeometry(0.05, DOOR_H - 0.02, 1.0), doorMat, [0, DOOR_H / 2, 0.5], null, pivot);
     const knob = at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [-0.05, 1.0, 0.88], null, pivot);
     tag(knob, 'surface', { surface: 'knob' });
     tag(at(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ visible: false }), [-0.05, 1.0, 0.88], null, pivot), 'surface', { surface: 'knob' });
     { const d = at(new THREE.SphereGeometry(0.045, 10, 8), M.powder, [-0.05, 1.0, 0.88], null, pivot); d.visible = false; d.castShadow = false; m.dust.knob = d; }
+    // each band: across the front of the frame, round the frame's side and flat onto the wall
+    const front = CORR.x1 - 0.13 - 0.004, wallFace = CORR.x1 - WT / 2 - 0.004, edge = 0.62 + 0.003, reach = 0.95;
+    const band = (a, b, normal, mesh) => {
+      const dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+      mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(len, 0.08);
+      const X = dir.normalize(), Z = normal.clone(), Y = new THREE.Vector3().crossVectors(Z, X);
+      mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      return mesh;
+    };
+    const toCorr = new THREE.Vector3(-1, 0, 0);
     for (const [y, r] of [[1.25, 0.18], [0.75, -0.14]]) {
-      const tape = plane(1.2, 0.08, M.tape, [CORR.x1 - 0.12, y, -8], Math.PI / 2);
-      tape.rotation.z = r;
-      const words = sign(1.1, 0.07, { lines: [{ text: 'POLICE LINE · DO NOT CROSS · POLICE LINE', size: 34, font: HEAD }], bg: '#dedcd6', fg: '#111', border: false }, [CORR.x1 - 0.125, y, -8], -Math.PI / 2, 512);
-      words.rotation.z = -r;
+      const at = (dz, xx) => new THREE.Vector3(xx, y + Math.tan(r) * dz, -8 + dz);
+      const words = sign(1, 0.08, { lines: [{ text: 'POLICE LINE · DO NOT CROSS · POLICE LINE', size: 34, font: HEAD }], bg: '#dedcd6', fg: '#111', border: false }, [0, 0, 0], 0, 512);
+      band(at(-edge, front), at(edge, front), toCorr, words);
+      for (const sz of [-1, 1]) {
+        band(at(sz * edge, front), at(sz * edge, wallFace), new THREE.Vector3(0, 0, sz), plane(1, 0.08, M.tape, [0, 0, 0], 0));
+        band(at(sz * edge, wallFace), at(sz * reach, wallFace), toCorr, plane(1, 0.08, M.tape, [0, 0, 0], 0));
+      }
     }
   }
   // the ice machine in its alcove, and the clock above it
@@ -737,6 +746,24 @@ export function buildWorld() {
   m.photos.visible = false;
   // a sink in the corner
   box([1.7, 0, -21.0], [2.35, 0.85, -20.2], M.enamel);
+
+  // ---------- No glare, and no light through the walls ----------
+  // Nothing in the hotel is glossy enough to flare under the blinds' lights, and every solid
+  // surface casts its shadow from both faces: a wall that only cast from its far face would
+  // shadow itself and let the next room's light through at its corners.
+  {
+    const done = new Set();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const mat of [o.material].flat()) {
+        if (!mat?.isMeshStandardMaterial || done.has(mat)) continue;
+        done.add(mat);
+        mat.roughness = Math.max(mat.roughness, mat.transparent ? 0.35 : 0.55);
+        mat.metalness = Math.min(mat.metalness, 0.45);
+        if (!mat.transparent) mat.shadowSide = THREE.DoubleSide;
+      }
+    });
+  }
 
   // ---------- Merge the still pieces ----------
   m.blinds = [m.lights.lobby, m.lights.office, m.lights.room];
