@@ -328,17 +328,8 @@ export function createMap(ctx) {
       l.light.intensity = l.base * f;
       l.flame.scale.set(1, 1.6 * f, 1);
     }
-    // Snow drifts down through the yard
-    {
-      const pos = m.snow.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        let y = pos.getY(i) - dt * (0.9 + (i % 7) * 0.08);
-        if (y < 0) y += 14;
-        pos.setY(i, y);
-        pos.setX(i, pos.getX(i) + Math.sin(t * 0.7 + i) * dt * 0.25);
-      }
-      pos.needsUpdate = true;
-    }
+    // Snow drifts down through the yard (moved on the GPU: see world.js)
+    m.snowTime.value = t;
     if (!p) return;
     // Doors swing
     for (const [room, d] of Object.entries(m.doors)) d.pivot.rotation.y = damp(d.pivot.rotation.y, doorOpen(p, room) ? d.swing * 1.7 : 0, p.gaveWay ? 6 : 2, dt);

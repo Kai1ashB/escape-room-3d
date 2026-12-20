@@ -569,9 +569,23 @@ export function buildWorld() {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+  // each flake's number: its fall speed and sway come from it (the falling is done on the GPU)
+  geo.setAttribute('flake', new THREE.BufferAttribute(Float32Array.from({ length: N }, (_, i) => i), 1));
   const flake = canvasTexture(32, 32, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,0.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
   m.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#eef3fa', map: flake, size: 0.07, transparent: true, opacity: 0.9, depthWrite: false }));
   m.snow.frustumCulled = false;
+  // Falling and drifting, worked out per flake from the time (the same motion the CPU used to
+  // step every frame): down at 0.9 to 1.38 m/s, wrapping from the ground back to 14 m, and a
+  // gentle sideways sway
+  m.snowTime = { value: 0 };
+  m.snow.material.onBeforeCompile = (shader) => {
+    shader.uniforms.snowTime = m.snowTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float snowTime;\nattribute float flake;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed.y = mod(transformed.y - snowTime * (0.9 + mod(flake, 7.0) * 0.08), 14.0);
+        transformed.x += (cos(flake) - cos(snowTime * 0.7 + flake)) * (0.25 / 0.7);`);
+  };
   root.add(m.snow);
 
   // ---------- Unseen ceilings ----------

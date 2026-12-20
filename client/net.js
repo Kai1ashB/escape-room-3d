@@ -2,6 +2,9 @@
 // RoomHost, and everyone else connects straight to them over WebRTC. PeerJS's free
 // public broker only introduces the browsers to each other.
 //
+// Positions travel on a second, unordered channel between the same two browsers (see
+// move-relay.js), so a lost packet never stalls the room; everything else stays reliable.
+//
 // Privacy: the room is a star. Guests only ever connect to the host (game data and voice,
 // see voice.js), never to each other, so no guest can learn another guest's IP address.
 // Inside the room players are known by random ids, not by their PeerJS ids: a PeerJS id is
@@ -9,6 +12,7 @@
 // the host's transport knows them.
 import Peer from 'peerjs';
 import { RoomHost } from './room-host.js';
+import { MOVE_CHANNEL, RELAY_MS, counter, freshness, createMoveBatcher, unbatch } from './move-relay.js';
 
 const ID_PREFIX = 'escroom3d-v1-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -84,30 +88,65 @@ function watchConnection(conn, onGone) {
 export async function hostRoom(code, { map, debug = false } = {}) {
   const peer = await openPeer(hostPeerId(code));
   const conns = new Map(); // player id -> data connection
+  const moveConns = new Map(); // player id -> the guest's positions channel
+  const idByPeer = new Map(); // PeerJS id -> player id
+  const batch = createMoveBatcher();
+  const moves = freshness();
   let deliver = () => {};
   const self = HOST_PLAYER_ID;
 
   const host = new RoomHost(code, {
     map,
     debug,
-    send: (id, msg) => (id === self ? deliver(msg) : conns.get(id)?.send(msg)),
+    // (a guest's welcome says positions can go on their own channel)
+    send: (id, msg) => (id === self ? deliver(msg) : conns.get(id)?.send(msg?.t === 'welcome' ? { ...msg, moveChannel: MOVE_CHANNEL } : msg)),
     broadcast: (msg, except) => {
       if (except !== self) deliver(msg);
+      // others' moves wait for the next batch (a few milliseconds)
+      if (msg?.t === 'moved') { batch.add(msg.player); return; }
       for (const [id, conn] of conns) if (id !== except && conn.open) conn.send(msg);
     },
   });
+  const relay = setInterval(() => {
+    for (const [id, msg] of batch.flush(conns.keys())) {
+      const quick = moveConns.get(id);
+      (quick?.open ? quick : conns.get(id))?.send(msg);
+    }
+  }, RELAY_MS);
+  // A move is handled only if it's newer than the last one from that player
+  const takeMove = (id, msg) => { if (moves.fresh(id, msg.n)) host.handle(id, msg); };
 
   peer.on('connection', (conn) => {
+    if (conn.label === MOVE_CHANNEL) {
+      // a guest's positions channel: only from a guest already in the room
+      conn.on('open', () => {
+        const id = idByPeer.get(conn.peer);
+        if (!id) { conn.close(); return; }
+        moveConns.get(id)?.close();
+        moveConns.set(id, conn);
+      });
+      conn.on('data', (msg) => {
+        const id = idByPeer.get(conn.peer);
+        if (id && moveConns.get(id) === conn && msg?.t === 'move') takeMove(id, msg);
+      });
+      return;
+    }
     const id = playerId();
     conn.on('open', () => {
       conns.set(id, conn);
+      idByPeer.set(conn.peer, id);
       watchConnection(conn, () => {
         if (conns.get(id) !== conn) return;
         conns.delete(id);
+        idByPeer.delete(conn.peer);
+        moveConns.get(id)?.close();
+        moveConns.delete(id);
+        moves.forget(id);
+        batch.forget(id);
         host.leave(id);
       });
     });
-    conn.on('data', (msg) => host.handle(id, msg));
+    conn.on('data', (msg) => (msg?.t === 'move' ? takeMove(id, msg) : host.handle(id, msg)));
   });
   // Lost the broker: guests already connected keep playing, but new ones can't join until we reconnect.
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => peer.reconnect(), 2000); });
@@ -122,7 +161,7 @@ export async function hostRoom(code, { map, debug = false } = {}) {
     peerIdOf: (id) => conns.get(id)?.peer ?? null,
     send: (msg) => queueMicrotask(() => host.handle(self, msg)),
     onMessage: (fn) => { deliver = fn; },
-    close: () => { for (const c of conns.values()) c.close(); peer.destroy(); },
+    close: () => { clearInterval(relay); for (const c of [...conns.values(), ...moveConns.values()]) c.close(); peer.destroy(); },
   };
 }
 
@@ -142,6 +181,10 @@ export async function joinRoom(code, name) {
 
   let deliver = () => {};
   let closed = false;
+  let quick = null; // the positions channel, once the host offers one
+  const number = counter();
+  const fresh = freshness();
+  const receive = (msg) => { for (const m of unbatch(msg, (from, n) => fresh.fresh(from, n))) deliver(m); };
   const session = {
     selfId: null, // set from the host's welcome
     hostId: HOST_PLAYER_ID,
@@ -149,13 +192,26 @@ export async function joinRoom(code, name) {
     peer,
     isHost: false,
     code,
-    send: (msg) => conn.open && conn.send(msg),
+    send: (msg) => {
+      if (msg?.t === 'move') {
+        const m = { ...msg, n: number() };
+        return quick?.open ? quick.send(m) : conn.open && conn.send(m);
+      }
+      return conn.open && conn.send(msg);
+    },
     onMessage: (fn) => { deliver = fn; },
-    close: () => { closed = true; conn.close(); peer.destroy(); },
+    close: () => { closed = true; quick?.close(); conn.close(); peer.destroy(); },
   };
   conn.on('data', (msg) => {
-    if (msg?.t === 'welcome' && typeof msg.you?.id === 'string') session.selfId = msg.you.id;
-    deliver(msg);
+    if (msg?.t === 'welcome' && typeof msg.you?.id === 'string') {
+      session.selfId = msg.you.id;
+      if (msg.moveChannel === MOVE_CHANNEL && !quick) {
+        quick = peer.connect(hostPeerId(code), { reliable: false, serialization: 'json', label: MOVE_CHANNEL });
+        quick.on('data', receive);
+        quick.on('error', () => {}); // positions just fall back to the main channel
+      }
+    }
+    receive(msg);
   });
   watchConnection(conn, () => { if (!closed) deliver({ t: 'host-left' }); });
   addEventListener('pagehide', () => conn.close());
