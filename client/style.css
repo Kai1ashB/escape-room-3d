@@ -191,3 +191,6 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 #emote-bar button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px; margin: 0; padding: 6px 4px; border-radius: 12px; font-size: 11px; }
 #emote-bar .emote-icon { font-size: 22px; line-height: 1; }
 #emote-bar kbd { font: 700 10px 'Quicksand', sans-serif; opacity: 0.7; }
+.hard-toggle { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 2px; font-size: 13px; color: var(--gold); cursor: pointer; flex-wrap: wrap; }
+.hard-toggle input { margin: 0; accent-color: currentColor; }
+.hard-toggle span { font-size: 11px; color: var(--muted); }

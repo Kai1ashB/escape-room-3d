@@ -10,8 +10,10 @@ const cleanId = (v) => (typeof v === 'string' ? v.slice(0, 32) : null);
 
 export class RoomHost {
   // map: which map to play (maps/index.js). debug: allow test-only messages ('debug-skip').
-  constructor(code, { send, broadcast, map = 'practice', debug = false }) {
+  // hard: hard mode (nothing tells you what you can use: no lit crosshair, no prompts)
+  constructor(code, { send, broadcast, map = 'practice', debug = false, hard = false }) {
     this.room = createRoom(code, map);
+    this.room.hard = Boolean(hard);
     this.debug = debug;
     this.send = send; // (playerId, msg)
     this.broadcast = broadcast; // (msg, exceptPlayerId?)

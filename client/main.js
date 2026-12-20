@@ -134,6 +134,8 @@ nameInput.value = localStorage.getItem('player.name') || '';
 const invitedCode = normalizeCode(new URLSearchParams(location.search).get('room'));
 // ?map=<id> picks the map (handy for links and tests); otherwise the last one chosen
 let lobbyMap = sanitizeMap(new URLSearchParams(location.search).get('map') || localStorage.getItem('room.map'));
+// Hard mode (chosen with the map, for the room you create): nothing points out what you can use
+let hardMode = localStorage.getItem('room.hard') === '1';
 showLobby(invitedCode);
 
 // The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
@@ -150,7 +152,7 @@ for (const id of MAP_IDS) {
   row.dataset.id = id;
   row.setAttribute('role', 'option');
   const name = document.createElement('span'); name.className = 'map-row-name'; name.textContent = info.title;
-  const meta = document.createElement('span'); meta.className = 'map-row-meta'; meta.textContent = `${playersText(info)} · ${info.difficulty}/10`;
+  const meta = document.createElement('span'); meta.className = 'map-row-meta';
   const look = document.createElement('span'); look.className = 'map-row-look'; look.textContent = LOOK_NAMES[info.look] ?? info.look;
   row.append(name, look, meta);
   $('map-list').append(row);
@@ -174,10 +176,14 @@ function fitRowNames() {
 }
 document.fonts?.addEventListener?.('loadingdone', fitRowNames);
 addEventListener('resize', fitRowNames);
+// Hard mode adds a point of difficulty (to 10 at most)
+const difficultyOf = (info) => (hardMode ? Math.min(10, info.difficulty + 1) : info.difficulty);
 function showLobbyMap(id = lobbyMap) {
   const { info } = MAPS[id];
   $('map-title').textContent = info.title;
-  $('map-meta').textContent = `${playersText(info)} · difficulty ${info.difficulty}/10${info.minutes ? ` · ~${info.minutes} min` : ''}`;
+  $('map-meta').textContent = `${playersText(info)} · difficulty ${difficultyOf(info)}/10${hardMode ? ' (hard)' : ''}${info.minutes ? ` · ~${info.minutes} min` : ''}`;
+  $('hard-mode').checked = hardMode;
+  for (const row of mapRows()) row.querySelector('.map-row-meta').textContent = `${playersText(MAPS[row.dataset.id].info)} · ${difficultyOf(MAPS[row.dataset.id].info)}/10`;
   $('map-blurb').textContent = info.blurb ?? '';
   for (const row of mapRows()) {
     row.setAttribute('aria-selected', String(row.dataset.id === lobbyMap));
@@ -189,6 +195,11 @@ function showLobbyMap(id = lobbyMap) {
   fitRowNames();
   showBackdrop(id);
 }
+$('hard-mode').addEventListener('change', (e) => {
+  hardMode = e.target.checked;
+  try { localStorage.setItem('room.hard', hardMode ? '1' : '0'); } catch {}
+  showLobbyMap();
+});
 function chooseMap(id, { scroll = false } = {}) {
   lobbyMap = id;
   try { localStorage.setItem('room.map', lobbyMap); } catch {}
@@ -343,7 +354,7 @@ async function start(kind, code) {
         code = randomCode();
         setStatus('Creating room…');
         try {
-          session = await hostRoom(code, { map: lobbyMap, debug: DEBUG });
+          session = await hostRoom(code, { map: lobbyMap, debug: DEBUG, hard: hardMode });
           break;
         } catch (err) {
           if (err.type !== 'unavailable-id' || attempt >= 3) throw err;
@@ -441,7 +452,7 @@ async function enterGame({ you, state, characterFallback }) {
   $('lobby').hidden = true;
   $('lobby-backdrop').hidden = true;
   $('hud').hidden = false;
-  $('room-label').textContent = `Room ${session.code}`;
+  $('room-label').textContent = `Room ${session.code}${state.hard ? ' · Hard' : ''}`;
   $('pause-code').textContent = session.code;
   history.replaceState(null, '', `?room=${session.code}`);
   camera.position.fromArray(you.position);
@@ -1015,7 +1026,8 @@ renderer.setAnimationLoop(() => {
   // Walking, jumping, crouching and collisions run in movement-browser.js on 'tick'
   controls.update();
 
-  const target = mode === 'play' ? currentTarget() : null;
+  // (in hard mode nothing gives away what's usable: you try E on things to find out)
+  const target = mode === 'play' && !roomState?.hard ? currentTarget() : null;
   $('crosshair').classList.toggle('target', Boolean(target));
   $('prompt').textContent = promptFor(target);
 

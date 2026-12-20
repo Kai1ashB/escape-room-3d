@@ -112,5 +112,6 @@ export function snapshot(room) {
     puzzle: { ...room.puzzle },
     startedAt: room.startedAt,
     escapedAt: room.escapedAt,
+    hard: Boolean(room.hard),
   };
 }

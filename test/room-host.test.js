@@ -152,3 +152,13 @@ test('emotes are relayed to everyone, only known ones, and not too fast', () => 
   host.handle('x', { t: 'emote', emote: 'wave' }); // not in the room
   assert.equal(count(), 2);
 });
+
+test('hard mode is a room setting every player sees in the state', async () => {
+  const { RoomHost } = await import('../client/room-host.js');
+  const sent = [];
+  const host = new RoomHost('HARDX', { send: (id, m) => sent.push(m), broadcast: () => {}, map: 'practice', hard: true });
+  host.handle('a', { t: 'join', name: 'Ann' });
+  assert.equal(sent.find((m) => m.t === 'welcome').state.hard, true);
+  const easy = new RoomHost('EASYX', { send: (id, m) => sent.push(m), broadcast: () => {}, map: 'practice' });
+  assert.equal(easy.room.hard, false);
+});
