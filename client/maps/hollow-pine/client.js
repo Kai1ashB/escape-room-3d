@@ -147,6 +147,7 @@ export function createMap(ctx) {
       lock.userData.shackle.position.y = p.locks[metal] ? 0.1 : 0.05;
       lock.visible = !p.tower;
     }
+    m.hasp.visible = !p.tower;
     // The forge, the scale, the trunk, the lamp
     m.coals.visible = p.forge;
     if (!live) m.strongboxLid.rotation.x = p.scale ? -1.8 : 0;

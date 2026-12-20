@@ -12,6 +12,7 @@
 // Light comes from a few oil lamps and the cold moon.
 import * as THREE from 'three';
 import { boxBetween, interactive, canvasTexture } from '../kit.js';
+import { mergeStatic } from '../../merge-static.js';
 import { STORY } from './data.js';
 import {
   drawing, PAL, drawLogs, drawPlanks, drawBoards, drawStone, drawSoot, drawFrost, drawStormWindow, drawValley, drawNote, drawAgnesNote,
@@ -261,6 +262,8 @@ export function buildWorld() {
   deco([-4.72, 0.45, 5.2], [-4.18, 0.5, 6.2], plain(COL.wool));
   deco([-4.7, 0.5, 5.6], [-4.2, 0.53, 5.75], plain('#c9b27a'));
   mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.85, 12), BOARDS, [-3.9, 0.42, 9.3]);
+  blocker([-4.22, 0, 8.98], [-3.58, 0.85, 9.62]);
+  blocker([4.6, 1.3, 5.2], [4.9, 2.35, 8.8]); // the shelves of tins
   // the framed station code (west wall), the timetable (by the door), the trail map (south)
   frame(1.0, 1.5, [-4.88, 1.75, 5.6], 'e', drawCodeCard, 'code-card', { ppm: 520 });
   frame(0.8, 0.62, [-1.7, 1.65, 4.12], 's', drawTimetable, 'timetable', { ppm: 520 });
@@ -289,6 +292,8 @@ export function buildWorld() {
   const hood = mesh(new THREE.CylinderGeometry(0.25, 0.95, 1.0, 4, 1, true), plain('#2a2725', { metalness: 0.4, side: THREE.DoubleSide }), [-10.05, 2.1, -3.1], [0, Math.PI / 4, 0]);
   void hood;
   deco([-10.3, 2.6, -3.35], [-9.8, 4.8, -2.85], STONE, { tile: [1.5, 1.5] });
+  blocker([-10.95, 1.6, -3.95], [-9.15, 2.6, -2.25]); // the hood (over the forge)
+  blocker([-10.3, 2.6, -3.35], [-9.8, H, -2.85]);
   decal(1.8, 1.6, [-10.88, 2.4, -2.0], 'e', drawSoot);
   m.coals = new THREE.Group(); place(m.coals, [-10.05, 0.92, -3.1]);
   for (let i = 0; i < 14; i++) mesh(new THREE.DodecahedronGeometry(0.06 + (i % 3) * 0.02, 0), plain('#1b1716', { emissive: '#ff5a1a', emissiveIntensity: 0 }), [Math.sin(i * 2.4) * 0.3, 0.03, Math.cos(i * 1.7) * 0.25], [i, i * 2, 0], m.coals);
@@ -330,11 +335,13 @@ export function buildWorld() {
   for (const y of [0.08, 0.34]) mesh(new THREE.TorusGeometry(0.225, 0.012, 4, 16), COL.iron, [0, y, 0], [Math.PI / 2, 0, 0], bucket);
   mesh(new THREE.CircleGeometry(0.21, 16), plain('#1e2a30', { roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.75 }), [0, 0.34, 0], [-Math.PI / 2, 0, 0], bucket);
   touch(blockerish([-9.86, 0, -0.56], [-9.34, 0.45, -0.04]), 'bucket');
+  blocker([-9.84, 0, -0.54], [-9.36, 0.42, -0.06]);
   anchor('bucket', [-9.6, 0.33, -0.3], [0, 0.6, 0]);
   // the shoeing board (south wall), the chalkboard (west wall), the shelf (north wall)
   frame(2.7, 1.25, [-8, 1.75, 3.88], 'n', drawShoeBoard, 'shoe-board', { ppm: 360, border: COL.woodDark });
   frame(1.6, 1.15, [-10.88, 1.6, 1.4], 'e', drawChalkboard, 'chalkboard', { ppm: 460, border: '#5a4433' });
   deco([-7.4, 1.36, -3.9], [-5.6, 1.42, -3.6], COL.woodDark);
+  blocker([-7.4, 1.15, -3.9], [-5.6, 1.7, -3.6]);
   for (const x of [-7.3, -5.7]) deco([x - 0.03, 1.15, -3.9], [x + 0.03, 1.36, -3.75], COL.woodDark);
   anchor('shelf', [-6.5, 1.42, -3.75], [0, 0.3, 0]);
   mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 8), plain('#5a4a3a'), [-7.1, 1.57, -3.75]);
@@ -477,7 +484,7 @@ export function buildWorld() {
     m.locks[metal] = padlock([-0.32 + i * 0.32, 1.25, -3.84], metal);
     touch(m.locks[metal].userData.hit, `lock-${metal}`);
   });
-  deco([-0.62, 1.3, -3.9], [0.62, 1.34, -3.86], plain(COL.iron, { metalness: 0.6, roughness: 0.5 })); // the hasp bar
+  m.hasp = deco([-0.62, 1.3, -3.9], [0.62, 1.34, -3.86], plain(COL.iron, { metalness: 0.6, roughness: 0.5 })); // the hasp bar (gone with the padlocks)
   frame(1.5, 0.34, [0, 2.6, -3.88], 's', (g, w, h) => drawSign(g, w, h, 'BEACON', { size: h * 0.5 }), 'tower-sign', { ppm: 300, border: COL.woodDark });
   touch(sheet(0.9, 0.36, [1.3, 1.55, -3.88], 's', (g, w, h) => drawNote(g, w, h, { lines: [STORY.towerSign], seed: 24, size: 26 }), { ppm: 500 }), 'tower-note');
   lantern([-1.2, 2.45, -3.7], { power: 16, range: 10, hang: 0.2 });
@@ -567,6 +574,13 @@ export function buildWorld() {
   m.snow.frustumCulled = false;
   root.add(m.snow);
 
+  // ---------- Unseen ceilings ----------
+  // Each building is open up into its roof, and the roofs aren't solid: a ceiling you can't see
+  // at the top of the walls keeps the third-person camera (and anyone jumping off a desk) inside
+  for (const [x0, x1, z0, z1, y] of [[-5, 5, 4, 10, H], [-11, -5, -4, 4, H], [5, 11, -4, 4, H], [-2.5, 2.5, -9, -4, TH]]) blocker([x0 - 0.1, y, z0 - 0.1], [x1 + 0.1, y + 0.4, z1 + 0.1]);
+
+  // ---------- Merge the still pieces (far fewer draw calls: no lag spikes) ----------
+  mergeStatic(root, [m, interactables]);
   return { root, interactables, m, anchors };
 
   // ---------- Pieces ----------
@@ -621,8 +635,10 @@ export function buildWorld() {
     }
     const block = axis === 'x' ? blocker([x - w / 2, 0, z - 0.1], [x + w / 2, DOOR_H, z + 0.1]) : blocker([x - 0.1, 0, z - w / 2], [x + 0.1, DOOR_H, z + w / 2]);
     // the frame
-    if (axis === 'x') { deco([x - w / 2 - 0.08, 0, z - 0.13], [x - w / 2, DOOR_H, z + 0.13], COL.woodDark); deco([x + w / 2, 0, z - 0.13], [x + w / 2 + 0.08, DOOR_H, z + 0.13], COL.woodDark); deco([x - w / 2 - 0.08, DOOR_H, z - 0.13], [x + w / 2 + 0.08, DOOR_H + 0.1, z + 0.13], COL.woodDark); }
-    else { deco([x - 0.13, 0, z - w / 2 - 0.08], [x + 0.13, DOOR_H, z - w / 2], COL.woodDark); deco([x - 0.13, 0, z + w / 2], [x + 0.13, DOOR_H, z + w / 2 + 0.08], COL.woodDark); deco([x - 0.13, DOOR_H, z - w / 2 - 0.08], [x + 0.13, DOOR_H + 0.1, z + w / 2 + 0.08], COL.woodDark); }
+    // (each piece reaches 6 mm into the opening, so none of its faces lies flat on the wall's: no flicker)
+    const e = 0.006, hy = DOOR_H - e;
+    if (axis === 'x') { deco([x - w / 2 - 0.08, 0, z - 0.13], [x - w / 2 + e, hy, z + 0.13], COL.woodDark); deco([x + w / 2 - e, 0, z - 0.13], [x + w / 2 + 0.08, hy, z + 0.13], COL.woodDark); deco([x - w / 2 - 0.08, hy, z - 0.13], [x + w / 2 + 0.08, DOOR_H + 0.1, z + 0.13], COL.woodDark); }
+    else { deco([x - 0.13, 0, z - w / 2 - 0.08], [x + 0.13, hy, z - w / 2 + e], COL.woodDark); deco([x - 0.13, 0, z + w / 2 - e], [x + 0.13, hy, z + w / 2 + 0.08], COL.woodDark); deco([x - 0.13, hy, z - w / 2 - 0.08], [x + 0.13, DOOR_H + 0.1, z + w / 2 + 0.08], COL.woodDark); }
     let lockMesh = null;
     if (lock) {
       // the lock sits on the inside (the side the building is on)
@@ -711,6 +727,7 @@ export function buildWorld() {
     mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.9, 12, 1, false, 0, Math.PI), BOARDS, [0, 0, 0.25], [0, 0, Math.PI / 2], lid);
     mesh(new THREE.BoxGeometry(0.16, 0.06, 0.03), plain('#9aa0a8', { metalness: 0.7 }), [0, 0.32, 0.26], undefined, g);
     sheet(0.24, 0.13, [0.25, 0.22, 0.255], 's', (gg, w, h) => drawTag(gg, w, h, STORY.trunkTag), { ppm: 1100, parent: g });
+    blocker([pos[0] - 0.5, pos[1], pos[2] - 0.32], [pos[0] + 0.5, pos[1] + 0.6, pos[2] + 0.32]);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.62), HIDDEN);
     hit.position.y = 0.35;
     g.add(hit);
@@ -743,6 +760,7 @@ export function buildWorld() {
       m.slats.push(s);
     }
     mesh(new THREE.BoxGeometry(0.03, 0.4, 0.03), COL.wood, [0.42, 0.15, 0.25], [0, 0, -0.5], g); // the shutter lever
+    blocker([x - 0.45, y + 0.3, z - 0.45], [x + 0.45, y + 1.3, z + 0.45]);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.9), HIDDEN);
     hit.position.y = 0.2;
     g.add(hit);
