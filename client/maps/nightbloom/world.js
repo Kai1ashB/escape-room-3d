@@ -26,7 +26,7 @@ export const GROTTO = { x0: 14.4, x1: 32, z0: -10, z1: 10, h: 7 };
 export const HALL = { x0: -7.6, x1: 7.2, z0: -17.2, z1: -14.4, h: 9 };
 export const POOL = { x0: 20, x1: 26, z0: -2.5, z1: 2.5, rim: 0.3, ledge: 0.45, bottom: -0.3 };
 export const LANTERN = { up: 12.5, down: 2.7, r: 0.85, h: 1.3 };
-export const PUMP = { x: 12.7, z: 3.0, arm: 0.75 };
+export const PUMP = { x: 12.7, z: 3.0, arm: 0.55 };
 export const STAIR = { x0: -5.5, x1: 4.5, steps: 20, rise: 0.35, z0: -17, z1: -14.6 };
 export const WINCH = { brake: [1.3, 7.9, -13.55], crank: [2.7, 8.0, -13.55], box: [4.3, 7.7, -13.6], card: [3.5, 8.25, -13.97] };
 export const KILN = { x: -29, z: -6.4 };
@@ -56,12 +56,13 @@ export const PANES = Object.fromEntries(COMPASS.map((pt, i) => {
 }));
 // Where things lie in their places (the lantern's own places move with it)
 export const PLACE_AT = {
-  case: { 'filter-red': [-0.35, 1.08, 21.0], 'filter-green': [-0.1, 1.08, 21.0], 'filter-blue': [0.15, 1.08, 21.0], 'wing-1': [0.42, 1.08, 21.05] },
-  'hatch-step': { 'wing-2': [0.4, -0.32, -5.18] },
-  'pipe-cupboard': { 'wing-3': [9.45, -2.45, -3.6], 'pump-handle': [9.45, -3.25, -3.3] },
-  'kiln-drawer': { 'filter-violet': [-27.42, 0.69, -5.55], 'wing-4': [-27.4, 0.69, -5.25] },
+  // (each at the height of the surface it lies on: filters 0.016 above it, wings 0.025)
+  case: { 'filter-red': [-0.44, 1.056, 21.02], 'filter-green': [-0.2, 1.056, 21.02], 'filter-blue': [0.04, 1.056, 21.02], 'wing-1': [0.42, 1.065, 20.99] },
+  'hatch-step': { 'wing-2': [0.3, -0.308, -5.17] },
+  'pipe-cupboard': { 'wing-3': [9.55, -2.475, -3.35], 'pump-handle': [9.55, -3.26, -3.35] },
+  'kiln-drawer': { 'filter-violet': [-27.42, 0.686, -5.55], 'wing-4': [-27.4, 0.695, -5.2] },
   pool: { 'wing-5': [21.6, POOL.bottom + 0.03, -0.8], 'wing-6': [24.3, POOL.bottom + 0.03, 1.1] },
-  'winch-box': { 'wing-7': [WINCH.box[0], WINCH.box[1] + 0.2, WINCH.box[2] + 0.12] },
+  'winch-box': { 'wing-7': [WINCH.box[0], WINCH.box[1] + 0.175, WINCH.box[2] + 0.02] },
 };
 
 // ---------- Materials ----------
@@ -126,7 +127,7 @@ export function buildWorld() {
     brick: std('#b09080', { map: T.brick, roughness: 0.9 }),
     iron: std('#23232a', { metalness: 0.7, roughness: 0.45 }),
     verd: std('#3f8a74', { metalness: 0.55, roughness: 0.45 }),
-    brass: std('#b8872c', { metalness: 0.85, roughness: 0.32 }),
+    brass: std('#8a6526', { metalness: 0.25, roughness: 0.7 }),
     wood: std('#4a2e1c', { roughness: 0.7 }),
     darkwood: std('#2a1a12', { roughness: 0.7 }),
     soil: std('#2a1e16', { roughness: 1 }),
@@ -692,7 +693,7 @@ export function buildWorld() {
       add(lamp);
       for (const o of lamp.userData.hits) tag(o, 'lamp', { lamp: l.id });
       const label = drawing(320, 120, (g, w, hh, cat = 0) => drawLampLabel(g, w, hh, l, cat));
-      const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshStandardMaterial({ map: label, roughness: 0.5 }));
+      const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshStandardMaterial({ map: label, color: '#8c877e', roughness: 1 }));
       lab.position.set(x, 0.55, z + (z < 21 ? 0.41 : -0.41)); if (z > 21) lab.rotation.y = Math.PI;
       tag(lab, 'lamp-label', { lamp: l.id }); add(lab);
       // the moth the shade throws on the ceiling when a flashlight shines up into it
@@ -706,15 +707,22 @@ export function buildWorld() {
     add(box([-1.4, 0, 20.6], [1.4, 1.0, 21.5], M.darkwood));
     solid([-1.4, 0, 20.6], [1.4, 1.0, 21.5]);
     add(box([-1.45, 0.98, 20.55], [1.45, 1.02, 21.55], M.brass));
-    const caseBox = mesh(new THREE.BoxGeometry(1.1, 0.1, 0.4), M.brass, [0.04, 1.07, 21.02]);
+    // a hollow tray: a brass floor and rim round a velvet bed the glass lies on
+    const CW = 1.3, CD = 0.42, cx = 0.04, cz = 21.02;
+    const caseBox = mesh(new THREE.BoxGeometry(CW, 0.012, CD), M.brass, [cx, 1.026, cz]);
     tag(caseBox, 'case'); add(caseBox);
-    const lid = new THREE.Group(); lid.position.set(0.04, 1.12, 20.82);
-    const lidM = mesh(new THREE.BoxGeometry(1.1, 0.04, 0.4), M.brass, [0, 0, 0.2]);
+    add(mesh(new THREE.BoxGeometry(CW - 0.04, 0.008, CD - 0.04), std('#3a1424', { roughness: 1 }), [cx, 1.036, cz]));
+    for (const [w, d, x, z] of [[CW, 0.02, 0, -CD / 2 + 0.01], [CW, 0.02, 0, CD / 2 - 0.01], [0.02, CD, -CW / 2 + 0.01, 0], [0.02, CD, CW / 2 - 0.01, 0]]) {
+      const rim = mesh(new THREE.BoxGeometry(w, 0.1, d), M.brass, [cx + x, 1.07, cz + z]);
+      tag(rim, 'case'); add(rim);
+    }
+    const lid = new THREE.Group(); lid.position.set(cx, 1.12, cz - CD / 2);
+    const lidM = mesh(new THREE.BoxGeometry(CW, 0.02, CD), M.brass, [0, 0.01, CD / 2]);
     tag(lidM, 'case'); lid.add(lidM);
-    const lidCard = paperMesh(0.5, 0.3, (g, w, hh) => drawPaper(g, w, hh, { title: 'Filters', text: 'Red glass makes red ink disappear…', size: 26 }), [0, -0.025, 0.2], [Math.PI / 2, 0, Math.PI]);
+    const lidCard = paperMesh(0.5, 0.3, (g, w, hh) => drawPaper(g, w, hh, { title: 'Filters', text: 'Red glass makes red ink disappear…', size: 26 }), [0, -0.002, 0.2], [Math.PI / 2, 0, Math.PI]);
     lid.add(lidCard);
     m.caseLid = add(lid);
-    const lockFace = mesh(new THREE.BoxGeometry(0.3, 0.08, 0.02), M.iron, [0.04, 1.07, 21.23]);
+    const lockFace = mesh(new THREE.BoxGeometry(0.3, 0.08, 0.02), M.iron, [cx, 1.07, cz + CD / 2 + 0.01]);
     tag(lockFace, 'case'); add(lockFace);
     // the lightbox in the east alcove: six plates in a row, a museum card, Anselm's postcard
     add(box([ALCOVE.x1 - 0.25, 0.9, ALCOVE.z0 + 0.4], [ALCOVE.x1, 2.2, ALCOVE.z1 - 0.4], M.darkwood));
@@ -973,7 +981,7 @@ export function buildWorld() {
 function paperMesh(w, h, draw, pos, rot) {
   const px = 512, py = Math.round((512 * h) / w);
   const tex = drawing(px, py, draw);
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, color: '#8c877e', roughness: 1 })); // dimmed: a flashlight up close mustn't blow paper out
   if (pos) o.position.set(...pos);
   if (rot) o.rotation.set(...rot);
   return o;
@@ -1198,8 +1206,10 @@ function soften(root, mirror) {
     for (const mat of [o.material].flat()) {
       if (!mat?.isMeshStandardMaterial || seen.has(mat)) continue;
       seen.add(mat);
-      mat.roughness = Math.max(mat.roughness, mat === mirror ? 0.3 : mat.transparent ? 0.4 : 0.55);
-      mat.metalness = Math.min(mat.metalness, mat === mirror ? 0.6 : 0.4);
+      mat.roughness = Math.max(mat.roughness, mat === mirror ? 0.35 : mat.transparent ? 0.5 : 0.65);
+      mat.metalness = Math.min(mat.metalness, mat === mirror ? 0.5 : 0.25);
+      // gold and brass: a darker, duller gold
+      if (mat !== mirror && mat.color.r > 0.4 && mat.color.r > mat.color.b * 2.5) mat.color.multiplyScalar(0.75);
     }
   });
 }
@@ -1213,8 +1223,8 @@ export function makeItem(id) {
     ring.rotation.x = Math.PI / 2;
     g.add(disc, ring);
   } else if (id === 'pump-handle') {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.5), new THREE.MeshStandardMaterial({ color: '#2a2a30', metalness: 0.7, roughness: 0.4 }));
-    for (const s of [-1, 1]) { const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), new THREE.MeshStandardMaterial({ color: '#4a2e1c', roughness: 0.7 })); grip.rotation.z = Math.PI / 2; grip.position.z = s * 0.72; g.add(grip); }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.1), new THREE.MeshStandardMaterial({ color: '#2a2a30', metalness: 0.7, roughness: 0.4 }));
+    for (const s of [-1, 1]) { const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), new THREE.MeshStandardMaterial({ color: '#4a2e1c', roughness: 0.7 })); grip.rotation.z = Math.PI / 2; grip.position.z = s * 0.52; g.add(grip); }
     g.add(bar);
   } else {
     // a wing: a curved piece of leaded glass in a brass edge, its sign stamped on the edge

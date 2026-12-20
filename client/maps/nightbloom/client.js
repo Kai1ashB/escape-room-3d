@@ -178,7 +178,7 @@ export function createMap(ctx) {
     const pos = PLACE_AT[where]?.[id];
     if (!pos) { mesh.visible = false; return; }
     mesh.position.set(...pos);
-    if (where === 'case' || where === 'kiln-drawer') { if (FILTERS[id]) mesh.rotation.x = 0; else mesh.rotation.set(-1.35, 0, 0); }
+    if (WINGS.some((w) => w.id === id)) mesh.rotation.set(-Math.PI / 2, 0, 0); // a wing lies flat on its glass
     if (where === 'pool') mesh.rotation.set(-Math.PI / 2, 0, id.length);
     mesh.userData.reachable = true;
   }
