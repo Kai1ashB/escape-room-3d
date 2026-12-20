@@ -411,7 +411,7 @@ export function buildWorld() {
     for (let i = 0; i < 5; i++) {
       const seg = shade(place(new THREE.Mesh(new THREE.SphereGeometry(0.07 - i * 0.004, 10, 8), paper(i ? '#9fd18b' : '#b6e09f')), [0, 0.18 + Math.sin(i * 0.9) * 0.05 + i * 0.07, -i * 0.03], 's', g));
       same(seg, book);
-      if (!i) for (const s of [-1, 1]) add(place(new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), paper(COL.ink)), [s * 0.03, 0.2, 0.06], 's', g));
+      if (!i) for (const s of [-1, 1]) place(new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), paper(COL.ink)), [s * 0.03, 0.2, 0.06], 's', g); // the bookworm's eyes (on the worm, not at the origin)
     }
     const glasses = shade(place(new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.006, 4, 12), paper(COL.ink)), [-0.03, 0.2, 0.065], 's', g));
     glasses.castShadow = false;

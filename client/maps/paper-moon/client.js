@@ -191,7 +191,7 @@ export function createMap(ctx) {
     m.steps.forEach((s, i) => { s.visible = i < n; });
     const up = n >= m.steps.length;
     m.stairFlat.visible = n === 0;
-    tex(m.stairTag).redraw();
+    m.stairTag.visible = n === 0; // the "folded" label goes once the stair starts to rise
     ctx.emit?.('colliders-changed');
     void up;
   }
