@@ -964,6 +964,7 @@ export function buildWorld() {
   solid([-40, -6, -40], [40, -5, 40]);
   m.anchors = { lanternDown: new THREE.Vector3(0, LANTERN.down, 0) };
 
+  soften(root, M.mirror);
   mergeStatic(root, [m.lantern, m.panes && Object.values(m.panes), m.stairGate, m.atelierDoor, m.grottoGate, m.pumpPivot, m.hatchLeaves.map((l) => l.pivot), m.valves.map((v) => v.wheel), m.cupboardDoor, m.kilnDrawer, m.caseLid, m.brake, m.crank, m.drum, m.gasLever, m.gaugeNeedle, m.water, m.queen, m.cable, m.dome, m.nocturne, interactables].flat().filter(Boolean));
   return { root, interactables, bounds, m };
 }
@@ -1189,6 +1190,20 @@ function fern(M, x, z, rnd) {
 
 // ---------- Things you can carry ----------
 const WING_GLASS = ['#b3122e', '#1d4fb8', '#14875a', '#f2a51a', '#6b2fa0', '#0f8fa8', '#d9541e', '#c9a46a'];
+// Nothing glares: flashlights on polished brass, iron and glass threw hot white spots, so every
+// surface is kept matte enough to read (the mirror keeps a little more shine)
+function soften(root, mirror) {
+  const seen = new Set();
+  root.traverse((o) => {
+    for (const mat of [o.material].flat()) {
+      if (!mat?.isMeshStandardMaterial || seen.has(mat)) continue;
+      seen.add(mat);
+      mat.roughness = Math.max(mat.roughness, mat === mirror ? 0.3 : mat.transparent ? 0.4 : 0.55);
+      mat.metalness = Math.min(mat.metalness, mat === mirror ? 0.6 : 0.4);
+    }
+  });
+}
+
 export function makeItem(id) {
   const g = new THREE.Group();
   if (FILTERS[id]) {
@@ -1220,6 +1235,7 @@ export function makeItem(id) {
     g.add(glass, edge, sign, back);
   }
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  soften(g);
   // a hitbox a little bigger than the thing, to aim at it easily
   const hit = new THREE.Mesh(new THREE.SphereGeometry(id === 'pump-handle' ? 0.35 : 0.2, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
   g.add(hit);

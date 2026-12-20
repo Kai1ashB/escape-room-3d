@@ -167,9 +167,9 @@ export function createMap(ctx) {
     mesh.rotation.set(0, 0, 0);
     if (where === 'floor') {
       const d = p.dropped[id] ?? [0, 0, 0];
-      mesh.position.set(d[0], d[1] + (FILTERS[id] ? 0.01 : id === 'pump-handle' ? 0.04 : 0.12), d[2]);
+      mesh.position.set(d[0], d[1] + (FILTERS[id] ? 0.016 : id === 'pump-handle' ? 0.04 : 0.025), d[2]);
       mesh.rotation.y = (id.length * 1.7) % (Math.PI * 2);
-      if (!FILTERS[id] && id !== 'pump-handle') mesh.rotation.x = -1.2;
+      if (!FILTERS[id] && id !== 'pump-handle') mesh.rotation.set(-Math.PI / 2, 0, (id.length * 1.7) % (Math.PI * 2)); // a wing lies flat
       mesh.userData.reachable = true;
       return;
     }
@@ -669,13 +669,36 @@ export function createMap(ctx) {
     ctx.openKeypad({ length, submit: async (code) => (await act(action, { code })).ok });
   }
 
+  // Where a thing set down comes to rest: half a meter ahead, short of any wall, on top of
+  // whatever is under that spot (floor, step, table), so it never sinks out of sight
+  const dropRay = new THREE.Raycaster();
+  const solidHit = (from, dir, far) => {
+    dropRay.set(from, dir); dropRay.far = far;
+    for (const h of dropRay.intersectObject(root, true)) {
+      const o = h.object;
+      if (!o.isMesh || o.material?.visible === false || o.material?.transparent) continue;
+      let shown = true; for (let q = o; q; q = q.parent) { if (!q.visible || Object.values(itemMeshes).includes(q)) { shown = false; break; } }
+      if (shown) return h;
+    }
+    return null;
+  };
+  function dropSpot() {
+    const c = camera.position, f = feet();
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
+    const from = new THREE.Vector3(c.x, f + 0.3, c.z);
+    const wall = solidHit(from, dir, 0.8);
+    const reach = wall ? Math.max(0, wall.distance - 0.3) : 0.5;
+    const spot = from.addScaledVector(dir, reach);
+    spot.y = c.y + 0.1;
+    const below = solidHit(spot, new THREE.Vector3(0, -1, 0), c.y - f + 1.5);
+    return [spot.x, below ? below.point.y + 0.01 : f + 0.01, spot.z];
+  }
+
   // Q: set down what you carry at your feet (or take the glass off your flashlight)
   function setDown() {
     const held = carrying();
     if (!held) { if (myFilter()) act('unfit'); return; }
-    const c = camera.position;
-    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize().multiplyScalar(0.5);
-    act('drop', { at: [c.x + dir.x, feet() + 0.01, c.z + dir.z] });
+    act('drop', { at: dropSpot() });
   }
 
   // ---------- Panels ----------
