@@ -134,3 +134,7 @@ body[data-look='abyss'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px
 body[data-look='abyss'] .vc-self { font: 800 12px Nunito, sans-serif; background: var(--ab-teal); color: #02221f; border: none; border-radius: 999px; box-shadow: none; }
 body[data-look='abyss'] .vc-buttons button { font-size: 12px; padding: 6px 4px; }
 body[data-look='abyss'] #emote-bar { border-radius: 22px; }
+/* room code text: keep it inside its box (Syne's wide letters spilled out) */
+body[data-look='abyss'] #room-label, body[data-look='abyss'] #pause-code, body[data-look='abyss'] #invite-code { max-width: calc(100vw - 32px); overflow-wrap: anywhere; white-space: normal; letter-spacing: 0; }
+body[data-look='abyss'] #pause .note, body[data-look='abyss'] #join-invite .note { overflow-wrap: anywhere; }
+body[data-look='abyss'] #room-label { max-width: 40vw; font-size: 13px; line-height: 1.2; }
