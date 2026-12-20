@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { giveBacks } from './two-sided.js';
 import '@fontsource/righteous';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/700.css';
@@ -286,6 +287,7 @@ async function useMap(id, { lobby = false, fresh = false } = {}) {
   const want = (loading = id + (fresh ? ':fresh' : ''));
   const next = await loadMap(id, mapContext);
   if (loading !== want) { next.dispose?.(); return map; } // another map was picked meanwhile
+  giveBacks(next.root); // posters, signs and notes show a back instead of vanishing from behind
   world.mount(next);
   map = next;
   // Dark maps hand out flashlights (flashlights.js): yours starts on

@@ -5,12 +5,14 @@
 // The merged meshes are only drawn and are never aimed at (no raycast).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { giveBacks } from './two-sided.js';
 
 const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
 
 // root: the map's group. keep: objects (with everything under them) that move, hide or change,
 // e.g. the map's named parts and its interactables. Returns how many pieces were merged.
 export function mergeStatic(root, keep) {
+  giveBacks(root); // flat sheets get a back first, so the backs merge too
   const kept = new Set();
   const collect = (v, depth) => {
     if (!v || depth > 4) return;
