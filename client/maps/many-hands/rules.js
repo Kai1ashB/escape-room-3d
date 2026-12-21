@@ -83,6 +83,10 @@ export const sitters = (p) => Object.keys(p.seats).filter((t) => p.seats[t]);
 export const seatOf = (p, id) => Object.keys(p.seats).find((t) => p.seats[t] === id) ?? null;
 export const giftsIn = (p) => GIFTS.filter((g) => p.items[g] === 'box');
 const posOf = (pl) => (pl?.position ? [pl.position[0], pl.position[2]] : null);
+// Where a dropped thing lands: [x, z, eye height of whoever put it down] (the client rests it on
+// the surface under that eye, so things put down on a table stay on the table)
+const r2 = (v) => Math.round(v * 100) / 100;
+const groundSpot = (pl, at) => (Number.isFinite(pl?.position?.[1]) ? [r2(at[0]), r2(at[1]), r2(pl.position[1])] : [r2(at[0]), r2(at[1])]);
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const validHands = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 4);
 
@@ -133,7 +137,7 @@ export function onLeave(room, id, player) {
   for (const [item, where] of Object.entries(p.items)) {
     if (where !== holder(id)) continue;
     p.items[item] = 'ground';
-    p.ground[item] = at;
+    p.ground[item] = groundSpot(player, at);
   }
   for (const t of Object.keys(p.seats)) if (p.seats[t] === id) p.seats[t] = null;
 }
@@ -176,7 +180,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!carrying) return fail('empty-handed');
       const at = posOf(me) ?? [0, 16];
       if (ITEMS[carrying].home === 'basket' && inBox(FINISH, at)) p.items[carrying] = 'basket';
-      else { p.items[carrying] = 'ground'; p.ground[carrying] = [Math.round(at[0] * 100) / 100, Math.round(at[1] * 100) / 100]; }
+      else { p.items[carrying] = 'ground'; p.ground[carrying] = groundSpot(me, at); }
       return { ok: true, item: carrying };
     }
     // Hand what you carry to someone else (they must have their hands free)

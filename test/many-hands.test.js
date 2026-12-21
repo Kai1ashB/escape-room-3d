@@ -91,7 +91,7 @@ test('one thing each: take, drop, give', () => {
   put('p1', 0, 5);
   assert.ok(go('p1', 'drop').ok);
   assert.equal(p.items.jam, 'ground');
-  assert.deepEqual(p.ground.jam, [0, 5]);
+  assert.deepEqual(p.ground.jam.slice(0, 2), [0, 5]);
   assert.ok(go('p2', 'take', { item: 'jam' }).ok);
   assert.equal(p.ground.jam, undefined);
   // dropped back on Win's side of the ford, the basket things go back in the basket
@@ -107,7 +107,7 @@ test('leaving puts down what you carried where you stood, and gets you up from y
   put('p4', 3, 12);
   removePlayer(room, 'p4');
   assert.equal(p.items.scarf, 'ground');
-  assert.deepEqual(p.ground.scarf, [3, 12]);
+  assert.deepEqual(p.ground.scarf.slice(0, 2), [3, 12]);
   const [x, z] = seatAt(TRADES.indexOf('cook'));
   put('p3', x, z);
   assert.ok(go('p3', 'sit', { seat: 'cook' }).ok);

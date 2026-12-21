@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { createCharacterModel } from '../../character-models.js';
 import {
   AREAS, RIVER, MONKEYS, STEPS, TRADES, HAND_SEATS, TABLE, seatAt, NET, NODES, terraceY, TREE, WELL, PARROT_WALL,
   PLACES, WIN, MARKET, GATE, JARS, RULES, GATE_WAYS,
@@ -184,33 +185,64 @@ export function buildWorld() {
     at(new THREE.TorusGeometry(0.31, 0.02, 6, 20, Math.PI), std('#8a6234'), [0, 0.34, 0], null, basket);
     add(basket);
     m.basket = tag(basket, 'basket');
-    // Win in her folding chair, a sun hat and a thermos of lemonade
+    // Win in her folding chair: one of you, carved in the same sandstone as the players (the ruins
+    // look), in a pink band, a straw sun hat with a red ribbon, her bad knee up on a cushion
     const win = new THREE.Group();
     win.position.set(WIN.at[0], 0, WIN.at[1]);
     win.rotation.y = Math.PI; // facing north, toward the ruins
     const canvas = std('#3d7fb8', { side: THREE.DoubleSide });
-    at(new THREE.BoxGeometry(0.6, 0.04, 0.5), canvas, [0, 0.45, 0], null, win);
-    at(new THREE.BoxGeometry(0.6, 0.5, 0.04), canvas, [0, 0.72, -0.26], [-0.15, 0, 0], win);
-    for (const sx of [-0.28, 0.28]) for (const sz of [-0.22, 0.22]) at(new THREE.CylinderGeometry(0.015, 0.015, 0.46), M.woodDark, [sx, 0.23, sz], null, win);
-    const dress = std('#e7a6c0');
-    at(new THREE.CapsuleGeometry(0.22, 0.4, 6, 12), dress, [0, 0.82, -0.05], null, win);
-    at(new THREE.BoxGeometry(0.36, 0.14, 0.42), dress, [0, 0.52, 0.16], null, win); // lap
-    at(new THREE.CylinderGeometry(0.06, 0.06, 0.4), dress, [-0.1, 0.32, 0.38], null, win);
-    at(new THREE.CylinderGeometry(0.06, 0.06, 0.2), dress, [0.12, 0.62, 0.42], [Math.PI / 2, 0, 0], win); // the bad knee, up on a cushion
-    at(new THREE.SphereGeometry(0.15, 16, 12), std('#e8c4a0'), [0, 1.32, -0.02], null, win);
-    at(new THREE.CylinderGeometry(0.34, 0.36, 0.03, 20), std('#e9d29a'), [0, 1.42, -0.02], null, win);
-    at(new THREE.CylinderGeometry(0.15, 0.16, 0.12, 16), std('#e9d29a'), [0, 1.48, -0.02], null, win);
-    at(new THREE.TorusGeometry(0.155, 0.02, 6, 20), std('#c8552f'), [0, 1.45, -0.02], [Math.PI / 2, 0, 0], win);
-    for (const sx of [-0.05, 0.05]) at(new THREE.SphereGeometry(0.018, 8, 6), std('#2a2018'), [sx, 1.35, 0.12], null, win);
-    at(new THREE.TorusGeometry(0.04, 0.008, 6, 12, Math.PI), std('#9a4a3a'), [0, 1.29, 0.13], [0, 0, Math.PI], win);
-    at(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 12), std('#2f8a5a', { metalness: 0.4, roughness: 0.4 }), [0.42, 0.14, 0.2], null, win);
+    const frame = std('#4f3420', { roughness: 0.7 });
+    at(new THREE.BoxGeometry(0.62, 0.04, 0.5), canvas, [0, 0.45, 0], null, win);
+    at(new THREE.BoxGeometry(0.62, 0.55, 0.04), canvas, [0, 0.76, -0.27], [-0.18, 0, 0], win);
+    // crossed folding legs and the arm rests
+    for (const sx of [-0.3, 0.3]) {
+      for (const tilt of [-0.55, 0.55]) at(new THREE.CylinderGeometry(0.018, 0.018, 0.56), frame, [sx, 0.23, 0], [tilt, 0, 0], win);
+      at(new THREE.CylinderGeometry(0.018, 0.018, 0.5), frame, [sx, 0.62, -0.02], [Math.PI / 2, 0, 0], win);
+      at(new THREE.CylinderGeometry(0.018, 0.018, 0.4), frame, [sx, 0.75, -0.25], [-0.18, 0, 0], win);
+    }
+    const sitter = createCharacterModel('orchid', { style: 'ruins' });
+    const body = sitter.group;
+    body.rotation.y = Math.PI; // the blobs face -z; Win faces the chair's front (+z here)
+    body.scale.set(1, 0.72, 1);
+    body.position.set(0, 0.42, -0.04);
+    win.add(body);
+    m.winModel = sitter;
+    const stone = std('#d9b98a', { roughness: 0.95 });
+    // her legs, one down and the bad one up on a cushion and a little stool
+    at(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), stone, [-0.12, 0.5, 0.25], [Math.PI / 2, 0, 0], win);
+    at(new THREE.CapsuleGeometry(0.07, 0.26, 4, 10), stone, [-0.12, 0.25, 0.42], null, win);
+    at(new THREE.CapsuleGeometry(0.075, 0.5, 4, 10), stone, [0.12, 0.5, 0.42], [Math.PI / 2, 0, 0], win);
+    at(new THREE.BoxGeometry(0.34, 0.36, 0.32), std('#8a6234'), [0.12, 0.18, 0.72], null, win);
+    at(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 16), std('#f2e6c8', { roughness: 1 }), [0.12, 0.41, 0.72], null, win);
+    // the sun hat
+    const hatY = 0.42 + 1.6 * 0.72 - 0.02;
+    at(new THREE.CylinderGeometry(0.42, 0.44, 0.025, 28), std('#e9d29a', { roughness: 1 }), [0, hatY, -0.04], [0.12, 0, 0], win);
+    at(new THREE.CylinderGeometry(0.17, 0.2, 0.16, 20), std('#e9d29a', { roughness: 1 }), [0, hatY + 0.08, -0.05], [0.12, 0, 0], win);
+    at(new THREE.TorusGeometry(0.195, 0.022, 6, 24), std('#c8552f'), [0, hatY + 0.03, -0.05], [Math.PI / 2 + 0.12, 0, 0], win);
+    // a thermos of lemonade by the chair
+    at(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 12), std('#2f8a5a', { metalness: 0.2, roughness: 0.6 }), [0.45, 0.14, 0.2], null, win);
+    at(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 12), std('#e9e2cf'), [0.45, 0.31, 0.2], null, win);
     add(win);
     m.win = tag(win, 'win');
-    // a camera on a tripod, ready for the photo
+    box([WIN.at[0] - 0.4, 0, WIN.at[1] - 0.35], [WIN.at[0] + 0.4, 1.4, WIN.at[1] + 0.95], M.invisible, { shadow: false });
+    // a camera on a tripod, aimed at the jeep where Win lines everyone up for the photo
     const tri = new THREE.Group(); tri.position.set(0.6, 0, 34.2);
-    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2; at(new THREE.CylinderGeometry(0.015, 0.015, 1.3), M.woodDark, [Math.cos(a) * 0.22, 0.62, Math.sin(a) * 0.22], [Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18], tri); }
-    at(new THREE.BoxGeometry(0.22, 0.14, 0.12), std('#2a2a2a'), [0, 1.3, 0], null, tri);
-    at(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 12), std('#111'), [0, 1.3, -0.1], [Math.PI / 2, 0, 0], tri);
+    tri.rotation.y = Math.atan2(0.6 - (-7.2), 34.2 - 33.4); // the lens (-z) toward the jeep
+    const HEAD = new THREE.Vector3(0, 1.18, 0);
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + Math.PI / 6;
+      const foot = new THREE.Vector3(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42);
+      const dir = new THREE.Vector3().subVectors(HEAD, foot);
+      const leg = at(new THREE.CylinderGeometry(0.014, 0.018, dir.length()), frame, foot.clone().addScaledVector(dir, 0.5).toArray(), null, tri);
+      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      at(new THREE.SphereGeometry(0.025, 8, 6), std('#2a2a2a'), [foot.x, 0.02, foot.z], null, tri);
+    }
+    at(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 12), std('#2a2a2a'), [0, 1.2, 0], null, tri); // the head
+    at(new THREE.BoxGeometry(0.24, 0.15, 0.13), std('#2a2a2a', { roughness: 0.5 }), [0, 1.32, 0], null, tri);
+    at(new THREE.BoxGeometry(0.08, 0.05, 0.08), std('#2a2a2a', { roughness: 0.5 }), [-0.06, 1.42, 0.01], null, tri); // the viewfinder
+    at(new THREE.CylinderGeometry(0.05, 0.055, 0.1, 16), std('#111', { roughness: 0.4 }), [0, 1.32, -0.11], [Math.PI / 2, 0, 0], tri);
+    at(new THREE.CircleGeometry(0.04, 16), std('#5a7fa8', { roughness: 0.15, metalness: 0.4 }), [0, 1.32, -0.161], [0, Math.PI, 0], tri);
+    at(new THREE.BoxGeometry(0.05, 0.02, 0.03), std('#c8552f'), [0.08, 1.405, 0], null, tri); // the shutter button
     add(tri);
     tag(tri, 'camera');
     // the jeep: a friendly green four-by-four with a canvas top
@@ -358,7 +390,8 @@ export function buildWorld() {
     m.lid = lid;
     add(table);
     m.table = tag(table, 'table');
-    box([TABLE.x - 1.2, 0, TABLE.z - 1.2], [TABLE.x + 1.2, 0.8, TABLE.z + 1.2], M.invisible, { shadow: false });
+    // solid all the way to the round top's rim (four overlapping boxes), so nobody stands under it
+    for (const hw of [0.5, 0.9, 1.2, 1.42]) { const hd = Math.sqrt(1.52 ** 2 - hw ** 2); box([TABLE.x - hw, 0, TABLE.z - hd], [TABLE.x + hw, 0.8, TABLE.z + hd], M.invisible, { shadow: false }); }
     // the Gift Box: a carved stone casket that rises out of the middle
     const gift = new THREE.Group(); gift.position.set(TABLE.x, 0.3, TABLE.z);
     const boxMat = std('#ffffff', { map: tex(256, 256, (c, w, h) => { drawStone(c, w, h, '#e2c595', 81); glyphBand(c, 0, h * 0.35, w, h * 0.3, 4); }) });
@@ -504,23 +537,40 @@ export function buildWorld() {
     m.springFall.castShadow = false;
     // channels, their sluice gates and their water
     const nodeY = (n) => terraceY(NODES[n][1]);
+    // A channel runs flat along each terrace and drops in a little fall at every step, so it
+    // never cuts through the stone; its water is a group of pieces shown or hidden together.
+    const groundAt = (z) => (z < -20 ? 1.2 : z < -19.4 ? 0.9 : z < -14 ? 0.6 : z < -13.4 ? 0.3 : 0);
+    const EDGES = [-20, -19.4, -14, -13.4];
     const channel = (from, to) => {
       const [x0, z0] = NODES[from], [x1, z1] = NODES[to];
-      const y0 = from === 'spring' ? springY : nodeY(from), y1 = nodeY(to);
-      const len = Math.hypot(x1 - x0, z1 - z0);
+      const y0 = from === 'spring' ? springY : nodeY(from);
+      const L = Math.hypot(x1 - x0, z1 - z0);
       const g = new THREE.Group();
       g.position.set(x0, y0, z0);
       g.rotation.y = Math.atan2(x1 - x0, z1 - z0);
-      const drop = Math.atan2(y0 - y1, len);
-      g.rotation.order = 'YXZ'; g.rotation.x = drop;
-      const L = len / Math.cos(drop);
-      const trough = new THREE.Group(); g.add(trough);
-      at(new THREE.BoxGeometry(0.5, 0.06, L), M.stoneDark, [0, 0.03, L / 2], null, trough);
-      for (const sx of [-0.25, 0.25]) at(new THREE.BoxGeometry(0.07, 0.16, L), M.stone, [sx, 0.1, L / 2], null, trough);
-      const water = at(new THREE.BoxGeometry(0.42, 0.02, L), M.water, [0, 0.1, L / 2], null, g);
-      water.castShadow = false;
-      water.material = M.water.clone(); water.material.map = M.water.map.clone(); water.material.map.repeat.set(0.5, L / 2); water.material.map.needsUpdate = true;
+      const zAt = (t) => z0 + ((z1 - z0) * t) / L;
+      const cuts = [0];
+      if (Math.abs(z1 - z0) > 1e-6) for (const e of EDGES) { const t = ((e - z0) / (z1 - z0)) * L; if (t > 0.05 && t < L - 0.05) cuts.push(t); }
+      cuts.push(L); cuts.sort((a, b) => a - b);
+      const water = new THREE.Group(); g.add(water);
+      const wmat = M.water.clone(); wmat.map = M.water.map.clone(); wmat.map.repeat.set(0.5, 1); wmat.map.needsUpdate = true;
+      let prevY = null;
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const ta = cuts[i], tb = cuts[i + 1], len = tb - ta, mid = (ta + tb) / 2;
+        const y = groundAt(zAt(mid)) - y0;
+        at(new THREE.BoxGeometry(0.5, 0.06, len), M.stoneDark, [0, y + 0.03, mid], null, g);
+        for (const sx of [-0.25, 0.25]) at(new THREE.BoxGeometry(0.07, 0.16, len), M.stone, [sx, y + 0.1, mid], null, g);
+        const w = at(new THREE.BoxGeometry(0.42, 0.02, len), wmat, [0, y + 0.1, mid], null, water);
+        w.castShadow = false;
+        if (prevY !== null && prevY > y) {
+          // the little fall down the step's face
+          const fall = at(new THREE.BoxGeometry(0.42, prevY - y, 0.03), wmat, [0, (prevY + y) / 2 + 0.1, ta + 0.03], null, water);
+          fall.castShadow = false;
+        }
+        prevY = y;
+      }
       water.visible = false;
+      g.userData.groundAt = (t) => groundAt(zAt(t)) - y0;
       add(g);
       return { g, water, L };
     };
@@ -546,7 +596,7 @@ export function buildWorld() {
       m.channels[g] = channel(from, to);
       // the sluice gate: a wooden board in a stone frame, 0.8 m down the channel
       const { g: grp } = m.channels[g];
-      const gate = new THREE.Group(); gate.position.set(0, 0, 0.8); grp.add(gate);
+      const gate = new THREE.Group(); gate.position.set(0, grp.userData.groundAt(0.8), 0.8); grp.add(gate);
       for (const sx of [-0.32, 0.32]) at(new THREE.BoxGeometry(0.1, 0.7, 0.14), M.stone, [sx, 0.35, 0], null, gate);
       at(new THREE.BoxGeometry(0.74, 0.1, 0.14), M.stone, [0, 0.72, 0], null, gate);
       const board = at(new THREE.BoxGeometry(0.52, 0.3, 0.05), M.wood, [0, 0.2, 0], null, gate);

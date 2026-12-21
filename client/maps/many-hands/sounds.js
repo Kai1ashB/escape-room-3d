@@ -50,8 +50,6 @@ function chirps(d, sr, start, base, count, seed) {
 export function jungle(sr) {
   const len = 14, d = buf(sr, len);
   noise(d, sr, { length: len, amp: 0.25, seed: 3, k: 0.02, env: () => 1 });
-  // insects: a soft high shimmer that swells
-  tone(d, sr, { freq: 4200, length: len, amp: 0.012, attack: 1, release: 1, harmonics: [1] });
   const r = rng(9);
   for (let i = 0; i < 9; i++) chirps(d, sr, 0.4 + i * 1.45 + r() * 0.4, 2200 + r() * 1800, 3 + Math.floor(r() * 4), 20 + i);
   // a far-off dove: two soft hoots

@@ -17,7 +17,7 @@
 import * as THREE from 'three';
 import { on, emit } from './events.js';
 import { createBody, stepBody, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
-import { setCeilingRoot, clearCeilings, ceilingAbove } from './ceiling.js';
+import { setCeilingRoot, ceilingAbove } from './ceiling.js';
 import './movement.css';
 
 const SPRINT_FOV_KICK = 5; // degrees
@@ -47,7 +47,7 @@ function refreshColliders() {
 }
 on('map-changed', ({ map: m }) => { map = m; setCeilingRoot(m?.root ?? null); refreshColliders(); });
 on('state', refreshColliders);
-on('colliders-changed', () => { clearCeilings(); refreshColliders(); });
+on('colliders-changed', refreshColliders);
 
 on('game-enter', ({ camera: cam, others, map: m }) => {
   inRoom = true;

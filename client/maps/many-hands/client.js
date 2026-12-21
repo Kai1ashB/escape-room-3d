@@ -5,6 +5,7 @@
 // The design is design/maps/11-many-hands.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { solidBoxes } from '../../movement-browser.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import {
@@ -13,7 +14,7 @@ import {
 import {
   ITEMS, MONKEYS, GIFTS, MARKET, GATE, BOX, JARS, BASIN_NAMES, GATE_WAYS, gateLabel, TRADES, TRADE_NAMES, HAND_SEATS, RULES,
   TABLE, seatAt, terraceY, STEPS, PLACES, WIN, DIARY, HINTS, BASKET_NOTE, WIN_LINES, START_CLOCK, RAIN_MINUTES, clockText,
-  NODES, fillResult, GATES, WATER_WAIT, FINISH, inBox, SULK_SECONDS, PARROT_WALL,
+  NODES, fillResult, GATES, WATER_WAIT, FINISH, inBox, SULK_SECONDS, PARROT_WALL, RIVER,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, monkeyHas, seatOf, giftsIn, elapsedMinutes, weather, info } from './rules.js';
 
@@ -93,6 +94,14 @@ export function createMap(ctx) {
     if (x > -10 && x < 10 && z < -8) return terraceY(z) + (z < -13.4 && z > -14 ? 0.3 : 0);
     return 0;
   }
+  // Where a dropped thing rests: on the highest solid top under the spot that's below the eye of
+  // whoever put it down (a table, a step, a stepping stone), else the ground; never under the river
+  function restY(x, z, eye) {
+    let y = floorY(x, z);
+    if (Number.isFinite(eye)) for (const c of solidBoxes()) if (x > c.min[0] && x < c.max[0] && z > c.min[2] && z < c.max[2] && c.max[1] <= eye - 0.5 && c.max[1] > y) y = c.max[1];
+    if (z > RIVER.z0 - 0.3 && z < RIVER.z1 + 0.3) y = Math.max(y, 0.06);
+    return y;
+  }
   function placeItems(p) {
     for (const [id, g] of Object.entries(m.items)) {
       const at = p.items[id];
@@ -105,7 +114,7 @@ export function createMap(ctx) {
       else if (at === 'tree') g.position.set(PLACES.tree[0] + 0.9, 0.02, PLACES.tree[2] + 0.6);
       else if (at === 'parrots') g.position.set(PLACES.parrots[0], 0.02, PLACES.parrots[2]);
       else if (at === 'box') { g.position.set(TABLE.x + (GIFTS.indexOf(id) - 1) * 0.16, 1.0, TABLE.z); g.visible = Boolean(p.box); g.scale.setScalar(0.7); continue; }
-      else if (at === 'ground') { const [x, z] = p.ground[id] ?? [0, 16]; g.position.set(x, floorY(x, z) + 0.01, z); }
+      else if (at === 'ground') { const [x, z, eye] = p.ground[id] ?? [0, 16]; g.position.set(x, restY(x, z, eye) + 0.01, z); }
       else if (at.startsWith('m:')) {
         const mk = MONKEYS[at.slice(2)], mg = m.monkeys[at.slice(2)];
         const fwd = new THREE.Vector3(Math.sin(mg.rotation.y), 0, Math.cos(mg.rotation.y));
@@ -226,6 +235,7 @@ export function createMap(ctx) {
       const it = monkeyHas(p, id);
       if (it) { const mk = MONKEYS[id], fwd = new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y)); m.items[it].position.set(mk.at[0] + fwd.x * 0.22, mk.at[1] + 0.18 + g.userData.body.position.y, mk.at[2] + fwd.z * 0.22); m.items[it].rotation.y = g.rotation.y; }
     }
+    m.winModel?.update(dt); // Win breathes and blinks in her chair
     // the mango tree shakes, the parrots flap
     if (shakeT > 0) { shakeT -= dt; m.treeTop.rotation.z = Math.sin(t * 40) * 0.03 * shakeT; }
     if (parrotT > 0) { parrotT -= dt; m.parrots.position.x = Math.sin(t * 50) * 0.02 * parrotT; }
