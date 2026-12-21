@@ -52,6 +52,8 @@ import '@fontsource/comic-neue/400.css';
 import '@fontsource/comic-neue/700.css';
 import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/700.css';
 import './looks/pixel.css';
 import './looks/blueprint.css';
 import './looks/paper.css';
@@ -66,6 +68,7 @@ import './looks/abyss.css';
 import './looks/clinic.css';
 import './looks/comic.css';
 import './looks/cabin.css';
+import './looks/crew.css';
 import { buildScene } from './scene.js';
 import { loadMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -154,7 +157,7 @@ showLobby(invitedCode);
 // The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
 // Hovering only highlights the row (and fetches the map's picture and fonts ahead), so
 // sweeping the mouse down the list costs nothing.
-const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow', clinic: 'Atomic clinic', comic: 'Comic pop', cabin: 'Jet cabin' };
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow', clinic: 'Atomic clinic', comic: 'Comic pop', cabin: 'Jet cabin', crew: 'Sky crew' };
 const playersText = (info) => (info.minPlayers === info.maxPlayers ? `exactly ${info.minPlayers} players` : info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
 for (const id of MAP_IDS) {
   const { info } = MAPS[id];
@@ -267,7 +270,7 @@ function showBackdrop(id) {
 const LOOK_FONTS = {
   lofi: ['Righteous', 'Quicksand'], pixel: ['Press Start 2P', 'VT323'], blueprint: ['Architects Daughter', 'IBM Plex Mono'],
   paper: ['Fraunces', 'Patrick Hand'], rustic: ['Cinzel', 'Alegreya'], woodblock: ['Shippori Mincho'],
-  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'], ruins: ['Metamorphous', 'Marcellus'], abyss: ['Syne', 'Nunito'], clinic: ['Righteous', 'Lexend', 'Oswald'], comic: ['Bangers', 'Comic Neue'], cabin: ['Barlow Condensed'],
+  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'], ruins: ['Metamorphous', 'Marcellus'], abyss: ['Syne', 'Nunito'], clinic: ['Righteous', 'Lexend', 'Oswald'], comic: ['Bangers', 'Comic Neue'], cabin: ['Barlow Condensed'], crew: ['Outfit'],
 };
 const fetchedLooks = new Set();
 function prefetchMap(id) {

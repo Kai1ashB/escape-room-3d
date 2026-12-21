@@ -328,6 +328,27 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Sky Crew: cabin crew on a sunny morning flight (design/maps/16-tray-tables-up.md). A smooth blob
+  // in their own color wearing a sky-blue uniform jacket, a coral neckerchief tied at the front, a
+  // little sky-blue pillbox hat with a gold band, and gold wings on the chest
+  crew(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.5 }), rig, [0, CENTER, 0]);
+    const sky = mat('#2d7fc9', { roughness: 0.55 });
+    const coral = mat('#ff7f6b', { roughness: 0.7 });
+    const gold = mat('#e0b85a', { roughness: 0.3, metalness: 0.6 });
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.012, RADIUS + 0.02, 0.62, 28, 1, true), mat('#2d7fc9', { roughness: 0.55, side: THREE.DoubleSide }), rig, [0, 0.5, 0]);
+    mesh(new THREE.TorusGeometry(RADIUS + 0.01, 0.045, 10, 28), coral, rig, [0, NECK_Y - 0.04, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.ConeGeometry(0.07, 0.16, 8), coral, rig, [0.06, NECK_Y - 0.13, frontZ(NECK_Y - 0.13, 0.98)], [Math.PI, 0, 0.35]);
+    mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.1, 22), sky, rig, [0, TOP + 0.03, 0.02], [-0.12, 0, 0]);
+    mesh(new THREE.TorusGeometry(0.155, 0.012, 6, 24), gold, rig, [0, TOP + 0.0, 0.02], [Math.PI / 2 - 0.12, 0, 0]);
+    mesh(new THREE.BoxGeometry(0.14, 0.025, 0.02), gold, rig, [-0.12, 0.98, frontZ(0.98, 1.0)]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#1d2b3a' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.034, 12, 8), ink, rig, [sx * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    const mouth = mesh(sphere(0.04, 12, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1.2, 0.6, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

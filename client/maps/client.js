@@ -40,6 +40,7 @@ const LOADERS = {
   'vital-signs': () => import('./vital-signs/client.js'),
   kapow: () => import('./kapow/client.js'),
   'red-eye': () => import('./red-eye/client.js'),
+  'tray-tables-up': () => import('./tray-tables-up/client.js'),
 };
 
 export async function loadMap(id, ctx) {
