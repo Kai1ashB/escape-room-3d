@@ -715,7 +715,7 @@ export function createMap(ctx) {
         const sides = h('div', { style: 'display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0' }, BELLS.map((bell) => {
           const n = order.indexOf(bell);
           return h('button', { type: 'button', disabled: n >= 0, style: 'margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px', on: { click: () => { order.push(bell); play('it-box-slide', null, { volume: 0.5 }); draw(); if (order.length === BELLS.length) act('box', { order: [...order] }).then((r) => { if (r.ok) ctx.closePanel(); else { order.length = 0; draw(); } }); } } },
-            canvas(150, 150, (g, w, hh) => { g.fillStyle = n >= 0 ? '#c99a3e' : PAL.paper; g.fillRect(0, 0, w, hh); drawBellTower(g, w / 2, hh * 0.85, hh * 0.72, bell); if (n >= 0) { g.fillStyle = PAL.red; g.beginPath(); g.arc(w - 24, 24, 18, 0, Math.PI * 2); g.fill(); g.fillStyle = PAL.paper; g.font = '800 22px "Shippori Mincho", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n + 1), w - 24, 25); } }, 'max-height:none;width:110px;box-shadow:none;border:3px solid #23201c'),
+            canvas(150, 150, (g, w, hh) => { g.fillStyle = n >= 0 ? '#c99a3e' : PAL.paper; g.fillRect(0, 0, w, hh); drawBellTower(g, w / 2, hh * 0.85, hh * 0.72, bell); if (n >= 0) { g.fillStyle = PAL.red; g.beginPath(); g.arc(w - 24, 24, 18, 0, Math.PI * 2); g.fill(); g.fillStyle = PAL.paper; g.font = '800 22px "Shippori Mincho", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n + 1), w - 24, 25); } }, 'max-height:none;width:min(110px, 14vh);box-shadow:none;border:3px solid #23201c'),
             h('small', { textContent: cap(BELL_NAMES[bell]) }));
         }));
         b.replaceChildren(h('div', { class: 'paper', textContent: `A box of dark wood with four sliding sides, each painted with one of the bay's bell towers. On the lid: "${STORY.boxLid}"${p.rings ? '' : '\n(The hand bell hangs on its post by the deck rail.)'}` }),
@@ -724,7 +724,7 @@ export function createMap(ctx) {
       };
       draw();
       panelRefresh = () => { if (P().box) ctx.closePanel(); };
-    });
+    }, { wide: true }); // the four sides in one row, so the whole box fits a short screen
   }
 
   function openHints() {
