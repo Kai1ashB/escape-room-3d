@@ -122,9 +122,9 @@ export function drawCorkboard(c, w, h, order) {
   c.fillStyle = '#6e6a62'; c.fillRect(0, 0, w, h);
   grain(c, w, h, 40, 11);
   c.strokeStyle = '#2b2a28'; c.lineWidth = 14; c.strokeRect(7, 7, w - 14, h - 14);
-  const cw = w / 6.6, ch = cw * 1.45;
+  const cw = Math.min((w * 0.9) / (1 + (order.length - 1) * 1.08), (h * 0.66) / 1.45), ch = cw * 1.45; // every card fits on the board
   order.forEach((who, i) => {
-    const x = w * 0.05 + i * cw * 1.08, y = h * 0.26;
+    const x = (w - cw * (1 + (order.length - 1) * 1.08)) / 2 + i * cw * 1.08, y = h * 0.26;
     const tmp = document.createElement('canvas'); tmp.width = 200; tmp.height = 290;
     drawCard(tmp.getContext('2d'), 200, 290, who);
     c.save(); c.translate(x + cw / 2, y + ch / 2); c.rotate(((i * 37) % 9 - 4) * 0.012);

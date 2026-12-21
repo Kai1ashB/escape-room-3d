@@ -360,14 +360,14 @@ export function buildWorld() {
   m.boxDoors = {};
   for (let i = 0; i < SAFE_BOXES; i++) {
     const n = i + 1, col = i % 6, row = Math.floor(i / 6);
-    const pivot = add(new THREE.Group(), boxes); pivot.position.set(-0.69 + col * 0.235 - 0.1, 0.36 - row * 0.18, 0.09);
+    const pivot = add(new THREE.Group(), boxes); pivot.position.set(-0.5875 + col * 0.235 - 0.1, 0.36 - row * 0.18, 0.09);
     const door = at(new THREE.BoxGeometry(0.2, 0.15, 0.02), M.brass, [0.1, 0, 0], null, pivot);
     const plate = at(new THREE.PlaneGeometry(0.07, 0.035), new THREE.MeshStandardMaterial({ map: numTex(n), roughness: 0.6 }), [0.1, 0.03, 0.011], null, pivot);
     at(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 8), M.iron, [0.1, -0.035, 0.012], [Math.PI / 2, 0, 0], pivot);
     tag(door, 'boxes', { box: n }); tag(plate, 'boxes', { box: n });
     m.boxDoors[n] = pivot;
   }
-  const ledger = at(new THREE.BoxGeometry(0.12, 0.03, 0.09), M.black, [-0.69 + ((SAFE_BOX - 1) % 6) * 0.235, 0.36 - Math.floor((SAFE_BOX - 1) / 6) * 0.18 - 0.05, 0.02], null, boxes);
+  const ledger = at(new THREE.BoxGeometry(0.12, 0.03, 0.09), M.black, [-0.5875 + ((SAFE_BOX - 1) % 6) * 0.235, 0.36 - Math.floor((SAFE_BOX - 1) / 6) * 0.18 - 0.05, 0.02], null, boxes);
   void ledger;
   // the bar (west): counter, stools, shelves of bottles, and the ice bucket
   box([-6.9, 0, 6], [-5.7, 1.1, 11.5], M.darkwood);
