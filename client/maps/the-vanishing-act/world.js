@@ -209,7 +209,9 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.3, 0.03, 0.06), M.iron, [BENCH.x1 - 0.5, 0.92, 3.55], [0, 0.4, 0]);
   const pad = pic(0.5, 0.65, (c, w, h) => drawPage(c, w, h, { title: 'NOTEPAD', lines: ['What she says, as she says it.'] }), [-2.25, 1.55, UNDER.z1 - WT / 2 - 0.012], Math.PI, 256);
   tag(pad, 'notepad');
-  at(new THREE.CylinderGeometry(0.006, 0.006, 0.18, 6), std('#3d6b4f'), [-1.9, 1.3, UNDER.z1 - 0.13], [0, 0, 0.3]); // a pencil on a string
+  // a pencil hanging from the notepad on a string
+  at(new THREE.CylinderGeometry(0.002, 0.002, 0.1, 4), std('#d8cfb8', { roughness: 1 }), [-2.05, 1.175, UNDER.z1 - WT / 2 - 0.012]);
+  at(new THREE.CylinderGeometry(0.006, 0.006, 0.18, 6), std('#3d6b4f'), [-2.05, 1.035, UNDER.z1 - WT / 2 - 0.012]);
   // the chalkboard of cues
   const board = pic(1.6, 1.1, drawChalkboard, [1.7, 1.5, UNDER.z1 - WT / 2 - 0.012], Math.PI, 640);
   tag(board, 'chalkboard');
@@ -266,7 +268,7 @@ export function buildWorld() {
   burstDoor.position.set((COMP_DOOR.x1 - COMP_DOOR.x0) / 2, 1.5, 0.045); m.compDoor.add(burstDoor);
   m.cardLock = at(new THREE.BoxGeometry(0.34, 0.2, 0.04), M.gold, [(COMP_DOOR.x1 - COMP_DOOR.x0) / 2, 1.0, 0.06], null, m.compDoor);
   tag(m.cardLock, 'comp-door');
-  sign(1.4, 0.24, { lines: ['DO NOT OPEN · CAGE COMPARTMENT'], font: 'Poiret One' }, [0, 2.3, UNDER.z0 + WT / 2 + 0.012], 0, 512);
+  sign(1.4, 0.2, { lines: ['DO NOT OPEN · CAGE COMPARTMENT'], font: 'Poiret One' }, [0, 2.22, UNDER.z0 + WT / 2 + 0.012], 0, 512);
   // inside: the pull cord and a velvet bench
   m.cord = add(new THREE.Group());
   at(new THREE.CylinderGeometry(0.012, 0.012, 1.2, 6), M.gold, [0, 1.7, -5.3], null, m.cord);
@@ -315,7 +317,7 @@ export function buildWorld() {
     tag(c, 'deck');
   }
   // the scattered cards, each with its place in the stack penciled on the back
-  const spots = [[-9.4, 0.005, 2.6, 0.4], [-7.1, 0.79, 1.85, -0.5], [-10.8, 0.005, -0.4, 1.2], [-6.6, 0.005, -2.6, 2.4]];
+  const spots = [[-9.4, 0.005, 2.6, 0.4], [-7.35, 0.005, 2.3, -0.5], [-10.8, 0.005, -0.4, 1.2], [-6.6, 0.005, -2.6, 2.4]];
   SCATTERED.forEach((n, i) => {
     const [x, y, z, rot] = spots[i];
     const card = pic(0.09, 0.13, (c, w, h) => drawCard(c, w, h, { n }), [x, y + 0.002, z], 0, 128);
@@ -331,7 +333,7 @@ export function buildWorld() {
     const g = add(new THREE.Group()); g.position.set(x, 0, z);
     const W = 1.0, D = 0.9, HT = 2.05;
     // back and sides (solid), a lacquered top with a gold star, the door that shuts when someone's in
-    box([x - W / 2, 0, z - D / 2], [x + W / 2, HT, z - D / 2 + 0.06], M.lacquer);
+    box([x - W / 2 + 0.06, 0, z - D / 2], [x + W / 2 - 0.06, HT, z - D / 2 + 0.06], M.lacquer);
     box([x - W / 2, 0, z - D / 2], [x - W / 2 + 0.06, HT, z + D / 2], M.lacquer);
     box([x + W / 2 - 0.06, 0, z - D / 2], [x + W / 2, HT, z + D / 2], M.lacquer);
     deco([x - W / 2, HT, z - D / 2], [x + W / 2, HT + 0.08, z + D / 2], M.gold);

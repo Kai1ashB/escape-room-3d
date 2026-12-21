@@ -406,8 +406,8 @@ export function createMap(ctx) {
     const { rank, suit } = cardAt(n);
     open('A playing card', (b) => {
       b.append(h('div', { style: 'display:flex;gap:14px;justify-content:center;flex-wrap:wrap' },
-        h('div', { style: 'text-align:center' }, canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { rank, suit }), 'max-width:170px'), h('p', { class: 'note', textContent: 'The face' })),
-        h('div', { style: 'text-align:center' }, canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { n, back: true }), 'max-width:170px'), h('p', { class: 'note', textContent: 'The back, penciled' }))),
+        h('div', { style: 'text-align:center' }, canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { rank, suit }), 'max-width:170px'), h('p', { class: 'note', style: 'margin-top:10px', textContent: 'The face' })),
+        h('div', { style: 'text-align:center' }, canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { n, back: true }), 'max-width:170px'), h('p', { class: 'note', style: 'margin-top:10px', textContent: 'The back, penciled' }))),
       h('p', { textContent: `The ${cardLabel(rank, suit)}. On the back, in pencil: ${n}.` }));
     });
   }

@@ -182,14 +182,14 @@ export function buildWorld() {
   deco([-8.15, H, 0.075], [0.075, H + 0.12, 6.15], toon('#d8c6a0'), { tile: [2, 2] });
   {
     // a low hipped roof of indigo tiles, a little eave all round
-    const roof = (x0, x1, z0, z1) => {
+    const roof = (x0, x1, z0, z1, lift = 0) => {
       const w = x1 - x0 + 1.2, d = z1 - z0 + 1.2;
       const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4);
-      const o = mesh(g, ROOF, [(x0 + x1) / 2, H + 0.12 + 0.6, (z0 + z1) / 2], undefined, root, { line: 0.03 });
+      const o = mesh(g, ROOF, [(x0 + x1) / 2, H + 0.12 + 0.6 + lift, (z0 + z1) / 2], undefined, root, { line: 0.03 });
       o.scale.set(w, 1.2, d);
     };
     roof(-8.15, 8.15, -6.15, 0.075);
-    roof(-8.15, 0.075, 0.075, 6.15);
+    roof(-8.15, 0.075, 0.075, 6.15, 0.03); // a touch higher, so the two eaves never share a plane
   }
 
   // ---------- The doors: sliding panels, each with a lock ----------
@@ -253,8 +253,8 @@ export function buildWorld() {
   // The pigment shelf: eight jars along the north wall (the key hides in the indigo one)
   {
     const x0 = -7.4, x1 = -4.6;
-    box([x0, 0, -5.98], [x1, 0.08, -5.55], WOOD, { line: 0.01 });
-    for (const y of [0.95, 1.6]) box([x0, y - 0.05, -5.98], [x1, y, -5.55], WOOD, { line: 0.01 });
+    box([x0 + 0.05, 0, -5.98], [x1 - 0.05, 0.08, -5.55], WOOD, { line: 0.01 });
+    for (const y of [0.95, 1.6]) box([x0 + 0.05, y - 0.05, -5.98], [x1 - 0.05, y, -5.55], WOOD, { line: 0.01 });
     for (const x of [x0, x1 - 0.05]) box([x, 0, -5.98], [x + 0.05, 1.65, -5.55], WOOD, { line: 0.01 });
     PIGMENT_IDS.forEach((id, i) => {
       const x = x0 + 0.2 + i * ((x1 - x0 - 0.4) / 7);
@@ -353,7 +353,7 @@ export function buildWorld() {
     deco([x - 0.06, y0 + h + 0.02, z0 - 0.32], [x + 0.06, y0 + h + 0.1, zEnd + 0.32], frameMat);
     for (const zz of [z0 - 0.32, zEnd + 0.28]) deco([x - 0.06, 0, zz], [x + 0.06, y0 + h + 0.1, zz + 0.04], frameMat);
     // the back: a plain paper board with six knobs
-    deco([x + 0.32, y0 - 0.1, z0 - 0.32], [x + 0.36, y0 + h + 0.1, zEnd + 0.32], toon(tiled('screenback', 256, 256, (g, w, hh) => drawShoji(g, w, hh, { cols: 2, rows: 3, glow: '#ece0c4' }))));
+    deco([x + 0.32, y0 - 0.095, z0 - 0.315], [x + 0.354, y0 + h + 0.095, zEnd + 0.315], toon(tiled('screenback', 256, 256, (g, w, hh) => drawShoji(g, w, hh, { cols: 2, rows: 3, glow: '#ece0c4' }))));
     for (const zz of [z0 - 0.32, zEnd + 0.28]) deco([x + 0.06, y0 - 0.1, zz], [x + 0.36, y0 + h + 0.1, zz + 0.04], frameMat);
     deco([x + 0.06, y0 + h + 0.06, z0 - 0.32], [x + 0.36, y0 + h + 0.1, zEnd + 0.32], frameMat);
     blocker([x - 0.32, 0, z0 - 0.32], [x + 0.37, y0 + h + 0.1, zEnd + 0.32]);
@@ -390,9 +390,7 @@ export function buildWorld() {
   // ---------- The Carving Room ----------
   // The block rack on the south wall: four key blocks, three color blocks, standing on edge
   {
-    box([-7.2, 0, 5.62], [-3.4, 0.08, 5.98], WOOD, { line: 0.01 });
-    box([-7.2, 0.7, 5.62], [-3.4, 0.76, 5.98], WOOD, { line: 0.01 });
-    box([-7.2, 1.5, 5.62], [-3.4, 1.56, 5.98], WOOD, { line: 0.01 });
+    for (const y of [0, 0.7, 1.5]) box([-7.15, y, 5.62], [-3.45, y + (y ? 0.06 : 0.08), 5.98], WOOD, { line: 0.01 });
     for (const x of [-7.2, -3.45]) box([x, 0, 5.62], [x + 0.05, 1.56, 5.98], WOOD, { line: 0.01 });
     const slots = ['rack-1', 'rack-2', 'rack-3', 'rack-4', 'rack-cloud', 'rack-wave', 'rack-lamp'];
     const label = { 'rack-1': '1', 'rack-2': '2', 'rack-3': '3', 'rack-4': '4', 'rack-cloud': 'Cloud', 'rack-wave': 'Wave', 'rack-lamp': 'Lamp' };
@@ -527,7 +525,7 @@ export function buildWorld() {
     }
     m.boxLid = place(new THREE.Group(), [0, 0.3, -0.2], 's', g);
     mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), toon('#6b4a2e'), [0, 0.025, 0.2], undefined, m.boxLid, { line: 0.01 });
-    sheet(0.36, 0.2, [0, 0.051, 0.2], [-Math.PI / 2, 0, 0], (gg, w, h) => drawTag(gg, w, h, STORY.boxLid), { ppm: 900, parent: m.boxLid });
+    sheet(0.36, 0.2, [0, 0.057, 0.2], [-Math.PI / 2, 0, 0], (gg, w, h) => drawTag(gg, w, h, STORY.boxLid), { ppm: 900, parent: m.boxLid });
     m.boxLid.traverse((o) => { o.raycast = () => {}; }); // the open lid doesn't hide what's in the box
     const hit = add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), HIDDEN), g);
     hit.position.y = 0.2;
