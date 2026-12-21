@@ -1,0 +1,153 @@
+/* Atomic Clinic: a 1961 space-age hospital (design/style-explore/sheets/sheet-clinic.png,
+   design/maps/13-vital-signs.md). Cards are cream patient charts on a mint clipboard, with a
+   chrome clip on top and a heartbeat line under every heading; buttons are capsules with a navy
+   rim; the room tag is a wristband with a red cross. Headings in Righteous, text in Lexend.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js). The Sunset
+   Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='clinic'] {
+  --cl-cream: #f5f0e2; --cl-white: #fbfaf5; --cl-mint: #93d1b9; --cl-sea: #5db5a3; --cl-deep: #2b7d72; --cl-navy: #22385a;
+  --cl-red: #d9443b; --cl-butter: #f3cd5d; --cl-coral: #f08a6c;
+  --plum: #2b7d72; --plum-deep: #22385a; --pink: #d9443b; --peach: #f08a6c; --gold: #f3cd5d;
+  --mint: #5db5a3; --lilac: #93d1b9; --fog: #22385a; --muted: rgba(34, 56, 90, 0.68);
+  --glass: rgba(251, 250, 245, 0.97); --glass-strong: #fbfaf5; --line: rgba(34, 56, 90, 0.3); --danger: #d9443b;
+  --sunset: #d9443b; --title: Righteous, sans-serif; --ink: #22385a;
+  --cl-ekg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 12 H80 L86 12 L90 3 L95 18 L100 6 L104 12 H200' fill='none' stroke='%23d9443b' stroke-width='2'/%3E%3C/svg%3E");
+  background: var(--cl-cream); color: var(--cl-navy); font: 500 16px Lexend, sans-serif;
+}
+body[data-look='clinic'] b, body[data-look='clinic'] strong { font-weight: 700; color: var(--cl-deep); }
+
+/* ---------- Controls ---------- */
+body[data-look='clinic'] button {
+  font: 600 15px/1.25 Lexend, sans-serif; letter-spacing: 0; text-transform: none;
+  padding: 10px 18px; margin: 4px; color: var(--cl-navy); background: #fff;
+  border: 3px solid var(--cl-navy); border-radius: 999px; filter: none; box-shadow: 0 4px 0 var(--cl-navy);
+}
+body[data-look='clinic'] button:hover { background: #eef8f3; }
+body[data-look='clinic'] button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cl-navy); }
+body[data-look='clinic'] button:focus-visible { outline: 3px solid var(--cl-red); outline-offset: 3px; }
+body[data-look='clinic'] button:disabled { opacity: 0.45; }
+body[data-look='clinic'] button.primary { background: linear-gradient(90deg, var(--cl-red) 0 50%, #e85a50 50%); color: #fff; }
+body[data-look='clinic'] button.ghost { background: linear-gradient(90deg, var(--cl-sea) 0 50%, #74c3b2 50%); color: #fff; }
+body[data-look='clinic'] button.danger { background: transparent; color: var(--cl-red); box-shadow: none; border-style: dashed; border-color: var(--cl-red); }
+body[data-look='clinic'] input[type='text'], body[data-look='clinic'] input:not([type]), body[data-look='clinic'] input[type='number'] {
+  font: 600 17px Oswald, sans-serif; letter-spacing: 1px; padding: 9px 14px; margin: 4px; background: #fff; border: 3px solid var(--cl-navy); border-radius: 999px;
+  color: var(--cl-navy); outline: none; box-shadow: none;
+}
+body[data-look='clinic'] input::placeholder { color: rgba(34, 56, 90, 0.4); }
+body[data-look='clinic'] input[type='range'], body[data-look='clinic'] input[type='checkbox'] { accent-color: var(--cl-red); }
+
+/* ---------- Menus and panels: a chart on a clipboard ---------- */
+body[data-look='clinic'] .screen { background: rgba(245, 240, 226, 0.4); }
+body[data-look='clinic'] .panel, body[data-look='clinic'] .glass {
+  position: relative; background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(93, 181, 163, 0.16) 27px 28px), var(--cl-white);
+  border: 3px solid var(--cl-navy); border-top: 16px solid var(--cl-sea); border-radius: 18px;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 8px 8px 0 rgba(43, 125, 114, 0.35);
+}
+body[data-look='clinic'] .panel::before { content: ''; position: absolute; top: -26px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%);
+  border-radius: 10px 10px 6px 6px; border: 3px solid var(--cl-navy); background: linear-gradient(#f4f6f7, #b9c3c7); }
+body[data-look='clinic'] .panel { padding: 30px 30px 26px; gap: 10px; }
+body[data-look='clinic'] .panel > * { max-width: 100%; }
+body[data-look='clinic'] .panel h2 { font: 400 38px/1.05 Righteous, sans-serif; text-align: left; color: var(--cl-deep); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='clinic'] .panel h2::after { content: ''; display: block; height: 18px; width: 70%; margin-top: 4px; background: var(--cl-ekg) left center / 100% 100% no-repeat; }
+body[data-look='clinic'] .field, body[data-look='clinic'] .check { font-size: 15px; color: var(--cl-navy); }
+body[data-look='clinic'] .note { font-size: 13px; color: var(--muted); }
+body[data-look='clinic'] .status { font: 600 14px Lexend, sans-serif; color: var(--cl-deep); }
+body[data-look='clinic'] .divider { font: 600 13px Oswald, sans-serif; letter-spacing: 4px; color: var(--cl-red); }
+body[data-look='clinic'] .divider::before, body[data-look='clinic'] .divider::after { background: rgba(217, 68, 59, 0.5); }
+body[data-look='clinic'] .panel::-webkit-scrollbar-thumb { background: var(--cl-sea); }
+body[data-look='clinic'] .seg { border: 3px solid var(--cl-navy); border-radius: 999px; padding: 2px; background: #fff; }
+body[data-look='clinic'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; box-shadow: none; border: none; }
+body[data-look='clinic'] .seg button[aria-checked='true'] { background: var(--cl-sea); color: #fff; }
+
+/* Lobby */
+body[data-look='clinic'] #lobby { background: linear-gradient(90deg, rgba(245, 240, 226, 0.9), rgba(245, 240, 226, 0) 60%); }
+body[data-look='clinic'] .title-mark { align-self: flex-end; width: 70px; height: 70px; margin-bottom: 10px; border-radius: 50%; background: #fff; border: 3px solid var(--cl-navy);
+  box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 10px var(--cl-red); position: relative; }
+body[data-look='clinic'] .title-mark::before, body[data-look='clinic'] .title-mark::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--cl-red); border-radius: 3px; }
+body[data-look='clinic'] .title-mark::before { width: 32px; height: 11px; }
+body[data-look='clinic'] .title-mark::after { width: 11px; height: 32px; }
+body[data-look='clinic'] .game-title { font: 400 44px/1.02 Righteous, sans-serif; color: var(--cl-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: anywhere; }
+body[data-look='clinic'] .game-title::after { content: ''; display: block; height: 20px; margin-top: 6px; background: var(--cl-ekg) left center / 100% 100% no-repeat; }
+body[data-look='clinic'] .byline { font: 600 14px Oswald, sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--cl-red); margin-top: 0; }
+body[data-look='clinic'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='clinic'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='clinic'] .maps-card-title { font: 400 24px/32px Righteous, sans-serif; color: var(--cl-deep); }
+body[data-look='clinic'] .map-list::-webkit-scrollbar-thumb { background: var(--cl-sea); }
+body[data-look='clinic'] .map-row { margin: 0; padding: 0 14px; border: 2px solid rgba(34, 56, 90, 0.25); border-radius: 14px; background: #fff; box-shadow: none; color: var(--cl-navy); }
+body[data-look='clinic'] .map-row:hover, body[data-look='clinic'] .map-row.shown { background: #eef8f3; border-color: var(--cl-sea); }
+body[data-look='clinic'] .map-row[aria-selected='true'] { border-color: var(--cl-navy); box-shadow: inset 6px 0 0 var(--cl-red), 0 3px 0 var(--cl-navy); }
+body[data-look='clinic'] .map-row[aria-selected='true'] .map-row-name { color: var(--cl-red); }
+body[data-look='clinic'] .map-row-name { font: 400 15px/1.45 Righteous, sans-serif; color: var(--cl-navy); }
+body[data-look='clinic'] .map-row-look { font: 600 12px/1.25 Oswald, sans-serif; text-transform: uppercase; letter-spacing: 2px; color: var(--cl-red); }
+body[data-look='clinic'] .map-row-meta { font: 500 13px/1.25 Lexend, sans-serif; color: var(--muted); }
+body[data-look='clinic'] .map-detail b { font: 400 22px/1.2 Righteous, sans-serif; color: var(--cl-deep); }
+body[data-look='clinic'] .map-detail small, body[data-look='clinic'] .map-blurb { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* Keypad */
+body[data-look='clinic'] #keypad-display { border-radius: 12px; border: 3px solid var(--cl-navy); background: #1d2b24; color: #7dffb0; font: 600 28px Oswald, sans-serif; letter-spacing: 8px; }
+body[data-look='clinic'] #keypad-display.error { color: #ff8a80; }
+body[data-look='clinic'] .keys button { font: 600 20px Oswald, sans-serif; margin: 0; border-radius: 50%; }
+body[data-look='clinic'] .keys button[data-key='enter'] { background: var(--cl-red); color: #fff; border-radius: 999px; }
+
+/* ---------- HUD ---------- */
+body[data-look='clinic'] .chip { background: #fff; border: 2px solid var(--cl-navy); border-radius: 10px; box-shadow: 0 3px 0 rgba(34, 56, 90, 0.6); color: var(--cl-navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='clinic'] #room-label { position: relative; padding: 4px 14px 4px 34px; font: 600 14px Oswald, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+body[data-look='clinic'] #room-label::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; display: grid; place-items: center; background: var(--cl-red); color: #fff; font: 700 20px Lexend, sans-serif; border-radius: 8px 0 0 8px; }
+body[data-look='clinic'] #players { font-size: 14px; }
+body[data-look='clinic'] #players small { color: var(--muted); }
+body[data-look='clinic'] #crosshair, body[data-look='clinic'] #crosshair.target { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: none; border-radius: 0; background:
+  linear-gradient(var(--cl-red), var(--cl-red)) center / 14px 4px no-repeat, linear-gradient(var(--cl-red), var(--cl-red)) center / 4px 14px no-repeat; opacity: 0.85; transition: transform 0.1s; }
+body[data-look='clinic'] #crosshair.target { transform: scale(1.4); opacity: 1; }
+body[data-look='clinic'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 500 15px Lexend, sans-serif; color: var(--cl-navy); border-radius: 999px; }
+body[data-look='clinic'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 Righteous, sans-serif; color: var(--cl-deep); background: #fff; border: 3px solid var(--cl-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cl-navy); position: relative; }
+body[data-look='clinic'] #toast::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 38px; display: grid; place-items: center; background: var(--cl-red); color: #fff; font: 700 24px Lexend, sans-serif; border-radius: 999px 0 0 999px; }
+body[data-look='clinic'] #map-status { padding: 6px 18px; font: 600 14px Oswald, sans-serif; letter-spacing: 2px; color: #fff; background: var(--cl-deep); border: 2px solid var(--cl-navy); border-radius: 999px; box-shadow: 0 3px 0 var(--cl-navy); }
+body[data-look='clinic'] #holding { padding: 4px 14px; font-size: 14px; }
+body[data-look='clinic'] #help { padding: 4px 14px; font-size: 13px; border-radius: 999px; }
+body[data-look='clinic'] #fps { font: 600 13px Oswald, sans-serif; }
+body[data-look='clinic'] kbd, body[data-look='clinic'] #holding kbd, body[data-look='clinic'] #help kbd {
+  font: 600 0.85em Lexend, sans-serif; padding: 0 6px; border: none; border-radius: 6px; background: var(--cl-deep); color: #fff; box-shadow: none;
+}
+body[data-look='clinic'] #chat-log { font-size: 15px; text-shadow: none; }
+body[data-look='clinic'] #chat-log .line { background: #fff; border: 2px solid var(--cl-navy); border-radius: 999px; color: var(--cl-navy); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='clinic'] .map-panel h2 { font-size: 30px; }
+body[data-look='clinic'] #panel-body .paper { border-radius: 4px; background: #fffdf6; color: #22385a; border: 1px solid rgba(34, 56, 90, 0.25);
+  font: 500 16px/1.55 Lexend, sans-serif; box-shadow: 0 3px 10px rgba(34, 56, 90, 0.2); white-space: pre-wrap; }
+body[data-look='clinic'] #panel-body .screen-text { padding: 14px 16px; background: #f7f1df; color: #2a2a2a; border: 2px solid var(--cl-navy); border-radius: 8px;
+  font: 500 15px/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; box-shadow: inset 0 0 0 6px #ece3c8; }
+body[data-look='clinic'] #panel-body .big { font: 400 30px Righteous, sans-serif; color: var(--cl-deep); }
+body[data-look='clinic'] #panel-body .list button { text-align: left; font: 600 15px Lexend, sans-serif; border-radius: 14px; }
+body[data-look='clinic'] #panel-body .list button small { font: 500 13px Lexend, sans-serif; color: var(--muted); margin-top: 2px; }
+body[data-look='clinic'] #panel-body .list button.on { background: var(--cl-sea); color: #fff; }
+body[data-look='clinic'] #panel-body .dial { font: 600 30px Oswald, sans-serif; color: var(--cl-navy); background: #fff; border: 3px solid var(--cl-navy); border-radius: 12px; }
+body[data-look='clinic'] #panel-body canvas { border-radius: 8px; box-shadow: 0 0 0 3px var(--cl-navy), 6px 6px 0 rgba(43, 125, 114, 0.35) !important; }
+
+/* End card */
+body[data-look='clinic'] .end-panel h2 { font-size: 42px; }
+body[data-look='clinic'] #end-body { color: var(--cl-navy); font-size: 16px; }
+body[data-look='clinic'] #end-body .stat { font: 400 42px Righteous, sans-serif; color: var(--cl-red); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='clinic'] .char-body { border-radius: 14px; border: 2px solid transparent; background: #fff; box-shadow: none; }
+body[data-look='clinic'] .char-swatch:hover .char-body { background: #eef8f3; }
+body[data-look='clinic'] .char-swatch input:checked + .char-body { border-color: var(--cl-navy); background: #eef8f3; box-shadow: inset 0 -5px 0 var(--char-color), 0 3px 0 var(--cl-navy); }
+body[data-look='clinic'] .char-style { border-radius: 14px; background: #fff; border: 2px solid rgba(34, 56, 90, 0.3); box-shadow: none; }
+body[data-look='clinic'] .char-name, body[data-look='clinic'] .char-slot, body[data-look='clinic'] .char-legend, body[data-look='clinic'] .char-tagline { font-size: 13px; }
+body[data-look='clinic'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='clinic'] .vc-self { font: 600 12px Lexend, sans-serif; background: var(--cl-butter); color: var(--cl-navy); border: 2px solid var(--cl-navy); border-radius: 999px; box-shadow: none; }
+body[data-look='clinic'] .vc-buttons button { font-size: 12px; padding: 6px 4px; }
+body[data-look='clinic'] #emote-bar { border-radius: 18px; }
+body[data-look='clinic'] #room-label, body[data-look='clinic'] #pause-code, body[data-look='clinic'] #invite-code { max-width: calc(100vw - 32px); overflow-wrap: anywhere; white-space: normal; }
+body[data-look='clinic'] #room-label { max-width: 40vw; }
+
+/* Vital Signs: the punch card, the round sheet, the mercury column */
+body[data-look='clinic'] .vs-card { display: grid; gap: 2px; padding: 10px 12px 10px 30px; background: #f2e6c4; border: 2px solid #8a7a4a; border-radius: 4px 24px 4px 4px; position: relative; }
+body[data-look='clinic'] .vs-card button { margin: 0; padding: 0; width: 30px; height: 22px; border-radius: 4px; border: 1px solid rgba(90, 70, 30, 0.4); background: transparent; box-shadow: none;
+  font: 600 11px 'IBM Plex Mono', monospace; color: rgba(90, 70, 30, 0.75); }
+body[data-look='clinic'] .vs-card button.on { background: #22385a; color: #22385a; border-color: #22385a; }
+body[data-look='clinic'] .vs-card .rowlabel { font: 600 11px 'IBM Plex Mono', monospace; color: #6a5a2a; align-self: center; text-align: right; padding-right: 4px; }
+body[data-look='clinic'] .vs-round { display: grid; grid-template-columns: auto 80px 80px 80px; gap: 6px 10px; align-items: center; }
+body[data-look='clinic'] .vs-round input { width: 76px; margin: 0; text-align: center; padding: 6px 4px; }
+body[data-look='clinic'] .vs-round .ok { color: var(--cl-deep); font-weight: 700; }

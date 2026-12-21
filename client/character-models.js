@@ -251,6 +251,59 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Clinic: a 1961 volunteer (sheet-clinic.png): a glossy body in scrubs of the player's color,
+  // a white surgical mask over the lower face (it puffs while they talk), round navy eyes, and a
+  // chrome head mirror on a white band
+  clinic(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.35 }), rig, [0, CENTER, 0]);
+    const white = mat('#f7f4ec', { roughness: 0.8 });
+    // the V-neck of the scrubs: a pale collar line
+    mesh(new THREE.TorusGeometry(RADIUS + 0.004, 0.012, 6, 32), mat(new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.45).getStyle(), { roughness: 0.6 }), rig, [0, 0.9, 0], [Math.PI / 2, 0, 0]);
+    // the mask: a curved band over the front, with two pleats and ear loops
+    const maskGeo = new THREE.CylinderGeometry(RADIUS + 0.012, RADIUS + 0.012, 0.15, 24, 1, true, Math.PI * 0.62, Math.PI * 0.76);
+    const mask = mesh(maskGeo, white, rig, [0, MOUTH_Y + 0.005, 0]);
+    mask.material.side = THREE.DoubleSide;
+    for (const y of [-0.03, 0.03]) mesh(new THREE.CylinderGeometry(RADIUS + 0.016, RADIUS + 0.016, 0.008, 24, 1, true, Math.PI * 0.64, Math.PI * 0.72), mat('#d8d2c4', { roughness: 0.8 }), rig, [0, MOUTH_Y + 0.005 + y, 0]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#22385a' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.034, 12, 8), ink, rig, [sx * 0.1, EYE_Y + 0.02, frontZ(EYE_Y + 0.02, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    // the head mirror: a white band round the top and a chrome disc over the forehead
+    mesh(new THREE.TorusGeometry(RADIUS - 0.02, 0.018, 6, 32), white, rig, [0, TOP + 0.1, 0], [Math.PI / 2 - 0.12, 0, 0]);
+    const chrome = mat('#e6eaec', { metalness: 1, roughness: 0.15 });
+    const disc = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 24), chrome, rig, [0.06, TOP + 0.16, frontZ(TOP + 0.16, 0.95) - 0.02], [Math.PI / 2 - 0.3, 0, 0]);
+    disc.castShadow = false;
+    mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 16), mat('#22385a'), rig, [0.06, TOP + 0.16, frontZ(TOP + 0.16, 0.95) - 0.03], [-0.3, 0, 0]);
+    // the mouth is under the mask: it puffs the mask out while talking
+    const mouth = mesh(new THREE.SphereGeometry(0.05, 10, 8), white, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 1.02)], null, [1.4, 0.6, 0.5]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
+  // Comic: a pop-art blob straight off a printed page (sheet-comic.png): flat two-tone color with a
+  // thick black ink outline, big googly eyes (white with a black pupil and a ring of ink), and a
+  // printed shine on the shoulder
+  comic(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 6, 20), toonMat(color), rig, [0, CENTER, 0]);
+    const hull = mesh(new THREE.CapsuleGeometry(RADIUS + 0.026, BODY + 0.01, 6, 20), wbInk, rig, [0, CENTER, 0]);
+    hull.castShadow = false;
+    const shine = mesh(new THREE.CapsuleGeometry(0.03, 0.22, 4, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), rig, [-0.17, 1.25, frontZ(1.25, 0.86)], [0, -0.5, 0.25]);
+    shine.castShadow = false;
+    const white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const black = new THREE.MeshBasicMaterial({ color: '#111111' });
+    const eyes = [-1, 1].map((sx) => {
+      const g = new THREE.Group();
+      g.position.set(sx * 0.1, EYE_Y + 0.03, frontZ(EYE_Y + 0.03, 0.92));
+      g.rotation.z = Math.PI / 2;
+      rig.add(g);
+      mesh(sphere(0.072, 16, 12), black, g, null, null, [1, 1, 0.5]);
+      mesh(sphere(0.06, 16, 12), white, g, [0, 0, FRONT * 0.008], null, [1, 1, 0.5]);
+      mesh(sphere(0.028, 12, 8), black, g, [0.008, sx * 0.012, FRONT * 0.03], null, [1, 1, 0.5]);
+      for (const c of g.children) c.castShadow = false;
+      return g;
+    });
+    const mouth = mesh(sphere(0.045, 12, 8), black, rig, [0, MOUTH_Y - 0.02, frontZ(MOUTH_Y - 0.02, 0.98)], null, [1.2, 0.6, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
@@ -308,6 +361,7 @@ function toonMat(color) {
   return toonMats.get(color);
 }
 const wbSumi = new THREE.MeshBasicMaterial({ color: '#23201c', side: THREE.BackSide });
+const wbInk = new THREE.MeshBasicMaterial({ color: '#111111', side: THREE.BackSide });
 const bpLine = new THREE.LineBasicMaterial({ color: '#eaf4ff', transparent: true, opacity: 0.45 });
 const bpFills = new Map();
 function bpFill(color) {

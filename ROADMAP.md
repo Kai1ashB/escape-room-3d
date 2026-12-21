@@ -41,6 +41,9 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Many Hands with 4, 7 and 10 explorers: time it against the three o'clock rain, check the monkeys' nooks read clearly, the water marks are fair, and the 8/10 rating.
 - [x] **Twelfth map: Songlight** (exactly 2 players, difficulty 5.5/10, about 40 minutes), a sea-floor research station on Dark Night, 1997: wake glowing creatures to see by and record Mira the humpback's song, in the Abyssal Bioluminescence look. The lobby shows "exactly 2 players" for maps with one fixed size. Design in `design/maps/12-songlight.md`.
 - [ ] Playtest Songlight with two people: check the reef is dark but never frustrating, the sonar guidance is fun, the finale's glow timings (30, 30 and 12 seconds, and humming again restarts an anemone's glow) are fair, and the 5.5/10 rating.
+- [x] **Thirteenth map: Vital Signs** (2 to 6 players, difficulty 8.5/10, about 55 minutes), a 1961 hospital night shift in fog: the volunteers get the delivery room ready for Rosa Delgado's baby, using real (simple) medical skills, in the Atomic Clinic look. Design in `design/maps/13-vital-signs.md`.
+- [ ] Playtest Vital Signs with 2, 4 and 6 volunteers: check the pulse and blood-pressure round is fair for people with no medical background, the X-ray and teddy surgery, Harold the Heart's lever timing, and the 8.5/10 rating.
+- [ ] **Waiting on the owner's playtests** (parked for now, coming back to them later): Ink & Tide, Small Hours and The Vanishing Act.
 - [x] Fix text spilling out of its boxes on the main page (the lobby) when Songlight is selected and the page takes the Abyssal Bioluminescence look (`client/looks/abyss.css`: the wide Syne headings and the pill-shaped chips and buttons).
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 
@@ -54,11 +57,11 @@ What's planned next, in rough order. Check items off as they land.
   - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
   - [ ] The game only starts when enough players have joined **and** everyone is ready.
 - [ ] **Map selection**
-  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act, Many Hands, Songlight and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
+  - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act, Many Hands, Songlight, Vital Signs and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.
   - [x] Each map shows a **difficulty rating** out of 10 and a rough time for a good team.
   - [ ] The lobby shows whether the chosen map can start with the current players.
-  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat), Art Deco Gilt (The Vanishing Act), Sunlit Ruins (Many Hands), Abyssal Bioluminescence (Songlight). Still to use: Comic Pop, Atomic Lounge.
+  - [ ] Each map gets its own look from the explored styles. Done: Sunset Lo-fi (Golden Hour, Practice Room), Pixel Retrotech (Player Two: the page theme, pixel fonts, pixelated rendering and blocky characters), Blueprint (Drawn In: the drafting-sheet page theme, hand lettering, flat unlit linework and outlined capsule figures), Papercraft Diorama (Paper Moon), Rustic (Hollow Pine), Ukiyo-e Woodblock (Ink & Tide), Candy Clay Toybox (Small Hours), Nouveau Glass (Nightbloom), Film Noir (Dead Heat), Art Deco Gilt (The Vanishing Act), Sunlit Ruins (Many Hands), Abyssal Bioluminescence (Songlight), Atomic Clinic (Vital Signs). Still to use: Comic Pop, Atomic Lounge.
 
 ## Later
 
