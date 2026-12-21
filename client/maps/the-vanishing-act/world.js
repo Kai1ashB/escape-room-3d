@@ -59,7 +59,7 @@ export function buildWorld() {
   const M = {
     gold,
     goldBright: new THREE.MeshBasicMaterial({ color: new THREE.Color(GOLD_HI).multiplyScalar(1.1) }),
-    lacquer: std('#ffffff', { map: T.lacquer, roughness: 0.2, metalness: 0.1 }),
+    lacquer: std('#ffffff', { map: T.lacquer, roughness: 0.35, metalness: 0.1 }),
     burst: std('#ffffff', { map: T.burst, roughness: 0.25, metalness: 0.1 }),
     brick: std('#ffffff', { map: T.brick, roughness: 0.95 }),
     boards: std('#ffffff', { map: T.boards, roughness: 0.85 }),
@@ -85,8 +85,20 @@ export function buildWorld() {
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     o.castShadow = o.receiveShadow = shadow;
     if (collider) o.userData.collider = true;
+    if (mat === M.lacquer) worldUV(o.geometry, o.position); // pinstripes every 0.5 m, not squeezed onto thin edges
     return add(o);
   };
+  // Texture coordinates from world position (one 2 m tile), so a thin edge shows a sliver of the
+  // pattern instead of the whole thing squeezed in (which crawls and flickers as you move)
+  function worldUV(geo, at) {
+    const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + at.x, y = pos.getY(i) + at.y, z = pos.getZ(i) + at.z;
+      const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i));
+      if (ax > 0.5) uv.setXY(i, z / 2, y / 2); else if (ay > 0.5) uv.setXY(i, x / 2, z / 2); else uv.setXY(i, x / 2, y / 2);
+    }
+    uv.needsUpdate = true;
+  }
   const deco = (min, max, mat, shadow = true) => box(min, max, mat, { collider: false, shadow });
   const at = (geo, mat, pos, rot, parent = root) => {
     const o = new THREE.Mesh(geo, mat);
@@ -305,7 +317,8 @@ export function buildWorld() {
     deco([X0, 0, Z0 + T], [X0 + T, 2.16, Z1 - T], M.lacquer); // back
     for (const [z0, z1] of [[Z0, Z0 + T], [Z1 - T, Z1]]) deco([X0, 0, z0], [X1, 2.2, z1], M.lacquer); // sides
     deco([X0, 2.16, Z0 + T], [X1, 2.2, Z1 - T], M.lacquer); // top
-    for (const y of [0.06, 0.6, 1.2, 1.8]) deco([X0 + T, y, Z0 + T], [X1 - 0.005, y + 0.04, Z1 - T], M.gold);
+    const shelfGold = std(GOLD, { metalness: 0.3, roughness: 0.6, emissive: '#3a2a0a', emissiveIntensity: 0.4 }); // matte, so no glints crawl along the edges
+    for (const y of [0.06, 0.6, 1.2, 1.8]) deco([X0 + T, y, Z0 + T], [X1 - 0.005, y + 0.04, Z1 - T], shelfGold);
   }
   const book = at(new THREE.BoxGeometry(0.2, 0.05, 0.28), std(GARNET, { roughness: 0.6 }), [PROPS.x0 + 0.44, 1.266, -2.2], [0, 0.2, 0]);
   tag(book, 'codebook');
