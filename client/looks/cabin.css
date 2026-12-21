@@ -196,3 +196,13 @@ body[data-look='cabin'] .re-chart { display: flex; gap: 12px; flex-wrap: wrap; a
 body[data-look='cabin'] .re-chart canvas { max-width: min(560px, 62vw); height: auto; cursor: crosshair; }
 body[data-look='cabin'] .re-side { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
 body[data-look='cabin'] .re-side input { width: 70px; margin: 0; padding: 4px 6px; font-size: 15px; border-radius: 6px; }
+
+/* Readability: dark title on the cream card, the header band clear of the maps list, darker accents */
+body[data-look='cabin'] .game-title { font-size: 42px; color: #1e3557; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='cabin'] .byline, body[data-look='cabin'] .divider, body[data-look='cabin'] .map-row-look { color: #c4500f; }
+body[data-look='cabin'] .hard-toggle { color: #c4500f; }
+body[data-look='cabin'] .hard-toggle span, body[data-look='cabin'] .map-detail small, body[data-look='cabin'] .map-blurb { color: rgba(24, 32, 44, 0.8); }
+body[data-look='cabin'] #map-picker.maps-card { padding-top: 60px; }
+body[data-look='cabin'] .panel::before { font-size: 13px; letter-spacing: 3px; white-space: nowrap; overflow: hidden; padding-right: 96px; }
+body[data-look='cabin'] .panel::after { width: 60px; }
+body[data-look='cabin'] .map-row[aria-selected='true'] .map-row-name { color: #c4500f; }

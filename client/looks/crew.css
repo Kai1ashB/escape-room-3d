@@ -206,3 +206,11 @@ body[data-look='crew'] .tt-coin { display: flex; align-items: center; gap: 6px; 
 body[data-look='crew'] .tt-coin b { min-width: 18px; text-align: center; }
 body[data-look='crew'] .tt-total { font: 700 20px 'Outfit', sans-serif; color: #2d7fc9; }
 body[data-look='crew'] .tt-mono { font: 500 14px/1.5 ui-monospace, 'Menlo', monospace; white-space: pre; max-height: 52vh; overflow: auto; padding: 10px 14px; background: #ffffff; border: 2px solid #2d7fc9; border-radius: 8px; }
+
+/* Readability: blue title on the white card, the header band clear of the maps list, darker accents */
+body[data-look='crew'] .game-title { font-size: 40px; color: #2d7fc9; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='crew'] .byline, body[data-look='crew'] .divider, body[data-look='crew'] .map-row-look, body[data-look='crew'] .hard-toggle { color: #c8473a; }
+body[data-look='crew'] .hard-toggle span, body[data-look='crew'] .map-detail small, body[data-look='crew'] .map-blurb, body[data-look='crew'] .map-row-meta { color: rgba(29, 43, 58, 0.82); }
+body[data-look='crew'] #map-picker.maps-card { padding-top: 60px; }
+body[data-look='crew'] .panel::before { font-size: 13px; letter-spacing: 3px; white-space: nowrap; overflow: hidden; padding-right: 56px; }
+body[data-look='crew'] .map-row[aria-selected='true'] .map-row-name { color: #c8473a; }
