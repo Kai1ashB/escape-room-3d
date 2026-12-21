@@ -134,6 +134,8 @@ export function buildWorld() {
   gutterWord('GUTTER LANE', [6.5, 0.012, 2], Math.PI / 2);
   gutterWord('ZEPPELIN VIEW', [0, 0.012, 9.6]);
 
+  solid([PAGE.x0 - 2, -0.5, PAGE.z0 - 2], [PAGE.x1 + 2, 0, ZEP.z1 + 2]); // the solid floor underfoot
+
   // ----- The panels: colored floors, ink borders, painted backdrops inside -----
   const STYLE = {
     hq: { floor: ['#ffb35c', 'rgba(140,60,0,0.18)'], wall: ['#ffe28a', 'rgba(255,140,0,0.35)'] },

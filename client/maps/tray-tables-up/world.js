@@ -128,6 +128,7 @@ export function buildWorld() {
   // ===================================================================================
   floor(-X, X, FWD_WALL, AFT_WALL, 0, CARPET, 2);
   floor(-X, X, FWD_WALL, AFT_WALL, CEILING, CEIL, 3, true);
+  solid([-X, -0.5, FWD_WALL], [X, 0, AFT_WALL]); // the solid floor underfoot
   solid([-X, CEILING, FWD_WALL], [X, CEILING + 0.3, AFT_WALL]);
   for (const s of [-1, 1]) {
     wallZ(s * X, FWD_WALL, AFT_WALL, 0, CEILING, WALL, 2.4);

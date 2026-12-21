@@ -168,6 +168,7 @@ export function buildWorld() {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 37), M.floor);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 6.5);
   add(floor);
+  box([-16, -0.5, -12], [16, 0, 25], M.invisible); // the solid floor underfoot
   const ceil = (x0, x1, z0, z1, y) => { const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.ceiling); c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); add(c); };
   ceil(-15, 15, -11, 11, CEIL);
   ceil(-8, 8, 11, 24, LOBBY_CEIL);
