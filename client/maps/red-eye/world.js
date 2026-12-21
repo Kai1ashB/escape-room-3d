@@ -1,0 +1,791 @@
+// Red-Eye's airplane: an Aurora A-900 double-decker at night, in a storm. Three decks:
+//   UPPER (floor 2.9): the cockpit, the crew rest (the two pilots, asleep), the lounge (Theo)
+//   MAIN (floor 0): the forward galley (Mags, the floor hatch), business (Winnie in 2A), the
+//     stair, economy rows 10 to 40, the gear viewers, the aft hatch, the aft galley
+//   LOWER (floor -2.4): the avionics bay (the breaker wall, the toolkit, the nose gear handle),
+//     the forward hold (eight containers, Pickle), the wing box, the aft hold (the main gear)
+// Night mode: cool blue light, tangerine floor-path strips, cream walls, navy seats. The
+// hundreds of seats and passengers are baked into a few meshes. Units are meters; -z is the
+// nose, +x the right side, y up.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { canvasTexture } from '../kit.js';
+import { mergeStatic } from '../../merge-static.js';
+import {
+  MAIN, UPPER, LOWER, WING_BOX, STAIR, NET, SEATS, BUSY, ECON_X, BIZ_X, rowZ, MAGS, MANIFEST, HATCH_FWD, HATCH_AFT, WINNIE, THEO, PICKLE,
+  BREAKER_WALL, TOOLKIT, NOSE_HANDLE, NOSE_VIEWER, GEAR_HANDLES, GEAR_VIEWERS, COCKPIT, FLIGHT_BAG, JACKET, BUNKS, INTERPHONES,
+  CONTAINERS, containerAt, WINNIE_BAG, REGISTRATION, MANIFEST_LINES,
+} from './data.js';
+import {
+  drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawPane, drawBreakerWall, drawBreakerChart, drawEicas, drawRmi, drawMcp,
+  drawFuelPanel, drawWindscreen, drawContainerDoor, drawTag, drawTartan, NAVY, TANGERINE, CREAM, SKYBLUE, INK, AMBER,
+} from './textures.js';
+
+const ROWS = [1, 2, ...Array.from({ length: 31 }, (_, i) => i + 10)];
+
+export function buildWorld() {
+  const root = new THREE.Group();
+  root.name = 'red-eye';
+  const interactables = [];
+  const m = { items: {}, npcs: {}, containers: {}, handles: {}, viewers: {}, zz: [] };
+  const add = (o, parent = root) => { parent.add(o); return o; };
+  const tag = (o, id, extra = {}) => {
+    o.traverse((c) => { Object.assign(c.userData, { id, ...extra }); });
+    interactables.push(o);
+    return o;
+  };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+  // ----- Materials -----
+  const cache = new Map();
+  const M = (color, o = {}) => {
+    const key = `${color}|${JSON.stringify(o)}`;
+    if (!o.map && cache.has(key)) return cache.get(key);
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o });
+    if (!o.map) cache.set(key, mat);
+    return mat;
+  };
+  const glowMat = (color, k = 2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
+  const invisible = new THREE.MeshBasicMaterial({ visible: false });
+  const carpetTex = repeatTex(512, 512, drawCarpet);
+  const fabricTex = repeatTex(256, 256, (c, w, h) => drawFabric(c, w, h));
+  const panelTex = repeatTex(512, 512, (c, w, h) => drawPanel(c, w, h));
+  const CARPET = M('#ffffff', { map: carpetTex, roughness: 0.95 });
+  const WALL = M('#ffffff', { map: panelTex, roughness: 0.6 });
+  const CEIL = M('#e8e2d4', { roughness: 0.7 });
+  const SEAT = M('#ffffff', { map: fabricTex, roughness: 0.9 });
+  const HEADREST = M('#efe6d6', { roughness: 0.8 });
+  const GRAYM = M('#8a929c', { roughness: 0.5, metalness: 0.3 });
+  const DARK = M('#2a2f37', { roughness: 0.6 });
+  const METAL = M('#b8bec6', { roughness: 0.4, metalness: 0.5 });
+  const BIN = M('#ece6d8', { roughness: 0.55 });
+  const HOLDWALL = M('#9aa3ad', { roughness: 0.8 });
+  const HOLDFLOOR = M('#5f666f', { roughness: 0.9 });
+  const COCKPITM = M('#3a414d', { roughness: 0.6 });
+  const TANGM = M(TANGERINE, { roughness: 0.6 });
+  const NAVYM = M(NAVY, { roughness: 0.7 });
+  const PANE = new THREE.MeshStandardMaterial({ color: '#0c1626', emissive: '#16243c', emissiveIntensity: 1, roughness: 0.2 });
+  m.pane = PANE;
+
+  // ----- Shapes -----
+  const tiled = (geo, sx, sy) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return geo; };
+  const box = (min, max, mat, { collider = true, parent = root, shadow = false } = {}) => {
+    const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    const o = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+    o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+    if (collider) o.userData.collider = true;
+    o.receiveShadow = shadow;
+    return add(o, parent);
+  };
+  const solid = (min, max) => box(min, max, invisible);
+  const plane = (w, h, mat, pos, rot = [0, 0, 0], parent = root) => {
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    o.position.set(...pos); o.rotation.set(...rot);
+    return add(o, parent);
+  };
+  // a floor (facing up) or a ceiling (facing down), tiled every `t` meters
+  const floor = (x0, x1, z0, z1, y, mat, t = 2, down = false) => {
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, z1 - z0), (x1 - x0) / t, (z1 - z0) / t), mat);
+    o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); o.rotation.x = down ? Math.PI / 2 : -Math.PI / 2;
+    return add(o);
+  };
+  // a wall along z at x (facing toward the middle), or along x at z (facing `face` = +1/-1)
+  const wallZ = (x, z0, z1, y0, y1, mat, t = 2) => {
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(z1 - z0, y1 - y0), (z1 - z0) / t, 1), mat);
+    o.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2); o.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    return add(o);
+  };
+  const wallX = (z, x0, x1, y0, y1, mat, face = 1, t = 2) => {
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, y1 - y0), (x1 - x0) / t, 1), mat);
+    o.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); o.rotation.y = face > 0 ? 0 : Math.PI;
+    return add(o);
+  };
+  const pic = (w, h, draw, pos, rot = [0, 0, 0], px = 512, { parent = root, glow = false } = {}) => {
+    const t = tex(px, Math.max(2, Math.round((px * h) / w)), draw);
+    const mat = glow ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 });
+    const o = plane(w, h, mat, pos, rot, parent);
+    o.userData.tex = t;
+    return o;
+  };
+  const screen = (w, h, draw, pos, rot, px = 512, parent = root) => pic(w, h, draw, pos, rot, px, { parent, glow: true });
+  const sign = (w, h, opts, pos, rot) => pic(w, h, (c, cw, ch) => drawSign(c, cw, ch, opts), pos, rot, 512, { glow: Boolean(opts.glow) });
+
+  // ----- Baked meshes: seats, passengers, window panes (one mesh per material) -----
+  const baked = new Map();
+  const helper = new THREE.Object3D();
+  function bk(geo, mat, pos, rot = [0, 0, 0], scale = null) {
+    helper.position.set(...pos); helper.rotation.set(...rot); helper.scale.set(...(scale ?? [1, 1, 1])); helper.updateMatrix();
+    const g = geo.clone().applyMatrix4(helper.matrix);
+    if (!baked.has(mat)) baked.set(mat, []);
+    baked.get(mat).push(g.index ? g : g);
+  }
+  const G = {
+    box: new THREE.BoxGeometry(1, 1, 1),
+    sphere: new THREE.SphereGeometry(1, 14, 10),
+    cap: new THREE.CapsuleGeometry(1, 1, 6, 14),
+    cyl: new THREE.CylinderGeometry(1, 1, 1, 14),
+    torus: new THREE.TorusGeometry(1, 0.28, 8, 20, Math.PI * 1.55),
+    ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
+  };
+  const bbox = (min, max, mat) => bk(G.box, mat, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], [0, 0, 0], [max[0] - min[0], max[1] - min[1], max[2] - min[2]]);
+
+  // ----- Light: night mode -----
+  m.hemi = add(new THREE.HemisphereLight('#b8c8ff', '#2c2440', 1.25));
+  const moon = add(new THREE.DirectionalLight('#9fb4ff', 0.35));
+  moon.position.set(4, 10, 3);
+  m.flash = add(new THREE.AmbientLight('#dfe6ff', 0));
+  const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.6)); l.position.set(...pos); return l; };
+  lamp([0, 2.1, -25.5], '#ffd9a8', 4, 9); // the galley's work lights
+  lamp([0, 4.5, -26], '#9fd0ff', 2.5, 6); // the cockpit's panel glow
+  lamp([0, -0.6, -25], '#e8f0ff', 3, 8); // the avionics bay
+  lamp([0, -0.6, -13], '#e8f0ff', 3, 12); // the forward hold
+  lamp([0, -0.6, 12], '#e8f0ff', 3, 12); // the aft hold
+  lamp([0, 4.6, -16], '#ffc89a', 2.5, 9); // the lounge
+  lamp([0, 2.1, 26], '#ffd9a8', 3, 8); // the aft galley
+
+  // ===================================================================================
+  // MAIN DECK
+  // ===================================================================================
+  const { x0, x1 } = MAIN;
+  floor(x0, x1, MAIN.z0, MAIN.z1, 0, CARPET, 2);
+  solid([x0, -0.35, MAIN.z0], [x1, 0, MAIN.z1]); // the main deck floor (the holds' ceiling)
+  floor(-LOWER.x1, LOWER.x1, LOWER.z0, LOWER.z1, -0.35, HOLDWALL, 3, true); // seen from the holds
+  // walls, with the window band and panels
+  for (const x of [x0, x1]) {
+    wallZ(x, MAIN.z0, MAIN.z1, 0, MAIN.ceil, WALL, 2.4);
+    solid([x < 0 ? x - 0.3 : x, 0, MAIN.z0], [x < 0 ? x : x + 0.3, MAIN.ceil, MAIN.z1]);
+  }
+  wallX(MAIN.z0, x0, x1, 0, MAIN.ceil, WALL, 1);
+  wallX(MAIN.z1, x0, x1, 0, MAIN.ceil, WALL, -1);
+  solid([x0, 0, MAIN.z0 - 0.3], [x1, MAIN.ceil, MAIN.z0]);
+  solid([x0, 0, MAIN.z1], [x1, MAIN.ceil, MAIN.z1 + 0.3]);
+  // the ceiling (with the stair's opening up to the upper deck)
+  const op = { x0: STAIR.x0 - 0.05, x1: STAIR.x1 + 0.05, z0: STAIR.zTop, z1: UPPER.z1 };
+  for (const [a, b, c, d] of [[x0, x1, MAIN.z0, op.z0], [x0, op.x0, op.z0, op.z1], [op.x1, x1, op.z0, op.z1], [x0, x1, op.z1, MAIN.z1]]) {
+    floor(a, b, c, d, MAIN.ceil, CEIL, 3, true);
+    solid([a, MAIN.ceil, c], [b, UPPER.floor, d]);
+  }
+  // mood lighting: blue strips along the ceiling, tangerine path lights along the floor
+  const blueStrip = glowMat('#5a7cff', 1.6), path = glowMat(TANGERINE, 1.4);
+  for (const s of [-1, 1]) {
+    bbox([s * 1.98 - 0.02, 2.4, -22.8], [s * 1.98 + 0.02, 2.43, 22], blueStrip);
+    bbox([s * 0.95 - 0.015, 0.005, -9.3], [s * 0.95 + 0.015, 0.02, 21.5], path);
+    bbox([s * 1.95 - 0.015, 0.005, -9.3], [s * 1.95 + 0.015, 0.02, 21.5], path);
+  }
+  // overhead bins along both sides and over the middle block (economy and business)
+  for (const s of [-1, 1]) {
+    bbox([s > 0 ? 2.0 : -3.25, 1.92, -22.6], [s > 0 ? 3.25 : -2.0, 2.35, -17.3], BIN);
+    bbox([s > 0 ? 2.0 : -3.25, 1.92, -9.0], [s > 0 ? 3.25 : -2.0, 2.35, 21.2], BIN);
+    for (let z = -8.5; z < 21; z += 1.9) bbox([s > 0 ? 2.0 : -3.25, 1.92, z - 0.006], [s > 0 ? 3.25 : -2.0, 2.0, z + 0.006], DARK);
+  }
+  bbox([-0.95, 1.95, -9.0], [0.95, 2.35, 21.2], BIN);
+  // the windows (one per row each side), and the long strips you aim at to look out
+  const paneGeo = new THREE.PlaneGeometry(0.26, 0.38);
+  const winZs = [...ROWS.map((r) => rowZ(r) - 0.1), -11.2, -22.6];
+  for (const z of winZs) for (const s of [-1, 1]) {
+    bk(paneGeo, PANE, [s * 3.24, 1.22, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    bk(G.ring, M('#d8d2c4', { roughness: 0.5 }), [s * 3.235, 1.22, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], [0.16, 0.22, 0.12]);
+  }
+  for (const s of [-1, 1]) {
+    const strip = box([s > 0 ? 3.02 : -3.24, 0.85, -23], [s > 0 ? 3.24 : -3.02, 1.65, 21.5], invisible, { collider: false });
+    tag(strip, 'window', { side: s });
+  }
+  // exit doors: L1/R1 by the galley, L2/R2 by the stair, L3/R3 at the back
+  for (const z of [-23.9, -12.0, 22.6]) for (const s of [-1, 1]) {
+    plane(1.0, 1.95, M('#c9c3b6', { roughness: 0.5 }), [s * 3.23, 0.98, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    plane(0.35, 0.08, METAL, [s * 3.22, 1.1, z - 0.25], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    sign(0.4, 0.14, { text: 'EXIT', bg: '#2a0d06', fg: '#ffd2b8', accent: null, glow: true }, [s * 3.2, 2.12, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+  }
+
+  // ----- Seats -----
+  const seatMats = { biz: SEAT, econ: SEAT };
+  function seatAt(x, z, biz) {
+    const w = biz ? 0.68 : 0.5, d = biz ? 0.62 : 0.48;
+    bbox([x - w / 2, 0.36, z - d / 2], [x + w / 2, 0.5, z + d / 2], seatMats[biz ? 'biz' : 'econ']);
+    bk(G.box, SEAT, [x, 0.84, z + d / 2 + 0.02], [0.12, 0, 0], [w, 0.82, 0.12]);
+    bk(G.box, HEADREST, [x, 1.14, z + d / 2 - 0.03], [0.12, 0, 0], [w * 0.8, 0.2, 0.02]);
+    bbox([x - 0.03, 0, z - 0.1], [x + 0.03, 0.36, z + 0.1], GRAYM);
+    for (const s of [-1, 1]) bbox([x + s * (w / 2) - 0.025, 0.5, z - d / 2 + 0.05], [x + s * (w / 2) + 0.025, 0.64, z + d / 2], biz ? NAVYM : GRAYM);
+    if (biz) bbox([x - w / 2 - 0.02, 0, z + d / 2 - 0.2], [x + w / 2 + 0.02, 1.0, z + d / 2 + 0.12], M('#d7cfbf', { roughness: 0.6 }));
+  }
+  for (const [id, s] of Object.entries(SEATS)) {
+    if (s.pilot) continue;
+    const biz = s.row <= 2;
+    const z = rowZ(s.row);
+    seatAt(s.at[0], z, biz);
+    // the cushion you aim at to sit down
+    const hit = box([s.at[0] - 0.24, 0.3, z - 0.26], [s.at[0] + 0.24, 0.56, z + 0.2], invisible, { collider: false });
+    if (!BUSY.includes(id)) tag(hit, 'seat', { seat: id });
+  }
+  // seatbacks are solid (you can walk into a row and sit)
+  for (const r of ROWS) {
+    const z = rowZ(r), biz = r <= 2, d = biz ? 0.31 : 0.24;
+    const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
+    for (const [a, b] of blocks) solid([a, 0, z + d], [b, 1.2, z + d + 0.14]);
+    // the row number on the bin edge
+    if (r >= 10) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.95, z], [0, 0, 0], [0.01, 0.06, 0.12]);
+  }
+  // row-number signs every five rows
+  for (let r = 10; r <= 40; r += 5) for (const s of [-1, 1]) sign(0.28, 0.12, { text: `${r}`, bg: NAVY, fg: CREAM, accent: TANGERINE }, [s * 1.995, 1.97, rowZ(r)], [0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0]);
+  sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]);
+
+  // ----- Passengers (sleepy, friendly blobs) -----
+  const SHIRTS = ['#6b8fd6', '#d66b6b', '#6bd6a0', '#d6b86b', '#a06bd6', '#5aa6b8', '#e08a5a', '#8a8a96', '#c7728f', '#7aa35a'];
+  const PILLOWS = ['#ffc7a8', '#b8dcff', '#bfe8c9', '#f6d9ff', '#fff0a8'];
+  const EYE = M(INK, { roughness: 0.4 });
+  function blobSeated(x, z, i, { h = 0.78, r = 0.22, color, ry = 0, mask = false, pillow = false, blanket = false } = {}) {
+    const c = color ?? SHIRTS[i % SHIRTS.length];
+    const y0 = 0.5;
+    bk(G.cap, M(c, { roughness: 0.55 }), [x, y0 + h / 2, z], [0, ry, 0], [r, (h - 2 * r), r]);
+    const fz = z - Math.cos(ry) * r * 0.95, fx = x - Math.sin(ry) * r * 0.95;
+    if (mask) bk(G.box, NAVYM, [fx, y0 + h - 0.12, fz], [0, ry, 0], [0.24, 0.07, 0.05]);
+    else for (const s of [-1, 1]) bk(G.sphere, EYE, [fx + Math.cos(ry) * s * 0.07, y0 + h - 0.13, fz], [0, 0, 0], [0.025, mask ? 0.006 : 0.025, 0.012]);
+    if (pillow) bk(G.torus, M(PILLOWS[i % PILLOWS.length], { roughness: 0.95 }), [x, y0 + h - 0.3, z], [Math.PI / 2, 0, -0.275 * Math.PI], [r + 0.02, r + 0.02, 0.28]);
+    if (blanket) bk(G.box, M(['#3a5a8a', '#8a3a4a', '#3a7a5a'][i % 3], { roughness: 0.95 }), [x, y0 + 0.12, z - 0.18], [0, 0, 0], [0.46, 0.12, 0.42]);
+  }
+  BUSY.forEach((id, i) => {
+    if (id === '2A') return; // Winnie is her own (she talks)
+    const s = SEATS[id];
+    blobSeated(s.at[0], rowZ(s.row) - 0.02, i * 7 + 3, { mask: i % 4 === 0, pillow: i % 3 === 0, blanket: i % 5 === 1, h: 0.7 + ((i * 13) % 5) * 0.03 });
+  });
+
+  // ----- The forward galley -----
+  bbox([-3.25, 0, -28], [-2.3, 0.95, -24.6], METAL); solid([-3.25, 0, -28], [-2.3, 2.1, -24.6]);
+  bbox([-3.25, 0.95, -28], [-2.3, 0.98, -24.6], M('#d9d4ca', { roughness: 0.4 }));
+  bbox([-3.25, 1.35, -28], [-2.5, 2.1, -24.6], METAL);
+  for (let z = -27.6; z < -24.8; z += 0.55) bbox([-2.5, 1.42, z], [-2.48, 2.0, z + 0.48], M('#9aa1aa', { roughness: 0.3, metalness: 0.6 }));
+  bbox([-1.6, 0, -28], [1.6, 1.0, -27.3], METAL); solid([-1.6, 0, -28], [1.6, 1.0, -27.3]);
+  bbox([-1.6, 1.0, -28], [1.6, 1.03, -27.3], M('#d9d4ca', { roughness: 0.4 }));
+  for (let x = -1.45; x < 1.5; x += 0.42) bbox([x, 0.06, -27.32], [x + 0.38, 0.94, -27.29], M('#c9ced5', { roughness: 0.35, metalness: 0.5 }));
+  bbox([2.5, 0, -28], [3.25, 0.95, -26.6], METAL); solid([2.5, 0, -28], [3.25, 1.0, -26.6]);
+  // coffee pots and cups on the counter
+  for (const x of [-0.9, -0.5]) bk(G.cyl, DARK, [x, 1.13, -27.6], [0, 0, 0], [0.07, 0.2, 0.07]);
+  for (let i = 0; i < 6; i++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [0.2 + i * 0.13, 1.08, -27.55], [0, 0, 0], [0.04, 0.1, 0.04]);
+  // the manifest on its clipboard
+  const clip = add(new THREE.Group());
+  clip.position.set(...MANIFEST);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.012, 0.34), M('#9a6a3a', { roughness: 0.7 }));
+  board.position.y = -0.02 + 0.006; clip.add(board);
+  pic(0.22, 0.3, (c, w, h) => drawText(c, w, h, { title: 'HOLD LOADING', lines: MANIFEST_LINES.slice(2, 12).map((l) => l.replace(/\s+/g, ' ')), size: 0.05, mono: true }), [0, -0.005, 0.01], [-Math.PI / 2, 0, 0], 256, { parent: clip });
+  tag(clip, 'manifest');
+  // the floor hatch to the avionics bay, its card reader, and the ladder down
+  const hatchPivot = add(new THREE.Group());
+  hatchPivot.position.set(HATCH_FWD[0], 0.01, HATCH_FWD[2] - 0.5);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 1.0), M('#7d848d', { roughness: 0.6, metalness: 0.3 }));
+  plate.position.set(0, 0, 0.5); hatchPivot.add(plate);
+  const stripe = pic(0.9, 0.9, (c, w, h) => { c.fillStyle = '#7d848d'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f2c230'; c.lineWidth = w * 0.05; c.strokeRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92); c.fillStyle = INK; c.font = `700 ${w * 0.1}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('CREW ONLY', w / 2, h * 0.45); c.font = `600 ${w * 0.07}px 'Barlow Condensed', sans-serif`; c.fillText('E/E BAY ACCESS', w / 2, h * 0.6); }, [0, 0.017, 0.5], [-Math.PI / 2, 0, 0], 256, { parent: hatchPivot });
+  stripe.userData.keep = true;
+  tag(hatchPivot, 'hatch', { which: 'fwd' });
+  m.hatchFwd = hatchPivot;
+  const reader = add(new THREE.Group());
+  reader.position.set(0.75, 0, HATCH_FWD[2] - 0.6);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), METAL); pole.position.y = 0.45; reader.add(pole);
+  const readerBox = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.06), DARK); readerBox.position.y = 0.95; reader.add(readerBox);
+  m.readerLamp = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3a2a', toneMapped: false }));
+  m.readerLamp.position.set(0, 1.0, 0.035); reader.add(m.readerLamp);
+  tag(reader, 'hatch', { which: 'fwd' });
+  m.holeFwd = plane(1.0, 1.0, new THREE.MeshBasicMaterial({ color: '#05070a' }), [HATCH_FWD[0], 0.006, HATCH_FWD[2]], [-Math.PI / 2, 0, 0]);
+  m.holeFwd.visible = false;
+  // when a hatch is open: two yellow posts and a guard rail round the hole (you climb down with E)
+  function guard(at) {
+    const g = add(new THREE.Group());
+    g.position.set(at[0], 0, at[2]);
+    for (const [x, z] of [[-0.55, 0.55], [0.55, 0.55]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), M('#f2c230', { roughness: 0.5 })); p.position.set(x, 0.47, z); g.add(p); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.04, 0.04), M('#f2c230', { roughness: 0.5 })); rail.position.set(0, 0.92, 0.55); g.add(rail);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), invisible); block.position.set(0, 0.5, 0); block.userData.collider = true; g.add(block);
+    g.userData.block = block;
+    return g;
+  }
+  m.guardFwd = guard(HATCH_FWD); m.guardFwd.visible = false; m.guardFwd.userData.block.position.y = -50;
+  tag(m.guardFwd, 'ladder-down', { which: 'fwd' });
+  // the interphones
+  for (const [k, at] of Object.entries(INTERPHONES)) {
+    const g = add(new THREE.Group()); g.position.set(...at);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.12), M('#d9d4ca', { roughness: 0.5 })); g.add(base);
+    const hand = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.16, 4, 8), DARK); hand.position.set(-0.04, 0, 0); g.add(hand);
+    tag(g, 'interphone', { where: k });
+    sign(0.3, 0.1, { text: 'INTERPHONE · H', bg: NAVY, fg: CREAM, accent: TANGERINE }, [at[0] - 0.02, at[1] + 0.25, at[2]], [0, -Math.PI / 2, 0]);
+  }
+  // Mags
+  m.npcs.mags = npc({ at: MAGS, color: NAVY, ry: Math.PI / 2 + 0.5, h: 1.55, scarf: TANGERINE, hat: false });
+  tag(m.npcs.mags, 'mags');
+  m.cardHand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.008), glowMat('#ffffff', 1.1));
+  m.cardHand.position.set(MAGS[0] - 0.3, 1.0, MAGS[2] + 0.15); add(m.cardHand);
+  sign(0.9, 0.22, { text: 'FORWARD GALLEY', sub: 'AURORA AIR · A-900', bg: NAVY, fg: CREAM }, [0, 2.2, -27.98], [0, 0, 0]);
+  // the galley curtain (open) and business sign
+  for (const s of [-1, 1]) bbox([s * 2.4 - 0.3, 0.2, -23.05], [s * 2.4 + 0.3, 2.35, -22.98], M('#2a3f66', { roughness: 0.95 }));
+
+  // ----- Business: Winnie in 2A -----
+  const win = add(new THREE.Group());
+  win.position.set(WINNIE[0], 0, rowZ(2) - 0.02);
+  win.add(blobGroup({ color: '#8a5a9a', h: 0.82, cardigan: '#c9a0d0', bun: '#e8e8ee', glasses: true }));
+  tag(win, 'winnie');
+  m.npcs.winnie = win;
+  sign(0.32, 0.12, { text: '2A', bg: NAVY, fg: CREAM }, [-2.75, 1.97, rowZ(2)], [0, -Math.PI / 2, 0]);
+
+  // ----- The stair lobby: the stair up, the lavatories -----
+  const stepH = UPPER.floor / STAIR.steps, stepD = (STAIR.zBottom - STAIR.zTop) / STAIR.steps;
+  for (let k = 1; k <= STAIR.steps; k++) {
+    const za = STAIR.zBottom - stepD * k, zb = STAIR.zBottom - stepD * (k - 1);
+    box([STAIR.x0, 0, za], [STAIR.x1, stepH * k, zb], CARPET);
+    bbox([STAIR.x0, stepH * k - 0.02, zb - 0.04], [STAIR.x1, stepH * k + 0.005, zb], path);
+    for (const s of [-1, 1]) box([s > 0 ? STAIR.x1 : STAIR.x0 - 0.06, 0, za], [s > 0 ? STAIR.x1 + 0.06 : STAIR.x0, stepH * k + 0.9, zb], WALL);
+  }
+  for (const s of [-1, 1]) {
+    // the lavatories
+    box([s > 0 ? 1.9 : x0, 0, -17.0], [s > 0 ? x1 : -1.9, MAIN.ceil, -14.0], WALL);
+    plane(0.7, 1.9, M('#c9c3b6', { roughness: 0.5 }), [s * 1.89, 0.95, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    sign(0.36, 0.12, { text: 'LAV', bg: NAVY, fg: CREAM }, [s * 1.885, 1.75, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    // the bulkhead into economy, with the dark entertainment screens
+    box([s > 0 ? 1.97 : x0, 0, -9.6], [s > 0 ? x1 : -1.97, MAIN.ceil, -9.45], WALL);
+    plane(0.8, 0.45, M('#05080c', { roughness: 0.2 }), [s * 2.6, 1.6, -9.44], [0, 0, 0]);
+  }
+  box([-0.92, 0, -9.6], [0.92, MAIN.ceil, -9.45], WALL);
+  screen(0.9, 0.5, (c, w, h) => { c.fillStyle = '#05080c'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a4a6a'; c.font = `600 ${h * 0.12}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('ENTERTAINMENT UNAVAILABLE', w / 2, h * 0.5); }, [0, 1.6, -9.44], [0, 0, 0], 256);
+  sign(0.9, 0.2, { text: 'UPPER DECK', sub: 'LOUNGE · FLIGHT DECK', bg: NAVY, fg: CREAM }, [0, 2.25, -11.5], [0, 0, 0]);
+  sign(0.6, 0.16, { text: 'ECONOMY', bg: NAVY, fg: CREAM }, [0, 2.25, -9.62], [0, Math.PI, 0]);
+
+  // ----- Economy: the gear viewers, the aft hatch -----
+  for (const [k, at] of Object.entries(GEAR_VIEWERS)) {
+    const g = add(new THREE.Group()); g.position.set(at[0], 0.008, at[2]);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 24), METAL); ring.rotation.x = -Math.PI / 2; g.add(ring);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: '#0a1420', emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
+    lens.rotation.x = -Math.PI / 2; g.add(lens);
+    m.viewers[k] = lens;
+    tag(g, 'viewer', { which: k });
+  }
+  const aftPivot = add(new THREE.Group());
+  aftPivot.position.set(HATCH_AFT[0], 0.01, HATCH_AFT[2] - 0.4);
+  const aftPlate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.03, 0.8), M('#7d848d', { roughness: 0.6, metalness: 0.3 }));
+  aftPlate.position.set(0, 0, 0.4); aftPivot.add(aftPlate);
+  pic(0.74, 0.74, (c, w, h) => { c.fillStyle = '#7d848d'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f2c230'; c.lineWidth = w * 0.05; c.strokeRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92); c.fillStyle = '#1a1d22'; c.fillRect(w * 0.44, h * 0.44, w * 0.12, h * 0.12); c.fillStyle = INK; c.font = `700 ${w * 0.09}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AFT CARGO ACCESS', w / 2, h * 0.3); c.font = `600 ${w * 0.065}px 'Barlow Condensed', sans-serif`; c.fillText('T-HANDLE REQUIRED', w / 2, h * 0.75); }, [0, 0.017, 0.4], [-Math.PI / 2, 0, 0], 256, { parent: aftPivot });
+  m.socketHandle = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 8), METAL); shaft.position.y = 0.1; m.socketHandle.add(shaft);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 8), TANGM); bar.rotation.z = Math.PI / 2; bar.position.y = 0.2; m.socketHandle.add(bar);
+  m.socketHandle.position.set(0, 0, 0.4); m.socketHandle.visible = false; aftPivot.add(m.socketHandle);
+  tag(aftPivot, 'hatch', { which: 'aft' });
+  m.hatchAft = aftPivot;
+  m.holeAft = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ color: '#05070a' }), [HATCH_AFT[0], 0.006, HATCH_AFT[2]], [-Math.PI / 2, 0, 0]);
+  m.holeAft.visible = false;
+  m.guardAft = guard(HATCH_AFT); m.guardAft.visible = false; m.guardAft.userData.block.position.y = -50;
+  m.guardAft.userData.block.scale.set(0.8, 1, 0.8);
+  tag(m.guardAft, 'ladder-down', { which: 'aft' });
+
+  // ----- The aft galley -----
+  bbox([-3.25, 0, 28.9], [3.25, 1.0, 30], METAL); solid([-3.25, 0, 28.9], [3.25, 1.0, 30]);
+  bbox([-3.25, 1.0, 28.9], [3.25, 1.03, 30], M('#d9d4ca', { roughness: 0.4 }));
+  bbox([-3.25, 1.35, 29.2], [3.25, 2.2, 30], METAL);
+  for (const s of [-1, 1]) { bbox([s > 0 ? 2.4 : -3.25, 0, 25.5], [s > 0 ? 3.25 : -2.4, 1.0, 28.9], METAL); solid([s > 0 ? 2.4 : -3.25, 0, 25.5], [s > 0 ? 3.25 : -2.4, 1.0, 28.9]); }
+  for (let i = 0; i < 3; i++) { bbox([-1.2 + i * 0.85, 0, 28.0], [-0.85 + i * 0.85, 1.0, 28.88], M('#b9c0c8', { roughness: 0.4, metalness: 0.5 })); solid([-1.2 + i * 0.85, 0, 28.0], [-0.85 + i * 0.85, 1.0, 28.88]); }
+  sign(0.9, 0.22, { text: 'AFT GALLEY', bg: NAVY, fg: CREAM }, [0, 2.3, 29.18], [0, Math.PI, 0]);
+
+  // ===================================================================================
+  // UPPER DECK
+  // ===================================================================================
+  const U = UPPER;
+  floor(U.x0, U.x1, U.z0, op.z0, U.floor, CARPET, 2);
+  floor(U.x0, op.x0, op.z0, op.z1, U.floor, CARPET, 2);
+  floor(op.x1, U.x1, op.z0, op.z1, U.floor, CARPET, 2);
+  floor(U.x0, U.x1, U.z0, U.z1, U.ceil, CEIL, 3, true);
+  solid([U.x0, U.ceil, U.z0], [U.x1, U.ceil + 0.3, U.z1]);
+  for (const x of [U.x0, U.x1]) {
+    wallZ(x, U.z0, U.z1, U.floor, U.ceil, WALL, 2.4);
+    solid([x < 0 ? x - 0.3 : x, U.floor, U.z0], [x < 0 ? x : x + 0.3, U.ceil, U.z1]);
+  }
+  wallX(U.z1, U.x0, U.x1, U.floor, U.ceil, WALL, -1);
+  solid([U.x0, U.floor, U.z1], [U.x1, U.ceil, U.z1 + 0.3]);
+  solid([U.x0, U.floor, U.z0 - 0.3], [U.x1, U.ceil, U.z0]);
+  // railings round the stair's opening
+  for (const s of [-1, 1]) {
+    box([s > 0 ? op.x1 : op.x0 - 0.05, U.floor, op.z0], [s > 0 ? op.x1 + 0.05 : op.x0, U.floor + 1.0, op.z1], M('#d9d4ca', { roughness: 0.4 }));
+    bbox([s > 0 ? op.x1 : op.x0 - 0.06, U.floor + 1.0, op.z0], [s > 0 ? op.x1 + 0.06 : op.x0, U.floor + 1.04, op.z1], path);
+  }
+  // upper deck windows
+  for (let z = -19.5; z < -10.5; z += 1.1) for (const s of [-1, 1]) bk(paneGeo, PANE, [s * 2.39, U.floor + 1.2, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+  for (const s of [-1, 1]) bbox([s * 1.6 - 0.02, U.ceil - 0.05, -20.3], [s * 1.6 + 0.02, U.ceil - 0.02, -10.2], blueStrip);
+
+  // ----- The lounge: Theo on the sofa, a little bar -----
+  for (const s of [-1, 1]) {
+    box([s > 0 ? 1.85 : U.x0, U.floor, -19.6], [s > 0 ? U.x1 : -1.85, U.floor + 0.45, -16.8], NAVYM);
+    bbox([s > 0 ? 2.2 : U.x0, U.floor + 0.45, -19.6], [s > 0 ? U.x1 : -2.2, U.floor + 0.95, -16.8], NAVYM);
+  }
+  box([-2.4, U.floor, -13.8], [-1.6, U.floor + 1.05, -11.0], M('#3a2a20', { roughness: 0.5 }));
+  bbox([-2.4, U.floor + 1.05, -13.8], [-1.55, U.floor + 1.09, -11.0], M('#d9d4ca', { roughness: 0.3 }));
+  sign(1.0, 0.24, { text: 'SKY LOUNGE', bg: NAVY, fg: CREAM }, [0, U.floor + 1.75, -10.03], [0, Math.PI, 0]);
+  const theo = add(new THREE.Group());
+  theo.position.set(THEO[0], U.floor, THEO[2]);
+  theo.add(blobGroup({ color: '#5aa36a', h: 0.6, r: 0.17, seatY: 0.45, ry: Math.PI / 2, pajamas: true }));
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.05), M(TANGERINE, { roughness: 0.6 }));
+  book.position.set(-0.24, 0.75, 0); book.rotation.set(0, Math.PI / 2, -0.4); theo.add(book);
+  tag(theo, 'theo');
+  m.npcs.theo = theo;
+
+  // ----- The crew rest: two bunks, the pilots asleep -----
+  wallX(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, -1); wallX(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, -1);
+  wallX(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, 1); wallX(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, 1);
+  solid([U.x0, U.floor, -20.55], [-0.5, U.ceil, -20.45]); solid([0.5, U.floor, -20.55], [U.x1, U.ceil, -20.45]);
+  sign(0.7, 0.16, { text: 'CREW REST', sub: 'QUIET PLEASE', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -20.44], [0, 0, 0]);
+  for (const s of [-1, 1]) {
+    const xa = s > 0 ? 1.15 : U.x0, xb = s > 0 ? U.x1 : -1.15;
+    box([xa, U.floor, -24.4], [xb, U.floor + 0.42, -21.4], M('#5a6270', { roughness: 0.7 }));
+    bbox([xa, U.floor + 0.42, -24.35], [xb, U.floor + 0.52, -21.45], M('#e9e5dc', { roughness: 0.9 }));
+    bbox([xa, U.floor + 1.25, -24.4], [xb, U.floor + 1.33, -21.4], M('#5a6270', { roughness: 0.7 }));
+    bbox([xa, U.floor + 1.33, -24.35], [xb, U.floor + 1.43, -21.45], M('#e9e5dc', { roughness: 0.9 }));
+    solid([xa, U.floor, -24.4], [xb, U.ceil, -21.4]);
+    for (const z of [-24.4, -21.4]) bbox([s > 0 ? xa - 0.04 : xb, U.floor, z - 0.03], [s > 0 ? xa : xb + 0.04, U.floor + 2.0, z + 0.03], METAL);
+    // oxygen bottle beside each bunk
+    bk(G.cyl, M('#3fa35a', { roughness: 0.4 }), [s * 1.0, U.floor + 0.3, -24.1], [0, 0, 0], [0.09, 0.6, 0.09]);
+  }
+  for (const [k, at] of Object.entries(BUNKS)) {
+    const g = add(new THREE.Group());
+    g.position.set(at[0], U.floor + 0.52, -22.9);
+    g.add(pilotLying(k === 'capt' ? '#5a3a2a' : '#2a2a3a'));
+    tag(g, 'pilot', { who: k });
+    m.npcs[k] = g;
+    const zz = makeZz(); zz.position.set(at[0], U.floor + 1.05, -23.45); add(zz); m.zz.push(zz);
+  }
+  // the captain's jacket on its hook, her flight bag
+  const jacket = add(new THREE.Group());
+  jacket.position.set(...JACKET);
+  const coat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.08), M('#1b2740', { roughness: 0.8 }));
+  coat.position.y = -0.3; jacket.add(coat);
+  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.085), M('#e0b85a', { roughness: 0.3, metalness: 0.6 })); st.position.set(s * 0.18, 0.02, 0); jacket.add(st); }
+  tag(jacket, 'jacket');
+  const fbag = add(new THREE.Group());
+  fbag.position.set(...FLIGHT_BAG);
+  const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.22), M('#1a1a1e', { roughness: 0.5 }));
+  bagBody.position.y = 0.18; fbag.add(bagBody);
+  m.bagLid = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.03, 0.23), M('#2a2a30', { roughness: 0.5 }));
+  m.bagLid.position.y = 0.37; fbag.add(m.bagLid);
+  const lock = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.01), M('#c9a24a', { roughness: 0.3, metalness: 0.7 }));
+  lock.position.set(0, 0.3, 0.115); fbag.add(lock);
+  tag(fbag, 'flightbag');
+
+  // ----- The cockpit -----
+  wallX(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, 1); wallX(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, 1);
+  wallX(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, -1); wallX(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, -1);
+  solid([U.x0, U.floor, -24.65], [-0.5, U.ceil, -24.55]); solid([0.5, U.floor, -24.65], [U.x1, U.ceil, -24.55]);
+  const door = add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.0, 0.05), M('#9aa3ad', { roughness: 0.5 })));
+  door.position.set(0.5 + 0.02, U.floor + 1.0, -24.15); door.rotation.y = Math.PI / 2;
+  sign(0.6, 0.14, { text: 'FLIGHT DECK', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -24.54], [0, 0, 0]);
+  // the cockpit's darker walls and its nose
+  plane(4.6, 2.0, COCKPITM, [0, U.floor + 1.0, -27.99], [0, 0, 0]);
+  for (const s of [-1, 1]) {
+    box([s > 0 ? 1.9 : U.x0, U.floor, -28], [s > 0 ? U.x1 : -1.9, U.floor + 0.9, -26.4], COCKPITM);
+    box([s > 0 ? 1.5 : U.x0, U.floor + 0.9, -28], [s > 0 ? U.x1 : -1.5, U.ceil, -27.2], COCKPITM);
+  }
+  // the windscreen: the storm, rain, lightning
+  m.windscreen = screen(3.0, 0.9, (c, w, h, o = {}) => drawWindscreen(c, w, h, o), [0, U.floor + 1.55, -27.6], [-0.35, 0, 0], 384);
+  for (const x of [-0.5, 0.5]) bbox([x - 0.04, U.floor + 1.1, -27.65], [x + 0.04, U.floor + 2.0, -27.4], COCKPITM);
+  // main instrument panel, glareshield (the MCP), displays
+  box([-1.5, U.floor, -27.6], [1.5, U.floor + 0.95, -27.4], COCKPITM);
+  bbox([-1.5, U.floor + 0.95, -27.6], [1.5, U.floor + 1.0, -27.1], DARK);
+  m.mcp = screen(1.6, 0.18, (c, w, h, o = {}) => drawMcp(c, w, h, o), [0, U.floor + 1.06, -27.15], [-0.5, 0, 0], 512);
+  tag(m.mcp, 'mcp');
+  m.eicas = screen(0.42, 0.36, (c, w, h, o = {}) => drawEicas(c, w, h, o), [0, U.floor + 0.66, -27.39], [0, 0, 0], 384);
+  tag(m.eicas, 'eicas');
+  m.rmi = screen(0.34, 0.34, (c, w, h, o = {}) => drawRmi(c, w, h, o), [COCKPIT.rmi[0], U.floor + 0.66, -27.39], [0, 0, 0], 320);
+  tag(m.rmi, 'rmi');
+  // the instruments sit deep in the panel: an unseen box in front of each makes them easier to reach
+  for (const [scr, w, hh] of [[m.eicas, 0.42, 0.36], [m.rmi, 0.34, 0.34]]) { const hb = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 0.3), invisible); hb.position.z = 0.15; scr.add(hb); }
+  for (const x of [-1.15, 1.15, 0.62]) screen(0.34, 0.3, (c, w, h) => { c.fillStyle = '#05080c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#30455e'; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#2b3f58'; c.font = `600 ${h * 0.1}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText(x === 0.62 ? 'NAV DISPLAY R · NO DATA' : 'FAULT', w / 2, h / 2); }, [x, U.floor + 0.66, -27.39], [0, 0, 0], 192);
+  // the pedestal: radios, flap lever, autobrake
+  box([-0.26, U.floor, -27.3], [0.26, U.floor + 0.62, -25.4], COCKPITM);
+  m.adf = screen(0.22, 0.16, (c, w, h, o = {}) => radioFace(c, w, h, { label: 'ADF', ...o }), [-0.12, U.floor + 0.63, -26.85], [-Math.PI / 2, 0, 0], 192);
+  tag(m.adf, 'adf');
+  m.vhf = screen(0.22, 0.16, (c, w, h, o = {}) => radioFace(c, w, h, { label: 'VHF 1', ...o }), [0.12, U.floor + 0.63, -26.85], [-Math.PI / 2, 0, 0], 192);
+  tag(m.vhf, 'vhf');
+  const flapSlot = pic(0.12, 0.42, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${w * 0.22}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; [0, 1, 5, 15, 20, 25, 30].forEach((v, i) => c.fillText(String(v), w * 0.6, h * (0.1 + i * 0.13))); c.fillStyle = '#05080c'; c.fillRect(w * 0.25, h * 0.05, w * 0.12, h * 0.9); }, [0.12, U.floor + 0.625, -26.2], [-Math.PI / 2, 0, 0], 128);
+  flapSlot.userData.keep = true;
+  m.flapLever = add(new THREE.Group());
+  m.flapLever.position.set(0.1, U.floor + 0.63, -26.36);
+  const flapStick = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.02), METAL); flapStick.position.y = 0.05; m.flapLever.add(flapStick);
+  const flapKnob = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.04), M('#e6e6e6', { roughness: 0.4 })); flapKnob.position.y = 0.11; m.flapLever.add(flapKnob);
+  tag(m.flapLever, 'flaps');
+  tag(flapSlot, 'flaps');
+  m.abKnob = add(new THREE.Group());
+  m.abKnob.position.set(-0.12, U.floor + 0.64, -26.2);
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.04, 16), DARK); m.abKnob.add(knob);
+  const pointer = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.045, 0.05), M('#e6e6e6')); pointer.position.set(0, 0.005, -0.025); m.abKnob.add(pointer);
+  pic(0.16, 0.12, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${h * 0.16}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AUTOBRAKE', w / 2, h * 0.92); }, [-0.12, U.floor + 0.622, -26.2], [-Math.PI / 2, 0, 0], 128);
+  tag(m.abKnob, 'autobrake');
+  // the fuel panel overhead
+  m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.04, -26.5], [Math.PI / 2, 0, 0], 384);
+  tag(m.fuel, 'fuel');
+  bbox([-1.0, U.ceil - 0.04, -27.2], [1.0, U.ceil, -25.2], COCKPITM);
+  // the yokes and the pilots' seats
+  for (const [k, s] of [['capt', -1], ['fo', 1]]) {
+    const x = s * 0.62;
+    const seatG = add(new THREE.Group());
+    seatG.position.set(x, U.floor, -26.3);
+    const cush = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.55), M('#3a3f48', { roughness: 0.8 })); cush.position.y = 0.48; seatG.add(cush);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.12), M('#3a3f48', { roughness: 0.8 })); back.position.set(0, 0.95, 0.3); back.rotation.x = 0.12; seatG.add(back);
+    const sheep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.02), M('#efe6d6', { roughness: 1 })); sheep.position.set(0, 0.95, 0.235); sheep.rotation.x = 0.12; seatG.add(sheep);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.42, 10), METAL); post.position.y = 0.21; seatG.add(post);
+    tag(seatG, 'seat', { seat: k });
+    const yoke = add(new THREE.Group());
+    yoke.position.set(x, U.floor + 0.75, -27.0);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), DARK); col.position.y = -0.2; yoke.add(col);
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.02, 6, 16, Math.PI * 1.2), DARK); wheel.rotation.z = -0.3 * Math.PI; yoke.add(wheel);
+    if (k === 'capt') { tag(yoke, 'yoke'); m.yoke = yoke; }
+  }
+  m.approachOnYoke = pic(0.14, 0.2, (c, w, h) => drawText(c, w, h, { title: 'KESTREL ILS 26', lines: ['109.30 · 263°', '3000 FT', 'FLAPS 30 · AB 3'], size: 0.09 }), [COCKPIT.yoke[0], U.floor + 0.83, -26.97], [-0.2, 0, 0], 128);
+  m.approachOnYoke.visible = false;
+  tag(m.approachOnYoke, 'yoke');
+  // the chart table (right side) and Winnie's chart on it
+  box([1.85, U.floor + 0.8, -26.3], [U.x1, U.floor + 0.84, -24.9], M('#6b4a2a', { roughness: 0.6 }));
+  const tableHit = box([1.6, U.floor + 0.8, -26.3], [U.x1, U.floor + 1.1, -24.9], invisible, { collider: false });
+  tag(tableHit, 'chart');
+  m.chartSheet = pic(0.5, 0.42, (c, w, h) => { c.fillStyle = '#efe6cf'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(40,70,110,0.4)'; for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo((i * w) / 10, 0); c.lineTo((i * w) / 10, h); c.stroke(); c.beginPath(); c.moveTo(0, (i * h) / 10); c.lineTo(w, (i * h) / 10); c.stroke(); } c.fillStyle = '#c9b98e'; c.beginPath(); c.ellipse(w * 0.73, h * 0.76, w * 0.04, h * 0.03, 0, 0, Math.PI * 2); c.fill(); }, [2.1, U.floor + 0.845, -25.6], [-Math.PI / 2, 0, Math.PI / 2], 256);
+  m.chartSheet.visible = false;
+  tag(m.chartSheet, 'chart');
+  // the breaker chart and the registration placard on the back wall
+  const chart = pic(1.3, 0.85, drawBreakerChart, [COCKPIT.chartWall[0], U.floor + 1.2, -24.66], [0, Math.PI, 0], 1024);
+  tag(chart, 'breakerchart');
+  const placard = pic(0.5, 0.12, (c, w, h) => { c.fillStyle = '#d8dde2'; c.fillRect(0, 0, w, h); c.fillStyle = INK; c.font = `700 ${h * 0.42}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(REGISTRATION, w / 2, h * 0.42); c.font = `600 ${h * 0.2}px 'Barlow Condensed', sans-serif`; c.fillText('AIRCRAFT REGISTRATION', w / 2, h * 0.82); }, [COCKPIT.placard[0], U.floor + 1.25, -24.66], [0, Math.PI, 0], 256);
+  tag(placard, 'placard');
+
+  // ===================================================================================
+  // LOWER DECK
+  // ===================================================================================
+  const L = LOWER;
+  floor(L.x0, L.x1, L.z0, WING_BOX.z0, L.floor, HOLDFLOOR, 1.5);
+  floor(L.x0, L.x1, WING_BOX.z1, L.z1, L.floor, HOLDFLOOR, 1.5);
+  solid([L.x0, L.floor - 0.3, L.z0], [L.x1, L.floor, L.z1]);
+  for (const x of [L.x0, L.x1]) { wallZ(x, L.z0, L.z1, L.floor, L.ceil, HOLDWALL, 1.5); solid([x < 0 ? x - 0.3 : x, L.floor, L.z0], [x < 0 ? x : x + 0.3, 0, L.z1]); }
+  wallX(L.z0, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, 1); solid([L.x0, L.floor, L.z0 - 0.3], [L.x1, 0, L.z0]);
+  wallX(WING_BOX.z0, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, -1); wallX(WING_BOX.z1, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, 1);
+  solid([L.x0, L.floor, WING_BOX.z0], [L.x1, 0, WING_BOX.z1]);
+  wallX(L.z1, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, -1); solid([L.x0, L.floor, L.z1], [L.x1, 0, L.z1 + 0.3]);
+  // ribs along the holds
+  for (let z = -27; z < L.z1; z += 1.5) if (z < WING_BOX.z0 || z > WING_BOX.z1) for (const s of [-1, 1]) bbox([s * L.x1 - (s > 0 ? 0.08 : 0), L.floor, z], [s * L.x1 + (s > 0 ? 0 : 0.08), L.ceil, z + 0.06], M('#7f8892', { roughness: 0.7 }));
+  // the bay's divider into the forward hold
+  wallX(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, 1); wallX(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, 1);
+  wallX(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, -1); wallX(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, -1);
+  solid([L.x0, L.floor, -22.05], [-0.6, 0, -21.95]); solid([0.6, L.floor, -22.05], [L.x1, 0, -21.95]);
+  sign(0.9, 0.2, { text: 'E/E BAY', sub: 'AVIONICS', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -21.94], [0, 0, 0]);
+  sign(0.9, 0.2, { text: 'FWD CARGO', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -22.06], [0, Math.PI, 0]);
+
+  // ----- The avionics bay -----
+  m.breakers = pic(BREAKER_WALL.z1 - BREAKER_WALL.z0, BREAKER_WALL.y1 - BREAKER_WALL.y0, (c, w, h, o = {}) => drawBreakerWall(c, w, h, o), [BREAKER_WALL.x + 0.02, (BREAKER_WALL.y0 + BREAKER_WALL.y1) / 2, (BREAKER_WALL.z0 + BREAKER_WALL.z1) / 2], [0, Math.PI / 2, 0], 1024);
+  tag(m.breakers, 'breakers');
+  bbox([L.x0, BREAKER_WALL.y0 - 0.1, BREAKER_WALL.z0 - 0.1], [L.x0 + 0.06, BREAKER_WALL.y1 + 0.1, BREAKER_WALL.z1 + 0.1], DARK);
+  sign(0.9, 0.14, { text: 'P6 CIRCUIT BREAKERS', bg: '#2b3038', fg: AMBER, accent: null }, [L.x0 + 0.04, BREAKER_WALL.y1 + 0.2, -25.3], [0, Math.PI / 2, 0]);
+  // avionics racks (one scorched), the toolkit, the nose gear handle, the ladder
+  for (const [z0, z1] of [[-25.6, -24.2], [-24.0, -22.2]]) {
+    box([1.6, L.floor, z0], [L.x1, L.floor + 1.8, z1], DARK);
+    for (let y = L.floor + 0.15; y < L.floor + 1.7; y += 0.3) bbox([1.58, y, z0 + 0.05], [1.6, y + 0.22, z1 - 0.05], M('#3d4450', { roughness: 0.5 }));
+  }
+  bk(G.sphere, M('#1a1a1a', { roughness: 1 }), [1.58, L.floor + 1.2, -24.9], [0, 0, 0], [0.02, 0.28, 0.4]);
+  for (let i = 0; i < 6; i++) bbox([1.57, L.floor + 0.35 + i * 0.25, -23.4], [1.585, L.floor + 0.4 + i * 0.25, -23.38], glowMat(i % 2 ? '#4cff7a' : AMBER, 1.5));
+  const kit = add(new THREE.Group());
+  kit.position.set(...TOOLKIT);
+  const kitBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.32), M('#c4361a', { roughness: 0.5 })); kitBox.position.y = 0.11; kit.add(kitBox);
+  const kitLid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.02), M('#c4361a', { roughness: 0.5 })); kitLid.position.set(0, 0.36, 0.16); kitLid.rotation.x = -0.3; kit.add(kitLid);
+  for (const [x, c] of [[-0.15, '#8a929c'], [0.0, '#e0b030'], [0.15, '#8a929c']]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.22), M(c, { metalness: 0.5, roughness: 0.4 })); t.position.set(x, 0.23, -0.02); kit.add(t); }
+  tag(kit, 'toolkit');
+  // the nose gear's handle on the front wall
+  const nose = add(new THREE.Group());
+  nose.position.set(...NOSE_HANDLE);
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.06), DARK); nose.add(recess);
+  m.handles.nose = new THREE.Group(); nose.add(m.handles.nose);
+  const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8), M('#d02a1a', { roughness: 0.4 })); nh.rotation.z = Math.PI / 2; nh.position.set(0, -0.05, 0.08); m.handles.nose.add(nh);
+  const nhs = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8), METAL); nhs.rotation.x = Math.PI / 2; nhs.position.set(0, -0.05, 0.03); m.handles.nose.add(nhs);
+  pic(0.4, 0.12, (c, w, h) => drawSign(c, w, h, { text: 'NOSE GEAR ALT RELEASE', bg: '#f2c230', fg: INK, accent: null }), [0, 0.28, 0.035], [0, 0, 0], 256, { parent: nose });
+  tag(nose, 'gear', { handle: 'nose' });
+  {
+    const g = add(new THREE.Group()); g.position.set(NOSE_VIEWER[0], L.floor + 0.008, NOSE_VIEWER[2]);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 24), METAL); ring.rotation.x = -Math.PI / 2; g.add(ring);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: '#0a1420', emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
+    lens.rotation.x = -Math.PI / 2; g.add(lens);
+    m.viewers.nose = lens;
+    tag(g, 'viewer', { which: 'nose' });
+  }
+  ladder([HATCH_FWD[0], HATCH_FWD[2] - 0.45], 'fwd');
+
+  // ----- The forward hold: eight containers, Pickle -----
+  for (const [id, c] of Object.entries(CONTAINERS)) {
+    const [cx, , cz] = containerAt(id);
+    const s = c.side, inner = cx - s * 0.77, outer = cx + s * 0.78;
+    const xa = Math.min(inner, outer), xb = Math.max(inner, outer);
+    const shell = M('#c9cfd6', { roughness: 0.5, metalness: 0.3 });
+    // back, top, two ends; the door side is open (the door covers it)
+    bbox([s > 0 ? xb - 0.04 : xa, L.floor, cz - 0.76], [s > 0 ? xb : xa + 0.04, L.floor + 1.1, cz + 0.76], shell);
+    bbox([xa, L.floor + 1.58, cz - 0.76], [xb, L.floor + 1.62, cz + 0.76], shell);
+    for (const e of [-1, 1]) bbox([xa, L.floor, cz + e * 0.76 - 0.02], [xb, L.floor + 1.6, cz + e * 0.76 + 0.02], shell);
+    bbox([xa, L.floor, cz - 0.76], [xb, L.floor + 0.05, cz + 0.76], DARK);
+    solid([xa, L.floor, cz - 0.78], [xb, L.floor + 1.62, cz + 0.78]);
+    // the door: a curtain with the container's number, that rolls up
+    const door = pic(1.5, 1.55, (cc, w, h) => drawContainerDoor(cc, w, h, { id }), [inner - s * 0.01, L.floor + 0.8, cz], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);
+    const hit = box([Math.min(inner, inner - s * 0.25), L.floor, cz - 0.75], [Math.max(inner, inner - s * 0.25), L.floor + 1.6, cz + 0.75], invisible, { collider: false });
+    tag(hit, 'container', { container: id });
+    tag(door, 'container', { container: id });
+    // what's inside (seen when the door is up)
+    const inside = add(new THREE.Group());
+    inside.visible = false;
+    c.bags.forEach((b, i) => {
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42 + (i % 2) * 0.12, 0.38), b.includes('tartan') ? new THREE.MeshStandardMaterial({ map: tex(128, 128, drawTartan), roughness: 0.8 }) : M(['#3a6ad6', '#555555', '#c0392b', '#d6b23a', '#7a5a3a'][i % 5], { roughness: 0.6 }));
+      bag.position.set(cx + s * 0.15, L.floor + 0.25 + (i > 1 ? 0.55 : 0), cz - 0.4 + (i % 2) * 0.75);
+      inside.add(bag);
+      tag(bag, 'bag', { container: id, bag: b });
+    });
+    if (c.winnie) {
+      const wb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.4), new THREE.MeshStandardMaterial({ map: tex(128, 128, drawTartan), roughness: 0.8 }));
+      wb.position.set(cx + s * 0.1, L.floor + 0.28, cz + 0.02);
+      inside.add(wb);
+      const t = pic(0.12, 0.06, (cc, w, h) => drawTag(cc, w, h, { text: 'HALE', color: TANGERINE }), [cx - s * 0.18, L.floor + 0.38, cz + 0.02], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 128, { parent: inside });
+      t.userData.keep = true;
+      tag(wb, 'winniebag');
+      m.winnieBag = wb;
+    }
+    m.containers[id] = { door, inside, hit, home: door.position.y };
+  }
+  sign(1.2, 0.18, { text: 'ULD POSITIONS 11L-14R', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, -6.2], [0, Math.PI, 0]);
+  // Pickle in her crate
+  const crate = add(new THREE.Group());
+  crate.position.set(...PICKLE);
+  const crateMat = M('#d9d4ca', { roughness: 0.6 });
+  for (const [sx, sy, sz, px, py, pz] of [[0.8, 0.05, 0.6, 0, 0.025, 0], [0.8, 0.05, 0.6, 0, 0.6, 0], [0.05, 0.6, 0.6, -0.4, 0.3, 0], [0.05, 0.6, 0.6, 0.4, 0.3, 0], [0.8, 0.6, 0.05, 0, 0.3, 0.3]]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), crateMat); p.position.set(px, py, pz); crate.add(p);
+  }
+  for (let i = -3; i <= 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.55, 0.012), METAL); b.position.set(i * 0.1, 0.32, -0.3); crate.add(b); }
+  const dog = new THREE.Group();
+  const corgi = M('#e0913a', { roughness: 0.8 }), white = M('#fbf6ec', { roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.26, 6, 12), corgi); body.rotation.z = Math.PI / 2; body.position.y = 0.2; dog.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), corgi); head.position.set(-0.24, 0.3, 0); dog.add(head);
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), white); snout.position.set(-0.32, 0.27, 0); dog.add(snout);
+  for (const z of [-0.05, 0.05]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 6), corgi); ear.position.set(-0.22, 0.42, z); dog.add(ear); }
+  for (const z of [-0.035, 0.035]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), M(INK)); e.position.set(-0.32, 0.33, z); dog.add(e); }
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), white); chest.position.set(-0.15, 0.17, 0); dog.add(chest);
+  dog.rotation.y = Math.PI / 2 + 0.3;
+  crate.add(dog);
+  m.npcs.pickle = dog;
+  tag(crate, 'pickle');
+
+  // ----- The aft hold: the cargo net, the main gear handles, pallets -----
+  const net = pic(NET.z1 - NET.z0, L.ceil - L.floor, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#2b2f36'; c.lineWidth = 5; for (let x = -h; x < w; x += 36) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + h, h); c.stroke(); c.beginPath(); c.moveTo(x + h, 0); c.lineTo(x, h); c.stroke(); } c.strokeStyle = '#f2c230'; c.lineWidth = 10; c.strokeRect(0, 0, w, h); }, [NET.x, (L.floor + L.ceil) / 2, (NET.z0 + NET.z1) / 2], [0, Math.PI / 2, 0], 512);
+  net.material = new THREE.MeshBasicMaterial({ map: net.userData.tex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  solid([NET.x - 0.06, L.floor, NET.z0], [NET.x + 0.06, 0, NET.z1]);
+  for (const [k, at] of Object.entries(GEAR_HANDLES)) {
+    const g = add(new THREE.Group()); g.position.set(at[0], at[1], at[2]);
+    const recessH = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.06), DARK); g.add(recessH);
+    m.handles[k] = new THREE.Group(); g.add(m.handles[k]);
+    const hnd = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8), M('#d02a1a', { roughness: 0.4 })); hnd.rotation.z = Math.PI / 2; hnd.position.set(0, -0.05, 0.08); m.handles[k].add(hnd);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8), METAL); sh.rotation.x = Math.PI / 2; sh.position.set(0, -0.05, 0.03); m.handles[k].add(sh);
+    pic(0.42, 0.12, (c, w, h) => drawSign(c, w, h, { text: `${k.toUpperCase()} MAIN GEAR ALT RELEASE`, bg: '#f2c230', fg: INK, accent: null }), [0, 0.28, 0.035], [0, 0, 0], 256, { parent: g });
+    tag(g, 'gear', { handle: k });
+  }
+  for (const [xa, xb, za, zb] of [[-2.4, -0.4, 15.5, 19.6], [0.4, 2.4, 16.5, 19.6], [-2.4, -1.2, 12.5, 14.2]]) {
+    box([xa, L.floor, za], [xb, L.floor + 1.3, zb], M('#8a6a4a', { roughness: 0.8 }));
+    bbox([xa - 0.01, L.floor + 0.6, za - 0.01], [xb + 0.01, L.floor + 0.66, zb + 0.01], M('#2a2f37'));
+  }
+  sign(1.1, 0.18, { text: 'AFT CARGO · MAIN GEAR BAY FWD', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, WING_BOX.z1 + 0.02], [0, 0, 0]);
+  ladder([HATCH_AFT[0], HATCH_AFT[2] - 0.35], 'aft');
+
+  // ----- The things you carry -----
+  m.items.card = itemMesh(new THREE.BoxGeometry(0.085, 0.006, 0.055), glowMat('#ffffff', 1.1), 'card');
+  m.items.thandle = (() => {
+    const g = new THREE.Group();
+    const s1 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.24, 8), METAL); s1.rotation.x = Math.PI / 2; g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 8), TANGM); s2.rotation.z = Math.PI / 2; s2.position.z = 0.12; g.add(s2);
+    add(g); tag(g, 'item', { item: 'thandle' }); return g;
+  })();
+  m.items.chartcase = itemMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 12), M('#6b4a2a', { roughness: 0.6 }), 'chartcase');
+  m.items.chartcase.rotation.z = Math.PI / 2;
+  m.items.approach = itemMesh(new THREE.BoxGeometry(0.21, 0.01, 0.3), M('#f4f0e6', { roughness: 0.8 }), 'approach');
+  function itemMesh(geo, mat, id) {
+    const o = add(new THREE.Mesh(geo, mat));
+    tag(o, 'item', { item: id });
+    return o;
+  }
+
+  // ===================================================================================
+  // Builders
+  // ===================================================================================
+  function ladder([x, z], which) {
+    const g = add(new THREE.Group());
+    g.position.set(x, L.floor, z);
+    for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.4, 0.04), M('#f2c230', { roughness: 0.5 })); r.position.set(s * 0.22, 1.2, 0); g.add(r); }
+    for (let y = 0.25; y < 2.4; y += 0.3) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.44, 6), METAL); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); g.add(r); }
+    // an unseen board between the rails, so your aim can't slip through the rungs
+    const aimBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.3, 0.1), invisible); aimBox.position.y = 1.15; g.add(aimBox);
+    tag(g, 'ladder-up', { which });
+  }
+  // a standing blob (Mags)
+  function npc({ at, color, ry = 0, h = 1.5, scarf = null }) {
+    const g = add(new THREE.Group());
+    g.position.set(at[0], at[1], at[2]); g.rotation.y = ry;
+    const r = 0.27;
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 18), M(color, { roughness: 0.55 })); b.position.y = h / 2; g.add(b);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), M(INK)); e.position.set(s * 0.09, h - 0.32, -r * 0.95); e.scale.z = 0.5; g.add(e); }
+    if (scarf) {
+      const sc = new THREE.Mesh(new THREE.TorusGeometry(r + 0.01, 0.035, 8, 24), M(scarf, { roughness: 0.8 })); sc.rotation.x = Math.PI / 2; sc.position.y = h - 0.55; g.add(sc);
+      const knot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), M(scarf, { roughness: 0.8 })); knot.position.set(0.08, h - 0.62, -r); knot.rotation.z = 0.4; g.add(knot);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.01), M('#e0b85a', { metalness: 0.6, roughness: 0.3 })); wing.position.set(-0.12, h - 0.72, -r * 0.9); g.add(wing);
+    }
+    return g;
+  }
+  // a seated blob with details (Winnie, Theo)
+  function blobGroup({ color, h = 0.8, r = 0.22, seatY = 0.5, ry = 0, cardigan = null, bun = null, glasses = false, pajamas = false }) {
+    const g = new THREE.Group(); g.rotation.y = ry;
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 18), M(color, { roughness: 0.55 })); b.position.y = seatY + h / 2; g.add(b);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), M(INK)); e.position.set(s * 0.07, seatY + h - 0.14, -r * 0.95); e.scale.z = 0.5; g.add(e); }
+    if (cardigan) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.015, r + 0.03, h * 0.45, 18, 1, true), M(cardigan, { roughness: 0.95, side: THREE.DoubleSide })); c.position.y = seatY + h * 0.3; g.add(c); }
+    if (bun) { const bn = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), M(bun, { roughness: 0.9 })); bn.position.set(0, seatY + h + 0.02, 0.06); g.add(bn); }
+    if (glasses) for (const s of [-1, 1]) { const gl = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 14), M('#c9a24a', { metalness: 0.7, roughness: 0.3 })); gl.position.set(s * 0.07, seatY + h - 0.14, -r - 0.005); g.add(gl); }
+    if (pajamas) for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.TorusGeometry(r + 0.004, 0.012, 6, 20), M('#ffd86b', { roughness: 0.8 })); st.rotation.x = Math.PI / 2; st.position.y = seatY + 0.12 + i * 0.12; g.add(st); }
+    return g;
+  }
+  // a pilot asleep in a bunk, on oxygen, under a blanket
+  function pilotLying(color) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.9, 8, 16), M(color, { roughness: 0.6 })); b.rotation.x = Math.PI / 2; b.position.set(0, 0.2, 0.3); g.add(b);
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 1.2), M('#3a5a8a', { roughness: 0.95 })); blanket.position.set(0, 0.36, 0.55); g.add(blanket);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.3), M('#f4f0e6', { roughness: 0.95 })); pillow.position.set(0, 0.06, -0.55); g.add(pillow);
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#f2c230', { roughness: 0.4, transparent: true, opacity: 0.85 }));
+    mask.rotation.x = -Math.PI / 2; mask.position.set(0, 0.28, -0.42); g.add(mask);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 6), M('#e6f0ff', { roughness: 0.3 })); tube.rotation.z = Math.PI / 2.3; tube.position.set(0.25, 0.25, -0.5); g.add(tube);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.006, 4, 10, Math.PI), M(INK)); e.position.set(s * 0.07, 0.36, -0.36); e.rotation.x = -Math.PI / 2; g.add(e); }
+    return g;
+  }
+  function makeZz() {
+    const t = tex(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(200,220,255,0.9)'; c.font = `700 ${h * 0.5}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('z', w * 0.35, h * 0.65); c.font = `700 ${h * 0.35}px 'Barlow Condensed', sans-serif`; c.fillText('z', w * 0.7, h * 0.3); });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+    return o;
+  }
+  function radioFace(c, w, h, { label = '', value = '', dark = false } = {}) {
+    c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#9fb0c4'; c.font = `700 ${h * 0.16}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(label, w * 0.06, h * 0.06);
+    c.fillStyle = '#05080c'; c.fillRect(w * 0.06, h * 0.32, w * 0.88, h * 0.38);
+    c.fillStyle = dark ? '#3a3220' : AMBER; c.font = `700 ${h * 0.3}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(dark ? '' : value, w / 2, h * 0.52);
+    for (const x of [0.2, 0.8]) { c.fillStyle = '#0c0f13'; c.beginPath(); c.arc(w * x, h * 0.86, h * 0.09, 0, Math.PI * 2); c.fill(); }
+  }
+
+  // ----- Bake the seats, passengers and panes -----
+  for (const [mat, geos] of baked) {
+    const geo = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!geo) continue;
+    const one = new THREE.Mesh(geo, mat);
+    one.raycast = () => {};
+    one.userData.baked = geos.length;
+    root.add(one);
+  }
+
+  const keep = [interactables, m];
+  root.traverse((o) => { if (o.userData.keep) keep.push(o); });
+  mergeStatic(root, keep);
+  return { root, interactables, m };
+}
+
+// Where each carried thing rests in each of its places (the client puts the meshes there)
+export const ITEM_SPOTS = {
+  toolkit: [TOOLKIT[0], TOOLKIT[1] + 0.25, TOOLKIT[2] - 0.02],
+  aft: [HATCH_AFT[0], 0.2, HATCH_AFT[2]],
+  bag: (() => { const [x, y, z] = containerAt(WINNIE_BAG); return [x - 0.1, y + 0.56, z + 0.02]; })(),
+  table: [2.1, UPPER.floor + 0.9, -25.6],
+  flightbag: [FLIGHT_BAG[0], FLIGHT_BAG[1] + 0.4, FLIGHT_BAG[2]],
+  yoke: [COCKPIT.yoke[0], UPPER.floor + 0.83, -26.97],
+  reader: [0.75, 0.95, HATCH_FWD[2] - 0.56],
+};

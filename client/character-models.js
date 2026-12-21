@@ -304,6 +304,30 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Jet Cabin: a red-eye passenger (sheet-cabin.png). A smooth satin blob in their own color, a
+  // fleecy neck pillow in a pastel, and a navy sleep mask pushed up on the forehead (with little
+  // stitched lashes on it)
+  cabin(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 24), mat(color, { roughness: 0.5 }), rig, [0, CENTER, 0]);
+    const pastels = ['#ffc7a8', '#b8dcff', '#bfe8c9', '#f6d9ff', '#fff0a8'];
+    const pick = pastels[[...String(color)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % pastels.length];
+    const arc = Math.PI * 1.55;
+    mesh(new THREE.TorusGeometry(RADIUS, 0.085, 12, 28, arc), mat(pick, { roughness: 0.95 }), rig, [0, NECK_Y - 0.02, 0], [Math.PI / 2, 0, Math.PI / 2 - arc / 2]); // the gap at the front
+    const navy = mat('#1e3557', { roughness: 0.6 });
+    mesh(new THREE.TorusGeometry(RADIUS - 0.004, 0.014, 6, 32), navy, rig, [0, TOP + 0.05, 0], [Math.PI / 2 + 0.12, 0, 0]);
+    mesh(new THREE.BoxGeometry(0.3, 0.09, 0.05), navy, rig, [0, TOP + 0.07, frontZ(TOP + 0.07, 0.96)], [0.35, 0, 0]);
+    const white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    for (const sx of [-1, 1]) {
+      const lash = mesh(new THREE.TorusGeometry(0.03, 0.006, 4, 10, Math.PI), white, rig, [sx * 0.07, TOP + 0.06, frontZ(TOP + 0.06, 0.96) + FRONT * 0.03], [0.35, 0, Math.PI]);
+      lash.castShadow = false;
+    }
+    const ink = new THREE.MeshBasicMaterial({ color: '#18202c' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.034, 12, 8), ink, rig, [sx * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    const mouth = mesh(sphere(0.04, 12, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1.2, 0.6, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
