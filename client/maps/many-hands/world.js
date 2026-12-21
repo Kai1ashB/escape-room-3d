@@ -578,6 +578,11 @@ export function buildWorld() {
   }
 
   // ----- The monkeys and their nooks -----
+  const TOWER_NOOKS = {
+    pip: [-17.45, 3.0, 0.65], // the step below Pip's
+    ringtail: [-17.45, 2.1, 3.45], // the landing's open side
+    sleepy: [-12.0, 0.6, 4.55], // the step below Sleepy's
+  };
   for (const [id, mk] of Object.entries(MONKEYS)) {
     const g = monkey(id);
     g.position.set(...mk.at);
@@ -590,7 +595,10 @@ export function buildWorld() {
     // the nook: a little pile of their favorite things beside them
     const nook = new THREE.Group();
     const along = new THREE.Vector3(Math.cos(g.rotation.y), 0, -Math.sin(g.rotation.y)).multiplyScalar(0.55);
-    nook.position.set(mk.at[0] + along.x, mk.at[1], mk.at[2] + along.z);
+    // (on the tower's stairs a nook beside its monkey would sink into the next step or the
+    // wall, so those three sit on open stone just below their monkey, where you can see them)
+    const spot = TOWER_NOOKS[id] ?? [mk.at[0] + along.x, mk.at[1], mk.at[2] + along.z];
+    nook.position.set(...spot);
     stash(nook, mk.wants);
     add(nook);
     tag(nook, 'nook', { monkey: id });

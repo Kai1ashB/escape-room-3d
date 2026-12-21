@@ -58,6 +58,7 @@ export function createMap(ctx) {
   let waterShow = null; // { start, result, open } the last time the spring ran
   let rainOn = false;
   let shakeT = 0, parrotT = 0;
+  let gateSliding = false, gateT = 0;
   const loops = [];
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
@@ -194,7 +195,18 @@ export function createMap(ctx) {
     m.river.material.map.offset.y = (t * 0.02) % 1;
     m.dust.rotation.y = t * 0.03; m.dust.position.y = Math.sin(t * 0.4) * 0.05;
     if (!p) return;
-    for (const d of m.gateDoors) d.position.x = damp(d.position.x, d.userData.x0 + (p.gate ? d.userData.side * 1.55 : 0), 1.2, dt);
+    let gateGap = 0;
+    for (const d of m.gateDoors) {
+      const want = d.userData.x0 + (p.gate ? d.userData.side * 1.55 : 0);
+      d.position.x = damp(d.position.x, want, 1.2, dt);
+      gateGap = Math.max(gateGap, Math.abs(want - d.position.x));
+    }
+    // the doors are solid: while they slide, the way through follows them (a few times a second,
+    // and once more when they've stopped), not just the moment the gate was set
+    if (gateGap > 0.003 || gateSliding) {
+      gateSliding = gateGap > 0.003;
+      if ((gateT += dt) > 0.25 || !gateSliding) { gateT = 0; ctx.emit?.('colliders-changed'); }
+    }
     m.giftBox.position.y = damp(m.giftBox.position.y, p.council ? 0.78 : 0.3, 1, dt);
     m.lid.position.x = damp(m.lid.position.x, p.council ? 0.9 : 0, 1.5, dt);
     m.tableTop.rotation.y = damp(m.tableTop.rotation.y, p.council ? Math.PI * 2 : 0, 0.8, dt);
@@ -293,7 +305,7 @@ export function createMap(ctx) {
       case 'key': return 'E · The east wall\'s carvings';
       case 'gate': return p.gate ? 'The gate stands open' : 'E · The gate\'s dials: three pairs of stone hands';
       case 'monkey': return monkeyPrompt(u.monkey, held);
-      case 'nook': return `E · ${cap(mkName(u.monkey))}'s nook`;
+      case 'nook': { const n = cap(mkName(u.monkey)); return `E · ${n}${n.endsWith('s') ? "'" : "'s"} nook`; }
       case 'tree': return p.items.mango === null ? 'E · Shake the mango tree' : 'The mango tree';
       case 'parrots': return held === 'whistle' ? 'E · Blow the clay whistle' : 'The parrot wall: a racket of parrots';
       case 'windlass': return p.bucket ? 'The dry well · the bucket is up' : 'E · Wind up the well bucket';
@@ -495,7 +507,7 @@ export function createMap(ctx) {
             g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, hh - 8);
             g.beginPath(); g.moveTo(14, hh / 2); g.lineTo(w - 14, hh / 2); g.stroke();
             drawHand(g, w / 2, hh * 0.27, 80, d[0]); drawHand(g, w / 2, hh * 0.75, 80, d[1]);
-          }, 'max-width:110px;box-shadow:none');
+          }, 'max-width:100px;max-height:30vh;width:auto;box-shadow:none'); // (short screens: the pairs shrink to fit)
           const ctl = (k, label) => h('div', { style: 'display:flex;gap:4px;justify-content:center;align-items:center' },
             btn('−', () => { d[k] = (d[k] + 4) % 5; play('mh-clack', null, { volume: 0.2, rate: 1.5 }); drawIt(); }),
             h('small', { textContent: label }),
@@ -506,7 +518,7 @@ export function createMap(ctx) {
       drawIt();
       b.append(h('p', { class: 'note', textContent: note }), row,
         btn('Push the stones home', () => submit(dials.map((d) => [...d])).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 600); }), 'primary'));
-    }, { wide: count > 3 });
+    }, { wide: count >= 3 }); // all the pairs in one row, so the button stays on screen
   }
   function openTable() {
     play('mh-rustle', null, { volume: 0.15 });
