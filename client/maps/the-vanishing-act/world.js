@@ -292,17 +292,97 @@ export function buildWorld() {
   light('#ffc98a', 3, 4, [0, 2.1, -5.1], 'comp');
 
   // ---------- The props room ----------
-  // racks of props along the south wall: hoops, top hats, swords that bend, a dove-free dovecote
-  box([PROPS.x0 + 0.5, 0, PROPS.z1 - 0.6], [PROPS.x0 + 4.5, 1.9, PROPS.z1 - 0.15], M.lacquer);
-  for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.24, 0.018, 8, 32), M.gold, [PROPS.x0 + 0.9 + i * 0.12, 1.25, PROPS.z1 - 0.7], [0, 0.2 * i, 0]);
-  for (let i = 0; i < 3; i++) {
-    const hx = PROPS.x0 + 2.4 + i * 0.6;
-    at(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 16), M.black, [hx, 2.02, PROPS.z1 - 0.38]);
-    at(new THREE.CylinderGeometry(0.2, 0.2, 0.015, 20), M.black, [hx, 1.91, PROPS.z1 - 0.38]);
+  // the props cabinet along the south wall: an open lacquer cabinet in four bays (linking rings and
+  // scarves, top hats and wands, a sword stand under a crystal ball, juggling clubs and hatboxes),
+  // with a rabbit peeking out of a hat on top. No two faces share a plane, so nothing flickers.
+  {
+    const X0 = PROPS.x0 + 0.5, X1 = PROPS.x0 + 4.5, ZF = PROPS.z1 - 0.6, ZB = PROPS.z1 - 0.15, T = 0.04, H = 1.9;
+    const steel = std('#c8c8cc', { metalness: 0.6, roughness: 0.35 });
+    const glass = std('#bcd8e8', { metalness: 0.1, roughness: 0.08, emissive: '#2a4a5a', emissiveIntensity: 0.35 });
+    const wood = std('#5a3c24', { roughness: 0.75 });
+    box([X0, 0, ZF], [X1, H + 0.08, ZB], M.invisible, { shadow: false }); // solid to walk into
+    deco([X0 + T, 0.08, ZB - 0.03], [X1 - T, H, ZB], M.lacquer); // back
+    for (const [x0, x1] of [[X0, X0 + T], [X1 - T, X1]]) deco([x0, 0, ZF], [x1, H, ZB], M.lacquer); // sides
+    deco([X0 + T, 0, ZF + 0.02], [X1 - T, 0.08, ZB - 0.03], M.lacquer); // plinth, set back a touch
+    deco([X0 - 0.01, H, ZF - 0.01], [X1 + 0.01, H + 0.04, ZB], M.lacquer); // top
+    deco([X0 - 0.04, H + 0.04, ZF - 0.04], [X1 + 0.04, H + 0.08, ZB], M.gold); // cornice
+    const DIV = [X0 + 1, X0 + 2, X0 + 3];
+    for (const dx of DIV) deco([dx - 0.015, 0.08, ZF + 0.02], [dx + 0.015, H, ZB - 0.03], M.lacquer);
+    const bays = [[X0 + T, DIV[0] - 0.015], [DIV[0] + 0.015, DIV[1] - 0.015], [DIV[1] + 0.015, DIV[2] - 0.015], [DIV[2] + 0.015, X1 - T]];
+    const mid = (b) => (bays[b][0] + bays[b][1]) / 2;
+    const ZM = (ZF + ZB) / 2;
+    const shelf = (b, y) => {
+      deco([bays[b][0], y, ZF + 0.02], [bays[b][1], y + 0.03, ZB - 0.03], wood);
+      deco([bays[b][0], y - 0.005, ZF], [bays[b][1], y + 0.035, ZF + 0.02], M.gold, false); // gold lip
+    };
+    for (let b = 0; b < 4; b++) { shelf(b, 1.3); if (b !== 2) shelf(b, 0.7); }
+    const S1 = 1.33, S0 = 0.73, FL = 0.08; // shelf tops and the plinth
+    const hat = (x, y, z, s = 1) => {
+      at(new THREE.CylinderGeometry(0.15 * s, 0.15 * s, 0.012, 24), M.black, [x, y + 0.006, z]);
+      at(new THREE.CylinderGeometry(0.085 * s, 0.09 * s, 0.17 * s, 20), M.black, [x, y + 0.012 + 0.085 * s, z]);
+      at(new THREE.CylinderGeometry(0.0915 * s, 0.0915 * s, 0.025 * s, 20), M.velvet, [x, y + 0.03 * s, z]);
+    };
+    // bay 1: linking rings on a peg, a stack of silk scarves, a striped hatbox
+    at(new THREE.CylinderGeometry(0.012, 0.012, 0.25, 8), M.gold, [mid(0), 1.75, ZB - 0.15], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 3; i++) at(new THREE.TorusGeometry(0.17, 0.012, 8, 32), M.gold, [mid(0) + (i - 1) * 0.09, 1.57 - Math.abs(i - 1) * 0.04, ZM], [0, (i - 1) * 0.5, 0]);
+    ['#d84a6a', '#e8b84a', '#4a9ad8', '#6ac87a', IVORY].forEach((c, i) => {
+      at(new THREE.BoxGeometry(0.34 - i * 0.02, 0.03, 0.24), std(c, { roughness: 1 }), [mid(0) + (i % 2 ? 0.02 : -0.02), S0 + 0.015 + i * 0.03, ZM], [0, (i % 3 - 1) * 0.12, 0]);
+    });
+    for (const [y, c] of [[FL, GARNET], [FL + 0.2, IVORY]]) at(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 24), std(c, { roughness: 0.8 }), [mid(0), y + 0.1, ZM]);
+    at(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 24), M.gold, [mid(0), FL + 0.385, ZM]);
+    // bay 2: three top hats, wands, decks of cards
+    for (let i = 0; i < 3; i++) hat(mid(1) + (i - 1) * 0.3, S1, ZM);
+    for (let i = 0; i < 4; i++) {
+      at(new THREE.CylinderGeometry(0.01, 0.01, 0.38, 8), M.black, [mid(1) - 0.05, S0 + 0.012 + i * 0.022, ZF + 0.12 + i * 0.05], [0, 0, Math.PI / 2 + 0.05 * (i - 1.5)]);
+      for (const s of [-1, 1]) at(new THREE.CylinderGeometry(0.0105, 0.0105, 0.05, 8), M.ivory, [mid(1) - 0.05 + s * 0.17, S0 + 0.012 + i * 0.022, ZF + 0.12 + i * 0.05], [0, 0, Math.PI / 2]);
+    }
+    at(new THREE.BoxGeometry(0.42, 0.06, 0.1), M.velvet, [mid(1), S0 + 0.03, ZB - 0.12]);
+    for (let i = 0; i < 6; i++) at(new THREE.BoxGeometry(0.065, 0.09, 0.025), std([GARNET, ONYX, JADE][i % 3], { roughness: 0.6 }), [mid(1) - 0.3 + i * 0.12, FL + 0.045, ZM + 0.05], [0, (i % 2 ? 0.15 : -0.1), 0]);
+    // bay 3: a sword stand on the floor, a crystal ball on a gold stand above
+    at(new THREE.BoxGeometry(0.8, 0.06, 0.2), M.gold, [mid(2), FL + 0.03, ZM]);
+    for (let i = 0; i < 4; i++) {
+      const sx = mid(2) - 0.27 + i * 0.18, tilt = (i - 1.5) * 0.05;
+      const sw = add(new THREE.Group()); sw.position.set(sx, FL + 0.06, ZM); sw.rotation.z = tilt;
+      at(new THREE.BoxGeometry(0.03, 0.82, 0.006), steel, [0, 0.41, 0], null, sw);
+      at(new THREE.BoxGeometry(0.16, 0.025, 0.03), M.gold, [0, 0.83, 0], null, sw);
+      at(new THREE.CylinderGeometry(0.014, 0.014, 0.14, 8), M.black, [0, 0.91, 0], null, sw);
+      at(new THREE.SphereGeometry(0.025, 12, 8), M.gold, [0, 0.99, 0], null, sw);
+    }
+    at(new THREE.CylinderGeometry(0.06, 0.1, 0.08, 20), M.gold, [mid(2), S1 + 0.04, ZM]);
+    at(new THREE.SphereGeometry(0.15, 32, 20), glass, [mid(2), S1 + 0.08 + 0.13, ZM]);
+    // bay 4: juggling clubs, a little drum, a pile of hatboxes
+    for (let i = 0; i < 3; i++) {
+      const cl = add(new THREE.Group()); cl.position.set(mid(3) - 0.2 + i * 0.2, S1, ZM); cl.rotation.z = (i - 1) * 0.15;
+      const c = std(['#e8b84a', '#d84a6a', '#4a9ad8'][i], { roughness: 0.4 });
+      at(new THREE.CylinderGeometry(0.012, 0.045, 0.2, 14), c, [0, 0.2, 0], null, cl);
+      at(new THREE.SphereGeometry(0.045, 14, 10), c, [0, 0.3, 0], null, cl);
+      at(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8), M.ivory, [0, 0.05, 0], null, cl);
+      at(new THREE.SphereGeometry(0.02, 10, 8), M.ivory, [0, 0.01, 0], null, cl);
+    }
+    at(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 24), M.velvet, [mid(3), S0 + 0.08, ZM]);
+    for (const y of [S0 + 0.008, S0 + 0.152]) at(new THREE.CylinderGeometry(0.165, 0.165, 0.016, 24), M.gold, [mid(3), y, ZM]);
+    at(new THREE.CylinderGeometry(0.155, 0.155, 0.003, 24), M.ivory, [mid(3), S0 + 0.1615, ZM]);
+    [[0.18, 0.22, JADE], [0.15, 0.18, IVORY], [0.12, 0.14, GARNET]].reduce((y, [r, h, c], i) => {
+      at(new THREE.CylinderGeometry(r, r, h, 24), std(c, { roughness: 0.8 }), [mid(3) + (i - 1) * 0.03, y + h / 2, ZM]);
+      at(new THREE.CylinderGeometry(r + 0.006, r + 0.006, 0.03, 24), M.gold, [mid(3) + (i - 1) * 0.03, y + h - 0.015, ZM]);
+      return y + h + 0.002;
+    }, FL);
+    // on top: a top hat with a white rabbit peeking out
+    const tx = (X0 + X1) / 2, ty = H + 0.08;
+    hat(tx, ty, ZM + 0.02, 1.2);
+    const fur = std('#f4f1ea', { roughness: 0.9 }), pink = std('#f0a8b8', { roughness: 0.9 });
+    at(new THREE.SphereGeometry(0.07, 16, 12), fur, [tx, ty + 0.235, ZM + 0.02]);
+    for (const s of [-1, 1]) {
+      const ear = at(new THREE.SphereGeometry(0.03, 12, 10), fur, [tx + s * 0.035, ty + 0.34, ZM + 0.02], [0, 0, -s * 0.2]);
+      ear.scale.set(1, 3, 0.6);
+      const inner = at(new THREE.SphereGeometry(0.018, 10, 8), pink, [tx + s * 0.036, ty + 0.34, ZM + 0.005], [0, 0, -s * 0.2]);
+      inner.scale.set(1, 3, 0.4);
+      at(new THREE.SphereGeometry(0.009, 8, 6), M.black, [tx + s * 0.025, ty + 0.25, ZM - 0.045]);
+    }
+    at(new THREE.SphereGeometry(0.01, 8, 6), pink, [tx, ty + 0.225, ZM - 0.05]);
+    const rack = box([X0, 0.1, ZF - 0.02], [X1, H, ZF], M.invisible, { collider: false, shadow: false });
+    tag(rack, 'props');
   }
-  for (let i = 0; i < 4; i++) at(new THREE.BoxGeometry(0.02, 0.9, 0.05), std('#c8c8cc', { metalness: 0.8, roughness: 0.25 }), [PROPS.x0 + 2.5 + i * 0.35, 0.95, PROPS.z1 - 0.7], [0, 0, 0.12 * (i - 1.5)]);
-  const rack = box([PROPS.x0 + 0.5, 0, PROPS.z1 - 0.9], [PROPS.x0 + 4.5, 0.05, PROPS.z1 - 0.62], M.invisible, { collider: false, shadow: false });
-  tag(rack, 'props');
   // a tall dovecote with nobody home
   box([-6.2, 0, 3.0], [-5.4, 1.6, 3.7], M.ivory);
   for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) at(new THREE.CircleGeometry(0.1, 16), M.black, [-5.95 + k * 0.32, 0.9 + r * 0.4, 2.99], [0, Math.PI, 0]);
