@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { on, emit } from './events.js';
 import { createBody, stepBody, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
+import { setCeilingRoot, clearCeilings, ceilingAbove } from './ceiling.js';
 import './movement.css';
 
 const SPRINT_FOV_KICK = 5; // degrees
@@ -44,9 +45,9 @@ function refreshColliders() {
   colliders.length = 0;
   colliders.push(...(map.bounds ?? []), ...sceneColliders(map.root));
 }
-on('map-changed', ({ map: m }) => { map = m; refreshColliders(); });
+on('map-changed', ({ map: m }) => { map = m; setCeilingRoot(m?.root ?? null); refreshColliders(); });
 on('state', refreshColliders);
-on('colliders-changed', refreshColliders);
+on('colliders-changed', () => { clearCeilings(); refreshColliders(); });
 
 on('game-enter', ({ camera: cam, others, map: m }) => {
   inRoom = true;
@@ -54,12 +55,13 @@ on('game-enter', ({ camera: cam, others, map: m }) => {
   camera = cam;
   baseFov ??= camera.fov;
   map = m;
+  setCeilingRoot(m?.root ?? null);
   refreshColliders();
   // The room sends eye positions; the body tracks its feet
   body = createBody([camera.position.x, camera.position.y - STAND_EYE, camera.position.z]);
   addEventListener('beforeunload', confirmLeave);
   if (DEBUG) {
-    Object.assign((window.__game ??= {}), { camera, others, movement: body, colliders, on });
+    Object.assign((window.__game ??= {}), { camera, others, movement: body, colliders, on, ceilingAbove });
   }
 });
 
@@ -163,11 +165,15 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
     const len = Math.hypot(mx, mz);
     if (len > 0) { mx /= len; mz /= len; }
 
+    // Whatever is drawn overhead stops your head, collider or not (never below where it is now)
+    const [bx, by, bz] = body.pos;
+    const ceil = Math.max(ceilingAbove(bx, bz, by + 1.2), by + body.height + 0.001);
+    const solid = Number.isFinite(ceil) ? [...colliders, { min: [bx - 0.28, ceil, bz - 0.28], max: [bx + 0.28, ceil + 0.5, bz + 0.28] }] : colliders;
     const events = stepBody(body, {
       move: [mx, mz],
       sprint: has('ShiftLeft', 'ShiftRight'),
       crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),
-    }, dt, colliders);
+    }, dt, solid);
     for (const { type, ...detail } of events) emit(type, detail);
 
     cam.position.set(body.pos[0], body.pos[1] + eyeHeight(body), body.pos[2]);

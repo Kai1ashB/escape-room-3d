@@ -58,7 +58,9 @@ export function mergeStatic(root, keep) {
     one.raycast = () => {};
     one.userData.merged = list.length;
     root.add(one);
+    const m0 = list[0].material, seeThrough = Boolean(m0.transparent || m0.side === THREE.DoubleSide || m0.alphaTest > 0);
     for (const o of list) {
+      o.userData.seeThrough = seeThrough; // for the third-person camera, which only sees these stand-ins
       o.material = UNSEEN;
       o.castShadow = false;
       o.userData.blocksAim = true;

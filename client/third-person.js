@@ -5,12 +5,14 @@
 // Your own character is drawn there too (in first person you never see yourself).
 import * as THREE from 'three';
 import { solidBoxes } from './movement-browser.js';
+import { ceilingAbove } from './ceiling.js';
 
 const BACK = 2.7; // meters behind the eyes
 const UP = 0.45; // and above them
 const SIDE = 0.62; // and to the right, so you don't block the crosshair
 const MARGIN = 0.18; // kept clear of walls
 const FAR = 8; // furthest aim point
+const CEIL_GAP = 0.15; // kept below whatever is drawn overhead
 
 export const view = {
   mode: localStorage.getItem('view.mode') === 'third' ? 'third' : 'first',
@@ -45,11 +47,23 @@ function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return fals
 function hitMeshes(raycaster, root, solidOnly) {
   for (const h of raycaster.intersectObject(root, true)) {
     const o = h.object, mat = Array.isArray(o.material) ? o.material[0] : o.material;
-    if (!o.isMesh || mat?.visible === false || !shown(o)) continue;
-    if (solidOnly && (mat?.transparent || mat?.side === THREE.DoubleSide || mat?.alphaTest > 0)) continue;
+    const standIn = o.userData.blocksAim && o.userData.merged === undefined; // drawn by a merged mesh
+    if (!o.isMesh || (mat?.visible === false && !standIn) || !shown(o)) continue;
+    if (solidOnly && (standIn ? o.userData.seeThrough : (mat?.transparent || mat?.side === THREE.DoubleSide || mat?.alphaTest > 0))) continue;
     return h.distance;
   }
   return Infinity;
+}
+
+// The lowest ceiling over a leg of the camera's path (from `from` along `dir` for `len`)
+const probe = new THREE.Vector3();
+function lowestOver(from, dir, len) {
+  let low = Infinity;
+  for (let t = 0; t <= len + 1e-6; t += Math.max(0.25, len / 8)) {
+    probe.copy(from).addScaledVector(dir, t);
+    low = Math.min(low, ceilingAbove(probe.x, probe.z, from.y - 0.05, 0.1));
+  }
+  return low;
 }
 
 export function createThirdPerson(camera) {
@@ -85,6 +99,7 @@ export function createThirdPerson(camera) {
       dir.copy(offset).divideScalar(leg);
       let stop = hitBoxes(camera.position, dir, leg + MARGIN, boxes);
       if (root) { raycaster.set(camera.position, dir); raycaster.far = leg + MARGIN; stop = Math.min(stop, hitMeshes(raycaster, root, true)); }
+      if (dir.y > 0) leg = Math.min(leg, (lowestOver(camera.position, dir, leg) - CEIL_GAP - camera.position.y) / dir.y); // nor up through a ceiling
       leg = Math.max(0, Math.min(leg, stop - MARGIN));
       shoulder.copy(camera.position).addScaledVector(dir, leg);
       dir.copy(fwd).negate();
@@ -93,6 +108,7 @@ export function createThirdPerson(camera) {
       raycaster.far = FAR;
       let room = back - MARGIN;
       if (dir.y < 0) room = Math.min(room, (shoulder.y - 0.15) / -dir.y); // nor below the ground
+      if (dir.y > 0) room = Math.min(room, (lowestOver(shoulder, dir, BACK) - CEIL_GAP - shoulder.y) / dir.y); // nor above the ceiling
       room = Math.max(0, Math.min(BACK, room));
       pull = room < pull ? room : THREE.MathUtils.damp(pull, room, 4, dt);
       this.distance = pull;
