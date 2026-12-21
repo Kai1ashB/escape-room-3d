@@ -329,7 +329,7 @@ export function buildWorld() {
       at(new THREE.BoxGeometry(0.34 - i * 0.02, 0.03, 0.24), std(c, { roughness: 1 }), [mid(0) + (i % 2 ? 0.02 : -0.02), S0 + 0.015 + i * 0.03, ZM], [0, (i % 3 - 1) * 0.12, 0]);
     });
     for (const [y, c] of [[FL, GARNET], [FL + 0.2, IVORY]]) at(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 24), std(c, { roughness: 0.8 }), [mid(0), y + 0.1, ZM]);
-    at(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 24), M.gold, [mid(0), FL + 0.385, ZM]);
+    at(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 24), M.gold, [mid(0), FL + 0.389, ZM]);
     // bay 2: three top hats, wands, decks of cards
     for (let i = 0; i < 3; i++) hat(mid(1) + (i - 1) * 0.3, S1, ZM);
     for (let i = 0; i < 4; i++) {
@@ -360,12 +360,12 @@ export function buildWorld() {
       at(new THREE.SphereGeometry(0.02, 10, 8), M.ivory, [0, 0.01, 0], null, cl);
     }
     at(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 24), M.velvet, [mid(3), S0 + 0.08, ZM]);
-    for (const y of [S0 + 0.008, S0 + 0.152]) at(new THREE.CylinderGeometry(0.165, 0.165, 0.016, 24), M.gold, [mid(3), y, ZM]);
-    at(new THREE.CylinderGeometry(0.155, 0.155, 0.003, 24), M.ivory, [mid(3), S0 + 0.1615, ZM]);
+    for (const y of [S0 + 0.008, S0 + 0.156]) at(new THREE.CylinderGeometry(0.165, 0.165, 0.016, 24), M.gold, [mid(3), y, ZM]);
+    at(new THREE.CylinderGeometry(0.155, 0.155, 0.003, 24), M.ivory, [mid(3), S0 + 0.1655, ZM]);
     [[0.18, 0.22, JADE], [0.15, 0.18, IVORY], [0.12, 0.14, GARNET]].reduce((y, [r, h, c], i) => {
       at(new THREE.CylinderGeometry(r, r, h, 24), std(c, { roughness: 0.8 }), [mid(3) + (i - 1) * 0.03, y + h / 2, ZM]);
-      at(new THREE.CylinderGeometry(r + 0.006, r + 0.006, 0.03, 24), M.gold, [mid(3) + (i - 1) * 0.03, y + h - 0.015, ZM]);
-      return y + h + 0.002;
+      at(new THREE.CylinderGeometry(r + 0.006, r + 0.006, 0.03, 24), M.gold, [mid(3) + (i - 1) * 0.03, y + h - 0.011, ZM]);
+      return y + h + 0.005;
     }, FL);
     // on top: a top hat with a white rabbit peeking out
     const tx = (X0 + X1) / 2, ty = H + 0.08;
