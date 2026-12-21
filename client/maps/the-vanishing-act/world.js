@@ -297,12 +297,20 @@ export function buildWorld() {
   const cote = box([-6.25, 0, 2.95], [-5.35, 1.65, 3.0], M.invisible, { collider: false, shadow: false });
   tag(cote, 'dovecote');
   // the shelf with Henri's code book
-  box([PROPS.x0 + 0.1, 0, -3.4], [PROPS.x0 + 0.5, 2.2, -1.0], M.lacquer);
-  for (const y of [0.6, 1.2, 1.8]) deco([PROPS.x0 + 0.1, y, -3.4], [PROPS.x0 + 0.62, y + 0.04, -1.0], M.gold);
-  const book = at(new THREE.BoxGeometry(0.2, 0.05, 0.28), std(GARNET, { roughness: 0.6 }), [PROPS.x0 + 0.48, 1.265, -2.2], [0, 0.2, 0]);
+  // an open bookcase: back, sides and top in lacquer, gold shelves between the sides (no two faces
+  // share a plane, so nothing flickers)
+  {
+    const X0 = PROPS.x0 + 0.1, X1 = PROPS.x0 + 0.62, Z0 = -3.4, Z1 = -1.0, T = 0.04;
+    box([X0, 0, Z0], [X1, 2.2, Z1], M.invisible, { shadow: false }); // solid to walk into
+    deco([X0, 0, Z0 + T], [X0 + T, 2.16, Z1 - T], M.lacquer); // back
+    for (const [z0, z1] of [[Z0, Z0 + T], [Z1 - T, Z1]]) deco([X0, 0, z0], [X1, 2.2, z1], M.lacquer); // sides
+    deco([X0, 2.16, Z0 + T], [X1, 2.2, Z1 - T], M.lacquer); // top
+    for (const y of [0.06, 0.6, 1.2, 1.8]) deco([X0 + T, y, Z0 + T], [X1 - 0.005, y + 0.04, Z1 - T], M.gold);
+  }
+  const book = at(new THREE.BoxGeometry(0.2, 0.05, 0.28), std(GARNET, { roughness: 0.6 }), [PROPS.x0 + 0.44, 1.266, -2.2], [0, 0.2, 0]);
   tag(book, 'codebook');
-  sign(0.7, 0.22, { lines: ['MIND-READING ACT'], font: 'Poiret One' }, [PROPS.x0 + WT / 2 + 0.012, 2.05, -2.2], Math.PI / 2, 384);
-  for (let i = 0; i < 5; i++) at(new THREE.BoxGeometry(0.16, 0.22, 0.05), std([JADE, GARNET, IVORY, ONYX, '#6b4a2e'][i], { roughness: 0.5 }), [PROPS.x0 + 0.42, 0.72, -3.1 + i * 0.12]);
+  sign(0.7, 0.22, { lines: ['MIND-READING ACT'], font: 'Poiret One' }, [PROPS.x0 + WT / 2 + 0.012, 2.45, -2.2], Math.PI / 2, 384);
+  for (let i = 0; i < 5; i++) at(new THREE.BoxGeometry(0.16, 0.22, 0.05), std([JADE, GARNET, IVORY, ONYX, '#6b4a2e'][i], { roughness: 0.5 }), [PROPS.x0 + 0.4, 0.751, -3.1 + i * 0.12]);
   // the card table: a round green-baize table, the spilled deck and Mirabel's notes
   at(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 28), std('#21543f', { roughness: 0.9 }), [TABLE[0], 0.76, TABLE[2]]);
   at(new THREE.CylinderGeometry(0.62, 0.62, 0.03, 28), M.gold, [TABLE[0], 0.735, TABLE[2]]);
