@@ -236,7 +236,8 @@ export function buildScene(container) {
     const isFlat = look === 'blueprint';
     // The Woodblock look (design/style-explore/sheets/sheet-woodblock.png): exact printed
     // colors (no tone mapping) and no glow, but it keeps its light and shadows
-    const print = look === 'woodblock';
+    // Comic Pop (design/maps/14-kapow.md) prints the same way: flat ink colors, no glow
+    const print = look === 'woodblock' || look === 'comic';
     flat.noGlow = print;
     // The Clay look (design/maps/07-small-hours.md): tone mapping that keeps candy colors
     // candy-colored (ACES turns pinks orange), plus contact shadows and a miniature blur

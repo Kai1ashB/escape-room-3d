@@ -1,0 +1,177 @@
+/* Comic Pop: a comic book come to life (design/style-explore/sheets/sheet-comic.png,
+   design/maps/14-kapow.md). Cards are comic panels: white paper, a thick ink border and a hard
+   drop shadow, halftone dots behind; headings in Bangers, text in Comic Neue; toasts are speech
+   bubbles; buttons are chunky stickers. main.js sets body[data-look] to the map's look (info.look
+   in each map's rules.js). The Sunset Lo-fi variables are redefined first, so feature modules
+   (voice, audio, characters) follow. */
+body[data-look='comic'] {
+  --cm-cream: #fffdf4; --cm-white: #ffffff; --cm-mint: #8fd8ff; --cm-sea: #2f80ff; --cm-deep: #ff4d4d; --cm-navy: #111111;
+  --cm-red: #ff4d4d; --cm-butter: #ffd93b; --cm-coral: #ff9f1c;
+  --plum: #ff4d4d; --plum-deep: #111111; --pink: #ff4d4d; --peach: #ff9f1c; --gold: #ffd93b;
+  --mint: #2f80ff; --lilac: #8fd8ff; --fog: #111111; --muted: rgba(17, 17, 17, 0.68);
+  --glass: rgba(251, 250, 245, 0.97); --glass-strong: #ffffff; --line: rgba(17, 17, 17, 0.3); --danger: #ff4d4d;
+  --sunset: #ff4d4d; --title: Bangers, sans-serif; --ink: #111111;
+  --cm-dots: radial-gradient(circle, rgba(17,17,17,0.22) 1.6px, transparent 2px) 0 0 / 9px 9px;
+  background: var(--cm-cream); color: var(--cm-navy); font: 500 16px 'Comic Neue', sans-serif;
+}
+body[data-look='comic'] b, body[data-look='comic'] strong { font-weight: 700; color: var(--cm-deep); }
+
+/* ---------- Controls ---------- */
+body[data-look='comic'] button {
+  font: 600 15px/1.25 'Comic Neue', sans-serif; letter-spacing: 0; text-transform: none;
+  padding: 10px 18px; margin: 4px; color: var(--cm-navy); background: #fff;
+  border: 3px solid var(--cm-navy); border-radius: 999px; filter: none; box-shadow: 0 4px 0 var(--cm-navy);
+}
+body[data-look='comic'] button:hover { background: #fff6c8; }
+body[data-look='comic'] button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cm-navy); }
+body[data-look='comic'] button:focus-visible { outline: 3px solid var(--cm-red); outline-offset: 3px; }
+body[data-look='comic'] button:disabled { opacity: 0.45; }
+body[data-look='comic'] button.primary { background: linear-gradient(90deg, var(--cm-red) 0 50%, #ff6a6a 50%); color: #fff; }
+body[data-look='comic'] button.ghost { background: linear-gradient(90deg, var(--cm-sea) 0 50%, #5a9cff 50%); color: #fff; }
+body[data-look='comic'] button.danger { background: transparent; color: var(--cm-red); box-shadow: none; border-style: dashed; border-color: var(--cm-red); }
+body[data-look='comic'] input[type='text'], body[data-look='comic'] input:not([type]), body[data-look='comic'] input[type='number'] {
+  font: 600 17px Bangers, sans-serif; letter-spacing: 1px; padding: 9px 14px; margin: 4px; background: #fff; border: 3px solid var(--cm-navy); border-radius: 999px;
+  color: var(--cm-navy); outline: none; box-shadow: none;
+}
+body[data-look='comic'] input::placeholder { color: rgba(17, 17, 17, 0.4); }
+body[data-look='comic'] input[type='range'], body[data-look='comic'] input[type='checkbox'] { accent-color: var(--cm-red); }
+
+/* ---------- Menus and panels: a chart on a clipboard ---------- */
+body[data-look='comic'] .screen { background: rgba(255, 253, 244, 0.4); }
+body[data-look='comic'] .panel, body[data-look='comic'] .glass {
+  position: relative; background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(47, 128, 255, 0.16) 27px 28px), var(--cm-white);
+  border: 3px solid var(--cm-navy); border-top: 16px solid var(--cm-sea); border-radius: 18px;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 8px 8px 0 rgba(17, 17, 17, 0.35);
+}
+body[data-look='comic'] .panel::before { content: ''; position: absolute; top: -26px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%);
+  border-radius: 10px 10px 6px 6px; border: 3px solid var(--cm-navy); background: linear-gradient(#f4f6f7, #b9c3c7); }
+body[data-look='comic'] .panel { padding: 30px 30px 26px; gap: 10px; }
+body[data-look='comic'] .panel > * { max-width: 100%; }
+body[data-look='comic'] .panel h2 { font: 400 38px/1.05 Bangers, sans-serif; text-align: left; color: var(--cm-deep); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='comic'] .panel h2::after { content: ''; display: block; height: 18px; width: 70%; margin-top: 4px; background: var(--cm-dots); border: 2px solid #111; background-color: #ffd93b; }
+body[data-look='comic'] .field, body[data-look='comic'] .check { font-size: 15px; color: var(--cm-navy); }
+body[data-look='comic'] .note { font-size: 13px; color: var(--muted); }
+body[data-look='comic'] .status { font: 600 14px 'Comic Neue', sans-serif; color: var(--cm-deep); }
+body[data-look='comic'] .divider { font: 600 13px Bangers, sans-serif; letter-spacing: 4px; color: var(--cm-red); }
+body[data-look='comic'] .divider::before, body[data-look='comic'] .divider::after { background: rgba(255, 77, 77, 0.5); }
+body[data-look='comic'] .panel::-webkit-scrollbar-thumb { background: var(--cm-sea); }
+body[data-look='comic'] .seg { border: 3px solid var(--cm-navy); border-radius: 999px; padding: 2px; background: #fff; }
+body[data-look='comic'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; box-shadow: none; border: none; }
+body[data-look='comic'] .seg button[aria-checked='true'] { background: var(--cm-sea); color: #fff; }
+
+/* Lobby */
+body[data-look='comic'] #lobby { background: linear-gradient(90deg, rgba(255, 253, 244, 0.9), rgba(255, 253, 244, 0) 60%); }
+body[data-look='comic'] .title-mark { align-self: flex-end; width: 70px; height: 70px; margin-bottom: 10px; border-radius: 50%; background: #fff; border: 3px solid var(--cm-navy);
+  box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 10px var(--cm-red); position: relative; }
+body[data-look='comic'] .title-mark::before, body[data-look='comic'] .title-mark::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--cm-red); border-radius: 3px; }
+body[data-look='comic'] .title-mark::before { width: 32px; height: 11px; }
+body[data-look='comic'] .title-mark::after { width: 11px; height: 32px; }
+body[data-look='comic'] .game-title { font: 400 44px/1.02 Bangers, sans-serif; color: var(--cm-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: anywhere; }
+body[data-look='comic'] .game-title::after { content: ''; display: block; height: 20px; margin-top: 6px; background: var(--cm-dots); border: 2px solid #111; background-color: #ffd93b; }
+body[data-look='comic'] .byline { font: 600 14px Bangers, sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--cm-red); margin-top: 0; }
+body[data-look='comic'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='comic'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='comic'] .maps-card-title { font: 400 24px/32px Bangers, sans-serif; color: var(--cm-deep); }
+body[data-look='comic'] .map-list::-webkit-scrollbar-thumb { background: var(--cm-sea); }
+body[data-look='comic'] .map-row { margin: 0; padding: 0 14px; border: 2px solid rgba(17, 17, 17, 0.25); border-radius: 14px; background: #fff; box-shadow: none; color: var(--cm-navy); }
+body[data-look='comic'] .map-row:hover, body[data-look='comic'] .map-row.shown { background: #fff6c8; border-color: var(--cm-sea); }
+body[data-look='comic'] .map-row[aria-selected='true'] { border-color: var(--cm-navy); box-shadow: inset 6px 0 0 var(--cm-red), 0 3px 0 var(--cm-navy); }
+body[data-look='comic'] .map-row[aria-selected='true'] .map-row-name { color: var(--cm-red); }
+body[data-look='comic'] .map-row-name { font: 400 15px/1.45 Bangers, sans-serif; color: var(--cm-navy); }
+body[data-look='comic'] .map-row-look { font: 600 12px/1.25 Bangers, sans-serif; text-transform: uppercase; letter-spacing: 2px; color: var(--cm-red); }
+body[data-look='comic'] .map-row-meta { font: 500 13px/1.25 'Comic Neue', sans-serif; color: var(--muted); }
+body[data-look='comic'] .map-detail b { font: 400 22px/1.2 Bangers, sans-serif; color: var(--cm-deep); }
+body[data-look='comic'] .map-detail small, body[data-look='comic'] .map-blurb { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* Keypad */
+body[data-look='comic'] #keypad-display { border-radius: 12px; border: 3px solid var(--cm-navy); background: #111111; color: #ffd93b; font: 600 28px Bangers, sans-serif; letter-spacing: 8px; }
+body[data-look='comic'] #keypad-display.error { color: #ff8a80; }
+body[data-look='comic'] .keys button { font: 600 20px Bangers, sans-serif; margin: 0; border-radius: 50%; }
+body[data-look='comic'] .keys button[data-key='enter'] { background: var(--cm-red); color: #fff; border-radius: 999px; }
+
+/* ---------- HUD ---------- */
+body[data-look='comic'] .chip { background: #fff; border: 2px solid var(--cm-navy); border-radius: 10px; box-shadow: 0 3px 0 rgba(17, 17, 17, 0.6); color: var(--cm-navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='comic'] #room-label { position: relative; padding: 4px 14px 4px 34px; font: 600 14px Bangers, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+body[data-look='comic'] #room-label::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; display: grid; place-items: center; background: var(--cm-red); color: #fff; font: 700 20px 'Comic Neue', sans-serif; border-radius: 8px 0 0 8px; }
+body[data-look='comic'] #players { font-size: 14px; }
+body[data-look='comic'] #players small { color: var(--muted); }
+body[data-look='comic'] #crosshair, body[data-look='comic'] #crosshair.target { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: none; border-radius: 0; background:
+  linear-gradient(var(--cm-red), var(--cm-red)) center / 14px 4px no-repeat, linear-gradient(var(--cm-red), var(--cm-red)) center / 4px 14px no-repeat; opacity: 0.85; transition: transform 0.1s; }
+body[data-look='comic'] #crosshair.target { transform: scale(1.4); opacity: 1; }
+body[data-look='comic'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 500 15px 'Comic Neue', sans-serif; color: var(--cm-navy); border-radius: 999px; }
+body[data-look='comic'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 Bangers, sans-serif; color: var(--cm-deep); background: #fff; border: 3px solid var(--cm-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cm-navy); position: relative; }
+body[data-look='comic'] #toast::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 38px; display: grid; place-items: center; background: var(--cm-red); color: #fff; font: 700 24px 'Comic Neue', sans-serif; border-radius: 999px 0 0 999px; }
+body[data-look='comic'] #map-status { padding: 6px 18px; font: 600 14px Bangers, sans-serif; letter-spacing: 2px; color: #fff; background: var(--cm-deep); border: 2px solid var(--cm-navy); border-radius: 999px; box-shadow: 0 3px 0 var(--cm-navy); }
+body[data-look='comic'] #holding { padding: 4px 14px; font-size: 14px; }
+body[data-look='comic'] #help { padding: 4px 14px; font-size: 13px; border-radius: 999px; }
+body[data-look='comic'] #fps { font: 600 13px Bangers, sans-serif; }
+body[data-look='comic'] kbd, body[data-look='comic'] #holding kbd, body[data-look='comic'] #help kbd {
+  font: 600 0.85em 'Comic Neue', sans-serif; padding: 0 6px; border: none; border-radius: 6px; background: var(--cm-deep); color: #fff; box-shadow: none;
+}
+body[data-look='comic'] #chat-log { font-size: 15px; text-shadow: none; }
+body[data-look='comic'] #chat-log .line { background: #fff; border: 2px solid var(--cm-navy); border-radius: 999px; color: var(--cm-navy); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='comic'] .map-panel h2 { font-size: 30px; }
+body[data-look='comic'] #panel-body .paper { border-radius: 4px; background: #fffdf4; color: #111111; border: 1px solid rgba(17, 17, 17, 0.25);
+  font: 500 16px/1.55 'Comic Neue', sans-serif; box-shadow: 0 3px 10px rgba(17, 17, 17, 0.2); white-space: pre-wrap; }
+body[data-look='comic'] #panel-body .screen-text { padding: 14px 16px; background: #fff6c8; color: #2a2a2a; border: 2px solid var(--cm-navy); border-radius: 8px;
+  font: 500 15px/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; box-shadow: inset 0 0 0 6px #ffd93b; }
+body[data-look='comic'] #panel-body .big { font: 400 30px Bangers, sans-serif; color: var(--cm-deep); }
+body[data-look='comic'] #panel-body .list button { text-align: left; font: 600 15px 'Comic Neue', sans-serif; border-radius: 14px; }
+body[data-look='comic'] #panel-body .list button small { font: 500 13px 'Comic Neue', sans-serif; color: var(--muted); margin-top: 2px; }
+body[data-look='comic'] #panel-body .list button.on { background: var(--cm-sea); color: #fff; }
+body[data-look='comic'] #panel-body .dial { font: 600 30px Bangers, sans-serif; color: var(--cm-navy); background: #fff; border: 3px solid var(--cm-navy); border-radius: 12px; }
+body[data-look='comic'] #panel-body canvas { border-radius: 8px; box-shadow: 0 0 0 3px var(--cm-navy), 6px 6px 0 rgba(17, 17, 17, 0.35) !important; }
+
+/* End card */
+body[data-look='comic'] .end-panel h2 { font-size: 42px; }
+body[data-look='comic'] #end-body { color: var(--cm-navy); font-size: 16px; }
+body[data-look='comic'] #end-body .stat { font: 400 42px Bangers, sans-serif; color: var(--cm-red); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='comic'] .char-body { border-radius: 14px; border: 2px solid transparent; background: #fff; box-shadow: none; }
+body[data-look='comic'] .char-swatch:hover .char-body { background: #fff6c8; }
+body[data-look='comic'] .char-swatch input:checked + .char-body { border-color: var(--cm-navy); background: #fff6c8; box-shadow: inset 0 -5px 0 var(--char-color), 0 3px 0 var(--cm-navy); }
+body[data-look='comic'] .char-style { border-radius: 14px; background: #fff; border: 2px solid rgba(17, 17, 17, 0.3); box-shadow: none; }
+body[data-look='comic'] .char-name, body[data-look='comic'] .char-slot, body[data-look='comic'] .char-legend, body[data-look='comic'] .char-tagline { font-size: 13px; }
+body[data-look='comic'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='comic'] .vc-self { font: 600 12px 'Comic Neue', sans-serif; background: var(--cm-butter); color: var(--cm-navy); border: 2px solid var(--cm-navy); border-radius: 999px; box-shadow: none; }
+body[data-look='comic'] .vc-buttons button { font-size: 12px; padding: 6px 4px; }
+body[data-look='comic'] #emote-bar { border-radius: 18px; }
+body[data-look='comic'] #room-label, body[data-look='comic'] #pause-code, body[data-look='comic'] #invite-code { max-width: calc(100vw - 32px); overflow-wrap: anywhere; white-space: normal; }
+body[data-look='comic'] #room-label { max-width: 40vw; }
+
+
+/* Comic touches: halftone behind menus, a starburst title mark, speech-bubble toasts */
+body[data-look='comic'] { background: radial-gradient(circle, rgba(47, 128, 255, 0.16) 2px, transparent 2.5px) 0 0 / 14px 14px, #8fd8ff; }
+body[data-look='comic'] .panel, body[data-look='comic'] .glass { border: 4px solid #111; border-top: 4px solid #111; border-radius: 4px; box-shadow: 8px 8px 0 #111; background: #fffdf4; }
+body[data-look='comic'] .panel::before { display: none; }
+body[data-look='comic'] .panel h2 { letter-spacing: 1px; color: #ff4d4d; -webkit-text-stroke: 1px #111; text-shadow: 3px 3px 0 #111; }
+body[data-look='comic'] .panel h2::after { height: 10px; width: 50%; }
+body[data-look='comic'] button { border-radius: 6px; font-weight: 700; box-shadow: 4px 4px 0 #111; }
+body[data-look='comic'] button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #111; }
+body[data-look='comic'] button.primary { background: #ffd93b; color: #111; }
+body[data-look='comic'] button.ghost { background: #2f80ff; color: #fff; }
+body[data-look='comic'] .title-mark { width: 84px; height: 84px; border: none; border-radius: 0; background: #ffd93b; box-shadow: none;
+  clip-path: polygon(50% 0, 61% 30%, 95% 20%, 72% 47%, 100% 70%, 64% 68%, 58% 100%, 42% 72%, 10% 92%, 28% 62%, 0 40%, 34% 36%, 22% 6%); }
+body[data-look='comic'] .title-mark::before, body[data-look='comic'] .title-mark::after { display: none; }
+body[data-look='comic'] .game-title { letter-spacing: 1px; color: #ffd93b; -webkit-text-stroke: 2px #111; text-shadow: 4px 4px 0 #111; }
+body[data-look='comic'] .game-title::after { height: 10px; }
+body[data-look='comic'] #toast { padding: 10px 22px; border-radius: 26px; border: 3px solid #111; box-shadow: 5px 5px 0 #111; font: 700 17px/1.35 'Comic Neue', sans-serif; color: #111; }
+body[data-look='comic'] #toast::before { content: ''; left: 34px; top: auto; bottom: -16px; width: 22px; height: 16px; background: #111; border-radius: 0; clip-path: polygon(0 0, 100% 0, 10% 100%); }
+body[data-look='comic'] #map-status { background: #ffd93b; color: #111; font: 400 18px Bangers, sans-serif; letter-spacing: 2px; border: 3px solid #111; border-radius: 2px; box-shadow: 4px 4px 0 #111; }
+body[data-look='comic'] #room-label::before { content: '!'; background: #ff4d4d; font: 400 18px Bangers, sans-serif; border-radius: 6px 0 0 6px; }
+body[data-look='comic'] #panel-body .paper { font: 700 17px/1.5 'Comic Neue', sans-serif; border: 3px solid #111; border-radius: 2px; box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.85); }
+body[data-look='comic'] #panel-body .screen-text { font: 700 16px/1.45 'Comic Neue', sans-serif; border-radius: 22px; box-shadow: 4px 4px 0 #111; }
+body[data-look='comic'] #panel-body canvas { border-radius: 0; box-shadow: 0 0 0 3px #111, 5px 5px 0 #111 !important; }
+body[data-look='comic'] #end-body .stat { font: 400 54px Bangers, sans-serif; color: #ff4d4d; -webkit-text-stroke: 1px #111; text-shadow: 3px 3px 0 #111; }
+
+/* Kapow!: the elevator's letter wheels, the silent manual */
+body[data-look='comic'] .kp-dial { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+body[data-look='comic'] .kp-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+body[data-look='comic'] .kp-wheel button { margin: 0; padding: 2px 12px; font-size: 13px; box-shadow: 2px 2px 0 #111; }
+body[data-look='comic'] .kp-letter { width: 54px; height: 64px; display: grid; place-items: center; font: 400 44px Bangers, sans-serif; background: #fff; border: 3px solid #111; cursor: pointer; }
+body[data-look='comic'] .kp-wheel.on .kp-letter { background: #ffd93b; box-shadow: 4px 4px 0 #111; }
+body[data-look='comic'] .kp-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+body[data-look='comic'] .kp-strip canvas { width: 100%; height: auto; max-height: 26vh; object-fit: contain; }

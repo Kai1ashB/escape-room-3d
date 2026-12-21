@@ -477,7 +477,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(2.0, 0.1, 0.72), M.vinyl, [0, 0.05, 0], null, et);
   at(new THREE.BoxGeometry(1.9, 0.005, 0.5), std('#ffffff', { roughness: 1 }), [0, 0.103, 0], null, et);
   tag(et, 'examtable');
-  // the surgery kit on a little trolley: scissors, forceps, needle and thread, a bandage roll
+  // the surgery kit on a little cart: scissors, forceps, needle and thread, a bandage roll
   box([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3], M.chrome);
   const kit = add(new THREE.Group()); kit.position.set(EXAM_TABLE[0] + 1.7, 0.86, EXAM_TABLE[2]);
   at(new THREE.BoxGeometry(0.55, 0.02, 0.45), std('#d6dde0', { metalness: 0.3, roughness: 0.3 }), [0, 0, 0], null, kit);

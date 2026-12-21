@@ -38,6 +38,7 @@ const LOADERS = {
   'many-hands': () => import('./many-hands/client.js'),
   songlight: () => import('./songlight/client.js'),
   'vital-signs': () => import('./vital-signs/client.js'),
+  kapow: () => import('./kapow/client.js'),
 };
 
 export async function loadMap(id, ctx) {

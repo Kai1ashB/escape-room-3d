@@ -15,6 +15,7 @@ import * as vanishingAct from './the-vanishing-act/rules.js';
 import * as manyHands from './many-hands/rules.js';
 import * as songlight from './songlight/rules.js';
 import * as vitalSigns from './vital-signs/rules.js';
+import * as kapow from './kapow/rules.js';
 
 // The lobby lists them in this order: the Practice Room first, then the maps.
 export const MAPS = Object.freeze({
@@ -32,6 +33,7 @@ export const MAPS = Object.freeze({
   'many-hands': manyHands,
   songlight,
   'vital-signs': vitalSigns,
+  kapow,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';
