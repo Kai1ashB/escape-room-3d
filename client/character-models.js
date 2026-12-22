@@ -349,6 +349,29 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Corner Supermarket: the opening crew at Tuttle's Megamart (design/maps/17-aisle-nine.md). A
+  // smooth blob in the shop's green apron, its bib and straps, a white name badge and a paper cap
+  // with a green band; the player's own color shows at the sides, the back and the head
+  market(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 28), mat(color, { roughness: 0.75 }), rig, [0, CENTER, 0]);
+    const green = new THREE.MeshStandardMaterial({ color: '#1f9d55', roughness: 0.9, side: THREE.DoubleSide }), dark = mat('#14703c', { roughness: 0.9 }), white = mat('#ebe7db', { roughness: 0.9 });
+    // cylinder angles start at +z and turn toward +x: the front of the figure is FRONT * z
+    const mid = FRONT > 0 ? 0 : Math.PI, wrapAt = (r, h, y, wide, m) => mesh(new THREE.CylinderGeometry(r, r, h, 30, 1, true, mid - wide / 2, wide), m, rig, [0, y, 0]);
+    wrapAt(RADIUS + 0.014, 0.5, 0.52, 3.5, green); // the skirt
+    wrapAt(RADIUS + 0.014, 0.3, 0.92, 1.5, green); // the bib
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.018, RADIUS + 0.018, 0.05, 30, 1, true), new THREE.MeshStandardMaterial({ color: '#14703c', roughness: 0.9, side: THREE.DoubleSide }), rig, [0, 0.76, 0]); // the tie
+    wrapAt(RADIUS + 0.02, 0.15, 0.5, 0.8, new THREE.MeshStandardMaterial({ color: '#188048', roughness: 0.9, side: THREE.DoubleSide })); // the pocket
+    mesh(new THREE.BoxGeometry(0.15, 0.065, 0.014), white, rig, [0.11, 0.97, frontZ(0.97, 1.0) + FRONT * -0.008], [0, FRONT * 0.34, 0]);
+    mesh(new THREE.BoxGeometry(0.1, 0.012, 0.014), dark, rig, [0.112, 0.97, frontZ(0.97, 1.0) + FRONT * -0.004], [0, FRONT * 0.34, 0]);
+    mesh(new THREE.CylinderGeometry(0.2, 0.185, 0.1, 28), white, rig, [0, TOP + 0.0, 0]);
+    mesh(new THREE.CylinderGeometry(0.189, 0.189, 0.035, 28), mat('#1f9d55', { roughness: 0.9 }), rig, [0, TOP - 0.035, 0]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#1d2430' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.036, 14, 10), ink, rig, [sx * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    const mouth = mesh(sphere(0.04, 12, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1.2, 0.6, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

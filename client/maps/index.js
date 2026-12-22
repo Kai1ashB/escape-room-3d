@@ -18,6 +18,7 @@ import * as vitalSigns from './vital-signs/rules.js';
 import * as kapow from './kapow/rules.js';
 import * as redEye from './red-eye/rules.js';
 import * as trayTablesUp from './tray-tables-up/rules.js';
+import * as aisleNine from './aisle-nine/rules.js';
 
 // The lobby lists them in this order: the Practice Room first, then the maps.
 export const MAPS = Object.freeze({
@@ -38,6 +39,7 @@ export const MAPS = Object.freeze({
   kapow,
   'red-eye': redEye,
   'tray-tables-up': trayTablesUp,
+  'aisle-nine': aisleNine,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

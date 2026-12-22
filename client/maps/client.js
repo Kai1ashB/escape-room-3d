@@ -17,7 +17,7 @@
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic' or 'cabin'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew' or 'market'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -41,6 +41,7 @@ const LOADERS = {
   kapow: () => import('./kapow/client.js'),
   'red-eye': () => import('./red-eye/client.js'),
   'tray-tables-up': () => import('./tray-tables-up/client.js'),
+  'aisle-nine': () => import('./aisle-nine/client.js'),
 };
 
 export async function loadMap(id, ctx) {
