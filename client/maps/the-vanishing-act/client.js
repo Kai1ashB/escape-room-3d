@@ -177,6 +177,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
+  let turned = 0; // the revolve's angle, counting whole turns
   let t = 0;
   function update(dt, s) {
     t += dt;
@@ -195,11 +196,13 @@ export function createMap(ctx) {
       if (parts.some((o) => !o.userData.collider)) { door.updateMatrixWorld(true); softSolids(parts, changed); }
     }
     m.drawer.position.z = damp(m.drawer.position.z, (m.drawer.userData.z0 ??= m.drawer.position.z) - (p.drawer ? 0.3 : 0), 4, dt);
-    // the gearwheel and the revolve turn to the angle the host says
-    const target = (p.revolve * Math.PI) / 180;
-    m.gear.rotation.x = damp(m.gear.rotation.x, target, 3, dt);
+    // the gearwheel and the revolve turn to the angle the host says, the short way round (345 to 0 is
+    // one step, not a whole turn back); the wheel turns so that number comes up under the pointer
+    turned += ((((p.revolve - turned) % 360) + 540) % 360) - 180;
+    const target = (turned * Math.PI) / 180;
+    m.gear.rotation.x = damp(m.gear.rotation.x, -target, 3, dt);
     m.revolve.rotation.y = damp(m.revolve.rotation.y, -target, 2, dt);
-    m.crank.rotation.x = damp(m.crank.rotation.x, target * 4, 4, dt);
+    m.crank.rotation.x = damp(m.crank.rotation.x, -target * 4, 4, dt);
     // the trunks' doors shut while someone's inside
     for (const tk of Object.keys(TRUNKS)) {
       m.trunks[tk].rotation.y = damp(m.trunks[tk].rotation.y, p.trunks[tk] ? 0 : -1.9, 5, dt);
