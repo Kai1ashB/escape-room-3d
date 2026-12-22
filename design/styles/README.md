@@ -1,0 +1,63 @@
+# Styles
+
+Every look we've explored, in two folders. Open a folder to see the pictures.
+
+- [`unused/`](unused/): **7 styles with no map yet**
+- [`used/`](used/): **17 styles that already have a map**
+
+When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
+
+## Not used yet
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="unused/gaslight-alchemy.png"><img src="unused/gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>1886 parlor and secret potion lab</td>
+<td width="33%" valign="top"><a href="unused/illuminated-page.png"><img src="unused/illuminated-page.png" width="260" alt="Illuminated Page"></a><br><b>Illuminated Page</b><br>inside a medieval manuscript</td>
+<td width="33%" valign="top"><a href="unused/starry-tilework.png"><img src="unused/starry-tilework.png" width="260" alt="Starry Tilework"></a><br><b>Starry Tilework</b><br>1420 star-tile observatory</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="unused/neon-rain.png"><img src="unused/neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>2088 night market in the rain</td>
+<td width="33%" valign="top"><a href="unused/quiet-orbit.png"><img src="unused/quiet-orbit.png" width="260" alt="Quiet Orbit"></a><br><b>Quiet Orbit</b><br>2049 space station</td>
+<td width="33%" valign="top"><a href="unused/high-noon-letterpress.png"><img src="unused/high-noon-letterpress.png" width="260" alt="High Noon Letterpress"></a><br><b>High Noon Letterpress</b><br>1880s desert railroad town</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="unused/atomic-lounge.png"><img src="unused/atomic-lounge.png" width="260" alt="Atomic Lounge"></a><br><b>Atomic Lounge</b><br>retro space-age (mostly used up by Atomic Clinic)</td>
+</tr>
+</table>
+
+## Used in a map
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="used/sunset-lo-fi.png"><img src="used/sunset-lo-fi.png" width="260" alt="Sunset Lo-fi"></a><br><b>Sunset Lo-fi</b><br>Golden Hour, Practice Room</td>
+<td width="33%" valign="top"><a href="used/pixel-retrotech.png"><img src="used/pixel-retrotech.png" width="260" alt="Pixel Retrotech"></a><br><b>Pixel Retrotech</b><br>Player Two</td>
+<td width="33%" valign="top"><a href="used/blueprint-workshop.png"><img src="used/blueprint-workshop.png" width="260" alt="Blueprint Workshop"></a><br><b>Blueprint Workshop</b><br>Drawn In</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/papercraft-diorama.png"><img src="used/papercraft-diorama.png" width="260" alt="Papercraft Diorama"></a><br><b>Papercraft Diorama</b><br>Paper Moon</td>
+<td width="33%" valign="top"><a href="used/rustic-cabin.png"><img src="used/rustic-cabin.png" width="260" alt="Rustic Cabin"></a><br><b>Rustic Cabin</b><br>Hollow Pine</td>
+<td width="33%" valign="top"><a href="used/ukiyo-e-woodblock.png"><img src="used/ukiyo-e-woodblock.png" width="260" alt="Ukiyo-e Woodblock"></a><br><b>Ukiyo-e Woodblock</b><br>Ink & Tide</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/candy-clay-toybox.png"><img src="used/candy-clay-toybox.png" width="260" alt="Candy Clay Toybox"></a><br><b>Candy Clay Toybox</b><br>Small Hours</td>
+<td width="33%" valign="top"><a href="used/nouveau-glass.png"><img src="used/nouveau-glass.png" width="260" alt="Nouveau Glass"></a><br><b>Nouveau Glass</b><br>Nightbloom</td>
+<td width="33%" valign="top"><a href="used/film-noir.png"><img src="used/film-noir.png" width="260" alt="Film Noir"></a><br><b>Film Noir</b><br>Dead Heat</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/art-deco-gilt.png"><img src="used/art-deco-gilt.png" width="260" alt="Art Deco Gilt"></a><br><b>Art Deco Gilt</b><br>The Vanishing Act</td>
+<td width="33%" valign="top"><a href="used/sunlit-ruins.png"><img src="used/sunlit-ruins.png" width="260" alt="Sunlit Ruins"></a><br><b>Sunlit Ruins</b><br>Many Hands</td>
+<td width="33%" valign="top"><a href="used/abyssal-bioluminescence.png"><img src="used/abyssal-bioluminescence.png" width="260" alt="Abyssal Bioluminescence"></a><br><b>Abyssal Bioluminescence</b><br>Songlight</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/atomic-clinic.png"><img src="used/atomic-clinic.png" width="260" alt="Atomic Clinic"></a><br><b>Atomic Clinic</b><br>Vital Signs</td>
+<td width="33%" valign="top"><a href="used/comic-pop.png"><img src="used/comic-pop.png" width="260" alt="Comic Pop"></a><br><b>Comic Pop</b><br>Kapow!</td>
+<td width="33%" valign="top"><a href="used/jet-cabin.png"><img src="used/jet-cabin.png" width="260" alt="Jet Cabin"></a><br><b>Jet Cabin</b><br>Red-Eye</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/sky-crew.webp"><img src="used/sky-crew.webp" width="260" alt="Sky Crew"></a><br><b>Sky Crew</b><br>Tray Tables Up</td>
+<td width="33%" valign="top"><a href="used/corner-supermarket.png"><img src="used/corner-supermarket.png" width="260" alt="Corner Supermarket"></a><br><b>Corner Supermarket</b><br>Cleanup on Aisle Nine</td>
+</tr>
+</table>
+
+The pictures show the title screen, the game and the pause menu in the same sample room. They come
+from the prototype in `design/style-explore/`.

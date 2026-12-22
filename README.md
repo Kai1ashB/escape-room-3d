@@ -186,6 +186,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/flashlights.js` | Flashlights for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |
+| `design/styles/` | Every visual style with pictures, sorted into `used/` (has a map) and `unused/` (free for later) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, color, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
 | `client/emotes-data.js` | The emotes (keys, names, emoji, how long they last); `character-models.js` acts them out and `emote-bubble.js` draws the bubble over the player's head |

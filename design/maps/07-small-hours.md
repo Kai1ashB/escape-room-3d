@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Candy Clay Toybox, polished (`design/style-explore/sheets/sheet-clay.png` was the first sketch): soft modeling clay with thumbprints and tool marks, rounded everything, warm lamp light, soft contact shadows, a little tilt-shift blur so the room reads as a miniature |
+| **Look** | Candy Clay Toybox, polished (`design/styles/used/candy-clay-toybox.png` was the first sketch): soft modeling clay with thumbprints and tool marks, rounded everything, warm lamp light, soft contact shadows, a little tilt-shift blur so the room reads as a miniature |
 | **Players** | 1 to 6 (made to be played alone; friends split the toys between them) |
 | **Difficulty** | **7 / 10** |
 | **Time** | about 40 minutes for a team that's good at escape rooms; 55 to 60 alone or for first-timers |

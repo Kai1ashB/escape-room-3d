@@ -50,6 +50,28 @@ import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/600.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/im-fell-english';
+import '@fontsource/im-fell-english/400-italic.css';
+import '@fontsource/im-fell-english-sc';
+import '@fontsource/uncial-antiqua';
+import '@fontsource/almendra/400.css';
+import '@fontsource/almendra/700.css';
+import '@fontsource/el-messiri/400.css';
+import '@fontsource/el-messiri/600.css';
+import '@fontsource/el-messiri/700.css';
+import '@fontsource/reem-kufi/500.css';
+import '@fontsource/chakra-petch/400.css';
+import '@fontsource/chakra-petch/600.css';
+import '@fontsource/chakra-petch/700.css';
+import '@fontsource/monoton';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/space-mono/400.css';
+import '@fontsource/space-mono/700.css';
+import '@fontsource/rye';
+import '@fontsource/sancreek';
+import '@fontsource/zilla-slab/400.css';
+import '@fontsource/zilla-slab/600.css';
 import './styles.css';
 import './looks.css';
 import { buildPixel } from './looks/pixel.js';
@@ -66,6 +88,12 @@ import { buildDeco } from './looks/deco.js';
 import { buildRuins } from './looks/ruins.js';
 import { buildMarket } from './looks/market.js';
 import { buildCabin } from './looks/cabin.js';
+import { buildGaslight } from './looks/gaslight.js';
+import { buildScriptorium } from './looks/scriptorium.js';
+import { buildZellige } from './looks/zellige.js';
+import { buildNeon } from './looks/neon.js';
+import { buildOrbit } from './looks/orbit.js';
+import { buildFrontier } from './looks/frontier.js';
 
 const params = new URLSearchParams(location.search);
 const STYLE = params.get('style') || 'blueprint';
@@ -251,9 +279,9 @@ function buildClay() {
 }
 
 const ctx = { scene, camera, renderer, VIEW };
-const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco, ruins: buildRuins, market: buildMarket, cabin: buildCabin };
+const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco, ruins: buildRuins, market: buildMarket, cabin: buildCabin, gaslight: buildGaslight, scriptorium: buildScriptorium, zellige: buildZellige, neon: buildNeon, orbit: buildOrbit, frontier: buildFrontier };
 // Canvas textures draw text, so load the fonts they use before building
-const CANVAS_FONTS = ['34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight', '40px Metamorphous', '40px Marcellus', '800 40px Rubik', '600 40px Rubik', '700 40px "Courier Prime"', '700 40px "Barlow Condensed"', '600 40px "Barlow Condensed"'];
+const CANVAS_FONTS = ['40px "IM Fell English"', 'italic 40px "IM Fell English"', '40px "IM Fell English SC"', '40px "Uncial Antiqua"', '40px Almendra', '600 40px "El Messiri"', '700 40px "Chakra Petch"', '40px Monoton', '700 40px "Space Grotesk"', '40px "Space Mono"', '700 40px "Space Mono"', '40px Rye', '40px Sancreek', '600 40px "Zilla Slab"', '34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight', '40px Metamorphous', '40px Marcellus', '800 40px Rubik', '600 40px Rubik', '700 40px "Courier Prime"', '700 40px "Barlow Condensed"', '600 40px "Barlow Condensed"'];
 Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {
   const built = looks[STYLE](ctx);
   renderer.setAnimationLoop((ms) => {

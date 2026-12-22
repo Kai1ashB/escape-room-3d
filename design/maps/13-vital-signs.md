@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Look** | Atomic Clinic (`design/style-explore/sheets/sheet-clinic.png`): a 1961 space-age hospital wing in mint tile and checkerboard linoleum, cream walls, chrome on everything, coral-red crosses, starburst clocks and boomerang-print curtains. Players wear scrubs in their own color with a surgical mask and a head mirror. A clipboard page theme: cream cards on a mint clipboard, capsule buttons, a heartbeat line under every heading, Righteous headings and Lexend text |
+| **Look** | Atomic Clinic (`design/styles/used/atomic-clinic.png`): a 1961 space-age hospital wing in mint tile and checkerboard linoleum, cream walls, chrome on everything, coral-red crosses, starburst clocks and boomerang-print curtains. Players wear scrubs in their own color with a surgical mask and a head mirror. A clipboard page theme: cream cards on a mint clipboard, capsule buttons, a heartbeat line under every heading, Righteous headings and Lexend text |
 | **Players** | 2 to 6 (minimum 2; best with 2 to 4) |
 | **Difficulty** | **8.5 / 10** |
 | **Time** | about 55 minutes for a team that's good at escape rooms; 65 to 80 for first-timers |

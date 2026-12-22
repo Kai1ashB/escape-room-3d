@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Ukiyo-e Woodblock (`design/style-explore/sheets/sheet-woodblock.png`): flat printed color, heavy sumi keylines, wave-pattern walls, washi paper |
+| **Look** | Ukiyo-e Woodblock (`design/styles/used/ukiyo-e-woodblock.png`): flat printed color, heavy sumi keylines, wave-pattern walls, washi paper |
 | **Players** | 3 to 8 (minimum 3; best with 3 to 5) |
 | **Difficulty** | **8 / 10** |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 65 to 75 for first-timers |

@@ -1,0 +1,36 @@
+# Styles already used in a map
+
+Click a picture to see it full size. (Sky Crew was made straight in the game, so its picture is the
+map's own lobby picture.)
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="sunset-lo-fi.png"><img src="sunset-lo-fi.png" width="260" alt="Sunset Lo-fi"></a><br><b>Sunset Lo-fi</b><br>Golden Hour, Practice Room<br><sub>golden-hour light, string lights, frosted glass; also the main menu theme</sub></td>
+<td width="33%" valign="top"><a href="pixel-retrotech.png"><img src="pixel-retrotech.png" width="260" alt="Pixel Retrotech"></a><br><b>Pixel Retrotech</b><br>Player Two<br><sub>8-bit computer lab, chunky pixels, scanlines</sub></td>
+<td width="33%" valign="top"><a href="blueprint-workshop.png"><img src="blueprint-workshop.png" width="260" alt="Blueprint Workshop"></a><br><b>Blueprint Workshop</b><br>Drawn In<br><sub>white linework on blue drafting paper</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="papercraft-diorama.png"><img src="papercraft-diorama.png" width="260" alt="Papercraft Diorama"></a><br><b>Papercraft Diorama</b><br>Paper Moon<br><sub>layered cut paper, warm pastels, tape</sub></td>
+<td width="33%" valign="top"><a href="rustic-cabin.png"><img src="rustic-cabin.png" width="260" alt="Rustic Cabin"></a><br><b>Rustic Cabin</b><br>Hollow Pine<br><sub>weathered logs, oil lamps, blizzard</sub></td>
+<td width="33%" valign="top"><a href="ukiyo-e-woodblock.png"><img src="ukiyo-e-woodblock.png" width="260" alt="Ukiyo-e Woodblock"></a><br><b>Ukiyo-e Woodblock</b><br>Ink & Tide<br><sub>flat printed color, heavy ink lines, waves</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="candy-clay-toybox.png"><img src="candy-clay-toybox.png" width="260" alt="Candy Clay Toybox"></a><br><b>Candy Clay Toybox</b><br>Small Hours<br><sub>soft modeling clay, rounded everything</sub></td>
+<td width="33%" valign="top"><a href="nouveau-glass.png"><img src="nouveau-glass.png" width="260" alt="Nouveau Glass"></a><br><b>Nouveau Glass</b><br>Nightbloom<br><sub>leaded colored glass after dark, flashlights</sub></td>
+<td width="33%" valign="top"><a href="film-noir.png"><img src="film-noir.png" width="260" alt="Film Noir"></a><br><b>Film Noir</b><br>Dead Heat<br><sub>black and white, blinds, film grain</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="art-deco-gilt.png"><img src="art-deco-gilt.png" width="260" alt="Art Deco Gilt"></a><br><b>Art Deco Gilt</b><br>The Vanishing Act<br><sub>black lacquer and gold, marble chevrons</sub></td>
+<td width="33%" valign="top"><a href="sunlit-ruins.png"><img src="sunlit-ruins.png" width="260" alt="Sunlit Ruins"></a><br><b>Sunlit Ruins</b><br>Many Hands<br><sub>sandstone, moss, one big shaft of sun</sub></td>
+<td width="33%" valign="top"><a href="abyssal-bioluminescence.png"><img src="abyssal-bioluminescence.png" width="260" alt="Abyssal Bioluminescence"></a><br><b>Abyssal Bioluminescence</b><br>Songlight<br><sub>deep water lit by glowing creatures</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="atomic-clinic.png"><img src="atomic-clinic.png" width="260" alt="Atomic Clinic"></a><br><b>Atomic Clinic</b><br>Vital Signs<br><sub>1961 space-age hospital, mint tile and chrome</sub></td>
+<td width="33%" valign="top"><a href="comic-pop.png"><img src="comic-pop.png" width="260" alt="Comic Pop"></a><br><b>Comic Pop</b><br>Kapow!<br><sub>ink outlines, halftone dots, bold primaries</sub></td>
+<td width="33%" valign="top"><a href="jet-cabin.png"><img src="jet-cabin.png" width="260" alt="Jet Cabin"></a><br><b>Jet Cabin</b><br>Red-Eye<br><sub>navy-and-tangerine airliner, night storm outside</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="sky-crew.webp"><img src="sky-crew.webp" width="260" alt="Sky Crew"></a><br><b>Sky Crew</b><br>Tray Tables Up<br><sub>sunny white-and-sky-blue cabin, clouds outside</sub></td>
+<td width="33%" valign="top"><a href="corner-supermarket.png"><img src="corner-supermarket.png" width="260" alt="Corner Supermarket"></a><br><b>Corner Supermarket</b><br>Cleanup on Aisle Nine<br><sub>shop green, price tags, produce and receipts</sub></td>
+</tr>
+</table>

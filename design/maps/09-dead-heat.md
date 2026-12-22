@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Film Noir (`design/style-explore/sheets/sheet-noir.png`): pure black and white, hard light through venetian blinds slicing every room into stripes, ceiling fans turning in the heat, film grain and a vignette, a typed case-file UI |
+| **Look** | Film Noir (`design/styles/used/film-noir.png`): pure black and white, hard light through venetian blinds slicing every room into stripes, ceiling fans turning in the heat, film grain and a vignette, a typed case-file UI |
 | **Players** | 2 to 4 (minimum 2: the witness statements are dealt between you, so it's a game about talking) |
 | **Difficulty** | **6 / 10** |
 | **Time** | about 45 minutes for a team that's good at escape rooms; 55 to 65 for first-timers |

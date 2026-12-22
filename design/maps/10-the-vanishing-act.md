@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Art Deco Gilt (`design/style-explore/sheets/sheet-deco.png`): black lacquer and gold, marble chevron floors, sunburst panels, stepped gold moldings, ring-collared porcelain players, a gold-on-black page theme with Limelight headings |
+| **Look** | Art Deco Gilt (`design/styles/used/art-deco-gilt.png`): black lacquer and gold, marble chevron floors, sunburst panels, stepped gold moldings, ring-collared porcelain players, a gold-on-black page theme with Limelight headings |
 | **Players** | 3 to 6 (minimum 3) |
 | **Difficulty** | **6.5 / 10** |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 60 to 70 for first-timers |

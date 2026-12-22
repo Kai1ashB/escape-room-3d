@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Look** | Sunlit Ruins (`design/style-explore/sheets/sheet-ruins.png`): warm sandstone blocks, a carved frieze of made-up glyphs, moss in the joints, vines through a broken roof, one big shaft of sunlight full of dust, turquoise inlay. Carved sandstone players painted in their own color, with turquoise eyes and moss on top. Stone-tablet UI (Metamorphous, Marcellus) |
+| **Look** | Sunlit Ruins (`design/styles/used/sunlit-ruins.png`): warm sandstone blocks, a carved frieze of made-up glyphs, moss in the joints, vines through a broken roof, one big shaft of sunlight full of dust, turquoise inlay. Carved sandstone players painted in their own color, with turquoise eyes and moss on top. Stone-tablet UI (Metamorphous, Marcellus) |
 | **Players** | 4 to 10 (minimum 4) |
 | **Difficulty** | **8 / 10** |
 | **Time** | about 60 minutes for a team that's good at escape rooms; 75 to 90 for first-timers |

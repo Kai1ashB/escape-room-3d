@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Rustic Cabin (`design/style-explore/sheets/sheet-rustic.png`), pushed older and more worn: weathered gray-brown logs, soot, rust and frost, lit by oil lamps in a blizzard |
+| **Look** | Rustic Cabin (`design/styles/used/rustic-cabin.png`), pushed older and more worn: weathered gray-brown logs, soot, rust and frost, lit by oil lamps in a blizzard |
 | **Players** | 3 to 8 (minimum 3; best with 3 to 5) |
 | **Difficulty** | **8.5 / 10** |
 | **Time** | about 55 minutes for a team that's good at escape rooms; 70 to 80 for first-timers |

@@ -1,6 +1,6 @@
 # Map 14: Kapow!
 
-**Look:** Comic Pop (design/style-explore/sheets/sheet-comic.png): thick ink outlines, two-tone
+**Look:** Comic Pop (design/styles/used/comic-pop.png): thick ink outlines, two-tone
 toon shading, halftone dots, Bangers lettering, speech-bubble toasts, "MEANWHILE..." captions.
 **Players:** 2 to 6 · **Difficulty:** 7/10 · **About 45 minutes** (the issue's 24 pages)
 

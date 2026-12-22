@@ -225,7 +225,7 @@ export function buildScene(container) {
     tiltSize();
   });
 
-  // The Blueprint look (design/style-explore/sheets/sheet-blueprint.png): flat unlit fills and
+  // The Blueprint look (design/styles/used/blueprint-workshop.png): flat unlit fills and
   // white ink lines, drawn straight to the screen with exact colors (no tone mapping or glow)
   const flat = { on: false, noGlow: false };
   const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir });
@@ -234,7 +234,7 @@ export function buildScene(container) {
   function useLook(look) {
     const on = look === 'pixel';
     const isFlat = look === 'blueprint';
-    // The Woodblock look (design/style-explore/sheets/sheet-woodblock.png): exact printed
+    // The Woodblock look (design/styles/used/ukiyo-e-woodblock.png): exact printed
     // colors (no tone mapping) and no glow, but it keeps its light and shadows
     // Comic Pop (design/maps/14-kapow.md) prints the same way: flat ink colors, no glow
     const print = look === 'woodblock' || look === 'comic';

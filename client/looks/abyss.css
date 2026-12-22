@@ -1,5 +1,4 @@
-/* Abyssal Bioluminescence: deep-navy water with teal and pink glows (design/style-explore/sheets/
-   sheet-abyss.png, design/maps/12-songlight.md). Cards are rounded, glassy and dark, lit from the
+/* Abyssal Bioluminescence: deep-navy water with teal and pink glows (design/styles/used/abyssal-bioluminescence.png, design/maps/12-songlight.md). Cards are rounded, glassy and dark, lit from the
    top edge with teal like a jelly's bell; buttons are glowing pills; headings in Syne 800,
    everything else in Nunito. main.js sets body[data-look] to the map's look (info.look in each
    map's rules.js). The Sunset Lo-fi variables are redefined first, so feature modules (voice,

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Pixel Retrotech (`design/style-explore/sheets/sheet-pixel.png`) |
+| **Look** | Pixel Retrotech (`design/styles/used/pixel-retrotech.png`) |
 | **Players** | 2 to 6 (minimum 2; best with 2 to 4) |
 | **Difficulty** | **7 / 10** |
 | **Time** | about 45 minutes for a team that's good at escape rooms; 55 to 70 for first-timers |

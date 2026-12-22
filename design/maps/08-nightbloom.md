@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Nouveau Glass (`design/style-explore/sheets/sheet-glass.png`): an Art Nouveau glasshouse after dark, botanical leaded panes in whiplash lead, teal glazed tiles, mosaic floors, verdigris iron and brass, faceted jewel figures carrying flashlights |
+| **Look** | Nouveau Glass (`design/styles/used/nouveau-glass.png`): an Art Nouveau glasshouse after dark, botanical leaded panes in whiplash lead, teal glazed tiles, mosaic floors, verdigris iron and brass, faceted jewel figures carrying flashlights |
 | **Players** | 2 to 8 (minimum 2; best with 3 to 5) |
 | **Difficulty** | **9 / 10**, the hardest map so far |
 | **Time** | about 65 minutes for a team that's good at escape rooms; 80 to 95 for first-timers |

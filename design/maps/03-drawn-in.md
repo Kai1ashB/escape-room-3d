@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Blueprint Workshop (`design/style-explore/sheets/sheet-blueprint.png`) |
+| **Look** | Blueprint Workshop (`design/styles/used/blueprint-workshop.png`) |
 | **Players** | 2 to 6 (minimum 2; best with 2 to 4) |
 | **Difficulty** | **5 / 10** |
 | **Time** | about 40 minutes for a team that's good at escape rooms; 50 to 60 for first-timers |

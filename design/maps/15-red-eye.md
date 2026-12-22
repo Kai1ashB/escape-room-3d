@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Look** | Jet Cabin (`design/style-explore/sheets/sheet-cabin.png`), taken into the night: a navy-and-tangerine wide-body cabin in night mode, cream walls, overhead bins, floor-path lights, and outside every window a storm over the Atlantic with lightning. The page theme is a boarding pass. Barlow Condensed lettering. |
+| **Look** | Jet Cabin (`design/styles/used/jet-cabin.png`), taken into the night: a navy-and-tangerine wide-body cabin in night mode, cream walls, overhead bins, floor-path lights, and outside every window a storm over the Atlantic with lightning. The page theme is a boarding pass. Barlow Condensed lettering. |
 | **Players** | 4 to 10 (minimum 4) |
 | **Difficulty** | **10 / 10**, the hardest map in the game |
 | **Time** | about 75 minutes for a team that's good at escape rooms; 90 to 110 for first-timers |

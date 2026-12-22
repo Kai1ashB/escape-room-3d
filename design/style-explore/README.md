@@ -10,9 +10,9 @@ npx vite
 
 Then open `?style=<name>&view=title|game|pause`, for example `http://localhost:5173/?style=clay&view=game`.
 
-Screenshots of each style (title, game and pause, top to bottom) are in `sheets/`. To retake them, serve a build on port 4300 (`npx vite build --outDir dist && npx vite preview --outDir dist --port 4300`), then run `node shoot.cjs pixel,rustic` and `python3 sheets.py pixel,rustic`.
+Screenshots of each style (title, game and pause, top to bottom) are in `design/styles/`, sorted into `used/` and `unused/`. To retake them, serve a build on port 4300 (`npx vite build --outDir dist && npx vite preview --outDir dist --port 4300`), then run `node shoot.cjs pixel,rustic` and `python3 sheets.py pixel,rustic`.
 
-The first three styles live in `main.js`; the rest each have a module in `looks/` with their UI theme in `looks.css`.
+The first three styles live in `main.js`; the rest each have a module in `looks/` with their UI theme in `looks.css`. The newest six share `looks/kit.js` (the plain room, the props and the players).
 
 | Style | Look |
 | --- | --- |
@@ -33,6 +33,12 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `ruins` | Sunlit Ruins: an ancient temple hall from no real civilization, given back to the jungle. Warm sandstone blocks, a carved frieze of made-up glyphs, moss in the joints, vines through a broken roof, one big shaft of sunlight full of dust, turquoise inlay. Carved sandstone players painted in their own color, turquoise eyes, moss on top. Stone-tablet UI (Metamorphous, Marcellus) |
 | `market` | Corner Supermarket: a bright neighborhood grocery after closing. Speckled vinyl with a green walkway stripe, fluorescent tubes, a gondola of made-up groceries, a freezer run, produce crates, a checkout with a belt, an aisle sign and a cart. Players in the shop's green apron with a name badge and paper cap. Shelf-label, price-tag and receipt UI (Rubik, Courier Prime) |
 | `cabin` | Window Seat: a wide-body airliner cabin at cruising height on a bright morning. A curved fuselage with real window holes that let the sun in, cloud sea below, overhead bins, navy-and-tangerine livery, floor-path lights, an exit door, a drinks cart and a drop-down map screen. Players with a neck pillow and a sleep mask pushed up. Boarding-pass and cabin-sign UI (Barlow, Barlow Condensed) |
+| `gaslight` | Gaslight Alchemy: 1886 parlor and secret potion lab |
+| `scriptorium` | Illuminated Page: inside a medieval manuscript |
+| `zellige` | Starry Tilework: 1420 star-tile observatory |
+| `neon` | Neon Rain: 2088 night market in the rain |
+| `orbit` | Quiet Orbit: 2049 space station |
+| `frontier` | High Noon Letterpress: 1880s desert railroad town |
 
 ### Flashlights for dark looks
 

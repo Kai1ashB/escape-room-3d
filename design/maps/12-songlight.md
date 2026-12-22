@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Look** | Abyssal Bioluminescence (`design/style-explore/sheets/sheet-abyss.png`): near-black blue water, marine snow, rippling caustics on the sand, and light that is alive (teal and pink anemones, comb jellies, two moon jellies, brittle stars, a cloud of plankton). Players are glossy dark figures with a glowing lamp on the forehead and a glowing band in their own color. A deep-navy page theme with teal and pink glows, Syne headings and Nunito text |
+| **Look** | Abyssal Bioluminescence (`design/styles/used/abyssal-bioluminescence.png`): near-black blue water, marine snow, rippling caustics on the sand, and light that is alive (teal and pink anemones, comb jellies, two moon jellies, brittle stars, a cloud of plankton). Players are glossy dark figures with a glowing lamp on the forehead and a glowing band in their own color. A deep-navy page theme with teal and pink glows, Syne headings and Nunito text |
 | **Players** | exactly 2 |
 | **Difficulty** | **6.5 / 10** (raised from 5.5 on Dec 20: Pip, the sonar's range rings, shorter glows, a longer night) |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 60 to 70 for first-timers |
@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | **Songlight** | **exactly 2** | **a whale getting closer, then farther** | **dark; light comes from creatures you wake (hum, feed, stir)** | **one inside, one outside, talking through the hull** |
 
-It fills the "strictly two players" gap in `design/next-styles.md`, sits at 6.5 (just above Dead
+It fills the "strictly two players" gap in the map list, sits at 6.5 (just above Dead
 Heat's 6; The Vanishing Act, re-rated after its playtest, is a 6.5 too, but for 3 to 6 players), and is the first map under water, the first set in the 1990s, and the
 first with an animal as the clock.
 

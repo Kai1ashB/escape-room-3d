@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Look** | Papercraft Diorama (`design/style-explore/sheets/sheet-paper.png`) |
+| **Look** | Papercraft Diorama (`design/styles/used/papercraft-diorama.png`) |
 | **Players** | 1 to 4 (made to be played alone; friends can split the work) |
 | **Difficulty** | **4.5 / 10** (first built as 6; it played easier than Drawn In at 5) |
 | **Time** | about 35 minutes for one experienced player; 45 to 55 for first-timers |

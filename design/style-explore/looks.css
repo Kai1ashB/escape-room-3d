@@ -543,3 +543,148 @@
 [data-style='cabin'] .toast { font-size: 22px; font-weight: 700; text-transform: uppercase; }
 [data-style='cabin'] .crosshair { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.4); }
 [data-style='cabin'] kbd { font-family: 'Barlow Condensed'; font-weight: 700; color: var(--navy); background: #fff; border-radius: 4px; padding: 0 6px; }
+
+/* =========================================================
+   GASLIGHT ALCHEMY: an apothecary's label, half parlor and half potion
+   ========================================================= */
+[data-style='gaslight'] { --plum: #5b2338; --cream: #efe2c0; --brass: #c79a4b; --ink: #24150e; --potion: #4dff9a; --glass: #102a22; color: var(--cream); font-family: 'IM Fell English', serif; font-size: 19px; }
+[data-style='gaslight'] .screen { background: rgba(9, 14, 12, 0.5); }
+[data-style='gaslight'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(20,10,14,0.88), rgba(9,14,12,0) 62%); justify-content: flex-start; padding-left: 90px; }
+[data-style='gaslight'] .title-card, [data-style='gaslight'] .panel { width: 410px; padding: 34px 38px 32px; color: var(--ink); background: radial-gradient(ellipse at 50% 30%, #f7edd2, var(--cream) 60%, #d9c594); border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -9px; border-radius: 26px 26px 6px 6px; box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 0 6px rgba(199,154,75,0.55); }
+[data-style='gaslight'] .title-mark { align-self: center; width: 44px; height: 62px; background: linear-gradient(90deg, var(--plum) 50%, #1e7a50 50%); clip-path: polygon(36% 0, 64% 0, 64% 34%, 100% 88%, 92% 100%, 8% 100%, 0 88%, 36% 34%); }
+[data-style='gaslight'] h1 { font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 45px; line-height: 0.98; text-align: center; color: var(--plum); }
+[data-style='gaslight'] .byline { text-align: center; font-style: italic; font-size: 22px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+[data-style='gaslight'] .byline sub { vertical-align: baseline; }
+[data-style='gaslight'] h2 { font-family: 'IM Fell English SC'; font-weight: 400; font-size: 42px; text-align: center; color: var(--plum); }
+[data-style='gaslight'] .btn { padding: 9px 16px; font-size: 20px; border: 1.5px solid var(--ink); border-radius: 4px; background: rgba(255,250,232,0.6); color: var(--ink); }
+[data-style='gaslight'] .btn.primary { background: linear-gradient(180deg, #1e7a50, var(--glass)); color: #dfffe9; border-color: #0a1a14; box-shadow: 0 0 16px rgba(77,255,154,0.45); }
+[data-style='gaslight'] .btn.ghost { background: transparent; border-style: dotted; }
+[data-style='gaslight'] .btn.danger { background: transparent; border-color: var(--plum); color: #8a1f3a; font-style: italic; }
+[data-style='gaslight'] input:not([type]) { padding: 9px; font-size: 19px; background: rgba(255,250,232,0.7); border: none; border-bottom: 2px solid var(--ink); outline: none; }
+[data-style='gaslight'] input[type='range'], [data-style='gaslight'] input[type='checkbox'] { accent-color: #1e7a50; }
+[data-style='gaslight'] .note { text-align: center; font-size: 17px; font-style: italic; }
+[data-style='gaslight'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(16, 32, 26, 0.88); border: 1px solid var(--brass); border-radius: 4px; padding: 5px 14px; }
+[data-style='gaslight'] .players { top: 62px; } [data-style='gaslight'] .help { font-size: 17px; }
+[data-style='gaslight'] :is(.room-tag b, .players .speaking) { color: var(--potion); }
+[data-style='gaslight'] .crosshair { width: 9px; height: 9px; border-radius: 50%; background: var(--potion); box-shadow: 0 0 10px var(--potion); }
+[data-style='gaslight'] .toast { font-size: 25px; background: var(--cream); color: var(--ink); border: 1.5px solid var(--ink); }
+[data-style='gaslight'] kbd { font-family: 'IM Fell English SC'; background: var(--brass); color: var(--ink); border-radius: 3px; padding: 0 7px; }
+
+/* =========================================================
+   ILLUMINATED PAGE: vellum, painted borders, gold leaf
+   ========================================================= */
+[data-style='scriptorium'] { --vellum: #f6ead0; --ink: #4a2c1a; --lapis: #2b4c9b; --red: #b5321b; --gold: #e3a92c; color: var(--ink); font-family: 'Almendra', serif; font-size: 20px; }
+[data-style='scriptorium'] .screen { background: rgba(241, 227, 194, 0.45); }
+[data-style='scriptorium'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='scriptorium'] .title-card, [data-style='scriptorium'] .panel { width: 420px; padding: 34px 38px; background: var(--vellum); border: 14px solid var(--lapis); outline: 4px solid var(--gold); outline-offset: -6px; box-shadow: 0 0 0 4px var(--gold), 0 0 0 6px var(--ink), 8px 12px 0 rgba(74,44,26,0.25); }
+[data-style='scriptorium'] .title-mark { display: none; }
+[data-style='scriptorium'] h1 { font-family: 'Uncial Antiqua', serif; font-weight: 400; font-size: 41px; line-height: 1.08; color: var(--lapis); }
+[data-style='scriptorium'] h1::first-letter { font-size: 92px; line-height: 0.8; float: left; padding: 10px 12px 6px; margin-right: 8px; color: #ffe7a3; background: var(--red); border: 4px solid var(--gold); }
+[data-style='scriptorium'] .byline { font-size: 23px; color: var(--red); } [data-style='scriptorium'] .byline sub { vertical-align: baseline; }
+[data-style='scriptorium'] h2 { font-family: 'Uncial Antiqua'; font-weight: 400; font-size: 40px; color: var(--red); }
+[data-style='scriptorium'] .btn { padding: 9px 16px; text-align: left; font-weight: 700; font-size: 21px; background: #fff6df; border: 2px solid var(--ink); color: var(--ink); }
+[data-style='scriptorium'] .btn::before { content: '¶ '; color: var(--red); }
+[data-style='scriptorium'] .btn.primary { background: linear-gradient(100deg, #f9d975, var(--gold) 45%, #f7e08f 60%, #cf9420); }
+[data-style='scriptorium'] .btn.ghost { background: transparent; border-color: var(--lapis); color: var(--lapis); }
+[data-style='scriptorium'] .btn.danger { background: transparent; border-color: var(--red); color: var(--red); }
+[data-style='scriptorium'] input:not([type]) { padding: 9px; background: transparent; border: none; border-bottom: 2px solid var(--red); outline: none; font-size: 20px; }
+[data-style='scriptorium'] input[type='range'], [data-style='scriptorium'] input[type='checkbox'] { accent-color: var(--lapis); }
+[data-style='scriptorium'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: var(--vellum); border: 2px solid var(--ink); padding: 4px 13px; }
+[data-style='scriptorium'] .players { top: 62px; } [data-style='scriptorium'] .room-tag { border-left: 10px solid var(--red); } [data-style='scriptorium'] .help { font-size: 17px; }
+[data-style='scriptorium'] .players i { border: 2px solid var(--ink); } [data-style='scriptorium'] .players .speaking { color: var(--red); }
+[data-style='scriptorium'] .crosshair { width: 14px; height: 14px; background: var(--gold); border: 2px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
+[data-style='scriptorium'] .toast { font-family: 'Uncial Antiqua'; font-size: 24px; color: var(--lapis); box-shadow: 0 0 0 4px var(--gold); }
+[data-style='scriptorium'] kbd { font-family: 'Almendra'; font-weight: 700; color: #fff3d6; background: var(--lapis); padding: 0 7px; }
+[data-style='scriptorium'] .chat b { filter: brightness(0.6); }
+
+/* =========================================================
+   STARRY TILEWORK: lapis glaze, pointed arches, brass
+   ========================================================= */
+[data-style='zellige'] { --night: #0f1a3d; --lapis: #173a8c; --turq: #3fd0c9; --cream: #f8f0dd; --saffron: #f0b23c; color: var(--cream); font-family: 'Reem Kufi', sans-serif; font-size: 18px; }
+[data-style='zellige'] .screen { background: rgba(10, 17, 48, 0.45); }
+[data-style='zellige'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(10,17,48,0.85), rgba(10,17,48,0) 62%); justify-content: flex-start; padding-left: 90px; }
+[data-style='zellige'] .title-card, [data-style='zellige'] .panel { width: 410px; padding: 78px 40px 34px; background: linear-gradient(180deg, #1c449e, var(--night)); border: 3px solid var(--saffron); border-radius: 205px 205px 8px 8px / 130px 130px 8px 8px; box-shadow: inset 0 0 0 7px var(--night), inset 0 0 0 9px var(--turq), 0 16px 40px rgba(0,0,0,0.5); }
+[data-style='zellige'] .title-mark { align-self: center; width: 46px; height: 46px; margin-top: -30px; background: var(--saffron); clip-path: polygon(50% 0, 62% 21%, 85% 15%, 79% 38%, 100% 50%, 79% 62%, 85% 85%, 62% 79%, 50% 100%, 38% 79%, 15% 85%, 21% 62%, 0 50%, 21% 38%, 15% 15%, 38% 21%); }
+[data-style='zellige'] h1 { font-family: 'El Messiri', serif; font-weight: 700; font-size: 44px; line-height: 1.05; text-align: center; }
+[data-style='zellige'] .byline { text-align: center; color: var(--turq); font-size: 20px; } [data-style='zellige'] .byline sub { vertical-align: baseline; }
+[data-style='zellige'] h2 { font-family: 'El Messiri'; font-size: 42px; text-align: center; color: var(--saffron); }
+[data-style='zellige'] .btn { padding: 11px 18px; border: 2px solid var(--turq); border-radius: 6px; background: rgba(15,26,61,0.6); }
+[data-style='zellige'] .btn.primary { background: linear-gradient(180deg, #ffd27a, var(--saffron)); border-color: var(--saffron); color: var(--night); font-weight: 600; }
+[data-style='zellige'] .btn.ghost { border-color: rgba(248,240,221,0.4); } [data-style='zellige'] .btn.danger { border-color: #e88295; color: #ffb3c0; }
+[data-style='zellige'] input:not([type]) { padding: 10px; background: var(--night); border: 2px solid var(--turq); border-radius: 6px; outline: none; }
+[data-style='zellige'] input[type='range'], [data-style='zellige'] input[type='checkbox'] { accent-color: var(--saffron); }
+[data-style='zellige'] .note { text-align: center; font-size: 15px; opacity: 0.9; }
+[data-style='zellige'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(15, 26, 61, 0.88); border: 1.5px solid var(--turq); border-radius: 6px; padding: 5px 14px; }
+[data-style='zellige'] .players { top: 64px; } [data-style='zellige'] .players i { transform: rotate(45deg); border-radius: 2px; } [data-style='zellige'] :is(.room-tag b, .players .speaking) { color: var(--saffron); }
+[data-style='zellige'] .crosshair { width: 18px; height: 18px; background: var(--saffron); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+[data-style='zellige'] .toast { font-family: 'El Messiri'; font-size: 24px; border-color: var(--saffron); color: #ffe2a0; }
+[data-style='zellige'] kbd { font-family: 'Reem Kufi'; background: var(--saffron); color: var(--night); border-radius: 4px; padding: 0 7px; }
+
+/* =========================================================
+   NEON RAIN: bent tubes on black glass
+   ========================================================= */
+[data-style='neon'] { --dark: #0e0b1c; --pink: #ff3d9a; --cyan: #2de2ff; --lime: #b8ff3d; --text: #efeaff; color: var(--text); font-family: 'Chakra Petch', sans-serif; font-size: 17px; }
+[data-style='neon'] .screen { background: rgba(10, 8, 21, 0.5); }
+[data-style='neon'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(10,8,21,0.88), rgba(10,8,21,0) 62%); justify-content: flex-start; padding-left: 90px; }
+[data-style='neon'] .title-card, [data-style='neon'] .panel { width: 430px; padding: 34px; background: rgba(14, 11, 28, 0.94); border: 3px solid var(--cyan); border-radius: 18px; box-shadow: 0 0 22px rgba(45,226,255,0.55), inset 0 0 22px rgba(45,226,255,0.18); }
+[data-style='neon'] .title-mark { width: 70px; height: 12px; border: 3px solid var(--lime); border-radius: 8px; box-shadow: 0 0 12px var(--lime); }
+[data-style='neon'] h1 { font-family: 'Monoton', cursive; font-weight: 400; font-size: 39px; line-height: 1.2; color: #ffc2de; text-shadow: 0 0 6px var(--pink), 0 0 22px var(--pink); }
+[data-style='neon'] .byline { font-weight: 600; font-size: 20px; color: var(--cyan); } [data-style='neon'] .byline sub { vertical-align: baseline; }
+[data-style='neon'] h2 { font-family: 'Monoton'; font-weight: 400; font-size: 42px; color: #ffc2de; text-shadow: 0 0 6px var(--pink), 0 0 22px var(--pink); }
+[data-style='neon'] .btn { padding: 11px 18px; font-weight: 600; text-align: left; background: #1b1733; border: 2px solid #5b5391; border-radius: 10px; }
+[data-style='neon'] .btn.primary { background: var(--pink); border-color: var(--pink); color: #1a0410; font-weight: 700; box-shadow: 0 0 18px rgba(255,61,154,0.6); }
+[data-style='neon'] .btn.ghost { border-color: var(--lime); color: var(--lime); } [data-style='neon'] .btn.danger { border-color: #ff8a5c; color: #ffb08f; }
+[data-style='neon'] input:not([type]) { padding: 10px; background: #1b1733; border: 2px solid #5b5391; border-radius: 10px; outline: none; }
+[data-style='neon'] input[type='range'], [data-style='neon'] input[type='checkbox'] { accent-color: var(--pink); }
+[data-style='neon'] .note { font-size: 15px; color: #cbc3ec; }
+[data-style='neon'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(14, 11, 28, 0.9); border: 1.5px solid #5b5391; border-radius: 10px; padding: 5px 13px; }
+[data-style='neon'] .players { top: 62px; } [data-style='neon'] .players i { box-shadow: 0 0 8px var(--c); } [data-style='neon'] :is(.room-tag b, .players .speaking) { color: var(--lime); }
+[data-style='neon'] .help { font-size: 15px; } [data-style='neon'] .prompt { border-color: var(--cyan); box-shadow: 0 0 12px rgba(45,226,255,0.4); }
+[data-style='neon'] .crosshair { width: 16px; height: 16px; border: 2.5px solid var(--lime); border-radius: 50%; box-shadow: 0 0 10px var(--lime); }
+[data-style='neon'] .toast { font-size: 22px; font-weight: 700; border-color: var(--pink); color: #ffc2de; box-shadow: 0 0 16px rgba(255,61,154,0.5); }
+[data-style='neon'] kbd { font-family: 'Chakra Petch'; font-weight: 700; background: var(--cyan); color: var(--dark); border-radius: 5px; padding: 0 7px; }
+
+/* =========================================================
+   QUIET ORBIT: labels, checklists, white panels, one orange
+   ========================================================= */
+[data-style='orbit'] { --white: #ffffff; --navy: #1c2a3a; --orange: #e85a10; --line: #b9c2c7; color: var(--navy); font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 17px; }
+[data-style='orbit'] .screen { background: rgba(28, 42, 58, 0.35); }
+[data-style='orbit'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='orbit'] .title-card, [data-style='orbit'] .panel { position: relative; width: 410px; padding: 62px 34px 32px; background: var(--white); border-radius: 22px; box-shadow: 0 18px 44px rgba(20,34,48,0.35), inset 0 0 0 2px var(--line); overflow: hidden; }
+[data-style='orbit'] :is(.title-card, .panel)::before { content: 'STATION HERON · CREW CARD 2'; position: absolute; inset: 0 0 auto; padding: 9px 34px; font: 700 13px 'Space Mono'; letter-spacing: 1px; color: #fff; background: var(--orange); }
+[data-style='orbit'] .title-mark { display: none; }
+[data-style='orbit'] h1 { font-weight: 700; font-size: 48px; line-height: 0.98; letter-spacing: -2px; } [data-style='orbit'] h2 { font-weight: 700; font-size: 42px; letter-spacing: -1.5px; }
+[data-style='orbit'] .byline { font-family: 'Space Mono'; font-size: 17px; color: #56646f; } [data-style='orbit'] .byline sub { vertical-align: baseline; }
+[data-style='orbit'] .btn { padding: 12px 18px; text-align: left; font-weight: 700; border: 2px solid var(--line); border-radius: 12px; background: #f3f5f6; }
+[data-style='orbit'] .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; } [data-style='orbit'] .btn.ghost { background: transparent; } [data-style='orbit'] .btn.danger { background: transparent; color: #c23a10; border-color: #e6a68d; }
+[data-style='orbit'] input:not([type]) { padding: 11px; font-family: 'Space Mono'; background: #fff; border: 2px solid var(--line); border-radius: 12px; outline: none; }
+[data-style='orbit'] input[type='range'], [data-style='orbit'] input[type='checkbox'] { accent-color: var(--orange); }
+[data-style='orbit'] .note { font-size: 15px; color: #56646f; }
+[data-style='orbit'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(255,255,255,0.95); border-radius: 12px; padding: 6px 14px; box-shadow: 0 3px 12px rgba(20,34,48,0.22); }
+[data-style='orbit'] .players { top: 66px; } [data-style='orbit'] .room-tag { border-left: 8px solid var(--orange); } [data-style='orbit'] .players .speaking { color: var(--orange); } [data-style='orbit'] .help { font-size: 15px; }
+[data-style='orbit'] .crosshair { width: 22px; height: 22px; border: 2.5px solid var(--orange); border-radius: 50%; } [data-style='orbit'] .crosshair::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--orange); }
+[data-style='orbit'] .toast { font-weight: 700; font-size: 21px; background: var(--navy); color: #fff; }
+[data-style='orbit'] kbd { font: 700 14px 'Space Mono'; background: var(--navy); color: #fff; border-radius: 5px; padding: 1px 7px; }
+[data-style='orbit'] .chat b { filter: brightness(0.7); }
+
+/* =========================================================
+   HIGH NOON LETTERPRESS: a handbill set in wood type
+   ========================================================= */
+[data-style='frontier'] { --paper: #f5e7c4; --ink: #2b1a12; --brick: #b3401d; --teal: #2c716d; color: var(--ink); font-family: 'Zilla Slab', serif; font-size: 18px; }
+[data-style='frontier'] .screen { background: rgba(80, 45, 20, 0.35); }
+[data-style='frontier'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='frontier'] .title-card, [data-style='frontier'] .panel { width: 410px; padding: 32px 36px; background: radial-gradient(ellipse at center, #fbf1d5, var(--paper) 65%, #e2c995); border: 3px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: -11px; box-shadow: 8px 10px 0 rgba(43,26,18,0.45); transform: rotate(-0.8deg); }
+[data-style='frontier'] .title-mark { align-self: stretch; height: 16px; background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 10px); }
+[data-style='frontier'] h1 { font-family: 'Rye', serif; font-weight: 400; font-size: 43px; line-height: 1.02; text-align: center; color: var(--brick); } [data-style='frontier'] h2 { font-family: 'Sancreek', serif; font-weight: 400; font-size: 58px; line-height: 1; text-align: center; color: var(--brick); }
+[data-style='frontier'] .byline { text-align: center; font-weight: 600; font-size: 20px; border-block: 2px solid var(--ink); padding: 3px 0; } [data-style='frontier'] .byline sub { vertical-align: baseline; }
+[data-style='frontier'] .btn { padding: 9px 16px; font-weight: 600; font-size: 19px; background: transparent; border: 2.5px solid var(--ink); border-radius: 2px; }
+[data-style='frontier'] .btn.primary { font-family: 'Rye'; font-weight: 400; background: var(--ink); color: var(--paper); } [data-style='frontier'] .btn.ghost { border-color: var(--teal); color: var(--teal); } [data-style='frontier'] .btn.danger { border-color: var(--brick); color: var(--brick); }
+[data-style='frontier'] input:not([type]) { padding: 9px; background: #fff8e4; border: 2.5px solid var(--ink); border-radius: 2px; outline: none; }
+[data-style='frontier'] input[type='range'], [data-style='frontier'] input[type='checkbox'] { accent-color: var(--brick); }
+[data-style='frontier'] .note { text-align: center; font-size: 16px; }
+[data-style='frontier'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: var(--paper); border: 2px solid var(--ink); padding: 4px 13px; }
+[data-style='frontier'] .players { top: 62px; } [data-style='frontier'] .players i { border-radius: 0; border: 1.5px solid var(--ink); } [data-style='frontier'] :is(.room-tag b, .players .speaking) { color: var(--brick); }
+[data-style='frontier'] .crosshair { width: 20px; height: 20px; border: 2.5px solid var(--ink); border-radius: 50%; background: rgba(245,231,196,0.35); } [data-style='frontier'] .crosshair::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--brick); }
+[data-style='frontier'] .toast { font-family: 'Rye'; font-size: 23px; color: var(--brick); transform: translateX(-50%) rotate(-1deg); }
+[data-style='frontier'] kbd { font-family: 'Zilla Slab'; font-weight: 600; background: var(--ink); color: var(--paper); padding: 0 7px; }
+[data-style='frontier'] .chat b { filter: brightness(0.6); }
