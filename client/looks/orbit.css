@@ -1,0 +1,143 @@
+/* Quiet Orbit: a small, tidy station going round the Earth in 2049 (design/maps/19-sixteen-sunrises.md,
+   design/styles/used/quiet-orbit.webp). Cards are white crew cards with an orange header band, the main
+   button is navy, chips are printed labels. Headings and text in Space Grotesk, labels in Space Mono.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='orbit'] {
+  --or-orange: #d94f0a; --or-navy: #1c2a3a; --or-line: #b9c2c7; --or-soft: #eef2f4; --or-ink: #1c2a3a; --or-lamp: #ff6a1f;
+  --plum: #d94f0a; --plum-deep: #1c2a3a; --pink: #c23a10; --peach: #ff6a1f; --gold: #a94700;
+  --mint: #d94f0a; --lilac: #f3b48f; --fog: #1c2a3a; --muted: #4a5965;
+  --glass: rgba(255, 255, 255, 0.97); --glass-strong: #ffffff; --line: #b9c2c7; --danger: #c23a10;
+  --sunset: #d94f0a; --title: 'Space Grotesk', sans-serif; --ink: #1c2a3a;
+  background: #e9eeef; color: var(--or-ink); font: 500 16px 'Space Grotesk', sans-serif;
+}
+body[data-look='orbit'] b, body[data-look='orbit'] strong { font-weight: 700; color: var(--or-ink); }
+
+/* ---------- Controls ---------- */
+body[data-look='orbit'] button { font: 700 15px/1.25 'Space Grotesk', sans-serif; letter-spacing: 0; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--or-ink); background: #fff;
+  border: 2px solid var(--or-line); border-radius: 12px; filter: none; box-shadow: none; }
+body[data-look='orbit'] button:hover { background: var(--or-soft); }
+body[data-look='orbit'] button:active { transform: translateY(2px); }
+body[data-look='orbit'] button:focus-visible { outline: 3px solid var(--or-orange); outline-offset: 2px; }
+body[data-look='orbit'] button:disabled { opacity: 0.5; }
+body[data-look='orbit'] button.primary { color: #fff; background: var(--or-navy); border-color: var(--or-navy); }
+body[data-look='orbit'] button.primary:hover { background: #2d4259; }
+body[data-look='orbit'] button.ghost { background: #fff; border-style: dashed; }
+body[data-look='orbit'] button.danger { background: #fff; color: var(--or-orange); border-color: var(--or-orange); }
+body[data-look='orbit'] input[type='text'], body[data-look='orbit'] input:not([type]), body[data-look='orbit'] input[type='number'], body[data-look='orbit'] select { font: 700 17px 'Space Mono', monospace; padding: 9px 12px; margin: 4px; background: #f3f6f7; border: 2px solid var(--or-line); border-radius: 12px; color: var(--or-ink); outline: none; box-shadow: none; }
+body[data-look='orbit'] select { font: 600 15px 'Space Grotesk', sans-serif; background: #fff; max-width: 100%; }
+body[data-look='orbit'] input:focus, body[data-look='orbit'] select:focus { background: #fff; border-color: var(--or-orange); }
+body[data-look='orbit'] input::placeholder { color: rgba(29, 36, 48, 0.5); }
+body[data-look='orbit'] input[type='range'], body[data-look='orbit'] input[type='checkbox'] { accent-color: var(--or-orange); }
+
+/* ---------- Menus and panels: a crew card with an orange header band ---------- */
+body[data-look='orbit'] .screen { background: rgba(233, 238, 239, 0.35); }
+body[data-look='orbit'] .panel, body[data-look='orbit'] .glass { position: relative; background: #ffffff; border: 2px solid var(--or-line); border-radius: 22px; overflow: hidden auto; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 26px rgba(20, 34, 48, 0.35); }
+body[data-look='orbit'] .panel { padding: 56px 30px 26px; gap: 10px; }
+body[data-look='orbit'] .panel::before { content: 'STATION HERON \00B7  CREW CARD'; position: absolute; left: 0; right: 0; top: 0; height: 34px; display: grid; align-items: center; padding-left: 30px; background: var(--or-orange); color: #fff; font: 700 13px 'Space Grotesk', sans-serif; letter-spacing: 1px; white-space: nowrap; overflow: hidden; }
+body[data-look='orbit'] .panel > * { max-width: 100%; }
+body[data-look='orbit'] .panel h2 { font: 700 32px/1.1 'Space Grotesk', sans-serif; text-align: left; color: var(--or-ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='orbit'] .field, body[data-look='orbit'] .check { font-size: 15px; color: var(--or-ink); }
+body[data-look='orbit'] .note { font-size: 14px; color: var(--muted); }
+body[data-look='orbit'] .status { font: 600 14px 'Space Grotesk', sans-serif; color: var(--or-ink); }
+body[data-look='orbit'] .divider { font: 700 13px 'Space Grotesk', sans-serif; letter-spacing: 3px; color: var(--or-orange); }
+body[data-look='orbit'] .divider::before, body[data-look='orbit'] .divider::after { background: var(--or-line); }
+body[data-look='orbit'] .panel::-webkit-scrollbar-thumb { background: var(--or-orange); }
+body[data-look='orbit'] .seg { border: 3px solid var(--or-orange); border-radius: 10px; padding: 2px; background: #fff; }
+body[data-look='orbit'] .seg button { margin: 0; padding: 6px 0; font-size: 13px; background: transparent; box-shadow: none; border: none; border-radius: 6px; }
+body[data-look='orbit'] .seg button[aria-checked='true'] { background: var(--or-orange); color: #fff; }
+
+/* Lobby */
+body[data-look='orbit'] #lobby { background: linear-gradient(90deg, rgba(233, 238, 239, 0.88), rgba(233, 238, 239, 0) 62%); }
+body[data-look='orbit'] .title-mark { display: none; }
+body[data-look='orbit'] .game-title { font: 700 42px/1.04 'Space Grotesk', sans-serif; color: var(--or-ink); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='orbit'] .byline { font: 700 14px 'Space Grotesk', sans-serif; letter-spacing: 3px; text-transform: uppercase; color: var(--or-orange); margin-top: 0; }
+body[data-look='orbit'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='orbit'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='orbit'] #map-picker.maps-card { padding-top: 48px; }
+body[data-look='orbit'] .maps-card-title { font: 700 23px/32px 'Space Grotesk', sans-serif; color: var(--or-ink); }
+body[data-look='orbit'] .map-list::-webkit-scrollbar-thumb { background: var(--or-orange); }
+body[data-look='orbit'] .map-row { margin: 0; padding: 0 14px; border: 2px solid rgba(29, 36, 48, 0.2); border-left: 7px solid #d5dde1; border-radius: 6px; background: #fff; box-shadow: none; color: var(--or-ink); }
+body[data-look='orbit'] .map-row:hover, body[data-look='orbit'] .map-row.shown { background: var(--or-soft); border-color: var(--or-orange); }
+body[data-look='orbit'] .map-row[aria-selected='true'] { border-color: var(--or-orange); border-left-color: var(--or-lamp); background: #fff3ec; box-shadow: none; }
+body[data-look='orbit'] .map-row[aria-selected='true'] .map-row-name { color: var(--or-ink); }
+body[data-look='orbit'] .map-row-name { font: 700 15px/1.45 'Space Grotesk', sans-serif; color: var(--or-ink); }
+body[data-look='orbit'] .map-row-look { font: 700 12px/1.25 'Space Grotesk', sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--or-orange); }
+body[data-look='orbit'] .map-row-meta { font: 500 13px/1.25 'Space Grotesk', sans-serif; color: var(--muted); }
+body[data-look='orbit'] .map-detail b { font: 700 21px/1.2 'Space Grotesk', sans-serif; color: var(--or-ink); }
+body[data-look='orbit'] .map-detail small, body[data-look='orbit'] .map-blurb { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* Keypad */
+body[data-look='orbit'] #keypad-display { border-radius: 8px; border: 3px solid var(--or-ink); background: #101b28; color: #bdf1ff; font: 700 28px 'Space Mono', monospace; letter-spacing: 8px; }
+body[data-look='orbit'] #keypad-display.error { color: #ff9a8a; }
+body[data-look='orbit'] .keys button { font: 700 20px 'Space Grotesk', sans-serif; margin: 0; }
+body[data-look='orbit'] .keys button[data-key='enter'] { background: var(--or-orange); color: #fff; }
+
+/* ---------- HUD: printed labels ---------- */
+body[data-look='orbit'] .chip { background: #fff; border: none; border-left: 7px solid var(--or-lamp); border-radius: 4px; box-shadow: 0 2px 7px rgba(29, 36, 48, 0.3); color: var(--or-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='orbit'] #room-label { padding: 5px 14px; font: 700 14px 'Space Grotesk', sans-serif; letter-spacing: 1px; max-width: 40vw; }
+body[data-look='orbit'] #players { font-size: 14px; }
+body[data-look='orbit'] #players small { color: var(--muted); }
+body[data-look='orbit'] #crosshair, body[data-look='orbit'] #crosshair.target { width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid #fff; border-radius: 50%; background: var(--or-orange); box-shadow: 0 0 0 1px rgba(29, 36, 48, 0.45); opacity: 0.9; transition: transform 0.1s; }
+body[data-look='orbit'] #crosshair.target { transform: scale(1.6); opacity: 1; background: var(--or-orange); }
+body[data-look='orbit'] #prompt { top: calc(50% + 26px); padding: 5px 14px; font: 600 15px 'Space Grotesk', sans-serif; color: var(--or-ink); max-width: min(640px, 80vw); }
+body[data-look='orbit'] #toast { padding: 9px 20px; font: 600 17px/1.4 'Space Grotesk', sans-serif; color: var(--or-ink); background: #fff; border: none; border-left: 8px solid var(--or-orange); border-radius: 4px; box-shadow: 0 3px 12px rgba(29, 36, 48, 0.35); }
+body[data-look='orbit'] #map-status { padding: 7px 18px; font: 700 14px 'Space Grotesk', sans-serif; letter-spacing: 0.5px; color: #fff; background: var(--or-navy); border: none; border-radius: 10px; box-shadow: 0 2px 8px rgba(29, 36, 48, 0.35); }
+body[data-look='orbit'] #holding { padding: 5px 14px; font-size: 14px; }
+body[data-look='orbit'] #help { padding: 5px 14px; font-size: 13px; }
+body[data-look='orbit'] #fps { font: 700 13px 'Space Mono', monospace; }
+body[data-look='orbit'] kbd, body[data-look='orbit'] #holding kbd, body[data-look='orbit'] #help kbd { font: 700 0.85em 'Space Grotesk', sans-serif; padding: 1px 6px; border: none; border-radius: 5px; background: var(--or-orange); color: #fff; box-shadow: none; }
+body[data-look='orbit'] #chat-log { font-size: 15px; text-shadow: none; }
+body[data-look='orbit'] #chat-log .line { background: #fff; border: none; border-left: 6px solid var(--or-lamp); border-radius: 4px; color: var(--or-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='orbit'] .map-panel h2 { font-size: 26px; }
+body[data-look='orbit'] #panel-body .paper { border-radius: 4px; background: #f7f9fa; color: #1d2430; border: 1px solid rgba(29, 36, 48, 0.2); border-left: 7px solid var(--or-lamp); font: 500 16px/1.55 'Space Grotesk', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='orbit'] #panel-body .screen-text { padding: 14px 16px; background: #f7f9fa; color: #22282f; border: none; border-left: 7px solid var(--or-lamp); border-radius: 8px; font: 500 16px/1.5 'Space Grotesk', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='orbit'] #panel-body .big { font: 700 28px 'Space Grotesk', sans-serif; color: var(--or-ink); }
+body[data-look='orbit'] #panel-body .list button { text-align: left; font: 700 15px 'Space Grotesk', sans-serif; }
+body[data-look='orbit'] #panel-body .list button small { font: 500 13px 'Space Grotesk', sans-serif; color: var(--muted); margin-top: 2px; }
+body[data-look='orbit'] #panel-body .list button.on { background: var(--or-orange); color: #fff; }
+body[data-look='orbit'] #panel-body .dial { font: 700 28px 'Space Mono', monospace; color: #bdf1ff; background: #101b28; border: 3px solid var(--or-ink); border-radius: 8px; }
+body[data-look='orbit'] #panel-body canvas { border-radius: 6px; box-shadow: 0 0 0 2px rgba(29, 36, 48, 0.35) !important; }
+
+/* End card */
+body[data-look='orbit'] .end-panel h2 { font-size: 38px; }
+body[data-look='orbit'] #end-body { color: var(--or-ink); font-size: 16px; }
+body[data-look='orbit'] #end-body .stat { font: 700 42px 'Space Grotesk', sans-serif; color: var(--or-orange); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='orbit'] .char-body { border-radius: 10px; border: 2px solid transparent; background: #f3f6f7; box-shadow: none; }
+body[data-look='orbit'] .char-swatch:hover .char-body { background: var(--or-soft); }
+body[data-look='orbit'] .char-swatch input:checked + .char-body { border-color: var(--or-orange); background: #fff3ec; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='orbit'] .char-style { border-radius: 10px; background: #fff; border: 2px solid rgba(29, 36, 48, 0.25); box-shadow: none; }
+body[data-look='orbit'] .char-name, body[data-look='orbit'] .char-slot, body[data-look='orbit'] .char-legend, body[data-look='orbit'] .char-tagline { font-size: 13px; }
+body[data-look='orbit'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='orbit'] .vc-self { font: 700 12px 'Space Grotesk', sans-serif; background: var(--or-lamp); color: var(--or-ink); border: none; border-radius: 4px; box-shadow: none; }
+body[data-look='orbit'] .vc-buttons button { font-size: 12px; padding: 6px 4px; }
+body[data-look='orbit'] #emote-bar { border-radius: 12px; }
+body[data-look='orbit'] #room-label, body[data-look='orbit'] #pause-code, body[data-look='orbit'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+/* The toast is a dark caption: it has to read well over white walls and black sky alike */
+body[data-look='orbit'] #toast { color: #fff; background: var(--or-navy); border: none; border-left: 8px solid var(--or-lamp); border-radius: 10px; max-width: min(760px, 86vw); }
+body[data-look='orbit'] #crosshair, body[data-look='orbit'] #crosshair.target { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2.5px solid var(--or-lamp); background: radial-gradient(circle, var(--or-lamp) 0 2.5px, transparent 3px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+body[data-look='orbit'] .byline { font: 700 14px 'Space Mono', monospace; letter-spacing: 0; text-transform: none; color: var(--muted); }
+body[data-look='orbit'] .game-title { letter-spacing: -1.5px; }
+body[data-look='orbit'] .map-row-look { text-transform: none; letter-spacing: 0; font: 700 12px/1.25 'Space Mono', monospace; }
+body[data-look='orbit'] .chip { border-radius: 10px; }
+body[data-look='orbit'] #room-label { letter-spacing: 0; }
+
+/* ---------- Sixteen Sunrises' panels ---------- */
+body[data-look='orbit'] .ss-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; }
+body[data-look='orbit'] .ss-row button { margin: 0; }
+body[data-look='orbit'] .ss-row button.on { background: var(--or-orange); border-color: var(--or-orange); color: #fff; }
+body[data-look='orbit'] .ss-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+body[data-look='orbit'] .ss-tabs button { margin: 0; padding: 6px 11px; font-size: 14px; }
+body[data-look='orbit'] .ss-tabs button.on { background: var(--or-navy); border-color: var(--or-navy); color: #fff; }
+body[data-look='orbit'] .ss-power { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+body[data-look='orbit'] .ss-power button { display: grid; gap: 2px; margin: 0; padding: 9px 8px; text-align: left; font-size: 14px; }
+body[data-look='orbit'] .ss-power button small { font: 700 12px 'Space Mono', monospace; color: var(--muted); }
+body[data-look='orbit'] .ss-power button.on { background: #fff3ec; border-color: var(--or-orange); box-shadow: inset 0 -4px 0 var(--or-lamp); }
+body[data-look='orbit'] .ss-dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; font-weight: 700; }
+body[data-look='orbit'] .ss-dials .dial { margin: 5px 0; padding: 8px 0; }
+@media (max-width: 720px) { body[data-look='orbit'] .ss-power { grid-template-columns: 1fr 1fr; } }

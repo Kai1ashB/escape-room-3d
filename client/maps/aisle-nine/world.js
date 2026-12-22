@@ -150,7 +150,7 @@ export function buildWorld() {
     const g = mesh(new THREE.PlaneGeometry(b - a, 2.9), GLASS, [(a + b) / 2, 1.95, 20.1]); g.userData.keep = true; g.raycast = () => {};
   }
   block([SHOP.x0, 3.4, 20], [SHOP.x1, SHOP.h, 20.2], WALL);
-  bb([EXIT.x0 - 0.1, 0, 19.96], [EXIT.x0, 3.4, 20.24], GREENM); bb([EXIT.x1, 0, 19.96], [EXIT.x1 + 0.1, 3.4, 20.24], GREENM);
+  bb([EXIT.x0 - 0.1, 0, 19.96], [EXIT.x0 + 0.015, 3.4, 20.24], GREENM); bb([EXIT.x1 - 0.015, 0, 19.96], [EXIT.x1 + 0.1, 3.4, 20.24], GREENM);
   bb([EXIT.x0, EXIT.h, 19.98], [EXIT.x1, 3.4, 20.22], GREENM);
   // the sliding front doors
   m.exit = [-1, 1].map((s) => {
@@ -458,11 +458,11 @@ export function buildWorld() {
   // ---------- The back of the shop: dairy, drinks, eggs ----------
   {
     const cold = (a, b, title, cols, wide) => {
-      bb([a, 0, -20], [b, 0.3, -19], M('#b9bdb9')); bb([a, 0.3, -20], [b, 2.1, -19.9], M('#7f9aa3')); bb([a, 2.1, -20], [b, 2.42, -19], GREENM); for (const q of [a, b - 0.06]) bb([q, 0.3, -20], [q + 0.06, 2.1, -19], STEEL);
+      bb([a, 0, -20], [b, 0.3, -19], M('#b9bdb9')); bb([a + 0.02, 0.3, -20], [b - 0.02, 2.1, -19.9], M('#7f9aa3')); bb([a, 2.1, -20], [b, 2.42, -19], GREENM); for (const q of [a, b - 0.06]) bb([q, 0.3, -20], [q + 0.06, 2.1, -19], STEEL);
       for (const y of [0.85, 1.4]) bb([a + 0.06, y - 0.03, -19.9], [b - 0.06, y, -19.16], STEEL);
       solid([a, 0, -20], [b, 2.42, -19]);
       let k = 0;
-      for (const y of [0.3, 0.85, 1.4]) for (let q = a + 0.24; q < b - 0.16; q += 0.24) { const c = cols[Math.floor(q / wide) % cols.length < 0 ? 0 : Math.abs(Math.floor(q / wide) + (y > 0.8 ? 1 : 0)) % cols.length]; bb([q - 0.1, y, -19.5], [q + 0.1, y + 0.3, -19.24], OFFWHITE); bb([q - 0.102, y + 0.08, -19.52], [q + 0.102, y + 0.2, -19.236], M(c)); bake(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), M(c), [q, y + 0.315, -19.37]); k++; } void k;
+      for (const y of [0.3, 0.85, 1.4]) for (let q = a + 0.24; q < b - 0.16; q += 0.24) { const c = cols[Math.floor(q / wide) % cols.length < 0 ? 0 : Math.abs(Math.floor(q / wide) + (y > 0.8 ? 1 : 0)) % cols.length]; bb([q - 0.1, y, -19.5], [q + 0.1, y + 0.3, -19.24], OFFWHITE); bb([q - 0.106, y + 0.08, -19.52], [q + 0.106, y + 0.2, -19.232], M(c)); bake(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), M(c), [q, y + 0.315, -19.37]); k++; } void k;
       pic(Math.min(3.2, b - a - 0.4), 0.26, (c, w, h) => X.drawSign(c, w, h, { text: title }), [(a + b) / 2, 2.26, -18.99], [0, 0, 0], 512);
     };
     cold(15.4, 23.2, 'MILK & EGGS', ['#3b7fb5', '#d8442f', '#2f8f4e'], 1.4); cold(7.9, 12.3, 'JUICE', ['#d98236', '#6b3f8c', '#d9b52f'], 1.1);
@@ -530,7 +530,7 @@ export function buildWorld() {
     table(-28.4, -7, ['apple', 'orange']); table(-23.6, -7, ['potato', 'onion']); table(-28.4, -3, ['corn', 'tomato']); table(-23.6, -3, ['peach', 'lemon']);
     table(-28.4, 1, ['melon', 'pepper']); table(-23.6, 1, ['apple', 'potato']); table(-28.4, 12.4, ['onion', 'orange']); table(-23.6, 12.4, ['pepper', 'tomato']);
     // the greens along the wall
-    bb([-32, 0, -9], [-31.1, 0.55, 14], M('#7a5a36')); bb([-32, 0.55, -9], [-31.05, 0.72, 14], GREENM); bb([-32, 1.9, -9], [-31.2, 2.1, 14], GREENM); bb([-32, 0.72, -9], [-31.94, 1.9, 14], M('#a9b5a4')); for (const z of [-9, 13.94]) bb([-32, 0.72, z], [-31.2, 1.9, z + 0.06], GREENM);
+    bb([-32, 0, -9], [-31.1, 0.55, 14], M('#7a5a36')); bb([-32, 0.55, -9], [-31.05, 0.72, 14], GREENM); bb([-32, 1.9, -9], [-31.2, 2.1, 14], GREENM); bb([-32, 0.72, -8.98], [-31.94, 1.9, 13.98], M('#a9b5a4')); for (const z of [-9, 13.94]) bb([-32, 0.72, z], [-31.2, 1.9, z + 0.06], GREENM);
     solid([-32, 0, -9], [-31.05, 2.1, 14]);
     const leaf = ['#5f9a49', '#3f7a3c', '#86ad52', '#a8b95e', '#7a4b78', '#c96a35'];
     for (let i = 0; i < 46; i++) for (let j = 0; j < 2; j++) { const c = leaf[Math.floor(i / 5) % 6]; bake(new THREE.IcosahedronGeometry(0.2, 2), M(c), [-31.72 + j * 0.36, 0.84 + (1 - j) * 0.2, -8.72 + i * 0.49], [i, j, i * 2], [1, 0.8, 1.05]); }
@@ -546,7 +546,7 @@ export function buildWorld() {
   // ---------- The checkouts ----------
   for (const n of D.LANES) {
     const lx = D.laneX(n), z0 = 9.4, z1 = 13.4;
-    bb([lx - 0.45, 0, z0], [lx + 0.45, 0.1, z1], DARK); bb([lx - 0.45, 0.1, z0], [lx + 0.45, 0.84, z1], OFFWHITE); bb([lx - 0.452, 0.5, z0 - 0.002], [lx + 0.452, 0.62, z1 + 0.002], GREENM); bb([lx - 0.5, 0.84, z0 - 0.05], [lx + 0.5, 0.9, z1 + 0.05], STEEL);
+    bb([lx - 0.45, 0, z0], [lx + 0.45, 0.1, z1], DARK); bb([lx - 0.45, 0.1, z0], [lx + 0.45, 0.84, z1], OFFWHITE); bb([lx - 0.457, 0.5, z0 - 0.007], [lx + 0.457, 0.62, z1 + 0.007], GREENM); bb([lx - 0.5, 0.84, z0 - 0.05], [lx + 0.5, 0.9, z1 + 0.05], STEEL);
     bb([lx - 0.36, 0.9, z0 + 0.1], [lx + 0.36, 0.912, 12.05], BLACK); solid([lx - 0.5, 0, z0 - 0.05], [lx + 0.5, 0.9, z1 + 0.05]);
     // a register: a screen that swivels toward the cashier (the +x side), a keypad, the till drawer
     const [rx, , rz] = D.registerAt(n);
@@ -682,7 +682,7 @@ export function buildWorld() {
       m.pallets.push(g);
     });
     // racks along the back and the west wall, full of cartons
-    const rack = (a, b, za, zb) => { const alongX = b - a > zb - za; const n = Math.round((alongX ? b - a : zb - za) / 2.4); for (let i = 0; i <= n; i++) for (const q of [0, 1]) { const px = alongX ? a + 0.04 + (i / n) * (b - a - 0.08) : (q ? b - 0.04 : a + 0.04), pz = alongX ? (q ? zb - 0.04 : za + 0.04) : za + 0.04 + (i / n) * (zb - za - 0.08); bb([px - 0.04, 0, pz - 0.04], [px + 0.04, 3.4, pz + 0.04], BLUE); } for (const y of [0.18, 1.3, 2.4]) { if (alongX) for (const z of [za, zb - 0.06]) bb([a, y - 0.1, z], [b, y, z + 0.06], M('#c9742e')); else for (const px of [a, b - 0.06]) bb([px, y - 0.1, za], [px + 0.06, y, zb], M('#c9742e')); bb([a + 0.06, y, za + 0.06], [b - 0.06, y + 0.03, zb - 0.06], STEEL); const len = alongX ? b - a : zb - za; for (let q = 0.5; q < len - 0.4; q += 0.86) { const h = 0.5 + r() * 0.35, w = 0.74, px = alongX ? a + q : (a + b) / 2, pz = alongX ? (za + zb) / 2 : za + q; if (Math.abs((q % 2.4) - 0) < 0.2) continue; bb([px - (alongX ? w / 2 : 0.34), y + 0.03, pz - (alongX ? 0.34 : w / 2)], [px + (alongX ? w / 2 : 0.34), y + 0.03 + h, pz + (alongX ? 0.34 : w / 2)], M(['#b98d5a', '#a97c4c', '#c79f6b', '#9c7a55'][Math.floor(r() * 4)])); } } solid([a, 0, za], [b, 3.4, zb]); };
+    const rack = (a, b, za, zb) => { const alongX = b - a > zb - za; const n = Math.round((alongX ? b - a : zb - za) / 2.4); for (let i = 0; i <= n; i++) for (const q of [0, 1]) { const px = alongX ? a + 0.04 + (i / n) * (b - a - 0.08) : (q ? b - 0.04 : a + 0.04), pz = alongX ? (q ? zb - 0.04 : za + 0.04) : za + 0.04 + (i / n) * (zb - za - 0.08); bb([px - 0.04, 0, pz - 0.04], [px + 0.04, 3.4, pz + 0.04], BLUE); } for (const y of [0.18, 1.3, 2.4]) { if (alongX) for (const z of [za - 0.012, zb - 0.048]) bb([a - 0.012, y - 0.1, z], [b + 0.012, y, z + 0.06], M('#c9742e')); else for (const px of [a - 0.012, b - 0.048]) bb([px, y - 0.1, za - 0.012], [px + 0.06, y, zb + 0.012], M('#c9742e')); bb([a + 0.06, y, za + 0.06], [b - 0.06, y + 0.03, zb - 0.06], STEEL); const len = alongX ? b - a : zb - za; for (let q = 0.5; q < len - 0.4; q += 0.86) { const h = 0.5 + r() * 0.35, w = 0.74, px = alongX ? a + q : (a + b) / 2, pz = alongX ? (za + zb) / 2 : za + q; if (Math.abs((q % 2.4) - 0) < 0.2) continue; bb([px - (alongX ? w / 2 : 0.34), y + 0.03, pz - (alongX ? 0.34 : w / 2)], [px + (alongX ? w / 2 : 0.34), y + 0.03 + h, pz + (alongX ? 0.34 : w / 2)], M(['#b98d5a', '#a97c4c', '#c79f6b', '#9c7a55'][Math.floor(r() * 4)])); } } solid([a, 0, za], [b, 3.4, zb]); };
     rack(-4.4, 12.6, z0, z0 + 0.95); rack(x0, x0 + 0.95, -32, -27.2);
     // the loading dock's door, a forklift having the morning off, a trash bin
     bb([x0, 0, -26], [x0 + 0.06, 3.2, -22.4], M('#8f979a')); for (let k = 0; k < 12; k++) bb([x0 + 0.06, 0.12 + k * 0.26, -25.95], [x0 + 0.075, 0.14 + k * 0.26, -22.45], DARK); pic(1.6, 0.5, (c, w, h) => X.drawSign(c, w, h, { text: 'DOCK', bg: X.BANANA, fg: X.INK, edge: X.INK }), [x0 + 0.09, 3.6, -24.2], [0, S / 2, 0], 256);

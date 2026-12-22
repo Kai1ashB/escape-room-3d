@@ -34,4 +34,7 @@ map's own lobby picture.)
 <td width="33%" valign="top"><a href="corner-supermarket.png"><img src="corner-supermarket.png" width="260" alt="Corner Supermarket"></a><br><b>Corner Supermarket</b><br>Cleanup on Aisle Nine<br><sub>shop green, price tags, produce and receipts</sub></td>
 <td width="33%" valign="top"><a href="starry-tilework.webp"><img src="starry-tilework.webp" width="260" alt="Starry Tilework"></a><br><b>Starry Tilework</b><br>Guest Star<br><sub>hand-painted star tiles, blue and gold, clear night</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="quiet-orbit.webp"><img src="quiet-orbit.webp" width="260" alt="Quiet Orbit"></a><br><b>Quiet Orbit</b><br>Sixteen Sunrises<br><sub>white quilted space station, orange rails, a window full of Earth</sub></td>
+</tr>
 </table>

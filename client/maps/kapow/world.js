@@ -214,7 +214,7 @@ export function buildWorld() {
     // a couch, a rug, the trophy shelf, the cover poster and the ad
     box([-17.7, 0, -7.2], [-16.9, 0.9, -4.6], toon('#3a7bd5'));
     box([-17.7, 0, -7.2], [-16.4, 0.45, -4.6], toon('#3a7bd5'));
-    for (const z of [-7.0, -4.8]) box([-17.7, 0, z - 0.2], [-16.4, 0.7, z + 0.2], toon('#2a5bb5'));
+    for (const z of [-7.0, -4.8]) box([-17.7, 0, z - 0.22], [-16.38, 0.7, z + 0.22], toon('#2a5bb5'));
     const rug = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), toon(YELLOW, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(-13.4, 0.02, -8.5); add(rug);
     box([-12.4, 0, -12.85], [-9.0, 0.12, -12.3], toon('#8a5a3a'));
@@ -248,7 +248,7 @@ export function buildWorld() {
     const poleHit = at(new THREE.BoxGeometry(0.5, 2.4, 0.5), invisible, [3.6, 1.2, -11.4], null, root, 0); void poleHit;
     tag(poleHit, 'pole');
     for (const x of [-3.2, 3.2]) box([x - 0.35, 0, -12.85], [x + 0.35, 1.6, -12.4], toon('#e0e0e0'));
-    for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.35], null, root, 0.01);
+    for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.36 + (i % 2) * 0.035], null, root, 0.01);
     sign(2.4, 0.6, { text: 'NO. 9', sub: 'BRIGHT CITY FIRE DEPT.', bg: RED, fg: '#ffffff' }, [3.0, 3.0, PANELS.fire.z0 + 0.17], 0);
     // the ladder truck (it rolls out to the park when the bell CLANGs)
     m.truck = add(truck()); m.truck.userData.noDrop = true;
@@ -290,7 +290,7 @@ export function buildWorld() {
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.fillStyle = INK; c.font = `${w * 0.32}px Bangers, sans-serif`; c.textAlign = 'center';
       ['HERO!', 'WOW', 'NICE', 'OK', 'WIMPY'].forEach((t, i) => { c.save(); c.translate(w / 2, h * (0.1 + i * 0.2)); c.rotate(-Math.PI / 2); c.fillText(t, 0, 0); c.restore(); });
-    }, [sx, 2.6, poleZ + 0.125], 0, 128);
+    }, [sx, 2.6, poleZ + 0.14], 0, 128);
     at(new THREE.SphereGeometry(0.28, 16, 10), toon('#ffb020'), [sx, 5.55, poleZ], null);
     at(new THREE.BoxGeometry(0.5, 0.25, 0.4), toon(RED), [sx, 0.12, poleZ + 0.3], null);
     m.puck = at(new THREE.BoxGeometry(0.2, 0.14, 0.12), toon(BLUE), [sx, 0.5, poleZ + 0.18], null, root, 0.01);

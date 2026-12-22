@@ -20,6 +20,7 @@ import * as redEye from './red-eye/rules.js';
 import * as trayTablesUp from './tray-tables-up/rules.js';
 import * as aisleNine from './aisle-nine/rules.js';
 import * as guestStar from './guest-star/rules.js';
+import * as sixteenSunrises from './sixteen-sunrises/rules.js';
 
 // In the order they were made; the lobby lists them the other way round, newest first (main.js).
 export const MAPS = Object.freeze({
@@ -42,6 +43,7 @@ export const MAPS = Object.freeze({
   'tray-tables-up': trayTablesUp,
   'aisle-nine': aisleNine,
   'guest-star': guestStar,
+  'sixteen-sunrises': sixteenSunrises,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

@@ -30,15 +30,6 @@ A covered night market in 2088. Wet black asphalt mirrors every hand-bent neon s
 
 <img src="neon-rain.png" width="640" alt="Neon Rain">
 
-## Quiet Orbit
-
-A tidy little research station in 2049. White padding, orange handrails, labels on everything, plants under grow lights, things floating where someone let go of them, and one big window full of Earth.
-
-- **Good for:** weightless movement and floating objects, "which way is up," 90-minute sunrises.
-- **Watch out for:** Songlight is a research station and Red-Eye has a cockpit: no sonar, no flying it home. Real floating would need new movement code.
-
-<img src="quiet-orbit.png" width="640" alt="Quiet Orbit">
-
 ## High Noon Letterpress
 
 A desert railroad town in 1880s sunshine. Sun-bleached painted false fronts, a boardwalk, red mesas and a tumbleweed; every sign is set in wood type and printed a little crooked.

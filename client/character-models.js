@@ -393,6 +393,25 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Quiet Orbit: the crew of Station Heron (design/maps/19-sixteen-sunrises.md). A soft white suit with
+  // bands in the player's color, a gray collar ring, a small pack and a wide dark visor with two eye lights
+  orbit(rig, color) {
+    const white = mat('#e9edee', { roughness: 0.75 }), band = mat(color, { roughness: 0.5 }), gray = mat('#8f999f', { roughness: 0.45, metalness: 0.3 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 32), white, rig, [0, CENTER, 0]);
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.01, RADIUS + 0.01, 0.13, 32, 1, true), band, rig, [0, 0.77, 0]);
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.01, RADIUS + 0.01, 0.04, 32, 1, true), band, rig, [0, 0.64, 0]);
+    mesh(new THREE.TorusGeometry(RADIUS + 0.004, 0.036, 10, 32), gray, rig, [0, 0.96, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.BoxGeometry(0.34, 0.44, 0.13), white, rig, [0, 0.72, -FRONT * 0.32]);
+    mesh(new THREE.BoxGeometry(0.345, 0.05, 0.135), band, rig, [0, 0.9, -FRONT * 0.32]);
+    mesh(new THREE.BoxGeometry(0.12, 0.05, 0.03), band, rig, [0.11, 0.5, FRONT * 0.285]);
+    mesh(sphere(0.25, 30, 18), mat('#0d1826', { roughness: 0.18, metalness: 0.2 }), rig, [0, EYE_Y + 0.02, FRONT * 0.1], null, [1, 0.72, 0.95]);
+    const lit = new THREE.MeshBasicMaterial({ color: '#bdf1ff' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.03, 12, 10), lit, rig, [sx * 0.085, EYE_Y + 0.03, FRONT * 0.323], null, [0.75, 1.5, 0.5]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(sphere(0.035, 12, 8), lit, rig, [0, EYE_Y - 0.075, FRONT * 0.318], null, [1.2, 0.4, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

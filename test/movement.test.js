@@ -265,3 +265,22 @@ test('step-up stops at 0.35 m: the 0.8 m desk still blocks', () => {
   for (let i = 0; i < 60; i++) stepBody(low, { move: [0, -1] }, 1 / 60, colliders);
   assert.ok(low.pos[2] > -0.71 && low.pos[1] < 0.01, 'a 0.4 m block is too high to step onto');
 });
+
+test('without gravity you swim where you look, glide to a stop, and slide along walls', () => {
+  const body = createBody([0, 1, 0]);
+  const up = run(body, { float: true, wish: [0, 0, 0] }, 1, []);
+  assert.equal(up.length, 0);
+  assert.equal(body.pos[1], 1, 'nothing pulls you down');
+  run(body, { float: true, wish: [0, 0.6, -0.8] }, 2, []);
+  assert.ok(Math.abs(Math.hypot(...body.vel) - MOVE.floatSpeed) < 0.05);
+  assert.ok(body.pos[1] > 4 && body.pos[2] < -4);
+  run(body, { float: true, wish: [0, 0, 0] }, 2, []);
+  assert.ok(Math.hypot(...body.vel) < 0.02, 'glides to a stop');
+  const inside = createBody([0, 0.5, 0]);
+  run(inside, { float: true, wish: [1, 1, 0.2], sprint: true }, 3);
+  assert.ok(inside.pos[0] <= 4 - MOVE.radius + 1e-3 && inside.pos[1] + MOVE.standHeight <= 3 + 1e-3, 'the walls and the ceiling hold');
+  assert.ok(inside.pos[2] > 1, 'and you slide along them');
+  // the floor's magnets come on: you drop, and walk again
+  run(inside, { move: [0, 0] }, 1);
+  assert.ok(inside.grounded && inside.pos[1] < 0.01);
+});

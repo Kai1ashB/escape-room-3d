@@ -172,7 +172,7 @@ export function buildScene(container) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#3b2a5c');
-  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
+  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);
   camera.position.set(0, 1.6, 3);
 
   // The glow pass draws into its own buffer, which gets no antialiasing unless asked for:

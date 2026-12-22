@@ -3,6 +3,7 @@
 // getting in the way of the game.
 //
 // Keys: WASD/arrows move · Shift (hold) sprint · Space jump · C (hold) crouch.
+// Where a map has no gravity (map.floatAt), W goes where you look, Space up and C down.
 //
 // Browser shortcuts the game guards against while you're in a room:
 // - Ctrl isn't a game key, because Ctrl+W (close tab), Ctrl+T, Ctrl+N and Ctrl+Q can't be
@@ -184,11 +185,19 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
     const [bx, by, bz] = body.pos;
     const ceil = Math.max(ceilingAbove(bx, bz, by + 1.2), by + body.height + 0.001);
     const solid = Number.isFinite(ceil) ? [...colliders, { min: [bx - 0.28, ceil, bz - 0.28], max: [bx + 0.28, ceil + 0.5, bz + 0.28] }] : colliders;
+    // A map can have places without gravity (floatAt): there you swim where you look, Space up, C down
+    const float = Boolean(map?.floatAt?.(body.pos));
+    let wish = null;
+    if (float) {
+      const p = cam.rotation.x, up = (has('Space') ? 1 : 0) - (has('KeyC') ? 1 : 0);
+      wish = [fx * Math.cos(p) * f + rx * r, Math.sin(p) * f + up, fz * Math.cos(p) * f + rz * r];
+    }
     const events = stepBody(body, {
+      float, wish,
       move: [mx, mz],
       sprint: has('ShiftLeft', 'ShiftRight'),
       crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),
-    }, dt, solid);
+    }, dt, float ? colliders : solid);
     for (const { type, ...detail } of events) emit(type, detail);
 
     cam.position.set(body.pos[0], body.pos[1] + eyeHeight(body), body.pos[2]);

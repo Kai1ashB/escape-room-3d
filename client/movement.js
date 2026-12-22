@@ -43,6 +43,9 @@ export const MOVE = {
   strideCrouch: 0.9,
   minLandSpeed: 1, // softer touchdowns (tiny drops) make no 'land' event
   stepHeight: 0.35, // walking into a ledge up to this high steps onto it (stairs); also steps down
+  floatSpeed: 4, // where there's no gravity: you swim the way you look, and glide to a stop
+  floatSprint: 6.5,
+  floatAccel: 3.2, // 1/s, exponential
 };
 
 export const STAND_EYE = MOVE.standHeight - MOVE.headroom; // 1.6
@@ -145,7 +148,9 @@ function moveAxis(body, axis, d, colliders, canStep = false) {
 const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 
 // input: { move: [x, z] world-space wish direction (length ≤ 1), sprint, crouch }
+// or, where there's no gravity: { float: true, wish: [x, y, z] world-space (length ≤ 1), sprint }
 export function stepBody(body, input, dt, colliders) {
+  if (input.float) return floatBody(body, input, dt, colliders);
   const events = [];
   const wasGrounded = body.grounded;
 
@@ -233,4 +238,19 @@ export function stepBody(body, input, dt, colliders) {
   }
 
   return events;
+}
+
+// Weightless: no floor, no jump, no footsteps. The body stays upright and slides along what it hits.
+function floatBody(body, { wish = [0, 0, 0], sprint }, dt, colliders) {
+  body.height = Math.max(body.height, Math.min(MOVE.standHeight, headroomAt(body, colliders)));
+  body.crouched = body.height < MOVE.standHeight - 0.05;
+  body.grounded = false; body.coyote = 0; body.jumpBuffer = 0;
+  const len = Math.hypot(...wish), k = len > 1 ? 1 / len : 1;
+  body.sprinting = Boolean(sprint) && len > 0.01;
+  const speed = body.sprinting ? MOVE.floatSprint : MOVE.floatSpeed;
+  for (let i = 0; i < 3; i++) body.vel[i] = approach(body.vel[i], wish[i] * k * speed, MOVE.floatAccel, dt);
+  const delta = body.vel.map((v) => v * dt);
+  const steps = Math.min(20, Math.max(1, Math.ceil(Math.max(...delta.map(Math.abs)) / MAX_SUBSTEP)));
+  for (let s = 0; s < steps; s++) for (const i of [0, 2, 1]) if (delta[i] && moveAxis(body, i, delta[i] / steps, colliders)) { body.vel[i] = 0; delta[i] = 0; }
+  return [];
 }
