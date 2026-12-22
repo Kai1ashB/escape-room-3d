@@ -430,9 +430,8 @@ export function createMap(ctx) {
     m.juno.rotation.z = Math.sin(t * 0.3) * 0.03;
     m.mobile.rotation.y = t * 0.12;
     m.fairy.forEach((b, i) => { b.material.emissiveIntensity = 1.1 + Math.sin(t * 1.7 + i * 1.3) * 0.5; });
-    m.lighthouseLamp.material.emissiveIntensity = 1.2 + Math.max(0, Math.sin(t * 2)) * 1.4;
+    m.lighthouseLamp.material.emissiveIntensity = 1.4 + Math.sin(t * 1.2) * 0.4;
     m.dog.scale.y = 1 + Math.sin(t * 1.6) * 0.03;
-    m.lampLight.intensity = 14 * (0.98 + Math.sin(t * 7.3) * 0.01 + Math.sin(t * 2.1) * 0.01);
     for (const fl of m.flippers) fl.rotation.x = damp(fl.rotation.x, fl.userData.target ?? 0.6, 10, dt);
     if (!p) return;
     // The dawn at the window, and Juno's clock
@@ -459,7 +458,12 @@ export function createMap(ctx) {
     m.pressLid.rotation.z = damp(m.pressLid.rotation.z, p.press ? 0 : 1.9, 6, dt);
     m.drum.rotation.y += dt * (now < spinUntil ? 9 : 0.2);
     // The trapdoors open in rooms that are right
-    for (const room of ROOMS) { const d = m.trapdoors[room]; d.rotation.z = damp(d.rotation.z, d.userData.open ? 1.5 : 0, 4, dt); }
+    for (const room of ROOMS) { const d = m.trapdoors[room]; d.rotation.z = damp(d.rotation.z, d.userData.open ? 1.5 : 0, 4, dt);
+      // solid while it stands open (once you're clear of it)
+      const up = d.userData.open && d.rotation.z > 1.45;
+      if (!up && d.userData.flap.userData.collider) { d.userData.flap.userData.collider = false; ctx.emit?.('colliders-changed'); }
+    }
+    softSolids(ROOMS.filter((r) => m.trapdoors[r].userData.open && m.trapdoors[r].rotation.z > 1.45).map((r) => m.trapdoors[r].userData.flap), () => ctx.emit?.('colliders-changed'));
     // The bounce: jump off the pillow and it throws you up (to the windowsill)
     {
       const c = camera.position, f = feet();
@@ -557,6 +561,7 @@ export function createMap(ctx) {
     const lidOpen = p.chestOpen && (!running || view?.open);
     m.lid.rotation.x = damp(m.lid.rotation.x, lidOpen ? 1.95 : 0, 2.5, dt);
     m.family.forEach((f, i) => { f.rotation.x = damp(f.rotation.x, lidOpen ? 0 : -1.35, 1.5 - i * 0.2, dt); f.position.y = damp(f.position.y, lidOpen ? CHEST.floor + 0.25 : CHEST.floor + 0.45, 2, dt); });
+    if (lidOpen) softSolids([m.familyBlock], () => ctx.emit?.('colliders-changed'));
     if (lidOpen !== lidShown) {
       lidShown = lidOpen;
       m.lidBlocker.visible = !lidOpen;

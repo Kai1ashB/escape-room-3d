@@ -230,10 +230,10 @@ export function buildWorld() {
     const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
     for (const [a, b] of blocks) m.rows.push(stop([a, 0, z - front], [b, 1.25, z + back]));
     // the row number on the bin edge
-    if (r >= 10) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.96, z], [0, 0, 0], [0.014, 0.05, 0.12]);
+    if (r >= 10 && r % 5) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.96, z], [0, 0, 0], [0.014, 0.05, 0.12]);
   }
   // row-number signs every five rows
-  for (let r = 10; r <= 40; r += 5) for (const s of [-1, 1]) sign(0.28, 0.12, { text: `${r}`, bg: NAVY, fg: CREAM, accent: TANGERINE }, [s * 1.995, 1.97, rowZ(r)], [0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0]);
+  for (let r = 10; r <= 40; r += 5) for (const s of [-1, 1]) sign(0.28, 0.12, { text: `${r}`, bg: NAVY, fg: CREAM, accent: TANGERINE }, [s * 1.985, 1.97, rowZ(r)], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]); // (facing the aisle)
   sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]);
 
   // ----- Passengers (sleepy, friendly blobs) -----
@@ -329,7 +329,7 @@ export function buildWorld() {
   win.add(blobGroup({ color: '#8a5a9a', h: 0.82, cardigan: '#c9a0d0', bun: '#e8e8ee', glasses: true }));
   tag(win, 'winnie');
   m.npcs.winnie = win;
-  sign(0.32, 0.12, { text: '2A', bg: NAVY, fg: CREAM }, [-2.75, 1.97, rowZ(2)], [0, -Math.PI / 2, 0]);
+  sign(0.32, 0.12, { text: '2A', bg: NAVY, fg: CREAM }, [-1.985, 1.97, rowZ(2)], [0, Math.PI / 2, 0]);
 
   // ----- The stair lobby: the stair up, the lavatories -----
   const stepH = UPPER.floor / STAIR.steps, stepD = (STAIR.zBottom - STAIR.zTop) / STAIR.steps;

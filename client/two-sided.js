@@ -16,12 +16,29 @@ function averageColor(tex) {
   const out = new THREE.Color(1, 1, 1);
   if (!img || typeof document === 'undefined') return out;
   try {
-    const c = document.createElement('canvas'); c.width = c.height = 1;
+    // (a small copy, then the mean of its pixels: straight down to one pixel would only sample a
+    // few of them, and might pick up the lettering instead of the paper)
+    const N = 24, c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d');
-    g.drawImage(img, 0, 0, 1, 1);
-    const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
-    out.setRGB(r / 255, gr / 255, b / 255, THREE.SRGBColorSpace);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, N, N);
+    const px = g.getImageData(0, 0, N, N).data, sum = [0, 0, 0];
+    let weight = 0;
+    for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]; weight += a; for (let k = 0; k < 3; k++) sum[k] += px[i + k] * a; }
+    if (weight) out.setRGB(sum[0] / weight / 255, sum[1] / weight / 255, sum[2] / weight / 255, THREE.SRGBColorSpace);
   } catch {}
+  return out;
+}
+
+// A cut-out paper's back: its outline, filled with its average color
+function silhouette(tex) {
+  const c = document.createElement('canvas'); c.width = tex.image.width; c.height = tex.image.height;
+  const g = c.getContext('2d');
+  g.drawImage(tex.image, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = `#${averageColor(tex).getHexString()}`; g.fillRect(0, 0, c.width, c.height);
+  const out = new THREE.CanvasTexture(c);
+  out.colorSpace = THREE.SRGBColorSpace; out.anisotropy = 8;
   return out;
 }
 
@@ -29,8 +46,8 @@ function backMaterial(mat) {
   let back = backs.get(mat);
   if (back) return back;
   back = mat.clone();
-  back.map = null; back.emissiveMap = null; back.alphaMap = null; back.normalMap = null; back.bumpMap = null;
-  back.color = averageColor(mat.map).multiply(mat.color ?? new THREE.Color(1, 1, 1));
+  back.map = mat.userData.paper ? silhouette(mat.map) : null; back.emissiveMap = null; back.alphaMap = null; back.normalMap = null; back.bumpMap = null;
+  back.color = mat.userData.paper ? mat.color.clone() : averageColor(mat.map).multiply(mat.color ?? new THREE.Color(1, 1, 1));
   if (back.emissive) back.emissive.multiply(back.color);
   back.side = THREE.FrontSide;
   backs.set(mat, back);
@@ -78,7 +95,8 @@ export function giveBacks(root) {
     o.userData[DONE] = true;
     const mat = o.material;
     // plain or see-through sheets: both sides drawn (a see-through one shows its picture backward)
-    if (!mat.map || mat.transparent || mat.alphaTest > 0 || mat.blending !== THREE.NormalBlending || !mat.isMeshStandardMaterial && !mat.isMeshLambertMaterial && !mat.isMeshPhongMaterial && !mat.isMeshBasicMaterial) {
+    // (a cut-out paper, userData.paper, has a front and a blank back like any other picture)
+    if (!mat.map || mat.transparent || mat.alphaTest > 0 && !mat.userData.paper || mat.blending !== THREE.NormalBlending || !mat.isMeshStandardMaterial && !mat.isMeshLambertMaterial && !mat.isMeshPhongMaterial && !mat.isMeshBasicMaterial) {
       mat.shadowSide ??= THREE.FrontSide; // shadows as before
       mat.side = THREE.DoubleSide;
       continue;

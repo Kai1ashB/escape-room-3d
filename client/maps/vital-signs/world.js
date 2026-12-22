@@ -111,6 +111,7 @@ export function buildWorld() {
   const pic = (w, h, draw, pos, rotY = 0, px = 512, { lit = false } = {}) => {
     const t = tex(px, Math.round((px * h) / w), draw);
     const mat = lit ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false, alphaTest: 0.5 }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, alphaTest: 0.5 }); // (round clocks and rounded signs: no black corners)
+    mat.userData.paper = true; // from behind: a blank back, not mirrored writing
     const mesh = plane(w, h, mat, pos, rotY);
     mesh.userData.tex = t;
     return mesh;

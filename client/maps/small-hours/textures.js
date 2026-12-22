@@ -246,6 +246,39 @@ export function drawHouseSection(g, x, y, w, h, layout, { year = null, people = 
 // Who's in each summer's photos
 const PEOPLE = { '79': [['bedroom', 0.82, 'baby']], '98': [], '16': [['bedroom', 0.2, 'baby']], '21': [['bedroom', 0.62, 'child']] };
 // One album photo: a polaroid of the cottage cut open, with Gran's caption
+// The snapshots on the cork board
+export function drawSnapshot(g, w, h, kind) {
+  g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h);
+  const x0 = w * 0.07, y0 = h * 0.08, pw = w * 0.86, ph = h * 0.68;
+  g.save(); g.beginPath(); g.rect(x0, y0, pw, ph); g.clip(); g.translate(x0, y0);
+  const sky = { beach: '#bfe3ff', lighthouse: '#ffd9c2', cottage: '#d6ecff' }[kind];
+  g.fillStyle = sky; g.fillRect(0, 0, pw, ph);
+  g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(pw * 0.82, ph * 0.22, ph * 0.12, 0, Math.PI * 2); g.fill();
+  if (kind === 'cottage') {
+    g.fillStyle = '#a9d8b8'; g.fillRect(0, ph * 0.7, pw, ph * 0.3);
+    g.fillStyle = '#fff6ec'; g.fillRect(pw * 0.28, ph * 0.4, pw * 0.4, ph * 0.38);
+    g.fillStyle = '#ff8fb8'; g.beginPath(); g.moveTo(pw * 0.22, ph * 0.42); g.lineTo(pw * 0.48, ph * 0.14); g.lineTo(pw * 0.74, ph * 0.42); g.fill();
+    g.fillStyle = '#7cc4ff'; g.fillRect(pw * 0.33, ph * 0.48, pw * 0.09, ph * 0.12); g.fillRect(pw * 0.54, ph * 0.48, pw * 0.09, ph * 0.12);
+    g.fillStyle = '#c4844a'; g.fillRect(pw * 0.44, ph * 0.58, pw * 0.08, ph * 0.2);
+    for (let i = 0; i < 9; i++) { g.fillStyle = ['#ff6f96', '#ffd25e', '#ffffff'][i % 3]; g.beginPath(); g.arc(pw * (0.06 + i * 0.11), ph * (0.86 + (i % 2) * 0.05), ph * 0.03, 0, Math.PI * 2); g.fill(); }
+  } else {
+    g.fillStyle = '#7cb8e8'; g.fillRect(0, ph * 0.5, pw, ph * 0.5);
+    g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = ph * 0.02;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(pw * (0.08 + i * 0.22), ph * (0.58 + (i % 2) * 0.06)); g.lineTo(pw * (0.2 + i * 0.22), ph * (0.58 + (i % 2) * 0.06)); g.stroke(); }
+    g.fillStyle = kind === 'beach' ? '#f6dca8' : '#8f9ab0'; g.beginPath(); g.moveTo(0, ph * 0.72); g.quadraticCurveTo(pw * 0.5, ph * 0.62, pw, ph * 0.82); g.lineTo(pw, ph); g.lineTo(0, ph); g.fill();
+    if (kind === 'beach') {
+      g.fillStyle = '#ff6f96'; g.beginPath(); g.arc(pw * 0.36, ph * 0.56, ph * 0.2, Math.PI, 0); g.fill();
+      g.strokeStyle = '#fffdf7'; g.lineWidth = ph * 0.03; g.beginPath(); g.moveTo(pw * 0.36, ph * 0.56); g.lineTo(pw * 0.36, ph * 0.86); g.stroke();
+      for (const [x, c] of [[0.56, '#7f70ff'], [0.68, '#77d9ac']]) { g.fillStyle = c; g.beginPath(); g.ellipse(pw * x, ph * 0.76, pw * 0.035, ph * 0.09, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffd9c2'; g.beginPath(); g.arc(pw * x, ph * 0.62, ph * 0.05, 0, Math.PI * 2); g.fill(); }
+    } else {
+      for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ff6f96' : '#fff6ec'; g.fillRect(pw * 0.4, ph * (0.26 + i * 0.11), pw * 0.13, ph * 0.11); }
+      g.fillStyle = '#ffd25e'; g.fillRect(pw * 0.42, ph * 0.17, pw * 0.09, ph * 0.09);
+      g.fillStyle = '#7f70ff'; g.beginPath(); g.moveTo(pw * 0.39, ph * 0.17); g.lineTo(pw * 0.465, ph * 0.07); g.lineTo(pw * 0.54, ph * 0.17); g.fill();
+    }
+  }
+  g.restore();
+  write(g, { beach: 'the beach', lighthouse: 'the light', cottage: 'Gull Cottage' }[kind], w / 2, h * 0.9, { size: Math.round(w * 0.09), align: 'center', font: HAND, weight: 400, color: '#4a3a60' });
+}
 export function drawPhoto(g, w, h, year) {
   g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h);
   g.fillStyle = year === '79' ? '#f4e3c8' : year === '98' ? '#eef0f7' : '#f7efe8'; g.fillRect(w * 0.06, w * 0.06, w * 0.88, h * 0.74);

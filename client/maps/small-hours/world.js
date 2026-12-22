@@ -19,7 +19,7 @@ import { clayMat, handmade } from '../../clay-material.js';
 import { mergeStatic } from '../../merge-static.js';
 import {
   drawing, PAL, drawWallpaper, drawPlanks, drawCork, drawNote, drawBoxLabel, drawRailway, drawHeightChart, drawCrayon, drawSky,
-  drawClock, drawAlbumCover, drawButton, drawFrame, write,
+  drawClock, drawAlbumCover, drawButton, drawFrame, drawSnapshot, write,
 } from './textures.js';
 import { STORY, FRAMES, LIFT_BUTTONS, SPOTS, ROOMS } from './data.js';
 
@@ -69,27 +69,30 @@ export const LINES = {
 export const POINTS_AT = { p1: [-8.6, -3.4], p2: [4.0, -3.4] };
 export const POINT_LEVERS = { p1: [-9.6, -5.2], p2: [3.2, -5.4] };
 // The lamp posts: a stretch is the line between two of them
-export const LAMP_POSTS = [[-15.0, -4.7], [-5.2, -0.0], [-5.2, -6.8], [-1.4, -4.9], [4.0, -2.0], [7.2, 2.3], [12.85, 7.95], [6.8, -6.9]];
+// (the third number: how high it stands; one is on top of the tunnel's hill)
+export const LAMP_POSTS = [[-15.0, -4.7], [-5.2, -0.0], [-5.2, -5.8, 3.1], [-1.4, -4.9], [4.0, -2.0], [7.2, 2.3], [12.85, 7.95], [6.8, -6.9]];
 export const ENGINE_AT = [-13.6, -3.4];
 export const WAGON_AT = [-15.8, -3.4];
 
 // ---------- Gull Cottage: where each spot is (feet), and its stairs ----------
 export const SPOT_AT = {
-  'attic-window': [0.9, 6.7, 11.3], 'attic-eaves': [7.0, 6.7, 12.6], 'attic-middle': [4.2, 6.7, 10.9],
-  'bedroom-window': [1.7, 3.5, 12.0], 'bedroom-fire': [6.9, 3.5, 11.5], 'bedroom-middle': [4.2, 3.5, 10.8],
-  'kitchen-window': [5.8, 0.3, 13.1], 'kitchen-range': [7.2, 0.3, 10.6], 'kitchen-middle': [5.7, 0.3, 11.5],
+  'attic-window': [0.9, 6.7, 11.3], 'attic-eaves': [5.9, 6.7, 12.9], 'attic-middle': [4.2, 6.7, 11.2],
+  'bedroom-window': [1.7, 3.5, 12.0], 'bedroom-fire': [6.65, 3.5, 11.6], 'bedroom-middle': [4.2, 3.5, 11.1],
+  'kitchen-window': [5.8, 0.3, 13.1], 'kitchen-range': [6.75, 0.3, 10.6], 'kitchen-middle': [5.1, 0.3, 11.5],
 };
 export const PERCH = [7.4, 9.25, 9.6];
+export const POND = { x: 13.6, z: 11.0, r: 1.7 }; // the water the wheel dips into
 export const WHEEL = { x: 12.6, y: 5.4, z: 11.0, r: 4.2 }; // turns in the x-y plane, east of the cottage
 // The marble's way from the waterwheel to the chest: the gull, the chimney, the rooms, the door, the groove
 export const HOUSE_PATH = {
-  wheel: [[10.8, 1.1, 9.5], [11.9, 1.3, 10.6], [12.6, 1.2, 11.0], [15.57, 2.43, 11.0], [16.8, 5.4, 11.0], [15.57, 8.37, 11.0], [12.6, 9.6, 11.0]],
-  gull: [[12.6, 9.6, 11.0], [10.0, 9.5, 10.3], [7.45, 9.45, 9.65], [7.2, 11.6, 11.2], [7.2, 12.4, 12.4], [7.2, 10.2, 12.4]],
-  attic: [[7.2, 10.2, 12.4], [7.2, 6.9, 12.4], [5.6, 6.9, 11.6], [4.2, 6.9, 11.0]],
-  bedroom: [[4.2, 6.9, 11.0], [4.2, 3.7, 11.0], [5.4, 3.7, 11.2], [6.1, 3.7, 11.4]],
-  kitchen: [[6.1, 3.7, 11.4], [6.1, 0.5, 11.4], [7.4, 0.5, 12.2], [8.3, 0.5, 13.0]],
-  groove: [[8.3, 0.5, 13.0], [13.4, 0.5, 13.0], [13.4, 0.5, 5.3]],
-  latch: [[13.4, 0.5, 5.3], [13.4, 0.6, 4.85]],
+  wheel: [[10.8, 1.1, 9.5], [11.5, 1.3, 10.7], [12.6, 1.2, 10.82], [13.5, 1.3, 10.8], [15.57, 2.43, 10.65], [16.8, 5.4, 10.65], [15.57, 8.37, 10.65], [12.6, 9.6, 10.65]],
+  gull: [[12.6, 9.6, 10.65], [10.0, 9.5, 10.3], [7.45, 9.45, 9.65], [7.2, 11.6, 10.9], [7.2, 12.8, 11.7], [7.2, 12.8, 12.4], [7.2, 10.2, 12.4]],
+  // (through each room and down its open trapdoor, round the furniture)
+  attic: [[7.2, 10.2, 12.4], [7.2, 6.9, 12.4], [7.0, 6.9, 10.6], [4.2, 6.9, 10.0]],
+  bedroom: [[4.2, 6.9, 10.0], [4.2, 3.7, 10.0], [5.0, 3.7, 10.0], [5.5, 3.7, 10.57], [6.1, 3.7, 10.5], [6.1, 3.7, 10.0]],
+  kitchen: [[6.1, 3.7, 10.0], [6.1, 0.5, 10.0], [6.0, 0.5, 11.2], [6.7, 0.5, 12.0], [6.8, 0.5, 12.85], [8.3, 0.5, 13.0]],
+  groove: [[8.3, 0.5, 13.0], [8.7, 0.26, 13.0], [10.6, 0.26, 12.7], [11.3, 0.26, 11.4], [11.8, 0.26, 9.8], [11.95, 0.26, 7.6], [12.4, 0.26, 6.2], [13.4, 0.26, 5.5]],
+  latch: [[13.4, 0.26, 5.5], [13.4, 0.34, 5.0]],
 };
 // The desk's gutter: from the lamp's base along the desk's west edge to the run
 export const DESK_PATH = [[-14.4, 6.45, -11.0], [-16.45, 6.45, -10.4], [-16.45, 6.4, -4.5]];
@@ -143,6 +146,7 @@ export function buildWorld() {
   const sheet = (w, h, pos, rot, draw, { ppm = 120, parent = root, gloss = false } = {}) => {
     const t = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
     const mat = new THREE.MeshPhysicalMaterial({ map: t, roughness: gloss ? 0.35 : 0.85, sheen: 0.2, clearcoat: gloss ? 0.4 : 0, alphaTest: 0.5 }); // (rounded labels: no black corners)
+    mat.userData.paper = true; // from behind: a blank back, not mirrored writing
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     p.position.set(...pos); p.rotation.set(...rot);
     p.receiveShadow = true;
@@ -154,7 +158,11 @@ export function buildWorld() {
     return mesh(new THREE.TubeGeometry(curve, segs, r, 10, false), color, [0, 0, 0], [0, 0, 0], parent);
   };
   const ball = (r, color, pos, scale, parent = root, opts) => { const ws = Math.max(10, Math.min(24, Math.round(8 + r * 30))); const o = mesh(new THREE.SphereGeometry(r, ws, Math.round(ws * 0.66)), color, pos, [0, 0, 0], parent, opts); if (scale) o.scale.set(...scale); return o; };
-  const canvasMat = (tex, opts = {}) => new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8, sheen: 0.3, alphaTest: 0.5, ...opts });
+  const canvasMat = (tex, opts = {}) => { const mat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8, sheen: 0.3, alphaTest: 0.5, ...opts }); mat.userData.paper = true; return mat; };
+  // A round thing, solid: boxes that follow its curve (rx, rz: half its width and depth)
+  const round = (x, z, rx, rz, y0, y1, n = 4) => {
+    for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * (Math.PI / 2); blocker([x - rx * Math.cos(a), y0, z - rz * Math.sin(a)], [x + rx * Math.cos(a), y1, z + rz * Math.sin(a)]); }
+  };
 
   const WALLPAPER = drawing(512, 512, drawWallpaper);
   WALLPAPER.wrapS = WALLPAPER.wrapT = THREE.RepeatWrapping;
@@ -170,15 +178,17 @@ export function buildWorld() {
     // north wall with the window opening (x 0..8.4, y 6.4..15.6)
     const W = { x0: 0, x1: 8.4, y0: 6.4, y1: 15.6 };
     const wall = (min, max, len) => { const o = slab(min, max, null, { r: 0.04, mat: wallMat(len) }); o.castShadow = false; return o; };
-    wall([ROOM.x0, 0, ROOM.z0 - 0.6], [W.x0, ROOM.h, ROOM.z0], 17);
-    wall([W.x1, 0, ROOM.z0 - 0.6], [ROOM.x1, ROOM.h, ROOM.z0], 9);
-    wall([W.x0, 0, ROOM.z0 - 0.6], [W.x1, W.y0, ROOM.z0], 8.4);
-    wall([W.x0, W.y1, ROOM.z0 - 0.6], [W.x1, ROOM.h, ROOM.z0], 8.4);
-    wall([ROOM.x0, 0, ROOM.z1], [9.0, ROOM.h, ROOM.z1 + 0.6], 26);
-    wall([15.4, 0, ROOM.z1], [ROOM.x1, ROOM.h, ROOM.z1 + 0.6], 2);
-    wall([9.0, 16, ROOM.z1], [15.4, ROOM.h, ROOM.z1 + 0.6], 6);
-    wall([ROOM.x0 - 0.6, 0, ROOM.z0], [ROOM.x0, ROOM.h, ROOM.z1], 28);
-    wall([ROOM.x1, 0, ROOM.z0], [ROOM.x1 + 0.6, ROOM.h, ROOM.z1], 28);
+    // (the walls run past each other, and into the floor and ceiling: no gaps in the corners)
+    const top = ROOM.h + 0.3;
+    wall([ROOM.x0 - 0.5, -0.2, ROOM.z0 - 0.6], [W.x0, top, ROOM.z0], 17);
+    wall([W.x1, -0.2, ROOM.z0 - 0.6], [ROOM.x1 + 0.5, top, ROOM.z0], 9);
+    wall([W.x0, -0.2, ROOM.z0 - 0.6], [W.x1, W.y0, ROOM.z0], 8.4);
+    wall([W.x0, W.y1, ROOM.z0 - 0.6], [W.x1, top, ROOM.z0], 8.4);
+    wall([ROOM.x0 - 0.5, -0.2, ROOM.z1], [9.0, top, ROOM.z1 + 0.6], 26);
+    wall([15.4, -0.2, ROOM.z1], [ROOM.x1 + 0.5, top, ROOM.z1 + 0.6], 2);
+    wall([9.0, 16, ROOM.z1], [15.4, top, ROOM.z1 + 0.6], 6);
+    wall([ROOM.x0 - 0.6, -0.2, ROOM.z0 - 0.3], [ROOM.x0, top, ROOM.z1 + 0.3], 28);
+    wall([ROOM.x1, -0.2, ROOM.z0 - 0.3], [ROOM.x1 + 0.6, top, ROOM.z1 + 0.3], 28);
     // the door (shut) and its frame; the height chart on the frame
     blocker([8.4, 0, ROOM.z1 - 0.3], [16.0, 16.6, ROOM.z1 + 0.8]);
     deco([9.2, 0, ROOM.z1 - 0.1], [15.2, 15.8, ROOM.z1 + 0.3], '#fff3e4', { r: 0.2 });
@@ -194,7 +204,11 @@ export function buildWorld() {
     coil([ROOM.x0 + 0.2, 0.25, ROOM.z0 + 0.2], [ROOM.x1 - 0.2, 0.25, ROOM.z0 + 0.2]);
     coil([ROOM.x0 + 0.2, 0.25, ROOM.z0 + 0.2], [ROOM.x0 + 0.2, 0.25, ROOM.z1 - 0.2]);
     coil([ROOM.x1 - 0.2, 0.25, ROOM.z0 + 0.2], [ROOM.x1 - 0.2, 0.25, ROOM.z1 - 0.2]);
-    coil([ROOM.x0 + 0.2, 0.25, ROOM.z1 - 0.2], [8.3, 0.25, ROOM.z1 - 0.2]);
+    coil([ROOM.x0 + 0.2, 0.25, ROOM.z1 - 0.2], [COTTAGE.x0 - 0.25, 0.25, ROOM.z1 - 0.2]); // (it stops at the cottage)
+    blocker([ROOM.x0, 0, ROOM.z0], [ROOM.x1, 0.47, ROOM.z0 + 0.42]);
+    blocker([ROOM.x0, 0, ROOM.z0], [ROOM.x0 + 0.42, 0.47, ROOM.z1]);
+    blocker([ROOM.x1 - 0.42, 0, ROOM.z0], [ROOM.x1, 0.47, ROOM.z1]);
+    blocker([ROOM.x0, 0, ROOM.z1 - 0.42], [COTTAGE.x0 - 0.25, 0.47, ROOM.z1]);
     // picture rail and a garland of bunting along the west and north walls
     coil([ROOM.x0 + 0.15, 15.5, ROOM.z0 + 0.15], [ROOM.x1 - 0.15, 15.5, ROOM.z0 + 0.15]);
     const flag = new THREE.ShapeGeometry(new THREE.Shape([S([-0.45, 0]), S([0.45, 0]), S([0, -0.9])]));
@@ -231,19 +245,20 @@ export function buildWorld() {
     m.skyTex = drawing(1024, 1120, (g, w, h, k = 0) => drawSky(g, w, h, k));
     m.sky = mesh(new THREE.PlaneGeometry(8.4, 9.2), null, [4.2, 11.0, ROOM.z0 - 0.7], [0, 0, 0], root, { mat: new THREE.MeshBasicMaterial({ map: m.skyTex }), shadow: false });
     m.sky.material.toneMapped = false;
+    m.sky.scale.set(1.16, 1.14, 1); // a little past the opening, so there's sky behind the frame from every side
     // the frame and glazing bars, rolled clay
     for (const [a, b] of [[[0, 6.4], [8.4, 6.4]], [[0, 15.6], [8.4, 15.6]], [[0, 6.4], [0, 15.6]], [[8.4, 6.4], [8.4, 15.6]], [[4.2, 6.4], [4.2, 15.6]], [[0, 11.0], [8.4, 11.0]]]) {
       tube([[a[0], a[1], ROOM.z0 - 0.35], [b[0], b[1], ROOM.z0 - 0.35]], 0.2, '#ffffff', root, 4);
     }
-    // curtains: soft folds of clay either side
+    // curtains: soft folds of clay either side, their hems above the head of anyone on the sill
     for (const [x, side] of [[-1.6, -1], [10.0, 1]]) {
       const g = add(new THREE.Group()); g.position.set(x, 0, ROOM.z0 + 0.45);
       for (let i = 0; i < 4; i++) {
-        const c = mesh(new THREE.CylinderGeometry(0.42, 0.5, 11.5, 14), i % 2 ? '#ff9fb8' : '#ffb8c9', [side * i * 0.55 * -1 * -1 + i * 0.55 * (side < 0 ? 1 : -1) * 0, 10.2, 0], [0, 0, 0], g);
+        const c = mesh(new THREE.CylinderGeometry(0.42, 0.5, 6.9, 14), i % 2 ? '#ff9fb8' : '#ffb8c9', [side * i * 0.55 * -1 * -1 + i * 0.55 * (side < 0 ? 1 : -1) * 0, 12.5, 0], [0, 0, 0], g);
         c.position.x = (side < 0 ? 1 : -1) * i * 0.6; c.position.y -= i * 0.02; // hems a little apart, so they don't shimmer
       }
       deco([x - 1.4, 15.7, ROOM.z0 + 0.1], [x + 1.4, 16.3, ROOM.z0 + 0.9], '#ff6f96', { r: 0.25 });
-      ball(0.3, '#ffd25e', [x + (side < 0 ? 1.2 : -1.2), 8.2, ROOM.z0 + 0.9]).scale.set(1, 0.6, 1);
+      ball(0.3, '#ffd25e', [x + (side < 0 ? 1.2 : -1.2), 10.6, ROOM.z0 + 0.9]).scale.set(1, 0.6, 1);
     }
     tube([[-3.2, 16.4, ROOM.z0 + 0.5], [11.6, 16.4, ROOM.z0 + 0.5]], 0.14, '#cdbfff', root, 4);
     // the sill (Juno's drawing and the gull wait here)
@@ -253,9 +268,10 @@ export function buildWorld() {
     sheet(1.2, 0.8, [1.6, SILL.top + 0.03, -13.2], [-Math.PI / 2, 0, -0.2], (g, w, h) => drawNote(g, w, h, { texts: [STORY.gullNote], hand: true, size: 26, color: '#fff7c8' }), { ppm: 160 });
     hitBox([0.6, SILL.top, -13.9], [4.8, SILL.top + 0.6, -12.8], 'gull-note');
     // a pot of clay succulents
-    const pot = mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.8, 18), '#ff9a6b', [8.6, SILL.top + 0.4, -13.4]);
-    for (let i = 0; i < 6; i++) ball(0.28, '#77d9ac', [8.6 + Math.cos(i) * 0.25, SILL.top + 1.0 + (i % 2) * 0.2, -13.4 + Math.sin(i) * 0.25], [0.7, 1.2, 0.7]);
+    const pot = mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.8, 18), '#ff9a6b', [0.05, SILL.top + 0.4, -13.4]);
+    for (let i = 0; i < 6; i++) ball(0.28, '#77d9ac', [0.05 + Math.cos(i) * 0.25, SILL.top + 1.0 + (i % 2) * 0.2, -13.4 + Math.sin(i) * 0.25], [0.7, 1.2, 0.7]);
     void pot;
+    blocker([-0.45, SILL.top, -13.9], [0.55, SILL.top + 1.4, -12.9]);
     // the radiator: ribbed and warm, too low to climb to the sill from
     for (let i = 0; i < 10; i++) deco([0.8 + i * 0.64, 0.9, -13.9], [1.3 + i * 0.64, 4.4, -13.25], '#fff6ec', { r: 0.22 });
     deco([0.6, 0.7, -13.95], [7.2, 1.1, -13.2], '#f1e4ee', { r: 0.15 });
@@ -281,6 +297,12 @@ export function buildWorld() {
     tube(DESK_PATH.map(([x, y, z]) => [x, y - 0.18, z]), 0.16, '#ffd25e');
     tube([[DESK_PATH[0][0] + 0.4, 6.2, DESK_PATH[0][2] - 0.3], DESK_PATH[0].map((v, i) => (i === 1 ? 6.27 : v))], 0.12, '#ffd25e', root, 6);
 
+    // you can't walk through the gutter, nor into the cork board above it
+    for (let i = 0; i < 5; i++) blocker([-16.6 + i * 0.44, D.top, -10.6 - i * 0.12], [-16.16 + i * 0.44, D.top + 0.35, -10.2 - i * 0.12]);
+    blocker([-14.6, D.top, -11.2], [-14.2, D.top + 0.35, -10.8]);
+    blocker([-16.9, D.top, -10.6], [-16.25, D.top + 0.43, D.z1]);
+    blocker([ROOM.x0, D.top, D.z0], [-16.6, D.top + 6, D.z1]);
+
     // the mushroom lamp: a spotted cap, a fat stem, the pull cord with a bead
     const lampX = -15.2, lampZ = -12.0;
     mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.35, 32), '#ffffff', [lampX, D.top + 0.18, lampZ]);
@@ -288,7 +310,7 @@ export function buildWorld() {
     const capMat = new THREE.MeshPhysicalMaterial({ color: '#ff8fa8', emissive: '#ff6f8a', emissiveIntensity: 0.18, roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color('#ffffff') });
     const cap = mesh(new THREE.SphereGeometry(2.4, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), null, [lampX, D.top + 3.7, lampZ], [0, 0, 0], root, { mat: capMat });
     cap.scale.y = 0.62;
-    const under = mesh(new THREE.CircleGeometry(2.38, 40), null, [lampX, D.top + 3.69, lampZ], [Math.PI / 2, 0, 0], root, { mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1c4').multiplyScalar(1.05), side: THREE.DoubleSide }), shadow: false });
+    const under = mesh(new THREE.CircleGeometry(2.38, 40), null, [lampX, D.top + 3.69, lampZ], [Math.PI / 2, 0, 0], root, { mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1c4').multiplyScalar(0.96), side: THREE.DoubleSide }), shadow: false });
     under.raycast = () => {};
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4, rr = 0.7 + (i % 3) * 0.5;
@@ -300,10 +322,13 @@ export function buildWorld() {
     m.cordBead = ball(0.22, '#ffd25e', [0, CORD[1] - D.top - 3.7, 0], null, m.cord);
     touch(m.cordBead, 'cord');
     hitBox([CORD[0] - 0.45, CORD[1] - 0.5, CORD[2] - 0.45], [CORD[0] + 0.45, CORD[1] + 0.9, CORD[2] + 0.45], 'cord');
-    m.lampLight = new THREE.PointLight('#ffd9a8', 14, 26, 1.2);
+    // (a gentle fall-off: bright right across the room without bleaching the desk and the board beside it)
+    m.lampLight = new THREE.PointLight('#ffd9a8', 3.0, 28, 0.6);
     m.lampLight.position.set(lampX, D.top + 3.3, lampZ);
     root.add(m.lampLight);
     blocker([lampX - 0.55, D.top, lampZ - 0.55], [lampX + 0.55, D.top + 3.6, lampZ + 0.55]);
+    round(lampX, lampZ, 1.3, 1.3, D.top, D.top + 0.35);
+    blocker([CORD[0] - 0.2, CORD[1] - 0.25, CORD[2] - 0.2], [CORD[0] + 0.2, D.top + 3.7, CORD[2] + 0.2]);
     // Pip's place on the lamp's base
     anchor('lamp-base', [-14.5, D.top + 0.35, -12.7], [0, -Math.PI / 2, 0]);
 
@@ -353,7 +378,7 @@ export function buildWorld() {
     ball(0.16, '#ffd25e', [1.35, 0.3, 0], null, m.pressLid);
     sheet(1.2, 0.55, [0.76, 0.55, 0], [0, Math.PI / 2, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, w, h); write(g, 'GRAN\'S CANDY STORE', w / 2, h * 0.45, { size: 30, weight: 700, align: 'center', color: PAL.berry, max: w * 0.92 }); write(g, 'lump in · sugar in · lid down', w / 2, h * 0.8, { size: 20, align: 'center', max: w * 0.92 }); }, { parent: m.press, ppm: 220 });
     blocker([px - 0.75, D.top, pz - 0.75], [px + 0.75, D.top + 1.15, pz + 0.75]);
-    blocker([ROOM.x0, D.top, pz - 0.75], [px - 0.75, D.top + 1.15, pz + 1.2]); // no slipping down behind it
+    blocker([ROOM.x0, D.top, pz - 0.75], [px - 0.72, D.top + 2.7, pz + 1.2]); // no slipping down behind it, or through its open lid
     hitBox([px - 0.8, D.top, pz - 0.8], [px + 0.8, D.top + 1.8, pz + 0.8], 'press');
     anchor('press', [px, D.top + 1.17, pz]);
     deco([px + 0.9, D.top, pz - 0.6], [px + 2.1, D.top + 0.1, pz + 0.6], '#ffffff', { r: 0.04 });
@@ -378,10 +403,10 @@ export function buildWorld() {
     }, { ppm: 240 });
     hitBox([-14.5, D.top, -10.1], [-12.1, D.top + 0.7, -8.5], 'sketchbook');
     // pencils in a pot, an eraser, a ruler, clay tools
-    blocker([-16.35, D.top, -5.65], [-15.45, D.top + 1.8, -4.75]);
+    blocker([-16.4, D.top, -5.7], [-15.4, D.top + 2.7, -4.7]);
     mesh(new THREE.CylinderGeometry(0.5, 0.45, 1.3, 20), '#ffd25e', [-15.9, D.top + 0.65, -5.2]);
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 6), ['#ff6f96', '#7cc4ff', '#77d9ac', '#7f70ff', '#ff9a6b'][i], [-15.9 + Math.cos(i * 1.3) * 0.2, D.top + 1.5, -5.2 + Math.sin(i * 1.3) * 0.2], [Math.cos(i) * 0.2, 0, Math.sin(i) * 0.2]);
-    deco([-14.2, D.top, -5.6], [-13.4, D.top + 0.35, -5.0], '#ffc2d4', { r: 0.12 });
+    slab([-14.2, D.top, -5.6], [-13.4, D.top + 0.35, -5.0], '#ffc2d4', { r: 0.12 });
     deco([-16.6, D.top, -13.6], [-12.8, D.top + 0.06, -13.2], '#fff3a8', { r: 0.02 });
     // the cork board on the wall above the desk: Juno's railway drawing, photos, a postcard
     const cork = drawing(512, 512, drawCork);
@@ -389,10 +414,11 @@ export function buildWorld() {
     void board;
     tube([[ROOM.x0 + 0.25, 7.35, -13.25], [ROOM.x0 + 0.25, 7.35, -5.95]], 0.12, '#ff8fb8', root, 4);
     sheet(3.4, 2.6, [ROOM.x0 + 0.22, 9.7, -10.6], [0, Math.PI / 2, 0], drawRailway, { ppm: 200 });
-    for (const [z, y, c] of [[-7.6, 10.4, '#ffd25e'], [-7.0, 8.6, '#7cc4ff'], [-12.6, 8.4, '#77d9ac']]) {
-      sheet(1.2, 1.0, [ROOM.x0 + 0.24, y, z], [0, Math.PI / 2, (z % 2) * 0.1], (g, w, h) => { g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(w * 0.08, h * 0.08, w * 0.84, h * 0.66); }, { ppm: 80 });
-    }
-    for (const [z, y] of [[-10.6, 11.0], [-7.6, 11.0], [-12.6, 9.0]]) ball(0.12, '#ff6f96', [ROOM.x0 + 0.33, y, z]);
+    // three snapshots: the beach, the lighthouse, Gull Cottage in its garden
+    [[-7.6, 10.4, 'beach'], [-7.0, 8.6, 'lighthouse'], [-12.75, 8.3, 'cottage']].forEach(([z, y, kind], i) => {
+      sheet(1.2, 1.0, [ROOM.x0 + 0.25, y, z], [0, Math.PI / 2, (i - 1) * 0.08], (g, w, h) => drawSnapshot(g, w, h, kind), { ppm: 220 });
+    });
+    for (const [z, y] of [[-10.6, 10.88], [-7.6, 10.8], [-7.0, 9.0], [-12.75, 8.7]]) ball(0.12, '#ff6f96', [ROOM.x0 + 0.33, y, z]);
     hitBox([ROOM.x0 + 0.1, 8.2, -12.4], [ROOM.x0 + 1.4, 11.2, -8.8], 'railway');
   }
 
@@ -416,18 +442,25 @@ export function buildWorld() {
       side.userData.collider = true; m.lift.add(side);
     }
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), '#ffffff', [0.78, 0.8, -0.6 + i * 0.3], [0, 0, 0], m.lift);
-    tube([[-0.75, 1.6, -0.75], [0.75, 1.6, -0.75], [0.75, 1.6, 0.75], [-0.75, 1.6, 0.75]], 0.06, '#ffffff', m.lift, 12);
+    // (rails on the north and east; you step out to the south or under the desk)
+    tube([[-0.75, 1.6, -0.75], [0.75, 1.6, -0.75]], 0.06, '#ffffff', m.lift, 2);
+    tube([[0.75, 1.6, -0.75], [0.75, 1.6, 0.75]], 0.06, '#ffffff', m.lift, 2);
+    for (const x of [-0.75, 0.75]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.6, 0.16), HIDDEN);
+      post.position.set(x, 0.8, 0.75); post.userData.collider = true; post.raycast = () => {}; m.lift.add(post);
+    }
     m.liftRope = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), '#ffffff', [0, 0, 0], [0, 0, 0], root);
     // the button panel by the desk (the code) and the call posts at the bottom
     const panelTex = drawing(256, 256, (g, w, h) => {
       g.fillStyle = '#b9a8e8'; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill();
       LIFT_BUTTONS.forEach((b, i) => drawButton(g, w * (0.3 + (i % 2) * 0.4), h * (0.3 + Math.floor(i / 2) * 0.4), w * 0.15, b));
     });
-    m.liftPanel = add(new THREE.Group()); m.liftPanel.position.set(-12.4, DESK.top + 1.4, -6.6);
+    m.liftPanel = add(new THREE.Group()); m.liftPanel.position.set(-12.4, DESK.top + 1.4, -6.6); m.liftPanel.rotation.y = Math.PI; // its buttons face the desk
     slab([-0.12, -0.7, -0.7], [0.12, 0.7, 0.7], '#7f70ff', { r: 0.1, parent: m.liftPanel, collider: false });
     mesh(new THREE.PlaneGeometry(1.2, 1.2), null, [0.13, 0, 0], [0, Math.PI / 2, 0], m.liftPanel, { mat: canvasMat(panelTex) });
     mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.8, 8), '#7f70ff', [0, -1.05, 0], [0, 0, 0], m.liftPanel);
-    sheet(1.5, 0.7, [-12.24, DESK.top + 2.5, -6.6], [0, Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.liftTag], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
+    tube([[-12.4, DESK.top + 2.0, -6.6], [-12.4, DESK.top + 2.3, -6.6]], 0.04, '#ffffff', root, 2);
+    sheet(1.5, 0.7, [-12.42, DESK.top + 2.5, -6.6], [0, -Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.liftTag], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
     blocker([-12.55, DESK.top, -7.3], [-12.25, DESK.top + 2.1, -5.95]);
     hitBox([-12.9, DESK.top, -7.4], [-12.0, DESK.top + 3.0, -5.8], 'lift-panel');
     // the call post at the floor
@@ -454,6 +487,8 @@ export function buildWorld() {
       // the brackets holding it to the board
       for (const [z, y] of t.pts.filter((_, i) => i % 2 === 1)) tube([[ROOM.x0 + 0.25, y - 0.24, z], [t.x, y - 0.24, z]], 0.05, '#ffffff', root, 2);
     }
+    // nobody walks in among the tracks, cups and levers: you work the levers from the room's side
+    blocker([ROOM.x0, 0, -2.75], [-15.55, 6.8, 6.45]);
     // the flippers: paddles that tip left (south) or right (north)
     for (const [i, f] of ['f1', 'f2', 'f3', 'f4'].entries()) {
       const [z, y] = FLIPPER_AT[f];
@@ -519,20 +554,22 @@ export function buildWorld() {
     for (const y of [0, 3.6, 7.2, 10.8, 14.1]) slab([B.x0, y, B.z0 + 0.02], [B.x1 - 0.02, y + 0.3, B.z1 - 0.02], '#ffffff', { r: 0.1 });
     // books in candy colors, some leaning
     const rr = (i) => ((i * 9301 + 49297) % 233280) / 233280;
-    let n = 0;
+    let n = 0, book = 0;
     for (const y of [3.9, 7.5, 11.1]) {
       let z = B.z0 + 0.4;
       while (z < B.z1 - 0.7) {
         const w = 0.35 + rr(n++) * 0.35, hgt = 2.0 + rr(n++) * 1.1;
-        const c = ['#ff8fb8', '#7cc4ff', '#77d9ac', '#ffd25e', '#cdbfff', '#ffb38a'][n % 6];
-        const book = deco([B.x0 + 0.4, y, z], [B.x1 - 0.15, y + hgt, z + w], c, { r: 0.06 });
-        if (rr(n++) < 0.12) book.rotation.x = 0.12;
-        z += w + 0.04;
+        const c = ['#ff8fb8', '#7cc4ff', '#77d9ac', '#ffd25e', '#cdbfff', '#ffb38a'][(book++ * 5 + Math.floor(y)) % 6];
+        const b = deco([B.x0 + 0.4, y, z], [B.x1 - 0.15, y + hgt, z + w], c, { r: 0.06 });
+        const lean = rr(n++) < 0.12 && z + w + 0.4 < B.z1 - 0.3; // a leaning one gets the room it needs
+        if (lean) { b.rotation.x = 0.12; b.position.z += 0.16; }
+        z += w + (lean ? 0.36 : 0.04);
       }
     }
     // the bottom shelf: the album lying flat on a pile, a box of crayons
     deco([B.x0 + 0.4, 0.3, 8.0], [B.x1 - 0.2, 1.0, 10.6], '#ffd25e', { r: 0.1 });
     const cover = drawing(512, 512, drawAlbumCover);
+    cover.center.set(0.5, 0.5); cover.rotation = Math.PI / 2; // its title faces whoever stands at the shelf
     const album = slab([B.x0 + 0.5, 1.0, 8.2], [B.x1 - 0.3, 1.4, 10.4], null, { r: 0.1, collider: false, mat: [clayMat('#5a4be0'), clayMat('#5a4be0'), canvasMat(cover), clayMat('#5a4be0'), clayMat('#5a4be0'), clayMat('#5a4be0')] });
     album.material = [clayMat('#5a4be0'), clayMat('#5a4be0'), canvasMat(cover), clayMat('#fff6ec'), clayMat('#fff6ec'), clayMat('#fff6ec')];
     touch(album, 'album');
@@ -587,7 +624,8 @@ export function buildWorld() {
       }, { parent: g, ppm: 200 });
       sheet(1.6, 0.7, [0, 2.2, -0.06], [0, Math.PI, 0], (g2, w, h) => { g2.fillStyle = '#fff6ec'; g2.beginPath(); g2.roundRect(0, 0, w, h, 20); g2.fill(); write(g2, 'POINTS', w / 2, h / 2, { size: 34, weight: 700, align: 'center', base: 'middle', color: PAL.grape }); }, { parent: g, ppm: 120 });
       tube([[0, 1.6, 0], [0, 1.86, 0]], 0.04, '#ffffff', g, 2);
-      blocker([x - 0.18, 0, z - 0.18], [x + 0.18, 1.7, z + 0.18]);
+      blocker([x - 0.45, 0, z - 0.45], [x + 0.45, 0.35, z + 0.45]);
+      blocker([x - 0.8, 0.35, z - 0.2], [x + 0.8, 2.55, z + 0.2]); // the lever's throw and the sign
       // the switch blade at the junction
       const [jx, jz] = POINTS_AT[k];
       const blade = mesh(new RoundedBoxGeometry(1.4, 0.1, 0.22, 2, 0.04), '#ff6f96', [jx, RAIL_Y + 0.05, jz], [0, 0, 0]);
@@ -595,35 +633,60 @@ export function buildWorld() {
       touch(add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 1.1), HIDDEN), g), 'points', { points: k }).position.y = 1.4;
     }
     // the lamp posts that mark the stretches
-    for (const [x, z] of LAMP_POSTS) {
-      const g = add(new THREE.Group()); g.position.set(x, 0, z);
+    for (const [x, z, y = 0] of LAMP_POSTS) {
+      const g = add(new THREE.Group()); g.position.set(x, y, z);
       mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.3, 12), '#7f70ff', [0, 0.15, 0], [0, 0, 0], g);
       mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.6, 8), '#7f70ff', [0, 1.4, 0], [0, 0, 0], g);
       const head = mesh(new THREE.SphereGeometry(0.28, 16, 10), null, [0, 2.85, 0], [0, 0, 0], g, { mat: new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffd25e', emissiveIntensity: 1.2 }) });
       mesh(new THREE.ConeGeometry(0.34, 0.3, 12), '#7f70ff', [0, 3.2, 0], [0, 0, 0], g);
       m.posts.push(head);
-      blocker([x - 0.2, 0, z - 0.2], [x + 0.2, 3.3, z + 0.2]);
+      blocker([x - 0.28, y, z - 0.28], [x + 0.28, y + 3.35, z + 0.28]);
     }
     // the tunnel's hill (Biscuit the toy dog asleep inside), the bridge and its river
-    const hill = mesh(new THREE.SphereGeometry(2.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), '#9fdcb4', [-5.2, 0, -5.6], [0, 0, 0]);
-    hill.scale.set(1.4, 0.9, 0.9);
-    handmade(hill.geometry, 0.08, 1.2, 3);
-    for (const [x, c] of [[-6.6, '#ffffff'], [-3.8, '#ffffff']]) { const mouth = mesh(new THREE.TorusGeometry(0.9, 0.18, 10, 20, Math.PI), c, [x, 0, -5.4], [0, Math.PI / 2 + (x < -5 ? 0.4 : -0.4), 0]); void mouth; }
-    // the hill is solid all through (the tunnel is the train's), in steps that follow its slope
-    for (const [top, k] of [[0.7, 0.96], [1.4, 0.84], [1.95, 0.55]]) for (const [a, b] of [[1, 0.5], [0.8, 0.75], [0.5, 0.95]]) {
-      blocker([-5.24 - 3.36 * k * a, 0, -5.6 - 2.12 * k * b], [-5.24 + 3.36 * k * a, top, -5.6 + 2.12 * k * b]);
+    const HILL = { x: -5.24, z: -5.6, rx: 3.4, rz: 2.3, h: 3.2 };
+    // the two mouths, [x, z] and the way in; each opens a hollow this deep, high enough for the engine
+    const MOUTHS = [[-7.95, -4.2, 0.7, -0.72], [-2.6, -4.65, -0.7, -0.72]], DEEP = 2.3, HALF = 0.9, SIDE = 1.75;
+    const hillGeo = handmade(new THREE.SphereGeometry(1, 96, 40, 0, Math.PI * 2, 0, Math.PI / 2), 0.03, 2.6, 3);
+    hillGeo.scale(HILL.rx, HILL.h, HILL.rz);
+    {
+      // cut the hill's skin away where the hollows are
+      const ps = hillGeo.attributes.position, ix = [...hillGeo.index.array], keep = [];
+      for (let i = 0; i < ix.length; i += 3) {
+        const mid = [0, 1, 2].map((k) => (ps.getComponent(ix[i], k) + ps.getComponent(ix[i + 1], k) + ps.getComponent(ix[i + 2], k)) / 3);
+        const inside = MOUTHS.some(([mx, mz, dx, dz]) => { const x = mid[0] + HILL.x - mx, z = mid[2] + HILL.z - mz, along = x * dx + z * dz, off = Math.abs(x * dz - z * dx); return along > -0.6 && along < DEEP + 0.02 && off < HALF + 0.08 && mid[1] < SIDE + Math.sqrt(Math.max(0, (HALF + 0.08) ** 2 - off * off)); });
+        if (!inside) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+      }
+      hillGeo.setIndex(keep); hillGeo.computeVertexNormals();
     }
-    const dog = add(new THREE.Group()); dog.position.set(-6.9, 0, -5.2); dog.rotation.y = 0.5;
+    mesh(hillGeo, '#9fdcb4', [HILL.x, 0, HILL.z]);
+    const arch = (half, side) => { const s = new THREE.Shape(); s.moveTo(-half, 0); s.lineTo(half, 0); s.lineTo(half, side); s.absarc(0, side, half, 0, Math.PI, false); s.lineTo(-half, 0); return s; };
+    for (const [mx, mz, dx, dz] of MOUTHS) {
+      const g = add(new THREE.Group()); g.position.set(mx, 0, mz); g.rotation.y = Math.atan2(dx, dz); // its +z runs into the hill
+      const ringOf = (out, depth, bevel) => { const s = arch(HALF + out, SIDE); s.holes.push(arch(HALF, SIDE)); return new THREE.ExtrudeGeometry(s, { depth, curveSegments: 20, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 }); };
+      mesh(ringOf(0.16, DEEP, 0), '#8fcaa4', [0, 0, 0.1], [0, 0, 0], g); // the vault
+      mesh(ringOf(0.2, 0.24, 0.05), '#ffffff', [0, 0, -0.06], [0, 0, 0], g); // the stone arch
+      mesh(new THREE.ShapeGeometry(arch(HALF + 0.05, SIDE), 20), null, [0, 0, DEEP + 0.05], [0, Math.PI, 0], g, { mat: new THREE.MeshBasicMaterial({ color: '#2e2140' }), shadow: false }); // the dark further in
+      // solid: the vault and its mouth
+      for (let a = 0.12; a < DEEP; a += 0.3) for (let b = -1; b <= 1; b += 0.4) { const x = mx + dx * a + dz * b, z = mz + dz * a - dx * b; blocker([x - 0.17, 0, z - 0.17], [x + 0.17, Math.abs(b) > 0.7 ? 2.3 : 2.8, z + 0.17]); }
+    }
+    // the hill is solid all through (the tunnel is the train's), in steps that follow its slope
+    for (let i = 0; i < 10; i++) { const k = Math.sqrt(1 - ((i + 0.3) / 10) ** 2); round(HILL.x, HILL.z, HILL.rx * k, HILL.rz * k, i * HILL.h / 10, (i + 1) * HILL.h / 10, 5); }
+    const dog = add(new THREE.Group()); dog.position.set(-6.62, 0.02, -5.52); dog.rotation.y = Math.PI + 0.8; // just inside the west mouth, facing out
     ball(0.5, '#e2a66b', [0, 0.4, 0], [1.4, 0.75, 0.9], dog);
     ball(0.34, '#e2a66b', [0.62, 0.5, 0.1], null, dog);
     ball(0.18, '#8a5a44', [0.62, 0.62, 0.38], [1, 1.6, 0.5], dog);
     ball(0.18, '#8a5a44', [0.62, 0.62, -0.18], [1, 1.6, 0.5], dog);
     ball(0.07, '#3d2b4f', [0.95, 0.48, 0.1], null, dog);
     m.dog = dog;
-    deco([-5.7, 0, -2.6], [-4.7, 0.1, 0.6], '#9ad2ff', { r: 0.05, shadow: false });
-    deco([-5.8, 0, 0.4], [-4.6, 0.1, 3.6], '#9ad2ff', { r: 0.05, shadow: false });
+    // the river: a winding ribbon of blue lying on the rug, with a few white ripples
+    {
+      const bank = (s) => Array.from({ length: 25 }, (_, i) => { const z = -2.75 + (i / 24) * 6.6; return S([-5.2 + Math.sin(z * 1.3) * 0.22 + s * (0.62 + Math.sin(z * 2.1) * 0.08), -z]); });
+      const water = mesh(new THREE.ExtrudeGeometry(new THREE.Shape([...bank(-1), ...bank(1).reverse()]), { depth: 0.03, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.02, bevelSegments: 2 }), '#7cc4ff', [0, 0.19, 0], [-Math.PI / 2, 0, 0]);
+      water.castShadow = false;
+      for (const [x, z] of [[-5.05, 0.5], [-5.3, 1.3], [-5.25, 2.2], [-5.0, 3.1], [-5.3, -2.5]]) tube([[x - 0.22, 0.245, z], [x - 0.08, 0.245, z + 0.07], [x + 0.08, 0.245, z - 0.05], [x + 0.22, 0.245, z + 0.02]], 0.02, '#ffffff', root, 10);
+    }
     // the bridge: a low deck under the rails, with an arched parapet on either side
-    slab([-6.3, 0.03, -2.15], [-4.1, 0.2, -0.3], '#ffb38a', { r: 0.06 });
+    slab([-6.3, 0.03, -2.15], [-4.1, 0.265, -0.3], '#ffb38a', { r: 0.06 });
     for (const z of [-2.2, -0.25]) {
       mesh(new THREE.TorusGeometry(1.3, 0.16, 10, 24, Math.PI), '#ffb38a', [-5.2, -0.55, z]);
       blocker([-6.05, 0, z - 0.16], [-4.35, 0.62, z + 0.16]);
@@ -638,11 +701,12 @@ export function buildWorld() {
     blocker([0.8, 0, -6.4], [2.0, 5.2, -5.2]);
     slab([-16.9, 0, -5.0], [-12.6, 0.4, -4.2], '#ffd2e0', { r: 0.15 });
     sheet(2.2, 0.7, [-14.6, 1.6, -4.55], [0, 0, 0], (g, w, h) => { g.fillStyle = '#7f70ff'; g.beginPath(); g.roundRect(0, 0, w, h, 20); g.fill(); write(g, 'RUN\'S END', w / 2, h / 2, { size: 40, weight: 700, align: 'center', base: 'middle', color: '#fff6ec' }); }, { ppm: 180 });
+    sheet(2.2, 0.7, [-14.6, 1.6, -4.57], [0, Math.PI, 0], (g, w, h) => { g.fillStyle = '#7f70ff'; g.beginPath(); g.roundRect(0, 0, w, h, 20); g.fill(); write(g, 'RUN\'S END', w / 2, h / 2, { size: 40, weight: 700, align: 'center', base: 'middle', color: '#fff6ec' }); }, { ppm: 180 }); // and from the desk's side
     for (const x of [-15.9, -13.3]) { mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [x, 0.9, -4.55]); blocker([x - 0.1, 0.4, -4.65], [x + 0.1, 1.9, -4.45]); }
     const buffer = (x, z, rot) => { const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = rot; slab([-0.7, 0, -0.2], [0.7, 0.8, 0.2], '#ff6f96', { r: 0.15, parent: g, collider: false }); for (const s of [-0.4, 0.4]) ball(0.18, '#ffd25e', [s, 0.6, 0.25], null, g); };
-    blocker([-16.95, 0, -4.1], [-16.55, 0.8, -2.7]);
-    blocker([4.9, 0, -7.3], [6.3, 0.8, -6.9]);
-    blocker([10.1, 0, 9.75], [11.5, 0.8, 10.15]);
+    blocker([-16.95, 0, -4.1], [-16.3, 0.8, -2.7]);
+    blocker([4.9, 0, -7.3], [6.3, 0.8, -6.65]);
+    blocker([10.1, 0, 9.5], [11.5, 0.8, 10.15]);
     buffer(-16.75, -3.4, Math.PI / 2);
     buffer(5.6, -7.1, 0);
     buffer(10.8, 9.95, Math.PI);
@@ -663,7 +727,7 @@ export function buildWorld() {
     mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 12), '#3d2b4f', [-0.5, 0.65, -0.57], [Math.PI / 2, 0, 0], m.engine);
     anchor('engine', [ENGINE_AT[0] - 0.5, RAIL_Y + 0.65, ENGINE_AT[1] - 0.72], [Math.PI / 2, 0, 0]);
     touch(add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.6), HIDDEN), m.engine), 'engine').position.y = 1.1;
-    sheet(1.4, 0.75, [0.2, 0.7, 0.57], [0, 0, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); write(g, 'THE NIGHT MAIL', w / 2, h / 2, { size: 30, weight: 700, align: 'center', base: 'middle', color: PAL.grape, max: w * 0.9 }); }, { parent: m.engine, ppm: 200 });
+    for (const s of [1, -1]) sheet(0.92, 0.42, [0.42, 0.82, s * 0.556], [0, s > 0 ? 0 : Math.PI, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); write(g, 'THE NIGHT MAIL', w / 2, h / 2, { size: 40, weight: 700, align: 'center', base: 'middle', color: PAL.grape, max: w * 0.88 }); }, { parent: m.engine, ppm: 320 });
     m.wagon = add(new THREE.Group()); m.wagon.position.set(WAGON_AT[0], RAIL_Y, WAGON_AT[1]);
     slab([-0.75, 0.2, -0.5], [0.75, 0.9, 0.5], '#ffd25e', { r: 0.2, parent: m.wagon, collider: false });
     for (const x of [-0.45, 0.45]) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 16), '#7f70ff', [x, 0.25, s * 0.52], [Math.PI / 2, 0, 0], m.wagon);
@@ -672,7 +736,10 @@ export function buildWorld() {
     m.trainBlock = ride(m.engine, 2.2, 2.5, 1.2);
     m.wagonBlock = ride(m.wagon, 1.5, 1.22, 1.05);
     blocker([-12.1, 0, -2.22], [-11.9, 1.3, -2.02]);
-    blocker([-10.58, 0, -2.18], [-10.22, 1.6, -1.82]); // the test lever
+    blocker([-12.7, 1.2, -2.2], [-11.3, 2.15, -2.0]); // its tag
+    blocker([-10.8, 0, -2.4], [-10.0, 0.35, -1.6]); // the test lever, and its sign
+    blocker([-10.62, 0.35, -2.2], [-9.98, 1.75, -1.8]);
+    blocker([-11.05, 1.7, -2.05], [-9.75, 2.3, -1.85]);
     // the engine's tag on a post beside it
     sheet(1.4, 0.9, [-12.0, 1.7, -2.1], [0, 0, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.engineTag], hand: true, size: 24, color: '#fff7c8' }), { ppm: 220 });
     mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [-12.0, 0.65, -2.12]);
@@ -735,6 +802,7 @@ export function buildWorld() {
     m.houseSign = sheet(2.2, 1.0, [-0.6, 2.1, 8.6], [0, Math.PI, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.cottageSign], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
     mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.6, 8), '#ffffff', [-0.6, 0.8, 8.65]);
     blocker([-0.7, 0, 8.55], [-0.5, 2.6, 8.75]);
+    blocker([-1.7, 1.6, 8.52], [0.5, 2.6, 8.72]);
     hitBox([-1.6, 0, 8.2], [0.4, 3.0, 9.0], 'cottage-sign');
     // painted windows inside on the back wall, a fireplace upstairs, a range in the kitchen
     for (const [x, y] of [[1.6, C.ground + 1.0], [5.8, C.ground + 1.0], [1.6, C.first + 1.0], [5.8, C.first + 1.0]]) {
@@ -743,14 +811,33 @@ export function buildWorld() {
       deco([x - 0.9, y + 1.25, C.z1 - 0.3], [x + 0.9, y + 1.45, C.z1 - 0.05], '#ffffff', { r: 0.06 });
     }
     deco([0.05, C.attic + 0.8, 10.8], [0.15, C.attic + 2.0, 12.0], '#bfe3ff', { r: 0.1 }); // the attic's gable window
-    slab([7.3, C.first, 10.9], [7.95, C.first + 2.2, 12.3], '#c97b5a', { r: 0.12 });
-    deco([7.25, C.first + 0.2, 11.2], [7.35, C.first + 1.0, 12.0], '#ffb347', { r: 0.05 });
-    slab([7.3, C.ground, 9.9], [7.95, C.ground + 1.5, 11.3], '#6d6480', { r: 0.12 });
+    // the fireplace: a brick surround, a mantel, and a little fire on its logs in the dark opening
+    slab([7.36, C.first, 10.9], [7.95, C.first + 2.0, 12.3], '#c97b5a', { r: 0.08 });
+    deco([7.24, C.first + 1.94, 10.78], [7.95, C.first + 2.14, 12.42], '#ffffff', { r: 0.06 });
+    deco([7.31, C.first + 0.06, 11.16], [7.4, C.first + 1.24, 12.04], '#3d2b4f', { r: 0.04 });
+    deco([7.24, C.first, 11.06], [7.4, C.first + 0.08, 12.14], '#a9614a', { r: 0.03 });
+    for (const [z, r] of [[11.45, 0.25], [11.75, -0.25]]) mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 8), '#8a5a44', [7.29, C.first + 0.16, z], [Math.PI / 2 + r, 0, 0]);
+    for (const [z, h, c] of [[11.45, 0.5, '#ff9a4a'], [11.75, 0.56, '#ff9a4a'], [11.6, 0.42, '#ffd25e']]) mesh(new THREE.ConeGeometry(0.13, h, 10), c, [c === '#ffd25e' ? 7.25 : 7.29, C.first + 0.2 + h / 2, z], [0, 0, 0], root, { shadow: false }).scale.x = 0.4;
+    // the kitchen range: an oven door with a window and a rail, knobs, two rings
+    slab([7.36, C.ground, 9.9], [7.95, C.ground + 1.5, 11.3], '#8f86a8', { r: 0.08 });
+    deco([7.3, C.ground + 0.2, 10.08], [7.4, C.ground + 1.0, 11.12], '#b7afca', { r: 0.04 });
+    deco([7.27, C.ground + 0.36, 10.28], [7.33, C.ground + 0.78, 10.92], '#3d2b4f', { r: 0.02 });
+    tube([[7.24, C.ground + 0.92, 10.2], [7.24, C.ground + 0.92, 11.0]], 0.03, '#ffffff', root, 2);
+    for (const z of [10.2, 10.6, 11.0]) ball(0.06, '#ffd25e', [7.34, C.ground + 1.22, z]);
     for (const z of [10.3, 10.9]) mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 14), '#3d2b4f', [7.6, C.ground + 1.53, z]);
     // the parlor: a rug, an armchair, the music box on a little table
     deco([0.6, C.ground, 10.0], [3.4, C.ground + 0.04, 12.8], '#cdbfff', { r: 0.02, shadow: false });
-    slab([0.4, C.ground, 12.6], [1.6, C.ground + 1.0, 13.8], '#ff8fb8', { r: 0.3 });
-    slab([2.2, C.ground, 12.4], [3.4, C.ground + 0.9, 13.4], '#ffd25e', { r: 0.15 });
+    // (the armchair has a seat, a back and arms; the table a round top on a turned leg)
+    deco([0.45, C.ground, 12.62], [1.55, C.ground + 0.5, 13.7], '#ff8fb8', { r: 0.12 });
+    deco([0.6, C.ground + 0.42, 12.58], [1.4, C.ground + 0.62, 13.5], '#ffb8c9', { r: 0.09 });
+    deco([0.42, C.ground + 0.3, 13.42], [1.58, C.ground + 1.35, 13.78], '#ff8fb8', { r: 0.16 });
+    for (const x of [0.36, 1.36]) deco([x, C.ground, 12.58], [x + 0.28, C.ground + 0.82, 13.7], '#ff6f96', { r: 0.12 });
+    blocker([0.36, C.ground, 12.58], [1.64, C.ground + 0.82, 13.7]);
+    blocker([0.42, C.ground, 13.42], [1.58, C.ground + 1.35, 13.8]);
+    mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.12, 28), '#ffd25e', [2.8, C.ground + 0.84, 12.9]);
+    mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.76, 14), '#ffe9a8', [2.8, C.ground + 0.4, 12.9]);
+    mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.1, 20), '#ffd25e', [2.8, C.ground + 0.05, 12.9]);
+    blocker([2.18, C.ground, 12.4], [3.42, C.ground + 0.9, 13.4]);
     m.musicBox = add(new THREE.Group()); m.musicBox.position.set(2.8, C.ground + 0.9, 12.9);
     slab([-0.4, 0, -0.3], [0.4, 0.4, 0.3], '#7f70ff', { r: 0.08, parent: m.musicBox, collider: false });
     m.musicLid = add(new THREE.Group(), m.musicBox); m.musicLid.position.set(0, 0.4, 0.3);
@@ -780,6 +867,13 @@ export function buildWorld() {
     for (const [room, [x, y, z]] of Object.entries({ attic: [4.2, C.attic, 10.0], bedroom: [6.1, C.first, 10.0], kitchen: [7.5, C.ground, 12.2] })) {
       const hinge = add(new THREE.Group()); hinge.position.set(x - 0.4, y + 0.03, z);
       deco([0, 0, -0.35], [0.8, 0.06, 0.35], '#c4844a', { r: 0.03, parent: hinge, shadow: false });
+      // the dark hole it covers, and its frame in the ceiling below
+      deco([x - 0.36, y - 0.03, z - 0.31], [x + 0.36, y + 0.015, z + 0.31], '#2e2140', { r: 0.01, shadow: false });
+      if (room !== 'kitchen') deco([x - 0.42, y - 0.24, z - 0.37], [x + 0.42, y - 0.18, z + 0.37], '#c4844a', { r: 0.02, shadow: false });
+      // solid while it stands open (client.js)
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 0.7), HIDDEN);
+      flap.position.set(0.4, 0.03, 0); flap.raycast = () => {}; hinge.add(flap);
+      hinge.userData.flap = flap;
       m.trapdoors[room] = hinge;
     }
     // the waterwheel east of the cottage: it scoops the marble from the siding and lifts it to the roof
@@ -799,9 +893,10 @@ export function buildWorld() {
       mesh(new THREE.ExtrudeGeometry(leg, { depth: 0.22, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), '#cdbfff', [WHEEL.x, 0, WHEEL.z + dz - 0.11]);
     }
     // the pond the wheel dips into, where the wagon tips the marble
-    const pond = mesh(new THREE.CylinderGeometry(2.0, 2.1, 0.3, 32), null, [WHEEL.x - 0.6, 0.15, WHEEL.z - 0.6], [0, 0, 0], root, { mat: new THREE.MeshPhysicalMaterial({ color: '#8fd0ff', roughness: 0.32, clearcoat: 0.35, sheen: 0.4 }) });
+    const pond = mesh(new THREE.CylinderGeometry(1.6, 1.7, 0.3, 32), null, [POND.x, 0.15, POND.z], [0, 0, 0], root, { mat: new THREE.MeshPhysicalMaterial({ color: '#8fd0ff', roughness: 0.32, clearcoat: 0.35, sheen: 0.4 }) });
     pond.castShadow = false;
-    tube(Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return [WHEEL.x - 0.6 + Math.cos(a) * 2.1, 0.3, WHEEL.z - 0.6 + Math.sin(a) * 2.1]; }), 0.16, '#77d9ac', root, 64);
+    tube(Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return [POND.x + Math.cos(a) * POND.r, 0.3, POND.z + Math.sin(a) * POND.r]; }), 0.16, '#77d9ac', root, 64);
+    round(POND.x, POND.z, POND.r + 0.16, POND.r + 0.16, 0, 0.46, 5);
     blocker([WHEEL.x - 0.8, 0, WHEEL.z - 0.75], [WHEEL.x + 0.8, WHEEL.y + 0.4, WHEEL.z + 0.75]);
     // the turning rim, down low: a stepped arc you can't walk through
     for (const [x0, x1] of [[0.8, 1.9], [1.9, 2.8]]) for (const s of [-1, 1]) {
@@ -811,9 +906,12 @@ export function buildWorld() {
     // the chute from the wheel's top to the gull's perch
     tube(HOUSE_PATH.gull.slice(0, 3).map(([x, y, z]) => [x, y - 0.2, z]), 0.12, '#ff8fb8', root, 24);
     // the groove from the kitchen's back door to the chest
-    for (const [a, b] of [[HOUSE_PATH.groove[0], HOUSE_PATH.groove[1]], [HOUSE_PATH.groove[1], HOUSE_PATH.groove[2]]]) {
-      const g1 = [a[0], 0.04, a[2]], g2 = [b[0], 0.04, b[2]];
-      tube([g1, g2], 0.24, '#c4844a', root, 4).scale.y = 0.25;
+    // (a shallow wooden channel: a floor with a raised lip either side, round the pond's west edge)
+    {
+      const line = new THREE.CatmullRomCurve3(HOUSE_PATH.groove.slice(1).map(([x, , z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+      const pts = line.getSpacedPoints(60), off = (s, y) => pts.map((p, i) => { const t = pts[Math.min(60, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize(); return [p.x - t.z * s, y, p.z + t.x * s]; });
+      tube(off(0, 0), 0.24, '#c4844a', root, 90).scale.y = 0.25;
+      for (const s of [-0.24, 0.24]) tube(off(s, 0.06), 0.05, '#a86a3e', root, 90);
     }
   }
 
@@ -841,6 +939,10 @@ export function buildWorld() {
     m.junoBody = mesh(handmade(new THREE.SphereGeometry(1, 32, 20), 0.04, 2, 5), '#fff6ec', [14.2, B.top + 1.2, -5.5], [0, 0, 0]);
     m.junoBody.scale.set(2.3, 1.3, 5.2);
     m.junoBody.material = clayMat('#ffffff', { map: patch, repeat: 2 });
+    { // the patchwork laid flat over her from above, matching the duvet's squares (no pinched stripes)
+      const ps = m.junoBody.geometry.attributes.position, uv = m.junoBody.geometry.attributes.uv;
+      for (let i = 0; i < ps.count; i++) uv.setXY(i, 0.5 + (ps.getX(i) * 2.3 + 14.2 - (B.x0 + B.x1) / 2) / 6.8, 0.5 - (ps.getZ(i) * 5.2 - 1.0) / 11.2);
+    }
     blocker([12.0, B.top, -11.0], [16.6, B.top + 2.4, 0.0]);
     // Juno's head on her pillow: sleeping, with her hair in two puffs
     slab([12.6, B.top, -13.6], [16.6, B.top + 0.8, -10.8], '#ffffff', { r: 0.4, collider: false });
@@ -856,6 +958,7 @@ export function buildWorld() {
     tube([[-0.18, -0.65, 1.32], [0, -0.72, 1.36], [0.18, -0.65, 1.32]], 0.035, '#c0566f', m.juno, 8);
     m.juno.rotation.x = -0.6;
     blocker([13.1, B.top, -13.6], [16.2, B.top + 3.3, -10.6]);
+    blocker([12.62, B.top, -13.6], [13.1, B.top + 3.3, -11.8]); // her hair
     // the bouncy pillow by the window
     const pillow = slab([PILLOW.x0, B.top, PILLOW.z0], [PILLOW.x1, B.top + 0.6, PILLOW.z1], '#ffe1ea', { r: 0.28, collider: false });
     handmade(pillow.geometry, 0.05, 1.5, 7);
@@ -870,7 +973,8 @@ export function buildWorld() {
     });
     // the bedside table and Juno's alarm clock (it tells the time)
     slab([7.4, 0, -13.9], [9.6, 4.2, -11.6], '#ffd2e0', { r: 0.2 });
-    deco([7.6, 1.6, -11.65], [9.4, 2.8, -11.5], '#ffb8c9', { r: 0.1 });
+    slab([7.6, 1.6, -11.65], [9.4, 2.8, -11.5], '#ffb8c9', { r: 0.07 });
+    ball(0.14, '#7f70ff', [8.5, 2.2, -11.44]);
     m.clockTex = drawing(256, 256, (g, w, h, minutes = 0) => drawClock(g, w, h, minutes));
     const clock = add(new THREE.Group()); clock.position.set(8.5, 4.2, -12.8); clock.rotation.y = -0.5;
     mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.45, 32), '#ff6f96', [0, 0.85, 0], [Math.PI / 2, 0, 0], clock);
@@ -919,15 +1023,19 @@ export function buildWorld() {
       f.rotation.x = -1.35; f.position.y = C.floor + 0.45;
       m.family.push(f);
     });
+    // the family's solid too, once they're sitting up (client.js)
+    m.familyBlock = blocker([C.x0 + 0.85, C.floor + 0.25, C.z1 - 1.2], [C.x0 + 4.85, C.floor + 1.3, C.z1 - T]);
+    m.familyBlock.userData.collider = false; m.familyBlock.raycast = () => {};
     // the latch with its dish, at the end of the groove (south side)
     m.latch = add(new THREE.Group()); m.latch.position.set(13.4, 0, C.z1 + 0.05);
-    mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.16, 20), '#ffd25e', [0, 0.45, 0.35], [0, 0, 0], m.latch);
-    deco([-0.25, 0.6, -0.05], [0.25, 2.2, 0.12], '#ffd25e', { r: 0.08, parent: m.latch });
-    // Mom's note, taped on the front (north)
-    sheet(2.4, 1.4, [13.4, 2.3, C.z0 - 0.03], [0, Math.PI, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.mom], hand: true, size: 30, color: '#fffdf2' }), { ppm: 180 });
-    hitBox([C.x0, 0, C.z0 - 0.8], [C.x1, C.h + 0.8, C.z1 + 0.8], 'chest');
+    mesh(new THREE.CylinderGeometry(0.4, 0.34, 0.12, 24), '#ffd25e', [0, 0.08, 0.35], [0, 0, 0], m.latch);
+    deco([-0.25, 0.14, -0.05], [0.25, 2.2, 0.12], '#ffd25e', { r: 0.08, parent: m.latch });
+    blocker([13.1, 0, C.z1], [13.7, 2.2, C.z1 + 0.18]);
+    // Mom's note, taped on the west end (the front is up against the bed)
+    sheet(2.4, 1.4, [C.x0 - 0.02, 2.2, 3.0], [0, -Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.mom], hand: true, size: 30, color: '#fffdf2' }), { ppm: 180 });
+    hitBox([C.x0 - 0.1, 0, C.z0 - 0.8], [C.x1, C.h + 0.8, C.z1 + 0.8], 'chest');
     // inside: where Pip is set down, and the way out (onto the bed)
-    for (const [x, z] of [[13.4, 3.0], [12.2, 2.4], [14.6, 2.4], [11.6, 3.4], [15.2, 3.4]]) anchor('chest', [x, C.floor + 0.25, z], [0, Math.PI, 0]);
+    for (const [x, z] of [[13.4, 2.6], [12.2, 2.3], [14.6, 2.3], [11.4, 2.7], [15.3, 2.7]]) anchor('chest', [x, C.floor + 0.25, z], [0, Math.PI, 0]);
     for (const [x, z] of [[11.0, -2.0], [11.0, -4.0], [11.0, -6.0]]) anchor('bed', [x, BED_WALK + 0.02, z]);
     for (const [x, z] of [[-13.0, -6.2], [-13.0, -11.0], [-15.6, -13.0]]) anchor('desk', [x, DESK.top + 0.05, z]);
     for (const [x, z] of [[-9.0, -2.0], [-8.0, -1.0], [-7.0, -2.0]]) anchor('floor', [x, 0.02, z]);
@@ -939,8 +1047,9 @@ export function buildWorld() {
       const b = slab(min, max, '#e8c99a', { r: 0.2, repeat: 2 });
       b.rotation.y = rot;
       const cx = (min[0] + max[0]) / 2, cz = (min[2] + max[2]) / 2;
-      deco([cx - 0.3, max[1] - 0.02, min[2] + 0.1], [cx + 0.3, max[1] + 0.05, max[2] - 0.1], '#d9b37a', { r: 0.02 });
-      if (label) sheet(Math.min(2.6, max[0] - min[0] - 0.4), 1.2, [cx, (min[1] + max[1]) / 2 + 0.6, max[2] + 0.02], [0, 0, 0], (g, w, h) => drawBoxLabel(g, w, h, label), { ppm: 120 });
+      deco([cx - 0.3, max[1] - 0.05, min[2] + 0.2], [cx + 0.3, max[1] + 0.012, max[2] - 0.2], '#d9b37a', { r: 0.02 });
+      // a label on every side you might come from (not the one against the wall)
+      if (label) for (const s of max[2] > 13 ? [-1] : [1, -1]) sheet(Math.min(2.6, max[0] - min[0] - 0.4), 1.2, [cx, (min[1] + max[1]) / 2, s > 0 ? max[2] + 0.02 : min[2] - 0.02], [0, s > 0 ? 0 : Math.PI, 0], (g, w, h) => drawBoxLabel(g, w, h, label), { ppm: 120 });
       return b;
     };
     box([-11.4, 0, 9.4], [-7.6, 3.4, 12.6], 'BOOKS');
@@ -951,8 +1060,21 @@ export function buildWorld() {
     const bag = mesh(handmade(new THREE.SphereGeometry(1.6, 28, 18), 0.12, 1.4, 4), '#9ad2ff', [-9.0, 1.4, -11.0], [0, 0.4, 0]);
     bag.scale.set(1, 0.95, 0.85);
     tube([[-9.6, 2.9, -11.2], [-9.0, 3.5, -11.0], [-8.4, 2.9, -10.8]], 0.12, '#7cc4ff');
-    sheet(1.6, 0.8, [-9.0, 1.6, -9.65], [0, 0, 0.05], (g, w, h) => drawBoxLabel(g, w, h, 'JUMBLE SALE'), { ppm: 120 });
-    blocker([-10.6, 0, -12.4], [-7.4, 3.0, -9.6]);
+    { // its label, wrapped round the bag's curve
+      const label = mesh(new THREE.SphereGeometry(1.86, 28, 14, Math.PI / 2 - 0.52, 1.04, Math.PI / 2 - 0.4, 0.52), null, [-9.0, 1.4, -11.0], [0, 0.1, 0], root, { mat: canvasMat(drawing(208, 104, (g, w, h) => drawBoxLabel(g, w, h, 'JUMBLE SALE'))), shadow: false });
+      label.scale.set(1, 0.95, 0.85);
+      // press it onto the bag's surface
+      bag.updateMatrixWorld(true); label.updateMatrixWorld(true);
+      const ps = label.geometry.attributes.position, mid = bag.position.clone(), ray = new THREE.Raycaster(), v = new THREE.Vector3();
+      for (let i = 0; i < ps.count; i++) {
+        const out = label.localToWorld(v.fromBufferAttribute(ps, i)).sub(mid).normalize();
+        ray.set(mid.clone().addScaledVector(out, 4), out.clone().negate());
+        const h = ray.intersectObject(bag, false)[0];
+        if (h) { const q = label.worldToLocal(h.point.addScaledVector(out, 0.025)); ps.setXYZ(i, q.x, q.y, q.z); }
+      }
+      label.geometry.computeVertexNormals();
+    }
+    blocker([-10.6, 0, -12.4], [-7.4, 3.0, -9.5]);
     // Juno's drawings taped up on the east wall
     for (const [z, kind] of [[-6, 'family'], [6, 'house']]) sheet(3.0, 2.4, [ROOM.x1 - 0.03, 10.5, z], [0, -Math.PI / 2, (z % 3) * 0.03], (g, w, h) => drawCrayon(g, w, h, kind), { ppm: 120 });
     // fairy lights along the picture rail
