@@ -57,6 +57,15 @@ A bird rehabilitation center in a white timber barn, with a big wire flight avia
 
 <img src="soft-landing.png" width="640" alt="Soft Landing">
 
+## Ugly Sweater
+
+A December evening where everything is knitted: the walls are loud sweaters, the tree is cable knit with a pom-pom on top, and fluff falls slowly indoors. The front door is one enormous present. Cocoa, string lights on yarn, stockings, mittens, gift wrap and a slightly unraveled reindeer on wheels. Players wear sweaters of their own, bobble hats and button eyes.
+
+- **Good for:** knitting patterns as pictures you build stitch by stitch, one long strand of yarn to follow (or unravel) through the whole map, a gift exchange where everybody holds a clue about somebody else's present, cocoa orders, wrapping things so they still fit.
+- **Watch out for:** it's about the season, not a religion: snow, lights, sweaters, cocoa and presents, and no nativity, angels, church bells or carols. Small Hours has the toys and the bedroom, Hollow Pine the blizzard, Golden Hour the string lights. Guest Star follows threads through walls, so yarn has to do something else here.
+
+<img src="ugly-sweater.png" width="640" alt="Ugly Sweater">
+
 ## Atomic Lounge
 
 Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An early sketch.

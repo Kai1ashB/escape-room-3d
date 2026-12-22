@@ -733,3 +733,28 @@
 [data-style='aviary'] .toast { font-family: 'Young Serif'; font-size: 22px; padding: 9px 22px; }
 [data-style='aviary'] kbd { font-family: 'Karla'; font-weight: 700; font-size: 15px; background: var(--egg); border-radius: 5px; padding: 1px 8px; }
 [data-style='aviary'] .chat b { filter: brightness(0.65); }
+
+/* =========================================================
+   UGLY SWEATER: everything knitted, gift tags on string, buttons that are buttons
+   ========================================================= */
+[data-style='knit'] { --red: #b92935; --pine: #1f6b57; --cream: #fff6e4; --ink: #3a2430; --gold: #f2b134; color: var(--ink); font-family: 'Baloo 2', sans-serif; font-weight: 500; font-size: 18px;
+  --stitch: repeating-linear-gradient(62deg, rgba(60,10,20,0.24) 0 2px, transparent 2px 7px), repeating-linear-gradient(-62deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 7px); }
+[data-style='knit'] .screen { background: rgba(40, 52, 95, 0.5); }
+[data-style='knit'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='knit'] .title-card, [data-style='knit'] .panel { position: relative; width: 424px; padding: 52px 40px 36px; border-radius: 30px; background: linear-gradient(var(--cream), var(--cream)) content-box, var(--cream); border: 17px solid var(--red); box-shadow: inset 0 0 0 3px var(--pine), 0 16px 34px rgba(24, 18, 44, 0.5); }
+[data-style='knit'] :is(.title-card, .panel)::before { content: ''; position: absolute; inset: -17px; border-radius: 30px; padding: 17px; background: var(--stitch); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+[data-style='knit'] :is(.title-card, .panel)::after { content: ''; position: absolute; left: 30px; right: 30px; top: 16px; height: 20px; background: radial-gradient(circle, var(--red) 0 7px, transparent 8px) 0 0 / 60px 20px, radial-gradient(circle, var(--gold) 0 7px, transparent 8px) 20px 0 / 60px 20px, radial-gradient(circle, #2f8fb0 0 7px, transparent 8px) 40px 0 / 60px 20px; }
+[data-style='knit'] .title-mark { display: none; }
+[data-style='knit'] h1 { font-family: 'Sniglet', cursive; font-weight: 800; font-size: 36px; line-height: 1.08; text-align: center; color: var(--red); } [data-style='knit'] h2 { font-family: 'Sniglet', cursive; font-weight: 800; font-size: 50px; line-height: 1; text-align: center; color: var(--red); }
+[data-style='knit'] .byline { text-align: center; font-weight: 700; font-size: 20px; color: var(--pine); } [data-style='knit'] .byline sub { vertical-align: baseline; font-size: inherit; }
+[data-style='knit'] .btn { padding: 8px 18px; font-weight: 700; font-size: 19px; color: var(--ink); background: #fff; border: 2.5px dashed #c9a77f; border-radius: 24px; }
+[data-style='knit'] .btn.primary { color: #fff; background: var(--stitch), var(--pine); border: 2.5px dashed #bfe3d3; text-shadow: 0 1px 2px #0d3a2e; } [data-style='knit'] .btn.ghost { background: transparent; } [data-style='knit'] .btn.danger { background: transparent; color: var(--red); border-color: var(--red); }
+[data-style='knit'] input:not([type]) { padding: 8px; font-weight: 700; background: #fff; border: 2.5px dashed #c9a77f; border-radius: 24px; outline: none; } [data-style='knit'] input::placeholder { color: #80656d; opacity: 1; }
+[data-style='knit'] input[type='range'], [data-style='knit'] input[type='checkbox'] { accent-color: var(--red); }
+[data-style='knit'] .note { text-align: center; font-size: 17px; line-height: 1.3; }
+[data-style='knit'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: var(--cream); border-radius: 18px; padding: 4px 16px; box-shadow: inset 0 0 0 2px var(--cream), 0 0 0 3px var(--red), 0 4px 12px rgba(24, 18, 44, 0.35); }
+[data-style='knit'] .players { top: 68px; padding: 8px 16px; gap: 2px; } [data-style='knit'] :is(.room-tag b, .players .speaking) { color: var(--red); font-weight: 700; } [data-style='knit'] .players .speaking { color: var(--pine); } [data-style='knit'] .chat { gap: 9px; bottom: 64px; }
+[data-style='knit'] .crosshair { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 36%, #fff 0 2px, transparent 2.6px), radial-gradient(circle at 64% 36%, #fff 0 2px, transparent 2.6px), radial-gradient(circle at 36% 64%, #fff 0 2px, transparent 2.6px), radial-gradient(circle at 64% 64%, #fff 0 2px, transparent 2.6px), var(--red); box-shadow: 0 0 0 2px #fff; }
+[data-style='knit'] .toast { font-family: 'Sniglet'; font-weight: 400; font-size: 22px; padding: 7px 22px; color: var(--red); }
+[data-style='knit'] kbd { font-family: 'Baloo 2'; font-weight: 700; font-size: 15px; line-height: 1.35; color: #fff; background: var(--pine); border-radius: 8px; padding: 0 9px; }
+[data-style='knit'] .chat b { filter: brightness(0.62); }

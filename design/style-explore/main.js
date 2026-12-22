@@ -79,6 +79,10 @@ import '@fontsource/young-serif';
 import '@fontsource/caveat/700.css';
 import '@fontsource/karla/500.css';
 import '@fontsource/karla/700.css';
+import '@fontsource/sniglet/400.css';
+import '@fontsource/sniglet/800.css';
+import '@fontsource/baloo-2/500.css';
+import '@fontsource/baloo-2/700.css';
 import './styles.css';
 import './looks.css';
 import { buildPixel } from './looks/pixel.js';
@@ -103,6 +107,7 @@ import { buildOrbit } from './looks/orbit.js';
 import { buildFrontier } from './looks/frontier.js';
 import { buildForest } from './looks/forest.js';
 import { buildAviary } from './looks/aviary.js';
+import { buildKnit } from './looks/knit.js';
 
 const params = new URLSearchParams(location.search);
 const STYLE = params.get('style') || 'blueprint';
@@ -288,7 +293,7 @@ function buildClay() {
 }
 
 const ctx = { scene, camera, renderer, VIEW };
-const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco, ruins: buildRuins, market: buildMarket, cabin: buildCabin, gaslight: buildGaslight, scriptorium: buildScriptorium, zellige: buildZellige, neon: buildNeon, orbit: buildOrbit, frontier: buildFrontier, forest: buildForest, aviary: buildAviary };
+const looks = { blueprint: buildBlueprint, paper: buildPaper, clay: buildClay, pixel: buildPixel, rustic: buildRustic, comic: buildComic, dusk: buildDusk, atomic: buildAtomic, clinic: buildClinic, glass: buildGlass, woodblock: buildWoodblock, noir: buildNoir, abyss: buildAbyss, deco: buildDeco, ruins: buildRuins, market: buildMarket, cabin: buildCabin, gaslight: buildGaslight, scriptorium: buildScriptorium, zellige: buildZellige, neon: buildNeon, orbit: buildOrbit, frontier: buildFrontier, forest: buildForest, aviary: buildAviary, knit: buildKnit };
 // Canvas textures draw text, so load the fonts they use before building
 const CANVAS_FONTS = ['700 40px "National Park"', '800 40px "National Park"', '40px "Young Serif"', '700 40px Caveat', '700 40px Karla', '40px "IM Fell English"', 'italic 40px "IM Fell English"', '40px "IM Fell English SC"', '40px "Uncial Antiqua"', '40px Almendra', '600 40px "El Messiri"', '700 40px "Chakra Petch"', '40px Monoton', '700 40px "Space Grotesk"', '40px "Space Mono"', '700 40px "Space Mono"', '40px Rye', '40px Sancreek', '600 40px "Zilla Slab"', '34px "Architects Daughter"', '104px "Patrick Hand"', '700 120px Fredoka', '16px "Press Start 2P"', '20px VT323', '700 40px Cinzel', '400 40px Alegreya', '40px Bangers', '700 40px "Comic Neue"', '40px Righteous', '40px Lobster', '600 40px Lexend', '40px Federant', '800 40px "Shippori Mincho"', '40px "Special Elite"', '700 40px Oswald', '800 40px Syne', '40px Limelight', '40px Metamorphous', '40px Marcellus', '800 40px Rubik', '600 40px Rubik', '700 40px "Courier Prime"', '700 40px "Barlow Condensed"', '600 40px "Barlow Condensed"'];
 Promise.all(CANVAS_FONTS.map((f) => document.fonts.load(f))).then(() => {
