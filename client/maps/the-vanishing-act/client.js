@@ -131,11 +131,8 @@ export function createMap(ctx) {
   function stopLoops() { for (const l of loops) l?.stop(); loops.length = 0; }
 
   // ---------- Mirabel's tricks and her lines through the floor ----------
-  function lineFor(n) {
-    const heard = LINES.filter((l) => n >= l.from);
-    if (!heard.length) return null;
-    return heard.find((l) => l.from === n) ?? heard[(n - 1) % heard.length];
-  }
+  let lastHeard = null; // how many of her lines have come in
+  const lineFor = (heard, n) => heard[(n - 1) % heard.length] ?? null; // which one she says again
   function sayLine(line, ms = 15000) {
     play('va-gasp', null, { volume: 0.3 });
     ctx.toast(`MIRABEL (through the floor): "${line.text}"`, ms);
@@ -145,6 +142,11 @@ export function createMap(ctx) {
     if (!s.startedAt || p.won) return;
     const now = hostNow();
     const n = trickNumber(s, now);
+    const heard = linesHeard(s, now);
+    // a new line, because of something you did or because its trick has come
+    const fresh = lastHeard != null && heard.length > lastHeard ? heard.at(-1) : null;
+    if (fresh && n === lastTrick) setTimeout(() => { if (!P()?.won) sayLine(fresh); }, 5200); // (once the news of what you did has been read)
+    lastHeard = heard.length;
     if (lastTrick == null) {
       lastJokes = jokesTold(s, now);
       // the show just started: the first trick (and her first line) as it happens; joining mid-show: no fanfare
@@ -156,7 +158,7 @@ export function createMap(ctx) {
       lastTrick = n;
       if (n <= TRICKS.length) {
         if (prev >= 1) play('va-applause', null, { volume: 0.6 });
-        const line = lineFor(n);
+        const line = fresh ?? lineFor(heard, n);
         setTimeout(() => {
           ctx.toast(`Overhead: "And now, ladies and gentlemen... ${title(TRICKS[n - 1])}!"`, 5000);
           if (line) setTimeout(() => sayLine(line), 5500);
@@ -404,7 +406,7 @@ export function createMap(ctx) {
           h('p', { class: 'note', textContent: 'Henri\'s notepad by the bench. Whatever Mirabel says that starts "Henri, are you listening?" gets written down here, for all of you.' }),
           ...(heard.length ? heard.map((l, i) => h('div', { class: 'paper', style: 'margin:6px 0' }, h('b', { textContent: `Line ${i + 1}` }), '\n\n', l.text))
             : [h('p', { textContent: s?.startedAt ? 'Nothing yet.' : 'Nothing yet. The show starts when all the volunteers are here.' })]),
-          heard.length < LINES.length ? h('p', { class: 'note', textContent: 'She says a new line every so often, between tricks.' }) : '');
+          heard.length < LINES.length ? h('p', { class: 'note', textContent: 'She has more to say once you get further.' }) : '');
       };
       drawIt();
       b.append(body);

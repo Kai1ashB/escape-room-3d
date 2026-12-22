@@ -39,18 +39,20 @@ export const CODE_WORDS = [
 ];
 export const CODE_END = 'And finally';
 
-// What she says through the floor, by trick (each line comes in on its trick and is repeated after)
+// What she says through the floor. A line comes in as soon as you're ready for it (after: the thing
+// you've done, a flag of the puzzle), so nobody waits for the clock; or on its trick (from) if that
+// comes first. Each is repeated after.
 export const LINES = [
   {
     id: 'drawer', from: 1,
     text: 'Henri, are you listening? Tell me, madam, is this your hat? Ladies and gentlemen, not a sound! Look closely at my hands. And finally, the rings!',
   },
   {
-    id: 'card', from: 2,
+    id: 'card', from: 2, after: 'drawer',
     text: 'Henri, are you listening? Look at this deck, sir. Right, shuffle it as much as you like. And finally, pick a card, any card!',
   },
   {
-    id: 'cue', from: 4,
+    id: 'cue', from: 4, after: 'bolt',
     text: 'Henri, are you listening? Right, this is the big finish. Now, everybody hold your breath. And finally, the golden cage!',
   },
 ];

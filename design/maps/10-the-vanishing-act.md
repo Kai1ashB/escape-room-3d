@@ -104,7 +104,9 @@ mirrors (not dark, no flashlights).
 
 ### 1 · Through the floor: Mirabel's code
 
-Every few minutes, as part of her patter, Mirabel says something aimed at you, and it shows as
+As part of her patter, Mirabel says something aimed at you. The first line comes as the show starts,
+the next as soon as Henri's drawer is open, the last once the wings are unbolted (or on tricks 2 and
+4, if those come first), so a quick team never waits for her. Each shows as
 a subtitle for everyone (`MIRABEL (through the floor): "Now then, look here, right, quickly…"`).
 It sounds like stage chatter. In the props room, **Henri's code book** for their mind-reading
 act turns the first word of each phrase into a digit ("Now" = 1, "Look" = 2, "Right" = 3…) and

@@ -81,7 +81,7 @@ export const jokeAt = (i) => JOKES[i % JOKES.length];
 // The coded lines she has said so far (the notepad under the stage)
 export function linesHeard(room, now) {
   const n = trickNumber(room, now);
-  return LINES.filter((l) => n >= l.from);
+  return n ? LINES.filter((l) => n >= l.from || (l.after && room.puzzle[l.after])) : [];
 }
 
 // Which puzzles the hints can help with right now

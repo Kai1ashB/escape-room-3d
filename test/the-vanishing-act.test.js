@@ -68,7 +68,16 @@ test('every coded line decodes to its answer with Henri\'s code book', () => {
   assert.equal(new Set(CODE_WORDS.map(([w]) => w)).size, 10);
 });
 
-test('the lines come in trick by trick', () => {
+test('getting on with it brings the next line at once: nobody waits for the clock', () => {
+  const { room, p } = setup(3);
+  const s = room.startedAt;
+  p.drawer = true;
+  assert.deepEqual(linesHeard(room, s + 1000).map((l) => l.id), ['drawer', 'card']);
+  p.bolt = true;
+  assert.deepEqual(linesHeard(room, s + 2000).map((l) => l.id), ['drawer', 'card', 'cue']);
+});
+
+test('the lines also come in trick by trick', () => {
   const { room } = setup(3);
   const s = room.startedAt;
   assert.deepEqual(linesHeard(room, s).map((l) => l.id), ['drawer']);
