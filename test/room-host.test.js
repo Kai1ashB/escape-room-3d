@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomHost } from '../client/room-host.js';
-import { KEYPAD_CODE } from '../client/rooms.js';
+import { KEYPAD_CODE, createRoom } from '../client/rooms.js';
+import { MAPS, MAP_IDS } from '../client/maps/index.js';
 import { CHARACTERS } from '../client/characters.js';
 
 // A fake transport that records what each player receives
@@ -23,6 +24,56 @@ test('joining welcomes the player and tells the others', () => {
   assert.equal(last('b', 'welcome').state.players.length, 2);
   assert.equal(last('a', 'joined').player.name, 'Bo');
   assert.equal(last('a', 'state').state.players.length, 2);
+});
+
+test('the host can start the level over or change the map; everyone stays in the room', () => {
+  const { host, last } = setup();
+  host.hostId = 'a';
+  host.handle('a', { t: 'join', name: 'Ann' });
+  host.handle('b', { t: 'join', name: 'Bo', character: CHARACTERS[4].id });
+  host.handle('b', { t: 'interact', action: 'enter-code', payload: { code: KEYPAD_CODE }, reqId: 1 });
+  host.handle('b', { t: 'move', position: [2, 1.6, 2], rotationY: 1 });
+  host.handle('b', { t: 'new-game' }); // only the host may
+  assert.equal(last('b', 'new-game'), undefined);
+  host.handle('a', { t: 'new-game' });
+  const { state } = last('b', 'new-game');
+  assert.equal(state.game, 2);
+  assert.equal(state.map, 'practice');
+  assert.equal(state.puzzle.keypadSolved, false);
+  assert.deepEqual(state.players.map((p) => [p.id, p.name, p.slot]), [['a', 'Ann', 0], ['b', 'Bo', 1]]);
+  assert.equal(state.players[1].character, CHARACTERS[4].id);
+  assert.notDeepEqual(state.players[1].position, [2, 1.6, 2]);
+  // what was still on its way from the old game doesn't count
+  host.handle('b', { t: 'move', position: [2, 1.6, 2], rotationY: 1, game: 1 });
+  host.handle('b', { t: 'interact', action: 'enter-code', payload: { code: KEYPAD_CODE }, reqId: 2, game: 1 });
+  assert.notDeepEqual(host.room.players.get('b').position, [2, 1.6, 2]);
+  assert.equal(host.room.puzzle.keypadSolved, false);
+  host.handle('a', { t: 'new-game', map: 'the-vanishing-act', hard: true });
+  assert.equal(last('b', 'new-game').state.map, 'the-vanishing-act');
+  assert.equal(last('b', 'new-game').state.hard, true);
+  host.handle('a', { t: 'new-game', map: 'nowhere' });
+  assert.equal(last('a', 'new-game-refused').reason, 'unknown-map');
+  assert.equal(host.room.map, 'the-vanishing-act');
+});
+
+test('every map starts afresh with its fullest room, and refuses one too many', () => {
+  for (const id of MAP_IDS) {
+    const { host, last } = setup();
+    host.hostId = 'p0';
+    host.handle('p0', { t: 'join', name: 'p0' });
+    host.room.players.delete('p0');
+    const max = MAPS[id].info.maxPlayers;
+    host.room = createRoom('ABCDE', 'many-hands');
+    for (let i = 0; i < 10; i++) host.handle(`p${i}`, { t: 'join', name: `p${i}` });
+    if (max < 10) { host.handle('p0', { t: 'new-game', map: id }); assert.equal(last('p0', 'new-game-refused').reason, 'too-many-players', id); }
+    for (let i = max; i < 10; i++) host.leave(`p${i}`);
+    host.handle('p0', { t: 'new-game', map: id });
+    const { state } = last('p0', 'new-game');
+    assert.equal(state.map, id);
+    assert.equal(state.players.length, max, id);
+    assert.ok(state.players.every((p) => p.position.length === 3 && p.position.every(Number.isFinite)), id);
+    assert.ok(state.startedAt, `${id} starts once enough are in`);
+  }
 });
 
 test('messages from players who have not joined are ignored', () => {

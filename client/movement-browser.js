@@ -65,6 +65,13 @@ on('game-enter', ({ camera: cam, others, map: m }) => {
   }
 });
 
+// The same room starts a new game: stand at its start (the camera is already there)
+on('game-restart', () => {
+  body = createBody([camera.position.x, camera.position.y - STAND_EYE, camera.position.z]);
+  refreshColliders();
+  if (DEBUG) window.__game.movement = body;
+});
+
 on('game-leave', () => {
   inRoom = false;
   body = null;

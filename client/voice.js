@@ -803,6 +803,15 @@ onVoice('tick', ({ camera, others: o }) => {
   }
 });
 
+// The same room, a new game: calls and microphones carry on. Only a map with its own idea of
+// where voices come from needs them wired up again.
+onVoice('game-restart', ({ map }) => {
+  const next = map?.proximityVoice === true;
+  if (next === proximity) return;
+  proximity = next;
+  for (const rec of peers.values()) if (rec.source) { disconnectGraph(rec); connectGraph(rec); }
+});
+
 onVoice('game-leave', leave);
 
 function leave() {

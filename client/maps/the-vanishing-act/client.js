@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
+import { feetAt } from '../../movement-browser.js';
 import { buildWorld, GEAR, REVOLVE, WINGS, PROPS } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawPage, drawChalkboard, drawCard, drawPlaybill, cardLabel } from './textures.js';
@@ -59,6 +60,8 @@ export function createMap(ctx) {
   const names = () => (state?.players ?? []).map((pl) => pl.name).join(', ');
   const whoName = (id) => state?.players?.find((pl) => pl.id === id)?.name;
   const myTrunk = (p = P()) => (p ? Object.keys(p.trunks).find((t) => p.trunks[t] === me()) ?? null : null);
+  // Am I inside a trunk's walls (whoever it belongs to)?
+  const inTrunk = (tk) => { const f = feetAt(); if (!f) return false; const [x, z] = TRUNKS[tk].at; return Math.abs(f[0] - x) < 0.5 && Math.abs(f[2] - z) < 0.48 && f[1] < 2; };
   const myPos = () => [ctx.camera.position.x, ctx.camera.position.z];
 
   draw(createPuzzle(), true);
@@ -193,7 +196,10 @@ export function createMap(ctx) {
       const [on, off] = taken ? [shut, open] : [open, shut];
       const changed = () => ctx.emit?.('colliders-changed');
       if (off.userData.collider) { off.userData.collider = false; changed(); }
-      if (p.trunks[tk] !== me()) softSolids([on], changed);
+      // The shut door never holds anyone in: it's open to whoever is inside, whether the trunk is
+      // theirs, they were swapped in behind a door that was already shut, or they were standing in it
+      if (taken && inTrunk(tk)) { if (shut.userData.collider) { shut.userData.collider = false; changed(); } }
+      else softSolids([on], changed);
     }
     // Mirabel sways through her patter; at the end the silk flies off the cage
     m.mirabel.rotation.y = Math.sin(t * 0.7) * 0.4 - Math.PI / 2;

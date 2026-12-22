@@ -128,9 +128,9 @@ body.panel-open #toast { top: auto; bottom: 5%; }
    put while a hovered map restyles the page */
 #lobby { gap: clamp(12px, 2vw, 28px); }
 /* (the id selector keeps every look from changing its geometry) */
-#map-picker.maps-card { width: 350px; height: min(660px, calc(100vh - 24px)); gap: 10px; padding: 22px 20px; }
+#map-picker.maps-card, #new-map .maps-card { width: 350px; height: min(660px, calc(100vh - 24px)); gap: 10px; padding: 22px 20px; }
 .maps-card-title { flex: none; height: 32px; margin: 0 4px; overflow: hidden; white-space: nowrap; font: 400 22px/32px var(--title); color: var(--gold); }
-#map-list.map-list { flex: 1 1 auto; min-height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 4px 4px; outline: none; scrollbar-width: thin; }
+#map-list.map-list, #new-map-list.map-list { flex: 1 1 auto; min-height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 4px 4px; outline: none; scrollbar-width: thin; }
 .map-list:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .map-list::-webkit-scrollbar { width: 8px; }
 .map-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 8px; }
@@ -194,3 +194,13 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 .hard-toggle { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 2px; font-size: 13px; color: var(--gold); cursor: pointer; flex-wrap: wrap; }
 .hard-toggle input { margin: 0; accent-color: currentColor; }
 .hard-toggle span { font-size: 11px; color: var(--muted); }
+
+/* Restarting or changing the map: the host's buttons, side by side */
+.game-buttons { display: flex; gap: 10px; }
+.game-buttons button { flex: 1 1 0; min-width: 0; }
+body:not(.is-host) .host-only, body.is-host .guest-only { display: none; }
+#new-map .maps-card > button, #new-map .hard-toggle, #new-map .note { flex: none; }
+.map-row:disabled { opacity: 0.45; cursor: not-allowed; }
+#new-map .hard-toggle { color: inherit; }
+/* (these looks print a banner across the top of the card) */
+body:is([data-look='cabin'], [data-look='crew'], [data-look='market']) #new-map .maps-card { padding-top: 56px; }

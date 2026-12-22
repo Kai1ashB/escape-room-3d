@@ -51,6 +51,8 @@ on('game-enter', ({ world: w, state }) => {
   ambient = audio.emitter('room-tone', { loop: true, bus: 'music', volume: 0.5 });
 });
 
+on('game-restart', ({ state }) => { lastState = state; strides.clear(); });
+
 on('game-leave', () => {
   ambient?.stop();
   ambient = null;

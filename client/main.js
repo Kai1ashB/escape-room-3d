@@ -76,7 +76,7 @@ import './looks/cabin.css';
 import './looks/crew.css';
 import './looks/market.css';
 import { buildScene } from './scene.js';
-import { loadMap } from './maps/client.js';
+import { loadMap, fetchMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
@@ -102,7 +102,7 @@ const { renderer, scene, camera } = world;
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
 // ---------- State ----------
-let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat | panel | end
+let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat | panel | end | new-map
 let session = null;
 let roomState = null;
 const others = new Map(); // id -> { model, mesh (= model.group, origin at the feet), target: Vector3, yaw }
@@ -131,6 +131,7 @@ function setMode(next) {
   $('keypad').hidden = next !== 'keypad';
   $('panel').hidden = next !== 'panel';
   $('end-card').hidden = next !== 'end';
+  $('new-map').hidden = next !== 'new-map';
   if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = null; close?.(); }
   $('chat').classList.toggle('open', next === 'chat');
   $('chat-input').hidden = next !== 'chat';
@@ -165,7 +166,7 @@ showLobby(invitedCode);
 // sweeping the mouse down the list costs nothing.
 const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow', clinic: 'Atomic clinic', comic: 'Comic pop', cabin: 'Jet cabin', crew: 'Sky crew', market: 'Supermarket' };
 const playersText = (info) => (info.minPlayers === info.maxPlayers ? `exactly ${info.minPlayers} players` : info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
-for (const id of MAP_IDS) {
+function mapRow(id) {
   const { info } = MAPS[id];
   const row = document.createElement('button');
   row.type = 'button';
@@ -177,8 +178,9 @@ for (const id of MAP_IDS) {
   const meta = document.createElement('span'); meta.className = 'map-row-meta';
   const look = document.createElement('span'); look.className = 'map-row-look'; look.textContent = LOOK_NAMES[info.look] ?? info.look;
   row.append(name, look, meta);
-  $('map-list').append(row);
+  return row;
 }
+$('map-list').append(...MAP_IDS.map(mapRow));
 const mapRows = () => [...$('map-list').children];
 // A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
 // steps it down, to no less than 70%). Run again when the look or its fonts change.
@@ -429,6 +431,8 @@ function onMessage(msg) {
   if (inbox && msg.t !== 'host-left') return void inbox.push(msg);
   switch (msg.t) {
     case 'welcome': return enterGame(msg);
+    case 'new-game': return restartGame(msg);
+    case 'new-game-refused': return toast(msg.reason === 'too-many-players' ? 'There are too many of you for that map' : "Couldn't start that map", 4000);
     case 'rejected':
       session.close();
       session = null;
@@ -486,10 +490,11 @@ async function enterGame({ you, state, characterFallback }) {
   const waiting = inbox;
   inbox = null;
   setStatus('');
+  document.body.classList.toggle('is-host', session.isHost);
   $('lobby').hidden = true;
   $('lobby-backdrop').hidden = true;
   $('hud').hidden = false;
-  $('room-label').textContent = `Room ${session.code}${state.hard ? ' · Hard' : ''}`;
+  labelRoom(state);
   $('pause-code').textContent = session.code;
   history.replaceState(null, '', `?room=${session.code}`);
   camera.position.fromArray(you.position);
@@ -507,6 +512,47 @@ async function enterGame({ you, state, characterFallback }) {
     : '';
   toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`) + fallback, fallback ? 5000 : 4000);
   emit('game-enter', { session, you, state, world, camera, others, map });
+  for (const msg of waiting) onMessage(msg);
+}
+
+const labelRoom = (state) => { $('room-label').textContent = `Room ${session.code}${state.hard ? ' · Hard' : ''}`; };
+
+// The host started the level over, or took the room to another map. Everyone stays connected
+// (voice too): the new game is built, and you're put at its start.
+async function restartGame({ state }) {
+  inbox = [];
+  const current = session;
+  const same = state.map === roomState?.map;
+  pending.clear(); // answers to the old game's questions won't come
+  setMode('ready'); // (closes whatever was open; a captured mouse stays captured)
+  toast(same ? 'Starting over…' : `Next up: ${MAPS[state.map]?.info.title}…`, 0);
+  try {
+    await useMap(state.map, { fresh: true });
+  } catch (err) {
+    console.error(err);
+    if (session !== current) return;
+    const { code } = session;
+    toast('', 1);
+    return leaveGame(`The next map couldn't load. The game may have just been updated: refresh this page, then join room ${code} again.`);
+  }
+  if (session !== current) return; // left while loading
+  const waiting = inbox;
+  inbox = null;
+  const you = state.players.find((p) => p.id === session.selfId);
+  if (you) { camera.position.fromArray(you.position); controls.yaw = you.rotationY ?? 0; }
+  controls.pitch = 0;
+  controls.update();
+  dropSelf();
+  roomState = null;
+  endShown = false;
+  $('map-status').textContent = $('holding').textContent = '';
+  labelRoom(state);
+  for (const p of state.players) { addOther(p); placeOther(p, true); }
+  emit('game-restart', { you, state, map });
+  applyState(state);
+  toast(same ? 'The level starts over. Good luck!' : `${MAPS[state.map].info.title}. Good luck!`, 4000);
+  if (controls.locked) setMode('play');
+  else controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
   for (const msg of waiting) onMessage(msg);
 }
 
@@ -652,9 +698,11 @@ function applyState(state) {
     const card = map.ending(state);
     $('end-title').textContent = card.title;
     $('end-body').innerHTML = card.lines.map((l) => `<div class="${l.stat ? 'stat' : ''}">${escapeHtml(l.text ?? l)}</div>`).join('');
+    const { game } = state;
     const show = () => {
+      if (roomState?.game !== game || inbox) return; // a new game has begun since
       if (mode === 'chat') return setTimeout(show, 500); // let them finish typing first
-      if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready'].includes(mode)) { setMode('end'); controls.unlock(); }
+      if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready', 'new-map'].includes(mode)) { setMode('end'); controls.unlock(); }
     };
     setTimeout(show, card.delay ?? 2500);
   }
@@ -691,7 +739,7 @@ function request(action, payload) {
   return new Promise((resolve) => {
     const reqId = ++reqSeq;
     pending.set(reqId, resolve);
-    session.send({ t: 'interact', action, payload, reqId });
+    session.send({ t: 'interact', action, payload, reqId, game: roomState?.game });
   });
 }
 
@@ -851,6 +899,7 @@ function openPause(starting = false) {
   $('sensitivity').value = settings.sensitivity;
   $('sens-value').textContent = `${Number(settings.sensitivity).toFixed(1)}×`;
   $('invert-y').checked = settings.invertY;
+  resetRestart();
   setMode('pause');
 }
 
@@ -864,6 +913,70 @@ $('resume').addEventListener('click', resume);
 // Clicking the dimmed game around the menu also resumes
 $('pause').addEventListener('click', (e) => { if (e.target === $('pause')) resume(); });
 $('leave').addEventListener('click', () => leaveGame(''));
+// The host's buttons: start this level over, or take everyone to another map
+let restartArmed = 0;
+function resetRestart() {
+  clearTimeout(restartArmed);
+  restartArmed = 0;
+  $('restart-level').textContent = 'Restart level';
+}
+$('restart-level').addEventListener('click', () => {
+  if (!restartArmed) { // it starts over for everyone, so ask once more
+    $('restart-level').textContent = 'Sure? Click again';
+    restartArmed = setTimeout(resetRestart, 4000);
+    return;
+  }
+  resetRestart();
+  session?.send({ t: 'new-game' });
+});
+$('end-again').addEventListener('click', () => session?.send({ t: 'new-game' }));
+let nextMap = null, mapsFrom = 'pause'; // the map picked, and the screen Back returns to
+$('new-map-list').append(...MAP_IDS.map((id) => { const row = mapRow(id); row.tabIndex = 0; row.removeAttribute('role'); return row; }));
+function showNewMap() {
+  const count = roomState?.players.length ?? 1;
+  const hard = $('new-map-hard').checked;
+  for (const row of $('new-map-list').children) {
+    const { info } = MAPS[row.dataset.id];
+    row.disabled = count > info.maxPlayers;
+    row.setAttribute('aria-selected', String(row.dataset.id === nextMap));
+    row.querySelector('.map-row-meta').textContent = `${playersText(info)} · ${hard ? Math.min(10, info.difficulty + 1) : info.difficulty}/10`;
+  }
+  const info = MAPS[nextMap]?.info;
+  const fits = Boolean(info) && count <= info.maxPlayers;
+  $('new-map-go').disabled = !fits;
+  $('new-map-go').textContent = fits ? `Play ${info.title}` : 'Pick a map';
+  $('new-map-note').textContent = !info ? '' : !fits ? `There are ${count} of you: too many for ${info.title}`
+    : count < info.minPlayers ? `Needs ${info.minPlayers} players: it starts once ${info.minPlayers - count} more join` : 'Everyone in the room comes along';
+}
+function openNewMap(from) {
+  mapsFrom = from;
+  nextMap = roomState?.map ?? null;
+  $('new-map-hard').checked = Boolean(roomState?.hard);
+  $('new-map-go').textContent = '';
+  setMode('new-map');
+  showNewMap();
+  fitRowNames();
+  $('new-map-list').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' });
+}
+$('change-map').addEventListener('click', () => openNewMap('pause'));
+$('end-map').addEventListener('click', () => openNewMap('end'));
+$('new-map-back').addEventListener('click', () => (mapsFrom === 'end' ? setMode('end') : openPause()));
+$('new-map-hard').addEventListener('change', showNewMap);
+$('new-map-list').addEventListener('click', (e) => {
+  const id = e.target.closest?.('.map-row')?.dataset.id;
+  if (!id) return;
+  nextMap = id;
+  prefetchMap(id);
+  showNewMap();
+});
+$('new-map-go').addEventListener('click', async () => {
+  const id = nextMap, hard = $('new-map-hard').checked, current = session;
+  if (!id || !session) return;
+  // Make sure the host has the map first, so a page from before an update doesn't close the room
+  try { await fetchMap(id); } catch { return void ($('new-map-note').textContent = "That map couldn't load. The game may have just been updated: refresh and make a new room."); }
+  if (session === current && mode === 'new-map') session.send({ t: 'new-game', map: id, hard });
+});
+on('state', () => { if (mode === 'new-map') showNewMap(); }); // people come and go
 $('end-stay').addEventListener('click', backToPlay);
 $('end-leave').addEventListener('click', () => leaveGame(''));
 $('copy-link').addEventListener('click', async () => {
@@ -963,9 +1076,13 @@ addEventListener('keydown', (e) => {
       panelKey?.(e);
       return;
 
+    case 'new-map':
+      if (e.key === 'Escape') { e.preventDefault(); $('new-map-back').click(); }
+      return;
+
     case 'pause':
       // Esc can't re-capture the mouse (browser rule), but Enter can
-      if (e.key === 'Enter') { e.preventDefault(); resume(); }
+      if (e.key === 'Enter' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); resume(); }
       return;
 
     case 'play':
@@ -1081,9 +1198,9 @@ renderer.setAnimationLoop(() => {
   }
 
   sendTimer += dt;
-  if (session && roomState && sendTimer > 0.05) {
+  if (session && roomState && !inbox && sendTimer > 0.05) { // (not while the next map loads)
     sendTimer = 0;
-    const msg = { t: 'move', position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
+    const msg = { t: 'move', game: roomState.game, position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
     if (flashlights) Object.assign(msg, { pitch: +controls.pitch.toFixed(2), flashlight: flashlightOn });
     const key = JSON.stringify(msg);
     if (key !== lastSent || performance.now() - lastSentAt > RESEND_MS) {

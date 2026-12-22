@@ -1,6 +1,6 @@
 // The authoritative game for one room. It runs in the host player's browser and
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
-import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf } from './rooms.js';
+import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf, newGame } from './rooms.js';
 import { characterById } from './characters.js';
 import { emoteById, EMOTE_GAP } from './emotes-data.js';
 
@@ -11,10 +11,11 @@ const cleanId = (v) => (typeof v === 'string' ? v.slice(0, 32) : null);
 export class RoomHost {
   // map: which map to play (maps/index.js). debug: allow test-only messages ('debug-skip').
   // hard: hard mode (nothing tells you what you can use: no lit crosshair, no prompts)
-  constructor(code, { send, broadcast, map = 'practice', debug = false, hard = false }) {
+  constructor(code, { send, broadcast, map = 'practice', debug = false, hard = false, hostId = 'host' }) {
     this.room = createRoom(code, map);
     this.room.hard = Boolean(hard);
     this.debug = debug;
+    this.hostId = hostId; // the player who may restart the game or change the map
     this.send = send; // (playerId, msg)
     this.broadcast = broadcast; // (msg, exceptPlayerId?)
     this.lastEmote = new Map(); // player id -> when they last emoted (ms)
@@ -25,6 +26,9 @@ export class RoomHost {
     if (!msg || typeof msg !== 'object') return;
     const { room } = this;
     if (msg.t !== 'join' && !room.players.has(id)) return;
+
+    // Still on its way from before a restart: it belongs to a game that's over
+    if (msg.game != null && msg.game !== room.game) return;
 
     switch (msg.t) {
       case 'join': {
@@ -55,6 +59,15 @@ export class RoomHost {
           this.broadcast({ t: 'acted', id, action: String(msg.action), payload: msg.payload ?? {}, result }, id);
           this.broadcast({ t: 'state', state: snapshot(room) });
         }
+        return;
+      }
+      case 'new-game': {
+        // The host starts this map over, or takes the whole room to another one
+        if (id !== this.hostId) return;
+        const result = newGame(room, msg.map ?? room.map);
+        if (!result.ok) return this.send(id, { t: 'new-game-refused', ...result });
+        if (typeof msg.hard === 'boolean') room.hard = msg.hard;
+        this.broadcast({ t: 'new-game', state: snapshot(room) });
         return;
       }
       case 'debug-skip': {

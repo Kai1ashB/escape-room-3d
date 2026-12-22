@@ -77,6 +77,11 @@
         <button id="resume" class="primary">Resume</button>
         <p id="pause-hint" class="note"></p>
         <button id="copy-link">Copy invite link</button>
+        <div class="host-only game-buttons">
+          <button id="restart-level" type="button">Restart level</button>
+          <button id="change-map" type="button">Change map</button>
+        </div>
+        <p class="note guest-only">The host can restart the level or pick a new map from this menu.</p>
         <!-- Feature sections (filled in by their modules) -->
         <div id="pause-character"></div>
         <div id="pause-audio"></div>
@@ -135,8 +140,25 @@
       <div class="panel end-panel">
         <h2 id="end-title"></h2>
         <div id="end-body"></div>
-        <button id="end-stay" class="primary">Keep looking around</button>
+        <div class="host-only game-buttons">
+          <button id="end-again" class="primary" type="button">Play again</button>
+          <button id="end-map" type="button">New map</button>
+        </div>
+        <p class="note guest-only">The host can start this one again or take everyone to a new map.</p>
+        <button id="end-stay">Keep looking around</button>
         <button id="end-leave" class="danger">Leave room</button>
+      </div>
+    </div>
+
+    <!-- The host picks the next map for everyone in the room -->
+    <div id="new-map" class="screen" hidden>
+      <div class="panel maps-card">
+        <h3 class="maps-card-title">Next map for all</h3>
+        <div id="new-map-list" class="map-list" aria-label="Maps"></div>
+        <label class="hard-toggle"><input type="checkbox" id="new-map-hard"> Hard mode</label>
+        <p id="new-map-note" class="note"></p>
+        <button id="new-map-go" class="primary" type="button"></button>
+        <button id="new-map-back" type="button">Back</button>
       </div>
     </div>
 

@@ -24,7 +24,25 @@ export function createRoom(code, mapId = 'practice', now = Date.now()) {
     puzzle: rules.createPuzzle(),
     startedAt: rules.info.id === 'practice' ? now : null,
     escapedAt: null,
+    game: 1, // which game this is: goes up when the same room starts over or moves to another map
   };
+}
+
+// The same room and players, a fresh game: this map again, or another one. Everyone is put at the
+// new map's start as if they had just joined, in the order they came. Returns { ok, reason }.
+export function newGame(room, mapId = room.map, now = Date.now()) {
+  const rules = mapById(mapId);
+  if (!rules) return { ok: false, reason: 'unknown-map' };
+  if (room.players.size > Math.min(MAX_PLAYERS, rules.info.maxPlayers)) return { ok: false, reason: 'too-many-players' };
+  const players = [...room.players.values()];
+  Object.assign(room, createRoom(room.code, mapId, now), { game: (room.game ?? 1) + 1 });
+  for (const { id, slot, name, character, color, accessory } of players) {
+    const player = { id, slot, name, character, color, accessory, position: [0, 1.6, 0], rotationY: 0 };
+    player.position = rules.spawn(room, player);
+    room.players.set(id, player);
+    rules.onJoin(room, player, now);
+  }
+  return { ok: true };
 }
 
 export const roomFull = (room) => room.players.size >= Math.min(MAX_PLAYERS, rulesOf(room).info.maxPlayers);
@@ -113,5 +131,6 @@ export function snapshot(room) {
     startedAt: room.startedAt,
     escapedAt: room.escapedAt,
     hard: Boolean(room.hard),
+    game: room.game ?? 1,
   };
 }

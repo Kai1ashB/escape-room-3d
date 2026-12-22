@@ -44,6 +44,9 @@ const LOADERS = {
   'aisle-nine': () => import('./aisle-nine/client.js'),
 };
 
+// Fetches a map's code without building it (rejects if it can't be had)
+export const fetchMap = (id) => LOADERS[sanitizeMap(id)]();
+
 export async function loadMap(id, ctx) {
   const mapId = sanitizeMap(id);
   const map = (await LOADERS[mapId]()).createMap(ctx);
