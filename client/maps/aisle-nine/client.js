@@ -270,7 +270,7 @@ export function createMap(ctx) {
       case 'chart': return openCheese();
       case 'tin': return p.phase === 'first' ? act('tin', { tin: u.tin }) : ctx.toast(REASONS['not-the-peaches'], 4000);
       case 'receipt-1964': return open('Our first sale', (b) => b.append(canvas(420, 460, (c, w, h) => X.drawReceipt(c, w, h, D.RECEIPT_1964, { size: 0.072 }))));
-      case 'marge': return ctx.toast(p.won ? '"GOOD MORNING. WE ARE OPEN. I HAVE NEVER SAID THAT BEFORE."' : `"GOOD MORNING, ${(nameOf(me()) || 'CREW').toUpperCase()}. ${doneCount(p)} OF 9. I BELIEVE IN YOU. (GUS PROGRAMMED ME TO SAY THAT. I ALSO MEAN IT.)"`, 7000);
+      case 'marge': return ctx.toast(p.won ? '"GOOD MORNING. WE ARE OPEN. I HAVE NEVER SAID THAT BEFORE."' : `"GOOD MORNING, ${(nameOf(me()) || 'CREW').toUpperCase()}. ${doneCount(p)} OF 9. I BELIEVE IN YOU. (GUS TAUGHT ME TO SAY THAT. I ALSO MEAN IT.)"`, 7000);
       case 'fun': return act('fun', { what: u.what });
     }
   }
