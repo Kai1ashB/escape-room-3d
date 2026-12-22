@@ -39,6 +39,24 @@ A desert railroad town in 1880s sunshine. Sun-bleached painted false fronts, a b
 
 <img src="high-noon-letterpress.png" width="640" alt="High Noon Letterpress">
 
+## Old Growth
+
+Deep wilderness, the morning after rain. Redwoods wider than a room rise into pale mist; sword ferns, mossy stones, a creek, a lit canvas tent, and a teal door in a hollow tree. Signs are brown wood with routed yellow letters. Players wear knit caps and carry a pack with a bedroll. A banana slug has the right of way.
+
+- **Good for:** a big outdoor map with real trails: reading tracks, tree rings, trail markers and contour maps, sending things down the creek, a walkway up in the canopy, matching bird calls.
+- **Watch out for:** Hollow Pine has the log cabin, oil lamps and snow, so no cabin and no winter here. Many Hands has jungle vines, water channels and gates. Nightbloom is glowing plants at night, so keep this one in daylight. The woods stay friendly: nobody is lost, nothing is stalking anyone.
+
+<img src="old-growth.png" width="640" alt="Old Growth">
+
+## Soft Landing
+
+A bird rehabilitation center in a white timber barn, with a big wire flight aviary on the back. It's washed in like a page of a field guide: robin's-egg blue, butter yellow, coral. A barn owl in a blue wing wrap, a pelican in a kiddie pool, a basket of ducklings, a chickadee being weighed in a mug. Players wear an apron and a feather, with a leather glove on one hand and a feeding puppet on the other.
+
+- **Good for:** birds with habits and opinions as the puzzle: leg bands, feather matching, songs, who can share a perch with whom, feeding rounds, wind and flight tests, and an ending where everyone is released.
+- **Watch out for:** Vital Signs is already a hospital with patients, charts, X-rays and medicine, so make this one about bird behavior and release, not diagnosis. Tray Tables Up has feeding rounds with picky customers. Every bird is on the mend: no injuries shown.
+
+<img src="soft-landing.png" width="640" alt="Soft Landing">
+
 ## Atomic Lounge
 
 Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An early sketch.
@@ -50,8 +68,8 @@ Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An earl
 
 ## Gaps still open
 
-After seventeen maps, these are free for whichever style comes next:
+After nineteen maps, these are free for whichever style comes next:
 
-- **Difficulty:** very easy (1.5 to 4), 5.5, 7.5 and 9.5.
+- **Difficulty:** very easy (1.5 to 4), 5.5 and 7.5.
 - **Players:** exactly 3, exactly 4, 1 to 3, and anything that starts at 1 and goes past 6.
 - **Length:** short maps, under 30 minutes.

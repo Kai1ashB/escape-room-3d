@@ -688,3 +688,48 @@
 [data-style='frontier'] .toast { font-family: 'Rye'; font-size: 23px; color: var(--brick); transform: translateX(-50%) rotate(-1deg); }
 [data-style='frontier'] kbd { font-family: 'Zilla Slab'; font-weight: 600; background: var(--ink); color: var(--paper); padding: 0 7px; }
 [data-style='frontier'] .chat b { filter: brightness(0.6); }
+
+/* =========================================================
+   OLD GROWTH: brown wood trail signs with routed yellow letters, enamel pins
+   ========================================================= */
+[data-style='forest'] { --wood: #54351f; --deep: #38210f; --cream: #f6e2a6; --amber: #f0a33c; --fern: #a9c96a; color: var(--cream); font-family: 'National Park', sans-serif; font-weight: 500; font-size: 18px; }
+[data-style='forest'] .screen { background: rgba(36, 56, 50, 0.45); }
+[data-style='forest'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='forest'] .title-card, [data-style='forest'] .panel { position: relative; width: 420px; padding: 36px 38px 34px; border-radius: 20px; background: repeating-linear-gradient(1deg, rgba(20,10,4,0.16) 0 2px, transparent 2px 9px, rgba(190,130,80,0.09) 9px 11px, transparent 11px 19px), var(--wood); box-shadow: inset 0 0 0 9px var(--wood), inset 0 0 0 12px var(--cream), 0 5px 0 var(--deep), 0 18px 34px rgba(20,34,28,0.45); }
+[data-style='forest'] .title-mark { width: 74px; height: 46px; align-self: center; background: var(--cream); clip-path: polygon(24% 100%, 24% 84%, 0 84%, 15% 56%, 7% 56%, 24% 20%, 41% 56%, 34% 56%, 42% 70%, 52% 48%, 44% 48%, 66% 0, 88% 48%, 80% 48%, 100% 84%, 71% 84%, 71% 100%, 61% 100%, 61% 84%, 30% 84%, 30% 100%); }
+[data-style='forest'] h1 { font-weight: 800; font-size: 43px; line-height: 1.02; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; text-shadow: 0 2px 0 var(--deep); } [data-style='forest'] h2 { font-weight: 800; font-size: 46px; line-height: 1; text-align: center; text-transform: uppercase; text-shadow: 0 2px 0 var(--deep); }
+[data-style='forest'] .byline { text-align: center; font-weight: 700; font-size: 20px; color: var(--fern); } [data-style='forest'] .byline sub { vertical-align: baseline; }
+[data-style='forest'] .btn { padding: 10px 18px; font-weight: 700; font-size: 19px; color: var(--cream); background: var(--deep); border: 0; border-radius: 10px; }
+[data-style='forest'] .btn.primary { font-weight: 800; background: var(--amber); color: #2c1a0b; } [data-style='forest'] .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2.5px var(--cream); } [data-style='forest'] .btn.danger { background: transparent; color: #ffb49a; box-shadow: inset 0 0 0 2.5px #ffb49a; }
+[data-style='forest'] input:not([type]) { padding: 10px; font-weight: 700; color: #2c1a0b; background: var(--cream); border: 0; border-radius: 10px; outline: none; } [data-style='forest'] input::placeholder { color: #765634; opacity: 1; }
+[data-style='forest'] input[type='range'], [data-style='forest'] input[type='checkbox'] { accent-color: var(--amber); }
+[data-style='forest'] .note { text-align: center; font-size: 17px; }
+[data-style='forest'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: var(--wood); border-radius: 11px; padding: 6px 15px; box-shadow: inset 0 0 0 3px var(--wood), inset 0 0 0 4.5px rgba(246,226,166,0.75), 0 3px 0 var(--deep); }
+[data-style='forest'] .players { top: 68px; padding: 11px 16px; } [data-style='forest'] .players i { box-shadow: 0 0 0 2px var(--cream); } [data-style='forest'] :is(.room-tag b, .players .speaking) { color: var(--amber); font-weight: 700; } [data-style='forest'] .players .speaking { color: var(--fern); }
+[data-style='forest'] .crosshair { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--cream); box-shadow: 0 0 0 1.5px var(--deep), inset 0 0 0 1.5px var(--deep); }
+[data-style='forest'] .toast { font-weight: 800; font-size: 22px; padding: 9px 22px; }
+[data-style='forest'] kbd { font-family: 'National Park'; font-weight: 800; font-size: 15px; background: var(--cream); color: #38210f; border-radius: 5px; padding: 1px 8px; }
+[data-style='forest'] .chat b { filter: brightness(1.35); }
+
+/* =========================================================
+   SOFT LANDING: a field guide page, watercolor washes, leg-band tags
+   ========================================================= */
+[data-style='aviary'] { --paper: #fdf8ea; --ink: #35424c; --rust: #b5472e; --egg: #8ecbd0; --butter: #f3cf63; --line: #cfc3a2; color: var(--ink); font-family: 'Karla', sans-serif; font-weight: 500; font-size: 17px; }
+[data-style='aviary'] .screen { background: rgba(72, 104, 112, 0.38); }
+[data-style='aviary'][data-view='title'] .screen { background: none; justify-content: flex-start; padding-left: 90px; }
+[data-style='aviary'] .title-card, [data-style='aviary'] .panel { position: relative; width: 420px; padding: 58px 38px 34px; border-radius: 4px; background: radial-gradient(circle at 92% 6%, rgba(142,203,208,0.75), rgba(142,203,208,0.45) 21%, transparent 23%), radial-gradient(circle at 4% 97%, rgba(243,207,99,0.65), rgba(243,207,99,0.4) 17%, transparent 19%), var(--paper); box-shadow: inset 0 0 0 1.5px var(--line), 0 14px 34px rgba(40,60,66,0.35); }
+[data-style='aviary'] :is(.title-card, .panel)::before { content: 'Plate 1. Common visitors'; position: absolute; top: 20px; left: 38px; font: 700 25px 'Caveat'; color: #3b6f7b; } [data-style='aviary'] .panel::before { content: 'Plate 2. At rest'; }
+[data-style='aviary'] .title-mark { display: none; }
+[data-style='aviary'] h1 { font-family: 'Young Serif', serif; font-weight: 400; font-size: 48px; line-height: 1.02; letter-spacing: -0.5px; } [data-style='aviary'] h2 { font-family: 'Young Serif', serif; font-weight: 400; font-size: 50px; line-height: 1; }
+[data-style='aviary'] .byline { font: 700 27px 'Caveat'; color: var(--rust); } [data-style='aviary'] .byline sub { vertical-align: baseline; font-size: inherit; }
+[data-style='aviary'] .btn { padding: 11px 18px; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 26px 8px 26px 8px; }
+[data-style='aviary'] .btn.primary { background: var(--butter); } [data-style='aviary'] .btn.ghost { background: transparent; border-color: #6fa9b0; } [data-style='aviary'] .btn.danger { background: transparent; border-color: var(--rust); color: var(--rust); }
+[data-style='aviary'] input:not([type]) { padding: 10px; background: #fff; border: 2px solid var(--ink); border-radius: 26px 8px 26px 8px; outline: none; } [data-style='aviary'] input::placeholder { color: #66747c; opacity: 1; }
+[data-style='aviary'] input[type='range'], [data-style='aviary'] input[type='checkbox'] { accent-color: #3f8791; }
+[data-style='aviary'] .note { font-size: 16px; }
+[data-style='aviary'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: var(--paper); border-radius: 4px; padding: 6px 14px; box-shadow: inset 0 0 0 1.5px var(--line), 0 3px 10px rgba(40,60,66,0.22); }
+[data-style='aviary'] .room-tag { border-radius: 20px; padding: 6px 18px; } [data-style='aviary'] .players { top: 66px; padding: 10px 16px; } [data-style='aviary'] .players i { width: 9px; height: 15px; border-radius: 60% 60% 45% 45%; } [data-style='aviary'] :is(.room-tag b, .players .speaking) { color: var(--rust); font-weight: 700; }
+[data-style='aviary'] .crosshair { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--ink); background: rgba(253,248,234,0.45); } [data-style='aviary'] .crosshair::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--rust); }
+[data-style='aviary'] .toast { font-family: 'Young Serif'; font-size: 22px; padding: 9px 22px; }
+[data-style='aviary'] kbd { font-family: 'Karla'; font-weight: 700; font-size: 15px; background: var(--egg); border-radius: 5px; padding: 1px 8px; }
+[data-style='aviary'] .chat b { filter: brightness(0.65); }

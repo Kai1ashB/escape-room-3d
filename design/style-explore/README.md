@@ -12,7 +12,7 @@ Then open `?style=<name>&view=title|game|pause`, for example `http://localhost:5
 
 Screenshots of each style (title, game and pause, top to bottom) are in `design/styles/`, sorted into `used/` and `unused/`. To retake them, serve a build on port 4300 (`npx vite build --outDir dist && npx vite preview --outDir dist --port 4300`), then run `node shoot.cjs pixel,rustic` and `python3 sheets.py pixel,rustic`.
 
-The first three styles live in `main.js`; the rest each have a module in `looks/` with their UI theme in `looks.css`. The newest six share `looks/kit.js` (the plain room, the props and the players).
+The first three styles live in `main.js`; the rest each have a module in `looks/` with their UI theme in `looks.css`. The newest eight share `looks/kit.js` (the plain room, the props and the players).
 
 | Style | Look |
 | --- | --- |
@@ -39,6 +39,8 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `neon` | Neon Rain: 2088 night market in the rain |
 | `orbit` | Quiet Orbit: 2049 space station |
 | `frontier` | High Noon Letterpress: 1880s desert railroad town |
+| `forest` | Old Growth: a redwood wilderness on a misty morning after rain |
+| `aviary` | Soft Landing: a bird rehabilitation center in a white timber barn |
 
 ### Flashlights for dark looks
 

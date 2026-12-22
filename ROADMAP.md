@@ -82,6 +82,7 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 
 - [x] **Six more styles** for later maps (Starry Tilework is now Guest Star's and Quiet Orbit is Sixteen Sunrises'): Gaslight Alchemy, Illuminated Page, Starry Tilework, Neon Rain, Quiet Orbit and High Noon Letterpress (`design/styles/unused/`).
+- [x] **Two more styles** for later maps: Old Growth (redwood wilderness) and Soft Landing (bird rehabilitation center) (`design/styles/unused/`).
 - [ ] Keep exploring more visual styles for future maps.
 - [ ] Keep each new map distinct from the earlier maps in every aspect (see the design rule above and each design doc's Uniqueness check).
 - [ ] More character customization (beyond the one accessory).
