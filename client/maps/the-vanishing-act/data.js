@@ -139,7 +139,7 @@ export const CODE_BOOK = [
 ];
 export const DECK_NOTES = [
   'M.\'s stack (learn it, Henri!)',
-  'Each card is THREE more than the card above it. After the King, keep counting from the Ace (Queen, then 2).',
+  'Each card is THREE more than the card above it. After the King, start again at the Ace. So three more than a 5 is an 8, and three more than a Queen is a 2 (King, Ace, 2).',
   'The suits go round: Clubs, Hearts, Spades, Diamonds, Clubs...',
   'The volunteer always "picks" the card I tell you from the stage. Set it in the cage lock beforehand!',
 ];
