@@ -32,7 +32,7 @@ A Silk Road observatory around 1420, open to the night sky. Lapis and turquoise 
 
 ## Neon Rain
 
-A covered night market in 2088. Wet black pavement mirrors every hand-bent neon sign; noodle steam, bundled cables, vending machines. Busy and friendly, not grim.
+A covered night market in 2088. Wet black asphalt mirrors every hand-bent neon sign; noodle steam, bundled cables, vending machines. Busy and friendly, not grim.
 
 - **Good for:** signs that switch letters on and off, reflections that say something the sign doesn't, haggling.
 - **Watch out for:** Aisle Nine is also a shop, so don't make it about running stalls. Our first map set in the future.

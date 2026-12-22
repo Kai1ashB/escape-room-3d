@@ -3,7 +3,7 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { ROOM, H } from '../shared.js';
 import { kit } from './kit.js';
 
-// Neon Rain: a covered night market in 2088. Wet black pavement that mirrors every sign, noodle
+// Neon Rain: a covered night market in 2088. Wet black asphalt that mirrors every sign, noodle
 // steam, bundled cables, shutters and vending machines, all lit by hand-bent neon. Cozy, not grim.
 const PINK = '#ff3d9a', CYAN = '#2de2ff', LIME = '#b8ff3d', AMBER = '#ffa733', VIOLET = '#8a4dff', DARK = '#12101f';
 export const NEON_PLAYERS = [PINK, CYAN, LIME];
@@ -20,7 +20,7 @@ export function buildNeon(ctx) {
   }, 2, 1);
   for (const s of ['back', 'left', 'right', 'front']) { k.wall(s, k.std('#fff', { map: shutter, roughness: 0.5, metalness: 0.2 })); k.trim(s, 0.1, 0.2, 0.08, steel); }
   k.ceiling(k.std('#16132a'));
-  // the wet floor: a mirror under dark pavement with puddles
+  // the wet floor: a mirror under dark asphalt with puddles
   const mirror = new Reflector(new THREE.PlaneGeometry(ROOM * 2, ROOM * 2), { textureWidth: 1280, textureHeight: 720, color: '#8f8aa8' }); mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
   const pave = k.floor(k.std('#fff', { roughness: 0.55, transparent: true, map: k.tex(1024, 1024, (c, w, h) => { c.fillStyle = 'rgba(28,25,44,0.62)'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(8,7,14,0.95)'; c.lineWidth = 5; for (let i = 0; i <= w; i += 128) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 40 + Math.random() * 90, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(0.7, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } }) })); pave.position.y = 0.006;
   scene.add(new THREE.HemisphereLight('#8f7dff', '#241a3c', 0.9));
