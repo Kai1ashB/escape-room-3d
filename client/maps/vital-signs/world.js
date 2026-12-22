@@ -621,6 +621,12 @@ export function buildWorld() {
   inner('x', 17, -6, -2, [[-4.6, -3.4]], M.heartBlue);
   inner('x', 17, 2, 6, [[3.4, 4.6]], M.heartRed);
   box([H.x0 - 0.1, HC, H.z0 - 0.1], [H.x1 + 0.1, HC + 0.15, H.z1 + 0.1], M.heart);
+  // the skin's vessels keep one size on every face: squeezed onto a narrow edge they turn into shimmering stripes
+  root.traverse((o) => {
+    if (o.material !== M.heart || o.geometry.type !== 'BoxGeometry') return;
+    const { width: bw, height: bh, depth: bd } = o.geometry.parameters, uv = o.geometry.attributes.uv;
+    [[bd, bh], [bd, bh], [bw, bd], [bw, bd], [bw, bh], [bw, bh]].forEach(([fw, fh], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, uv.getX(i) * fw / 12, uv.getY(i) * fh / HC); });
+  });
   const dome = at(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.heart, [0, HC + 0.1, 17]);
   dome.scale.set(6.0, 1.6, 4.0); // (inside the roof's edge: it must not hang over it)
   // the great vessels: the blue venae cavae on the west, the red aorta arching over, the

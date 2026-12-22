@@ -192,8 +192,8 @@ function mapRow(id) {
   row.append(name, look, meta);
   return row;
 }
-// The newest map is at the top of every list (the maps' own order is the order they were made in)
-const LISTED = [...MAP_IDS].reverse();
+// The Practice Room tops every list, then the newest map first (the maps' own order is the order they were made in)
+const LISTED = ['practice', ...MAP_IDS.filter((id) => id !== 'practice').reverse()];
 $('map-list').append(...LISTED.map(mapRow));
 const mapRows = () => [...$('map-list').children];
 // A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
@@ -1153,7 +1153,7 @@ function updateHud(now) {
 }
 
 showLobbyMap(); // the map behind the title screen
-// The list opens at its top, on the newest maps, unless the link asked for one map
+// The list opens at its top, on the Practice Room and the newest maps, unless the link asked for one map
 if (new URLSearchParams(location.search).has('map')) $('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });
 
 // ---------- Third-person view (third-person.js) ----------

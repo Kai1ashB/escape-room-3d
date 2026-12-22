@@ -317,7 +317,7 @@ export function createMap(ctx) {
     at('flare', 13, () => ctx.toast('"FIFTY... FORTY... THIRTY... TWENTY... TEN..."', 4000));
     at('touch', 15, () => { play('re-touchdown', null, { volume: 1 }); ctx.toast('THUMP. The wheels hit, the brakes bite, the engines roar in reverse...', 6000); });
     at('stop', 19, () => { play('re-applause', null, { volume: 0.9 }); ctx.toast('...and the A-900 rolls to a stop on Kestrel Island\'s runway. The whole cabin cheers.', 8000); });
-    const shake = el > 15 && el < 17 ? (Math.random() - 0.5) * 0.03 : el < 15 ? Math.sin(el * 3) * 0.006 : 0;
+    const shake = el >= 15 && el < 17 ? (Math.sin(el * 23) * 0.6 + Math.sin(el * 37 + 1) * 0.4) * 0.014 * Math.min(1, (17 - el) * 1.5) : el < 15 ? Math.sin(el * 3) * 0.006 : 0;
     root.position.y = shake;
     if (el > 30) finaleAt = null;
   }

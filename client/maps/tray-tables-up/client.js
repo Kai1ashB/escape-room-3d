@@ -275,8 +275,8 @@ export function createMap(ctx) {
       if (performance.now() - viewAt > 250) { viewAt = performance.now(); m.view.userData.redraw({ phase: p.phase, t }); }
     }
     // the bumps: the whole airplane shakes for a few seconds
-    const shaking = performance.now() < bumpUntil;
-    root.position.y = shaking ? (Math.random() - 0.5) * 0.03 : 0;
+    const left = (bumpUntil - performance.now()) / 1000;
+    root.position.y = left > 0 ? (Math.sin(left * 23) * 0.6 + Math.sin(left * 37 + 1) * 0.4) * 0.014 * Math.min(1, left * 2) : 0;
     // the bumps come when the host's clock says so: any crew member's client nudges the host
     if (p.bumps && !p.bumpsResult && hostNow() > p.bumps + 200 && performance.now() - lastTick > 1500) { lastTick = performance.now(); ctx.request('tick', {}); }
     // little things in the cabin
