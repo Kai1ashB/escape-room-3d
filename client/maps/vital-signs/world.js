@@ -110,7 +110,7 @@ export function buildWorld() {
   };
   const pic = (w, h, draw, pos, rotY = 0, px = 512, { lit = false } = {}) => {
     const t = tex(px, Math.round((px * h) / w), draw);
-    const mat = lit ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+    const mat = lit ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false, alphaTest: 0.5 }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, alphaTest: 0.5 }); // (round clocks and rounded signs: no black corners)
     const mesh = plane(w, h, mat, pos, rotY);
     mesh.userData.tex = t;
     return mesh;
@@ -499,8 +499,15 @@ export function buildWorld() {
   // the scale, a sink, cabinets
   const sc = add(new THREE.Group()); sc.position.set(-6.4, 0, 9.8);
   at(new THREE.BoxGeometry(0.5, 0.08, 0.4), M.enamel, [0, 0.04, 0], null, sc);
-  at(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 8), M.chrome, [0, 0.75, -0.15], null, sc);
-  at(new THREE.BoxGeometry(0.5, 0.04, 0.04), M.chrome, [0.15, 1.45, -0.15], null, sc);
+  at(new THREE.BoxGeometry(0.4, 0.015, 0.3), M.lead, [0, 0.088, 0.03], null, sc); // the rubber mat you stand on
+  at(new THREE.BoxGeometry(0.1, 1.3, 0.05), M.enamel, [0, 0.73, -0.16], null, sc); // the column
+  at(new THREE.BoxGeometry(0.14, 0.12, 0.07), M.enamel, [0, 1.4, -0.16], null, sc);
+  for (const [y, h] of [[1.42, 0.035], [1.36, 0.02]]) at(new THREE.BoxGeometry(0.52, h, 0.015), M.chrome, [0.06, y, -0.115], null, sc); // the two beams
+  at(new THREE.BoxGeometry(0.05, 0.07, 0.03), M.lead, [-0.08, 1.42, -0.105], null, sc);
+  at(new THREE.BoxGeometry(0.03, 0.05, 0.03), M.lead, [0.15, 1.36, -0.105], null, sc);
+  at(new THREE.BoxGeometry(0.025, 0.55, 0.012), M.chrome, [0, 1.72, -0.18], null, sc); // the height rod and its flap
+  at(new THREE.BoxGeometry(0.04, 0.012, 0.22), M.chrome, [0, 1.9, -0.07], null, sc);
+  stop([-6.47, 0, 9.57], [-6.33, 1.99, 9.72]);
   box([-6.7, 0, 9.55], [-6.1, 0.1, 10.05], M.invisible);
   tag(sc, 'scale');
   stop([-6.46, 0.1, 9.59], [-6.34, 1.48, 9.71]);
@@ -614,7 +621,7 @@ export function buildWorld() {
   inner('x', 17, 2, 6, [[3.4, 4.6]], M.heartRed);
   box([H.x0 - 0.1, HC, H.z0 - 0.1], [H.x1 + 0.1, HC + 0.15, H.z1 + 0.1], M.heart);
   const dome = at(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.heart, [0, HC + 0.1, 17]);
-  dome.scale.set(6.4, 1.6, 4.4);
+  dome.scale.set(6.0, 1.6, 4.0); // (inside the roof's edge: it must not hang over it)
   // the great vessels: the blue venae cavae on the west, the red aorta arching over, the
   // pulmonary trunk between
   const vessel = (pts, r, mat) => { const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, r, 14, false), mat)); };

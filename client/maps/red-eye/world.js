@@ -577,7 +577,7 @@ export function buildWorld() {
   solid([L.x0, L.floor, WING_BOX.z0], [L.x1, 0, WING_BOX.z1]);
   wallX(L.z1, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, -1); solid([L.x0, L.floor, L.z1], [L.x1, 0, L.z1 + 0.3]);
   // ribs along the holds
-  for (let z = -27; z < L.z1; z += 1.5) if (z < WING_BOX.z0 || z > WING_BOX.z1) for (const s of [-1, 1]) bbox([s * L.x1 - (s > 0 ? 0.08 : 0), L.floor, z], [s * L.x1 + (s > 0 ? 0 : 0.08), L.ceil, z + 0.06], M('#7f8892', { roughness: 0.7 }));
+  for (let z = -27; z < L.z1; z += 1.5) if (z < WING_BOX.z0 || z > WING_BOX.z1) for (const s of [-1, 1]) bbox([s * L.x1 - (s > 0 ? 0.08 : 0), L.floor, z + 0.007], [s * L.x1 + (s > 0 ? 0 : 0.08), L.ceil, z + 0.067], M('#7f8892', { roughness: 0.7 }));
   // the bay's divider into the forward hold
   partition(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, 0.1); partition(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, 0.1);
   sign(0.9, 0.2, { text: 'E/E BAY', sub: 'AVIONICS', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -21.94], [0, 0, 0]);

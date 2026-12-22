@@ -265,10 +265,19 @@ export function buildWorld() {
   // the dive rack: two wetsuits and fins (flavor)
   const rack = new THREE.Group(); rack.position.set(x0 + 0.2, F, -0.7); add(rack);
   at(new THREE.BoxGeometry(0.06, 0.06, 1.4), M.steel, [0, 2.0, 0], null, rack);
-  for (const [z, col] of [[-0.35, '#1d2a3a'], [0.35, '#2a1d3a']]) {
-    at(new THREE.BoxGeometry(0.12, 1.1, 0.45), std(col, { roughness: 0.6 }), [0.1, 1.35, z], null, rack);
+  for (const [z, col] of [[-0.35, '#35597a'], [0.35, '#6a4a8a']]) {
+    const suit = std(col, { roughness: 0.75 });
+    at(new THREE.TorusGeometry(0.035, 0.008, 6, 12), M.steel, [0, 1.95, z], null, rack); // its hanger
+    at(new THREE.CylinderGeometry(0.06, 0.08, 0.1, 12), suit, [0.02, 1.86, z], null, rack); // collar
+    at(new THREE.CapsuleGeometry(0.13, 0.34, 4, 12), suit, [0.02, 1.54, z], null, rack).scale.set(0.6, 1, 1.15);
+    at(new THREE.CylinderGeometry(0.135, 0.135, 0.05, 12), M.yellow, [0.02, 1.58, z], null, rack).scale.set(0.62, 1, 1.16); // chest stripe
+    for (const s of [-1, 1]) {
+      at(new THREE.CapsuleGeometry(0.045, 0.5, 4, 8), suit, [0.02, 1.48, z + s * 0.2], [-s * 0.12, 0, 0], rack); // sleeves
+      at(new THREE.CapsuleGeometry(0.06, 0.55, 4, 8), suit, [0.02, 1.02, z + s * 0.075], null, rack); // legs
+    }
     at(new THREE.BoxGeometry(0.3, 0.04, 0.18), M.yellow, [0.2, 0.05, z], null, rack);
   }
+  stop([x0, F, -1.4], [x0 + 0.3, F + 2.03, 0]);
   tag(rack, 'rack');
 
   // ----- The engine nook: the breaker, the gauge and PRIME -----

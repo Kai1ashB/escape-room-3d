@@ -104,6 +104,7 @@ export function buildWorld() {
   };
   const deco = (min, max, material, opts = {}) => box(min, max, material, { ...opts, collider: false });
   const blocker = (min, max) => add(boxBetween(min, max, HIDDEN, { collider: true, shadow: false }));
+  const stop = (min, max) => { const o = blocker(min, max); o.raycast = () => {}; return o; }; // solid, but never in the crosshair's way
   const FACE = { s: [0, 0, 0], n: [0, Math.PI, 0], e: [0, Math.PI / 2, 0], w: [0, -Math.PI / 2, 0], up: [-Math.PI / 2, 0, 0] };
   const place = (o, pos, face = 's', parent = root) => { o.position.set(...pos); o.rotation.set(...(Array.isArray(face) ? face : FACE[face])); return add(o, parent); };
   const mesh = (geo, material, pos, rot = [0, 0, 0], parent = root) => shade(place(new THREE.Mesh(geo, typeof material === 'string' ? plain(material) : material), pos, rot, parent));
@@ -357,6 +358,8 @@ export function buildWorld() {
   blocker([-10.7, 0, 3.0], [-10.1, 0.85, 3.6]);
   mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.12, 18), plain('#8a8378'), [-6.2, 0.75, -3.2], [Math.PI / 2, 0, 0]);
   box([-6.5, 0, -3.35], [-5.9, 0.6, -3.05], COL.woodDark);
+  mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 8), plain(COL.iron, { metalness: 0.5 }), [-6.2, 0.75, -3.2], [Math.PI / 2, 0, 0]); // its axle
+  stop([-6.6, 0.6, -3.3], [-5.8, 1.15, -3.1]);
   almanac([-5.6, 0.62, 3.35], 0.5, () => box([-5.95, 0, 3.0], [-5.25, 0.6, 3.7], BOARDS, { tile: [1.2, 2.4] }));
   lantern([-7.6, 2.6, 0.6], { power: 18, range: 9 });
 
@@ -396,6 +399,7 @@ export function buildWorld() {
   box([10.1, 0, 2.3], [10.7, 0.9, 2.9], COL.woodDark);
   const caseGlass = mesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), new THREE.MeshStandardMaterial({ color: COL.glass, transparent: true, opacity: 0.22, roughness: 0.1 }), [10.4, 1.05, 2.6]);
   caseGlass.castShadow = false;
+  stop([10.15, 0.9, 2.35], [10.65, 1.2, 2.85]);
   touch(blockerish([10.1, 0.9, 2.3], [10.7, 1.2, 2.9]), 'case');
   anchor('case', [10.4, 0.92, 2.6], [0, 0.5, 0]);
   // the doorstop's place: just inside the door
@@ -443,8 +447,18 @@ export function buildWorld() {
   m.hoist = new THREE.Group(); place(m.hoist, [(HOIST.x0 + HOIST.x1) / 2, HOIST.low, (HOIST.z0 + HOIST.z1) / 2]);
   const plat = new THREE.Mesh(new THREE.BoxGeometry(HOIST.x1 - HOIST.x0, 0.1, HOIST.z1 - HOIST.z0), BOARDS);
   plat.position.y = -0.05; shade(plat); plat.userData.collider = true; m.hoist.add(plat);
-  for (const [dx, dz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 4), plain('#9b8a68'), [dx, 0.5, dz], [dz * 0.5, 0, -dx * 0.5], m.hoist);
-  m.hoistRope = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 5), plain('#9b8a68'), [-2.0, 2.6, -3.2]);
+  // four ropes from its corners up to the pulley, drawn again as it rises
+  m.hoistRopes = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([dx, dz]) => ({ dx, dz, rope: mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 5), plain('#9b8a68'), [0, 0, 0]) }));
+  m.setHoistRopes = (y) => {
+    const top = new THREE.Vector3(m.hoist.position.x, 4.15, m.hoist.position.z);
+    for (const { dx, dz, rope } of m.hoistRopes) {
+      const foot = new THREE.Vector3(top.x + dx, y, top.z + dz), run = top.clone().sub(foot);
+      rope.position.copy(foot).addScaledVector(run, 0.5);
+      rope.scale.y = run.length();
+      rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), run.normalize());
+    }
+  };
+  m.setHoistRopes(HOIST.low);
   touch(blockerish([HOIST.x0, 0, HOIST.z0], [HOIST.x1, 0.6, HOIST.z1]), 'hoist');
   m.hoistHit = interactables[interactables.length - 1];
   // the two hauling ropes, hanging from the second pulley
@@ -475,6 +489,7 @@ export function buildWorld() {
   const hayIn = mesh(new THREE.SphereGeometry(0.62, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), plain(COL.hay), [-4.2, 0.4, 2.5]);
   hayIn.scale.set(0.8, 0.7, 0.95);
   void crib;
+  stop([-4.7, 0.15, 1.9], [-3.7, 0.9, 3.1]);
   touch(blockerish([-4.7, 0.15, 1.9], [-3.7, 1.0, 3.1]), 'hay');
   anchor('hay', [-3.95, 0.78, 2.35], [0.4, 0.3, 0.2]);
   box([2.4, 0, -3.8], [4.4, 0.55, -3.3], LOGS_DARK, { tile: [1.5, 1.2] });

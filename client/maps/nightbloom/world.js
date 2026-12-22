@@ -334,7 +334,7 @@ export function buildWorld() {
       const frame = new THREE.Group();
       frame.position.copy(P.center); frame.quaternion.copy(o.quaternion);
       const W2 = P.width / 2 + 0.04, H2 = P.height / 2 + 0.04;
-      for (const [w, h, x, yy] of [[P.width + 0.16, 0.08, 0, H2 + 0.02], [P.width + 0.16, 0.06, 0, -H2], [0.06, P.height + 0.1, -W2, 0], [0.06, P.height + 0.1, W2, 0]]) {
+      for (const [w, h, x, yy] of [[P.width + 0.16, 0.08, 0, H2 + 0.02], [P.width + 0.16, 0.06, 0, -H2 + 0.005], [0.06, P.height + 0.1, -W2, 0], [0.06, P.height + 0.1, W2, 0]]) {
         frame.add(mesh(new THREE.BoxGeometry(w, h, 0.07), M.brass, [x, yy, 0]));
       }
       add(frame);
@@ -455,6 +455,10 @@ export function buildWorld() {
     L.position.set(0, LANTERN.up, 0);
     m.lantern = add(L);
     m.lanternParts = L.userData;
+    // its body, solid once it has come to rest at the bottom (client.js)
+    m.lanternStop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 1.1), new THREE.MeshBasicMaterial({ visible: false }));
+    m.lanternStop.raycast = () => {};
+    L.add(m.lanternStop);
     for (const [pt, slot] of Object.entries(L.userData.slots)) tag(slot, 'slot', { point: pt });
     tag(L.userData.burner, 'burner');
     tag(L.userData.crownHit, 'crown'); tag(L.userData.crownCap, 'crown'); // the cap is the crown too: from below it's what you see

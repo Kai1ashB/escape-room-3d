@@ -142,7 +142,7 @@ export function buildWorld() {
   // A paper (or any picture) drawn on a canvas; face: rotation
   const sheet = (w, h, pos, rot, draw, { ppm = 120, parent = root, gloss = false } = {}) => {
     const t = drawing(Math.round(w * ppm), Math.round(h * ppm), draw);
-    const mat = new THREE.MeshPhysicalMaterial({ map: t, roughness: gloss ? 0.35 : 0.85, sheen: 0.2, clearcoat: gloss ? 0.4 : 0 });
+    const mat = new THREE.MeshPhysicalMaterial({ map: t, roughness: gloss ? 0.35 : 0.85, sheen: 0.2, clearcoat: gloss ? 0.4 : 0, alphaTest: 0.5 }); // (rounded labels: no black corners)
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     p.position.set(...pos); p.rotation.set(...rot);
     p.receiveShadow = true;
@@ -154,7 +154,7 @@ export function buildWorld() {
     return mesh(new THREE.TubeGeometry(curve, segs, r, 10, false), color, [0, 0, 0], [0, 0, 0], parent);
   };
   const ball = (r, color, pos, scale, parent = root, opts) => { const ws = Math.max(10, Math.min(24, Math.round(8 + r * 30))); const o = mesh(new THREE.SphereGeometry(r, ws, Math.round(ws * 0.66)), color, pos, [0, 0, 0], parent, opts); if (scale) o.scale.set(...scale); return o; };
-  const canvasMat = (tex, opts = {}) => new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8, sheen: 0.3, ...opts });
+  const canvasMat = (tex, opts = {}) => new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8, sheen: 0.3, alphaTest: 0.5, ...opts });
 
   const WALLPAPER = drawing(512, 512, drawWallpaper);
   WALLPAPER.wrapS = WALLPAPER.wrapT = THREE.RepeatWrapping;

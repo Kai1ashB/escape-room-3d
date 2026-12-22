@@ -284,6 +284,8 @@ export function createMap(ctx) {
     const L = m.lantern;
     L.position.y += (y - L.position.y) * Math.min(1, dt * (winding ? 20 : 3));
     L.rotation.y = Math.sin(t * 0.3) * 0.02;
+    if (p.lantern.at !== 'up' && !winding && Math.abs(L.position.y - LANTERN.down) < 0.01) softSolids([m.lanternStop], () => ctx.emit?.('colliders-changed'));
+    else if (m.lanternStop.userData.collider) { m.lanternStop.userData.collider = false; ctx.emit?.('colliders-changed'); }
     const top = L.position.y + LANTERN.h / 2 + 0.46;
     m.cable.position.set(0, (top + m.cableTop.y) / 2, 0);
     m.cable.scale.y = Math.max(0.01, m.cableTop.y - top);

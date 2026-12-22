@@ -229,7 +229,7 @@ export function buildWorld() {
     const xa = s > 0 ? 0.78 : -X, xb = s > 0 ? X : -0.78;
     bbox([xa, 1.66, zFront - 0.15], [xb, 1.72, zBack + 0.1], M('#e6ebf1', { roughness: 0.5 })); // the service panels
     bbox([xa, 2.24, zFront - 0.175], [xb, CEILING, zBack + 0.13], BIN);
-    bbox([s > 0 ? X - 0.3 : -X, 1.72, zFront - 0.15], [s > 0 ? X : -X + 0.3, 2.24, zBack + 0.1], INSIDE); // the back, curving into the wall
+    bbox([s > 0 ? X - 0.3 : -X, 1.72, zFront - 0.15], [s > 0 ? X : -X + 0.3, 2.236, zBack + 0.1], INSIDE); // the back, curving into the wall
     for (let r = 0; r <= ROWS; r++) {
       const z = r === 0 ? zFront - 0.15 : rowZ(r) + 0.41;
       bbox([xa, 1.72, z - 0.02], [xb, 2.24, z + 0.02], BIN);

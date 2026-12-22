@@ -239,17 +239,26 @@ export function buildWorld() {
   // The bass case, lying in the corner by the glass
   m.bassCase = add(new THREE.Group());
   m.bassCase.position.set(3.25, 0, -3.35);
-  m.bassCase.add(solid(new THREE.CapsuleGeometry(0.22, 0.7, 4, 10), soft('#c9a3ff'), [0, 0.2, 0]));
-  m.bassCase.children[0].rotation.z = Math.PI / 2;
-  m.bassCase.children[0].scale.set(1, 1, 0.6);
-  m.bassCaseLid = solid(new THREE.BoxGeometry(1.0, 0.02, 0.24), soft('#b38bff'), [0, 0.42, 0]);
+  // a hard case with rounded corners: a body, a lid on hinges along the back, a handle and two latches
+  const caseSlab = (h, color, inset = 0) => {
+    const x = 0.5 - inset, z = 0.15 - inset, r = 0.09, s = new THREE.Shape();
+    s.moveTo(-x + r, -z); s.lineTo(x - r, -z); s.absarc(x - r, -z + r, r, -Math.PI / 2, 0); s.lineTo(x, z - r); s.absarc(x - r, z - r, r, 0, Math.PI / 2);
+    s.lineTo(-x + r, z); s.absarc(-x + r, z - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -z + r); s.absarc(-x + r, -z + r, r, Math.PI, Math.PI * 1.5);
+    return solid(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 6 }), soft(color), null, [-Math.PI / 2, 0, 0]);
+  };
+  m.bassCase.add(caseSlab(0.34, '#c9a3ff'));
+  const lining = caseSlab(0.01, '#5a3f86', 0.02); lining.position.y = 0.338; m.bassCase.add(lining);
+  m.bassCaseLid = new THREE.Group(); m.bassCaseLid.position.set(0, 0.35, -0.15);
+  const caseLid = caseSlab(0.07, '#b38bff'); caseLid.position.z = 0.15; m.bassCaseLid.add(caseLid);
   m.bassCase.add(m.bassCaseLid);
+  m.bassCase.add(solid(new THREE.TorusGeometry(0.055, 0.012, 6, 14, Math.PI), soft(COL.plum), [0, 0.2, 0.152], [Math.PI / 2, 0, 0]));
+  for (const x of [-0.3, 0.12]) m.bassCase.add(solid(new THREE.BoxGeometry(0.05, 0.06, 0.012), soft('#ffe08a'), [x, 0.31, 0.156]));
   const bassTag = label('■', { width: 0.08, height: 0.08, size: 60, bg: '#c9a3ff', fg: '#3b2a5c' });
-  bassTag.position.set(0.3, 0.26, 0.135);
+  bassTag.position.set(0.3, 0.2, 0.154);
   m.bassCase.add(bassTag);
-  wall([2.75, 0, -3.5], [3.75, 0.4, -3.2]);
+  wall([2.75, 0, -3.5], [3.75, 0.42, -3.2]);
   use(m.bassCase, 'bass-case');
-  anchors['bass-case'] = [3.25, 0.44, -3.35];
+  anchors['bass-case'] = [3.25, 0.37, -3.35];
   // A plant and a floor lamp
   add(solid(new THREE.CylinderGeometry(0.2, 0.16, 0.35, 8), flat('#f6e6ff'), [-3.5, 0.175, -2.6]));
   for (let i = 0; i < 6; i++) add(solid(new THREE.ConeGeometry(0.1, 0.7, 4), flat('#4fb38a'), [-3.5 + Math.sin(i) * 0.12, 0.65, -2.6 + Math.cos(i) * 0.12], [Math.sin(i) * 0.5, i, Math.cos(i) * 0.5]));

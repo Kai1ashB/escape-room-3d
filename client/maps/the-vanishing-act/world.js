@@ -532,8 +532,8 @@ export function buildWorld() {
   box([-12.9, 0.9, -8.0], [-12.75, 1.0, -6.6], M.iron); // the pin rail
   stop([-12.9, 0, -8.0], [-12.56, H_WINGS, -6.6]);
   stop([-12.54, 0, -4.74], [-12.26, 0.3, -4.46]);
-  light('#9db4ff', 5, 10, [-9, 4.2, -8], 'wings');
-  light('#ffd39a', 3, 5, [PROMPT[0] - 0.4, 2.0, PROMPT[2] + 0.2]);
+  light('#b4c4ff', 16, 13, [-9, 4.2, -8], 'wings');
+  light('#ffd39a', 5, 6, [PROMPT[0] - 0.4, 2.0, PROMPT[2] + 0.2]);
   sign(1.4, 0.3, { lines: ['STAGE LEFT · PROMPT CORNER'], font: 'Poiret One' }, [-7.5, 3.0, WINGS.z0 + WT / 2 + 0.012], 0, 512);
 
   // ---------- The dressing room ----------

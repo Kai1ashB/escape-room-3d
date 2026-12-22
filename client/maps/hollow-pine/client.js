@@ -261,9 +261,7 @@ export function createMap(ctx) {
   // ---------- The hoist and the coach ----------
   function setHoist(y) {
     m.hoist.position.y = y;
-    const top = 4.15, len = top - y;
-    m.hoistRope.scale.y = len;
-    m.hoistRope.position.y = y + len / 2;
+    m.setHoistRopes(y);
   }
   const onPlatform = () => {
     const c = camera.position;

@@ -82,6 +82,7 @@ export function buildWorld() {
     return add(o);
   };
   const deco = (min, max, mat, shadow = true) => box(min, max, mat, { collider: false, shadow });
+  const stop = (min, max) => { const o = box(min, max, M.invisible, { shadow: false }); o.raycast = () => {}; return o; }; // solid, but never in the crosshair's way
   const at = (geo, mat, pos, rot, parent = root) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(...pos);
@@ -444,6 +445,11 @@ export function buildWorld() {
       }
       add(g);
       g.traverse((o) => { if (o.isMesh && o.material !== picMat && !o.userData.noCollide) o.userData.collider = true; });
+      // (so the back is a row of small stops along its outer face instead)
+      if (!isHand) for (let i = -2; i <= 2; i++) {
+        const lx = i * 0.135, bx = x + lx * Math.cos(a) + 0.5 * Math.sin(a), bz = z - lx * Math.sin(a) + 0.5 * Math.cos(a);
+        stop([bx - 0.04, 0, bz - 0.04], [bx + 0.04, 0.845, bz + 0.04]);
+      }
       m.seats[trade] = tag(g, isHand ? 'socket' : 'seat', { trade });
     });
   }
@@ -502,6 +508,8 @@ export function buildWorld() {
     m.well = { roller, rope, bucket };
     add(well);
     box([WELL[0] - 0.95, 0, WELL[2] - 0.95], [WELL[0] + 0.95, 0.8, WELL[2] + 0.95], M.invisible, { shadow: false });
+    for (const sx of [-1.05, 1.05]) stop([WELL[0] + sx - 0.06, 0, WELL[2] - 0.06], [WELL[0] + sx + 0.06, 1.7, WELL[2] + 0.06]);
+    stop([WELL[0] - 1, 1.5, WELL[2] - 0.1], [WELL[0] + 1, 1.7, WELL[2] + 0.1]);
     tag(well, 'windlass');
     // the Twins' pillar stub
     const stub = at(new THREE.CylinderGeometry(0.42, 0.46, 1.7, 14), M.stone, [MONKEYS.twins.at[0], 0.85, MONKEYS.twins.at[2]]);

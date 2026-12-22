@@ -137,8 +137,7 @@ export function createMap(ctx) {
       m.brick.position.set(7.4, ROOF + 0.05, 2.1);
     }
     m.tempoTex.userData.redraw(p.tempo);
-    m.bassCaseLid.rotation.x = p.items['tape-bass'] !== null ? -1.2 : 0;
-    m.bassCaseLid.position.set(0, p.items['tape-bass'] !== null ? 0.5 : 0.42, p.items['tape-bass'] !== null ? -0.12 : 0);
+    m.bassCaseLid.rotation.x = p.items['tape-bass'] !== null ? -1.75 : 0; // swings back on its hinges
     m.boxes.forEach((b, i) => {
       b.flaps[0].rotation.z = p.boxes[i] ? 2.2 : 0;
       b.flaps[1].rotation.z = p.boxes[i] ? -2.2 : 0;
