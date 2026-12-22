@@ -167,6 +167,19 @@ test('the audio-engine adapter maps onto audio.createPanner on the voice bus', (
   assert.deepEqual(calls, [['create', 'voice', [1, 2, 3]], ['pos', 4, 5, 6], ['vol', 0.5], ['disconnect']]);
 });
 
+test('room-wide voices play straight to the voice bus, with no panner to throw them to one ear', () => {
+  const links = [], bus = { name: 'voice-bus' };
+  const gain = { gain: { setTargetAtTime: (v) => links.push(['vol', v]) }, connect: (to) => links.push(['connect', to]), disconnect: () => links.push(['disconnect']) };
+  const audio = { context: { currentTime: 0, createGain: () => gain }, buses: { voice: bus }, createPanner: () => assert.fail('no panner') };
+  const v = createEngineOutput(audio).createDirect();
+  assert.equal(v.input, gain);
+  assert.equal(gain.channelCount, 1);
+  v.setPosition({ x: 4, y: 5, z: 6 }); // does nothing
+  v.setVolume(0.5);
+  v.disconnect();
+  assert.deepEqual(links, [['connect', bus], ['vol', 0.5], ['disconnect']]);
+});
+
 test('the host forwards each voice on its owner\'s channel, never back to its owner', () => {
   const players = [{ id: 'host', slot: 0 }, { id: 'pA', slot: 1 }, { id: 'pB', slot: 2 }, { id: 'pC', slot: 4 }];
   const on = new Set(['host', 'pA', 'pC']);

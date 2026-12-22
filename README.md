@@ -196,6 +196,6 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/rooms.js` | Rooms: players, characters, and handing actions to the map's rules (unit tested) |
 | `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
 | `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |
-| `client/voice.js` | Proximity voice chat, relayed by the host (`voice-logic.js` unit tested, `voice-output.js` audio output) |
+| `client/voice.js` | Room-wide voice chat, relayed by the host (`voice-logic.js` unit tested, `voice-output.js` audio output) |
 | `scripts/lobby-pictures.cjs` | Takes the lobby pictures from a running build (needs Playwright) |
 | `test/` | `node --test` tests |

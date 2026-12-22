@@ -14,7 +14,7 @@
 // into every call with RTCRtpSender.replaceTrack (no renegotiation). Push-to-talk, mute and
 // open mic just toggle the mic track's `enabled` flag (a disabled track sends silence).
 //
-// Remote voices are plain room-wide audio: everyone hears everyone at full volume, wherever they
+// Remote voices are plain room-wide audio: everyone hears everyone at full volume in both ears, wherever they
 // stand. A map whose puzzles depend on distance opts in with `proximityVoice: true` (none do
 // yet); then each voice plays through its PannerNode at that player's position, with the
 // listener at the camera. Output goes through a pluggable adapter
@@ -522,7 +522,7 @@ function connectGraph(rec) {
   rec.analyzer = context.createAnalyser(); // before the volume, so speaking shows even when deafened
   rec.analyzer.fftSize = 1024;
   rec.buf = new Float32Array(rec.analyzer.fftSize);
-  rec.panner = out.createPanner({ position: positionOf(rec.id) });
+  rec.panner = proximity ? out.createPanner({ position: positionOf(rec.id) }) : out.createDirect();
   rec.source.connect(rec.analyzer);
   rec.analyzer.connect(rec.panner.input);
   applyVolume(rec);
@@ -540,9 +540,8 @@ function applyVolume(rec) {
 }
 
 let proximity = false; // the current map's proximityVoice
-let listenerAt = null; // the camera, for room-wide voices (they sit right on the listener)
 function positionOf(id) {
-  if (!proximity) return listenerAt ? { x: listenerAt.x, y: listenerAt.y, z: listenerAt.z } : null;
+  if (!proximity) return null; // room-wide voices have no place
   const o = others?.get(id);
   const p = o?.mesh?.position;
   return p ? { x: p.x, y: p.y + (o.eye ?? HEAD_OFFSET), z: p.z } : null; // o.eye is lower while crouching
@@ -750,7 +749,6 @@ onVoice('game-enter', () => {
 
 onVoice('game-enter', ({ session: s, state, camera, others: o, map }) => {
   proximity = map?.proximityVoice === true;
-  listenerAt = camera?.position ?? null;
   if (session) leave();
   session = s;
   selfId = s.selfId;
@@ -797,7 +795,6 @@ onVoice('net:voice', (msg) => {
 onVoice('tick', ({ camera, others: o }) => {
   if (!session || !output) return;
   others = o ?? others;
-  listenerAt = camera?.position ?? listenerAt;
   output.updateListener(camera);
   for (const rec of peers.values()) {
     if (!rec.panner) continue;

@@ -9,6 +9,7 @@
 //       setVolume(v),                                 // 0..2, 0 = silent (deafen)
 //       disconnect(),
 //     },
+//     createDirect() -> the same handle, played equally in both ears wherever anyone stands
 //     updateListener(camera),                         // every frame; no-op if the engine owns the listener
 //     resume(): Promise,                              // after a user gesture
 //     dispose(),                                      // stop using this adapter
@@ -82,6 +83,21 @@ function resumeContext(context) {
   return context && context.state === 'suspended' ? context.resume().catch(() => {}) : Promise.resolve();
 }
 
+// A room-wide voice: no panner at all. (A panner sitting on the listener's own spot has no
+// direction, so the smallest lag between the two while you move threw the voice to one ear.)
+function directVoice(context, bus) {
+  const gain = context.createGain();
+  gain.channelCount = 1; // a stereo mic that only fills one side still lands in the middle
+  gain.channelCountMode = 'explicit';
+  gain.connect(bus);
+  return {
+    input: gain,
+    setPosition: () => {},
+    setVolume: (v) => gain.gain.setTargetAtTime(v, context.currentTime, 0.02),
+    disconnect: () => gain.disconnect(),
+  };
+}
+
 export function createDefaultOutput({ AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext } = {}) {
   const context = new AudioContextClass();
   const bus = context.createGain();
@@ -109,6 +125,7 @@ export function createDefaultOutput({ AudioContextClass = globalThis.AudioContex
       if (position) handle.setPosition(position);
       return handle;
     },
+    createDirect: () => directVoice(context, bus),
     updateListener: (camera) => setListener(context.listener, camera),
     resume: () => resumeContext(context),
     dispose: () => {
@@ -132,6 +149,7 @@ export function createEngineOutput(audio) {
         disconnect: () => p.disconnect(),
       };
     },
+    createDirect: () => directVoice(audio.context, audio.buses.voice),
     updateListener: () => {}, // the engine moves the listener with the camera itself
     resume: () => resumeContext(audio.context),
     dispose: () => {}, // the engine is shared; it outlives voice chat

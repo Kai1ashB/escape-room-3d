@@ -222,13 +222,14 @@ export function buildWorld() {
     const hit = box([s.at[0] - 0.24, 0.3, z - 0.26], [s.at[0] + 0.24, 0.56, z + 0.2], invisible, { collider: false });
     if (!BUSY.includes(id)) tag(hit, 'seat', { seat: id });
   }
-  // a row is solid from its cushions to its backs. Aim at a cushion to sit: the client lets go of
-  // that block while you're in it, and it turns solid again once you've stepped out.
+  // seatbacks and passengers are solid; the cushions aren't, so you can shuffle along a row (and
+  // through an empty middle row to the other aisle). m.rows: seats solid as a whole (the pilots'),
+  // let go while you sit in one and solid again once you've stepped out.
   m.rows = [];
   for (const r of ROWS) {
-    const z = rowZ(r), biz = r <= 2, front = biz ? 0.31 : 0.24, back = biz ? 0.45 : 0.38;
+    const z = rowZ(r), biz = r <= 2, front = biz ? 0.25 : 0.21, back = biz ? 0.45 : 0.37;
     const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
-    for (const [a, b] of blocks) m.rows.push(stop([a, 0, z - front], [b, 1.25, z + back]));
+    for (const [a, b] of blocks) stop([a, 0, z + front], [b, 1.25, z + back]);
     // the row number on the bin edge
     if (r >= 10 && r % 5) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.96, z], [0, 0, 0], [0.014, 0.05, 0.12]);
   }
@@ -250,6 +251,7 @@ export function buildWorld() {
     if (pillow) bk(G.torus, M(PILLOWS[i % PILLOWS.length], { roughness: 0.95 }), [x, y0 + h - 0.3, z], [Math.PI / 2, 0, -0.275 * Math.PI], [r + 0.02, r + 0.02, 0.28]);
     if (blanket) bk(G.box, M(['#3a5a8a', '#8a3a4a', '#3a7a5a'][i % 3], { roughness: 0.95 }), [x, y0 + 0.12, z - 0.18], [0, 0, 0], [0.46, 0.12, 0.42]);
   }
+  for (const id of BUSY) { const [x] = SEATS[id].at, z = rowZ(SEATS[id].row); stop([x - 0.24, 0, z - 0.26], [x + 0.24, 1.3, z + 0.2]); }
   BUSY.forEach((id, i) => {
     if (id === '2A') return; // Winnie is her own (she talks)
     const s = SEATS[id];
