@@ -229,6 +229,7 @@ export function buildWorld() {
     tag(ad, 'ad');
     m.npcs.marigold = add(person({ suit: YELLOW, cape: RED, hair: ORANGE, skin: '#f6c9a0', mask: true }));
     m.npcs.marigold.position.set(...MARIGOLD_HQ); m.npcs.marigold.rotation.y = -Math.PI / 2;
+    box([-0.28, 0, -0.28], [0.28, 1.6, 0.28], invisible, { line: 0, parent: m.npcs.marigold }).raycast = () => {};
     tag(m.npcs.marigold, 'marigold-hq');
   }
 
@@ -356,9 +357,9 @@ export function buildWorld() {
     at(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 10), toon('#c0c8d0'), [0, 0.9, 0], null, f);
     const statue = add(person({ suit: '#b8c0c8', cape: '#9aa4ae', hair: '#b8c0c8', skin: '#c8d0d8', mask: true, scale: 0.45, fist: true }), f);
     statue.position.y = 1.32;
-    solid([-13.5, 0, 0.5], [-11.3, 0.45, 2.7]);
+    solid([-13.5, 0, 0.5], [-11.3, 0.45, 2.7]); solid([-12.62, 0.45, 1.38], [-12.18, 2.1, 1.82]);
     tag(f, 'fountain');
-    for (const [x, z] of [[-17.2, 2.2], [-17.2, 6.6]]) { box([x - 0.25, 0, z - 0.8], [x + 0.25, 0.45, z + 0.8], toon('#8a5a3a')); box([x - 0.35, 0.45, z - 0.8], [x - 0.25, 0.9, z + 0.8], toon('#8a5a3a'), { collider: false }); }
+    for (const [x, z] of [[-17.2, 2.2], [-17.2, 6.6]]) { box([x - 0.25, 0, z - 0.8], [x + 0.25, 0.45, z + 0.8], toon('#8a5a3a')); box([x - 0.35, 0.45, z - 0.8], [x - 0.25, 0.9, z + 0.8], toon('#8a5a3a')); }
     sign(1.8, 0.55, { text: 'CITY PARK', sub: 'KEEP OFF THE GRASS (UNLESS FUN)', bg: GREEN }, [-12.6, 3.05, PANELS.park.z0 - BORDER / 2 - 0.02], Math.PI);
   }
 
@@ -374,6 +375,7 @@ export function buildWorld() {
     });
     m.npcs.letty = add(person({ suit: GREEN, apron: '#ffffff', hair: PURPLE, skin: '#c98a5a', bun: true, glasses: true }));
     m.npcs.letty.position.set(LETTY[0], 0.15, LETTY[2]); m.npcs.letty.rotation.y = Math.PI;
+    box([-0.28, -0.15, -0.28], [0.28, 1.6, 0.28], invisible, { line: 0, parent: m.npcs.letty }).raycast = () => {};
     tag(m.npcs.letty, 'letty');
     // the catalog wall
     const cat = pic(3.4, 2.5, (c, w, h) => drawText(c, w, h, { title: 'THE SFX CATALOG', lines: CATALOG, bg: '#fffbe6', size: 0.042, accent: BLUE }), [PANELS.shop.x0 + BORDER / 2 + 0.03, 1.6, 3.6], Math.PI / 2, 1024);
@@ -447,6 +449,7 @@ export function buildWorld() {
     // the power box and its lamp
     const pb = add(new THREE.Group()); pb.position.set(POWERBOX[0], POWERBOX[1], POWERBOX[2]);
     at(new THREE.BoxGeometry(0.4, 0.6, 0.5), toon('#7d858a'), [0, 0, 0], null, pb);
+    box([-0.2, -0.3, -0.25], [0.2, 0.3, 0.25], invisible, { line: 0, parent: pb });
     m.powerLamp = at(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: '#661111' }), [-0.22, 0.15, 0], null, pb, 0.012);
     pic(0.36, 0.2, (c, w, h) => drawSign(c, w, h, { text: 'POWER', bg: YELLOW }), [-0.205, -0.1, 0], -Math.PI / 2, 256, { parent: pb });
     tag(pb, 'powerbox');
@@ -551,6 +554,7 @@ export function buildWorld() {
     // Marigold, once she flies up (hidden until then)
     const mz = add(person({ suit: YELLOW, cape: RED, hair: ORANGE, skin: '#f6c9a0', mask: true, fist: true }));
     mz.position.set(TARGETS.marigold.at[0], 0, TARGETS.marigold.at[2]); mz.rotation.y = -Math.PI / 2;
+    box([-0.28, 0, -0.28], [0.28, 1.9, 0.28], invisible, { line: 0, parent: mz }).raycast = () => {};
     mz.visible = false;
     m.npcs.marigoldZep = mz;
     tag(mz, 'target', { target: 'marigold' });

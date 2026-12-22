@@ -6,7 +6,7 @@
 // (H). Every two minutes the page turns. The design is design/maps/14-kapow.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { dropSpot, settled, movingSolids, solidsIn } from '../../drop.js';
+import { dropSpot, settled, movingSolids, softSolids, solidsIn } from '../../drop.js';
 import { buildWorld, STUCK_AT, LADDER_TILT } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawStrip } from './textures.js';
@@ -47,7 +47,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export function createMap(ctx) {
   registerSounds(audio);
   const { root, interactables, m } = buildWorld();
-  const doorSolid = solidsIn(m.door), truckSolid = solidsIn(m.truck);
+  const doorSolid = solidsIn(m.door), truckSolid = solidsIn(m.truck), marigoldSolid = solidsIn(m.npcs.marigoldZep);
+  for (const o of marigoldSolid) o.userData.collider = false; // solid once she's aboard and nobody stands there
   const solidChange = () => ctx.emit?.('colliders-changed');
 
   // ---------- State ----------
@@ -236,6 +237,7 @@ export function createMap(ctx) {
     m.npcs.cat.userData.tail.rotation.z = Math.sin(t * 2.4) * 0.4;
     m.npcs.snoozebot.userData.arm.rotation.z = Math.sin(t * 3) * 0.3;
     m.npcs.marigold.userData.body.position.y = Math.abs(Math.sin(t * 1.6)) * 0.05;
+    if (p.reversed) softSolids(marigoldSolid, solidChange);
     if (p.reversed) { m.npcs.marigoldZep.userData.body.position.y = 0.25 + Math.sin(t * 2) * 0.08; }
     m.trampMat.position.y = 0.28 - Math.max(0, Math.sin((performance.now() - bounceAt) / 120)) * 0.15 * (performance.now() - bounceAt < 400 ? 1 : 0);
     m.zz.position.y = 2.2 + Math.sin(t * 1.2) * 0.12;

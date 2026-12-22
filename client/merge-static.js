@@ -7,7 +7,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { giveBacks } from './two-sided.js';
 
-const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
+// One per side, so aiming still passes what it passed before (an ink outline is drawn inside out
+// and stands a little in front of things: it mustn't swallow the aim)
+const UNSEEN = Object.fromEntries([THREE.FrontSide, THREE.BackSide, THREE.DoubleSide].map((side) => [side, new THREE.MeshBasicMaterial({ visible: false, side })]));
 
 // root: the map's group. keep: objects (with everything under them) that move, hide or change,
 // e.g. the map's named parts and its interactables. Returns how many pieces were merged.
@@ -61,7 +63,7 @@ export function mergeStatic(root, keep) {
     const m0 = list[0].material, seeThrough = Boolean(m0.transparent || m0.side === THREE.DoubleSide || m0.alphaTest > 0);
     for (const o of list) {
       o.userData.seeThrough = seeThrough; // for the third-person camera, which only sees these stand-ins
-      o.material = UNSEEN;
+      o.material = UNSEEN[m0.side];
       o.castShadow = false;
       o.userData.blocksAim = true;
     }
