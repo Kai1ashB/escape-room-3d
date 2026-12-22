@@ -99,6 +99,8 @@ test('the stacked deck: card 23 is the Two of Spades, and the scattered cards fo
   assert.deepEqual(CARD, { rank: '2', suit: 'spades' });
   assert.deepEqual(cardAt(7), { rank: '6', suit: 'spades' });
   assert.ok(!SCATTERED.includes(CARD_POSITION));
+  // no floor card gives away the answer's rank or suit
+  for (const n of SCATTERED) { assert.notEqual(cardAt(n).rank, CARD.rank); assert.notEqual(cardAt(n).suit, CARD.suit); }
   // all 52 cards are different
   assert.equal(new Set(Array.from({ length: 52 }, (_, i) => JSON.stringify(cardAt(i + 1)))).size, 52);
 });

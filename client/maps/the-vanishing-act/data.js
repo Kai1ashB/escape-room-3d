@@ -101,7 +101,8 @@ export const RANK_NAMES = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'
 export const cardAt = (n) => ({ rank: RANKS[((n - 1) * 3) % 13], suit: SUITS[(n - 1) % 4] });
 export const CARD = cardAt(CARD_POSITION); // { rank: '2', suit: 'spades' }
 // The cards on the props-room floor, with their places penciled on the backs
-export const SCATTERED = [7, 10, 31, 44];
+// (none shares the answer's rank or suit, so neither can be guessed off the floor)
+export const SCATTERED = [9, 12, 34, 41]; // Q clubs, 8 diamonds, 9 hearts, 4 clubs
 
 // ---------- Places ----------
 export const ROOMS = {
@@ -139,7 +140,7 @@ export const CODE_BOOK = [
 ];
 export const DECK_NOTES = [
   'M.\'s stack (learn it, Henri!)',
-  'Each card is THREE more than the card above it. After the King, start again at the Ace. So three more than a 5 is an 8, and three more than a Queen is a 2 (King, Ace, 2).',
+  'Each card is THREE more than the card above it. After the King, start again at the Ace. So three more than a 5 is an 8, and three more than a Jack is an Ace (Queen, King, Ace).',
   'The suits go round: Clubs, Hearts, Spades, Diamonds, Clubs...',
   'The volunteer always "picks" the card I tell you from the stage. Set it in the cage lock beforehand!',
 ];
