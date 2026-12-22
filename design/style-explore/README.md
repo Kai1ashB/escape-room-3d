@@ -35,7 +35,7 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `cabin` | Window Seat: a wide-body airliner cabin at cruising height on a bright morning. A curved fuselage with real window holes that let the sun in, cloud sea below, overhead bins, navy-and-tangerine livery, floor-path lights, an exit door, a drinks cart and a drop-down map screen. Players with a neck pillow and a sleep mask pushed up. Boarding-pass and cabin-sign UI (Barlow, Barlow Condensed) |
 | `gaslight` | Gaslight Alchemy: 1886 parlor and secret potion lab |
 | `scriptorium` | Illuminated Page: inside a medieval manuscript |
-| `zellige` | Starry Tilework: 1420 star-tile observatory |
+| `zellige` | Starry Tilework: an early sketch only (Guest Star uses a different, neutral storybook version) |
 | `neon` | Neon Rain: 2088 night market in the rain |
 | `orbit` | Quiet Orbit: 2049 space station |
 | `frontier` | High Noon Letterpress: 1880s desert railroad town |

@@ -2,8 +2,8 @@
 
 Every look we've explored, in two folders. Open a folder to see the pictures.
 
-- [`unused/`](unused/): **7 styles with no map yet**
-- [`used/`](used/): **17 styles that already have a map**
+- [`unused/`](unused/): **6 styles with no map yet**
+- [`used/`](used/): **18 styles that already have a map**
 
 When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
 
@@ -13,14 +13,11 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <tr>
 <td width="33%" valign="top"><a href="unused/gaslight-alchemy.png"><img src="unused/gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>1886 parlor and secret potion lab</td>
 <td width="33%" valign="top"><a href="unused/illuminated-page.png"><img src="unused/illuminated-page.png" width="260" alt="Illuminated Page"></a><br><b>Illuminated Page</b><br>inside a medieval manuscript</td>
-<td width="33%" valign="top"><a href="unused/starry-tilework.png"><img src="unused/starry-tilework.png" width="260" alt="Starry Tilework"></a><br><b>Starry Tilework</b><br>1420 star-tile observatory</td>
+<td width="33%" valign="top"><a href="unused/neon-rain.png"><img src="unused/neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>2088 night market in the rain</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="unused/neon-rain.png"><img src="unused/neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>2088 night market in the rain</td>
 <td width="33%" valign="top"><a href="unused/quiet-orbit.png"><img src="unused/quiet-orbit.png" width="260" alt="Quiet Orbit"></a><br><b>Quiet Orbit</b><br>2049 space station</td>
 <td width="33%" valign="top"><a href="unused/high-noon-letterpress.png"><img src="unused/high-noon-letterpress.png" width="260" alt="High Noon Letterpress"></a><br><b>High Noon Letterpress</b><br>1880s desert railroad town</td>
-</tr>
-<tr>
 <td width="33%" valign="top"><a href="unused/atomic-lounge.png"><img src="unused/atomic-lounge.png" width="260" alt="Atomic Lounge"></a><br><b>Atomic Lounge</b><br>retro space-age (mostly used up by Atomic Clinic)</td>
 </tr>
 </table>
@@ -56,6 +53,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <tr>
 <td width="33%" valign="top"><a href="used/sky-crew.webp"><img src="used/sky-crew.webp" width="260" alt="Sky Crew"></a><br><b>Sky Crew</b><br>Tray Tables Up</td>
 <td width="33%" valign="top"><a href="used/corner-supermarket.png"><img src="used/corner-supermarket.png" width="260" alt="Corner Supermarket"></a><br><b>Corner Supermarket</b><br>Cleanup on Aisle Nine</td>
+<td width="33%" valign="top"><a href="used/starry-tilework.webp"><img src="used/starry-tilework.webp" width="260" alt="Starry Tilework"></a><br><b>Starry Tilework</b><br>Guest Star</td>
 </tr>
 </table>
 

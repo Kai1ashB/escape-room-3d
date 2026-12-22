@@ -372,6 +372,27 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Starry Tilework: travelers and tilemakers at the House of the Open Flower
+  // (design/maps/18-guest-star.md). A smooth ceramic blob with a sash of star tiles and a wound
+  // cloth hat with one glazed bead; the player's own color is the body and the bead
+  startile(rig, color) {
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 8, 28), mat(color, { roughness: 0.55 }), rig, [0, CENTER, 0]);
+    const cobalt = mat('#1d439c', { roughness: 0.6 }), cream = mat('#e9dcbf', { roughness: 0.9 }), saff = mat('#e3a02c', { roughness: 0.6 });
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.014, RADIUS + 0.014, 0.17, 30, 1, true), cobalt, rig, [0, 0.66, 0]);
+    for (const y of [0.565, 0.755]) mesh(new THREE.TorusGeometry(RADIUS + 0.01, 0.012, 8, 30), saff, rig, [0, y, 0], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; mesh(sphere(0.034, 12, 8), i % 2 ? saff : cream, rig, [Math.sin(a) * (RADIUS + 0.012), 0.66, Math.cos(a) * (RADIUS + 0.012)], null, [1, 1, 0.5]); }
+    // a floppy tilemaker's cap with a star pinned to it
+    mesh(sphere(0.29, 24, 14), cobalt, rig, [0.03, TOP + 0.265, 0.01], [0, 0, -0.1], [1, 0.36, 1]);
+    mesh(new THREE.TorusGeometry(0.215, 0.028, 8, 28), cream, rig, [0, TOP + 0.195, 0], [Math.PI / 2, 0, 0]);
+    const pin = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 + Math.PI / 2, q = i % 2 ? 0.032 : 0.062; pin[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+    mesh(new THREE.ExtrudeGeometry(pin, { depth: 0.02, bevelEnabled: false }), saff, rig, [0.09, TOP + 0.25, FRONT * 0.295]);
+    const ink = new THREE.MeshBasicMaterial({ color: '#151a30' });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.036, 14, 10), ink, rig, [sx * 0.1, EYE_Y, frontZ(EYE_Y, 0.97)]));
+    for (const e of eyes) { e.scale.z = 0.5; e.castShadow = false; }
+    const mouth = mesh(sphere(0.04, 12, 8), ink, rig, [0, MOUTH_Y, frontZ(MOUTH_Y, 0.98)], null, [1.2, 0.6, 0.4]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

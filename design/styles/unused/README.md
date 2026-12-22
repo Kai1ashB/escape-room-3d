@@ -21,15 +21,6 @@ Inside a medieval manuscript. Everything is flat paint on vellum with a brown pe
 
 <img src="illuminated-page.png" width="640" alt="Illuminated Page">
 
-## Starry Tilework
-
-A Silk Road observatory around 1420, open to the night sky. Lapis and turquoise star tiles, carved plaster, brass sky instruments, and pierced lanterns that throw stars on the floor.
-
-- **Good for:** star patterns, turning brass instruments, tiles that slide or rotate, light through pierced metal.
-- **Watch out for:** Hollow Pine already reads the sky, and Many Hands has carved stone and an old civilization. Keep the setting respectful and well researched.
-
-<img src="starry-tilework.png" width="640" alt="Starry Tilework">
-
 ## Neon Rain
 
 A covered night market in 2088. Wet black asphalt mirrors every hand-bent neon sign; noodle steam, bundled cables, vending machines. Busy and friendly, not grim.
