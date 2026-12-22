@@ -13,6 +13,7 @@
 //   reversed     the Hush-O-Matic is reversed (every sound goes home, Marigold flies up)
 //   muffs        the Professor has his earmuffs on
 //   won          KAPOW!
+import { checkDrop } from '../../drop-rules.js';
 import {
   ITEMS, TARGETS, START_SFX, NEAR, LADDER_TOP, TURNSTILE, DIAL, PASSWORD, ANSWER, LEVER_COLORS, LETTY, HUSH,
   STRIKER, DECK_Y, roomAt, HINTS, PAGE_MINUTES,
@@ -30,6 +31,7 @@ export const info = Object.freeze({
 });
 
 export const HOLD_TARGETS = [];
+export const LEVER_JAM = 20; // seconds the Hush-O-Matic coughs after a wrong order, before the levers work again
 
 // Eye positions in Marigold's clubhouse, facing east (the door)
 const SPAWNS = [[-15, -9], [-15, -7], [-13.5, -10], [-13.5, -6], [-12, -9.5], [-12, -6.5]].map(([x, z]) => ({ at: [x, 1.6, z], yaw: -Math.PI / 2 }));
@@ -47,6 +49,7 @@ export function createPuzzle() {
     dialTries: 0,
     levers: [],
     leverWrong: 0,
+    leverJam: 0, // the levers are stuck until this (host ms)
     reversed: false,
     reversedAt: null,
     muffs: false,
@@ -193,7 +196,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'drop': {
       if (!carrying) return fail('empty-handed');
       p.items[carrying] = 'ground';
-      p.ground[carrying] = groundAt(pos ?? [-13, 1.6, -8]);
+      p.ground[carrying] = checkDrop(payload.at, pos) ?? groundAt(pos ?? [-13, 1.6, -8]);
       return { ok: true, item: carrying };
     }
 
@@ -234,12 +237,16 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const color = String(payload.color);
       if (!LEVER_COLORS.includes(color)) return fail('no-such-lever');
       if (pos && roomAt(pos) !== 'zeppelin') return fail('too-far');
-      if (ANSWER[p.levers.length] !== color) {
+      if (now < p.leverJam) return fail('lever-jam', { left: p.leverJam - now });
+      if (p.levers.includes(color)) return fail('lever-down');
+      p.levers.push(color);
+      // it only judges all four together, so the order can't be felt out one lever at a time
+      if (p.levers.length === ANSWER.length && p.levers.some((c, i) => c !== ANSWER[i])) {
         p.levers = [];
         p.leverWrong++;
-        return fail('pfft', { changed: true, color });
+        p.leverJam = now + LEVER_JAM * 1000;
+        return fail('pfft', { changed: true, color, left: LEVER_JAM * 1000 });
       }
-      p.levers.push(color);
       if (p.levers.length < ANSWER.length) return { ok: true, color, step: p.levers.length };
       // reversed: every sound goes home, the POW pops out, Marigold flies up
       p.reversed = true;

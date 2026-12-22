@@ -160,7 +160,7 @@ export function buildWorld() {
       return leafGroup;
     };
     const leaves = double ? [leaf(len / 2, len / 4), leaf(len / 2, (3 * len) / 4)] : [leaf(len, len / 2)];
-    g.userData.leaves = leaves.map((l, i) => ({ l, home: (d.axis === 'x' ? l.position.x : l.position.z), dir: double ? (i ? 1 : -1) : 1, travel: double ? len / 2 - 0.05 : len - 0.08 }));
+    g.userData.leaves = leaves.map((l, i) => ({ l, home: (d.axis === 'x' ? l.position.x : l.position.z), dir: double ? (i ? 1 : -1) : 1, travel: (double ? len / 2 : len) - 0.01 }));
     g.userData.axis = d.axis;
     m.doors[k] = g;
     tag(g, 'door', { door: k });

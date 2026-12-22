@@ -11,7 +11,7 @@ a "Uniqueness check" table against every design/maps/*.md) before anything is bu
 | | Taken by the ten maps |
 |---|---|
 | Players | 1–4, 1–6 (×2), 2–4, 2–6 (×3), 2–8, 3–6, 3–8 (×2) |
-| Difficulty | 1, 4.5, 5, 6, 7 (×2), 7.5, 8 (×2), 8.5, 9 |
+| Difficulty | 1, 4.5, 5, 6, 6.5, 7 (×2), 8 (×2), 8.5, 9 |
 | Length | 35 to 70 minutes |
 | Start | split by a wall, floor or room: Golden Hour, Player Two, Drawn In. Everyone else starts together |
 | Darkness | Nightbloom is the dark map, played with flashlights |

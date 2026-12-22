@@ -19,8 +19,8 @@
 |---|---|---|---|---|
 | **Songlight** | **exactly 2** | **a whale getting closer, then farther** | **dark; light comes from creatures you wake (hum, feed, stir)** | **one inside, one outside, talking through the hull** |
 
-It fills the "strictly two players" gap in `design/next-styles.md`, sits at 6.5 (between Dead
-Heat's 6 and The Vanishing Act's 7; no other map is at 6.5), and is the first map under water, the first set in the 1990s, and the
+It fills the "strictly two players" gap in `design/next-styles.md`, sits at 6.5 (just above Dead
+Heat's 6; The Vanishing Act, re-rated after its playtest, is a 6.5 too, but for 3 to 6 players), and is the first map under water, the first set in the 1990s, and the
 first with an animal as the clock.
 
 ## The story

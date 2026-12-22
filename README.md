@@ -46,7 +46,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
      Hotel Corvina (he's fine). Every detective holds different statements, so talk it through,
      dust for prints, develop his film in the darkroom and type up who did it, with what and
      when, before the bar's ice melts. Drawn in the Film Noir look.
-   - **The Vanishing Act** (3 to 6 players, difficulty 7.5/10, about 48 minutes): the Aurum
+   - **The Vanishing Act** (3 to 6 players, difficulty 6.5/10, about 48 minutes): the Aurum
      Theater, London, 1931, at the matinee. You're the volunteers the Marvelous Mirabel just vanished, and her stage
      manager Henri, who should walk you back up, has popped out with the hiccups. Decode the
      patter she slips through the floor, swap places through her trunks, find the picture that

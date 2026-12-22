@@ -137,7 +137,7 @@ wall, two decks up. Theo's guide has the airline's checklist for a lightning str
 > system** (don't reset them). **Never reset a breaker for a system the EICAS shows as FAULT.**
 
 The EICAS lists five faults (weather radar, autopilot A, left nav display, satellite phone, HF radio).
-Push in one of those, or an oven or entertainment breaker, and the whole bank trips again with a
+Push in one of those, or an oven or entertainment breaker, and the whole bank trips again (and takes 15 seconds to cool) with a
 bang: everything you'd pushed in pops back out. So someone in the cockpit reads the chart and the
 EICAS, someone in the bay pushes, and they talk.
 
@@ -184,7 +184,8 @@ turn toward Kestrel.
 
 The captain's flight bag has the paper charts for Kestrel, and it's locked: three wheels. Her
 jacket pocket has a note in the first officer's handwriting: "Combo = the registration, backward.
-Stop asking me. D." The registration is on the cockpit placard: N428AU, so **824**. The **approach
+Stop asking me. D." The registration is on the cockpit placard: N428AU, so **824** (a wrong
+code sticks the wheels for 15 seconds). The **approach
 chart** gives the landing system's frequency (109.30), the runway's course (263°), the altitude to
 meet it at (3,000 ft), landing flaps (30), autobrake for a short wet runway (3), and Kestrel's
 weather broadcast (127.25).

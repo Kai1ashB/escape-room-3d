@@ -251,7 +251,7 @@ export function buildWorld() {
     for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.35], null, root, 0.01);
     sign(2.4, 0.6, { text: 'NO. 9', sub: 'BRIGHT CITY FIRE DEPT.', bg: RED, fg: '#ffffff' }, [3.0, 3.0, PANELS.fire.z0 + 0.17], 0);
     // the ladder truck (it rolls out to the park when the bell CLANGs)
-    m.truck = add(truck());
+    m.truck = add(truck()); m.truck.userData.noDrop = true;
     m.truck.position.set(...TRUCK_HOME);
     tag(m.truck, 'truck');
   }
@@ -276,7 +276,7 @@ export function buildWorld() {
     const tr = add(new THREE.Group()); tr.position.set(...TRAMPOLINE);
     at(new THREE.TorusGeometry(1.05, 0.1, 8, 32), toon(BLUE), [0, 0.3, 0], [Math.PI / 2, 0, 0], tr);
     const mat = at(new THREE.CircleGeometry(1.0, 32), toon('#222244', { side: THREE.DoubleSide }), [0, 0.28, 0], [-Math.PI / 2, 0, 0], tr, 0);
-    m.trampMat = mat;
+    m.trampMat = mat; mat.userData.noDrop = true;
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; at(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6), toon('#c0c8d0'), [Math.cos(a) * 1.0, 0.15, Math.sin(a) * 1.0], null, tr, 0.01); }
     at(new THREE.CylinderGeometry(1.15, 1.15, 0.6, 16), invisible, [0, 0.3, 0], null, tr, 0);
     const trCol = box([TRAMPOLINE[0] - 0.8, 0, TRAMPOLINE[2] - 0.8], [TRAMPOLINE[0] + 0.8, 0.3, TRAMPOLINE[2] + 0.8], invisible, { line: 0 }); void trCol;

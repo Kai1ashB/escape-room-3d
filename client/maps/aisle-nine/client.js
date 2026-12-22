@@ -5,6 +5,7 @@
 // thermostat, the display plan, the cheese chart and labels, the tills, Gus's binder (B), hints (H).
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { softSolids, solidsIn } from '../../drop.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -36,9 +37,11 @@ const MOMENTS = [
 export function createMap(ctx) {
   registerSounds(audio);
   const { root, interactables, m } = buildWorld();
+  // the crate arrives where somebody may be standing: it turns solid once they're clear of it
+  const crateSolid = solidsIn(m.crate); for (const o of crateSolid) o.userData.collider = false;
 
   // ---------- State ----------
-  let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, lastTick = 0, lastClock = '', nextMoment = 0, finaleAt = null, bookPage = 0;
+  let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, held = false, lastTick = 0, lastClock = '', nextMoment = 0, finaleAt = null, bookPage = 0;
   const shown = {}, loops = {};
   const drafts = { signs: null, codes: {}, prices: {}, dials: null, labels: {} };
   const P = () => state?.puzzle;
@@ -62,7 +65,8 @@ export function createMap(ctx) {
     if (q) changes(q, p);
     if (next.startedAt && !toldStart) { toldStart = true; if (!doneCount(p) && p.phase === 'work') setTimeout(() => { play('an-printer', null, { volume: 0.7 }); ctx.toast(D.MARGE.start, 12000); }, 1200); }
     if (!loops.hum) loops.hum = audio.emitter('an-hum', { volume: 0.3 });
-    if (holding && p.holds[holding] !== me()) holding = null;
+    // (news from before the host heard about my hold doesn't end it)
+    if (holding) { if (p.holds[holding] === me()) held = true; else if (held) holding = null; }
     refresh?.();
   }
   const setPallet = (g, i, pos) => { const b = D.palletBox(i, pos); g.position.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2); };
@@ -151,6 +155,7 @@ export function createMap(ctx) {
     // whoever's turn it is gives the host a nudge when Duke is due to move, or the drill runs out
     const due = p.duke.run ? p.duke.nextAt : p.rush ? p.rush.endsAt : null;
     if (due) { const k = Math.max(0, (s.players ?? []).findIndex((pl) => pl.id === me())); if (now > due + k * 130 && performance.now() - lastTick > 220) { lastTick = performance.now(); ctx.request('tick', {}); } }
+    if (m.crate.visible) softSolids(crateSolid, () => ctx.emit?.('colliders-changed'));
     // freezer doors slide; the one across frosts while it's held, and clears slowly after
     if (holding && v.set(...D.freezerDoor(holding).at).setY(eye().y).distanceTo(eye()) > 2.7) release();
     for (const id of D.FREEZER_DOORS) {
@@ -190,6 +195,7 @@ export function createMap(ctx) {
     at('sold', 0, () => { play('an-beep', null, { volume: 0.8 }); ctx.toast(D.MARGE.won, 8000); });
     at('open', 1.6, () => { play('an-slide', [11, 1.5, 20], { volume: 1 }); play('an-tada', null, { volume: 0.7 }); bits = Array.from({ length: m.confetti.count }, (_, i) => ({ x: 11 + (Math.random() - 0.5) * 4.4, y: 3 + Math.random() * 2.4, z: 18.2 + (Math.random() - 0.5) * 2.4, r: Math.random() * 6, s: 0.5 + Math.random() * 0.6, i })); m.confetti.visible = true; });
     at('cheer', 2.4, () => { play('an-cheer', [11, 1.5, 21], { volume: 0.9 }); });
+    at('clear', 4.5, () => ctx.emit?.('colliders-changed')); // the doors stand open: you can walk through
     at('nell', 6.5, () => ctx.toast('The lady with the tea flask is first through the doors. "Forty years," says Nell Tuttle, "and he STILL gives me the wrong change." Gus, right behind her, is not crying. He says it\'s the melons.', 12000));
     if (el > 1.6) for (const g of m.exit) g.position.x = damp(g.position.x, g.userData.home + g.userData.side * 1.5, 2.2, dt);
     if (el > 3) { const k = Math.min(1, (el - 3) / 3.5), z = -2.9 * k * k * (3 - 2 * k), y = k < 1 ? Math.abs(Math.sin(el * 7)) * 0.03 : 0, dz = z - (finale.z ?? 0), d2 = y - (finale.y ?? 0); finale.z = z; finale.y = y; for (const o of m.line) { for (let j = 0; j < (o.userData.per ?? 1); j++) { o.getMatrixAt(j, mt); mt.elements[13] += d2; mt.elements[14] += dz; o.setMatrixAt(j, mt); } o.instanceMatrix.needsUpdate = true; } }
@@ -257,7 +263,7 @@ export function createMap(ctx) {
       case 'bell': return act('bell');
       case 'duke-button': return act('duke');
       case 'duke': return p.duke.run ? null : ctx.toast(p.done.floor ? 'Duke beeps twice. That means he\'s happy.' : 'A sticker on his back: GO STRAIGHT. BUMP? TURN RIGHT. REPEAT. The yellow post by his mat sends him off.', 6000);
-      case 'freezer': { if (m.frost[u.door].material.opacity > 0.45) return ctx.toast(`"${D.FROST[u.door]}"`, 7000); if (p.holds[u.door]) return; holding = u.door; return act('hold-start', { target: u.door }).then((r) => { if (!r?.ok) holding = null; else if (!holding) act('hold-end'); }); }
+      case 'freezer': { if (m.frost[u.door].material.opacity > 0.45) return ctx.toast(`"${D.FROST[u.door]}"`, 7000); if (p.holds[u.door]) return; holding = u.door; held = false; return act('hold-start', { target: u.door }).then((r) => { if (!r?.ok) holding = null; else if (!holding) act('hold-end'); }); }
       case 'thermostat': return p.done.frozen ? null : openDials();
       case 'pallet': return roll(u.pallet, 1);
       case 'can-stack': return p.done.cans ? null : act('can', { can: u.can });

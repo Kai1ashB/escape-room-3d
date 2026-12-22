@@ -94,6 +94,20 @@ export function settled([x, y, z]) {
 // Things that appear where someone may be standing (furniture carried into a room) turn solid
 // only once your body is clear of them, so nobody gets stuck. boxes: unseen meshes inside the
 // things. Call every frame; changed() is called when what's solid has changed.
+// (a door or a truck that moves isn't solid on the way: call movingSolids with still = false
+// while it moves and true once it stands)
+export function movingSolids(boxes, still, changed) {
+  if (still) return softSolids(boxes, changed);
+  if (!boxes.some((o) => o.userData.collider)) return;
+  for (const o of boxes) o.userData.collider = false;
+  changed();
+}
+// The solid meshes inside a thing, to hand to movingSolids (found once, while they're all solid)
+export function solidsIn(thing) {
+  const out = [];
+  thing.traverse((o) => { if (o.userData.collider) out.push(o); });
+  return out;
+}
 const box3 = new THREE.Box3();
 export function softSolids(boxes, changed) {
   let any = false;

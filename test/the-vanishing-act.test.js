@@ -28,7 +28,7 @@ test('the map is listed with its info', () => {
   assert.equal(info.minPlayers, 3);
   assert.equal(info.maxPlayers, 6);
   assert.ok(info.maxPlayers <= MAX_PLAYERS);
-  assert.equal(info.difficulty, 7.5);
+  assert.equal(info.difficulty, 6.5);
   assert.equal(info.minutes, 48);
   assert.equal(TRICKS.length, 12);
 });

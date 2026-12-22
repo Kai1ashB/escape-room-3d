@@ -120,7 +120,8 @@ captions). Put the story back in order from what changes between panels:
 - his **teacup** goes from full to empty (a big sip in one panel).
 
 True order: pulls RED · sips tea · pulls BLUE · pulls GREEN · yawns · pulls YELLOW. So the levers
-go **red, blue, green, yellow**. A wrong lever: PFFT, the panel resets to the start.
+go **red, blue, green, yellow**. It judges only once all four are
+down: a wrong order goes PFFT, the levers spring back up, and they're stuck for 20 seconds.
 
 Wall order: A = pulls green, B = pulls red, C = yawns, D = pulls blue, E = pulls yellow, F = sips
 tea.

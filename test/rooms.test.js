@@ -110,3 +110,9 @@ test('player color follows the character and tolerates unknown fields', () => {
   assert.equal(playerColor({ character: 'sky', crouching: true }), characterById('sky').color);
   assert.equal(playerColor({ color: '#123456' }), '#123456');
 });
+
+test("a malformed request is refused, and never stops the room", () => {
+  const room = createRoom('ABCDEF', 'kapow');
+  addPlayer(room, 'a', 'Ann');
+  for (const name of ['__proto__', 'constructor', ['toString']]) assert.deepEqual(interact(room, 'a', 'stick', { target: name }), { ok: false, reason: 'no-such-thing' });
+});

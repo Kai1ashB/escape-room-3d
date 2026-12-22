@@ -6,6 +6,7 @@
 // (H). Every two minutes the page turns. The design is design/maps/14-kapow.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled, movingSolids, solidsIn } from '../../drop.js';
 import { buildWorld, STUCK_AT, LADDER_TILT } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawStrip } from './textures.js';
@@ -36,6 +37,7 @@ const REASONS = {
   'no-power': 'The dial is dark: NO POWER. A cable runs off along the gutter toward the park.',
   goo: 'Gray Hush goo covers the dial, thick and sticky. It says "shhh..." when you poke it.',
   'no-muffs': 'You need something for the Professor\'s ears.',
+  'lever-down': 'That lever is down already.',
   'no-hint': 'Letty has nothing more to say about that.',
   finished: 'KAPOW! You did it!',
 };
@@ -45,6 +47,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export function createMap(ctx) {
   registerSounds(audio);
   const { root, interactables, m } = buildWorld();
+  const doorSolid = solidsIn(m.door), truckSolid = solidsIn(m.truck);
+  const solidChange = () => ctx.emit?.('colliders-changed');
 
   // ---------- State ----------
   let state = null;
@@ -112,7 +116,7 @@ export function createMap(ctx) {
       else if (at === 'tank') g.position.set(POW_AT[0], 0.5, POW_AT[2]);
       else if (at === 'park') g.position.set(...PASS_DROP);
       else if (at === 'ground') {
-        const [x, y, z] = p.ground[id] ?? [0, 0, 0];
+        const [x, y, z] = settled(p.ground[id] ?? [0, 0, 0]);
         if (ITEMS[id].sfx) { g.position.set(x, y + 0.32, z); g.scale.setScalar(0.6); } else g.position.set(x, y + 0.01, z);
       }
     }
@@ -195,6 +199,7 @@ export function createMap(ctx) {
     // the clubhouse door swings
     const doorTo = doorOpen(p) ? -Math.PI / 2 : 0;
     if (Math.abs(m.door.rotation.y - doorTo) > 0.002) { m.door.rotation.y = damp(m.door.rotation.y, doorTo, 4, dt); moving = true; } else m.door.rotation.y = doorTo;
+    movingSolids(doorSolid, m.door.rotation.y === doorTo, solidChange); // not solid while it swings
     // the levers
     for (const pv of Object.values(m.levers)) pv.rotation.x = damp(pv.rotation.x, pv.userData.down ? -0.45 : 0.45, 10, dt);
     // the ladder truck drives out to the park and raises its ladder
@@ -219,6 +224,7 @@ export function createMap(ctx) {
       basket.rotation.x = -ladder.rotation.x;
       if (up && Math.abs(ladder.rotation.x + LADDER_TILT) > 0.002) moving = true;
     }
+    movingSolids(truckSolid, truckT < 0 || truckT >= 1, solidChange); // nor the truck on its way
     const floorY = truckT >= 1 && Math.abs(ladder.rotation.x + LADDER_TILT) < 0.01 ? m.basketFloor.userData.home : -50;
     if (m.basketFloor.position.y !== floorY) { m.basketFloor.position.y = floorY; moving = true; }
     if (movers && !moving) { movers = false; ctx.emit?.('colliders-changed'); }
@@ -275,6 +281,8 @@ export function createMap(ctx) {
     }
     if (finaleAt != null) finale((performance.now() - finaleAt) / 1000, dt);
   }
+  // up against the tree, and the basket there to stand in
+  const ladderReady = () => m.basketFloor.position.y === m.basketFloor.userData.home;
   function bounce() {
     bounceAt = performance.now();
     play('kp-boing', TRAMPOLINE, { volume: 1 });
@@ -349,7 +357,7 @@ export function createMap(ctx) {
       case 'catalog': return 'E · Read the SFX Catalog';
       case 'muffstand': return p.items.earmuffs == null ? 'Letty\'s SHHH-PROOF earmuffs' : 'An empty stand';
       case 'turnstile': return p.gate ? 'The turnstile: open' : held === 'pass' ? 'E · Show the Pier Pass' : 'The turnstile: PIER PASS HOLDERS ONLY';
-      case 'truck': return ladderUp(p) && truckT >= 1 ? 'E · Climb the ladder' : 'The ladder truck';
+      case 'truck': return ladderReady() ? 'E · Climb the ladder' : 'The ladder truck';
       case 'striker': return 'The High Striker';
       case 'pole': return 'E · The brass pole';
       case 'dial': return p.elevator ? 'The dial: PASSWORD ACCEPTED' : 'E · The elevator\'s letter dial';
@@ -376,10 +384,11 @@ export function createMap(ctx) {
     if (!res) return;
     const someone = who ?? 'Someone';
     if (!res.ok) {
-      if (!mine) return;
+      if (!mine) { if (res.reason === 'pfft') ctx.toast('PFFT! Wrong order: the Hush-O-Matic coughs, and all four levers spring back up.', 5000); return; }
       switch (res.reason) {
         case 'wrong-word': play('kp-pfft', DIAL, { volume: 0.6 }); return ctx.toast('BZZT! The dial shakes its letters back to A. Snoozebot: "THAT IS NOT WHAT I AM THINKING ABOUT."', 6000);
-        case 'pfft': return ctx.toast(`PFFT! The ${res.color} lever was wrong: the Hush-O-Matic coughs and every lever springs back up. Read the strip on the wall again.`, 7000);
+        case 'pfft': return ctx.toast(`PFFT! That wasn't the order: the Hush-O-Matic coughs and every lever springs back up. It needs ${Math.ceil(res.left / 1000)} seconds to catch its breath. Read the strip on the wall again.`, 7000);
+        case 'lever-jam': return ctx.toast(`Still coughing. The levers won't budge for another ${Math.ceil(res.left / 1000)} seconds.`, 3000);
         case 'too-high': if (payload.target === 'cat') return ctx.toast(`${KITBAG_UP} She's way out of reach. If only there were a ladder...`, 8000); break;
       }
       return ctx.toast(REASONS[res.reason] ?? 'That didn\'t work.', 6000);
@@ -470,7 +479,7 @@ export function createMap(ctx) {
       case 'muffstand': return ctx.toast(p.items.earmuffs == null ? 'SHHH-PROOF earmuffs, the fuzziest in Bright City. A little card: "Ask at the counter."' : 'The stand is empty.', 5000);
       case 'turnstile': if (p.gate) return; return act('gate');
       case 'truck': {
-        if (ladderUp(p) && truckT >= 1) { play('kp-thwap', null, { volume: 0.3, rate: 1.5 }); return ctx.teleport([LADDER_TOP[0], LADDER_TOP[1] + 0.3, LADDER_TOP[2]]); }
+        if (ladderReady()) { play('kp-thwap', null, { volume: 0.3, rate: 1.5 }); return ctx.teleport([LADDER_TOP[0], LADDER_TOP[1] + 0.3, LADDER_TOP[2]]); }
         return ctx.toast(ladderUp(p) ? 'The truck is on its way!' : 'The ladder truck, polished and ready. The firefighters are waiting for the bell.', 5000);
       }
       case 'striker': return ctx.toast(p.items.ow === 'striker' ? 'The High Striker. Something is stuck up on its pole, above the deck: an OW! The deck is far too high to climb.' : 'The High Striker. RING THE BELL!', 6000);
@@ -502,7 +511,9 @@ export function createMap(ctx) {
   function dropIt() {
     const p = P();
     if (!p || !carrying(p)) return false;
-    act('drop');
+    const at = dropSpot({ map: { root, interactables }, camera: ctx.camera, avoid: Object.values(m.items) });
+    if (!at) { ctx.toast('No room to put it down here. Try a step away', 2500); return true; }
+    act('drop', { at });
     return true;
   }
 

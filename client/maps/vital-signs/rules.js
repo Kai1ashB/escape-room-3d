@@ -64,6 +64,7 @@ export function createPuzzle() {
     pharmacy: false,
     sealed: false,
     trayTries: 0,
+    trayWait: 0, // after a wrong tray, sealing waits until this (host ms)
     holds: { lever: null },
     red: {},
     manual: false,
@@ -81,6 +82,7 @@ export function createPuzzle() {
   };
 }
 
+export const TRAY_WAIT = 20; // seconds to unpin and lay out the tray again after a wrong try
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
 const holder = (id) => `p:${id}`;
 export const heldBy = (p, id) => Object.keys(p.items).find((k) => p.items[k] === holder(id)) ?? null;
@@ -299,11 +301,13 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'seal': {
       if (p.sealed) return { ok: true };
       if (far(TRAY_AT)) return fail('too-far');
+      if (now < p.trayWait) return fail('tray-wait', { left: p.trayWait - now });
       const on = inTray(p);
       const right = on.filter((k) => RIGHT_TRAY.includes(k)).length;
       if (right !== RIGHT_TRAY.length || on.length !== RIGHT_TRAY.length) {
         p.trayTries++;
-        return fail('tray-wrong', { changed: true, count: on.length });
+        p.trayWait = now + TRAY_WAIT * 1000;
+        return fail('tray-wrong', { changed: true, count: on.length, left: TRAY_WAIT * 1000 });
       }
       p.sealed = true;
       for (const k of on) p.items[k] = null;

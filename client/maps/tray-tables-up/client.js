@@ -152,6 +152,7 @@ export function createMap(ctx) {
     }
     // the cart, the boiler, the lavatory
     m.cart.userData.z = cartZ(p);
+    if (m.cartBlock.position.z !== cartZ(p)) { m.cartBlock.position.z = cartZ(p); if (!snap) m.cartBlock.userData.collider = false; ctx.emit?.('colliders-changed'); }
     if (snap) m.cart.position.z = cartZ(p);
     m.brakePedal.material.color.set(p.brake ? '#e0473a' : '#4cc38a');
     m.boilerLamp.material.color.set(p.boiler ? '#ff5a3a' : '#3a4048');
@@ -266,6 +267,7 @@ export function createMap(ctx) {
     if (m.lavDoor.userData.target) softSolids([m.lavOpenBlock], () => ctx.emit?.('colliders-changed'));
     m.lavDoor.rotation.y = damp(m.lavDoor.rotation.y, m.lavDoor.userData.target ?? 0, 4, dt);
     m.cart.position.z = damp(m.cart.position.z, m.cart.userData.z ?? m.cart.position.z, 3, dt);
+    softSolids([m.cartBlock], () => ctx.emit?.('colliders-changed')); // solid at its new stop once you're clear of it
     m.flame.scale.y = 1.6 + Math.sin(t * 17) * 0.2;
     if (m.faults.toy.visible) { const pl = m.faults.toy.userData.plane; pl.position.y = 0.25 + Math.sin(t * 2.4) * 0.12; pl.rotation.z = Math.sin(t * 2.4 + 1) * 0.5; pl.position.x = Math.sin(t * 1.2) * 0.12; }
     // the clouds drift past (redrawn a few times a second)
@@ -720,7 +722,7 @@ export function createMap(ctx) {
     play('tt-ping', null, { volume: 0.3 });
     open('Crew tablet · LK 214 manifest', (b) => {
       const filter = h('input', { type: 'text', placeholder: 'Search a name or seat', style: 'width:100%;box-sizing:border-box' });
-      const list = h('div', { class: 'tt-mono' });
+      const list = h('div', { class: 'tt-mono', style: 'max-width:100%;box-sizing:border-box;overflow-x:auto' });
       const drawIt = () => { const q = filter.value.trim().toUpperCase(); list.textContent = manifest().filter((l) => !q || l.includes(q)).join('\n') || 'No match.'; };
       filter.addEventListener('input', drawIt);
       filter.addEventListener('keydown', (e) => e.stopPropagation());

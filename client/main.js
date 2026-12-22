@@ -149,7 +149,7 @@ const firstGesture = () => {
 };
 addEventListener('pointerdown', firstGesture, true);
 addEventListener('keydown', firstGesture, true);
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); letGo(); });
 
 // ---------- Lobby ----------
 const nameInput = $('name');
@@ -743,6 +743,9 @@ function request(action, payload) {
   });
 }
 
+// Letting go of whatever is being held (E or the mouse button up, or the window left)
+let letGos = 0;
+function letGo() { letGos++; map?.release?.(); }
 function tryInteract() {
   const target = currentTarget();
   if (target) map.interact(target);
@@ -769,7 +772,13 @@ function updateFlashlights() {
 // What a map can use (see maps/client.js)
 const mapContext = {
   renderer, scene, camera, others, emit, on,
-  request: (action, payload) => (session ? request(action, payload) : Promise.resolve({ ok: false, reason: 'not-in-room' })),
+  request: (action, payload) => {
+    if (!session) return Promise.resolve({ ok: false, reason: 'not-in-room' });
+    const res = request(action, payload);
+    // let go of E before the host had answered: let go again now that the map knows it was holding
+    if (action === 'hold-start') { const n = letGos; res.then((r) => { if (r?.ok && n !== letGos) setTimeout(() => map?.release?.()); }).catch(() => {}); }
+    return res;
+  },
   toast: (text, ms) => toast(text, ms),
   selfId: () => session?.selfId ?? null,
   state: () => roomState,
@@ -1098,14 +1107,14 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   keys.delete(e.code);
-  if (e.code === 'KeyE') map?.release?.();
+  if (e.code === 'KeyE') letGo();
 });
 renderer.domElement.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   if (mode === 'play') tryInteract();
   else if (mode === 'ready') resume();
 });
-addEventListener('mouseup', (e) => { if (e.button === 0) map?.release?.(); });
+addEventListener('mouseup', (e) => { if (e.button === 0) letGo(); });
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

@@ -174,8 +174,8 @@ The shelves hold eight things, and four of them are there to catch you out: vita
 vitamin B12, potassium chloride (K is potassium's symbol), silver nitrate 10% sticks (NOT for
 eyes), salt water eye wash. The guide's glossary explains every abbreviation (IM is a shot in a
 muscle, gtt is drops, ii is two, OU is both eyes, p.r.n. is "as needed", AgNO₃ is silver
-nitrate). Put exactly the three right things on the tray and the pharmacist's seal goes on; carry
-the tray to the delivery room.
+nitrate). Put exactly the three right things on the tray and the pharmacist's seal goes on (a wrong
+tray takes 20 seconds to lay out again); carry the tray to the delivery room.
 
 ### 5 · Harold the Heart (pairs, about 10 min; open from the start)
 

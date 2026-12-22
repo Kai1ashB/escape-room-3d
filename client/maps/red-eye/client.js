@@ -19,7 +19,7 @@ import {
   PLACARD, GUIDE, GUIDE_BEARINGS, HINTS, ROOM_NAMES, roomAt, square, TANKS,
 } from './data.js';
 import {
-  availableHints, createPuzzle, heldBy, powered, allBreakers, leakFixed, fuelLeft, gearDown, headingOk,
+  availableHints, createPuzzle, heldBy, powered, allBreakers, leakFixed, fuelLeft, gearDown, headingOk, WAIT,
 } from './rules.js';
 
 const REASONS = {
@@ -472,9 +472,12 @@ export function createMap(ctx) {
         return;
       }
       switch (res.reason) {
-        case 'tripped': return ctx.toast(`BANG! ${BREAKER_NAMES[payload.code]} (${payload.code}): the whole bank trips. Every breaker you'd pushed in pops back out. Theo's checklist said not that one.`, 9000);
+        case 'bank-hot': return ctx.toast(`The bank is still hot from that trip. Give it ${Math.ceil(res.left / 1000)} seconds to cool.`, 3000);
+        case 'winnie-busy': return ctx.toast(`Winnie: "Let me check those lines first, dear." (${Math.ceil(res.left / 1000)} seconds.)`, 3000);
+        case 'bag-stuck': return ctx.toast(`The brass wheels are stuck fast. They'll loosen in ${Math.ceil(res.left / 1000)} seconds.`, 3000);
+        case 'tripped': return ctx.toast(`BANG! ${BREAKER_NAMES[payload.code]} (${payload.code}): the whole bank trips. Every breaker you'd pushed in pops back out. Theo's checklist said not that one. (The bank needs ${WAIT.bank} seconds to cool.)`, 9000);
         case 'wrong-square': return ctx.toast(`Winnie, on the interphone: "${res.square}? Hmm. Do the lines really cross there? Draw all three."`, 7000);
-        case 'wrong-code': play('re-click', null, { volume: 0.4 }); return ctx.toast('Click, click, click. The bag stays locked.', 4000);
+        case 'wrong-code': play('re-click', null, { volume: 0.4 }); return ctx.toast('Click, click, click. The bag stays locked, and the brass wheels stick for a moment.', 4000);
         case 'mains-first': play('re-swing', [NOSE_HANDLE[0], NOSE_HANDLE[1], NOSE_HANDLE[2]], { volume: 0.8 }); return ctx.toast('The handle gives, the nose gear drops... and swings back up with a groan. Theo\'s guide: mains first, always.', 7000);
         case 'not-ready': play('re-caution', null, { volume: 0.6 }); return ctx.toast(`APP won't arm. The EICAS: ${res.missing.join(' · ')}`, 11000);
         case 'hands-full': return ctx.toast(`You're carrying ${ITEMS[res.carrying]?.name ?? 'something'}. Put it down first (Q).`, 5000);

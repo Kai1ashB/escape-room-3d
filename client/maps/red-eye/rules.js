@@ -52,6 +52,7 @@ export function createPuzzle() {
     hatchAft: false,
     breakers: [],
     breakerTrips: 0,
+    waits: { bank: 0, square: 0, bag: 0 }, // after a wrong try, the next one waits until this (host ms)
     fuel: { ...FUEL_START_CONFIG },
     fuelUsed: 0,
     fuelAt: null,
@@ -80,6 +81,7 @@ export function createPuzzle() {
   };
 }
 
+export const WAIT = { bank: 15, square: 10, bag: 15 }; // seconds: the bank cools down, Winnie checks the lines, the lock's wheels stick
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
 const holder = (id) => `p:${id}`;
 const flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -268,7 +270,9 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (pos && (where !== 'bay' || Math.abs(pos[0] - BREAKER_WALL.x) > 2.2)) return fail('too-far');
       if (!POPPED.includes(code)) return fail(/^[A-H]([1-9]|10)$/.test(code) ? 'already-in' : 'no-such-thing');
       if (p.breakers.includes(code)) { p.breakers = p.breakers.filter((c) => c !== code); return { ok: true, code, out: true }; }
+      if (now < p.waits.bank) return fail('bank-hot', { left: p.waits.bank - now });
       if (!NEEDED[code]) {
+        p.waits.bank = now + WAIT.bank * 1000;
         p.breakers = [];
         p.breakerTrips++;
         return fail('tripped', { changed: true, code });
@@ -329,7 +333,8 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const sq = String(payload.square ?? '').toUpperCase();
       if (!/^[A-J]([1-9]|10)$/.test(sq)) return fail('no-such-thing');
       if (p.fix) return { ok: true, square: FIX };
-      if (sq !== FIX) { p.fixTries++; return fail('wrong-square', { changed: true, square: sq }); }
+      if (now < p.waits.square) return fail('winnie-busy', { left: p.waits.square - now });
+      if (sq !== FIX) { p.fixTries++; p.waits.square = now + WAIT.square * 1000; return fail('wrong-square', { changed: true, square: sq }); }
       p.fix = true;
       return { ok: true, square: sq, fresh: true };
     }
@@ -339,7 +344,8 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (p.bagOpen) return { ok: true };
       if (far(FLIGHT_BAG, 2.6)) return fail('too-far');
       const code = String(payload.code ?? '').replace(/\D/g, '');
-      if (code !== BAG_CODE) { p.bagTries++; return fail('wrong-code', { changed: true }); }
+      if (now < p.waits.bag) return fail('bag-stuck', { left: p.waits.bag - now });
+      if (code !== BAG_CODE) { p.bagTries++; p.waits.bag = now + WAIT.bag * 1000; return fail('wrong-code', { changed: true }); }
       p.bagOpen = true;
       return { ok: true, fresh: true };
     }

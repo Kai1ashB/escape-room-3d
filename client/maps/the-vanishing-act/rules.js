@@ -25,7 +25,7 @@ export const info = Object.freeze({
   id: 'the-vanishing-act',
   title: 'The Vanishing Act',
   look: 'deco',
-  difficulty: 7.5,
+  difficulty: 6.5,
   minPlayers: 3,
   maxPlayers: 6,
   minutes: TOTAL_MINUTES,

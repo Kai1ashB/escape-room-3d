@@ -6,7 +6,7 @@
 // come closer together as the night goes on. The design is design/maps/13-vital-signs.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { dropSpot, settled, softSolids } from '../../drop.js';
+import { dropSpot, settled, softSolids, movingSolids, solidsIn } from '../../drop.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFilm, drawMercury, drawOrder, drawText, drawNightingale } from './textures.js';
@@ -50,6 +50,7 @@ const REASONS = {
 export function createMap(ctx) {
   registerSounds(audio);
   const { root, interactables, m } = buildWorld();
+  const doorSolid = Object.fromEntries(Object.entries(m.doors).map(([k, g]) => [k, solidsIn(g)]));
 
   // ---------- State ----------
   let state = null;
@@ -208,7 +209,11 @@ export function createMap(ctx) {
     const now = hostNow();
     // the doors
     let moving = false;
-    for (const k of Object.keys(m.doors)) moving = slideDoor(k, p, dt * 3) || moving;
+    for (const k of Object.keys(m.doors)) {
+      const sliding = slideDoor(k, p, dt * 3);
+      movingSolids(doorSolid[k], !sliding, () => ctx.emit?.('colliders-changed')); // not solid while it slides
+      moving = sliding || moving;
+    }
     if (doorsMoving && !moving) { doorsMoving = false; ctx.emit?.('colliders-changed'); }
     // the X-ray: the film goes up on the light box once it's developed
     const film = p.film && now - p.film.at >= DEVELOP * 1000 ? `${p.film.at}` : '';
@@ -242,10 +247,10 @@ export function createMap(ctx) {
     }
     // Manny paces; the patients breathe
 // Manny paces, and stops for anyone who comes close (then he's solid: you can't walk through him)
-    const near = Math.hypot(ctx.camera.position.x - m.npcs.manny.position.x, ctx.camera.position.z - m.npcs.manny.position.z) < 1.1;
-    if (!near) mannyT += dt;
-    if (near !== mannyNear) { mannyNear = near; if (!near) { mannySolid.userData.collider = false; ctx.emit?.('colliders-changed'); } }
-    if (near) softSolids([mannySolid], () => ctx.emit?.('colliders-changed'));
+    const byManny = Math.hypot(ctx.camera.position.x - m.npcs.manny.position.x, ctx.camera.position.z - m.npcs.manny.position.z) < 1.1;
+    if (!byManny) mannyT += dt;
+    if (byManny !== mannyNear) { mannyNear = byManny; if (!byManny) { mannySolid.userData.collider = false; ctx.emit?.('colliders-changed'); } }
+    if (byManny) softSolids([mannySolid], () => ctx.emit?.('colliders-changed'));
     m.npcs.manny.position.x = 12 + Math.sin(mannyT * 0.45) * 1.6;
     m.npcs.manny.rotation.y = Math.cos(mannyT * 0.45) > 0 ? Math.PI / 2 : -Math.PI / 2;
     m.npcs.pike.userData.body.scale.x = 1 + Math.sin(t * 0.9) * 0.03;
@@ -377,7 +382,8 @@ export function createMap(ctx) {
         }
         case 'not-clear': return ctx.toast(`The panel flashes ROOM NOT CLEAR. ${res.who} is still by the table: everyone into the booth, or out of the room.`, 6000);
         case 'wrong-tool': return ctx.toast(`Lucy: "NO! Not the ${TOOL_NAMES[res.tool].toLowerCase()}! Read my POSTER." (Step ${res.step + 1}.)`, 6000);
-        case 'tray-wrong': return ctx.toast(`You go to seal the tray, and stop. That's not what the order says (${res.count} thing${res.count === 1 ? '' : 's'} on it). Read it again.`, 6000);
+        case 'tray-wrong': return ctx.toast(`You go to seal the tray, and stop. That's not what the order says (${res.count} thing${res.count === 1 ? '' : 's'} on it). Everything comes back out: ${Math.ceil(res.left / 1000)} seconds before you can fold it again. Read the order.`, 7000);
+        case 'tray-wait': return ctx.toast(`Still laying the tray out again. ${Math.ceil(res.left / 1000)} seconds.`, 3000);
         case 'card-wrong': return ctx.toast(`The reader buzzes and spits your card back. On its little screen: "${res.read || '(BLANK)'}" · NOT ON TODAY'S LIST`, 7000);
         case 'shut': {
           const v = VALVES[payload.valve];

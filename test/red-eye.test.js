@@ -102,8 +102,11 @@ test('breakers: the six go in; a fault or a load-shed one trips the whole bank',
   assert.equal(r.changed, true);
   assert.deepEqual(p.breakers, []);
   assert.equal(p.breakerTrips, 1);
+  assert.equal(go('a', 'breaker', { code: 'C4' }).reason, 'bank-hot'); // it cools down first
+  p.waits.bank = 0;
   go('a', 'breaker', { code: 'D1' });
   assert.equal(p.breakerTrips, 2);
+  p.waits.bank = 0;
   for (const c of Object.keys(NEEDED)) go('a', 'breaker', { code: c });
   assert.ok(allBreakers(p));
   assert.equal(go('a', 'breaker', { code: 'C4' }).out, true); // pull one back out
@@ -181,6 +184,8 @@ test('marking the square needs the chart on the table; wrong squares count', () 
   p.items.chartcase = 'table';
   assert.equal(go('a', 'fix', { square: 'D4' }).reason, 'wrong-square');
   assert.equal(p.fixTries, 1);
+  assert.equal(go('a', 'fix', { square: 'E4' }).reason, 'winnie-busy');
+  p.waits.square = 0;
   assert.equal(go('a', 'fix', { square: 'e4' }).fresh, true);
   p.breakers = p.breakers.filter((c) => c !== 'B9');
   assert.equal(go('a', 'mcp', { field: 'hdg', value: 144 }).reason, 'no-ap');
@@ -207,6 +212,8 @@ test('the flight bag: the registration backward', () => {
   at('a', FLIGHT_BAG);
   assert.equal(go('a', 'take', { item: 'approach' }).reason, 'locked');
   assert.equal(go('a', 'bagcode', { code: '428' }).reason, 'wrong-code');
+  assert.equal(go('a', 'bagcode', { code: '824' }).reason, 'bag-stuck');
+  p.waits.bag = 0;
   assert.equal(go('a', 'bagcode', { code: '824' }).fresh, true);
   assert.equal(go('a', 'take', { item: 'approach' }).ok, true);
   at('a', [-0.6, 2.9, -26.2]);

@@ -152,8 +152,15 @@ test('the silent manual: the wall order resolves to red, blue, green, yellow; a 
   skipTo(s.room, 'zeppelin');
   s.put('a', 0, 30);
   assert.equal(s.go('a', 'lever', { color: 'red' }).step, 1);
-  assert.equal(s.go('a', 'lever', { color: 'green' }).reason, 'pfft');
+  assert.equal(s.go('a', 'lever', { color: 'red' }).reason, 'lever-down');
+  assert.equal(s.go('a', 'lever', { color: 'green' }).step, 2); // nothing gives the wrong one away yet
+  s.go('a', 'lever', { color: 'blue' });
+  const wrong = s.go('a', 'lever', { color: 'yellow' });
+  assert.equal(wrong.reason, 'pfft');
+  assert.equal(wrong.changed, true);
   assert.deepEqual(s.p.levers, []);
+  assert.equal(s.go('a', 'lever', { color: 'red' }).reason, 'lever-jam');
+  s.p.leverJam = 0;
   s.put('b', 13, 3);
   assert.equal(s.go('b', 'lever', { color: 'red' }).reason, 'too-far');
   let r;

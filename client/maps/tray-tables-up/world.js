@@ -426,7 +426,8 @@ export function buildWorld() {
   for (const [x, z] of [[-0.2, 0.42], [0.2, 0.42], [-0.2, -0.42], [0.2, -0.42]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10), DARK); w.rotation.z = Math.PI / 2; w.position.set(x, 0.04, z * 0.85); cart.add(w); }
   m.brakePedal = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.06), new THREE.MeshStandardMaterial({ color: '#e0473a' }));
   m.brakePedal.position.set(0, 0.06, CART_HALF.z + 0.04); cart.add(m.brakePedal);
-  const cartBlock = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2, 1.0, CART_HALF.z * 2), invisible); cartBlock.position.y = 0.5; cartBlock.userData.collider = true; cart.add(cartBlock);
+  const cartBlock = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2, 1.0, CART_HALF.z * 2), invisible); cartBlock.position.y = 0.5; cartBlock.position.z = CART_STOPS[0].z; cartBlock.userData.collider = true; root.add(cartBlock); // solid at its stop, not on the way there
+  m.cartBlock = cartBlock;
   cart.position.set(0, 0, CART_STOPS[0].z);
   tag(cart, 'cart');
   m.cart = cart;

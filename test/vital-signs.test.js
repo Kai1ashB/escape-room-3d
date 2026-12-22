@@ -210,10 +210,13 @@ test('4 · the newborn tray: exactly the three right things', () => {
   const add = (k) => { assert.equal(go('a', 'take', { item: k }).ok, true); assert.equal(go('a', 'tray-add').ok, true); };
   add('vitk10'); add('agno1'); add('bags');
   assert.equal(go('a', 'seal').reason, 'tray-wrong');
+  assert.equal(go('a', 'seal').reason, 'tray-wait'); // no guessing one tray after another
+  p.trayWait = 0;
   assert.equal(go('a', 'take', { item: 'vitk10' }).ok, true);
   go('a', 'drop');
   add('vitk1'); add('kcl');
   assert.equal(go('a', 'seal').reason, 'tray-wrong');
+  p.trayWait = 0;
   go('a', 'take', { item: 'kcl' }); go('a', 'drop');
   assert.deepEqual(inTray(p).sort(), [...RIGHT_TRAY].sort());
   assert.deepEqual(go('a', 'seal'), { ok: true, fresh: true });

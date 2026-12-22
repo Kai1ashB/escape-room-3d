@@ -4,7 +4,7 @@
 | --- | --- |
 | **Look** | Art Deco Gilt (`design/style-explore/sheets/sheet-deco.png`): black lacquer and gold, marble chevron floors, sunburst panels, stepped gold moldings, ring-collared porcelain players, a gold-on-black page theme with Limelight headings |
 | **Players** | 3 to 6 (minimum 3) |
-| **Difficulty** | **7.5 / 10** |
+| **Difficulty** | **6.5 / 10** |
 | **Time** | about 50 minutes for a team that's good at escape rooms; 60 to 70 for first-timers |
 | **Status** | Approved (name, 3 to 6 players, twelve tricks). Being built. |
 
@@ -188,8 +188,9 @@ lift you ride up and down. It was dropped.
 | Dead Heat | cards (fingerprint cards); a 20th-century city; a lot of reading | Playing cards in a stacking rule, not fingerprint cards. London 1931 in the afternoon, not Bay City 1951 at night. No crime, no culprit, no report. Closest point: both are in a big 20th-century city building; the theater, the era, the time of day and the look are all different. |
 
 Player count and difficulty: 3 to 6 is a new range (Hollow Pine and Ink & Tide start at 3 but go
-to 8; Golden Hour, Player Two and Drawn In end at 6 but start at 2) and 7.5 is a new rating, between Player Two and Small Hours (7) and Golden Hour and
-Ink & Tide (8).
+to 8; Golden Hour, Player Two and Drawn In end at 6 but start at 2) and it's a 6.5 (rated 7.5 until the first playtest showed it was easier than that), between
+Dead Heat (6) and Player Two and Small Hours (7). Songlight (exactly 2 players)
+and Tray Tables Up (2 to 6), both built later, are 6.5s too.
 
 New to the game: a goal of getting out, a person as the timer, spoken clues in a code, a
 viewpoint puzzle in 3D, playing cards, a two-person swap, a theater, London, the 1930s.

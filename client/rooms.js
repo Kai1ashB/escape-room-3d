@@ -118,7 +118,15 @@ export function movePlayer(room, id, position, rotationY, crouching, { pitch, fl
 // and changes room.puzzle on success.
 export function interact(room, id, action, payload = {}, now = Date.now()) {
   if (!room.players.has(id)) return { ok: false, reason: 'not-in-room' };
-  return rulesOf(room).act(room, id, String(action), payload && typeof payload === 'object' ? payload : {}, now);
+  const details = payload && typeof payload === 'object' ? payload : {};
+  // names every object has ('constructor', '__proto__') would pass for a map's own things
+  if (Object.values(details).some((v) => (typeof v === 'string' || Array.isArray(v)) && v.toString() in Object.prototype)) return { ok: false, reason: 'no-such-thing' };
+  try {
+    return rulesOf(room).act(room, id, String(action), details, now);
+  } catch (err) { // one bad request mustn't stop the room for everybody
+    console.error(err);
+    return { ok: false, reason: 'error' };
+  }
 }
 
 export function snapshot(room) {
