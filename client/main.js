@@ -186,7 +186,9 @@ function mapRow(id) {
   row.append(name, look, meta);
   return row;
 }
-$('map-list').append(...MAP_IDS.map(mapRow));
+// The newest map is at the top of every list (the maps' own order is the order they were made in)
+const LISTED = [...MAP_IDS].reverse();
+$('map-list').append(...LISTED.map(mapRow));
 const mapRows = () => [...$('map-list').children];
 // A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
 // steps it down, to no less than 70%). Run again when the look or its fonts change.
@@ -245,11 +247,11 @@ $('map-list').addEventListener('click', (e) => {
   if (row && row.dataset.id !== lobbyMap) chooseMap(row.dataset.id);
 });
 $('map-list').addEventListener('keydown', (e) => {
-  const at = MAP_IDS.indexOf(lobbyMap);
-  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: MAP_IDS.length - 1 }[e.key];
+  const at = LISTED.indexOf(lobbyMap);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: LISTED.length - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();
-  chooseMap(MAP_IDS[Math.max(0, Math.min(MAP_IDS.length - 1, to))], { scroll: true });
+  chooseMap(LISTED[Math.max(0, Math.min(LISTED.length - 1, to))], { scroll: true });
 });
 
 // The lobby's backdrop: a picture of each map's opening view (client/public/lobby/<id>.webp,
@@ -946,7 +948,7 @@ $('restart-level').addEventListener('click', () => {
 });
 $('end-again').addEventListener('click', () => session?.send({ t: 'new-game' }));
 let nextMap = null, mapsFrom = 'pause'; // the map picked, and the screen Back returns to
-$('new-map-list').append(...MAP_IDS.map((id) => { const row = mapRow(id); row.tabIndex = 0; row.removeAttribute('role'); return row; }));
+$('new-map-list').append(...LISTED.map((id) => { const row = mapRow(id); row.tabIndex = 0; row.removeAttribute('role'); return row; }));
 function showNewMap() {
   const count = roomState?.players.length ?? 1;
   const hard = $('new-map-hard').checked;
@@ -1145,7 +1147,8 @@ function updateHud(now) {
 }
 
 showLobbyMap(); // the map behind the title screen
-$('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });
+// The list opens at its top, on the newest maps, unless the link asked for one map
+if (new URLSearchParams(location.search).has('map')) $('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });
 
 // ---------- Third-person view (third-person.js) ----------
 const thirdPerson = createThirdPerson(camera);

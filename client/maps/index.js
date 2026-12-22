@@ -21,7 +21,7 @@ import * as trayTablesUp from './tray-tables-up/rules.js';
 import * as aisleNine from './aisle-nine/rules.js';
 import * as guestStar from './guest-star/rules.js';
 
-// The lobby lists them in this order: the Practice Room first, then the maps.
+// In the order they were made; the lobby lists them the other way round, newest first (main.js).
 export const MAPS = Object.freeze({
   practice,
   'golden-hour': goldenHour,
