@@ -196,6 +196,8 @@ export function buildWorld() {
   const box = (min, max, color, { collider = true, parent = root, shadow = true } = {}) => add(boxBetween(min, max, typeof color === 'string' ? paper(color) : color, { collider, shadow }), parent);
   const deco = (min, max, color, opts = {}) => box(min, max, color, { ...opts, collider: false });
   const blocker = (min, max) => add(boxBetween(min, max, HIDDEN, { collider: true, shadow: false }));
+  // solid, but unseen and never in the crosshair's way
+  const stop = (min, max) => { const o = blocker(min, max); o.raycast = () => {}; return o; };
   const FACE = { s: [0, 0, 0], n: [0, Math.PI, 0], e: [0, Math.PI / 2, 0], w: [0, -Math.PI / 2, 0], up: [-Math.PI / 2, 0, 0] };
   const place = (o, pos, face = 's', parent = root) => { o.position.set(...pos); o.rotation.set(...(Array.isArray(face) ? face : FACE[face])); return add(o, parent); };
   const cut = (shp, color, pos, face = 's', { depth = 0.025, parent = root, emissive } = {}) => {
@@ -220,7 +222,7 @@ export function buildWorld() {
   box([-7.2, -0.2, 2], [7.2, 0, 8.2], '#c4e0a4'); // the meadow page
   box([-7.2, -0.2, -4], [7.2, 0, 2], COL.cream); // the village page
   // the gutter: a crease down the middle of every page
-  for (const [z0, z1] of [[2, 8], [-4, 2]]) deco([-0.015, 0, z0], [0.015, 0.004, z1], '#e3d2b6', { shadow: false });
+  for (const [z0, z1] of [[2, 8], [-4, 2]]) deco([-0.015, 0, z0], [0.015, 0.014, z1], '#e3d2b6', { shadow: false });
   // village cobbles: soft rounded paper stones
   {
     const g = new THREE.CircleGeometry(0.16, 10);
@@ -230,7 +232,7 @@ export function buildWorld() {
     const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
     for (let i = 0; i < 140; i++) {
       const x = -6.5 + rnd() * 13, z = -1.9 + rnd() * 3.7;
-      mtx.compose(new THREE.Vector3(x, 0.003, z), q, new THREE.Vector3(1 + rnd() * 0.6, 1, 1));
+      mtx.compose(new THREE.Vector3(x, 0.003 + i * 0.00004, z), q, new THREE.Vector3(1 + rnd() * 0.6, 1, 1));
       stones.setMatrixAt(i, mtx);
     }
     stones.receiveShadow = true;
@@ -302,13 +304,21 @@ export function buildWorld() {
     leaf.children.forEach((c) => { if (c.isMesh && c !== m.lockStamp && c !== m.keyhole) same(c, m.keyhole); });
     touch(m.lockStamp, 'stamp', { stamp: 1 });
   }
+  // the leaf's own solid box, for when it stands open
+  m.gateLeaf = boxBetween([0, 0.1, -0.05], [1.28, 1.9, 0.05], HIDDEN, { collider: false, shadow: false });
+  m.gateLeaf.raycast = () => {};
+  m.gatePivot.add(m.gateLeaf);
   m.gateBlock = blocker([GATE.x0, 0, 1.9], [GATE.x1, 2.4, 2.1]);
   anchor('gate-lock', [GATE.x0 + 1.15, 1.02, 1.9], [Math.PI / 2, 0, 0]);
 
   // The bookworm's note on a little stand where you arrive
   deco([-1.55, 0, 6.05], [-1.45, 1.0, 6.15], COL.wood);
   const letter = sheet(0.72, 0.95, [-1.5, 1.38, 6.15], [-0.25, 0, 0], drawLetter, { ppm: 700 });
+  // pictures only show from the front: a sheet of card behind each one, so none vanish from the back
+  const backing = (o, w, h, color = '#d9c4a2') => shade(place(new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, 0.014), paper(color)), [0, 0, -0.013], 's', o));
+  backing(letter, 0.72, 0.95);
   touch(letter, 'letter');
+  stop([-1.8, 0, 6.03], [-1.2, 1.8, 6.24]);
   // the printed page, stood up on the west side of the meadow
   deco([-6.95, 0, 3.0], [-6.85, 2.9, 6.4], COL.cream);
   m.page1 = sheet(3.2, 2.6, [-6.84, 1.55, 4.7], 'e', (g, w, h) => drawPage(g, w, h, STORY.page1, { number: 1 }), { ppm: 260 });
@@ -343,6 +353,11 @@ export function buildWorld() {
     inside.visible = false; // only once the flap lifts
     if (flat) g.rotation.set(-Math.PI / 2, 0, 0);
   }
+  // the standing flaps' cards are solid (the creature under each stays put when its flap lifts)
+  stop([-5.26, 0, 6.36], [-5.14, 0.78, 7.44]);
+  stop([-4.03, 0, 3.05], [-3.17, 0.6, 3.17]);
+  stop([5.84, 0, 2.86], [5.96, 0.78, 3.94]);
+  for (const k of [-1, 0, 1]) stop([-5.4 + k * 0.28 - 0.15, 0, 2.7 - k * 0.28 - 0.15], [-5.4 + k * 0.28 + 0.15, 0.48, 2.7 - k * 0.28 + 0.15]);
   // the pond and its lily pads
   {
     const pond = shade(place(new THREE.Mesh(new THREE.CircleGeometry(1.35, 40), paper(COL.pond)), [3.6, 0.012, 5.3], 'up'));
@@ -428,8 +443,10 @@ export function buildWorld() {
     const board = (x, draw, id, w = 1.3, h = 1.5) => {
       deco([x - 0.05, 0, 0.18], [x + 0.05, 2.2, 0.26], COL.wood);
       const s = sheet(w, h, [x, 1.4, 0.28], 's', draw, { ppm: 360 });
+      backing(s, w, h);
       touch(s, id);
       deco([x - w / 2 - 0.04, 2.15, 0.22], [x + w / 2 + 0.04, 2.25, 0.32], COL.roof);
+      stop([x - w / 2, 0, 0.19], [x + w / 2, 2.25, 0.31]);
       return s;
     };
     m.news = board(-2.3, drawNews, 'news', 1.45, 1.6);
@@ -439,6 +456,7 @@ export function buildWorld() {
     deco([-0.95, 0, 0.55], [-0.88, 1.3, 0.62], COL.wood);
     const bag = shade(place(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.42, 14), paper('#b3483c')), [-0.92, 0.95, 0.78]));
     touch(bag, 'post-bag');
+    stop([-1.1, 0, 0.55], [-0.74, 1.18, 0.97]);
     const flapTop = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.02, 0.3), paper('#8f3a30')), [-0.92, 1.17, 0.78]));
     same(flapTop, bag);
     const bagLabel = sheet(0.34, 0.1, [-0.92, 0.95, 0.985], 's', (g, w, h) => drawLabel(g, w, h, 'POST', { color: '#fff8ec', size: h * 0.7 }), { ppm: 600, transparent: true });
@@ -458,6 +476,7 @@ export function buildWorld() {
     const gableShape = new THREE.Shape(); gableShape.moveTo(-w / 2, 0); gableShape.lineTo(0, roofH); gableShape.lineTo(w / 2, 0); gableShape.closePath();
     const gable = new THREE.ExtrudeGeometry(gableShape, { depth: z1 - z0, bevelEnabled: false });
     shade(place(new THREE.Mesh(gable, paper(wallCol)), [x, wallH, z0], 's'));
+    stop([x - w / 2, wallH, z0], [x + w / 2, wallH + 1, z1]);
     const X = w / 2 + over, yE = -roofH * over / (w / 2); // the eaves, below the top of the wall
     const sheetShape = new THREE.Shape();
     sheetShape.moveTo(-X, yE); sheetShape.lineTo(0, roofH); sheetShape.lineTo(X, yE);
@@ -504,6 +523,7 @@ export function buildWorld() {
     deco([lx - 0.03, 0, lz - 0.03], [lx + 0.03, 1.0, lz + 0.03], COL.wood);
     const lb = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.36), paper(house.doorColor)), [lx, 1.12, lz]));
     touch(lb, 'letterbox', { house: house.n });
+    stop([lx - 0.12, 0, lz - 0.17], [lx + 0.12, 1.24, lz + 0.17]);
     const slot = place(new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.025), paper(COL.ink)), [lx, 1.16, lz + 0.182]);
     same(slot, lb);
     const flag = new THREE.Group();
@@ -527,7 +547,7 @@ export function buildWorld() {
   // the washing line, with two birds that sit on it (not on a roof)
   {
     const LZ = 1.45;
-    for (const x of [-6.3, -4.9]) deco([x - 0.03, 0, LZ - 0.03], [x + 0.03, 2.1, LZ + 0.03], COL.wood);
+    for (const x of [-6.3, -4.9]) box([x - 0.03, 0, LZ - 0.03], [x + 0.03, 2.1, LZ + 0.03], COL.wood);
     const rope = add(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.4, 4), paper(COL.page)));
     rope.position.set(-5.6, 2.02, LZ); rope.rotation.z = Math.PI / 2;
     for (const [x, c] of [[-6.0, COL.peach], [-5.5, COL.mint], [-5.15, COL.butter]]) shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.01), paper(c)), [x, 1.84, LZ]));
@@ -546,9 +566,9 @@ export function buildWorld() {
     box([cx + 0.45, 0, z1 - 0.12], [x1 - 0.12, h, z1], col);
     box([cx - 0.45, 1.9, z1 - 0.12], [cx + 0.45, h, z1], col);
     // the pointed roof: a whole folded prism over the tower (front to back), with a trim on its front
-    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), COL.roof, [cx, h, (z0 + z1) / 2], 's', { depth: z1 - z0 + 0.1 });
-    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), '#a9533f', [cx, h, z1 + 0.066], 's', { depth: 0.03 }).scale.set(1.01, 1.01, 1);
-    box([x0 - 0.05, h, z0 - 0.05], [x1 + 0.05, h + 0.06, z1 + 0.05], COL.roof, { collider: false });
+    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), COL.roof, [cx, h + 0.02, (z0 + z1) / 2], 's', { depth: z1 - z0 + 0.1 });
+    cut(SHAPES.roof(x1 - x0, 1.0, 0.1), '#a9533f', [cx, h + 0.02, z1 + 0.066], 's', { depth: 0.03 }).scale.set(1.01, 1.01, 1);
+    box([x0 - 0.05, h, z0 - 0.04], [x1 + 0.05, h + 0.06, z1 + 0.04], COL.roof, { collider: false });
     // the stars: four through the front, two through the west side, glowing from inside
     const starAt = (pos, face) => cut(SHAPES.star(0.09), '#fff1b8', pos, face, { depth: 0.005, emissive: '#ffd166' });
     const front = z1 + 0.012;
@@ -563,6 +583,7 @@ export function buildWorld() {
     m.towerDoor.position.set(cx - 0.45, 0, z1 - 0.06);
     const door = shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.9, 0.05), paper('#b86450')), [0.45, 0.95, 0], 's', m.towerDoor));
     touch(door, 'tower-door');
+    m.towerLeaf = door;
     m.towerBlock = blocker([cx - 0.45, 0, z1 - 0.12], [cx + 0.45, 1.9, z1]);
     // inside: a shelf with what Hoot left, and the last gold stamp
     box([x0 + 0.12, 1.0, z0 + 0.12], [x1 - 0.12, 1.05, z0 + 0.6], COL.wood);
@@ -589,6 +610,9 @@ export function buildWorld() {
       m.steps.push(step);
     }
     m.stairTag = sheet(0.9, 0.22, [x1 + 0.01, 0.5, zBottom - 0.6], 'e', (g, w, h) => drawLabel(g, w, h, 'POP-UP STAIR · folded', { color: PAL.ink, size: h * 0.55 }), { ppm: 400, transparent: true });
+    // the label stands on two little posts
+    backing(m.stairTag, 0.9, 0.2);
+    for (const s of [-1, 1]) shade(place(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.014), paper(COL.wood)), [s * 0.36, -0.29, -0.028], 's', m.stairTag));
     touch(m.stairFlat, 'stair');
   }
   worm([4.9, 0, 0.9], -0.5);
@@ -635,14 +659,18 @@ export function buildWorld() {
     // the last page on its lectern
     box([3.55, Y, -6.05], [4.05, Y + 1.0, -5.65], COL.wood);
     m.lastPage = sheet(0.9, 0.66, [3.8, Y + 1.28, -5.82], [-0.5, 0, 0], (g, w, h, o = {}) => drawLastPage(g, w, h, o), { ppm: 600 });
+    backing(m.lastPage, 0.9, 0.66);
+    stop([3.4, Y, -6.05], [4.2, Y + 1.5, -5.66]);
     touch(m.lastPage, 'last-page');
     // the fox's den: a paper burrow in a mound
     cut(SHAPES.hill(1.8, 1.0), COL.mintDark, [-4.6, Y, -7.0], 's', { depth: 0.6 });
+    stop([-5.25, Y, -7.3], [-3.95, Y + 0.75, -6.71]);
     const hole = shade(place(new THREE.Mesh(new THREE.CircleGeometry(0.32, 20, 0, Math.PI), paper('#3b2c25')), [-4.6, Y + 0.01, -6.69]));
     touch(hole, 'den');
     // a tree, and little paper lamps along the edge of the hill
     cut(SHAPES.bush(1.4, 1.3), COL.hill, [5.6, Y + 1.3, -7.4], 's', { depth: 0.04 });
-    box([5.55, Y, -7.45], [5.65, Y + 1.4, -7.35], COL.brown, { collider: false });
+    box([5.55, Y, -7.45], [5.65, Y + 1.4, -7.35], COL.brown);
+    stop([5.0, Y + 1.35, -7.45], [6.2, Y + 2.4, -7.33]);
     for (const x of [-5.8, -3, 0.2, 3.2, 5.8]) {
       const lamp = cut(new THREE.Shape().absarc(0, 0, 0.1, 0, Math.PI * 2, false), '#ffe1a8', [x, Y + 0.5, -4.15], 's', { depth: 0.12, emissive: '#ffb347' });
       m.lamps.push(lamp);
@@ -650,7 +678,7 @@ export function buildWorld() {
     }
     worm([-5.6, Y, -5.0], 0.8);
     // a rail along the hill's edge so nobody walks off by accident (open at the stair)
-    blocker([STAIR.x1, Y, -4.02], [7, Y + 1.0, -3.98]);
+    blocker([STAIR.x1, Y, -4.02], [7, Y + 3.0, -3.98]).raycast = () => {}; // too high to jump: over it lie the roofs
   }
 
   // ---------- The fox ----------
@@ -673,6 +701,9 @@ export function buildWorld() {
       body.add(eye);
     }
     m.foxBody = body;
+    m.foxSolid = boxBetween([-0.42, 0, -0.07], [0.42, 0.8, 0.07], HIDDEN, { collider: false, shadow: false });
+    m.foxSolid.raycast = () => {};
+    m.fox.add(m.foxSolid);
     touch(body, 'fox');
   }
 
@@ -691,7 +722,7 @@ export function makeItem(id, { key = 1 } = {}) {
   switch (id) {
     case 'scissors':
       for (const s of [-1, 1]) {
-        part(new THREE.BoxGeometry(0.16, 0.006, 0.018), COL.silver, [0.03, 0.006, 0], [0, s * 0.18, 0]);
+        part(new THREE.BoxGeometry(0.16, 0.006, 0.018), COL.silver, [0.03, 0.007 + s * 0.0035, 0], [0, s * 0.18, 0]);
         part(new THREE.TorusGeometry(0.03, 0.008, 6, 14), COL.coral, [-0.09, 0.008, s * 0.03], [Math.PI / 2, 0, 0]);
       }
       break;
@@ -705,19 +736,19 @@ export function makeItem(id, { key = 1 } = {}) {
       const seal = { 'letter-thimble': COL.coral, 'letter-bramble': COL.butter, 'letter-hoot': '#5b8fc9', 'letter-wick': COL.mintDark }[id];
       part(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), seal, [0, 0.011, 0.02]);
       const to = { 'letter-thimble': 'Miss Thimble', 'letter-bramble': 'Mrs. Bramble', 'letter-hoot': 'Prof. Hoot', 'letter-wick': 'Mr. Wick' }[id];
-      face(0.2, 0.06, (gg, w, h) => drawLabel(gg, w, h, to, { color: PAL.ink, size: h * 0.6 }), [0, 0.0095, -0.035], undefined, 800);
+      face(0.2, 0.06, (gg, w, h) => drawLabel(gg, w, h, to, { color: PAL.ink, size: h * 0.6 }), [0, 0.0125, -0.035], undefined, 800);
       break;
     }
     case 'hoot-reply':
-      face(0.21, 0.27, drawReply, [0, 0.006, 0], undefined, 700);
+      face(0.21, 0.27, drawReply, [0, 0.009, 0], undefined, 700);
       part(new THREE.BoxGeometry(0.22, 0.004, 0.28), '#f3ead9', [0, 0.002, 0]);
       break;
     case 'moon-paper':
-      face(0.24, 0.24, drawMoonPaper, [0, 0.005, 0], undefined, 500);
+      face(0.24, 0.24, drawMoonPaper, [0, 0.009, 0], undefined, 500);
       part(new THREE.BoxGeometry(0.25, 0.004, 0.25), COL.silver, [0, 0.002, 0]);
       break;
     case 'diagram':
-      face(0.24, 0.32, drawDiagram, [0, 0.005, 0], undefined, 600);
+      face(0.24, 0.32, drawDiagram, [0, 0.009, 0], undefined, 600);
       part(new THREE.BoxGeometry(0.25, 0.004, 0.33), COL.page, [0, 0.002, 0]);
       break;
     case 'moon': {

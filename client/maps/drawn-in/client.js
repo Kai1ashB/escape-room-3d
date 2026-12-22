@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { buildWorld, makeItem, LANTERN, PEGS, RACK, gearRadius } from './world.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import { drawPlan, drawElevation, drawOverlay, drawTitleBlock, drawTicket } from './textures.js';
 import {
   ITEMS, STORY, NOTES, FEATURES, MODEL_SCALE, PLAN_SCALE, GEAR_RACK, HOLD_SECONDS, CLOCK_MINUTES,
@@ -276,6 +277,12 @@ export function createMap(ctx) {
     if (flicker.stair > 0) { flicker.stair -= dt; m.stairDash.visible = !p.stair && Math.sin(t * 40) > 0; if (flicker.stair <= 0) m.stairDash.visible = stairShown < m.steps.length; }
     m.chestDrawer.position.x = damp(m.chestDrawer.position.x, p.chest ? 0.5 : 0, 3, dt);
     m.cabinetDoor.rotation.y = damp(m.cabinetDoor.rotation.y, p.clockwork ? -1.9 : 0, 2, dt);
+    // what has swung or slid open turns solid where it stops
+    const rest = [];
+    for (const id of ['a', 'b']) { const v = m[`door-${id}`].pivot; if (p.doors[id] && Math.abs(v.rotation.y - v.userData.open) < 0.02) rest.push(v.children[0]); }
+    if (p.chest && m.chestDrawer.position.x > 0.495) rest.push(m.chestDrawer.children[0]);
+    if (p.clockwork && m.cabinetDoor.rotation.y < -1.88) rest.push(m.cabinetDoor.children[0]);
+    softSolids(rest, () => ctx.emit?.('colliders-changed'));
     // The stair inks itself one step at a time, from the bottom up
     if (p.stair && stairShown < m.steps.length && (stairTimer += dt) > 0.09) {
       stairTimer = 0;

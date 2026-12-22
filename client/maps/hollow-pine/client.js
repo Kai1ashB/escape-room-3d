@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { buildWorld, makeItem, HOIST, PANS as PAN_SPOTS, VISTA } from './world.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import {
   drawCodeCard, drawTimetable, drawTrailMap, drawChalkboard, drawShoeBoard, drawStudBook, drawLedger, drawTape, drawNote,
   drawAgnesNote, COACH_PATH, flashes, PAL,
@@ -334,6 +335,10 @@ export function createMap(ctx) {
     // Doors swing
     for (const [room, d] of Object.entries(m.doors)) d.pivot.rotation.y = damp(d.pivot.rotation.y, doorOpen(p, room) ? d.swing * 1.7 : 0, p.gaveWay ? 6 : 2, dt);
     m.towerDoor.pivot.rotation.y = damp(m.towerDoor.pivot.rotation.y, p.tower ? 1.7 : 0, 1.2, dt);
+    // an open door is solid once it has stopped (and nobody here is standing in it)
+    const stopped = [...Object.entries(m.doors).map(([room, d]) => [d, doorOpen(p, room)]), [m.towerDoor, p.tower]]
+      .filter(([d, open]) => open && Math.abs(d.pivot.rotation.y) > 1.68).map(([d]) => d.leaf);
+    softSolids(stopped, () => ctx.emit?.('colliders-changed'));
     // The forge: bellows pumping, fire, the iron glowing when it's hot
     const pumping = p.forge && p.holds.bellows;
     const squeeze = pumping ? (Math.sin(t * 4) * 0.5 + 0.5) : 0;

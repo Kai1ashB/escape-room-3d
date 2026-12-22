@@ -63,7 +63,7 @@ export function buildWorld() {
     rope: std('#c9a86a'),
     clay: std('#b5603a', { roughness: 0.8 }),
     turq: new THREE.MeshStandardMaterial({ color: TURQ, emissive: TURQ, emissiveIntensity: 0.15, roughness: 0.4 }),
-    water: new THREE.MeshStandardMaterial({ map: canvasTexture(256, 256, (c, w, h) => drawWater(c, w, h)), transparent: true, opacity: 0.85, roughness: 0.15, metalness: 0.1 }),
+    water: new THREE.MeshStandardMaterial({ map: canvasTexture(256, 256, (c, w, h) => drawWater(c, w, h)), transparent: true, opacity: 0.85, roughness: 0.35 }),
     riverbed: std('#8a7a55', { roughness: 1 }),
     dark: std('#3a2c1e', { roughness: 1 }),
     fur: std('#7a4e2e', { roughness: 1 }),
@@ -165,8 +165,8 @@ export function buildWorld() {
     // muddy banks and reeds
     for (const z of [z0 - 0.35, z1 + 0.35]) deco([x0 - 20, 0, z - 0.3], [x1 + 20, 0.04, z + 0.3], std('#9c8358'), false);
     // stepping stones (low enough to walk on)
-    for (const [x, z] of [[0.2, 26.3], [-0.4, 27.0], [0.3, 27.7], [-0.2, 28.4], [0.4, 29.0]]) {
-      const s = at(new THREE.CylinderGeometry(0.45, 0.55, 0.2, 10), M.stoneDark, [x, 0.1, z]);
+    for (const [x, z, lift] of [[0.2, 26.3, 0], [-0.4, 27.0, 0.012], [0.3, 27.7, 0.004], [-0.2, 28.4, 0.016], [0.4, 29.0, 0.008]]) {
+      const s = at(new THREE.CylinderGeometry(0.45, 0.55, 0.2, 10), M.stoneDark, [x, 0.09 + lift, z]);
       s.userData.collider = true;
     }
     for (let i = 0; i < 40; i++) {
@@ -241,7 +241,7 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.24, 0.15, 0.13), std('#2a2a2a', { roughness: 0.5 }), [0, 1.32, 0], null, tri);
     at(new THREE.BoxGeometry(0.08, 0.05, 0.08), std('#2a2a2a', { roughness: 0.5 }), [-0.06, 1.42, 0.01], null, tri); // the viewfinder
     at(new THREE.CylinderGeometry(0.05, 0.055, 0.1, 16), std('#111', { roughness: 0.4 }), [0, 1.32, -0.11], [Math.PI / 2, 0, 0], tri);
-    at(new THREE.CircleGeometry(0.04, 16), std('#5a7fa8', { roughness: 0.15, metalness: 0.4 }), [0, 1.32, -0.161], [0, Math.PI, 0], tri);
+    at(new THREE.CircleGeometry(0.04, 16), std('#5a7fa8', { roughness: 0.35 }), [0, 1.32, -0.161], [0, Math.PI, 0], tri);
     at(new THREE.BoxGeometry(0.05, 0.02, 0.03), std('#c8552f'), [0.08, 1.405, 0], null, tri); // the shutter button
     add(tri);
     tag(tri, 'camera');
@@ -250,7 +250,23 @@ export function buildWorld() {
     const paint = std('#5f7f45', { roughness: 0.6 });
     at(new THREE.BoxGeometry(1.7, 0.7, 3.4), paint, [0, 0.75, 0], null, jeep);
     at(new THREE.BoxGeometry(1.6, 0.75, 1.8), std('#c9b98a', { roughness: 1 }), [0, 1.45, 0.5], null, jeep);
-    at(new THREE.BoxGeometry(1.5, 0.5, 0.05), std('#bfe4ff', { roughness: 0.1, metalness: 0.3 }), [0, 1.35, -0.42], [0.2, 0, 0], jeep);
+    const glass = std('#7fb0cc', { roughness: 0.4 }), trim = std('#3f5a30', { roughness: 0.7 }), chrome = std('#8f938f', { roughness: 0.55 });
+    at(new THREE.BoxGeometry(1.5, 0.5, 0.05), glass, [0, 1.35, -0.42], [0.2, 0, 0], jeep);
+    for (const sx of [-0.78, 0, 0.78]) at(new THREE.BoxGeometry(0.06, 0.56, 0.07), trim, [sx, 1.35, -0.425], [0.2, 0, 0], jeep); // the windshield's frame
+    at(new THREE.BoxGeometry(1.62, 0.06, 0.07), trim, [0, 1.62, -0.37], [0.2, 0, 0], jeep);
+    // windows in the canvas, the doors' lines, handles and mirrors
+    for (const sx of [-1, 1]) {
+      for (const [z, w] of [[-0.02, 0.6], [0.85, 0.75]]) at(new THREE.BoxGeometry(0.02, 0.4, w), glass, [sx * 0.8, 1.5, z], null, jeep);
+      for (const z of [-0.42, 0.42]) at(new THREE.BoxGeometry(0.02, 0.6, 0.025), trim, [sx * 0.852, 0.76, z], null, jeep);
+      at(new THREE.BoxGeometry(0.03, 0.03, 0.14), chrome, [sx * 0.865, 0.95, 0.28], null, jeep);
+      at(new THREE.BoxGeometry(0.14, 0.12, 0.03), trim, [sx * 0.95, 1.2, -0.55], null, jeep);
+      for (const sz of [-1.1, 1.1]) {
+        at(new THREE.BoxGeometry(0.34, 0.07, 1.0), trim, [sx * 0.86, 0.84, sz], null, jeep); // a mudguard
+        at(new THREE.CylinderGeometry(0.16, 0.16, 0.3, 12), chrome, [sx * 0.87, 0.38, sz], [0, 0, Math.PI / 2], jeep); // a hub
+      }
+    }
+    for (const sz of [-1.78, 1.78]) at(new THREE.BoxGeometry(1.75, 0.14, 0.12), chrome, [0, 0.48, sz], null, jeep); // bumpers
+    for (let k = -3; k <= 3; k++) at(new THREE.BoxGeometry(0.035, 0.24, 0.02), trim, [k * 0.09, 0.85, -1.705], null, jeep); // the grille
     for (const sx of [-0.85, 0.85]) for (const sz of [-1.1, 1.1]) at(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 16), std('#222'), [sx, 0.38, sz], [0, 0, Math.PI / 2], jeep);
     for (const sx of [-0.5, 0.5]) at(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 12), std('#fff6c8', { emissive: '#fff6c8', emissiveIntensity: 0.3 }), [sx, 0.85, -1.72], [Math.PI / 2, 0, 0], jeep);
     at(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), std('#222'), [0, 1.0, 1.82], [Math.PI / 2, 0, 0], jeep);
@@ -258,17 +274,18 @@ export function buildWorld() {
     box([-8.3, 0, 31.6], [-6.1, 1.5, 35.2], M.invisible, { shadow: false });
     tag(jeep, 'jeep');
     // the jungle's edge round the ford: invisible fences behind bushes
-    invisibleWall([-14.5, 0, 22], [-14, 4, 38.5]);
-    invisibleWall([14, 0, 22], [14.5, 4, 38.5]);
-    invisibleWall([-14.5, 0, 38], [14.5, 4, 38.5]);
-    invisibleWall([-14.5, 0, 21.8], [-8, 4, 22.2]);
-    invisibleWall([8, 0, 21.8], [14.5, 4, 22.2]);
+    // (they stand on the clearing's side of the leaves, so nobody walks into a bush)
+    invisibleWall([-14.5, 0, 22], [-13.3, 4, 38.5]);
+    invisibleWall([13.3, 0, 22], [14.5, 4, 38.5]);
+    invisibleWall([-14.5, 0, 37.5], [14.5, 4, 38.5]);
+    invisibleWall([-14.5, 0, 21.8], [-8, 4, 23.8]);
+    invisibleWall([8, 0, 21.8], [14.5, 4, 23.8]);
     for (let i = 0; i < 36; i++) {
       const side = i % 3, u = R();
-      const [x, z] = side === 0 ? [-14.6 - R() * 2, 22 + u * 16] : side === 1 ? [14.6 + R() * 2, 22 + u * 16] : [-14 + u * 28, 38.6 + R() * 2];
+      const [x, z] = side === 0 ? [-15 - R() * 2, 22 + u * 16] : side === 1 ? [15 + R() * 2, 22 + u * 16] : [-14 + u * 28, 39.1 + R() * 2];
       bush(x, z, 0.8 + R() * 0.8);
     }
-    for (let i = 0; i < 12; i++) { bush(-14 + R() * 6, 22.3 + R() * 0.8, 0.6 + R() * 0.4); bush(8 + R() * 6, 22.3 + R() * 0.8, 0.6 + R() * 0.4); }
+    for (let i = 0; i < 12; i++) { bush(-14 + R() * 5.4, 22.4 + R() * 0.5, 0.6 + R() * 0.4); bush(8.6 + R() * 5.4, 22.4 + R() * 0.5, 0.6 + R() * 0.4); }
   }
 
   // ----- The courtyard -----
@@ -304,7 +321,7 @@ export function buildWorld() {
       m.gateDoors.push(d);
     }
     // the lintel and its three baskets (no numbers)
-    box([-2.2, 3.2, z - 0.3], [2.2, 4.1, z + 0.3], M.stone);
+    box([-2.2, 3.19, z - 0.3], [2.2, 4.1, z + 0.3], M.stone);
     m.lintel = pic(4.0, 0.82, (c, w, h) => drawLintel(c, w, h, GATE), [0, 3.65, z + 0.31], 0, 1200);
     tag(m.lintel, 'lintel');
     // the dial plate beside the gate (courtyard side)
@@ -438,6 +455,7 @@ export function buildWorld() {
     wall('z', Tw.x0, Tw.z0, Tw.z1, 7.2);
     wall('x', Tw.z0, Tw.x0, Tw.x1, 7.2);
     wall('x', Tw.z1, Tw.x0, Tw.x1, 7.2);
+    invisibleWall([-10.25, 4.9, -5.25], [-9.75, 9, 5.25]); // nobody climbs from the balcony onto the Hall's roof
     for (const s of STEPS) {
       const b = box([s.x0, 0, s.z0], [s.x1, s.top, s.z1], withRepeat(M.ashlar, Math.max(0.4, (s.x1 - s.x0) / 3), Math.max(0.3, s.top / 3)));
       b.userData.step = true;
@@ -541,12 +559,14 @@ export function buildWorld() {
     // never cuts through the stone; its water is a group of pieces shown or hidden together.
     const groundAt = (z) => (z < -20 ? 1.2 : z < -19.4 ? 0.9 : z < -14 ? 0.6 : z < -13.4 ? 0.3 : 0);
     const EDGES = [-20, -19.4, -14, -13.4];
+    let lift = 0; // each channel a hair higher than the last: where two meet, their stones never share a plane
     const channel = (from, to) => {
+      lift += 0.004;
       const [x0, z0] = NODES[from], [x1, z1] = NODES[to];
       const y0 = from === 'spring' ? springY : nodeY(from);
       const L = Math.hypot(x1 - x0, z1 - z0);
       const g = new THREE.Group();
-      g.position.set(x0, y0, z0);
+      g.position.set(x0, y0 + lift, z0);
       g.rotation.y = Math.atan2(x1 - x0, z1 - z0);
       const zAt = (t) => z0 + ((z1 - z0) * t) / L;
       const cuts = [0];
@@ -577,8 +597,8 @@ export function buildWorld() {
     const nodeStone = (n, r = 0.45) => {
       const [x, z] = NODES[n];
       const y = nodeY(n);
-      at(new THREE.CylinderGeometry(r, r + 0.05, 0.2, 14), M.stoneDark, [x, y + 0.1, z]);
-      const pool = at(new THREE.CylinderGeometry(r - 0.08, r - 0.08, 0.02, 14), M.water, [x, y + 0.19, z]);
+      at(new THREE.CylinderGeometry(r, r + 0.05, 0.24, 14), M.stoneDark, [x, y + 0.12, z]);
+      const pool = at(new THREE.CylinderGeometry(r - 0.08, r - 0.08, 0.02, 14), M.water, [x, y + 0.236, z]);
       pool.visible = false; pool.castShadow = false;
       return pool;
     };
@@ -587,7 +607,7 @@ export function buildWorld() {
     // the hand number on each fork stone (1 to 4)
     ['F1', 'F2', 'F3', 'F4'].forEach((n, i) => {
       const [x, z] = NODES[n];
-      const s = pic(0.5, 0.5, (c, w, h) => { drawStone(c, w, h, '#d9bd8e', 110 + i); drawHand(c, w / 2, h / 2, w * 0.7, i + 1); }, [x, nodeY(n) + 0.205, z], 0, 128);
+      const s = pic(0.5, 0.5, (c, w, h) => { drawStone(c, w, h, '#d9bd8e', 110 + i); drawHand(c, w / 2, h / 2, w * 0.7, i + 1); }, [x, nodeY(n) + 0.252, z], 0, 128);
       s.rotation.x = -Math.PI / 2;
     });
     m.channels.a = channel('spring', 'F1');
@@ -598,7 +618,7 @@ export function buildWorld() {
       const { g: grp } = m.channels[g];
       const gate = new THREE.Group(); gate.position.set(0, grp.userData.groundAt(0.8), 0.8); grp.add(gate);
       for (const sx of [-0.32, 0.32]) at(new THREE.BoxGeometry(0.1, 0.7, 0.14), M.stone, [sx, 0.35, 0], null, gate);
-      at(new THREE.BoxGeometry(0.74, 0.1, 0.14), M.stone, [0, 0.72, 0], null, gate);
+      at(new THREE.BoxGeometry(0.76, 0.1, 0.16), M.stone, [0, 0.72, 0], null, gate);
       const board = at(new THREE.BoxGeometry(0.52, 0.3, 0.05), M.wood, [0, 0.2, 0], null, gate);
       const handle = at(new THREE.BoxGeometry(0.06, 0.25, 0.04), M.woodDark, [0, 0.42, 0], null, board.parent);
       m.sluices[g] = { board, handle };
@@ -612,10 +632,10 @@ export function buildWorld() {
     for (const b of ['W', 'X', 'Y', 'Z']) {
       const [x, z] = NODES[b];
       const g = new THREE.Group(); g.position.set(x, 0, z);
-      for (const [dx, dz, w, d] of [[0, -0.85, 1.8, 0.1], [0, 0.85, 1.8, 0.1], [-0.85, 0, 0.1, 1.8], [0.85, 0, 0.1, 1.8]]) at(new THREE.BoxGeometry(w, 0.6, d), M.stone, [dx, 0.3, dz], null, g);
+      for (const [dx, dz, w, d] of [[0, -0.85, 1.8, 0.1], [0, 0.85, 1.8, 0.1], [-0.85, 0, 0.1, 1.6], [0.85, 0, 0.1, 1.6]]) at(new THREE.BoxGeometry(w, 0.6, d), M.stone, [dx, 0.3, dz], null, g);
       at(new THREE.BoxGeometry(1.6, 0.04, 1.6), M.stoneDark, [0, 0.02, 0], null, g);
-      const water = at(new THREE.BoxGeometry(1.6, 1, 1.6), M.water, [0, 0, 0], null, g);
-      water.castShadow = false; water.scale.y = 0.001; water.position.y = 0.04;
+      const water = at(new THREE.BoxGeometry(1.59, 1, 1.59), M.water, [0, 0, 0], null, g);
+      water.castShadow = false; water.scale.y = 0.001; water.position.y = 0.046;
       const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshStandardMaterial({ map: tex(256, 142, (c, w, h) => drawMark(c, w, h, JARS[b])), roughness: 0.85 }));
       mark.position.set(0, 0.3, 0.91); g.add(mark);
       // a carved animal on the rim, for the basin's name
@@ -795,7 +815,7 @@ export function buildWorld() {
       let o;
       if (kind === 'jingly') o = at(new THREE.SphereGeometry(0.04, 8, 6), std('#c8963a', { metalness: 0.8, roughness: 0.3 }), [x, 0.04, z], null, g);
       else if (kind === 'feathery') { o = at(new THREE.PlaneGeometry(0.05, 0.22), std(['#2f9be2', '#3fb84a', '#f4efe4'][i % 3], { side: THREE.DoubleSide }), [x, 0.05, z], [-Math.PI / 2 + 0.3, r() * 3, 0], g); }
-      else if (kind === 'shiny') o = at(new THREE.CylinderGeometry(0.04, 0.04, 0.01, 12), std('#e8e0c8', { metalness: 1, roughness: 0.15 }), [x, 0.01, z], [r(), 0, r()], g);
+      else if (kind === 'shiny') o = at(new THREE.CylinderGeometry(0.04, 0.04, 0.01, 12), std('#e8e0c8', { metalness: 0.6, roughness: 0.4 }), [x, 0.01, z], [r(), 0, r()], g);
       else if (kind === 'soft') o = at(new THREE.SphereGeometry(0.06, 8, 6), std(['#d64a8a', '#f4efe4', '#3d7fb8'][i % 3], { roughness: 1 }), [x, 0.03, z], null, g);
       else if (kind === 'round') o = at(new THREE.SphereGeometry(0.035 + r() * 0.03, 10, 8), std(['#3fd0c4', '#a8865c', '#e2382f'][i % 3], { roughness: 0.4 }), [x, 0.04, z], null, g);
       else if (kind === 'sweet') o = at(new THREE.SphereGeometry(0.03, 6, 5), std(['#8a5a2a', '#f2c22e', '#c8552f'][i % 3]), [x, 0.03, z], null, g);
@@ -817,9 +837,9 @@ export function buildWorld() {
       for (let k = 0; k < 4; k++) at(new THREE.BoxGeometry(0.018, 0.025, 0.06), M.clay, [-0.03 + k * 0.02, 0.013, -0.075], null, g);
     } else if (id === 'scarf') {
       at(new THREE.BoxGeometry(0.34, 0.04, 0.14), std('#d64a8a', { roughness: 1 }), [0, 0.02, 0], null, g);
-      at(new THREE.BoxGeometry(0.06, 0.042, 0.14), std('#f4efe4', { roughness: 1 }), [0.1, 0.021, 0], null, g);
+      at(new THREE.BoxGeometry(0.06, 0.05, 0.15), std('#f4efe4', { roughness: 1 }), [0.1, 0.022, 0], null, g);
     } else if (id === 'bead') {
-      at(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: TURQ, emissive: TURQ, emissiveIntensity: 0.4, roughness: 0.15, metalness: 0.2 }), [0, 0.045, 0], null, g);
+      at(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: TURQ, emissive: TURQ, emissiveIntensity: 0.4, roughness: 0.35 }), [0, 0.045, 0], null, g);
     } else if (id === 'mango') {
       at(new THREE.SphereGeometry(0.08, 12, 10), std('#f2a03a', { roughness: 0.5 }), [0, 0.08, 0], null, g).scale.set(0.85, 1.2, 0.85);
       at(new THREE.SphereGeometry(0.05, 8, 6), std('#e06a2a'), [0.03, 0.11, 0.02], null, g);

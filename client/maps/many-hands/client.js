@@ -267,7 +267,7 @@ export function createMap(ctx) {
     if (el > WATER_WAIT) {
       waterShow = null;
       for (const c of Object.values(m.channels)) c.water.visible = false;
-      for (const b of Object.values(m.basins)) { b.water.scale.y = 0.001; b.water.position.y = 0.04; }
+      for (const b of Object.values(m.basins)) { b.water.scale.y = 0.001; b.water.position.y = 0.046; }
       for (const pool of Object.values(m.pools)) pool.visible = false;
       m.springFall.visible = false;
       return;
@@ -288,7 +288,7 @@ export function createMap(ctx) {
       const grow = Math.min(1, Math.max(0, (el - 1.2) / 4));
       const drain = el > WATER_WAIT - 4 ? Math.max(0, (WATER_WAIT - el) / 4) : 1;
       const level = Math.max(0.001, 0.5 * fill * grow * drain);
-      bs.water.scale.y = level; bs.water.position.y = 0.04 + level / 2;
+      bs.water.scale.y = level; bs.water.position.y = 0.046 + level / 2;
     }
   }
 

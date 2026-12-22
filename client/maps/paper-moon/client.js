@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { buildWorld, makeItem, HOOK, SKY_MOON, HILL_Y, TOWER } from './world.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import {
   drawCard, drawKeyhole, drawClock, drawLineKey, drawDiagram, drawMoonPaper, drawLastPage, drawReply, drawNews, drawFlapInside,
 } from './textures.js';
@@ -339,6 +340,13 @@ export function createMap(ctx) {
     m.basketLid.rotation.x = damp(m.basketLid.rotation.x, p.basket ? -1.9 : 0, 3, dt);
     m.gatePivot.rotation.y = damp(m.gatePivot.rotation.y, p.gate ? -1.7 : 0, 2, dt);
     m.towerDoor.rotation.y = damp(m.towerDoor.rotation.y, p.tower ? 1.6 : 0, 2, dt);
+    // what has swung open turns solid where it stops, and so does the fox when she sits
+    const rest = [];
+    if (p.gate && m.gatePivot.rotation.y < -1.68) rest.push(m.gateLeaf);
+    if (p.tower && m.towerDoor.rotation.y > 1.58) rest.push(m.towerLeaf);
+    if (m.fox.position.distanceTo(new THREE.Vector3(...foxTarget.pos)) < 0.03) rest.push(m.foxSolid);
+    else if (m.foxSolid.userData.collider) { m.foxSolid.userData.collider = false; ctx.emit?.('colliders-changed'); }
+    softSolids(rest, () => ctx.emit?.('colliders-changed'));
     m.towerLamp.intensity = damp(m.towerLamp.intensity, p.tower ? 3 : 0, 2, dt);
     const done = delivered(p).map((id) => LETTERS[id].house);
     m.flags.forEach((flag, i) => { flag.rotation.x = damp(flag.rotation.x, done.includes(i + 1) ? 0 : Math.PI / 2, 4, dt); });

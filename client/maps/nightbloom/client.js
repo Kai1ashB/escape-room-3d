@@ -6,7 +6,7 @@
 // The design is design/maps/08-nightbloom.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { dropSpot } from '../../drop.js';
+import { dropSpot, softSolids } from '../../drop.js';
 import {
   buildWorld, makeItem, PANES, PLACE_AT, LANTERN, WINCH, PUMP, TILE, MIRROR, TABLE, BED, pointDir,
 } from './world.js';
@@ -244,6 +244,7 @@ export function createMap(ctx) {
   const tmp = new THREE.Vector3();
   let tileKey = '', cartoonKey = '', t = 0;
   function update(dt) {
+    if (P()?.gas) softSolids(m.cupboardDoor.children, () => ctx.emit?.('colliders-changed'));
     t += dt;
     const p = P();
     const now = ctx.hostNow();

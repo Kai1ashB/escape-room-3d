@@ -191,6 +191,9 @@ export function buildWorld() {
     if (outside) {
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb35c').multiplyScalar(0.7), toneMapped: false }));
       place(o, [pos[0] - n.x * (T + 0.035), pos[1], pos[2] - n.z * (T + 0.035)], [FACE[face][0], FACE[face][1] + Math.PI, 0]);
+      // the same frame and cross bars on the outside
+      const out = place(new THREE.Group(), [pos[0] - n.x * (T + 0.04), pos[1], pos[2] - n.z * (T + 0.04)], [FACE[face][0], FACE[face][1] + Math.PI, 0]);
+      for (const [bw, bh, bx, by, bd] of [[w + 0.12, 0.06, 0, h / 2 + 0.02, 0.05], [w + 0.18, 0.07, 0, -h / 2 - 0.02, 0.09], [0.06, h, -w / 2 - 0.02, 0, 0.046], [0.06, h, w / 2 + 0.02, 0, 0.046], [0.035, h, 0, 0, 0.03], [w, 0.035, 0, 0, 0.026]]) mesh(new THREE.BoxGeometry(bw, bh, bd), COL.woodDark, [bx, by, 0], undefined, out);
       m.windows.push(o);
     }
     return p;
@@ -256,6 +259,7 @@ export function buildWorld() {
   for (const a of [0.6, 2.2, 3.8, 5.4]) mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 5), '#1a1816', [Math.cos(a) * 0.3, 0.1, Math.sin(a) * 0.3], undefined, stove);
   mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.6, 8), plain('#2b2724', { metalness: 0.5 }), [0, 2.85, 0], undefined, stove);
   blocker([-4.55, 0, 6.95], [-3.65, 1.1, 7.85]);
+  blocker([-4.2, 1.1, 7.3], [-4.0, 4.6, 7.5]); // the stovepipe
   decal(1.4, 2.2, [-4.88, 2.0, 7.4], 'e', drawSoot);
   // a bench, blankets, a barrel, a coat on a peg
   box([-4.7, 0, 5.0], [-4.2, 0.45, 6.6], BOARDS, { tile: [1.2, 2.4] });
@@ -333,7 +337,7 @@ export function buildWorld() {
   const bucket = new THREE.Group(); place(bucket, [-9.6, 0, -0.3]);
   mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.42, 12, 1, true), plain(COL.woodPale, { side: THREE.DoubleSide }), [0, 0.21, 0], undefined, bucket);
   for (const y of [0.08, 0.34]) mesh(new THREE.TorusGeometry(0.225, 0.012, 4, 16), COL.iron, [0, y, 0], [Math.PI / 2, 0, 0], bucket);
-  mesh(new THREE.CircleGeometry(0.21, 16), plain('#1e2a30', { roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.75 }), [0, 0.34, 0], [-Math.PI / 2, 0, 0], bucket);
+  mesh(new THREE.CircleGeometry(0.21, 16), plain('#1e2a30', { roughness: 0.4, transparent: true, opacity: 0.75 }), [0, 0.34, 0], [-Math.PI / 2, 0, 0], bucket);
   touch(blockerish([-9.86, 0, -0.56], [-9.34, 0.45, -0.04]), 'bucket');
   blocker([-9.84, 0, -0.54], [-9.36, 0.42, -0.06]);
   anchor('bucket', [-9.6, 0.33, -0.3], [0, 0.6, 0]);
@@ -474,7 +478,7 @@ export function buildWorld() {
   touch(blockerish([-4.7, 0.15, 1.9], [-3.7, 1.0, 3.1]), 'hay');
   anchor('hay', [-3.95, 0.78, 2.35], [0.4, 0.3, 0.2]);
   box([2.4, 0, -3.8], [4.4, 0.55, -3.3], LOGS_DARK, { tile: [1.5, 1.2] });
-  deco([2.5, 0.42, -3.72], [4.3, 0.46, -3.38], plain('#c9dbe6', { roughness: 0.15, metalness: 0.1 })); // ice in the trough
+  deco([2.5, 0.42, -3.72], [4.3, 0.46, -3.38], plain('#a9bfcc', { roughness: 0.45 })); // ice in the trough
   const wheel = mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 20), COL.woodDark, [4.82, 0.6, -1.9], [0, Math.PI / 2, 0]);
   for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(0.04, 1.05, 0.03), COL.woodDark, [4.82, 0.6, -1.9], [i * Math.PI / 6, 0, 0]);
   void wheel;
@@ -516,10 +520,11 @@ export function buildWorld() {
   for (let x = -2.3; x < STAIR.x0 - 0.1; x += 0.4) deco([x - 0.025, GALLERY_Y, gz - 0.05], [x + 0.025, GALLERY_Y + 1.0, gz], COL.woodDark);
   // posts holding the gallery up
   for (const x of [-2.3, 0, STAIR.x0 - 0.1]) box([x - 0.08, 0, gz - 0.16], [x + 0.08, GALLERY_Y - 0.15, gz], LOGS_DARK, { tile: [1, 1.2] });
+  blocker([-1.3, VISTA.y - VISTA.h / 2, -9.1], [1.3, VISTA.y + VISTA.h / 2, -8.95]); // the big window's glass
   // the view north over the pass (the coach's lamps are dots client.js moves)
   m.vista = sheet(VISTA.w, VISTA.h, [VISTA.x, VISTA.y, VISTA.z - 0.2], 's', (g, w, h, opts) => drawValley(g, w, h, opts), { ppm: 300, lit: false });
-  deco([-1.35, VISTA.y - VISTA.h / 2 - 0.08, -8.98], [1.35, VISTA.y - VISTA.h / 2, -8.7], COL.woodDark); // sill
-  for (const x of [-0.43, 0.43]) deco([x - 0.03, VISTA.y - VISTA.h / 2, -8.98], [x + 0.03, VISTA.y + VISTA.h / 2, -8.94], COL.woodDark);
+  deco([-1.35, VISTA.y - VISTA.h / 2 - 0.08, -8.98], [1.35, VISTA.y - VISTA.h / 2 + 0.006, -8.7], COL.woodDark); // sill
+  for (const x of [-0.43, 0.43]) deco([x - 0.03, VISTA.y - VISTA.h / 2 - 0.02, -8.97], [x + 0.03, VISTA.y + VISTA.h / 2, -8.94], COL.woodDark);
   m.coachLamps = new THREE.Group();
   for (const dx of [-0.018, 0.018]) mesh(new THREE.SphereGeometry(0.014, 6, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf7a').multiplyScalar(4), toneMapped: false }), [dx, 0, 0], undefined, m.coachLamps);
   place(m.coachLamps, [0, VISTA.y, VISTA.z - 0.18]);
@@ -682,7 +687,7 @@ export function buildWorld() {
     add(hit);
     if (room !== 'tower') touch(hit, 'door', { door: room });
     else touch(hit, 'tower-door');
-    return { pivot, block, swing, axis, lock: lockMesh, hit };
+    return { pivot, leaf, block, swing, axis, lock: lockMesh, hit };
   }
   // A padlock on the tower door: body, shackle (which client.js lifts), and a metal plate
   function padlock(pos, metal) {

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { buildWorld, ROOM, DARK, LOBBY, ALCOVE } from './world.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import { drawPrint, drawCard, drawRibbon, drawPhoto, drawThermometer, drawClock, iceText, drawCorkboard } from './textures.js';
 import {
   SUSPECTS, WEAPONS, TIMES, ANSWER, STATEMENTS, SURFACES, PRINT_CARDS, CARD_ORDER, DOCS, PHOTOS, RIBBON, DEV_CHOICES, STOP_CHOICES,
@@ -86,7 +87,7 @@ export function createMap(ctx) {
     for (const [id, d] of Object.entries(m.dust)) d.visible = Boolean(p.dusted[id]);
     m.brushes.forEach((b, i) => { b.visible = i >= p.brushes.length; });
     m.photos.visible = p.developed;
-    m.darkLeaf.userData.collider = !p.darkroom;
+    if (!p.darkroom || !q?.darkroom) m.darkLeaf.userData.collider = !p.darkroom; // (open, it turns solid again once it stops: see update)
     if (snap) {
       m.boxDoors[SAFE_BOX].rotation.y = p.box ? -1.6 : 0;
       m.darkDoor.rotation.y = p.darkroom ? 1.5 : 0;
@@ -114,10 +115,12 @@ export function createMap(ctx) {
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   function update(dt, s) {
     for (const f of m.fans) f.rotation.y += dt * 4.2;
+    m.ruizModel.update(dt); // he breathes and blinks
     const p = s?.puzzle;
     if (!p) return;
     // the darkroom door swings open; box 23's little door opens
     m.darkDoor.rotation.y = damp(m.darkDoor.rotation.y, p.darkroom ? 1.5 : 0, 3, dt);
+    if (p.darkroom && m.darkDoor.rotation.y > 1.48) softSolids([m.darkLeaf], () => ctx.emit?.('colliders-changed'));
     m.boxDoors[SAFE_BOX].rotation.y = damp(m.boxDoors[SAFE_BOX].rotation.y, p.box ? -1.6 : 0, 4, dt);
     // the ice in the bar's bucket melts away
     const left = iceLeft(s, hostNow());

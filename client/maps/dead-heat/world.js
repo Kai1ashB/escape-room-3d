@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { createCharacterModel } from '../../character-models.js';
 import { SAFE_BOXES, SAFE_BOX, PHOTOS, CARD_ORDER } from './data.js';
 import {
   drawWallpaper, drawCarpet, drawRunner, drawLino, drawTiles, drawWood, drawBlinds, drawSign, drawPage, drawChart, drawThermometer,
@@ -132,10 +133,12 @@ export function buildWorld() {
     black: std('#141414', { roughness: 0.6 }),
     cloth: std('#5c5b58', { roughness: 1 }),
     linen: std('#d6d4ce', { roughness: 0.95 }),
-    leather: std('#2c2b29', { roughness: 0.55 }),
+    leather: std('#45433f', { roughness: 0.7 }),
+    cushion: std('#5e5b55', { roughness: 0.85 }),
+    invisible: new THREE.MeshBasicMaterial({ visible: false }),
     enamel: std('#d9d8d4', { roughness: 0.35 }),
     glass: new THREE.MeshStandardMaterial({ color: '#cfcfcf', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35 }),
-    leaf: std('#3d3d3b', { roughness: 0.8, side: THREE.DoubleSide }),
+    leaf: std('#5c5c57', { roughness: 0.8, side: THREE.DoubleSide }),
     pot: std('#6b6a66', { roughness: 0.7 }),
     tape: std('#e8e6e0', { roughness: 0.7, side: THREE.DoubleSide }),
     liquid: std('#1a1a1a', { roughness: 0.05, metalness: 0.2 }),
@@ -151,6 +154,8 @@ export function buildWorld() {
     if (collider) o.userData.collider = true;
     return add(o);
   };
+  // solid, but never seen and never in the crosshair's way (a box hidden with visible = false isn't solid)
+  const stop = (min, max) => { const o = box(min, max, M.invisible, { shadow: false }); o.raycast = () => {}; return o; };
   const deco = (min, max, mat, shadow = true) => box(min, max, mat, { collider: false, shadow });
   const at = (geo, mat, pos, rot, parent = root) => {
     const o = new THREE.Mesh(geo, mat);
@@ -377,7 +382,14 @@ export function buildWorld() {
     const z = 6.35 + i * 0.36, y = i % 2 ? 1.85 : 1.35, tall = 0.22 + (i % 3) * 0.06;
     at(new THREE.CylinderGeometry(0.035, 0.04, tall, 10), std(['#2a2a2a', '#6a6a6a', '#9a9a9a'][i % 3], { roughness: 0.15, metalness: 0.2 }), [-6.85, y + 0.03 + tall / 2, z]);
   }
-  for (const z of [6.8, 8, 9.2, 10.4]) { at(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), M.leather, [-5.25, 0.75, z]); at(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), M.chrome, [-5.25, 0.375, z]); }
+  for (const z of [6.8, 8, 9.2, 10.4]) {
+    at(new THREE.CylinderGeometry(0.19, 0.2, 0.08, 20), M.cushion, [-5.25, 0.77, z]);
+    at(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 20), M.chrome, [-5.25, 0.725, z]);
+    at(new THREE.CylinderGeometry(0.03, 0.03, 0.71, 8), M.chrome, [-5.25, 0.355, z]);
+    at(new THREE.TorusGeometry(0.13, 0.012, 6, 20), M.chrome, [-5.25, 0.26, z], [Math.PI / 2, 0, 0]);
+    at(new THREE.CylinderGeometry(0.17, 0.19, 0.03, 20), M.chrome, [-5.25, 0.015, z]);
+    stop([-5.43, 0, z - 0.18], [-5.07, 0.81, z + 0.18]);
+  }
   const bucket = add(new THREE.Group()); bucket.position.set(-6.2, 1.15, 8.6);
   at(new THREE.CylinderGeometry(0.15, 0.12, 0.24, 18, 1, true), std('#cfcfcf', { metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide }), [0, 0.12, 0], null, bucket);
   at(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 18), M.chrome, [0, 0.005, 0], null, bucket);
@@ -392,19 +404,34 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.8, 0.42, 0.8), M.leather, [0, 0.21, 0], null, g);
     at(new THREE.BoxGeometry(0.8, 0.55, 0.18), M.leather, [0, 0.69, 0.31], null, g);
     for (const s of [-1, 1]) at(new THREE.BoxGeometry(0.14, 0.25, 0.8), M.leather, [s * 0.4, 0.55, 0], null, g);
-    box([x - 0.45, 0, z - 0.45], [x + 0.45, 0.6, z + 0.45], M.leather).visible = false;
+    at(new THREE.BoxGeometry(0.62, 0.12, 0.62), M.cushion, [0, 0.47, -0.08], null, g);
+    at(new THREE.CylinderGeometry(0.09, 0.09, 0.8, 14), M.leather, [0, 0.96, 0.31], [0, 0, Math.PI / 2], g); // the back's rolled top
+    for (const s of [-1, 1]) at(new THREE.CylinderGeometry(0.075, 0.075, 0.8, 12), M.leather, [s * 0.4, 0.67, 0], [Math.PI / 2, 0, 0], g); // and the arms'
+    stop([x - 0.44, 0, z - 0.44], [x + 0.44, 0.75, z + 0.44]);
     return g;
   }
   armchair(-3.2, 8.2, Math.PI * 0.75); armchair(-1, 8, -Math.PI * 0.8); armchair(-3, 10.8, Math.PI * 0.2);
   at(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 20), M.darkwood, [-2.2, 0.48, 9.2]);
   at(new THREE.CylinderGeometry(0.05, 0.08, 0.46, 10), M.darkwood, [-2.2, 0.23, 9.2]);
-  box([-2.65, 0, 8.75], [-1.75, 0.5, 9.65], M.wood).visible = false;
+  stop([-2.6, 0, 8.8], [-1.8, 0.5, 9.6]);
   const ash = at(new THREE.CylinderGeometry(0.08, 0.07, 0.03, 14), M.chrome, [-2.1, 0.52, 9.1]); void ash;
   function palm(x, z) {
     at(new THREE.CylinderGeometry(0.24, 0.18, 0.5, 14), M.pot, [x, 0.25, z]);
-    box([x - 0.25, 0, z - 0.25], [x + 0.25, 0.5, z + 0.25], M.pot).visible = false;
-    at(new THREE.CylinderGeometry(0.03, 0.04, 1.1, 6), M.cloth, [x, 1.0, z]);
-    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; at(new THREE.PlaneGeometry(0.16, 0.9), M.leaf, [x + Math.cos(a) * 0.35, 1.55, z + Math.sin(a) * 0.35], [Math.PI / 2 - 0.6, 0, 0]).rotation.order = 'YXZ'; root.children.at(-1).rotation.set(-0.9, -a + Math.PI / 2, 0); }
+    stop([x - 0.22, 0, z - 0.22], [x + 0.22, 1.5, z + 0.22]);
+    at(new THREE.CylinderGeometry(0.225, 0.225, 0.02, 14), M.black, [x, 0.495, z]); // the soil
+    at(new THREE.CylinderGeometry(0.03, 0.045, 1.1, 8), M.cloth, [x, 1.0, z]);
+    // two rings of arching fronds, wide in the middle and pointed at the tip
+    for (let i = 0; i < 13; i++) {
+      const upper = i >= 8, a = upper ? ((i - 8) / 5) * Math.PI * 2 + 0.3 : (i / 8) * Math.PI * 2;
+      const len = upper ? 0.62 : 0.85, rise = upper ? 0.55 : 0.32, drop = upper ? 0.35 : 0.62;
+      const f = new THREE.PlaneGeometry(1, 1, 2, 8), p = f.attributes.position;
+      for (let k = 0; k < p.count; k++) {
+        const v = p.getY(k) + 0.5, s = p.getX(k) * 2, wide = 0.085 * Math.sin(Math.PI * Math.min(1, v * 0.92 + 0.08)) + 0.004;
+        p.setXYZ(k, s * wide, v * rise * 2 - v * v * (rise + drop) - Math.abs(s) * wide * 0.5, v * len);
+      }
+      f.computeVertexNormals();
+      at(f, M.leaf, [x, 1.53, z], [0, a, 0]);
+    }
   }
   palm(-6.3, 4.7); palm(3.6, 13.3); palm(-6.3, 13.3);
   // the front doors: glass in dark frames, locked, police tape across
@@ -417,18 +444,13 @@ export function buildWorld() {
   // Lt. Ruiz, by the front doors, sweating through his hat
   {
     const g = add(new THREE.Group()); g.position.set(1.8, 0, 12.4); g.rotation.y = Math.PI * 0.85;
-    const coat = std('#6e6c68', { roughness: 0.85 });
-    const body = at(new THREE.CapsuleGeometry(0.3, 1.0, 6, 16), coat, [0, 0.8, 0], null, g);
-    at(new THREE.CylinderGeometry(0.315, 0.315, 0.06, 18), M.black, [0, 0.62, 0], null, g);
-    at(new THREE.CylinderGeometry(0.32, 0.335, 0.14, 18, 1, true), std('#5a5854', { side: THREE.DoubleSide }), [0, 0.95, 0], null, g);
-    const felt = std('#1c1c1c', { roughness: 0.85 });
-    at(new THREE.CylinderGeometry(0.44, 0.44, 0.03, 26), felt, [0, 1.47, 0], null, g);
-    at(new THREE.CylinderGeometry(0.23, 0.27, 0.22, 22), felt, [0, 1.59, 0], null, g);
-    at(new THREE.CylinderGeometry(0.273, 0.273, 0.05, 22), std('#cfcfcf'), [0, 1.51, 0], null, g);
-    for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#0a0a0a' }), [s * 0.1, 1.2, -0.29], null, g);
-    at(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 6), std('#e8e8e8'), [0.06, 1.06, -0.32], [Math.PI / 2 - 0.2, 0, 0.3], g); // a cigarette, unlit
-    box([1.45, 0, 12.05], [2.15, 1.7, 12.75], coat).visible = false;
-    tag(body, 'ruiz');
+    // one of you in the house style: a trench coat, a hat and a mustache
+    const model = createCharacterModel('slate', { style: 'noir', accessory: 'mustache' });
+    g.add(model.group);
+    m.ruizModel = model;
+    const hit = at(new THREE.CylinderGeometry(0.36, 0.36, 1.75, 10), M.invisible, [0, 0.875, 0], null, g);
+    stop([1.47, 0, 12.07], [2.13, 1.75, 12.73]);
+    tag(hit, 'ruiz');
     m.ruiz = g;
   }
 
@@ -437,16 +459,18 @@ export function buildWorld() {
   {
     const pivot = add(new THREE.Group()); pivot.position.set(OFFICE.x0 + WT / 2, 0, OFFICE_DOOR.z1); pivot.rotation.y = -1.7;
     const leaf = at(new THREE.BoxGeometry(0.05, DOOR_H - 0.02, 1.0), M.darkwood, [0, DOOR_H / 2, -0.5], null, pivot);
-    void leaf;
+    leaf.userData.collider = true;
     const pane = tex(256, 256, (c, w, h) => { c.fillStyle = '#c4c4c4'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.textAlign = 'center'; c.font = `700 34px ${HEAD}`; c.fillText('HOUSE', w / 2, 110); c.fillText('DETECTIVE', w / 2, 150); });
     for (const s of [-1, 1]) {
-      const p = at(new THREE.PlaneGeometry(0.6, 0.7), new THREE.MeshStandardMaterial({ map: pane, roughness: 0.3, emissive: '#2a2a2a' }), [s * 0.027, 1.45, -0.5], [0, s * Math.PI / 2, 0], pivot);
+      const p = at(new THREE.PlaneGeometry(0.6, 0.7), new THREE.MeshStandardMaterial({ map: pane, roughness: 0.3, emissive: '#2a2a2a' }), [s * 0.031, 1.45, -0.5], [0, s * Math.PI / 2, 0], pivot);
       p.castShadow = false;
     }
   }
   // the desk under the window (east), the chair, the powder kit, the notebook, the typewriter
   box([10.9, 0, 5.4], [12.1, 0.78, 8.4], M.darkwood);
   deco([10.85, 0.78, 5.35], [12.15, 0.82, 8.45], M.wood);
+  stop([10.0, 0, 6.65], [10.5, 0.53, 7.15]); stop([9.95, 0.5, 6.65], [10.03, 1.08, 7.15]);
+  at(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 18), M.iron, [10.25, 0.015, 6.9]);
   at(new THREE.BoxGeometry(0.5, 0.06, 0.5), M.leather, [10.25, 0.5, 6.9]);
   at(new THREE.BoxGeometry(0.06, 0.55, 0.5), M.leather, [9.98, 0.8, 6.9]);
   at(new THREE.CylinderGeometry(0.03, 0.03, 0.48, 8), M.iron, [10.25, 0.24, 6.9]);
@@ -491,7 +515,7 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12), M.darkwood, [12.6, 0.01, 9.6]);
   at(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 22), M.black, [12.6, 1.78, 9.6]);
   at(new THREE.CylinderGeometry(0.16, 0.19, 0.16, 18), M.black, [12.6, 1.87, 9.6]);
-  box([12.35, 0, 9.35], [12.85, 1.9, 9.85], M.black).visible = false;
+  stop([12.4, 0, 9.4], [12.8, 1.95, 9.8]);
 
   // ================= THE CORRIDOR =================
   const doorMat = M.darkwood;
@@ -500,7 +524,7 @@ export function buildWorld() {
     const x = d.side < 0 ? CORR.x0 + WT / 2 : CORR.x1 - WT / 2;
     const face = x - d.side * 0.02;
     if (d.n !== 104) {
-      const leaf = box([Math.min(x, face) - 0.01, 0, d.z - 0.5], [Math.max(x, face) + 0.01, DOOR_H, d.z + 0.5], doorMat, { collider: false });
+      const leaf = box([Math.min(x, face) - 0.016, 0, d.z - 0.5], [Math.max(x, face) + 0.016, DOOR_H, d.z + 0.5], doorMat, { collider: false });
       tag(leaf, 'door', { room: d.n });
       for (const y of [0.55, 1.5]) deco([face - d.side * 0.012 - 0.008, y, d.z - 0.35], [face - d.side * 0.012 + 0.008, y + 0.6, d.z + 0.35], M.wood, false);
       at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [face - d.side * 0.04, 1.0, d.z + 0.36]);
@@ -509,14 +533,14 @@ export function buildWorld() {
     // every door's frame, Room 104's too: posts and a head, each a few millimeters into the
     // opening so no face of the frame lies flat on a face of the wall (that would flicker)
     for (const sz of [-1, 1]) deco([x - 0.13, 0, d.z + sz * 0.495 - (sz > 0 ? 0 : 0.125)], [x + 0.13, DOOR_H + 0.08, d.z + sz * 0.495 + (sz > 0 ? 0.125 : 0)], M.wood);
-    deco([x - 0.13, DOOR_H - 0.005, d.z - 0.62], [x + 0.13, DOOR_H + 0.12, d.z + 0.62], M.wood);
+    deco([x - 0.134, DOOR_H - 0.005, d.z - 0.624], [x + 0.134, DOOR_H + 0.12, d.z + 0.624], M.wood);
     const num = plane(0.3, 0.15, new THREE.MeshStandardMaterial({ map: numberTex(d.n), transparent: true, roughness: 0.4, metalness: 0.6 }), [x - d.side * 0.14, DOOR_H + 0.28, d.z], d.side < 0 ? Math.PI / 2 : -Math.PI / 2);
     void num;
   }
   // Room 104's door stands open against the inside wall, police tape across the frame
   {
     const pivot = add(new THREE.Group()); pivot.position.set(CORR.x1 + 0.14, 0, DOOR_104.z0 - 0.0); pivot.rotation.y = 1.5;
-    at(new THREE.BoxGeometry(0.05, DOOR_H - 0.02, 1.0), doorMat, [0, DOOR_H / 2, 0.5], null, pivot);
+    at(new THREE.BoxGeometry(0.05, DOOR_H - 0.02, 1.0), doorMat, [0, DOOR_H / 2, 0.5], null, pivot).userData.collider = true;
     const knob = at(new THREE.SphereGeometry(0.035, 10, 8), M.brass, [-0.05, 1.0, 0.88], null, pivot);
     tag(knob, 'surface', { surface: 'knob' });
     tag(at(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ visible: false }), [-0.05, 1.0, 0.88], null, pivot), 'surface', { surface: 'knob' });
@@ -659,6 +683,7 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12), M.chrome, [3.1, 0.01, -6.6]);
   at(new THREE.CylinderGeometry(0.13, 0.11, 0.22, 18, 1, true), std('#cfcfcf', { metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide }), [3.1, 0.86, -6.6]);
   deco([2.75, 0.74, -6.95], [3.45, 0.76, -6.25], M.chrome);
+  stop([2.77, 0, -6.93], [3.43, 0.76, -6.27]);
   const bottle = add(new THREE.Group()); bottle.position.set(SPOTS.bottle[0], 0.78, SPOTS.bottle[2]); bottle.rotation.set(0.15, 0, -0.12);
   at(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 14), std('#2a2a2a', { roughness: 0.1, metalness: 0.3 }), [0, 0.12, 0], null, bottle);
   at(new THREE.CylinderGeometry(0.015, 0.04, 0.12, 12), std('#2a2a2a', { roughness: 0.1, metalness: 0.3 }), [0, 0.3, 0], null, bottle);
@@ -732,7 +757,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.22, 0.16, 0.12), M.black, [1.6, 2.4, DARK.z0 + 0.18]);
   const safe = at(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 0.12, 0.08), toneMapped: false }), [1.6, 2.4, DARK.z0 + 0.25]);
   safe.castShadow = false;
-  { const l = new THREE.PointLight('#ff2a14', 6, 4, 1.2); l.position.set(1.2, 2.2, DARK.z0 + 0.9); root.add(l); m.lights.safe = l; }
+  { const l = new THREE.PointLight('#ff2a14', 5, 5, 1.2); l.position.set(1.1, 2.1, DARK.z0 + 1.5); root.add(l); m.lights.safe = l; }
   // the drying line across the room, the photos on it once developed
   at(new THREE.CylinderGeometry(0.004, 0.004, 4.8, 6), M.iron, [0, 2.15, -22.2], [0, 0, Math.PI / 2]);
   m.photos = add(new THREE.Group());

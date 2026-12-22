@@ -378,10 +378,11 @@ export function buildWorld() {
     parent.add(g);
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.36), W.beige);
     body.position.y = 0.17;
+    body.userData.collider = true;
     body.castShadow = body.receiveShadow = true;
     g.add(body);
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), basic('#ffffff', { map: signTexture([label, '>_'], { w: 64, h: 48, bg: PAL.crt, fg: PAL.green }) }));
-    screen.position.set(0, 0.19, 0.181);
+    screen.position.set(0, 0.19, 0.186);
     g.add(screen);
     const kb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.14), W.cream);
     kb.position.set(0, 0.015, 0.27);
@@ -401,6 +402,7 @@ export function buildWorld() {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, LC, 10, 1, true), basic('#bfe6ff', { transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
     pipe.position.set(4.4, LC / 2, 3.55);
     pipe.renderOrder = 5;
+    pipe.userData.collider = true;
     root.add(pipe);
     m.capsule = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 8), W.yellow);
     m.capsule.position.set(4.4, 1.6, 3.55);
@@ -492,7 +494,7 @@ export function buildWorld() {
     const drive = box([-3.0, LF + 1.0, -3.2], [-2.1, LF + 1.25, -3.05], W.deep);
     touch(drive, 'drive');
     same(deco([-2.85, LF + 1.1, -3.05], [-2.25, LF + 1.13, -3.045], W.black), drive);
-    m.driveLights = DISKS.map((_, i) => same(deco([-2.95 + i * 0.22, LF + 1.3, -3.2], [-2.8 + i * 0.22, LF + 1.38, -3.15], basic('#333344')), drive));
+    m.driveLights = DISKS.map((_, i) => same(deco([-2.95 + i * 0.22, LF + 1.262, -3.2], [-2.8 + i * 0.22, LF + 1.322, -3.15], basic('#333344')), drive));
     const tray = box([-3.1, LF + 0.7, -3.2], [-1.6, LF + 0.76, -2.8], W.navy);
     touch(tray, 'disk-tray');
     anchors['disk-tray'] = [-2.35, LF + 0.77, -3.0];
@@ -549,10 +551,11 @@ export function buildWorld() {
     const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.45), W.steel);
     monBody.position.y = 0.3;
     monBody.castShadow = true;
+    monBody.userData.collider = true;
     mon.add(monBody);
     m.monitorTex = pixelTexture(96, 80, (gx, w, h, dots, t) => drawMonitor(gx, w, h, dots, t));
     const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.46), basic('#ffffff', { map: m.monitorTex }));
-    monScreen.position.set(0, 0.3, 0.226);
+    monScreen.position.set(0, 0.3, 0.232);
     mon.add(monScreen);
     touch(mon, 'monitor');
     plane(0.8, 0.12, basic('#ffffff', { map: signTexture(['SECURITY'], { w: 64, h: 10, bg: '#1b1e34', fg: PAL.teal, size: 6 }) }), [4.98, LF + 1.5, 0.1], 'w');

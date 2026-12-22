@@ -7,6 +7,7 @@ import { audio } from '../../audio.js';
 import { playerColor } from '../../characters.js';
 import { buildWorld, LF, clawCell, ZAP_RETURN, lambert, basic } from './world.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import { drawSideArt, drawMonitor, drawPoster, drawClawFront, drawStarfall } from './textures.js';
 import {
   ITEMS, STORY, NOTES, CABINETS, DISKS, HIGH_SCORES, PILOTS, DEVKIT_PROMPT, SPRITE_SIZE, BLANK_SPRITE,
@@ -119,7 +120,7 @@ export function createMap(ctx) {
     const changed = (k) => !q || JSON.stringify(q[k]) !== JSON.stringify(p[k]);
     if (q && JSON.stringify(q) !== JSON.stringify(p)) thinkUntil = clock.getElapsedTime() + 4; // MAXINE's reels spin while she thinks
 
-    m.stairDoor.userData.collider = !p.stairs;
+    if (!p.stairs || !q?.stairs) m.stairDoor.userData.collider = !p.stairs; // (open, it turns solid again once it stops: see update)
     m.stairSign.visible = !p.stairs;
     m.coreDoor.userData.collider = p.lockdown;
     // MAXINE lights the marquees once the switch panel is on; all of them once the lockdown lifts
@@ -233,6 +234,7 @@ export function createMap(ctx) {
     // Doors
     const stairTarget = p?.stairs ? -1.6 : 0;
     m.stairPivot.rotation.y += (stairTarget - m.stairPivot.rotation.y) * Math.min(1, dt * 3);
+    if (p?.stairs && m.stairPivot.rotation.y < -1.58) softSolids([m.stairDoor], () => ctx.emit?.('colliders-changed'));
     const coreTarget = p && !p.lockdown ? 0.97 : 0;
     m.coreDoor.position.x += (CORE_X + coreTarget - m.coreDoor.position.x) * Math.min(1, dt * 2.5);
     // At midnight it rolls right up into the wall above the opening (bottom edge at 2.65)
@@ -758,8 +760,8 @@ export function createMap(ctx) {
     if (item.disk) {
       const d = diskById(item.disk);
       s(new THREE.BoxGeometry(0.12, 0.01, 0.12), d.color, [0, 0.005, 0]);
-      s(new THREE.BoxGeometry(0.06, 0.012, 0.035), '#8d99ae', [0, 0.006, -0.04]);
-      s(new THREE.BoxGeometry(0.09, 0.012, 0.05), '#fdf0d5', [0, 0.006, 0.03]);
+      s(new THREE.BoxGeometry(0.06, 0.016, 0.035), '#8d99ae', [0, 0.008, -0.04]);
+      s(new THREE.BoxGeometry(0.09, 0.016, 0.05), '#fdf0d5', [0, 0.008, 0.03]);
     } else {
       const tag = id === 'switch-key' ? '#7b5cff' : '#ff6b6b';
       s(new THREE.BoxGeometry(0.03, 0.012, 0.09), id === 'switch-key' ? '#c9d2e6' : '#ffd23f', [0, 0.006, 0]);

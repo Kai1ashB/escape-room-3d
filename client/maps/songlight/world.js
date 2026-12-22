@@ -25,6 +25,31 @@ function merged(parts, mat) {
 }
 const mtx = (pos, rot = [0, 0, 0], scale = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...scale));
 
+// One frond of kelp: a wavy ribbon from the sand up, thinning to its tip, a leaf at every bend
+function kelpFrond(x, z, height, face, phase) {
+  const pos = [], idx = [];
+  const at = (h) => [x + Math.sin(h * 0.9 + phase) * 0.05 * (1 + h * 0.35), h, z + Math.cos(h * 0.7 + phase) * 0.05 * (1 + h * 0.3)];
+  const n = Math.ceil(height / 0.4);
+  for (let i = 0; i <= n; i++) {
+    const h = (i / n) * height, w = 0.05 * (1 - (i / n) * 0.8), a = face + h * 0.35;
+    const [cx, cy, cz] = at(h);
+    pos.push(cx - Math.cos(a) * w, cy, cz - Math.sin(a) * w, cx + Math.cos(a) * w, cy, cz + Math.sin(a) * w);
+    if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  }
+  for (let i = 1; i <= n; i++) {
+    const h = (i / n) * height, a = face + h * 0.35 + (i % 2) * Math.PI, len = 0.62 * (1 - (i / n) * 0.45);
+    const [cx, cy, cz] = at(h), dx = Math.cos(a), dz = Math.sin(a), k = pos.length / 3;
+    // a leaf: a long diamond, up and out, its tip hanging over
+    pos.push(cx, cy, cz, cx + dx * len * 0.4 - dz * 0.02, cy + len * 0.34, cz + dz * len * 0.4 + dx * 0.02, cx + dx * len * 0.45 + dz * 0.02, cy + len * 0.1, cz + dz * len * 0.45 - dx * 0.02, cx + dx * len, cy + len * 0.3, cz + dz * len);
+    idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function buildWorld() {
   const root = new THREE.Group();
   root.name = 'songlight';
@@ -57,10 +82,10 @@ export function buildWorld() {
     rock2: std('#3a4448', { roughness: 1, flatShading: true }),
     kelp: std('#3d5a2a', { roughness: 0.9, side: THREE.DoubleSide }),
     coral: std('#6a4a5a', { roughness: 1, flatShading: true }),
-    glass: new THREE.MeshStandardMaterial({ color: '#9fd8e8', transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.1, depthWrite: false }),
-    porthole: new THREE.MeshStandardMaterial({ color: '#0a2a3a', transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false }),
-    brass: std('#b08a3a', { roughness: 0.35, metalness: 0.7 }),
-    pool: new THREE.MeshStandardMaterial({ color: '#0a3a52', emissive: '#0a3a52', emissiveIntensity: 0.4, roughness: 0.1, transparent: true, opacity: 0.9 }),
+    glass: new THREE.MeshStandardMaterial({ color: '#9fd8e8', transparent: true, opacity: 0.18, roughness: 0.35, depthWrite: false }),
+    porthole: new THREE.MeshStandardMaterial({ color: '#0a2a3a', transparent: true, opacity: 0.35, roughness: 0.35, depthWrite: false }),
+    brass: std('#b08a3a', { roughness: 0.5, metalness: 0.5 }),
+    pool: new THREE.MeshStandardMaterial({ color: '#0a3a52', emissive: '#0a3a52', emissiveIntensity: 0.4, roughness: 0.3, transparent: true, opacity: 0.9 }),
     invisible: new THREE.MeshBasicMaterial({ visible: false }),
     fish: std('#7a6a52', { roughness: 0.8 }),
     fishBelly: std('#b8a98a', { roughness: 0.8 }),
@@ -106,37 +131,43 @@ export function buildWorld() {
   // the station's soft night-time spill on the sand, deep blue (no white light outside!)
   const spill = add(new THREE.PointLight('#3a7aa8', 2.5, 16, 1.2)); spill.position.set(0, 2.2, 0);
   // the sand stops at kelp and rocks all round (and an unseen fence)
-  for (const [a, b] of [[[SAND.x0 - 1, 0, SAND.z0 - 1], [SAND.x1 + 1, 4, SAND.z0]], [[SAND.x0 - 1, 0, SAND.z1], [SAND.x1 + 1, 4, SAND.z1 + 1]], [[SAND.x0 - 1, 0, SAND.z0], [SAND.x0, 4, SAND.z1]], [[SAND.x1, 0, SAND.z0], [SAND.x1 + 1, 4, SAND.z1]]]) box(a, b, M.invisible);
+  for (const [a, b] of [[[SAND.x0 - 1, 0, SAND.z0 - 1], [SAND.x1 + 1, 14, SAND.z0]], [[SAND.x0 - 1, 0, SAND.z1], [SAND.x1 + 1, 14, SAND.z1 + 1]], [[SAND.x0 - 1, 0, SAND.z0], [SAND.x0, 14, SAND.z1]], [[SAND.x1, 0, SAND.z0], [SAND.x1 + 1, 14, SAND.z1]]]) box(a, b, M.invisible);
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
   const rocks = [];
+  const stop = (min, max) => { const o = box(min, max, M.invisible); o.raycast = () => {}; return o; }; // solid, but never in the crosshair's way
   const edge = (fn) => { for (let i = 0; i < 70; i++) fn(i / 70); };
   edge((u) => {
     const side = Math.floor(u * 4), v = (u * 4) % 1;
     const x = side === 0 ? SAND.x0 + v * (SAND.x1 - SAND.x0) : side === 1 ? SAND.x1 : side === 2 ? SAND.x1 - v * (SAND.x1 - SAND.x0) : SAND.x0;
     const z = side === 0 ? SAND.z0 : side === 1 ? SAND.z0 + v * (SAND.z1 - SAND.z0) : side === 2 ? SAND.z1 : SAND.z1 - v * (SAND.z1 - SAND.z0);
     const s = 1.2 + R() * 1.8;
-    rocks.push([rockGeo, mtx([x + (R() - 0.5) * 2, s * 0.4, z + (R() - 0.5) * 2], [R() * 3, R() * 3, R() * 3], [s, s * (0.6 + R() * 0.6), s])]);
+    const rx = x + (R() - 0.5) * 2, rz = z + (R() - 0.5) * 2, turn = [R() * 3, R() * 3, R() * 3], tall = 0.6 + R() * 0.6;
+    rocks.push([rockGeo, mtx([rx, s * 0.4, rz], turn, [s, s * tall, s])]);
+    stop([rx - s * 0.78, 0, rz - s * 0.78], [rx + s * 0.78, s * (0.4 + tall * 0.85), rz + s * 0.78]);
   });
   // a few boulders and coral heads on the reef
   for (const [x, z, s] of [[-14, -10, 1.4], [16, -8, 1.8], [-16, 12, 1.2], [15, 16, 1.5], [-3, -12, 1], [9, -14, 1.3], [-12, 24, 1.1], [13, 26, 1.4], [7, 6, 0.6], [-9, 7, 0.7]]) {
     rocks.push([rockGeo, mtx([x, s * 0.35, z], [R() * 3, R() * 3, 0], [s, s * 0.7, s])]);
-    box([x - s * 0.7, 0, z - s * 0.7], [x + s * 0.7, s * 0.8, z + s * 0.7], M.invisible);
+    stop([x - s * 0.8, 0, z - s * 0.8], [x + s * 0.8, s * 0.95, z + s * 0.8]);
   }
   add(merged(rocks, M.rock));
   const coral = [];
   for (let i = 0; i < 40; i++) {
     const a = R() * Math.PI * 2, d = 12 + R() * 10, x = Math.cos(a) * d, z = 4 + Math.sin(a) * d;
     if (x > BEDS.x0 - 1 && x < BEDS.x1 + 1 && z > BEDS.z0 - 1) continue;
-    coral.push([new THREE.IcosahedronGeometry(0.4 + R() * 0.4, 0), mtx([x, 0.2, z], [0, R() * 3, 0], [1, 0.6 + R() * 0.5, 1])]);
+    const r = 0.4 + R() * 0.4, turn = R() * 3, tall = 0.6 + R() * 0.5;
+    coral.push([new THREE.IcosahedronGeometry(r, 0), mtx([x, 0.2, z], [0, turn, 0], [1, tall, 1])]);
+    stop([x - r * 0.7, 0, z - r * 0.7], [x + r * 0.7, 0.2 + r * tall * 0.75, z + r * 0.7]);
   }
   add(merged(coral, M.coral));
   // kelp: tall swaying fronds, mostly round the edge
+  // (each one a single tapering ribbon with leaves down both sides)
   const kelp = [];
-  const blade = new THREE.PlaneGeometry(0.22, 1.1);
+  const still = mtx([0, 0, 0]);
   for (let i = 0; i < 90; i++) {
     const a = R() * Math.PI * 2, d = 16 + R() * 9, x = Math.cos(a) * d, z = 4 + Math.sin(a) * d * 1.05;
     const hgt = 4 + R() * 5;
-    for (let k = 0; k < hgt; k += 0.9) kelp.push([blade, mtx([x + Math.sin(k) * 0.15, k + 0.55, z], [0, R() * 3, Math.sin(k * 1.7) * 0.3])]);
+    kelp.push([kelpFrond(x, z, hgt, R() * Math.PI * 2, R() * 6), still]);
   }
   m.kelp = add(merged(kelp, M.kelp));
   // marine snow: tiny pale specks drifting down, all round you
@@ -259,6 +290,7 @@ export function buildWorld() {
   // ----- The lab: the tank, the board, the sonar, the computer, the porthole -----
   box([2.3, F, 0.1], [4.1, F + 0.7, 0.9], M.dark);
   const tank = new THREE.Group(); tank.position.set(3.2, F + 0.7, 0.5); add(tank);
+  stop([2.38, F + 0.7, 0.13], [4.02, F + 2.05, 0.87]);
   const glassBox = at(new THREE.BoxGeometry(1.6, 0.95, 0.7), M.glass, [0, 0.48, 0], null, tank);
   void glassBox;
   at(new THREE.BoxGeometry(1.64, 0.05, 0.74), M.steel, [0, 0.98, 0], null, tank);
@@ -408,6 +440,7 @@ export function buildWorld() {
   jelly('pip', 0.6, CREATURES.pip.color, '#9fd8ff');
   // a little coral nursery round Pip's bed
   for (const [dx, dz, sc] of [[-0.8, 0.4, 0.5], [0.7, -0.5, 0.6], [0.2, 0.9, 0.4]]) at(new THREE.IcosahedronGeometry(sc, 0), M.coral, [CREATURES.pip.at[0] + dx, sc * 0.4, CREATURES.pip.at[2] + dz]).scale.y = 0.7;
+  for (const [dx, dz, sc] of [[-0.8, 0.4, 0.5], [0.7, -0.5, 0.6], [0.2, 0.9, 0.4]]) stop([CREATURES.pip.at[0] + dx - sc * 0.65, 0, CREATURES.pip.at[2] + dz - sc * 0.65], [CREATURES.pip.at[0] + dx + sc * 0.65, sc * 0.95, CREATURES.pip.at[2] + dz + sc * 0.65]);
   // The plankton beds: sea grass tufts and a cloud of tiny specks that glow blue when stirred
   const grass = [];
   const tuft = new THREE.ConeGeometry(0.05, 0.4, 4);

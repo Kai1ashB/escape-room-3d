@@ -6,6 +6,7 @@ import { audio } from '../../audio.js';
 import { buildWorld, ROOF } from './world.js';
 import { createBiscuit } from './biscuit.js';
 import { registerSounds } from './sounds.js';
+import { softSolids } from '../../drop.js';
 import { drawSongbookPage, polaroidTexture } from './textures.js';
 import {
   DISCS, PARTS, SPEEDS, ITEMS, RECORDS, NOTES, STORY, CROSSWORD, MUSIC_BOX, DUET_SECONDS,
@@ -56,10 +57,10 @@ export function createMap(ctx) {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03; // no shadow acne (shimmering stripes), even with the sun this low
   root.add(sun, sun.target);
-  const loungeLamp = new THREE.PointLight('#ffcf8a', 7, 9);
-  loungeLamp.position.set(0, 2.7, 1);
+  const loungeLamp = new THREE.PointLight('#ffcf8a', 5, 9); // well below the ceiling, or it burns a white spot into it
+  loungeLamp.position.set(0, 1.9, 0.6);
   const boothLamp = new THREE.PointLight('#ffb3d9', 4, 6);
-  boothLamp.position.set(6.4, 2.7, 0);
+  boothLamp.position.set(6.4, 2.0, 0);
   root.add(loungeLamp, boothLamp);
 
   // ---------- Biscuit ----------
@@ -122,7 +123,7 @@ export function createMap(ctx) {
       m.projectionTex.userData.redraw(p.discs, p.suncatcher);
     }
     m.hatchLockLight.material.color.set(p.hatchOpen ? '#7cf2d6' : '#ff7eb6').multiplyScalar(2);
-    m.door.userData.collider = !p.boothDoor;
+    if (!p.boothDoor || !q?.boothDoor) m.door.userData.collider = !p.boothDoor; // (open, it turns solid again once it stops: see update)
     m.trapdoor.visible = !p.trapdoor;
     m.trapdoorOpen.visible = p.trapdoor;
     const roofUp = roofOpen(p);
@@ -297,11 +298,10 @@ export function createMap(ctx) {
       mesh.position.copy(other.mesh.position).add(new THREE.Vector3(Math.cos(yaw) * 0.38 - Math.sin(yaw) * 0.15, 0.85, -Math.sin(yaw) * 0.38 - Math.cos(yaw) * 0.15));
       mesh.rotation.set(0, yaw + t * 0.8, 0);
     }
-    if (m.door.userData.open !== p?.boothDoor) { // swing the booth door
-      const target = p?.boothDoor ? -1.75 : 0;
-      m.doorPivot.rotation.y += (target - m.doorPivot.rotation.y) * Math.min(1, dt * 3);
-      if (Math.abs(target - m.doorPivot.rotation.y) < 0.01) m.door.userData.open = p?.boothDoor;
-    }
+    // swing the booth door
+    const doorTo = p?.boothDoor ? -1.6 : 0;
+    if (Math.abs(doorTo - m.doorPivot.rotation.y) > 0.01) m.doorPivot.rotation.y += (doorTo - m.doorPivot.rotation.y) * Math.min(1, dt * 3);
+    else if (p?.boothDoor) softSolids([m.door], () => ctx.emit?.('colliders-changed'));
     m.drumCover.rotation.x += ((p?.cover ? -1.7 : 0) - m.drumCover.rotation.x) * Math.min(1, dt * 4);
     m.pianoLid.rotation.x += ((p && p.items['tape-keys'] !== null ? -1.2 : 0) - m.pianoLid.rotation.x) * Math.min(1, dt * 4);
     if (sounds.stems.size) for (const r of m.reels) r.rotation.y += dt * 3;

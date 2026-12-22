@@ -215,15 +215,15 @@ export function buildWorld() {
     for (const a of [-3.5, 3.5]) { win(-H + 0.02, a + (a > 0 ? 1 : -1) * 0.2, Math.PI / 2); win(H - 0.02, a + (a > 0 ? 1 : -1) * 0.2, -Math.PI / 2); }
     // iron mullions and a cornice
     for (const s of [-1, 1]) {
-      add(box([-H, W - 0.4, s * H - 0.25], [H, W, s * H + 0.25], M.verd));
-      add(box([s * H - 0.25, W - 0.4, -H], [s * H + 0.25, W, H], M.verd));
+      add(box([-H, W - 0.4, s * H - 0.25], [H, W - 0.02, s * H + 0.25], M.verd));
+      add(box([s * H - 0.25, W - 0.4, -H], [s * H + 0.25, W - 0.03, H], M.verd));
     }
     // a satin brass band round the walls at waist height, broken at every doorway it would cross
     const bandMat = std('#a57a2e', { metalness: 0.45, roughness: 0.6 });
     const bandRun = (axis, fixed, gaps) => {
       let a = -H;
       for (const [g0, g1] of [...gaps, [H, H]]) {
-        if (g0 > a + 0.01) add(box(axis === 'x' ? [a, 1.35, fixed - 0.12] : [fixed - 0.12, 1.35, a], axis === 'x' ? [g0, 1.5, fixed + 0.12] : [fixed + 0.12, 1.5, g0], bandMat));
+        if (g0 > a + 0.01) add(box(axis === 'x' ? [a + 0.005, 1.35, fixed - 0.12] : [fixed - 0.12, 1.35, a + 0.005], axis === 'x' ? [g0 - 0.005, 1.5, fixed + 0.12] : [fixed + 0.12, 1.5, g0 - 0.005], bandMat));
         a = g1;
       }
     };
@@ -232,7 +232,10 @@ export function buildWorld() {
     bandRun('z', -H, [[-1.5, 1.5]]);
     bandRun('z', H, [[-1.5, 1.5]]);
     // the arch's frame: two iron columns and a brass whiplash over the top
-    for (const x of [ARCH.a0, ARCH.a1]) add(mesh(new THREE.CylinderGeometry(0.16, 0.2, ARCH.y1, 12), M.verd, [x, ARCH.y1 / 2, H]));
+    for (const x of [ARCH.a0, ARCH.a1]) {
+      add(mesh(new THREE.CylinderGeometry(0.16, 0.2, ARCH.y1, 12), M.verd, [x, ARCH.y1 / 2, H]));
+      solid([x - 0.17, 0, H - 0.17], [x + 0.17, ARCH.y1, H + 0.17]);
+    }
     const curve = new THREE.CatmullRomCurve3([[-2.6, 4.6], [-1.6, 5.3], [0, 5.0], [1.2, 5.5], [2.6, 4.6]].map(([x, y]) => new THREE.Vector3(x, y, H - 0.05)));
     add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.07, 8), M.brass));
   }
@@ -264,6 +267,7 @@ export function buildWorld() {
   // ----- The gallery: a walk round the walls at 7 m, a balustrade with eight moth panes -----
   {
     const G = GALLERY.inner, y = GALLERY.y, c = GALLERY.chamfer;
+    const TALL = 1.95; // the balustrade's collision reaches the ceiling ring, so nobody climbs it and puts their head through
     const slab = (min, max) => { solid(min, max); add(box(min, max, M.iron)); };
     slab([-H, y - 0.2, -H], [H, y, -G]);
     slab([-H, y - 0.2, G], [H, y, H]);
@@ -280,13 +284,14 @@ export function buildWorld() {
       for (let i = 0; i < n; i++) {
         const a = (i + 0.5) / n;
         const px = sx * (G - c * a), pz = sz * (G - c * (1 - a));
-        solid([Math.min(px, px - sx * 0.3) - 0.12, y, Math.min(pz, pz - sz * 0.3) - 0.12], [Math.max(px, px - sx * 0.3) + 0.12, y + 1.05, Math.max(pz, pz - sz * 0.3) + 0.12]);
+        solid([Math.min(px, px - sx * 0.3) - 0.12, y, Math.min(pz, pz - sz * 0.3) - 0.12], [Math.max(px, px - sx * 0.3) + 0.12, y + TALL, Math.max(pz, pz - sz * 0.3) + 0.12]);
       }
     }
     // the gallery's undersides: iron brackets every few meters
     for (let a = -12; a <= 12; a += 3) for (const s of [-1, 1]) {
-      add(box([a - 0.08, y - 1.4, s * H - s * 1.4], [a + 0.08, y - 0.2, s * H], M.iron));
-      add(box([s * H - s * 1.4, y - 1.4, a - 0.08], [s * H, y - 0.2, a + 0.08], M.iron));
+      const near = s > 0 ? H - 1.4 : -H - 0.02, far = s > 0 ? H + 0.02 : -H + 1.4;
+      add(box([a - 0.08, y - 1.4, near], [a + 0.08, y - 0.205, far], M.iron));
+      add(box([near, y - 1.4, a - 0.08], [far, y - 0.205, a + 0.08], M.iron));
     }
     // the balustrade: straight runs between the corners, with gaps for the panes and the stair
     const railRun = (axis, fixed, a0, a1, gaps) => {
@@ -295,7 +300,7 @@ export function buildWorld() {
         if (g0 > a + 0.01) {
           const min = axis === 'x' ? [a, y, fixed - 0.06] : [fixed - 0.06, y, a];
           const max = axis === 'x' ? [g0, y + 1.05, fixed + 0.06] : [fixed + 0.06, y + 1.05, g0];
-          solid(min, max);
+          solid(min, axis === 'x' ? [g0, y + TALL, fixed + 0.06] : [fixed + 0.06, y + TALL, g0]);
           add(box(axis === 'x' ? [a, y + 0.98, fixed - 0.08] : [fixed - 0.08, y + 0.98, a], axis === 'x' ? [g0, y + 1.06, fixed + 0.08] : [fixed + 0.08, y + 1.06, g0], M.brass));
           add(box(axis === 'x' ? [a, y + 0.05, fixed - 0.04] : [fixed - 0.04, y + 0.05, a], axis === 'x' ? [g0, y + 0.12, fixed + 0.04] : [fixed + 0.04, y + 0.12, g0], M.iron));
           for (let b = a + 0.18; b < g0 - 0.05; b += 0.24) {
@@ -336,7 +341,7 @@ export function buildWorld() {
       // the straight runs' panes fill their gap in the rail (the corners' are in the staircase above)
       if (i % 2 === 0) {
         const across = Math.abs(P.normal.x) > 0.5 ? [0.06, 0.75] : [0.75, 0.06];
-        solid([P.center.x - across[0], y, P.center.z - across[1]], [P.center.x + across[0], y + 1.05, P.center.z + across[1]]);
+        solid([P.center.x - across[0], y, P.center.z - across[1]], [P.center.x + across[0], y + TALL, P.center.z + across[1]]);
       }
       m.panes[pt] = o;
     });
@@ -372,7 +377,7 @@ export function buildWorld() {
     solid([x0, 6.7, z0], [STAIR.x0, 7, z1]);
     add(box([x0, 6.7, z0], [STAIR.x0, 7, z1], M.iron));
     solid([x0, 6.7, z1], [STAIR.x0 + 0.1, 7, -H]);
-    add(box([x0, 6.7, z1], [STAIR.x0 + 0.1, 7, -H], M.iron));
+    add(box([x0, 6.7, z1], [STAIR.x0 + 0.094, 6.996, -H - 0.01], M.iron));
     // a hand rail on the open side of the steps
     const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(10, 7) + 0.4, 0.06, 0.06), M.brass);
     rail.position.set((STAIR.x0 + STAIR.x1) / 2, 3.5 + 0.95, STAIR.z1 - 0.05); rail.rotation.z = -Math.atan2(7, 10);
@@ -440,6 +445,7 @@ export function buildWorld() {
       add(mesh(new THREE.CylinderGeometry(0.75, 0.6, 0.9, 16), M.verd, [x, 0.45, z]));
       solid([x - 0.6, 0, z - 0.6], [x + 0.6, 0.9, z + 0.6]);
       add(palm(M, x, z, 4 + rnd() * 2.5, rnd));
+      solid([x - 0.22, 0.9, z - 0.22], [x + 0.22, 4, z + 0.22]); // the trunk
     }
   }
 
@@ -462,6 +468,7 @@ export function buildWorld() {
     add(box([0.6, 7, -14], [3.4, 7.25, -13.2], M.iron));
     const drum = mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.0, 20), M.darkwood, [2.0, 7.75, -13.6], [0, 0, Math.PI / 2]);
     m.drum = add(drum);
+    solid([0.95, 7, -14], [3.1, 8.95, -13.27]); // the winch
     for (const x of [1.45, 2.55]) add(box([x - 0.05, 7.25, -13.9], [x + 0.05, 8.1, -13.3], M.iron));
     const brake = new THREE.Group(); brake.position.set(bx, 7.3, bz);
     const lever = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), M.brass, [0, 0.45, 0]);
@@ -479,6 +486,7 @@ export function buildWorld() {
     add(box([WINCH.box[0] - 0.05, 7, WINCH.box[2] - 0.05], [WINCH.box[0] + 0.05, WINCH.box[1] - 0.15, WINCH.box[2] + 0.05], M.iron));
     const lockBox = mesh(new THREE.BoxGeometry(0.5, 0.3, 0.36), M.brass, WINCH.box);
     tag(lockBox, 'winch-box'); add(lockBox);
+    solid([WINCH.box[0] - 0.25, 7, -14], [WINCH.box[0] + 0.25, WINCH.box[1] + 0.5, WINCH.box[2] + 0.18]);
     m.lockLid = mesh(new THREE.BoxGeometry(0.5, 0.03, 0.36), M.brass, [0, 0.165, -0.18]);
     m.lockLid.geometry.translate(0, 0, 0.18); lockBox.add(m.lockLid);
     const card = paperMesh(0.56, 0.4, (g, w, h) => drawPaper(g, w, h, { title: 'The Lantern Winch', text: 'One holds the brake off, one winds. Let go of either and it stops.', size: 30 }), WINCH.card);
@@ -547,7 +555,8 @@ export function buildWorld() {
     for (let i = 1; i <= n; i++) {
       const z1 = HATCH.z1 - (i - 1) * run, z0 = z1 - run, top = -i * rise;
       solid([HATCH.x0, CELLAR.floor, z0], [HATCH.x1, top, z1]);
-      add(box([HATCH.x0, top - 0.05, z0], [HATCH.x1, top, z1 + 0.02], M.darkwood));
+      if (i === n) continue; // the last tread is the cellar floor
+      add(box([HATCH.x0 + 0.004, top - 0.05, z0], [HATCH.x1 - 0.004, top, z1 + 0.02], M.darkwood));
       add(box([HATCH.x0, CELLAR.floor, z0], [HATCH.x1, top - 0.05, z1], M.brick, { tile: 1.5 }));
     }
     // a rail in the opening so nobody walks off the sides into the dark
@@ -577,6 +586,8 @@ export function buildWorld() {
     for (let i = 0; i < 3; i++) add(mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 18), M.brass, [-6 + (i - 1) * 0.45, C.floor + 2.2, -10.38], [Math.PI / 2, 0, 0]));
     // the gas manifold on the east wall: five valve wheels on one pipe, and the line's lever
     add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.6, 10), M.brass, [9.75, -2.55, -8.0], [Math.PI / 2, 0, 0]));
+    solid([9.62, -2.68, -11.3], [10, -2.42, -4.6]);
+    solid([9.65, C.floor, -4.8], [10, C.ceil, -4.6]);
     add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.3, 10), M.brass, [9.75, -2.55 + 1.65, -4.7]));
     m.valves = [];
     for (let i = 0; i < VALVES; i++) {
@@ -620,7 +631,7 @@ export function buildWorld() {
     add(box([9.0, C.floor, -4.0], [9.95, C.floor + 0.3, -2.7], M.darkwood));
     solid([9.0, C.floor, -4.0], [10, -1.8, -2.7]);
     const door = new THREE.Group(); door.position.set(9.0, -2.9, -2.7);
-    const dm = mesh(new THREE.BoxGeometry(0.05, 2.1, 1.3), M.wood, [0, 0, -0.65]);
+    const dm = mesh(new THREE.BoxGeometry(0.05, 2.1, 1.29), M.wood, [0, 0, -0.65]);
     tag(dm, 'pipe-cupboard'); door.add(dm);
     m.cupboardDoor = add(door);
     // shelves inside (the cupboard's front is open: its inside is a dark recess)
@@ -654,11 +665,11 @@ export function buildWorld() {
     solid([S.x0 - t, h, S.z0], [ALCOVE.x1 + t, h + 0.3, S.z1 + t]);
     const wall = (min, max) => { solid(min, max); add(box(min, max, M.wall, { tile: 1.4 })); };
     wall([S.x0 - t, 0, S.z0], [S.x0, h, S.z1]); // west
-    wall([S.x1, 0, S.z0], [S.x1 + t, h, ALCOVE.z0]); // east, either side of the alcove
-    wall([S.x1, 0, ALCOVE.z1], [S.x1 + t, h, S.z1]);
-    wall([S.x1, 3.2, ALCOVE.z0], [S.x1 + t, h, ALCOVE.z1]);
-    wall([ALCOVE.x0, 0, ALCOVE.z0 - t], [ALCOVE.x1 + t, 3.2, ALCOVE.z0]);
-    wall([ALCOVE.x0, 0, ALCOVE.z1], [ALCOVE.x1 + t, 3.2, ALCOVE.z1 + t]);
+    wall([S.x1, 0, S.z0], [S.x1 + t, h, ALCOVE.z0 - 0.004]); // east, either side of the alcove
+    wall([S.x1, 0, ALCOVE.z1 + 0.004], [S.x1 + t, h, S.z1]);
+    wall([S.x1, 3.21, ALCOVE.z0 - 0.004], [S.x1 + t, h, ALCOVE.z1 + 0.004]);
+    wall([ALCOVE.x0 + t - 0.01, 0, ALCOVE.z0 - t], [ALCOVE.x1 + t, 3.2, ALCOVE.z0]);
+    wall([ALCOVE.x0 + t - 0.01, 0, ALCOVE.z1], [ALCOVE.x1 + t, 3.2, ALCOVE.z1 + t]);
     wall([ALCOVE.x1, 0, ALCOVE.z0], [ALCOVE.x1 + t, 3.2, ALCOVE.z1]);
     wall([S.x0 - t, 0, S.z1], [-2.2, h, S.z1 + t]); // south, either side of the night gates
     wall([2.2, 0, S.z1], [S.x1 + t, h, S.z1 + t]);
@@ -690,6 +701,7 @@ export function buildWorld() {
       solid([x - 0.4, 0, z - 0.4], [x + 0.4, 0.85, z + 0.4]);
       const lamp = buildLamp(M, l.id);
       lamp.position.set(x, 0.85, z);
+      solid([x - 0.2, 0.85, z - 0.2], [x + 0.2, 1.9, z + 0.2]);
       add(lamp);
       for (const o of lamp.userData.hits) tag(o, 'lamp', { lamp: l.id });
       const label = drawing(320, 120, (g, w, hh, cat = 0) => drawLampLabel(g, w, hh, l, cat));
@@ -726,6 +738,7 @@ export function buildWorld() {
     tag(lockFace, 'case'); add(lockFace);
     // the lightbox in the east alcove: six plates in a row, a museum card, Anselm's postcard
     add(box([ALCOVE.x1 - 0.25, 0.9, ALCOVE.z0 + 0.4], [ALCOVE.x1, 2.2, ALCOVE.z1 - 0.4], M.darkwood));
+    solid([ALCOVE.x1 - 0.25, 0.9, ALCOVE.z0 + 0.4], [ALCOVE.x1, 2.2, ALCOVE.z1 - 0.4]);
     const glowBox = new THREE.Mesh(new THREE.PlaneGeometry(ALCOVE.z1 - ALCOVE.z0 - 1.0, 1.1), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(0.3), toneMapped: false }));
     glowBox.position.set(ALCOVE.x1 - 0.27, 1.55, (ALCOVE.z0 + ALCOVE.z1) / 2); glowBox.rotation.y = -Math.PI / 2;
     add(glowBox);
@@ -791,8 +804,8 @@ export function buildWorld() {
     const jewels = ['#b3122e', '#1d4fb8', '#14875a', '#f2a51a', '#6b2fa0', '#0f8fa8'];
     for (let i = 0; i < 18; i++) {
       const c = jewels[i % jewels.length];
-      const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.2, 0.9), new THREE.MeshStandardMaterial({ color: c, roughness: 0.1, transparent: true, opacity: 0.75, emissive: c, emissiveIntensity: 0.06 }));
-      sheet.position.set(-31.75 + (i % 2) * 0.05, 0.62, -2.6 + i * 0.28); sheet.rotation.z = 0.1;
+      const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.2, 0.9), new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, transparent: true, opacity: 0.75, emissive: c, depthWrite: false, emissiveIntensity: 0.06 }));
+      sheet.position.set(-31.8 + (i % 6) * 0.05, 0.62, -2.5 + i * 0.27); sheet.rotation.z = 0.1;
       add(sheet);
     }
     solid([-32, 0, -3], [-31.3, 1.3, 2.6]);
@@ -808,7 +821,7 @@ export function buildWorld() {
     // the drawer, on the kiln's east face, slides out when its dial is right
     const drawer = new THREE.Group(); drawer.position.set(x + 1.3, 0.75, z + 1.0);
     const front = mesh(new THREE.BoxGeometry(0.06, 0.24, 0.6), M.brass, [0.03, 0, 0]);
-    const tray = mesh(new THREE.BoxGeometry(0.6, 0.04, 0.56), M.iron, [-0.3, -0.1, 0]);
+    const tray = mesh(new THREE.BoxGeometry(0.6, 0.04, 0.56), M.iron, [-0.294, -0.1, 0]);
     drawer.add(front, tray);
     tag(front, 'kiln-drawer');
     const dial = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 16), M.iron, [0.07, 0, 0], [0, 0, Math.PI / 2]);
@@ -816,6 +829,7 @@ export function buildWorld() {
     m.kilnDrawer = add(drawer);
     // the test tile on its iron stand, turned to the room
     add(mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.0, 8), M.iron, [TILE.center.x, 0.5, TILE.center.z]));
+    solid([TILE.center.x - 0.16, 0, TILE.center.z - 0.16], [TILE.center.x + 0.16, 1.66, TILE.center.z + 0.16]);
     m.tileTex = drawing(512, 512, (g, w, hh, opts) => { if (opts) drawKilnTile(g, w, hh, opts); else { g.fillStyle = '#e8e4dc'; g.fillRect(0, 0, w, hh); } });
     const tile = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: m.tileTex, roughness: 0.3, emissiveMap: m.tileTex, emissive: '#ffffff', emissiveIntensity: 0 }));
     tile.position.copy(TILE.center); tile.lookAt(TILE.center.clone().add(TILE.normal));
@@ -912,7 +926,7 @@ export function buildWorld() {
     for (let i = 0; i < SHELLS + 2; i++) {
       const x0 = 31.6 - i * 0.95, yTop = 3.6 - i * 0.31;
       const top = Math.max(0.6, yTop);
-      add(box([x0 - 1.0, 0, G.z0], [x0, top, G.z0 + 0.5], M.rock, { tile: 1.2 }));
+      add(box([x0 - 0.95, 0, G.z0], [x0, top, G.z0 + 0.5 - (i % 2) * 0.012], M.rock, { tile: 1.2 }));
       solid([x0 - 1.0, 0, G.z0], [x0, top, G.z0 + 0.5]);
     }
     const rockTop = (x) => Math.max(0.6, 3.6 - Math.floor((31.6 - x) / 0.95) * 0.31);
@@ -973,7 +987,10 @@ export function buildWorld() {
     tag(card, 'grotto-card'); add(card);
     // tree ferns
     const r3 = seeded(44);
-    for (const [x, z] of [[17, 8], [19.5, 7], [28.5, 6.5], [30.8, 2], [16.5, -6], [18.5, -8.5]]) add(fern(M, x, z, r3));
+    for (const [x, z] of [[17, 8], [19.5, 7], [28.5, 6.5], [30.8, 2], [16.5, -6], [18.5, -8.5]]) {
+      add(fern(M, x, z, r3));
+      solid([x - 0.16, 0, z - 0.16], [x + 0.16, 2.2, z + 0.16]);
+    }
   }
 
   // ---------- Item meshes come from makeItem; the outer bounds ----------

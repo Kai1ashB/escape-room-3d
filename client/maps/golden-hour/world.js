@@ -34,6 +34,7 @@ export function buildWorld() {
   const box = (min, max, color, opts = {}) => add(boxBetween(min, max, typeof color === 'string' ? soft(color, opts.mat) : color, opts));
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
   const wall = (min, max) => add(boxBetween(min, max, hidden, { shadow: false })); // invisible but solid
+  const stop = (min, max) => { wall(min, max).raycast = () => {}; }; // solid, but never in the crosshair's way
   const use = (obj, id, extra = {}) => { obj.userData = { ...obj.userData, id, ...extra }; interactables.push(obj); return obj; };
   const sticky = (text, { w = 0.16, h = 0.16, size = 30, bg = '#fff27a' } = {}) => label(text, { width: w, height: h, size, bg });
 
@@ -88,7 +89,7 @@ export function buildWorld() {
   box([4, 0, 1.3], [4.15, 2.6, 1.5], COL.cream);
   box([4, 0, 2.4], [4.15, 2.6, 2.5], COL.cream);
   box([4, 2.2, 1.5], [4.15, 2.6, 2.4], COL.loungeWall);
-  const glass = add(boxBetween([4.05, 1.12, -2.5], [4.1, 2.6, 1.3], new THREE.MeshStandardMaterial({ color: '#d6ecff', transparent: true, opacity: 0.14, roughness: 0.05, depthWrite: false }), { shadow: false }));
+  const glass = add(boxBetween([4.05, 1.12, -2.5], [4.1, 2.6, 1.3], new THREE.MeshStandardMaterial({ color: '#d6ecff', transparent: true, opacity: 0.14, roughness: 0.3, depthWrite: false }), { shadow: false }));
   glass.userData.glass = true;
   glass.renderOrder = 5; // drawn after everything else see-through, which is all behind it
   box([3.95, 1.1, -2.5], [4.2, 1.14, 1.3], COL.cream, { collider: false }); // glass frame
@@ -99,7 +100,7 @@ export function buildWorld() {
   m.hatchDrawer.position.set(4.07, 0.9, -0.5);
   add(m.hatchDrawer);
   m.hatchDrawer.add(solid(new THREE.BoxGeometry(0.44, 0.02, 0.6), soft('#d9cfe9'), [0, 0.01, 0]));
-  for (const x of [-0.24, 0.24]) {
+  for (const x of [-0.235, 0.235]) {
     const face = solid(new THREE.BoxGeometry(0.04, 0.2, 0.66), soft('#ffb067'), [x, 0.1, 0]);
     m.hatchDrawer.add(face);
   }
@@ -121,8 +122,11 @@ export function buildWorld() {
   m.door = solid(new THREE.BoxGeometry(0.1, 2.2, 0.9), soft('#ff8c6b'), [0, 1.1, -0.45]);
   m.door.userData.collider = true;
   m.doorPivot.add(m.door);
-  m.door.add(solid(new THREE.SphereGeometry(0.05, 10, 8), soft('#ffe08a'), [-0.08, 0, -0.33]));
-  m.door.add(solid(new THREE.SphereGeometry(0.05, 10, 8), soft('#ffe08a'), [0.08, 0, -0.33]));
+  for (const s of [-1, 1]) { // the knobs hang on the pivot, so the solid door is no thicker than its leaf
+    const knob = solid(new THREE.SphereGeometry(0.05, 10, 8), soft('#ffe08a'), [s * 0.08, 1.1, -0.78]);
+    knob.raycast = () => {};
+    m.doorPivot.add(knob);
+  }
   use(m.door, 'booth-door');
 
   // ---------- Lounge furniture ----------
@@ -168,6 +172,7 @@ export function buildWorld() {
   // Piano (KEYS tape inside)
   box([1.0, 0, -4.0], [2.4, 1.25, -3.45], COL.woodDark);
   box([1.05, 0.72, -3.45], [2.35, 0.78, -3.2], '#fdf6ea', { collider: false });
+  stop([1.05, 0, -3.45], [2.35, 0.78, -3.24]);
   for (let k = 0; k < 22; k++) if (k % 7 !== 2 && k % 7 !== 6) box([1.1 + k * 0.058, 0.78, -3.45], [1.13 + k * 0.058, 0.81, -3.3], '#2a1d45', { collider: false });
   m.pianoLid = new THREE.Group();
   m.pianoLid.position.set(1.7, 1.25, -3.98);
@@ -248,8 +253,11 @@ export function buildWorld() {
   // A plant and a floor lamp
   add(solid(new THREE.CylinderGeometry(0.2, 0.16, 0.35, 8), flat('#f6e6ff'), [-3.5, 0.175, -2.6]));
   for (let i = 0; i < 6; i++) add(solid(new THREE.ConeGeometry(0.1, 0.7, 4), flat('#4fb38a'), [-3.5 + Math.sin(i) * 0.12, 0.65, -2.6 + Math.cos(i) * 0.12], [Math.sin(i) * 0.5, i, Math.cos(i) * 0.5]));
-  add(solid(new THREE.CylinderGeometry(0.02, 0.02, 1.6, 6), soft(COL.plum), [3.4, 0.8, 3.4]));
-  add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.25, 12, 1, true), glow('#ffcf8a', 1.4))).position.set(3.4, 1.65, 3.4);
+  stop([-3.72, 0, -2.82], [-3.28, 0.95, -2.38]);
+  add(solid(new THREE.CylinderGeometry(0.02, 0.02, 1.6, 8), soft(COL.plum), [3.4, 0.8, 3.4]));
+  add(solid(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 18), soft(COL.plum), [3.4, 0.02, 3.4]));
+  stop([3.22, 0, 3.22], [3.58, 1.78, 3.58]);
+  add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.25, 20, 1, true), glow('#ffcf8a', 1.4))).position.set(3.4, 1.65, 3.4);
   // String lights along the lounge ceiling
   stringLights(root, [new THREE.Vector3(-3.9, 2.9, -3.9), new THREE.Vector3(3.9, 2.9, -3.9), new THREE.Vector3(3.9, 2.9, 3.9)]);
 
@@ -267,7 +275,7 @@ export function buildWorld() {
   box([4.15, 3.0, -2.5], [5.6, LOFT_FLOOR, -1.5], loftFloor);
   box([8.0, 3.0, -2.5], [8.5, LOFT_FLOOR, -1.5], loftFloor);
   m.trapdoor = box([5.6, 3.02, -2.495], [7.995, 3.13, -1.505], soft(COL.woodDark));
-  m.trapdoorOpen = add(boxBetween([5.6, LOFT_FLOOR, -2.5], [5.66, LOFT_FLOOR + 1.0, -1.5], soft(COL.woodDark), { collider: false }));
+  m.trapdoorOpen = add(boxBetween([5.6, LOFT_FLOOR, -2.5], [5.66, LOFT_FLOOR + 1.0, -1.5], soft(COL.woodDark)));
   // Stairs up to the loft along the north wall: 9 steps of 0.35 m
   for (let i = 0; i < 9; i++) box([5.3 + i * 0.3, 0, -2.5], [5.6 + i * 0.3, 0.35 * (i + 1), -1.5], i % 2 ? '#9c7aa8' : '#a886b4');
   // The projection wall and the polaroid
@@ -395,7 +403,7 @@ export function buildWorld() {
   crossword.position.set(8.0, LOFT_FLOOR + 0.555, 0.7);
   drawCrosswordThumb(crossword.material.map);
   use(crossword, 'crossword');
-  add(new THREE.PointLight('#ffcf8a', 3, 4)).position.set(7.9, 4.2, 0.6);
+  add(new THREE.PointLight('#ffcf8a', 1.4, 5)).position.set(7.4, 3.95, 0.3);
   // Moving boxes (one has the music box in it)
   m.boxes = BOX_SPOTS.map(([x, z], i) => {
     const g = add(new THREE.Group());
@@ -440,7 +448,7 @@ export function buildWorld() {
     print.position.set(p.x + (i % 2 ? 0.06 : -0.06), LOFT_FLOOR + 0.002, p.y);
     m.pawPrints.add(print);
   }
-  add(new THREE.PointLight('#ffb38a', 2.5, 5)).position.set(5.5, 4.2, -0.5);
+  add(new THREE.PointLight('#ffb38a', 1.2, 5)).position.set(5.4, 3.95, -0.4);
 
   // ---------- Roof ----------
   for (const [a, b] of [[[3.6, ROOF, -3.2], [9.2, 9, -2.8]], [[3.6, ROOF, 2.8], [9.2, 9, 3.2]], [[8.8, ROOF, -3.2], [9.2, 9, 3.2]], [[3.5, ROOF, -3.2], [3.85, 9, 3.2]]]) wall(a, b);
@@ -504,8 +512,16 @@ export function buildWorld() {
   for (const [x, z, c] of [[5.3, 0.6, '#ff7eb6'], [4.6, 0.9, '#7cf2d6']]) {
     const chair = add(new THREE.Group());
     chair.position.set(x, ROOF, z);
-    chair.add(solid(new THREE.BoxGeometry(0.45, 0.06, 0.5), soft(c), [0, 0.3, 0]));
-    chair.add(solid(new THREE.BoxGeometry(0.45, 0.5, 0.06), soft(c), [0, 0.55, 0.25]).rotateX(-0.3));
+    // canvas slung between two wooden frames that cross at the seat
+    const wood = soft('#e0b48a');
+    chair.add(solid(new THREE.BoxGeometry(0.42, 0.03, 0.5), soft(c), [0, 0.29, -0.02], [0.12, 0, 0]));
+    chair.add(solid(new THREE.BoxGeometry(0.42, 0.56, 0.03), soft(c), [0, 0.53, 0.29], [0.35, 0, 0]));
+    for (const s of [-1, 1]) {
+      chair.add(solid(new THREE.BoxGeometry(0.035, 0.98, 0.035), wood, [s * 0.235, 0.4, 0.2], [0.42, 0, 0]));
+      chair.add(solid(new THREE.BoxGeometry(0.035, 0.62, 0.035), wood, [s * 0.235, 0.17, 0.03], [-1.08, 0, 0]));
+    }
+    for (const [y, z] of [[0.33, -0.25], [0.8, 0.385]]) chair.add(solid(new THREE.CylinderGeometry(0.018, 0.018, 0.47, 8), wood, [0, y, z], [0, 0, Math.PI / 2]));
+    stop([x - 0.25, ROOF, z - 0.27], [x + 0.25, ROOF + 0.8, z + 0.4]);
   }
   anchors.roof = [5.6, ROOF, 0.9];
 
@@ -574,7 +590,7 @@ function buildOutside(root, m) {
   m.stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#fff6e0', size: 1.2, transparent: true, opacity: 0, fog: false }));
   out.add(m.stars);
   // The sea to the west, land to the east
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(165, 32), new THREE.MeshStandardMaterial({ color: '#ff9a8a', roughness: 0.25, metalness: 0.1 }));
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(165, 32), new THREE.MeshStandardMaterial({ color: '#ff9a8a', roughness: 0.4, metalness: 0.1 }));
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(6, -1.5, 0);
   out.add(sea);
