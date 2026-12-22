@@ -257,7 +257,7 @@ export function createMap(ctx) {
     m.moon.intensity = (p?.won ? 1.0 : 0.5) + flicker * 3;
     for (const mat of m.windowMats) mat.emissiveIntensity = 0.22 + flicker * 1.2;
     m.dome.material.emissiveIntensity = (p?.won ? 0.4 : 0.28) + flicker * 0.9;
-    m.fallTex.offset.y -= dt * 0.9;
+    m.fallTex.offset.y = (m.fallTex.offset.y + dt * 0.9) % 1; // a growing offset slides the picture down
     // the Queen opens as the clock runs
     const min = minutes();
     m.queen.userData.open(p?.started ? bloomK(min) : 0.05);
@@ -390,8 +390,13 @@ export function createMap(ctx) {
     m.shells.forEach((s, i) => {
       const v = best(s.at, { filter: 'violet', range: 10 });
       const trueGlow = p.glow.spots.includes(i);
-      s.beadMat.emissive.set(trueGlow && v > 0.05 ? PAL.uranium : '#9be07a');
-      s.beadMat.emissiveIntensity = 0.25 + (trueGlow ? v * 2.4 : v * 0.15);
+      // the true ones blaze, with a halo that shows whatever your own flashlight or graphics
+      // setting (and lingers a moment after the beam); the ordinary ones go dark
+      s.glow = Math.max(trueGlow ? clamp01(v * 2) : 0, (s.glow ?? 0) - dtNow * 0.6);
+      s.beadMat.emissive.set(s.glow > 0.02 ? PAL.uranium : '#9be07a');
+      s.beadMat.emissiveIntensity = s.glow > 0.02 ? 0.25 + s.glow * 2.75 : 0.25 * (1 - clamp01(v * 2) * 0.8);
+      s.halo.material.opacity = s.glow * 0.9;
+      s.halo.visible = s.glow > 0.02;
     });
     {
       const v = best(m.sampleAt, { filter: 'violet', range: 8 });

@@ -918,6 +918,11 @@ export function buildWorld() {
     const rockTop = (x) => Math.max(0.6, 3.6 - Math.floor((31.6 - x) / 0.95) * 0.31);
     // the shells (numbered) and the glow-worm beads
     m.shells = [];
+    const haloTex = canvasTexture(64, 64, (g, w, hh) => {
+      const r = g.createRadialGradient(w / 2, hh / 2, 0, w / 2, hh / 2, w / 2);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.clearRect(0, 0, w, hh); g.fillStyle = r; g.fillRect(0, 0, w, hh);
+    });
     for (let i = 0; i < SHELLS; i++) {
       const x = SHELL_X(i), y = SHELL_Y(i);
       const shell = new THREE.Group(); shell.position.set(x, y, SHELL_Z);
@@ -932,10 +937,13 @@ export function buildWorld() {
       hit.position.y = -0.02; shell.add(hit);
       shell.traverse((o) => { if (o.isMesh) tag(o, 'shell', { spot: i }); }); // its ribs and number too, or they'd catch the crosshair
       add(shell);
-      const beadMat = new THREE.MeshStandardMaterial({ color: '#b8d8a8', roughness: 0.2, emissive: '#9be07a', emissiveIntensity: 0.25 });
+      const beadMat = new THREE.MeshStandardMaterial({ color: '#5c7355', roughness: 0.3, emissive: '#9be07a', emissiveIntensity: 0.25 });
       const bead = mesh(new THREE.SphereGeometry(0.06, 12, 8), beadMat, [x + 0.02, y + 0.32, SHELL_Z + 0.02]);
       add(bead);
-      m.shells.push({ shell, numTex, bead, beadMat, at: new THREE.Vector3(x, y + 0.32, SHELL_Z + 0.02) });
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: PAL.uranium, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      halo.position.set(x + 0.02, y + 0.32, SHELL_Z + 0.12); halo.scale.setScalar(0.62); halo.visible = false; halo.raycast = () => {};
+      add(halo);
+      m.shells.push({ shell, numTex, bead, beadMat, halo, at: new THREE.Vector3(x, y + 0.32, SHELL_Z + 0.02) });
     }
     // the ordinary glow-worms: pale green glass all over the rock
     {

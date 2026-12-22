@@ -1038,7 +1038,8 @@ syncView();
 // ---------- Main loop ----------
 const clock = new THREE.Clock();
 let sendTimer = 0;
-let lastSent = '';
+let lastSent = '', lastSentAt = 0;
+const RESEND_MS = 500; // positions can get lost on the way, so standing still repeats the last one
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
@@ -1068,8 +1069,9 @@ renderer.setAnimationLoop(() => {
     const msg = { t: 'move', position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
     if (flashlights) Object.assign(msg, { pitch: +controls.pitch.toFixed(2), flashlight: flashlightOn });
     const key = JSON.stringify(msg);
-    if (key !== lastSent) {
+    if (key !== lastSent || performance.now() - lastSentAt > RESEND_MS) {
       lastSent = key;
+      lastSentAt = performance.now();
       session.send(msg);
     }
   }
