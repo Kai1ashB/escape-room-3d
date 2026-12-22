@@ -10,13 +10,14 @@
 //   brake       the revolve's brake is off; revolve: its angle in degrees
 //   compartment the cage compartment's card lock is open
 //   cue         { color, until } once someone switches the cue light on (host ms)
+//   jamUntil    after a wrong card, the compartment's lock is jammed until this (host ms)
 //   laughUntil  after a wrong finale, the next try waits until this (host ms)
 //   wrong       wrong finales so far; won, jokes: how it ended
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import {
   TRICK_MINUTES, TRICKS, TOTAL_MINUTES, JOKES, LINES, DRAWER_CODE, BRAKE_CODE, CARD, RANKS, SUITS,
-  MARK, CUE_COLOR, CUE_COLORS, CRANK_STEP, CUE_SECONDS, LAUGH_SECONDS, COMPARTMENT, TRUNKS, HINTS,
+  MARK, CUE_COLOR, CUE_COLORS, CRANK_STEP, CUE_SECONDS, LAUGH_SECONDS, JAM_SECONDS, COMPARTMENT, TRUNKS, HINTS,
   inBox, roomAt,
 } from './data.js';
 
@@ -47,6 +48,7 @@ export function createPuzzle() {
     revolve: 0,
     compartment: false,
     cue: null,
+    jamUntil: 0,
     laughUntil: 0,
     wrong: 0,
     won: false,
@@ -208,7 +210,11 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (p.compartment) return { ok: true };
       const rank = String(payload.rank), suit = String(payload.suit);
       if (!RANKS.includes(rank) || !SUITS.includes(suit)) return fail('incomplete');
-      if (rank !== CARD.rank || suit !== CARD.suit) return fail('wrong-card');
+      if (now < p.jamUntil) return fail('jammed', { left: p.jamUntil - now });
+      if (rank !== CARD.rank || suit !== CARD.suit) {
+        p.jamUntil = now + JAM_SECONDS * 1000;
+        return fail('wrong-card', { changed: true, left: JAM_SECONDS * 1000 });
+      }
       p.compartment = true;
       return { ok: true, fresh: true };
     }

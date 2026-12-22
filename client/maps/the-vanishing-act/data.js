@@ -79,6 +79,7 @@ export const MARK = 210;              // cue 31's revolve mark, in degrees
 export const CUE_COLOR = 'blue';      // cue 31's light
 export const CRANK_STEP = 15;         // one turn of the crank moves the revolve this many degrees
 export const CUE_SECONDS = 45;        // after the cue light goes on, the curtain rises this soon
+export const JAM_SECONDS = 30;        // after a wrong card, the cage compartment's lock jams this long
 export const LAUGH_SECONDS = 20;      // after a wrong finale, the next try waits this long
 
 // Henri's chalkboard (some of it rubbed out)

@@ -135,6 +135,7 @@ Mirabel's card table has spilled her stacked deck. Her notebook explains the sta
 three more than the last, and the suits cycle Clubs, Hearts, Spades, Diamonds), and the props room
 has cards scattered with their positions penciled on the backs. Work out which card is **missing**:
 that's "the card the volunteer always picks", and it's the setting for the cage compartment's lock.
+A wrong card jams the lock for 30 seconds, for everyone, so guessing doesn't pay.
 
 ### 5 · Henri's cues
 

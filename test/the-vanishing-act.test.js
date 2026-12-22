@@ -6,7 +6,7 @@ import {
 } from '../client/maps/the-vanishing-act/rules.js';
 import {
   TRICKS, TRICK_MINUTES, TOTAL_MINUTES, LINES, decode, CODE_WORDS, DRAWER_CODE, CARD_POSITION, CUE_NUMBER, CUES,
-  BRAKE_CODE, MARK, CUE_COLOR, CARD, cardAt, SCATTERED, CRANK_STEP, CUE_SECONDS, LAUGH_SECONDS, COMPARTMENT, ROOMS,
+  BRAKE_CODE, MARK, CUE_COLOR, CARD, cardAt, SCATTERED, CRANK_STEP, CUE_SECONDS, LAUGH_SECONDS, JAM_SECONDS, COMPARTMENT, ROOMS,
   TRUNKS, STAR, HINTS, roomAt, CODE_BOOK,
 } from '../client/maps/the-vanishing-act/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
@@ -162,10 +162,14 @@ test('the revolve: the brake code from the picture, then the crank in steps', ()
 });
 
 test('the compartment opens with the volunteer\'s card', () => {
-  const { p, go } = setup();
-  assert.equal(go('p0', 'card', { rank: '2' }).reason, 'incomplete');
-  assert.equal(go('p0', 'card', { rank: '2', suit: 'hearts' }).reason, 'wrong-card');
-  assert.equal(go('p0', 'card', { rank: '2', suit: 'spades' }).ok, true);
+  const { p, go, t0 } = setup();
+  const now = t0 + 10 * MIN;
+  assert.equal(go('p0', 'card', { rank: '2' }, now).reason, 'incomplete');
+  assert.equal(go('p0', 'card', { rank: '2', suit: 'hearts' }, now).reason, 'wrong-card');
+  // a wrong card jams the lock for everyone, and trying while it's jammed doesn't make it longer
+  assert.equal(go('p1', 'card', { rank: '2', suit: 'spades' }, now + 1000).reason, 'jammed');
+  assert.equal(p.compartment, false);
+  assert.equal(go('p1', 'card', { rank: '2', suit: 'spades' }, now + JAM_SECONDS * 1000).ok, true);
   assert.equal(p.compartment, true);
 });
 

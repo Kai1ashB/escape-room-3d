@@ -11,7 +11,7 @@ import { buildWorld, GEAR, REVOLVE, WINGS, PROPS } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawPage, drawChalkboard, drawCard, drawPlaybill, cardLabel } from './textures.js';
 import {
-  TRICKS, LINES, CODE_BOOK, DECK_NOTES, HINTS, TRUNKS, RANKS, SUITS, SUIT_NAMES, CUE_COLORS, CUE_SECONDS, MARK, TRICK_MINUTES,
+  TRICKS, LINES, CODE_BOOK, DECK_NOTES, HINTS, TRUNKS, RANKS, SUITS, SUIT_NAMES, CUE_COLORS, CUE_SECONDS, JAM_SECONDS, MARK, TRICK_MINUTES,
   STAR, roomAt, cardAt,
 } from './data.js';
 import { availableHints, createPuzzle, trickNumber, trickName, linesHeard, jokesTold, jokeAt, info } from './rules.js';
@@ -25,7 +25,7 @@ const REASONS = {
   occupied: 'Someone\'s already in that trunk.',
   'already-in': 'You\'re already in a trunk.',
   empty: 'You rap on the lid. Nothing happens: nobody\'s inside either trunk.',
-  'wrong-card': 'The lock clicks round and stops. Not the volunteer\'s card.',
+  'wrong-card': `Not the volunteer's card. The lock jams for ${JAM_SECONDS} seconds.`,
   incomplete: 'Set both: the rank and the suit.',
   locked: 'The compartment is shut. Its lock wants a playing card.',
   'not-everyone': 'You give the cord a little tug, then stop: not everybody is squeezed in yet. Mirabel can\'t make half of you reappear.',
@@ -298,6 +298,7 @@ export function createMap(ctx) {
         return ctx.toast(`${why}. The silk comes off an EMPTY cage. The audience roars with laughter. Mirabel: "A little TOO vanished!" She buys another minute: try again in ${Math.ceil(res.left / 1000)} seconds.`, 9000);
       }
       if (!mine) return;
+      if (res.reason === 'jammed') return ctx.toast(`The lock is still jammed. Give it ${Math.ceil(res.left / 1000)} seconds.`);
       if (res.reason === 'laughing') return ctx.toast(`The audience is still laughing. Give it ${Math.ceil(res.left / 1000)} seconds.`);
       if (['wrong-code', 'wrong-card'].includes(res.reason)) play('va-wrong', null, { volume: 0.4 });
       if (action === 'trunk-out') return;
@@ -444,6 +445,7 @@ export function createMap(ctx) {
     play('va-lock', null, { volume: 0.3 });
     let rank = 'A', suit = 'clubs';
     open('The card lock', (b) => {
+      const set = btn('Set it', () => act('card', { rank, suit }).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 700); }), 'primary');
       const face = canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { rank, suit }), 'max-width:150px');
       const ranks = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center' });
       const suits = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0' });
@@ -453,8 +455,16 @@ export function createMap(ctx) {
         suits.replaceChildren(...SUITS.map((s2) => btn(SUIT_NAMES[s2], () => { suit = s2; drawIt(); }, s2 === suit ? 'primary' : '')));
       };
       drawIt();
-      b.append(h('p', { class: 'note', textContent: 'A gold lock shaped like a playing card. "Set the volunteer\'s card," it says.' }), face, ranks, suits,
-        btn('Set it', () => act('card', { rank, suit }).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 700); }), 'primary'));
+      b.append(h('p', { class: 'note', textContent: 'A gold lock shaped like a playing card. "Set the volunteer\'s card," it says.' }), face, ranks, suits, set);
+      // jammed after a wrong card: the button counts down, for everyone at the lock
+      const jam = () => {
+        const left = Math.ceil(((P()?.jamUntil ?? 0) - hostNow()) / 1000);
+        set.disabled = left > 0;
+        set.textContent = left > 0 ? `Jammed · ${left} s` : 'Set it';
+      };
+      const timer = setInterval(() => { if (set.isConnected) jam(); else clearInterval(timer); }, 250);
+      panelRefresh = jam;
+      jam();
     });
   }
   // H: Henri's notes, slipped under the door
