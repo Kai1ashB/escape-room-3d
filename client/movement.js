@@ -149,8 +149,11 @@ const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt)
 
 // input: { move: [x, z] world-space wish direction (length ≤ 1), sprint, crouch }
 // or, where there's no gravity: { float: true, wish: [x, y, z] world-space (length ≤ 1), sprint }
+// input.groundAt(x, z): the height of rolling ground (hills), if the map has any. You stand on it, follow
+// it up and down as you walk, and still collide with every box on it.
 export function stepBody(body, input, dt, colliders) {
   if (input.float) return floatBody(body, input, dt, colliders);
+  const groundAt = input.groundAt;
   const events = [];
   const wasGrounded = body.grounded;
 
@@ -196,10 +199,24 @@ export function stepBody(body, input, dt, colliders) {
   body.grounded = false;
   let impact = 0;
   let verticalStopped = false;
+  let last = start;
   const canStep = wasGrounded && vy0 <= 0;
   for (let s = 0; s < steps; s++) {
     if (moveAxis(body, 0, delta[0] / steps, colliders, canStep)) body.vel[0] = 0;
     if (moveAxis(body, 2, delta[2] / steps, colliders, canStep)) body.vel[2] = 0;
+    if (groundAt) { // walking up a slope, or coming down onto one
+      const g = groundAt(body.pos[0], body.pos[2]);
+      if (body.pos[1] < g) {
+        const y = body.pos[1];
+        body.pos[1] = g;
+        if (blocked(body, colliders) && g - y > EPS) { // no headroom up there (under a deck): stay out
+          body.pos.splice(0, 3, ...(s ? last : start));
+          body.vel[0] = 0; body.vel[2] = 0;
+        }
+        if (body.vel[1] <= 0) { impact = Math.max(impact, -body.vel[1]); body.vel[1] = 0; body.grounded = true; verticalStopped = true; }
+      }
+      last = [...body.pos];
+    }
     if (verticalStopped) continue;
     const dy = delta[1] / steps;
     if (moveAxis(body, 1, dy, colliders)) {
@@ -207,12 +224,18 @@ export function stepBody(body, input, dt, colliders) {
       body.vel[1] = 0;
       verticalStopped = true;
     }
+    if (groundAt && dy <= 0) {
+      const g = groundAt(body.pos[0], body.pos[2]);
+      if (body.pos[1] <= g + EPS) { body.pos[1] = g; body.grounded = true; if (body.vel[1] < 0) impact = -body.vel[1]; body.vel[1] = 0; verticalStopped = true; }
+    }
+    if (groundAt) last = [...body.pos];
   }
 
   // Walking down stairs: stay on the ground rather than dropping off each step
   if (!body.grounded && canStep && moving) {
-    const y = body.pos[1];
-    if (moveAxis(body, 1, -MOVE.stepHeight, colliders)) { body.grounded = true; body.vel[1] = 0; impact = 0; }
+    const y = body.pos[1], g = groundAt ? groundAt(body.pos[0], body.pos[2]) : -Infinity;
+    if (moveAxis(body, 1, -MOVE.stepHeight, colliders)) { body.pos[1] = Math.max(body.pos[1], g); body.grounded = true; body.vel[1] = 0; impact = 0; }
+    else if (g > y - MOVE.stepHeight) { body.pos[1] = g; body.grounded = true; body.vel[1] = 0; impact = 0; }
     else body.pos[1] = y;
   }
 

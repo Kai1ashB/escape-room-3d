@@ -39,15 +39,6 @@ A desert railroad town in 1880s sunshine. Sun-bleached painted false fronts, a b
 
 <img src="high-noon-letterpress.png" width="640" alt="High Noon Letterpress">
 
-## Old Growth
-
-Deep wilderness, the morning after rain. Redwoods wider than a room rise into pale mist; sword ferns, mossy stones, a creek, a lit canvas tent, and a teal door in a hollow tree. Signs are brown wood with routed yellow letters. Players wear knit caps and carry a pack with a bedroll. A banana slug has the right of way.
-
-- **Good for:** a big outdoor map with real trails: reading tracks, tree rings, trail markers and contour maps, sending things down the creek, a walkway up in the canopy, matching bird calls.
-- **Watch out for:** Hollow Pine has the log cabin, oil lamps and snow, so no cabin and no winter here. Many Hands has jungle vines, water channels and gates. Nightbloom is glowing plants at night, so keep this one in daylight. The woods stay friendly: nobody is lost, nothing is stalking anyone.
-
-<img src="old-growth.png" width="640" alt="Old Growth">
-
 ## Soft Landing
 
 A bird rehabilitation center in a white timber barn, with a big wire flight aviary on the back. It's washed in like a page of a field guide: robin's-egg blue, butter yellow, coral. A barn owl in a blue wing wrap, a pelican in a kiddie pool, a basket of ducklings, a chickadee being weighed in a mug. Players wear an apron and a feather, with a leather glove on one hand and a feeding puppet on the other.

@@ -284,3 +284,21 @@ test('without gravity you swim where you look, glide to a stop, and slide along 
   run(inside, { move: [0, 0] }, 1);
   assert.ok(inside.grounded && inside.pos[1] < 0.01);
 });
+
+test('rolling ground: you stand on it, walk up and down it, and land on it', () => {
+  const groundAt = (x) => 2 + Math.sin(x / 4) * 1.5, body = createBody([0, 5, 0]);
+  const run = (n, input) => { const out = []; for (let i = 0; i < n; i++) out.push(...stepBody(body, { groundAt, ...input }, 1 / 60, [])); return out; };
+  assert.ok(run(90, {}).some((e) => e.type === 'land'));
+  assert.equal(body.pos[1], groundAt(0)); assert.ok(body.grounded);
+  for (let i = 0; i < 600; i++) { run(1, { move: [1, 0], sprint: true }); assert.ok(body.grounded, `on the ground at x ${body.pos[0]}`); assert.ok(Math.abs(body.pos[1] - groundAt(body.pos[0])) < 0.02); }
+  requestJump(body); run(8, {}); assert.ok(body.pos[1] > groundAt(body.pos[0]) + 0.5); run(60, {}); assert.ok(body.grounded);
+});
+
+test('rolling ground: a wall still stops you, and a deck over a slope can be stood on', () => {
+  const groundAt = (x) => 1 + Math.max(0, x) * 0.4, wall = { min: [3, -2, -5], max: [4, 9, 5] }, body = createBody([0, 1, 0]);
+  for (let i = 0; i < 240; i++) stepBody(body, { groundAt, move: [1, 0] }, 1 / 60, [wall]);
+  assert.ok(Math.abs(body.pos[0] - 2.7) < 0.01);
+  const deck = { min: [-3, 2.8, -1], max: [0, 3, 1] }, b2 = createBody([-1, 3.4, 0]);
+  for (let i = 0; i < 60; i++) stepBody(b2, { groundAt }, 1 / 60, [deck]);
+  assert.ok(Math.abs(b2.pos[1] - 3) < 0.01);
+});

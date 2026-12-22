@@ -2,8 +2,8 @@
 
 Every look we've explored, in two folders. Open a folder to see the pictures.
 
-- [`unused/`](unused/): **8 styles with no map yet**
-- [`used/`](used/): **19 styles that already have a map**
+- [`unused/`](unused/): **7 styles with no map yet**
+- [`used/`](used/): **20 styles that already have a map**
 
 When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
 
@@ -17,11 +17,10 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="unused/high-noon-letterpress.png"><img src="unused/high-noon-letterpress.png" width="260" alt="High Noon Letterpress"></a><br><b>High Noon Letterpress</b><br>1880s desert railroad town</td>
-<td width="33%" valign="top"><a href="unused/old-growth.png"><img src="unused/old-growth.png" width="260" alt="Old Growth"></a><br><b>Old Growth</b><br>redwood wilderness on a misty morning</td>
 <td width="33%" valign="top"><a href="unused/soft-landing.png"><img src="unused/soft-landing.png" width="260" alt="Soft Landing"></a><br><b>Soft Landing</b><br>bird rehabilitation center</td>
+<td width="33%" valign="top"><a href="unused/ugly-sweater.png"><img src="unused/ugly-sweater.png" width="260" alt="Ugly Sweater"></a><br><b>Ugly Sweater</b><br>a December evening, all of it knitted</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="unused/ugly-sweater.png"><img src="unused/ugly-sweater.png" width="260" alt="Ugly Sweater"></a><br><b>Ugly Sweater</b><br>a December evening, all of it knitted</td>
 <td width="33%" valign="top"><a href="unused/atomic-lounge.png"><img src="unused/atomic-lounge.png" width="260" alt="Atomic Lounge"></a><br><b>Atomic Lounge</b><br>retro space-age (mostly used up by Atomic Clinic)</td>
 </tr>
 </table>
@@ -61,6 +60,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="used/quiet-orbit.webp"><img src="used/quiet-orbit.webp" width="260" alt="Quiet Orbit"></a><br><b>Quiet Orbit</b><br>Sixteen Sunrises</td>
+<td width="33%" valign="top"><a href="used/old-growth.webp"><img src="used/old-growth.webp" width="260" alt="Old Growth"></a><br><b>Old Growth</b><br>Slug Crossing</td>
 </tr>
 </table>
 

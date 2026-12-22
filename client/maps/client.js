@@ -17,8 +17,9 @@
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
 //   floatAt([x, y, z] feet)   true where there's no gravity: you swim where you look (movement-browser.js)
+//   groundAt(x, z)            the height of rolling ground, where a map has hills (movement.js)
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile' or 'orbit'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit' or 'forest'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -45,6 +46,7 @@ const LOADERS = {
   'aisle-nine': () => import('./aisle-nine/client.js'),
   'guest-star': () => import('./guest-star/client.js'),
   'sixteen-sunrises': () => import('./sixteen-sunrises/client.js'),
+  'slug-crossing': () => import('./slug-crossing/client.js'),
 };
 
 // Fetches a map's code without building it (rejects if it can't be had)

@@ -4,6 +4,7 @@
 //
 // Keys: WASD/arrows move · Shift (hold) sprint · Space jump · C (hold) crouch.
 // Where a map has no gravity (map.floatAt), W goes where you look, Space up and C down.
+// Where a map has hills (map.groundAt), you walk on them.
 //
 // Browser shortcuts the game guards against while you're in a room:
 // - Ctrl isn't a game key, because Ctrl+W (close tab), Ctrl+T, Ctrl+N and Ctrl+Q can't be
@@ -193,7 +194,7 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
       wish = [fx * Math.cos(p) * f + rx * r, Math.sin(p) * f + up, fz * Math.cos(p) * f + rz * r];
     }
     const events = stepBody(body, {
-      float, wish,
+      float, wish, groundAt: map?.groundAt,
       move: [mx, mz],
       sprint: has('ShiftLeft', 'ShiftRight'),
       crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),

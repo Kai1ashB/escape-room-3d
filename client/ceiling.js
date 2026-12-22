@@ -6,7 +6,8 @@
 // a 1 m grid by where it lies across the ground; a query then only tests the few triangles in its
 // own cell, so asking every frame (the camera asks dozens of times) costs next to nothing.
 // Things that move later (doors, gates) are kept where they were when the map loaded: they only
-// ever matter here for what you can jump into.
+// ever matter here for what you can jump into. On hills that isn't good enough (you rise as you walk,
+// into where an open door's hinges used to be), so a thing marked userData.noCeiling is left out.
 import * as THREE from 'three';
 
 const GRID = 1; // meters per grid cell
@@ -17,7 +18,7 @@ let tris = null; // Float32Array: x0 y0 z0 x1 y1 z1 x2 y2 z2 per triangle (world
 let cells = null; // Map 'ix,iz' -> triangle indices
 const cache = new Map();
 
-function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible || p.userData.noCeiling) return false; return true; }
 function counts(o) {
   if (!o.isMesh || o.isSkinnedMesh) return false;
   if (o.raycast !== THREE.Mesh.prototype.raycast && !o.userData.merged && !o.isInstancedMesh) return false; // made unaimable on purpose (sky, water, glows)

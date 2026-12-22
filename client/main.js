@@ -87,6 +87,11 @@ import '@fontsource/space-grotesk/700.css';
 import '@fontsource/space-mono/400.css';
 import '@fontsource/space-mono/700.css';
 import './looks/orbit.css';
+import '@fontsource/national-park/500.css';
+import '@fontsource/national-park/600.css';
+import '@fontsource/national-park/700.css';
+import '@fontsource/national-park/800.css';
+import './looks/forest.css';
 import { buildScene } from './scene.js';
 import { loadMap, fetchMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
@@ -176,7 +181,7 @@ showLobby(invitedCode);
 // The map list: clicking a map (or the arrow keys) chooses it for the next room and shows it.
 // Hovering only highlights the row (and fetches the map's picture and fonts ahead), so
 // sweeping the mouse down the list costs nothing.
-const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow', clinic: 'Atomic clinic', comic: 'Comic pop', cabin: 'Jet cabin', crew: 'Sky crew', market: 'Supermarket', startile: 'Starry tilework', orbit: 'Quiet orbit' };
+const LOOK_NAMES = { lofi: 'Lo-fi sunset', pixel: 'Pixel', blueprint: 'Blueprint', paper: 'Paper', rustic: 'Rustic', woodblock: 'Woodblock', clay: 'Clay', glass: 'Nouveau glass', noir: 'Film noir', deco: 'Art Deco gilt', ruins: 'Sunlit ruins', abyss: 'Abyssal glow', clinic: 'Atomic clinic', comic: 'Comic pop', cabin: 'Jet cabin', crew: 'Sky crew', market: 'Supermarket', startile: 'Starry tilework', orbit: 'Quiet orbit', forest: 'Old growth' };
 const playersText = (info) => (info.minPlayers === info.maxPlayers ? `exactly ${info.minPlayers} players` : info.minPlayers > 1 ? `${info.minPlayers}–${info.maxPlayers} players` : `1–${info.maxPlayers} players`);
 function mapRow(id) {
   const { info } = MAPS[id];
@@ -292,7 +297,7 @@ function showBackdrop(id) {
 const LOOK_FONTS = {
   lofi: ['Righteous', 'Quicksand'], pixel: ['Press Start 2P', 'VT323'], blueprint: ['Architects Daughter', 'IBM Plex Mono'],
   paper: ['Fraunces', 'Patrick Hand'], rustic: ['Cinzel', 'Alegreya'], woodblock: ['Shippori Mincho'],
-  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'], ruins: ['Metamorphous', 'Marcellus'], abyss: ['Syne', 'Nunito'], clinic: ['Righteous', 'Lexend', 'Oswald'], comic: ['Bangers', 'Comic Neue'], cabin: ['Barlow Condensed'], crew: ['Outfit'], market: ['Rubik', 'Courier Prime'], startile: ['Grandstander', 'Figtree'], orbit: ['Space Grotesk', 'Space Mono'],
+  clay: ['Fredoka'], glass: ['Federant', 'EB Garamond'], noir: ['Special Elite', 'Oswald'], deco: ['Limelight', 'Poiret One', 'Josefin Sans'], ruins: ['Metamorphous', 'Marcellus'], abyss: ['Syne', 'Nunito'], clinic: ['Righteous', 'Lexend', 'Oswald'], comic: ['Bangers', 'Comic Neue'], cabin: ['Barlow Condensed'], crew: ['Outfit'], market: ['Rubik', 'Courier Prime'], startile: ['Grandstander', 'Figtree'], orbit: ['Space Grotesk', 'Space Mono'], forest: ['National Park'],
 };
 const fetchedLooks = new Set();
 function prefetchMap(id) {

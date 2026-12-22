@@ -412,6 +412,27 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Old Growth: a trail crew volunteer (design/maps/20-slug-crossing.md). A rain jacket in the player's
+  // color, a knit cap with a pom-pom, a chest strap, and a canvas pack with an amber bedroll on top
+  forest(rig, color) {
+    const coat = mat(color, { roughness: 0.75 }), cap = mat(color, { roughness: 1 }), canvas = mat('#6b7a4a', { roughness: 1 }), leather = mat('#5b3a22', { roughness: 0.8 }), cream = mat('#f4e6bf', { roughness: 1 }), amber = mat('#e8942e', { roughness: 0.8 }), skin = mat('#f0cfa6', { roughness: 0.8 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 32), coat, rig, [0, CENTER, 0]);
+    mesh(sphere(0.235, 28, 16), skin, rig, [0, EYE_Y - 0.01, FRONT * 0.075], null, [0.96, 0.78, 0.95]);
+    mesh(new THREE.SphereGeometry(RADIUS + 0.018, 32, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), cap, rig, [0, EYE_Y + 0.07, 0], null, [1, 1.05, 1]);
+    mesh(new THREE.TorusGeometry(RADIUS + 0.008, 0.042, 10, 32), cream, rig, [0, EYE_Y + 0.13, 0], [Math.PI / 2, 0, 0]);
+    mesh(sphere(0.075, 14, 10), cream, rig, [0, EYE_Y + 0.42, 0]);
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.012, RADIUS + 0.012, 0.045, 32, 1, true), leather, rig, [0, 0.79, 0]);
+    mesh(new THREE.BoxGeometry(0.075, 0.07, 0.03), mat('#e0b04a', { roughness: 0.35, metalness: 0.6 }), rig, [0, 0.79, FRONT * (RADIUS + 0.012)]);
+    mesh(new THREE.BoxGeometry(0.4, 0.46, 0.2), canvas, rig, [0, 0.7, -FRONT * 0.36]);
+    mesh(new THREE.BoxGeometry(0.3, 0.17, 0.06), leather, rig, [0, 0.62, -FRONT * 0.47]);
+    mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.46, 18), amber, rig, [0, 1.0, -FRONT * 0.36], [0, 0, Math.PI / 2]);
+    const dark = mat('#2c2018', { roughness: 0.4 });
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.029, 12, 10), dark, rig, [sx * 0.085, EYE_Y + 0.01, FRONT * 0.293], null, [0.85, 1.2, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(sphere(0.035, 12, 8), mat('#a04a38'), rig, [0, EYE_Y - 0.085, FRONT * 0.285], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
