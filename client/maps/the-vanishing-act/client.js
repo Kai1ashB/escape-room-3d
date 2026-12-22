@@ -79,9 +79,9 @@ export function createMap(ctx) {
   }
   function draw(p, snap, q) {
     if (snap) {
-      m.compDoor.rotation.y = p.compartment ? -Math.PI / 2 : 0;
-      m.wingsDoor.rotation.y = p.bolt ? -Math.PI / 2 : 0;
-      m.dressDoor.rotation.y = p.dressing ? Math.PI / 2 : 0;
+      m.compDoor.rotation.y = p.compartment ? -Math.PI : 0;
+      m.wingsDoor.rotation.y = p.bolt ? -Math.PI : 0;
+      m.dressDoor.rotation.y = p.dressing ? Math.PI : 0;
     }
     m.bolt.position.x = p.bolt ? 0.95 : (m.bolt.userData.x0 ??= m.bolt.position.x);
     m.brake.rotation.z = p.brake ? -0.35 : 0.35;
@@ -184,7 +184,7 @@ export function createMap(ctx) {
     if (!p) return;
     tickShow(s);
     // a door isn't solid while it swings; it is again, where it stands, once it's still and you're clear of it
-    for (const [door, to] of [[m.compDoor, p.compartment ? -Math.PI / 2 : 0], [m.wingsDoor, p.bolt ? -Math.PI / 2 : 0], [m.dressDoor, p.dressing ? Math.PI / 2 : 0]]) {
+    for (const [door, to] of [[m.compDoor, p.compartment ? -Math.PI : 0], [m.wingsDoor, p.bolt ? -Math.PI : 0], [m.dressDoor, p.dressing ? Math.PI : 0]]) {
       door.rotation.y = damp(door.rotation.y, to, 3, dt);
       const parts = (door.userData.solids ??= doorSolids(door)), changed = () => ctx.emit?.('colliders-changed');
       if (Math.abs(door.rotation.y - to) > 0.02) {

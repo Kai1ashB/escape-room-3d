@@ -22,8 +22,8 @@ const { under: UNDER, props: PROPS, wings: WINGS, dressing: DRESS } = ROOMS;
 export { UNDER, PROPS, WINGS, DRESS };
 export const ARCH = { z0: -1, z1: 1 }; // under the stage <-> the props room (x = -5)
 export const COMP_DOOR = { x0: -1.1, x1: 1.1 }; // the compartment's door (z = -4)
-export const WINGS_DOOR = { x0: -9.6, x1: -8.4 }; // props room <-> wings (z = -4), bolted on the wings side
-export const DRESS_DOOR = { z0: -11.3, z1: -10.1 }; // wings <-> dressing room (x = -13)
+export const WINGS_DOOR = { x0: -9.9, x1: -8.4 }; // props room <-> wings (z = -4), bolted on the wings side
+export const DRESS_DOOR = { z0: -11.5, z1: -10.0 }; // wings <-> dressing room (x = -13)
 export const GAP = { z0: -10.2, z1: -8.2 }; // the gap in the curtain onto the stage (x = -5)
 export const STAGE = { x0: -5, x1: 8, z0: -16, z1: -6.6 };
 export const REVOLVE = { x: 1.5, z: -11.3, r: 3.2 };
@@ -130,21 +130,22 @@ export function buildWorld() {
   // A wall along x (fixed z) or z (fixed x), from a to b, with openings [from, to, top]
   const WT = 0.2;
   function wall(axis, fixed, a, b, height, gaps = [], mat = M.lacquer) {
-    const piece = (p, q, y0, y1) => {
+    const piece = (p, q, y0, y1, w = WT / 2) => {
       if (q - p < 0.01 || y1 - y0 < 0.01) return;
-      if (axis === 'x') box([p, y0, fixed - WT / 2], [q, y1, fixed + WT / 2], mat);
-      else box([fixed - WT / 2, y0, p], [fixed + WT / 2, y1, q], mat);
+      if (axis === 'x') box([p, y0, fixed - w], [q, y1, fixed + w], mat);
+      else box([fixed - w, y0, p], [fixed + w, y1, q], mat);
     };
     let s = a;
     for (const [g0, g1, top = DOOR_H] of [...gaps].sort((x, y) => x[0] - y[0])) {
       piece(s, g0, 0, height);
-      piece(g0, g1, top, height);
+      piece(g0 - 0.03, g1 + 0.03, top, height, WT / 2 - 0.0005); // tucked into the wall each side: no slits of light
       s = g1;
     }
     piece(s, b, 0, height);
   }
   // a gold picture rail and skirting on one face of a wall
-  function trim(axis, fixed, a, b, side, y = 2.1) {
+  function trim(axis, fixed, a, b, side, y = 2.1, gap = null) { // gap: a doorway it stops at
+    if (gap) { trim(axis, fixed, a, gap[0], side, y); trim(axis, fixed, gap[1], b, side, y); return; }
     const o = WT / 2 + 0.015;
     for (const [y0, y1] of [[y, y + 0.05], [0, 0.12]]) {
       if (axis === 'x') deco([a, y0, fixed + side * o - 0.015], [b, y1, fixed + side * o + 0.015], M.gold, false);
@@ -181,7 +182,7 @@ export function buildWorld() {
   wall('x', PROPS.z1, PROPS.x0, PROPS.x1, H);
   wall('z', PROPS.x0, PROPS.z0, PROPS.z1, H);
   wall('x', PROPS.z0, PROPS.x0, PROPS.x1, H_WINGS, [[WINGS_DOOR.x0, WINGS_DOOR.x1]]);
-  trim('x', PROPS.z1, PROPS.x0, PROPS.x1, -1); trim('z', PROPS.x0, PROPS.z0, PROPS.z1, 1); trim('x', PROPS.z0, PROPS.x0, PROPS.x1, 1);
+  trim('x', PROPS.z1, PROPS.x0, PROPS.x1, -1); trim('z', PROPS.x0, PROPS.z0, PROPS.z1, 1); trim('x', PROPS.z0, PROPS.x0, PROPS.x1, 1, 2.1, [WINGS_DOOR.x0, WINGS_DOOR.x1]);
   // the wings: black flats, the dressing-room door (west), the curtain onto the stage (east)
   wall('x', WINGS.z0, WINGS.x0, WINGS.x1, H_WINGS, [], M.black);
   wall('z', WINGS.x0, WINGS.z0, WINGS.z1, H_WINGS, [[DRESS_DOOR.z0, DRESS_DOOR.z1]], M.black);
@@ -290,8 +291,11 @@ export function buildWorld() {
   sign(1.1, 0.32, { lines: ['UNDER THE STAGE'], font: 'Poiret One' }, [-3.2, 2.2, UNDER.z1 - WT / 2 - 0.012], Math.PI, 512);
 
   // ---------- The compartment under the cage ----------
+  // (all three swinging doors hang on the face of their wall and fold right back flat against it, so
+  // an open door never narrows its doorway)
+  const HANG = WT / 2 + 0.041;
   m.compDoor = add(new THREE.Group());
-  m.compDoor.position.set(COMP_DOOR.x0, 0, UNDER.z0);
+  m.compDoor.position.set(COMP_DOOR.x0, 0, UNDER.z0 + HANG);
   const leaf = at(new THREE.BoxGeometry(COMP_DOOR.x1 - COMP_DOOR.x0, 2.08, 0.08), M.black, [(COMP_DOOR.x1 - COMP_DOOR.x0) / 2, 1.04, 0], null, m.compDoor);
   leaf.userData.collider = true;
   tag(leaf, 'comp-door');
@@ -495,12 +499,12 @@ export function buildWorld() {
 
   // the wings door: a lacquer door with a gold bolt on the wings side
   m.wingsDoor = add(new THREE.Group());
-  m.wingsDoor.position.set(WINGS_DOOR.x0, 0, PROPS.z0);
+  m.wingsDoor.position.set(WINGS_DOOR.x0, 0, PROPS.z0 + HANG);
   const wd = at(new THREE.BoxGeometry(WINGS_DOOR.x1 - WINGS_DOOR.x0, DOOR_H, 0.08), M.lacquer, [(WINGS_DOOR.x1 - WINGS_DOOR.x0) / 2, DOOR_H / 2, 0], null, m.wingsDoor);
   wd.userData.collider = true;
   tag(wd, 'wings-door');
   m.bolt = at(new THREE.BoxGeometry(0.3, 0.04, 0.04), M.gold, [(WINGS_DOOR.x1 - WINGS_DOOR.x0) - 0.25, 1.1, -0.07], null, m.wingsDoor);
-  at(new THREE.SphereGeometry(0.04, 10, 8), M.gold, [0.95, 1.05, 0.07], null, m.wingsDoor); // a knob on the props side
+  at(new THREE.SphereGeometry(0.04, 10, 8), M.gold, [WINGS_DOOR.x1 - WINGS_DOOR.x0 - 0.25, 1.05, 0.07], null, m.wingsDoor); // a knob on the props side
   sign(1.0, 0.24, { lines: ['TO THE WINGS'], font: 'Poiret One' }, [(WINGS_DOOR.x0 + WINGS_DOOR.x1) / 2, 2.45, PROPS.z0 + WT / 2 + 0.012], 0, 384);
   sign(1.0, 0.24, { lines: ['PROPS ROOM'], font: 'Poiret One' }, [(WINGS_DOOR.x0 + WINGS_DOOR.x1) / 2, 2.45, PROPS.z0 - WT / 2 - 0.012], Math.PI, 384);
 
@@ -538,11 +542,11 @@ export function buildWorld() {
 
   // ---------- The dressing room ----------
   m.dressDoor = add(new THREE.Group());
-  m.dressDoor.position.set(WINGS.x0, 0, DRESS_DOOR.z0);
-  const dd = at(new THREE.BoxGeometry(0.08, DOOR_H, DRESS_DOOR.z1 - DRESS_DOOR.z0), M.burst, [0, DOOR_H / 2, (DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], null, m.dressDoor);
+  m.dressDoor.position.set(WINGS.x0 - HANG, 0, DRESS_DOOR.z1); // opens into the dressing room
+  const dd = at(new THREE.BoxGeometry(0.08, DOOR_H, DRESS_DOOR.z1 - DRESS_DOOR.z0), M.burst, [0, DOOR_H / 2, -(DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], null, m.dressDoor);
   dd.userData.collider = true;
   tag(dd, 'dress-door');
-  at(starGeo(0.17), M.goldBright, [0.05, 1.6, (DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], [0, Math.PI / 2, 0], m.dressDoor);
+  at(starGeo(0.17), M.goldBright, [0.05, 1.6, -(DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], [0, Math.PI / 2, 0], m.dressDoor);
   sign(1.2, 0.3, { lines: ['MISS MIRABEL'], font: 'Limelight' }, [WINGS.x0 + WT / 2 + 0.012, 2.45, (DRESS_DOOR.z0 + DRESS_DOOR.z1) / 2], Math.PI / 2, 384);
   // the bulb-ringed mirror on the north wall, a dressing table under it
   box([-19.6, 0, DRESS.z0 + 0.1], [-17.6, 0.78, DRESS.z0 + 0.65], M.black);
@@ -575,9 +579,9 @@ export function buildWorld() {
   for (const z of [-8.8, -6.4]) at(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 10), M.gold, [-19.5, 0.9, z]);
   const rail = box([-19.85, 0, -8.9], [-19.15, 1.9, -6.4], M.invisible, { shadow: false });
   tag(rail, 'costumes');
-  // a chaise and a potted palm (by the door, out of the picture's way)
-  box([-15.2, 0, DRESS.z0 + 0.2], [-13.4, 0.45, DRESS.z0 + 0.9], M.jade);
-  deco([-15.2, 0.45, DRESS.z0 + 0.2], [-13.4, 0.8, DRESS.z0 + 0.35], M.jade);
+  // a chaise and a potted palm (clear of the door and of the picture)
+  box([-17.0, 0, DRESS.z0 + 0.2], [-15.2, 0.45, DRESS.z0 + 0.9], M.jade);
+  deco([-17.0, 0.45, DRESS.z0 + 0.2], [-15.2, 0.8, DRESS.z0 + 0.35], M.jade);
   // Mirabel's bowing star on the floor
   const star = at(starGeo(STAR.radius), M.goldBright, [STAR.at[0], 0.006, STAR.at[1]], [-Math.PI / 2, 0, Math.PI / 2]);
   tag(star, 'star');
