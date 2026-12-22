@@ -470,7 +470,18 @@ async function enterGame({ you, state, characterFallback }) {
   inbox = [];
   setStatus('Loading the room…');
   const current = session;
-  await useMap(state.map, { fresh: true });
+  try {
+    await useMap(state.map, { fresh: true });
+  } catch (err) {
+    // A page opened before the latest update asks for map files that are gone: only a refresh helps
+    console.error(err);
+    if (session !== current) return;
+    inbox = null;
+    session.close();
+    session = null;
+    dropMap();
+    return showLobby('', "The room couldn't load. The game may have just been updated: refresh this page, then try again.", true);
+  }
   if (session !== current) return; // left while loading
   const waiting = inbox;
   inbox = null;
