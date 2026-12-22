@@ -6,6 +6,7 @@
 // come closer together as the night goes on. The design is design/maps/13-vital-signs.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled, softSolids } from '../../drop.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFilm, drawMercury, drawOrder, drawText, drawNightingale } from './textures.js';
@@ -65,7 +66,9 @@ export function createMap(ctx) {
   let myCard = Array.from({ length: CARD_COLS }, () => []);
   let pulse = null; // { bed, from } while counting a pulse
   let nextTap = 0;
-  let mannyLine = 0;
+  let mannyLine = 0, mannyT = 0, mannyNear = false;
+  const mannySolid = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.6, 0.54), new THREE.MeshBasicMaterial({ visible: false }));
+  mannySolid.position.y = 0.8; mannySolid.raycast = () => {}; m.npcs.manny.add(mannySolid);
   let pikeLine = 0;
   let guidePage = 0;
   const loops = [];
@@ -129,7 +132,7 @@ export function createMap(ctx) {
         g.position.set(TRAY_AT[0] - 0.2 + (i % 4) * 0.13, TRAY_AT[1] + 0.02, TRAY_AT[2] + (i >= 4 ? 0.1 : -0.05));
         g.scale.setScalar(1.1);
         continue;
-      } else if (at === 'ground') { const [x, y, z] = p.ground[id] ?? [0, 0, 4]; g.position.set(x, y + 0.01, z); }
+      } else if (at === 'ground') { const [x, y, z] = settled(p.ground[id] ?? [0, 0, 4]); g.position.set(x, y + 0.01, z); }
       g.scale.setScalar(it.bottle ? 1.5 : 1);
     }
     for (const t of Object.keys(TOYS)) m.items[t].userData.bandage.visible = p.operated.includes(t);
@@ -238,8 +241,13 @@ export function createMap(ctx) {
       }
     }
     // Manny paces; the patients breathe
-    m.npcs.manny.position.x = 12 + Math.sin(t * 0.45) * 1.6;
-    m.npcs.manny.rotation.y = Math.cos(t * 0.45) > 0 ? Math.PI / 2 : -Math.PI / 2;
+// Manny paces, and stops for anyone who comes close (then he's solid: you can't walk through him)
+    const near = Math.hypot(ctx.camera.position.x - m.npcs.manny.position.x, ctx.camera.position.z - m.npcs.manny.position.z) < 1.1;
+    if (!near) mannyT += dt;
+    if (near !== mannyNear) { mannyNear = near; if (!near) { mannySolid.userData.collider = false; ctx.emit?.('colliders-changed'); } }
+    if (near) softSolids([mannySolid], () => ctx.emit?.('colliders-changed'));
+    m.npcs.manny.position.x = 12 + Math.sin(mannyT * 0.45) * 1.6;
+    m.npcs.manny.rotation.y = Math.cos(mannyT * 0.45) > 0 ? Math.PI / 2 : -Math.PI / 2;
     m.npcs.pike.userData.body.scale.x = 1 + Math.sin(t * 0.9) * 0.03;
     m.npcs.lucy.userData.body.rotation.y = Math.sin(t * 0.6) * 0.2;
     m.npcs.bertie.userData.body.rotation.z = Math.sin(t * 1.1) * 0.05;
@@ -507,7 +515,9 @@ export function createMap(ctx) {
   function dropIt() {
     const p = P();
     if (!p || !carrying(p)) return false;
-    act('drop');
+    const at = dropSpot({ map: { root, interactables }, camera: ctx.camera, avoid: Object.values(m.items) });
+    if (!at) { ctx.toast('No room to put it down here. Try a step away', 2500); return true; }
+    act('drop', { at });
     return true;
   }
 

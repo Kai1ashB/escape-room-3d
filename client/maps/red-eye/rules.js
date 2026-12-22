@@ -18,6 +18,7 @@
 //   pulls         when each main gear handle was last pulled; mains, nose: gear down
 //   seats         player id -> seat id (braced)
 //   appTries, won, wonFuel
+import { checkDrop } from '../../drop-rules.js';
 import {
   ITEMS, SEATS, BUSY, SIT_REACH, BRACE_REACH, POPPED, NEEDED, SYSTEM, FUEL_START, LEAK_RATE, PUMPS, VALVES, FUEL_START_CONFIG,
   CONTAINERS, containerAt, WINNIE_BAG, ADF_MIN, ADF_MAX, FIX, HEADING, HEADING_SLACK, APPROACH, FLAP_STOPS, AUTOBRAKE_STOPS, BAG_CODE,
@@ -228,7 +229,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'drop': {
       if (!carrying) return fail('empty-handed');
       p.items[carrying] = 'ground';
-      p.ground[carrying] = groundAt(pos ?? [1.45, 1.6, 2]);
+      p.ground[carrying] = checkDrop(payload.at, pos) ?? groundAt(pos ?? [1.45, 1.6, 2]);
       return { ok: true, item: carrying };
     }
     // put the chart case on the chart table, the approach chart on the yoke

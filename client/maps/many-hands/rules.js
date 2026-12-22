@@ -16,6 +16,7 @@
 //   gifted      all three gifts are in the box; won: everyone is back across the ford
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
+import { checkDrop } from '../../drop-rules.js';
 import {
   GATE, BOX, toHands, fromHands, ITEMS, GIFTS, MONKEYS, SULK_SECONDS, SHAKES, GATES, OPEN_ANSWER,
   WATER_WAIT, fillResult, TRADES, HAND_SEATS, SITTERS, RULES, FINISH, AREAS, PARROT_WALL, WELL, TREE,
@@ -180,7 +181,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!carrying) return fail('empty-handed');
       const at = posOf(me) ?? [0, 16];
       if (ITEMS[carrying].home === 'basket' && inBox(FINISH, at)) p.items[carrying] = 'basket';
-      else { p.items[carrying] = 'ground'; p.ground[carrying] = groundSpot(me, at); }
+      else { p.items[carrying] = 'ground'; p.ground[carrying] = groundSpot(me, at); const spot = checkDrop(payload.at, me?.position); if (spot) p.ground[carrying] = [spot[0], spot[2], r2(me.position[1]), spot[1]]; }
       return { ok: true, item: carrying };
     }
     // Hand what you carry to someone else (they must have their hands free)

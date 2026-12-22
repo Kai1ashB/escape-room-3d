@@ -5,6 +5,7 @@
 // the cue light and Henri's notes (H). The design is design/maps/10-the-vanishing-act.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { softSolids } from '../../drop.js';
 import { buildWorld, GEAR, REVOLVE, WINGS, PROPS } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawPage, drawChalkboard, drawCard, drawPlaybill, cardLabel } from './textures.js';
@@ -186,7 +187,14 @@ export function createMap(ctx) {
     m.revolve.rotation.y = damp(m.revolve.rotation.y, -target, 2, dt);
     m.crank.rotation.x = damp(m.crank.rotation.x, target * 4, 4, dt);
     // the trunks' doors shut while someone's inside
-    for (const tk of Object.keys(TRUNKS)) m.trunks[tk].rotation.y = damp(m.trunks[tk].rotation.y, p.trunks[tk] ? 0 : -1.9, 5, dt);
+    for (const tk of Object.keys(TRUNKS)) {
+      m.trunks[tk].rotation.y = damp(m.trunks[tk].rotation.y, p.trunks[tk] ? 0 : -1.9, 5, dt);
+      const { open, shut } = m.trunkSolids[tk], taken = Boolean(p.trunks[tk]);
+      const [on, off] = taken ? [shut, open] : [open, shut];
+      const changed = () => ctx.emit?.('colliders-changed');
+      if (off.userData.collider) { off.userData.collider = false; changed(); }
+      if (p.trunks[tk] !== me()) softSolids([on], changed);
+    }
     // Mirabel sways through her patter; at the end the silk flies off the cage
     m.mirabel.rotation.y = Math.sin(t * 0.7) * 0.4 - Math.PI / 2;
     m.mirabel.position.y = Math.abs(Math.sin(t * 1.4)) * 0.03;

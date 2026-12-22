@@ -7,6 +7,7 @@
 // The design is design/maps/15-red-eye.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled, softSolids } from '../../drop.js';
 import { buildWorld, ITEM_SPOTS } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawRmi, drawChart, drawMorseCard, drawWindowView, drawBreakerChart } from './textures.js';
@@ -155,7 +156,7 @@ export function createMap(ctx) {
       const at = String(p.items[id]);
       o.visible = true;
       if (at.startsWith('p:') || at === 'mags' || at === 'yoke' || (id === 'chartcase' && at === 'table')) { o.visible = false; continue; }
-      if (at === 'ground') { const g = p.ground[id] ?? [0, 0, 0]; o.position.set(g[0], g[1] + 0.04, g[2]); continue; }
+      if (at === 'ground') { const g = settled(p.ground[id] ?? [0, 0, 0]); o.position.set(g[0], g[1] + 0.04, g[2]); continue; }
       if (at === 'bag') { o.visible = p.open.includes(WINNIE_BAG); o.position.set(...ITEM_SPOTS.bag); continue; }
       if (at === 'flightbag') { o.visible = p.bagOpen; }
       const spot = ITEM_SPOTS[at];
@@ -289,7 +290,8 @@ export function createMap(ctx) {
       loops.static?.setVolume(here === 'cockpit' && powered(p, 'adf') ? (off <= 2 ? 0.05 : off <= 6 ? 0.18 : 0.3) : 0);
       loops.atis?.setVolume(here === 'cockpit' && Math.abs(p.vhf - APPROACH.atis) < 0.01 ? 0.5 : 0);
     } else { loops.static?.setVolume(0); loops.atis?.setVolume(0); }
-    // getting up out of your seat
+    // getting up out of your seat (its row turns solid again once you're clear of it)
+    softSolids(m.rows, () => ctx.emit?.('colliders-changed'));
     if (mySeat && !p.won) {
       const st = SEATS[mySeat];
       if (st && (Math.hypot(cam.x - st.at[0], cam.z - st.at[2]) > 0.75 || Math.abs(cam.y - 1.6 - st.at[1]) > 1)) { mySeat = null; act('stand'); }
@@ -516,6 +518,8 @@ export function createMap(ctx) {
         if (!mine) break;
         mySeat = res.seat;
         const st = SEATS[res.seat];
+        const row = seatBlock(st.at);
+        if (row) { row.userData.collider = false; ctx.emit?.('colliders-changed'); }
         ctx.teleport([st.at[0], st.at[1] + 0.02, st.at[2]]);
         play('re-click', null, { volume: 0.4 });
         ctx.toast(st.pilot ? `You sit in the ${res.seat === 'capt' ? 'captain\'s' : 'first officer\'s'} seat and buckle the harness. Your hands are nowhere near the yoke. Good. Press APP on the autopilot panel when everyone's braced.` : `You sit in ${res.seat}, buckle up and brace. Walk away to get up.`, 7000);
@@ -545,6 +549,18 @@ export function createMap(ctx) {
     return el;
   };
   const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null));
+  // the solid block round a seat
+  const seatBlock = (at) => m.rows.find((o) => {
+    const { width, height, depth } = o.geometry.parameters, d = o.position;
+    return Math.abs(at[0] - d.x) < width / 2 && Math.abs(at[2] - d.z) < depth / 2 && Math.abs(at[1] + height / 2 - d.y) < 0.3;
+  });
+  // Q: set down what you carry on a clear spot in front of you
+  function dropIt() {
+    const at = dropSpot({ map: { root, interactables }, camera: ctx.camera, avoid: Object.values(m.items) });
+    if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
+    return act('drop', { at });
+  }
+
   const open = (title, build, { onKey, wide = false, onClose } = {}) => {
     panelRefresh = null; panelTick = null;
     ctx.openPanel({ title, build, onKey, wide, onClose: () => { panelRefresh = null; panelTick = null; onClose?.(); } });
@@ -873,7 +889,7 @@ export function createMap(ctx) {
     key(e) {
       if (e.code === 'KeyH') { if (P()) openHints(); return true; }
       if (e.code === 'KeyB') { if (P()) openGuide(); return true; }
-      if (e.code === 'KeyQ') { const p = P(); if (!p || !carrying(p)) return false; act('drop'); return true; }
+      if (e.code === 'KeyQ') { const p = P(); if (!p || !carrying(p)) return false; dropIt(); return true; }
       return false;
     },
     hud(s, now) {

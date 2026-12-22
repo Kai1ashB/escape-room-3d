@@ -49,7 +49,7 @@ export function buildWorld() {
   const BIN = M('#f2f5f9', { roughness: 0.45 });
   const COVER = M('#ffffff', { roughness: 0.8 });
   const GRAYM = M('#a8b0ba', { roughness: 0.45, metalness: 0.3 });
-  const METAL = M('#c7cdd4', { roughness: 0.35, metalness: 0.55 });
+  const METAL = M('#bcc4cc', { roughness: 0.6, metalness: 0.2 });
   const DARK = M('#33404e', { roughness: 0.6 });
   const SUNM = M(SUN, { roughness: 0.5 });
   const CORALM = M(CORAL, { roughness: 0.6 });
@@ -64,6 +64,8 @@ export function buildWorld() {
     return add(o, parent);
   };
   const solid = (min, max, parent = root) => box(min, max, invisible, { parent });
+  // solid, and never in the way of the crosshair
+  const stop = (min, max, parent = root) => { const o = solid(min, max, parent); o.raycast = () => {}; return o; };
   const plane = (w, h, mat, pos, rot = [0, 0, 0], parent = root) => {
     const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     o.position.set(...pos); o.rotation.set(...rot);
@@ -118,9 +120,9 @@ export function buildWorld() {
   const sun = add(new THREE.DirectionalLight('#fff2d6', 0.8));
   sun.position.set(6, 8, 2);
   const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.4)); l.position.set(...pos); return l; };
-  lamp([0, 2.1, -12.3], '#fff6e6', 3, 7);
-  lamp([0, 2.1, 8.6], '#fff6e6', 3, 7);
-  for (const z of [-7, -1, 5]) lamp([0, 2.15, z], '#ffffff', 0.9, 7);
+  lamp([0, 1.65, -12.3], '#fff6e6', 2.6, 7);
+  lamp([0, 1.65, 8.4], '#fff6e6', 2.6, 7);
+  for (const z of [-7, -1, 5]) lamp([0, 1.8, z], '#ffffff', 0.8, 7);
 
   const X = CABIN.x, CEILING = CABIN.ceil;
   // ===================================================================================
@@ -226,7 +228,7 @@ export function buildWorld() {
   for (const s of [-1, 1]) {
     const xa = s > 0 ? 0.78 : -X, xb = s > 0 ? X : -0.78;
     bbox([xa, 1.66, zFront - 0.15], [xb, 1.72, zBack + 0.1], M('#e6ebf1', { roughness: 0.5 })); // the service panels
-    bbox([xa, 2.24, zFront - 0.15], [xb, CEILING, zBack + 0.1], BIN);
+    bbox([xa, 2.24, zFront - 0.175], [xb, CEILING, zBack + 0.13], BIN);
     bbox([s > 0 ? X - 0.3 : -X, 1.72, zFront - 0.15], [s > 0 ? X : -X + 0.3, 2.24, zBack + 0.1], INSIDE); // the back, curving into the wall
     for (let r = 0; r <= ROWS; r++) {
       const z = r === 0 ? zFront - 0.15 : rowZ(r) + 0.41;
@@ -302,6 +304,7 @@ export function buildWorld() {
     bbox([s > 0 ? 0.55 : -X, 1.5, FWD_WALL], [s > 0 ? X : -0.55, 2.2, FWD_WALL + 0.4], METAL);
     for (let x = 0.6; x < 2.0; x += 0.48) bbox([s * x + (s < 0 ? -0.44 : 0), 1.52, FWD_WALL + 0.4], [s * x + (s < 0 ? 0 : 0.44), 2.18, FWD_WALL + 0.41], M('#dfe5ec', { roughness: 0.3, metalness: 0.4 }));
   }
+  for (const s of [-1, 1]) stop([s > 0 ? 0.55 : -X, 1.5, FWD_WALL], [s > 0 ? X : -0.55, CEILING, FWD_WALL + 0.41]);
   const cockpit = plane(0.9, 1.95, M('#dfe5ec', { roughness: 0.4 }), [0, 0.98, FWD_WALL + 0.01]);
   tag(cockpit, 'cockpit');
   pic(0.3, 0.12, (c, w, h) => drawSign(c, w, h, { text: 'FLIGHT DECK', bg: INK, accent: CORAL }), [0, 1.7, FWD_WALL + 0.02]);
@@ -325,6 +328,7 @@ export function buildWorld() {
   const blabel = pic(0.3, 0.08, (c, w, h) => drawSign(c, w, h, { text: 'HOT WATER', bg: INK, accent: CORAL }), [0, 0.0, 0.152], [0, 0, 0], 256, { parent: boil });
   blabel.userData.keep = true;
   tag(boil, 'boiler');
+  stop([BOILER[0] - 0.25, 1.0, FWD_WALL], [BOILER[0] + 0.25, 1.5, FWD_WALL + 0.62]);
   // the crew tablet and Dot's notebook on the counters
   const tab = add(new THREE.Group()); tab.position.set(TABLET[0], TABLET[1], TABLET[2] + 0.05);
   const tb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.015, 0.22), DARK); tab.add(tb);
@@ -333,7 +337,7 @@ export function buildWorld() {
   tag(tab, 'tablet');
   const book = add(new THREE.Group()); book.position.set(NOTEBOOK[0], NOTEBOOK[1], NOTEBOOK[2] + 0.05); book.rotation.y = 0.3;
   const bcover = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.27), CORALM); book.add(bcover);
-  const bstrap = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.032, 0.02), SUNM); bstrap.position.z = 0.08; book.add(bstrap);
+  const bstrap = new THREE.Mesh(new THREE.BoxGeometry(0.207, 0.04, 0.02), SUNM); bstrap.position.z = 0.08; book.add(bstrap);
   tag(book, 'notebook');
   // coffee pots, cups and a stack of trays on the counters
   for (const x of [0.75, 1.0]) bk(G.cyl, DARK, [x + 0.95, 1.13, FWD_WALL + 0.25], [0, 0, 0], [0.06, 0.18, 0.06]);
@@ -346,6 +350,7 @@ export function buildWorld() {
   sign(0.32, 0.1, { text: 'PA · INTERPHONE', bg: INK, accent: SUN }, [X - 0.01, PA_HANDSET[1] + 0.26, PA_HANDSET[2]], faceSide(1));
   // the forward jump seats (folded) by the doors
   for (const s of [-1, 1]) bbox([s > 0 ? X - 0.12 : -X, 0.9, -11.3], [s > 0 ? X : -X + 0.12, 1.5, -10.9], DEEPM);
+  for (const s of [-1, 1]) stop([s > 0 ? X - 0.12 : -X, 0.9, -11.3], [s > 0 ? X : -X + 0.12, 1.5, -10.9]);
 
   // ===================================================================================
   // The doors: L1, R1, L2, R2
@@ -372,7 +377,7 @@ export function buildWorld() {
   // ===================================================================================
   box([-X, 0, LAV.z1 - 0.6], [LAV.x0, 1.0, AFT_WALL], METAL);
   bbox([-X, 1.0, LAV.z1 - 0.62], [LAV.x0, 1.03, AFT_WALL], M('#e9eef4', { roughness: 0.3 }));
-  bbox([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, 2.2, AFT_WALL], METAL);
+  bbox([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, 2.2, AFT_WALL], METAL); stop([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, CEILING, AFT_WALL]);
   for (let k = 0; k < 8; k++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [-1.2 + k * 0.1, 1.08, 10.2], [0, 0, 0], [0.035, 0.09, 0.035]);
   sign(0.5, 0.12, { text: 'NAPKINS · CUPS', bg: INK, accent: SUN }, [-1.4, 1.35, LAV.z1 - 0.35 - 0.001], [0, Math.PI, 0]);
   // the lavatory: walls round the corner, a door that swings open
@@ -394,12 +399,16 @@ export function buildWorld() {
   m.lavSlider.position.set(0.31, 1.2, -0.028); lavPivot.add(m.lavSlider);
   m.lavDoor = lavPivot;
   tag(lavPivot, 'lav');
+  // the door is solid where it stands open (the client turns this on)
+  m.lavOpenBlock = stop([dx0 - 0.03, 0, LAV.z0 - 0.75], [dx0 + 0.09, 1.95, LAV.z0 - 0.05]);
+  m.lavOpenBlock.userData.collider = false;
   // two patient passengers waiting outside it
   m.waiters = [];
   for (const [x, z, c, ry] of [[0.2, 9.55, '#7ac0ff', -Math.PI / 2 - 0.6], [-0.35, 9.45, '#e8a6ff', -Math.PI / 2 - 0.3]]) {
     const g = standing({ color: c, ry });
     g.position.set(x, 0, z);
     tag(g, 'waiter');
+    stop([-0.24, 0, -0.24], [0.24, 1.5, 0.24], g);
     m.waiters.push(g);
   }
 
@@ -407,7 +416,7 @@ export function buildWorld() {
   const cart = add(new THREE.Group());
   const body = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2, 0.95, CART_HALF.z * 2), METAL); body.position.y = 0.52; cart.add(body);
   for (const d of [-1, 1]) { const end = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.01, 0.9, 0.01), DEEPM); end.position.set(0, 0.52, d * (CART_HALF.z + 0.005)); cart.add(end); }
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.02, 0.06, CART_HALF.z * 2 + 0.02), SUNM); stripe.position.y = 0.8; cart.add(stripe);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.02, 0.06, CART_HALF.z * 2 + 0.032), SUNM); stripe.position.y = 0.8; cart.add(stripe);
   const top = pic(CART_HALF.x * 2 - 0.02, CART_HALF.z * 2 - 0.02, (c, w, h) => drawPriceCard(c, w, h), [0, 1.0, 0], [-Math.PI / 2, 0, 0], 384, { parent: cart });
   top.userData.keep = true;
   for (const [it, x, z, col] of [['lagoon', -0.12, -0.3, '#3a8ad6'], ['midnight', 0, -0.3, '#1e3a8a'], ['seaglass', 0.12, -0.3, '#4cc38a']]) {
@@ -421,6 +430,7 @@ export function buildWorld() {
   cart.position.set(0, 0, CART_STOPS[0].z);
   tag(cart, 'cart');
   m.cart = cart;
+  cart.userData.noDrop = true;
 
   // ----- The bag pile in the aisle at rows 7 and 8 -----
   const pile = add(new THREE.Group());
@@ -430,11 +440,12 @@ export function buildWorld() {
     const big = b.cells.length;
     const geo = id === 'guitar' ? new THREE.BoxGeometry(0.28, 0.12, 1.1) : new THREE.BoxGeometry(0.22 + big * 0.03, 0.18 + (big > 2 ? 0.06 : 0), 0.2 + big * 0.07);
     const o = new THREE.Mesh(geo, M(b.color, { roughness: 0.75 }));
-    o.position.set(((k % 2) - 0.5) * 0.3, 0.12 + Math.floor(k / 3) * 0.2, ((k * 0.37) % 1.2) - 0.6);
+    o.position.set(((k % 2) - 0.5) * 0.3, 0.12 + Math.floor(k / 3) * 0.2 + k * 0.004, ((k * 0.37) % 1.2) - 0.6);
     o.rotation.y = (k % 3) * 0.3 - 0.3;
     pile.add(o); k++;
   }
-  const pileBlock = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.2, PILE.z1 - PILE.z0), invisible); pileBlock.position.y = 0.6; pileBlock.userData.collider = true; pile.add(pileBlock);
+  const pileAim = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.8, PILE.z1 - PILE.z0), invisible); pileAim.position.y = 0.4; pile.add(pileAim);
+  stop([-0.42, 0, PILE.z0 - PILE_AT[2]], [0.42, 1.3, PILE.z1 - PILE_AT[2]], pile); // too high to climb over
   tag(pile, 'pile');
   m.pile = pile;
 
@@ -472,7 +483,7 @@ export function buildWorld() {
     const g = new THREE.Group();
     const t = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.025, 0.26), M('#dfe5ec', { roughness: 0.5 })); g.add(t);
     const lid = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.2), M('#f4f7fa', { roughness: 0.3 })); lid.position.y = 0.04; g.add(lid);
-    pic(0.12, 0.12, (c, w, h) => drawLid(c, w, h, { n }), [0, 0.0705, 0], [-Math.PI / 2, 0, 0], 64, { parent: g });
+    pic(0.12, 0.12, (c, w, h) => drawLid(c, w, h, { n }), [0, 0.074, 0], [-Math.PI / 2, 0, 0], 64, { parent: g });
     return g;
   };
   TRAYS.forEach((t, n) => { m.items[t] = add(trayMesh(n + 1)); tag(m.items[t], 'item', { item: t }); });
@@ -539,7 +550,7 @@ export function buildWorld() {
 
 // Where each carried thing rests in each of its places (the client puts the meshes there)
 export const ITEM_SPOTS = {
-  pile: [0, 1.22, PILE_AT[2] + 0.2],
+  pile: [0.13, 0.88, PILE_AT[2] + 0.33],
   lav: [LAV.x0 + 0.23, 1.0, LAV.z0 + 0.25],
   bin: [binAt(PUFFIN_BIN)[0] + 0.3, 1.74, binAt(PUFFIN_BIN)[2]],
   aft: [NAPKINS[0], 1.03, NAPKINS[2] + 0.25],

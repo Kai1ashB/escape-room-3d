@@ -55,20 +55,20 @@ export function buildWorld() {
     brick: repeat(canvasTexture(256, 256, drawBrick), 1, 1),
     curtain: repeat(canvasTexture(512, 256, drawCurtain), 2, 1),
   };
-  const gold = std(GOLD, { metalness: 0.55, roughness: 0.3, emissive: '#5a4210', emissiveIntensity: 0.45 });
+  const gold = std(GOLD, { metalness: 0.45, roughness: 0.45, emissive: '#5a4210', emissiveIntensity: 0.45 });
   const M = {
     gold,
     goldBright: new THREE.MeshBasicMaterial({ color: new THREE.Color(GOLD_HI).multiplyScalar(1.1) }),
-    lacquer: std('#ffffff', { map: T.lacquer, roughness: 0.35, metalness: 0.1 }),
-    burst: std('#ffffff', { map: T.burst, roughness: 0.25, metalness: 0.1 }),
+    lacquer: std('#ffffff', { map: T.lacquer, roughness: 0.6, metalness: 0.05 }),
+    burst: std('#ffffff', { map: T.burst, roughness: 0.6, metalness: 0.05 }),
     brick: std('#ffffff', { map: T.brick, roughness: 0.95 }),
     boards: std('#ffffff', { map: T.boards, roughness: 0.85 }),
     stage: std('#ffffff', { map: T.stage, roughness: 0.7 }),
-    marble: std('#ffffff', { map: T.marble, roughness: 0.15 }),
+    marble: std('#ffffff', { map: T.marble, roughness: 0.5 }),
     ceiling: std('#1b1714', { roughness: 1 }),
     beam: std('#3a2a1c', { roughness: 0.8 }),
     iron: std('#2b2b2e', { metalness: 0.6, roughness: 0.5 }),
-    black: std(ONYX, { roughness: 0.3 }),
+    black: std(ONYX, { roughness: 0.65 }),
     velvet: std(GARNET, { roughness: 1 }),
     curtain: std('#ffffff', { map: T.curtain, roughness: 1, side: THREE.DoubleSide }),
     ivory: std(IVORY, { roughness: 0.5 }),
@@ -100,6 +100,14 @@ export function buildWorld() {
     uv.needsUpdate = true;
   }
   const deco = (min, max, mat, shadow = true) => box(min, max, mat, { collider: false, shadow });
+  // solid but unseen, and never in the way of the crosshair
+  const stop = (min, max) => { const o = box(min, max, M.invisible, { shadow: false }); o.raycast = () => {}; return o; };
+  // a five-pointed star, flat, facing +z
+  const starGeo = (R, turn = 0) => {
+    const sh = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + turn + (i * Math.PI) / 5, q = i % 2 ? R * 0.42 : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+    return new THREE.ShapeGeometry(sh);
+  };
   const at = (geo, mat, pos, rot, parent = root) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(...pos);
@@ -217,7 +225,7 @@ export function buildWorld() {
   m.drawerLock = at(new THREE.BoxGeometry(0.16, 0.1, 0.03), M.black, [(BENCH.x0 + BENCH.x1) / 2, 0.7, BENCH.z0 - 0.07]);
   tag(m.drawerLock, 'drawer');
   // tools on the bench, a cup of water Henri never came back for
-  at(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 12), std('#cfe3e6', { transparent: true, opacity: 0.5, roughness: 0.05 }), [BENCH.x0 + 0.3, 0.95, 3.6]);
+  at(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 12), std('#cfe3e6', { transparent: true, opacity: 0.5, roughness: 0.3 }), [BENCH.x0 + 0.3, 0.95, 3.6]);
   at(new THREE.BoxGeometry(0.3, 0.03, 0.06), M.iron, [BENCH.x1 - 0.5, 0.92, 3.55], [0, 0.4, 0]);
   const pad = pic(0.5, 0.65, (c, w, h) => drawPage(c, w, h, { title: 'NOTEPAD', lines: ['What she says, as she says it.'] }), [-2.25, 1.55, UNDER.z1 - WT / 2 - 0.012], Math.PI, 256);
   tag(pad, 'notepad');
@@ -244,8 +252,9 @@ export function buildWorld() {
   }
   // the fixed pointer at the top of the wheel
   at(new THREE.ConeGeometry(0.06, 0.16, 3), M.goldBright, [GEAR.x - 0.1, GEAR.y + GEAR.r + 0.14, GEAR.z], [Math.PI, 0, 0]);
+  stop([GEAR.x - 0.09, 0.2, GEAR.z - 0.98], [GEAR.x + 0.3, 2.3, GEAR.z + 0.98]);
   // the shaft up into the stage
-  at(new THREE.CylinderGeometry(0.07, 0.07, H_UNDER - GEAR.y, 12), M.iron, [GEAR.x, (H_UNDER + GEAR.y) / 2, GEAR.z]);
+  at(new THREE.CylinderGeometry(0.05, 0.05, H_UNDER - GEAR.y, 14), M.iron, [GEAR.x + 0.12, (H_UNDER + GEAR.y) / 2, GEAR.z]);
   // the brake: a lever in a lacquer box with a four-dial lock
   box([4.55, 0.7, -3.1], [4.9, 1.4, -2.4], M.black);
   m.brake = at(new THREE.BoxGeometry(0.05, 0.5, 0.05), M.iron, [4.45, 1.2, -2.75], [0, 0, 0.35]);
@@ -260,12 +269,23 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), M.wood, [-0.11, 0.26, 0], [0, 0, Math.PI / 2], m.crank);
   const crankHit = box([CRANK[0] - 0.3, 0.7, CRANK[2] - 0.35], [CRANK[0] + 0.2, 1.4, CRANK[2] + 0.35], M.invisible, { collider: false, shadow: false });
   tag(crankHit, 'crank');
-  at(new THREE.CylinderGeometry(0.015, 0.015, 1.7, 6), M.iron, [4.4, 1.15, -0.4], [Math.PI / 2 - 0.35, 0, 0]); // the chain, roughly
+// a drive belt runs from a sprocket on the crank's shaft round the back of the gear
+  at(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 10), M.iron, [CRANK[0] + 0.28, 1.05, CRANK[2]], [0, 0, Math.PI / 2]);
+  at(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24), M.gold, [GEAR.x, 1.05, CRANK[2]], [0, 0, Math.PI / 2]);
+  for (const sgn of [-1, 1]) {
+    const z0 = GEAR.z + 0.6, y0 = GEAR.y + sgn * 0.32, z1 = CRANK[2], y1 = 1.05 + sgn * 0.165;
+    at(new THREE.BoxGeometry(0.035, 0.014, Math.hypot(z1 - z0, y1 - y0)), M.iron, [GEAR.x, (y0 + y1) / 2, (z0 + z1) / 2], [-Math.atan2(y1 - y0, z1 - z0), 0, 0]);
+  }
+  stop([CRANK[0] - 0.05, 0.9, CRANK[2] - 0.3], [GEAR.x + 0.3, 1.36, CRANK[2] + 0.3]);
   sign(0.8, 0.26, { lines: ['REVOLVE'], font: 'Poiret One' }, [UNDER.x1 - WT / 2 - 0.012, 2.35, GEAR.z], -Math.PI / 2, 384);
   // gold work lights in cages
   for (const [x, z] of [[-2.5, 0.5], [2.5, -1.5]]) {
-    at(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, 1.2) }), [x, H_UNDER - 0.35, z]);
-    light('#ffd39a', 7, 9, [x, H_UNDER - 0.5, z]);
+    at(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.15, 0.7) }), [x, H_UNDER - 0.35, z]);
+    at(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6), M.iron, [x, H_UNDER - 0.1, z]);
+    at(new THREE.CylinderGeometry(0.035, 0.05, 0.08, 14), M.gold, [x, H_UNDER - 0.24, z]);
+    for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.095, 0.005, 6, 28), M.gold, [x, H_UNDER - 0.35, z], [0, (i * Math.PI) / 4, 0]);
+    at(new THREE.TorusGeometry(0.095, 0.005, 6, 28), M.gold, [x, H_UNDER - 0.35, z], [Math.PI / 2, 0, 0]);
+    light('#ffd39a', 7, 9, [x, H_UNDER - 0.6, z]);
   }
   sign(1.1, 0.32, { lines: ['UNDER THE STAGE'], font: 'Poiret One' }, [-3.2, 2.2, UNDER.z1 - WT / 2 - 0.012], Math.PI, 512);
 
@@ -298,7 +318,7 @@ export function buildWorld() {
   {
     const X0 = PROPS.x0 + 0.5, X1 = PROPS.x0 + 4.5, ZF = PROPS.z1 - 0.6, ZB = PROPS.z1 - 0.15, T = 0.04, H = 1.9;
     const steel = std('#c8c8cc', { metalness: 0.6, roughness: 0.35 });
-    const glass = std('#bcd8e8', { metalness: 0.1, roughness: 0.08, emissive: '#2a4a5a', emissiveIntensity: 0.35 });
+    const glass = std('#bcd8e8', { metalness: 0.1, roughness: 0.3, emissive: '#2a4a5a', emissiveIntensity: 0.35 });
     const wood = std('#5a3c24', { roughness: 0.75 });
     box([X0, 0, ZF], [X1, H + 0.08, ZB], M.invisible, { shadow: false }); // solid to walk into
     deco([X0 + T, 0.08, ZB - 0.03], [X1 - T, H, ZB], M.lacquer); // back
@@ -384,8 +404,17 @@ export function buildWorld() {
     tag(rack, 'props');
   }
   // a tall dovecote with nobody home
-  box([-6.2, 0, 3.0], [-5.4, 1.6, 3.7], M.ivory);
-  for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) at(new THREE.CircleGeometry(0.1, 16), M.black, [-5.95 + k * 0.32, 0.9 + r * 0.4, 2.99], [0, Math.PI, 0]);
+  box([-6.2, 0.3, 3.0], [-5.4, 1.55, 3.7], M.ivory);
+  stop([-6.25, 0, 2.95], [-5.35, 2.05, 3.75]);
+  for (const x of [-6.14, -5.46]) for (const z of [3.06, 3.64]) at(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 10), M.wood, [x, 0.15, z]);
+  at(new THREE.ConeGeometry(0.66, 0.5, 4), M.wood, [-5.8, 1.8, 3.35], [0, Math.PI / 4, 0]);
+  at(new THREE.SphereGeometry(0.04, 14, 10), M.gold, [-5.8, 2.07, 3.35]);
+  for (let q = 0; q < 2; q++) for (let k = 0; k < 2; k++) {
+    const x = -5.96 + k * 0.32, y = 0.75 + q * 0.45;
+    at(new THREE.CircleGeometry(0.095, 28), M.black, [x, y, 2.994], [0, Math.PI, 0]);
+    at(new THREE.TorusGeometry(0.1, 0.012, 8, 28), M.gold, [x, y, 2.995]);
+    at(new THREE.CylinderGeometry(0.01, 0.01, 0.1, 8), M.wood, [x, y - 0.15, 2.95], [Math.PI / 2, 0, 0]);
+  }
   const cote = box([-6.25, 0, 2.95], [-5.35, 1.65, 3.0], M.invisible, { collider: false, shadow: false });
   tag(cote, 'dovecote');
   // the shelf with Henri's code book
@@ -408,7 +437,8 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 28), std('#21543f', { roughness: 0.9 }), [TABLE[0], 0.76, TABLE[2]]);
   at(new THREE.CylinderGeometry(0.62, 0.62, 0.03, 28), M.gold, [TABLE[0], 0.735, TABLE[2]]);
   at(new THREE.CylinderGeometry(0.05, 0.08, 0.74, 10), M.black, [TABLE[0], 0.37, TABLE[2]]);
-  box([TABLE[0] - 0.4, 0, TABLE[2] - 0.4], [TABLE[0] + 0.4, 0.75, TABLE[2] + 0.4], M.invisible, { shadow: false });
+  box([TABLE[0] - 0.52, 0, TABLE[2] - 0.52], [TABLE[0] + 0.52, 0.785, TABLE[2] + 0.52], M.invisible, { shadow: false });
+  at(new THREE.CylinderGeometry(0.3, 0.34, 0.04, 24), M.black, [TABLE[0], 0.02, TABLE[2]]);
   const notes = pic(0.26, 0.34, (c, w, h) => drawPage(c, w, h, { title: 'THE STACK', lines: ['M.\'s stack (learn it, Henri!)'] }), [TABLE[0] + 0.15, 0.79, TABLE[2] - 0.1], 0, 256);
   notes.rotation.set(-Math.PI / 2, 0, 0.3);
   tag(notes, 'deck-notes');
@@ -444,14 +474,21 @@ export function buildWorld() {
     }
     const door = add(new THREE.Group(), g); door.position.set(-W / 2, 0, D / 2);
     const leafT = at(new THREE.BoxGeometry(W, HT, 0.04), M.lacquer, [W / 2, HT / 2, 0], null, door);
-    const star = at(new THREE.CircleGeometry(0.16, 5), M.goldBright, [W / 2, HT * 0.62, 0.025], null, door);
-    const starBack = at(new THREE.CircleGeometry(0.16, 5), M.goldBright, [W / 2, HT * 0.62, -0.025], [0, Math.PI, 0], door);
+    const star = at(starGeo(0.18), M.goldBright, [W / 2, HT * 0.62, 0.025], null, door);
+    const starBack = at(starGeo(0.18), M.goldBright, [W / 2, HT * 0.62, -0.025], [0, Math.PI, 0], door);
     for (const piece of [leafT, star, starBack]) tag(piece, 'trunk', { trunk: t });
     const hit = box([x - W / 2, 0.2, z - D / 2 + 0.06], [x + W / 2, HT, z + D / 2], M.invisible, { collider: false, shadow: false });
     tag(hit, 'trunk', { trunk: t });
     door.rotation.y = -1.9;
+    // solid where the door stands open, and across the front while it's shut (the client picks one)
+    m.trunkSolids[t] = {
+      open: stop([x - W / 2 - 0.34, 0, z + D / 2], [x - W / 2 + 0.02, HT, z + D / 2 + 0.95]),
+      shut: stop([x - W / 2, 0, z + D / 2 - 0.05], [x + W / 2, HT, z + D / 2 + 0.03]),
+    };
+    m.trunkSolids[t].shut.userData.collider = false;
     return door;
   }
+  m.trunkSolids = {};
   m.trunks = { a: trunk('a'), b: trunk('b') };
   light('#ffd39a', 8, 11, [-9, 2.9, 0], 'props');
   light('#ffd39a', 4, 7, [-11.5, 2.6, 2.5]);
@@ -476,6 +513,8 @@ export function buildWorld() {
   m.cuePanel = add(new THREE.Group());
   m.cuePanel.position.set(PROMPT[0] + 0.2, 1.3, PROMPT[2] - 0.38);
   at(new THREE.BoxGeometry(0.7, 0.5, 0.08), M.black, [0, 0, 0], null, m.cuePanel);
+  for (const x of [-0.28, 0.28]) at(new THREE.BoxGeometry(0.05, 0.06, 0.08), M.gold, [x, -0.275, 0], null, m.cuePanel);
+  stop([PROMPT[0] - 0.15, 1.0, PROMPT[2] - 0.42], [PROMPT[0] + 0.55, 1.7, PROMPT[2] - 0.34]);
   m.cueLamps = {};
   CUE_COLORS.forEach((col, i) => {
     const x = -0.24 + i * 0.16;
@@ -491,6 +530,8 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.14, 0.11, 0.3, 14), std(GARNET), [-12.4, 0.15, -4.6]);
   for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.015, 0.015, H_WINGS, 6), std('#c9b48a', { roughness: 1 }), [-12.6, H_WINGS / 2, -7.5 + i * 0.12]);
   box([-12.9, 0.9, -8.0], [-12.75, 1.0, -6.6], M.iron); // the pin rail
+  stop([-12.9, 0, -8.0], [-12.56, H_WINGS, -6.6]);
+  stop([-12.54, 0, -4.74], [-12.26, 0.3, -4.46]);
   light('#9db4ff', 5, 10, [-9, 4.2, -8], 'wings');
   light('#ffd39a', 3, 5, [PROMPT[0] - 0.4, 2.0, PROMPT[2] + 0.2]);
   sign(1.4, 0.3, { lines: ['STAGE LEFT · PROMPT CORNER'], font: 'Poiret One' }, [-7.5, 3.0, WINGS.z0 + WT / 2 + 0.012], 0, 512);
@@ -501,33 +542,46 @@ export function buildWorld() {
   const dd = at(new THREE.BoxGeometry(0.08, DOOR_H, DRESS_DOOR.z1 - DRESS_DOOR.z0), M.burst, [0, DOOR_H / 2, (DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], null, m.dressDoor);
   dd.userData.collider = true;
   tag(dd, 'dress-door');
-  at(new THREE.CircleGeometry(0.14, 5), M.goldBright, [0.05, 1.6, (DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], [0, Math.PI / 2, 0], m.dressDoor);
+  at(starGeo(0.17), M.goldBright, [0.05, 1.6, (DRESS_DOOR.z1 - DRESS_DOOR.z0) / 2], [0, Math.PI / 2, 0], m.dressDoor);
   sign(1.2, 0.3, { lines: ['MISS MIRABEL'], font: 'Limelight' }, [WINGS.x0 + WT / 2 + 0.012, 2.45, (DRESS_DOOR.z0 + DRESS_DOOR.z1) / 2], Math.PI / 2, 384);
   // the bulb-ringed mirror on the north wall, a dressing table under it
   box([-19.6, 0, DRESS.z0 + 0.1], [-17.6, 0.78, DRESS.z0 + 0.65], M.black);
   deco([-19.6, 0.78, DRESS.z0 + 0.1], [-17.6, 0.81, DRESS.z0 + 0.65], M.gold);
-  const mirror = plane(1.6, 1.0, std('#cfd6da', { metalness: 0.9, roughness: 0.08 }), [-18.6, 1.45, DRESS.z0 + WT / 2 + 0.012], 0);
+  const mirror = plane(1.6, 1.0, std('#aebac2', { metalness: 0.4, roughness: 0.35, emissive: '#3a3226', emissiveIntensity: 0.5 }), [-18.6, 1.45, DRESS.z0 + WT / 2 + 0.012], 0);
   tag(mirror, 'mirror');
   for (let i = 0; i < 14; i++) {
     const tpos = i < 5 ? [-19.45 + i * 0.4, 2.0] : i < 10 ? [-19.45 + (i - 5) * 0.4, 0.9] : i < 12 ? [-19.45, 1.18 + (i - 10) * 0.45] : [-17.75, 1.18 + (i - 12) * 0.45];
-    at(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.2, 1.5) }), [tpos[0], tpos[1], DRESS.z0 + 0.16]);
+    at(new THREE.SphereGeometry(0.042, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.45, 1.2, 0.8) }), [tpos[0], tpos[1], DRESS.z0 + 0.16]);
   }
   light('#ffe2b0', 6, 7, [-18.6, 1.6, DRESS.z0 + 0.8], 'mirror');
   // a costume rail against the west wall
   at(new THREE.CylinderGeometry(0.02, 0.02, 2.4, 8), M.gold, [-19.5, 1.8, -7.6], [Math.PI / 2, 0, 0]);
   for (let i = 0; i < 6; i++) {
     const col = [GARNET, JADE, IVORY, ONYX, GOLD, GARNET][i];
-    at(new THREE.ConeGeometry(0.22, 1.1, 10, 1, true), std(col, { roughness: 0.7, side: THREE.DoubleSide }), [-19.5, 1.2, -8.6 + i * 0.38]);
+    const cloth = std(col, { roughness: 0.9, side: THREE.DoubleSide }), z = -8.6 + i * 0.38, len = [0.95, 1.1, 0.85][i % 3];
+    // a gown or a tailcoat on its hanger: shoulders, a waist, a skirt with folds
+    const pts = [[0.02, 0], [0.1, -0.03], [0.16, -0.09], [0.15, -0.2], [0.105, -0.36], [0.12, -0.44], [0.17, -0.65], [0.21, -len]].map(([q, y]) => new THREE.Vector2(q, y));
+    const gown = new THREE.LatheGeometry(pts, 36), gp = gown.attributes.position;
+    for (let k = 0; k < gp.count; k++) {
+      const a = Math.atan2(gp.getZ(k), gp.getX(k)), fold = 1 + Math.sin(a * 9) * 0.09 * Math.min(1, Math.max(0, (-gp.getY(k) - 0.4) / 0.3));
+      gp.setX(k, gp.getX(k) * fold * 1.25); gp.setZ(k, gp.getZ(k) * fold * 0.62);
+    }
+    gown.computeVertexNormals();
+    at(gown, cloth, [-19.5, 1.66, z]);
+    at(new THREE.TorusGeometry(0.138, 0.012, 8, 32), M.gold, [-19.5, 1.27, z], [Math.PI / 2, 0, 0]).scale.set(1, 0.52, 1);
+    at(new THREE.TorusGeometry(0.03, 0.005, 6, 16, Math.PI * 1.4), M.iron, [-19.5, 1.79, z], [0, 0, -0.6]);
+    at(new THREE.CylinderGeometry(0.005, 0.005, 0.11, 6), M.iron, [-19.5, 1.71, z]);
   }
+  for (const z of [-8.8, -6.4]) at(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 10), M.gold, [-19.5, 0.9, z]);
   const rail = box([-19.85, 0, -8.9], [-19.15, 1.9, -6.4], M.invisible, { shadow: false });
   tag(rail, 'costumes');
   // a chaise and a potted palm (by the door, out of the picture's way)
   box([-15.2, 0, DRESS.z0 + 0.2], [-13.4, 0.45, DRESS.z0 + 0.9], M.jade);
   deco([-15.2, 0.45, DRESS.z0 + 0.2], [-13.4, 0.8, DRESS.z0 + 0.35], M.jade);
   // Mirabel's bowing star on the floor
-  const star = at(new THREE.CircleGeometry(STAR.radius, 5), M.goldBright, [STAR.at[0], 0.006, STAR.at[1]], [-Math.PI / 2, 0, Math.PI / 2]);
+  const star = at(starGeo(STAR.radius), M.goldBright, [STAR.at[0], 0.006, STAR.at[1]], [-Math.PI / 2, 0, Math.PI / 2]);
   tag(star, 'star');
-  sign(0.5, 0.12, { lines: ['where I take my bow'], font: 'Josefin Sans', bg: '#0000', border: null, fg: IVORY }, [STAR.at[0] + 0.05, 0.007, STAR.at[1] + 0.5], 0, 256).rotation.set(-Math.PI / 2, 0, Math.PI / 2 + 0.8);
+  sign(0.5, 0.12, { lines: ['where I take my bow'], font: 'Josefin Sans', bg: '#0000', border: null, fg: IVORY }, [STAR.at[0] + 0.05, 0.012, STAR.at[1] + 0.5], 0, 256).rotation.set(-Math.PI / 2, 0, Math.PI / 2 + 0.8);
   m.picture = buildPicture();
   root.add(m.picture);
   tag(m.picture, 'streaks');
@@ -548,7 +602,9 @@ export function buildWorld() {
   at(new THREE.ConeGeometry(0.95, 0.6, 32, 1, true), M.gold, [0, 2.7, 0], null, m.cage);
   m.silk = at(new THREE.ConeGeometry(1.05, 2.9, 24, 1, true), std('#e9dccb', { roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }), [0, 1.5, 0], null, m.cage);
   // a lone gold chair where the volunteers sat
-  at(new THREE.BoxGeometry(0.45, 0.05, 0.45), M.gold, [-1.6, 0.45, 0.4], null, m.revolve);
+  at(new THREE.BoxGeometry(0.45, 0.05, 0.45), M.velvet, [-1.6, 0.45, 0.4], null, m.revolve);
+  for (const dx of [-0.19, 0.19]) for (const dz of [-0.19, 0.19]) { const tall = dx < 0; at(new THREE.CylinderGeometry(0.018, 0.018, tall ? 0.95 : 0.43, 10), M.gold, [-1.6 + dx, tall ? 0.475 : 0.215, 0.4 + dz], null, m.revolve); }
+  at(new THREE.BoxGeometry(0.03, 0.22, 0.36), M.velvet, [-1.79, 0.8, 0.4], null, m.revolve);
   // Mirabel herself, mid-patter at the front of the stage: a tall figure in a garnet tailcoat
   m.mirabel = add(new THREE.Group(), m.stage);
   m.mirabel.position.set(5.6, 0, -9.0);
@@ -568,7 +624,7 @@ export function buildWorld() {
   light('#ffc27a', 10, 9, [STAGE.x1 - 0.6, 0.8, -11], 'foot');
 
   // ---------- Merge the still pieces ----------
-  mergeStatic(root, [m.drawer, m.drawerLock, m.gear, m.brake, m.crank, m.compDoor, m.cord, m.trunks.a, m.trunks.b, m.wingsDoor, m.bolt, m.cuePanel,
+  mergeStatic(root, [m.drawer, m.drawerLock, m.gear, m.brake, m.crank, m.compDoor, m.cord, m.trunks.a, m.trunks.b, m.trunkSolids.a.open, m.trunkSolids.a.shut, m.trunkSolids.b.open, m.trunkSolids.b.shut, m.wingsDoor, m.bolt, m.cuePanel,
     m.dressDoor, m.picture, m.revolve, m.stage, m.cards, m.gapBlock, interactables].flat().filter(Boolean));
   return { root, interactables, m };
 

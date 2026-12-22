@@ -6,6 +6,7 @@
 // The design is design/maps/08-nightbloom.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot } from '../../drop.js';
 import {
   buildWorld, makeItem, PANES, PLACE_AT, LANTERN, WINCH, PUMP, TILE, MIRROR, TABLE, BED, pointDir,
 } from './world.js';
@@ -674,36 +675,13 @@ export function createMap(ctx) {
     ctx.openKeypad({ length, submit: async (code) => (await act(action, { code })).ok });
   }
 
-  // Where a thing set down comes to rest: half a meter ahead, short of any wall, on top of
-  // whatever is under that spot (floor, step, table), so it never sinks out of sight
-  const dropRay = new THREE.Raycaster();
-  const solidHit = (from, dir, far) => {
-    dropRay.set(from, dir); dropRay.far = far;
-    for (const h of dropRay.intersectObject(root, true)) {
-      const o = h.object;
-      if (!o.isMesh || o.material?.visible === false || o.material?.transparent) continue;
-      let shown = true; for (let q = o; q; q = q.parent) { if (!q.visible || Object.values(itemMeshes).includes(q)) { shown = false; break; } }
-      if (shown) return h;
-    }
-    return null;
-  };
-  function dropSpot() {
-    const c = camera.position, f = feet();
-    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
-    const from = new THREE.Vector3(c.x, f + 0.3, c.z);
-    const wall = solidHit(from, dir, 0.8);
-    const reach = wall ? Math.max(0, wall.distance - 0.3) : 0.5;
-    const spot = from.addScaledVector(dir, reach);
-    spot.y = c.y + 0.1;
-    const below = solidHit(spot, new THREE.Vector3(0, -1, 0), c.y - f + 1.5);
-    return [spot.x, below ? below.point.y + 0.01 : f + 0.01, spot.z];
-  }
-
   // Q: set down what you carry at your feet (or take the glass off your flashlight)
   function setDown() {
     const held = carrying();
     if (!held) { if (myFilter()) act('unfit'); return; }
-    act('drop', { at: dropSpot() });
+    const at = dropSpot({ map: { root, interactables }, camera, avoid: Object.values(itemMeshes) });
+    if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
+    act('drop', { at });
   }
 
   // ---------- Panels ----------

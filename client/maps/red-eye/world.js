@@ -58,7 +58,7 @@ export function buildWorld() {
   const HEADREST = M('#efe6d6', { roughness: 0.8 });
   const GRAYM = M('#8a929c', { roughness: 0.5, metalness: 0.3 });
   const DARK = M('#2a2f37', { roughness: 0.6 });
-  const METAL = M('#b8bec6', { roughness: 0.4, metalness: 0.5 });
+  const METAL = M('#aab1ba', { roughness: 0.62, metalness: 0.2 });
   const BIN = M('#ece6d8', { roughness: 0.55 });
   const HOLDWALL = M('#9aa3ad', { roughness: 0.8 });
   const HOLDFLOOR = M('#5f666f', { roughness: 0.9 });
@@ -79,6 +79,10 @@ export function buildWorld() {
     return add(o, parent);
   };
   const solid = (min, max) => box(min, max, invisible);
+  // solid, and never in the way of the crosshair
+  const stop = (min, max, parent = root) => { const o = box(min, max, invisible, { parent }); o.raycast = () => {}; return o; };
+  // a partition across the plane at z: both faces and its free end
+  const partition = (z, a, b, y0, y1, mat, t) => box([a, y0, z - t / 2], [b, y1, z + t / 2], mat);
   const plane = (w, h, mat, pos, rot = [0, 0, 0], parent = root) => {
     const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     o.position.set(...pos); o.rotation.set(...rot);
@@ -136,13 +140,13 @@ export function buildWorld() {
   moon.position.set(4, 10, 3);
   m.flash = add(new THREE.AmbientLight('#dfe6ff', 0));
   const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.6)); l.position.set(...pos); return l; };
-  lamp([0, 2.1, -25.5], '#ffd9a8', 4, 9); // the galley's work lights
+  lamp([0, 1.7, -25.5], '#ffd9a8', 3.6, 9); // the galley's work lights
   lamp([0, 4.5, -26], '#9fd0ff', 2.5, 6); // the cockpit's panel glow
-  lamp([0, -0.6, -25], '#e8f0ff', 3, 8); // the avionics bay
-  lamp([0, -0.6, -13], '#e8f0ff', 3, 12); // the forward hold
-  lamp([0, -0.6, 12], '#e8f0ff', 3, 12); // the aft hold
-  lamp([0, 4.6, -16], '#ffc89a', 2.5, 9); // the lounge
-  lamp([0, 2.1, 26], '#ffd9a8', 3, 8); // the aft galley
+  lamp([0, -1.1, -24.4], '#e8f0ff', 2.8, 8); // the avionics bay
+  lamp([0, -1.1, -13], '#e8f0ff', 2.8, 12); // the forward hold
+  lamp([0, -1.1, 12], '#e8f0ff', 2.8, 12); // the aft hold
+  lamp([0, 4.2, -16], '#ffc89a', 2.5, 9); // the lounge
+  lamp([0, 1.7, 26], '#ffd9a8', 2.8, 8); // the aft galley
 
   // ===================================================================================
   // MAIN DECK
@@ -177,7 +181,7 @@ export function buildWorld() {
   for (const s of [-1, 1]) {
     bbox([s > 0 ? 2.0 : -3.25, 1.92, -22.6], [s > 0 ? 3.25 : -2.0, 2.35, -17.3], BIN);
     bbox([s > 0 ? 2.0 : -3.25, 1.92, -9.0], [s > 0 ? 3.25 : -2.0, 2.35, 21.2], BIN);
-    for (let z = -8.5; z < 21; z += 1.9) bbox([s > 0 ? 2.0 : -3.25, 1.92, z - 0.006], [s > 0 ? 3.25 : -2.0, 2.0, z + 0.006], DARK);
+    for (let z = -8.5; z < 21; z += 1.9) bbox([s > 0 ? 1.996 : -3.25, 1.916, z - 0.006], [s > 0 ? 3.25 : -1.996, 2.0, z + 0.006], DARK);
   }
   bbox([-0.95, 1.95, -9.0], [0.95, 2.35, 21.2], BIN);
   // the windows (one per row each side), and the long strips you aim at to look out
@@ -218,13 +222,15 @@ export function buildWorld() {
     const hit = box([s.at[0] - 0.24, 0.3, z - 0.26], [s.at[0] + 0.24, 0.56, z + 0.2], invisible, { collider: false });
     if (!BUSY.includes(id)) tag(hit, 'seat', { seat: id });
   }
-  // seatbacks are solid (you can walk into a row and sit)
+  // a row is solid from its cushions to its backs. Aim at a cushion to sit: the client lets go of
+  // that block while you're in it, and it turns solid again once you've stepped out.
+  m.rows = [];
   for (const r of ROWS) {
-    const z = rowZ(r), biz = r <= 2, d = biz ? 0.31 : 0.24;
+    const z = rowZ(r), biz = r <= 2, front = biz ? 0.31 : 0.24, back = biz ? 0.45 : 0.38;
     const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
-    for (const [a, b] of blocks) solid([a, 0, z + d], [b, 1.2, z + d + 0.14]);
+    for (const [a, b] of blocks) m.rows.push(stop([a, 0, z - front], [b, 1.25, z + back]));
     // the row number on the bin edge
-    if (r >= 10) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.95, z], [0, 0, 0], [0.01, 0.06, 0.12]);
+    if (r >= 10) for (const s of [-1, 1]) bk(G.box, DARK, [s * 2.0, 1.96, z], [0, 0, 0], [0.014, 0.05, 0.12]);
   }
   // row-number signs every five rows
   for (let r = 10; r <= 40; r += 5) for (const s of [-1, 1]) sign(0.28, 0.12, { text: `${r}`, bg: NAVY, fg: CREAM, accent: TANGERINE }, [s * 1.995, 1.97, rowZ(r)], [0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0]);
@@ -310,11 +316,12 @@ export function buildWorld() {
   // Mags
   m.npcs.mags = npc({ at: MAGS, color: NAVY, ry: Math.PI / 2 + 0.5, h: 1.55, scarf: TANGERINE, hat: false });
   tag(m.npcs.mags, 'mags');
+  stop([MAGS[0] - 0.27, 0, MAGS[2] - 0.27], [MAGS[0] + 0.27, 1.55, MAGS[2] + 0.27]);
   m.cardHand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.008), glowMat('#ffffff', 1.1));
   m.cardHand.position.set(MAGS[0] - 0.3, 1.0, MAGS[2] + 0.15); add(m.cardHand);
   sign(0.9, 0.22, { text: 'FORWARD GALLEY', sub: 'AURORA AIR · A-900', bg: NAVY, fg: CREAM }, [0, 2.2, -27.98], [0, 0, 0]);
   // the galley curtain (open) and business sign
-  for (const s of [-1, 1]) bbox([s * 2.4 - 0.3, 0.2, -23.05], [s * 2.4 + 0.3, 2.35, -22.98], M('#2a3f66', { roughness: 0.95 }));
+  for (const s of [-1, 1]) { bbox([s * 2.4 - 0.3, 0.2, -23.05], [s * 2.4 + 0.3, 2.35, -22.98], M('#2a3f66', { roughness: 0.95 })); stop([s * 2.4 - 0.3, 0, -23.08], [s * 2.4 + 0.3, 2.35, -22.95]); }
 
   // ----- Business: Winnie in 2A -----
   const win = add(new THREE.Group());
@@ -329,7 +336,7 @@ export function buildWorld() {
   for (let k = 1; k <= STAIR.steps; k++) {
     const za = STAIR.zBottom - stepD * k, zb = STAIR.zBottom - stepD * (k - 1);
     box([STAIR.x0, 0, za], [STAIR.x1, stepH * k, zb], CARPET);
-    bbox([STAIR.x0, stepH * k - 0.02, zb - 0.04], [STAIR.x1, stepH * k + 0.005, zb], path);
+    bbox([STAIR.x0, stepH * k - 0.02, zb - 0.04], [STAIR.x1, stepH * k + 0.005, zb + 0.008], path);
     for (const s of [-1, 1]) box([s > 0 ? STAIR.x1 : STAIR.x0 - 0.06, 0, za], [s > 0 ? STAIR.x1 + 0.06 : STAIR.x0, stepH * k + 0.9, zb], WALL);
   }
   for (const s of [-1, 1]) {
@@ -375,9 +382,18 @@ export function buildWorld() {
   // ----- The aft galley -----
   bbox([-3.25, 0, 28.9], [3.25, 1.0, 30], METAL); solid([-3.25, 0, 28.9], [3.25, 1.0, 30]);
   bbox([-3.25, 1.0, 28.9], [3.25, 1.03, 30], M('#d9d4ca', { roughness: 0.4 }));
-  bbox([-3.25, 1.35, 29.2], [3.25, 2.2, 30], METAL);
+  bbox([-3.25, 1.35, 29.2], [3.25, 2.2, 30], METAL); stop([-3.25, 1.0, 29.2], [3.25, MAIN.ceil, 30]);
+  for (let x = -3.2; x < 3.2; x += 0.8) bbox([x, 1.4, 29.185], [x + 0.76, 2.15, 29.2], M('#9aa1aa', { roughness: 0.6, metalness: 0.2 }));
+  for (let x = -3.2; x < 3.2; x += 0.8) bbox([x + 0.62, 1.5, 29.17], [x + 0.66, 1.72, 29.186], DARK);
   for (const s of [-1, 1]) { bbox([s > 0 ? 2.4 : -3.25, 0, 25.5], [s > 0 ? 3.25 : -2.4, 1.0, 28.9], METAL); solid([s > 0 ? 2.4 : -3.25, 0, 25.5], [s > 0 ? 3.25 : -2.4, 1.0, 28.9]); }
   for (let i = 0; i < 3; i++) { bbox([-1.2 + i * 0.85, 0, 28.0], [-0.85 + i * 0.85, 1.0, 28.88], M('#b9c0c8', { roughness: 0.4, metalness: 0.5 })); solid([-1.2 + i * 0.85, 0, 28.0], [-0.85 + i * 0.85, 1.0, 28.88]); }
+  // cart fronts: two drawers' worth of door, a latch and a kick bar
+  for (let i = 0; i < 3; i++) {
+    const x = -1.2 + i * 0.85;
+    bbox([x + 0.025, 0.12, 27.988], [x + 0.325, 0.9, 28.0], M('#8e96a0', { roughness: 0.6, metalness: 0.2 }));
+    bbox([x + 0.1, 0.8, 27.972], [x + 0.25, 0.84, 27.99], TANGM);
+    bbox([x, 0.02, 27.98], [x + 0.35, 0.08, 28.0], DARK);
+  }
   sign(0.9, 0.22, { text: 'AFT GALLEY', bg: NAVY, fg: CREAM }, [0, 2.3, 29.18], [0, Math.PI, 0]);
 
   // ===================================================================================
@@ -398,11 +414,15 @@ export function buildWorld() {
   solid([U.x0, U.floor, U.z0 - 0.3], [U.x1, U.ceil, U.z0]);
   // railings round the stair's opening
   for (const s of [-1, 1]) {
-    box([s > 0 ? op.x1 : op.x0 - 0.05, U.floor, op.z0], [s > 0 ? op.x1 + 0.05 : op.x0, U.floor + 1.0, op.z1], M('#d9d4ca', { roughness: 0.4 }));
-    bbox([s > 0 ? op.x1 : op.x0 - 0.06, U.floor + 1.0, op.z0], [s > 0 ? op.x1 + 0.06 : op.x0, U.floor + 1.04, op.z1], path);
+    box([s > 0 ? op.x1 : op.x0 - 0.05, U.floor, op.z0 - 0.004], [s > 0 ? op.x1 + 0.05 : op.x0, U.floor + 1.0, op.z1], M('#d9d4ca', { roughness: 0.4 }));
+    bbox([s > 0 ? op.x1 : op.x0 - 0.06, U.floor + 1.0, op.z0 - 0.005], [s > 0 ? op.x1 + 0.06 : op.x0, U.floor + 1.04, op.z1], path);
   }
   // upper deck windows
-  for (let z = -19.5; z < -10.5; z += 1.1) for (const s of [-1, 1]) bk(paneGeo, PANE, [s * 2.39, U.floor + 1.2, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+  for (let z = -19.5; z < -10.5; z += 1.1) for (const s of [-1, 1]) {
+    const face = [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0];
+    bk(paneGeo, PANE, [s * 2.39, U.floor + 1.2, z], face);
+    bk(G.ring, M('#d8d2c4', { roughness: 0.5 }), [s * 2.385, U.floor + 1.2, z], face, [0.16, 0.22, 0.12]);
+  }
   for (const s of [-1, 1]) bbox([s * 1.6 - 0.02, U.ceil - 0.05, -20.3], [s * 1.6 + 0.02, U.ceil - 0.02, -10.2], blueStrip);
 
   // ----- The lounge: Theo on the sofa, a little bar -----
@@ -422,9 +442,7 @@ export function buildWorld() {
   m.npcs.theo = theo;
 
   // ----- The crew rest: two bunks, the pilots asleep -----
-  wallX(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, -1); wallX(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, -1);
-  wallX(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, 1); wallX(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, 1);
-  solid([U.x0, U.floor, -20.55], [-0.5, U.ceil, -20.45]); solid([0.5, U.floor, -20.55], [U.x1, U.ceil, -20.45]);
+  partition(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, 0.1); partition(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, 0.1);
   sign(0.7, 0.16, { text: 'CREW REST', sub: 'QUIET PLEASE', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -20.44], [0, 0, 0]);
   for (const s of [-1, 1]) {
     const xa = s > 0 ? 1.15 : U.x0, xb = s > 0 ? U.x1 : -1.15;
@@ -463,11 +481,10 @@ export function buildWorld() {
   tag(fbag, 'flightbag');
 
   // ----- The cockpit -----
-  wallX(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, 1); wallX(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, 1);
-  wallX(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, -1); wallX(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, -1);
-  solid([U.x0, U.floor, -24.65], [-0.5, U.ceil, -24.55]); solid([0.5, U.floor, -24.65], [U.x1, U.ceil, -24.55]);
+  partition(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, 0.1); partition(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, 0.1);
   const door = add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.0, 0.05), M('#9aa3ad', { roughness: 0.5 })));
-  door.position.set(0.5 + 0.02, U.floor + 1.0, -24.15); door.rotation.y = Math.PI / 2;
+  door.position.set(0.5 + 0.03, U.floor + 1.0, -24.09); door.rotation.y = Math.PI / 2;
+  stop([0.5, U.floor, -24.55], [0.56, U.floor + 2.0, -23.64]);
   sign(0.6, 0.14, { text: 'FLIGHT DECK', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -24.54], [0, 0, 0]);
   // the cockpit's darker walls and its nose
   plane(4.6, 2.0, COCKPITM, [0, U.floor + 1.0, -27.99], [0, 0, 0]);
@@ -511,7 +528,7 @@ export function buildWorld() {
   pic(0.16, 0.12, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${h * 0.16}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AUTOBRAKE', w / 2, h * 0.92); }, [-0.12, U.floor + 0.622, -26.2], [-Math.PI / 2, 0, 0], 128);
   tag(m.abKnob, 'autobrake');
   // the fuel panel overhead
-  m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.04, -26.5], [Math.PI / 2, 0, 0], 384);
+  m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.048, -26.5], [Math.PI / 2, 0, 0], 384);
   tag(m.fuel, 'fuel');
   bbox([-1.0, U.ceil - 0.04, -27.2], [1.0, U.ceil, -25.2], COCKPITM);
   // the yokes and the pilots' seats
@@ -524,6 +541,7 @@ export function buildWorld() {
     const sheep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.02), M('#efe6d6', { roughness: 1 })); sheep.position.set(0, 0.95, 0.235); sheep.rotation.x = 0.12; seatG.add(sheep);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.42, 10), METAL); post.position.y = 0.21; seatG.add(post);
     tag(seatG, 'seat', { seat: k });
+    m.rows.push(stop([x - 0.28, U.floor, -26.58], [x + 0.28, U.floor + 1.38, -25.9]));
     const yoke = add(new THREE.Group());
     yoke.position.set(x, U.floor + 0.75, -27.0);
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), DARK); col.position.y = -0.2; yoke.add(col);
@@ -561,9 +579,7 @@ export function buildWorld() {
   // ribs along the holds
   for (let z = -27; z < L.z1; z += 1.5) if (z < WING_BOX.z0 || z > WING_BOX.z1) for (const s of [-1, 1]) bbox([s * L.x1 - (s > 0 ? 0.08 : 0), L.floor, z], [s * L.x1 + (s > 0 ? 0 : 0.08), L.ceil, z + 0.06], M('#7f8892', { roughness: 0.7 }));
   // the bay's divider into the forward hold
-  wallX(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, 1); wallX(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, 1);
-  wallX(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, -1); wallX(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, -1);
-  solid([L.x0, L.floor, -22.05], [-0.6, 0, -21.95]); solid([0.6, L.floor, -22.05], [L.x1, 0, -21.95]);
+  partition(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, 0.1); partition(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, 0.1);
   sign(0.9, 0.2, { text: 'E/E BAY', sub: 'AVIONICS', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -21.94], [0, 0, 0]);
   sign(0.9, 0.2, { text: 'FWD CARGO', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -22.06], [0, Math.PI, 0]);
 
@@ -614,7 +630,7 @@ export function buildWorld() {
     bbox([s > 0 ? xb - 0.04 : xa, L.floor, cz - 0.76], [s > 0 ? xb : xa + 0.04, L.floor + 1.1, cz + 0.76], shell);
     bbox([xa, L.floor + 1.58, cz - 0.76], [xb, L.floor + 1.62, cz + 0.76], shell);
     for (const e of [-1, 1]) bbox([xa, L.floor, cz + e * 0.76 - 0.02], [xb, L.floor + 1.6, cz + e * 0.76 + 0.02], shell);
-    bbox([xa, L.floor, cz - 0.76], [xb, L.floor + 0.05, cz + 0.76], DARK);
+    bbox([xa + 0.01, L.floor, cz - 0.74], [xb - 0.01, L.floor + 0.05, cz + 0.74], DARK);
     solid([xa, L.floor, cz - 0.78], [xb, L.floor + 1.62, cz + 0.78]);
     // the door: a curtain with the container's number, that rolls up
     const door = pic(1.5, 1.55, (cc, w, h) => drawContainerDoor(cc, w, h, { id }), [inner - s * 0.01, L.floor + 0.8, cz], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);

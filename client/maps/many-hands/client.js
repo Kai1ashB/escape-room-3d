@@ -5,6 +5,7 @@
 // The design is design/maps/11-many-hands.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled } from '../../drop.js';
 import { solidBoxes } from '../../movement-browser.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -114,7 +115,7 @@ export function createMap(ctx) {
       else if (at === 'tree') g.position.set(PLACES.tree[0] + 0.9, 0.02, PLACES.tree[2] + 0.6);
       else if (at === 'parrots') g.position.set(PLACES.parrots[0], 0.02, PLACES.parrots[2]);
       else if (at === 'box') { g.position.set(TABLE.x + (GIFTS.indexOf(id) - 1) * 0.16, 1.0, TABLE.z); g.visible = Boolean(p.box); g.scale.setScalar(0.7); continue; }
-      else if (at === 'ground') { const [x, z, eye] = p.ground[id] ?? [0, 16]; g.position.set(x, restY(x, z, eye) + 0.01, z); }
+      else if (at === 'ground') { const [x, z, eye, y] = p.ground[id] ?? [0, 16]; const [, top] = settled([x, y ?? restY(x, z, eye), z]); g.position.set(x, top + 0.01, z); }
       else if (at.startsWith('m:')) {
         const mk = MONKEYS[at.slice(2)], mg = m.monkeys[at.slice(2)];
         const fwd = new THREE.Vector3(Math.sin(mg.rotation.y), 0, Math.cos(mg.rotation.y));
@@ -612,7 +613,10 @@ export function createMap(ctx) {
       const dist = d.length();
       if (dist < bestD && d.normalize().dot(new THREE.Vector3(fwd.x, 0, fwd.z).normalize()) > 0.8) { best = pl; bestD = dist; }
     }
-    if (best) act('give', { to: best.id }); else act('drop');
+    if (best) act('give', { to: best.id }); else {
+      const at = dropSpot({ map: { root, interactables }, camera: cam, avoid: Object.values(m.items) });
+      if (at) act('drop', { at }); else ctx.toast('No room to put it down here. Try a step away', 2500);
+    }
     return true;
   }
 

@@ -69,7 +69,7 @@ export const LINES = {
 export const POINTS_AT = { p1: [-8.6, -3.4], p2: [4.0, -3.4] };
 export const POINT_LEVERS = { p1: [-9.6, -5.2], p2: [3.2, -5.4] };
 // The lamp posts: a stretch is the line between two of them
-export const LAMP_POSTS = [[-15.0, -4.7], [-5.2, -0.0], [-5.2, -6.8], [-1.4, -4.9], [4.0, -2.0], [7.2, 2.3], [11.9, 9.4], [6.8, -6.9]];
+export const LAMP_POSTS = [[-15.0, -4.7], [-5.2, -0.0], [-5.2, -6.8], [-1.4, -4.9], [4.0, -2.0], [7.2, 2.3], [12.85, 7.95], [6.8, -6.9]];
 export const ENGINE_AT = [-13.6, -3.4];
 export const WAGON_AT = [-15.8, -3.4];
 
@@ -180,6 +180,7 @@ export function buildWorld() {
     wall([ROOM.x0 - 0.6, 0, ROOM.z0], [ROOM.x0, ROOM.h, ROOM.z1], 28);
     wall([ROOM.x1, 0, ROOM.z0], [ROOM.x1 + 0.6, ROOM.h, ROOM.z1], 28);
     // the door (shut) and its frame; the height chart on the frame
+    blocker([8.4, 0, ROOM.z1 - 0.3], [16.0, 16.6, ROOM.z1 + 0.8]);
     deco([9.2, 0, ROOM.z1 - 0.1], [15.2, 15.8, ROOM.z1 + 0.3], '#fff3e4', { r: 0.2 });
     for (const [x0, x1] of [[8.4, 9.2], [15.2, 16.0]]) deco([x0, 0, ROOM.z1 - 0.35], [x1, 16.6, ROOM.z1 + 0.1], '#ffffff', { r: 0.15 });
     deco([8.4, 15.8, ROOM.z1 - 0.35], [16.0, 16.6, ROOM.z1 + 0.1], '#ffffff', { r: 0.15 });
@@ -239,7 +240,7 @@ export function buildWorld() {
       const g = add(new THREE.Group()); g.position.set(x, 0, ROOM.z0 + 0.45);
       for (let i = 0; i < 4; i++) {
         const c = mesh(new THREE.CylinderGeometry(0.42, 0.5, 11.5, 14), i % 2 ? '#ff9fb8' : '#ffb8c9', [side * i * 0.55 * -1 * -1 + i * 0.55 * (side < 0 ? 1 : -1) * 0, 10.2, 0], [0, 0, 0], g);
-        c.position.x = (side < 0 ? 1 : -1) * i * 0.6;
+        c.position.x = (side < 0 ? 1 : -1) * i * 0.6; c.position.y -= i * 0.02; // hems a little apart, so they don't shimmer
       }
       deco([x - 1.4, 15.7, ROOM.z0 + 0.1], [x + 1.4, 16.3, ROOM.z0 + 0.9], '#ff6f96', { r: 0.25 });
       ball(0.3, '#ffd25e', [x + (side < 0 ? 1.2 : -1.2), 8.2, ROOM.z0 + 0.9]).scale.set(1, 0.6, 1);
@@ -271,9 +272,9 @@ export function buildWorld() {
     for (const y of [2.9, 4.4]) { deco([D.x1 - 0.3, y - 0.55, D.z0 + 0.4], [D.x1 - 0.1, y + 0.55, D.z0 + 3.1], '#ffd2e0', { r: 0.12 }); ball(0.18, '#7f70ff', [D.x1 - 0.05, y, D.z0 + 1.75]); }
     // an invisible fence round the desk's open edges: it's a cliff. The gate over the elevator
     // goes once the elevator's code is in.
-    blocker([D.x1 - 0.1, D.top, D.z0], [D.x1 + 0.1, D.top + 1.5, LIFT.z0]);
-    blocker([D.x0, D.top, D.z1 - 0.1], [D.x1 + 0.1, D.top + 1.5, D.z1 + 0.1]);
-    m.liftGate = blocker([D.x1 - 0.1, D.top, LIFT.z0], [D.x1 + 0.1, D.top + 1.5, LIFT.z1]);
+    blocker([D.x1 - 0.1, D.top, D.z0], [D.x1 + 0.1, D.top + 9, LIFT.z0]);
+    blocker([D.x0, D.top, D.z1 - 0.1], [D.x1 + 0.1, D.top + 9, D.z1 + 0.1]);
+    m.liftGate = blocker([D.x1 - 0.1, D.top, LIFT.z0], [D.x1 + 0.1, D.top + 9, LIFT.z1]);
     // a desk mat
     deco([D.x0 + 0.6, D.top, D.z0 + 4.8], [D.x1 - 0.6, D.top + 0.05, D.z1 - 0.6], '#cdbfff', { r: 0.02, shadow: false });
     // the gutter the marble rolls along to the run (on the desk's west edge)
@@ -302,6 +303,7 @@ export function buildWorld() {
     m.lampLight = new THREE.PointLight('#ffd9a8', 14, 26, 1.2);
     m.lampLight.position.set(lampX, D.top + 3.3, lampZ);
     root.add(m.lampLight);
+    blocker([lampX - 0.55, D.top, lampZ - 0.55], [lampX + 0.55, D.top + 3.6, lampZ + 0.55]);
     // Pip's place on the lamp's base
     anchor('lamp-base', [-14.5, D.top + 0.35, -12.7], [0, -Math.PI / 2, 0]);
 
@@ -315,6 +317,8 @@ export function buildWorld() {
     // facing out of the lid's underside, upright to someone looking at the open tin from the east
     lidNote.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)));
     sheet(1.3, 1.0, [tinX + 0.2, D.top + 0.74, tinZ], [-Math.PI / 2, 0, 0.3], (g, w, h) => drawNote(g, w, h, { title: 'The Good-Night Machine', texts: STORY.plan.slice(1, 4), hand: true, size: 20, color: '#eef4ff' }), { ppm: 200 });
+    blocker([tinX - 0.95, D.top, tinZ - 0.95], [tinX + 0.95, D.top + 0.7, tinZ + 0.95]);
+    blocker([ROOM.x0, D.top, tinZ - 0.95], [tinX - 0.55, D.top + 2.5, tinZ + 0.95]); // the open lid
     hitBox([tinX - 1.3, D.top, tinZ - 1.2], [tinX + 1.1, D.top + 1.7, tinZ + 1.2], 'tin');
 
     // the zoetrope: a slotted drum on a spindle, its frames laid out beside it
@@ -331,6 +335,7 @@ export function buildWorld() {
     }
     mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.08, 32), '#ff6f96', [0, 0.04, 0], [0, 0, 0], m.drum);
     touch(m.zoetrope.children[0], 'zoetrope');
+    blocker([-14.2, D.top, -13.2], [-12.6, D.top + 1.5, -11.6]);
     hitBox([-14.5, D.top, -13.5], [-12.3, D.top + 1.8, -11.3], 'zoetrope');
     // the loose frames, in a row on the mat (decoration: the panel uses them)
     FRAMES.forEach((f, i) => {
@@ -348,6 +353,7 @@ export function buildWorld() {
     ball(0.16, '#ffd25e', [1.35, 0.3, 0], null, m.pressLid);
     sheet(1.2, 0.55, [0.76, 0.55, 0], [0, Math.PI / 2, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, w, h); write(g, 'GRAN\'S CANDY STORE', w / 2, h * 0.45, { size: 30, weight: 700, align: 'center', color: PAL.berry, max: w * 0.92 }); write(g, 'lump in · sugar in · lid down', w / 2, h * 0.8, { size: 20, align: 'center', max: w * 0.92 }); }, { parent: m.press, ppm: 220 });
     blocker([px - 0.75, D.top, pz - 0.75], [px + 0.75, D.top + 1.15, pz + 0.75]);
+    blocker([ROOM.x0, D.top, pz - 0.75], [px - 0.75, D.top + 1.15, pz + 1.2]); // no slipping down behind it
     hitBox([px - 0.8, D.top, pz - 0.8], [px + 0.8, D.top + 1.8, pz + 0.8], 'press');
     anchor('press', [px, D.top + 1.17, pz]);
     deco([px + 0.9, D.top, pz - 0.6], [px + 2.1, D.top + 0.1, pz + 0.6], '#ffffff', { r: 0.04 });
@@ -356,6 +362,7 @@ export function buildWorld() {
     const jarMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.1, transmission: 0.6, thickness: 0.3, transparent: true, opacity: 0.7 });
     mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.1, 20), null, [px - 0.3, D.top + 0.55, pz + 1.4], [0, 0, 0], root, { mat: jarMat });
     for (let i = 0; i < 7; i++) mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), ['#ff6f96', '#ffd25e', '#77d9ac', '#7cc4ff'][i % 4], [px - 0.3 + Math.cos(i) * 0.22, D.top + 0.7, pz + 1.4 + Math.sin(i) * 0.22], [Math.cos(i) * 0.15, 0, Math.sin(i) * 0.15]);
+    blocker([px - 0.75, D.top, pz + 0.95], [px + 0.15, D.top + 1.2, pz + 1.85]);
     hitBox([px - 0.8, D.top, pz + 0.9], [px + 0.2, D.top + 1.4, pz + 1.9], 'sugar');
     for (let i = 0; i < 3; i++) anchor(`lump-${i + 1}`, [-13.3, D.top + 0.05, -7.6 + i * 0.9]);
 
@@ -371,6 +378,7 @@ export function buildWorld() {
     }, { ppm: 240 });
     hitBox([-14.5, D.top, -10.1], [-12.1, D.top + 0.7, -8.5], 'sketchbook');
     // pencils in a pot, an eraser, a ruler, clay tools
+    blocker([-16.35, D.top, -5.65], [-15.45, D.top + 1.8, -4.75]);
     mesh(new THREE.CylinderGeometry(0.5, 0.45, 1.3, 20), '#ffd25e', [-15.9, D.top + 0.65, -5.2]);
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 6), ['#ff6f96', '#7cc4ff', '#77d9ac', '#7f70ff', '#ff9a6b'][i], [-15.9 + Math.cos(i * 1.3) * 0.2, D.top + 1.5, -5.2 + Math.sin(i * 1.3) * 0.2], [Math.cos(i) * 0.2, 0, Math.sin(i) * 0.2]);
     deco([-14.2, D.top, -5.6], [-13.4, D.top + 0.35, -5.0], '#ffc2d4', { r: 0.12 });
@@ -382,7 +390,7 @@ export function buildWorld() {
     tube([[ROOM.x0 + 0.25, 7.35, -13.25], [ROOM.x0 + 0.25, 7.35, -5.95]], 0.12, '#ff8fb8', root, 4);
     sheet(3.4, 2.6, [ROOM.x0 + 0.22, 9.7, -10.6], [0, Math.PI / 2, 0], drawRailway, { ppm: 200 });
     for (const [z, y, c] of [[-7.6, 10.4, '#ffd25e'], [-7.0, 8.6, '#7cc4ff'], [-12.6, 8.4, '#77d9ac']]) {
-      sheet(1.2, 1.0, [ROOM.x0 + 0.22, y, z], [0, Math.PI / 2, (z % 2) * 0.1], (g, w, h) => { g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(w * 0.08, h * 0.08, w * 0.84, h * 0.66); }, { ppm: 80 });
+      sheet(1.2, 1.0, [ROOM.x0 + 0.24, y, z], [0, Math.PI / 2, (z % 2) * 0.1], (g, w, h) => { g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(w * 0.08, h * 0.08, w * 0.84, h * 0.66); }, { ppm: 80 });
     }
     for (const [z, y] of [[-10.6, 11.0], [-7.6, 11.0], [-12.6, 9.0]]) ball(0.12, '#ff6f96', [ROOM.x0 + 0.33, y, z]);
     hitBox([ROOM.x0 + 0.1, 8.2, -12.4], [ROOM.x0 + 1.4, 11.2, -8.8], 'railway');
@@ -396,8 +404,9 @@ export function buildWorld() {
       mesh(new THREE.CylinderGeometry(0.13, 0.13, L.high + 3.4, 10), '#cdbfff', [x, (L.high + 3.4) / 2, z]);
     }
     slab([L.x0 - 0.2, L.high + 3.2, L.z0 - 0.3], [L.x1 + 0.3, L.high + 3.6, L.z1 + 0.3], '#7f70ff', { r: 0.15, collider: false });
+    for (const z of [L.z0 - 0.15, L.z1 + 0.15]) blocker([L.x1 + 0.02, 0, z - 0.13], [L.x1 + 0.28, L.high + 3.2, z + 0.13]);
     m.liftWheel = mesh(new THREE.TorusGeometry(0.6, 0.12, 10, 28), '#ffd25e', [cx, L.high + 4.3, cz], [0, Math.PI / 2, 0]);
-    m.lift = add(new THREE.Group()); m.lift.position.set(cx, L.high, cz);
+    m.lift = add(new THREE.Group()); m.lift.userData.noDrop = true; m.lift.position.set(cx, L.high, cz);
     const plat = slab([-0.8, -0.3, -0.8], [0.8, 0, 0.8], '#ffd25e', { r: 0.1, parent: m.lift, collider: true });
     m.liftPlatform = plat;
     for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]]) mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), '#ffffff', [x, 0.8, z], [0, 0, 0], m.lift);
@@ -419,11 +428,13 @@ export function buildWorld() {
     mesh(new THREE.PlaneGeometry(1.2, 1.2), null, [0.13, 0, 0], [0, Math.PI / 2, 0], m.liftPanel, { mat: canvasMat(panelTex) });
     mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.8, 8), '#7f70ff', [0, -1.05, 0], [0, 0, 0], m.liftPanel);
     sheet(1.5, 0.7, [-12.24, DESK.top + 2.5, -6.6], [0, Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.liftTag], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
+    blocker([-12.55, DESK.top, -7.3], [-12.25, DESK.top + 2.1, -5.95]);
     hitBox([-12.9, DESK.top, -7.4], [-12.0, DESK.top + 3.0, -5.8], 'lift-panel');
     // the call post at the floor
     const post = add(new THREE.Group()); post.position.set(-9.6, 0, -6.4);
     mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.8, 10), '#7f70ff', [0, 0.9, 0], [0, 0, 0], post);
     ball(0.3, '#ff6f96', [0, 1.95, 0], null, post);
+    blocker([-9.78, 0, -6.58], [-9.42, 2.2, -6.22]);
     hitBox([-10.1, 0, -6.9], [-9.1, 2.4, -5.9], 'lift-call');
     // riding it: anyone standing in the cage
     touch(plat, 'lift-cage');
@@ -464,6 +475,7 @@ export function buildWorld() {
         write(g2, right ? '▶' : '◀', right ? w * 0.85 : w * 0.15, h * 0.45, { size: 44, weight: 700, align: 'center', base: 'middle', color: PAL.berry });
       }, { parent: lever, ppm: 220 });
       tube([[0, 1.55, 0], [0, 1.9, 0]], 0.03, '#ffffff', lever, 2);
+      blocker([RUN_LEVER_X - 0.18, 0, RUN_LEVER_Z[i] - 0.18], [RUN_LEVER_X + 0.18, 1.7, RUN_LEVER_Z[i] + 0.18]);
       m.levers.push({ group: lever, arm, sign });
       touch(add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.4, 1.0), HIDDEN), lever), 'flipper', { n: i }).position.y = 1.2;
       tube([[-16.3, y - 0.2, z], [RUN_LEVER_X, 1.55, RUN_LEVER_Z[i]]], 0.015, '#ffffff', root, 2);
@@ -482,13 +494,14 @@ export function buildWorld() {
       const cup = mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.35, 18, 1, true), '#cdbfff', [-16.3, y - 0.1, z]);
       cup.material = cup.material.clone(); cup.material.side = THREE.DoubleSide;
     }
-    sheet(1.5, 0.8, [ROOM.x0 + 0.27, 6.2, 3.6], [0, Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.runTag], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
-    hitBox([ROOM.x0, 5.4, 2.6], [ROOM.x0 + 1.2, 7.0, 4.6], 'run-tag');
+    sheet(1.5, 0.8, [ROOM.x0 + 0.27, 2.75, 5.5], [0, Math.PI / 2, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.runTag], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
+    hitBox([ROOM.x0, 2.3, 4.7], [ROOM.x0 + 0.5, 3.2, 6.3], 'run-tag');
     // the test button (the spare marble), on a post at the south end
     const tb = add(new THREE.Group()); tb.position.set(...TEST_BUTTON);
     slab([-0.35, -1.1, -0.35], [0.35, 0.1, 0.35], '#ffd25e', { r: 0.15, parent: tb, collider: false });
     m.testButton = ball(0.26, '#ff6f96', [0.1, 0.2, 0], [1, 0.6, 1], tb);
     sheet(1.1, 0.6, [0.37, -0.4, 0], [0, Math.PI / 2, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 18); g.fill(); write(g, 'TEST', w / 2, h * 0.42, { size: 44, weight: 700, align: 'center', base: 'middle', color: PAL.berry }); write(g, 'the spare marble', w / 2, h * 0.78, { size: 20, align: 'center', base: 'middle' }); }, { parent: tb, ppm: 200 });
+    blocker([TEST_BUTTON[0] - 0.35, 0, TEST_BUTTON[2] - 0.35], [TEST_BUTTON[0] + 0.35, 1.3, TEST_BUTTON[2] + 0.35]);
     hitBox([TEST_BUTTON[0] - 0.5, 0, TEST_BUTTON[2] - 0.5], [TEST_BUTTON[0] + 0.6, 1.8, TEST_BUTTON[2] + 0.5], 'test-run');
     // the marbles: Gran's (for the machine) and the spare (for tests)
     const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, clearcoat: 1, transmission: 0.3, thickness: 0.4, ior: 1.4 });
@@ -502,8 +515,8 @@ export function buildWorld() {
     const B = { x0: ROOM.x0, x1: ROOM.x0 + 2.6, z0: 7.2, z1: 13.6, h: 14.4 };
     slab([B.x0, 0, B.z0], [B.x1, B.h, B.z0 + 0.3], '#ffffff', { r: 0.12 });
     slab([B.x0, 0, B.z1 - 0.3], [B.x1, B.h, B.z1], '#ffffff', { r: 0.12 });
-    deco([B.x0, 0, B.z0], [B.x0 + 0.2, B.h, B.z1], '#ffe6ee', { r: 0.05 });
-    for (const y of [0, 3.6, 7.2, 10.8, 14.1]) slab([B.x0, y, B.z0], [B.x1, y + 0.3, B.z1], '#ffffff', { r: 0.1 });
+    deco([B.x0, 0.02, B.z0 + 0.03], [B.x0 + 0.2, B.h - 0.02, B.z1 - 0.03], '#ffe6ee', { r: 0.05 });
+    for (const y of [0, 3.6, 7.2, 10.8, 14.1]) slab([B.x0, y, B.z0 + 0.02], [B.x1 - 0.02, y + 0.3, B.z1 - 0.02], '#ffffff', { r: 0.1 });
     // books in candy colors, some leaning
     const rr = (i) => ((i * 9301 + 49297) % 233280) / 233280;
     let n = 0;
@@ -524,7 +537,8 @@ export function buildWorld() {
     album.material = [clayMat('#5a4be0'), clayMat('#5a4be0'), canvasMat(cover), clayMat('#fff6ec'), clayMat('#fff6ec'), clayMat('#fff6ec')];
     touch(album, 'album');
     hitBox([B.x0 + 0.3, 0.3, 7.8], [B.x1 + 0.3, 2.2, 10.8], 'album');
-    deco([B.x0 + 0.4, 0.3, 11.2], [B.x1 - 0.3, 1.6, 13.0], '#ff6f96', { r: 0.12 });
+    slab([B.x0 + 0.4, 0.3, 11.2], [B.x1 - 0.3, 1.6, 13.0], '#ff6f96', { r: 0.12 });
+    blocker([B.x0 + 0.4, 0.3, 8.0], [B.x1 - 0.2, 1.4, 10.6]); // the pile with the album on it
   }
 
   // ---------- The rug and the railway ----------
@@ -573,6 +587,7 @@ export function buildWorld() {
       }, { parent: g, ppm: 200 });
       sheet(1.6, 0.7, [0, 2.2, -0.06], [0, Math.PI, 0], (g2, w, h) => { g2.fillStyle = '#fff6ec'; g2.beginPath(); g2.roundRect(0, 0, w, h, 20); g2.fill(); write(g2, 'POINTS', w / 2, h / 2, { size: 34, weight: 700, align: 'center', base: 'middle', color: PAL.grape }); }, { parent: g, ppm: 120 });
       tube([[0, 1.6, 0], [0, 1.86, 0]], 0.04, '#ffffff', g, 2);
+      blocker([x - 0.18, 0, z - 0.18], [x + 0.18, 1.7, z + 0.18]);
       // the switch blade at the junction
       const [jx, jz] = POINTS_AT[k];
       const blade = mesh(new RoundedBoxGeometry(1.4, 0.1, 0.22, 2, 0.04), '#ff6f96', [jx, RAIL_Y + 0.05, jz], [0, 0, 0]);
@@ -587,14 +602,17 @@ export function buildWorld() {
       const head = mesh(new THREE.SphereGeometry(0.28, 16, 10), null, [0, 2.85, 0], [0, 0, 0], g, { mat: new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffd25e', emissiveIntensity: 1.2 }) });
       mesh(new THREE.ConeGeometry(0.34, 0.3, 12), '#7f70ff', [0, 3.2, 0], [0, 0, 0], g);
       m.posts.push(head);
+      blocker([x - 0.2, 0, z - 0.2], [x + 0.2, 3.3, z + 0.2]);
     }
     // the tunnel's hill (Biscuit the toy dog asleep inside), the bridge and its river
     const hill = mesh(new THREE.SphereGeometry(2.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), '#9fdcb4', [-5.2, 0, -5.6], [0, 0, 0]);
     hill.scale.set(1.4, 0.9, 0.9);
     handmade(hill.geometry, 0.08, 1.2, 3);
     for (const [x, c] of [[-6.6, '#ffffff'], [-3.8, '#ffffff']]) { const mouth = mesh(new THREE.TorusGeometry(0.9, 0.18, 10, 20, Math.PI), c, [x, 0, -5.4], [0, Math.PI / 2 + (x < -5 ? 0.4 : -0.4), 0]); void mouth; }
-    blocker([-7.8, 0, -7.2], [-2.6, 1.8, -6.0]);
-    blocker([-7.8, 0, -4.8], [-2.6, 1.8, -4.4]);
+    // the hill is solid all through (the tunnel is the train's), in steps that follow its slope
+    for (const [top, k] of [[0.7, 0.96], [1.4, 0.84], [1.95, 0.55]]) for (const [a, b] of [[1, 0.5], [0.8, 0.75], [0.5, 0.95]]) {
+      blocker([-5.24 - 3.36 * k * a, 0, -5.6 - 2.12 * k * b], [-5.24 + 3.36 * k * a, top, -5.6 + 2.12 * k * b]);
+    }
     const dog = add(new THREE.Group()); dog.position.set(-6.9, 0, -5.2); dog.rotation.y = 0.5;
     ball(0.5, '#e2a66b', [0, 0.4, 0], [1.4, 0.75, 0.9], dog);
     ball(0.34, '#e2a66b', [0.62, 0.5, 0.1], null, dog);
@@ -604,18 +622,27 @@ export function buildWorld() {
     m.dog = dog;
     deco([-5.7, 0, -2.6], [-4.7, 0.1, 0.6], '#9ad2ff', { r: 0.05, shadow: false });
     deco([-5.8, 0, 0.4], [-4.6, 0.1, 3.6], '#9ad2ff', { r: 0.05, shadow: false });
-    const arch = mesh(new THREE.TorusGeometry(1.3, 0.22, 10, 20, Math.PI), '#ffb38a', [-5.2, -0.6, -1.2], [0, Math.PI / 2, 0]);
-    void arch;
-    deco([-6.2, 0.35, -1.75], [-4.2, 0.5, -0.65], '#ffb38a', { r: 0.06 });
+    // the bridge: a low deck under the rails, with an arched parapet on either side
+    slab([-6.3, 0.03, -2.15], [-4.1, 0.2, -0.3], '#ffb38a', { r: 0.06 });
+    for (const z of [-2.2, -0.25]) {
+      mesh(new THREE.TorusGeometry(1.3, 0.16, 10, 24, Math.PI), '#ffb38a', [-5.2, -0.55, z]);
+      blocker([-6.05, 0, z - 0.16], [-4.35, 0.62, z + 0.16]);
+      blocker([-5.8, 0, z - 0.16], [-4.6, 0.88, z + 0.16]);
+    }
+    blocker([-15.95, 1.2, -4.62], [-13.25, 2.0, -4.48]); // Run's End's sign
     // the lighthouse, the station at Run's End, the Toy Box and its buffers
     const lh = add(new THREE.Group()); lh.position.set(1.4, 0, -5.8);
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.62 - i * 0.06, 0.68 - i * 0.06, 0.8, 20), i % 2 ? '#ff6f96' : '#ffffff', [0, 0.4 + i * 0.8, 0], [0, 0, 0], lh);
     m.lighthouseLamp = mesh(new THREE.SphereGeometry(0.42, 16, 10), null, [0, 4.4, 0], [0, 0, 0], lh, { mat: new THREE.MeshStandardMaterial({ color: '#fff3b0', emissive: '#ffd25e', emissiveIntensity: 1.6 }) });
     mesh(new THREE.ConeGeometry(0.55, 0.6, 16), '#7f70ff', [0, 5.0, 0], [0, 0, 0], lh);
+    blocker([0.8, 0, -6.4], [2.0, 5.2, -5.2]);
     slab([-16.9, 0, -5.0], [-12.6, 0.4, -4.2], '#ffd2e0', { r: 0.15 });
     sheet(2.2, 0.7, [-14.6, 1.6, -4.55], [0, 0, 0], (g, w, h) => { g.fillStyle = '#7f70ff'; g.beginPath(); g.roundRect(0, 0, w, h, 20); g.fill(); write(g, 'RUN\'S END', w / 2, h / 2, { size: 40, weight: 700, align: 'center', base: 'middle', color: '#fff6ec' }); }, { ppm: 180 });
-    for (const x of [-15.9, -13.3]) mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [x, 0.9, -4.55]);
+    for (const x of [-15.9, -13.3]) { mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [x, 0.9, -4.55]); blocker([x - 0.1, 0.4, -4.65], [x + 0.1, 1.9, -4.45]); }
     const buffer = (x, z, rot) => { const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = rot; slab([-0.7, 0, -0.2], [0.7, 0.8, 0.2], '#ff6f96', { r: 0.15, parent: g, collider: false }); for (const s of [-0.4, 0.4]) ball(0.18, '#ffd25e', [s, 0.6, 0.25], null, g); };
+    blocker([-16.95, 0, -4.1], [-16.55, 0.8, -2.7]);
+    blocker([4.9, 0, -7.3], [6.3, 0.8, -6.9]);
+    blocker([10.1, 0, 9.75], [11.5, 0.8, 10.15]);
     buffer(-16.75, -3.4, Math.PI / 2);
     buffer(5.6, -7.1, 0);
     buffer(10.8, 9.95, Math.PI);
@@ -640,7 +667,12 @@ export function buildWorld() {
     m.wagon = add(new THREE.Group()); m.wagon.position.set(WAGON_AT[0], RAIL_Y, WAGON_AT[1]);
     slab([-0.75, 0.2, -0.5], [0.75, 0.9, 0.5], '#ffd25e', { r: 0.2, parent: m.wagon, collider: false });
     for (const x of [-0.45, 0.45]) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 16), '#7f70ff', [x, 0.25, s * 0.52], [Math.PI / 2, 0, 0], m.wagon);
-    m.trainBlock = blocker([ENGINE_AT[0] - 1.1, 0, ENGINE_AT[1] - 0.6], [ENGINE_AT[0] + 1.1, 2.3, ENGINE_AT[1] + 0.6]);
+    // solid where they stand; not while they run (client.js)
+    const ride = (g, w, h, d) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HIDDEN); o.position.y = h / 2 - RAIL_Y; o.userData.collider = true; o.raycast = () => {}; g.add(o); return o; };
+    m.trainBlock = ride(m.engine, 2.2, 2.5, 1.2);
+    m.wagonBlock = ride(m.wagon, 1.5, 1.22, 1.05);
+    blocker([-12.1, 0, -2.22], [-11.9, 1.3, -2.02]);
+    blocker([-10.58, 0, -2.18], [-10.22, 1.6, -1.82]); // the test lever
     // the engine's tag on a post beside it
     sheet(1.4, 0.9, [-12.0, 1.7, -2.1], [0, 0, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.engineTag], hand: true, size: 24, color: '#fff7c8' }), { ppm: 220 });
     mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), '#ffffff', [-12.0, 0.65, -2.12]);
@@ -702,6 +734,7 @@ export function buildWorld() {
     sheet(3.6, 1.0, [3.0, C.ridge - 0.6, C.z0 - 0.02], [0, Math.PI, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill(); write(g, 'GULL COTTAGE', w / 2, h / 2, { size: 58, weight: 700, align: 'center', base: 'middle', color: PAL.berry }); }, { ppm: 140 });
     m.houseSign = sheet(2.2, 1.0, [-0.6, 2.1, 8.6], [0, Math.PI, 0], (g, w, h) => drawNote(g, w, h, { texts: [STORY.cottageSign], hand: true, size: 30, color: '#fff7c8' }), { ppm: 200 });
     mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.6, 8), '#ffffff', [-0.6, 0.8, 8.65]);
+    blocker([-0.7, 0, 8.55], [-0.5, 2.6, 8.75]);
     hitBox([-1.6, 0, 8.2], [0.4, 3.0, 9.0], 'cottage-sign');
     // painted windows inside on the back wall, a fireplace upstairs, a range in the kitchen
     for (const [x, y] of [[1.6, C.ground + 1.0], [5.8, C.ground + 1.0], [1.6, C.first + 1.0], [5.8, C.first + 1.0]]) {
@@ -724,11 +757,12 @@ export function buildWorld() {
     slab([-0.4, 0, -0.6], [0.4, 0.08, 0], '#9285ff', { r: 0.04, parent: m.musicLid, collider: false });
     m.musicLid.rotation.x = -1.2;
     ball(0.08, '#ffd25e', [0.45, 0.2, 0], null, m.musicBox);
+    blocker([2.4, C.ground + 0.9, 12.6], [3.2, C.ground + 1.6, 13.2]);
     hitBox([1.8, C.ground, 12.0], [3.8, C.ground + 2.0, 13.8], 'music-box');
     // the stairs up to the bedroom: toy blocks stacked outside the west wall
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
     const blockTex = (ch, c) => drawing(128, 128, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 18); g.fill(); write(g, ch, w / 2, h / 2 + 4, { size: 82, weight: 700, align: 'center', base: 'middle', color: c }); });
-    [[12.8, 14.0, 1.1], [11.6, 12.8, 2.2], [10.4, 11.6, 3.3]].forEach(([z0, z1, hgt], i) => {
+    [[12.8, 14.0, 1.05], [11.6, 12.8, 2.1], [10.4, 11.6, 3.15]].forEach(([z0, z1, hgt], i) => {
       const c = ['#ff6f96', '#77d9ac', '#7cc4ff'][i];
       const mat = clayMat('#ffffff', { map: blockTex(letters[i], c), bump: 0.3 });
       slab([-1.4, 0, z0], [-0.25, hgt, z1], null, { r: 0.12, mat });
@@ -761,14 +795,19 @@ export function buildWorld() {
       m.wheelCups = m.wheelCups ?? []; m.wheelCups.push(cup);
     }
     for (const dz of [-0.55, 0.55]) {
-      const leg = new THREE.Shape([S([-1.6, 0]), S([1.6, 0]), S([0.25, WHEEL.y]), S([-0.25, WHEEL.y])]);
+      const leg = new THREE.Shape([S([-0.75, 0]), S([0.75, 0]), S([0.25, WHEEL.y]), S([-0.25, WHEEL.y])]);
       mesh(new THREE.ExtrudeGeometry(leg, { depth: 0.22, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), '#cdbfff', [WHEEL.x, 0, WHEEL.z + dz - 0.11]);
     }
     // the pond the wheel dips into, where the wagon tips the marble
-    const pond = mesh(new THREE.CylinderGeometry(2.0, 2.1, 0.3, 32), null, [WHEEL.x - 0.6, 0.15, WHEEL.z - 0.6], [0, 0, 0], root, { mat: new THREE.MeshPhysicalMaterial({ color: '#8fd0ff', roughness: 0.1, clearcoat: 1, sheen: 0.4 }) });
+    const pond = mesh(new THREE.CylinderGeometry(2.0, 2.1, 0.3, 32), null, [WHEEL.x - 0.6, 0.15, WHEEL.z - 0.6], [0, 0, 0], root, { mat: new THREE.MeshPhysicalMaterial({ color: '#8fd0ff', roughness: 0.32, clearcoat: 0.35, sheen: 0.4 }) });
     pond.castShadow = false;
     tube(Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return [WHEEL.x - 0.6 + Math.cos(a) * 2.1, 0.3, WHEEL.z - 0.6 + Math.sin(a) * 2.1]; }), 0.16, '#77d9ac', root, 64);
-    blocker([WHEEL.x - 0.5, 0, WHEEL.z - 0.7], [WHEEL.x + 0.5, WHEEL.y + 0.4, WHEEL.z + 0.7]);
+    blocker([WHEEL.x - 0.8, 0, WHEEL.z - 0.75], [WHEEL.x + 0.8, WHEEL.y + 0.4, WHEEL.z + 0.75]);
+    // the turning rim, down low: a stepped arc you can't walk through
+    for (const [x0, x1] of [[0.8, 1.9], [1.9, 2.8]]) for (const s of [-1, 1]) {
+      const low = WHEEL.y - Math.sqrt((WHEEL.r + 0.2) ** 2 - x0 ** 2), xs = [WHEEL.x + s * x0, WHEEL.x + s * x1].sort((a, b) => a - b);
+      blocker([xs[0], low, WHEEL.z - 0.3], [xs[1], WHEEL.y + 0.4, WHEEL.z + 0.3]);
+    }
     // the chute from the wheel's top to the gull's perch
     tube(HOUSE_PATH.gull.slice(0, 3).map(([x, y, z]) => [x, y - 0.2, z]), 0.12, '#ff8fb8', root, 24);
     // the groove from the kitchen's back door to the chest
@@ -781,8 +820,8 @@ export function buildWorld() {
   // ---------- The bed, Juno asleep, the bedside table and the clock ----------
   {
     const B = BED;
-    for (const [x, z] of [[B.x0 + 0.4, B.z0 + 0.4], [B.x1 - 0.4, B.z0 + 0.4], [B.x0 + 0.4, B.z1 - 0.4], [B.x1 - 0.4, B.z1 - 0.4]]) slab([x - 0.4, 0, z - 0.4], [x + 0.4, 2.2, z + 0.4], '#ffffff', { r: 0.3 });
-    slab([B.x0, 2.0, B.z0], [B.x1, 2.6, B.z1], '#ffffff', { r: 0.2 });
+    for (const [x, z] of [[B.x0 + 0.4, B.z0 + 0.4], [B.x1 - 0.4, B.z0 + 0.4], [B.x0 + 0.4, B.z1 - 0.4], [B.x1 - 0.4, B.z1 - 0.4]]) slab([x - 0.38, 0, z - 0.4], [x + 0.38, 2.2, z + 0.36], '#ffffff', { r: 0.3 });
+    slab([B.x0 + 0.02, 2.0, B.z0], [B.x1, 2.6, B.z1 - 0.03], '#ffffff', { r: 0.2 });
     slab([B.x0 + 0.1, 2.6, B.z0 + 0.4], [B.x1 - 0.1, B.top, B.z1 - 0.1], '#fff6ec', { r: 0.4, repeat: 4 });
     // the headboard: a scalloped clay arch
     slab([B.x0, 0, B.z0], [B.x1, 8.0, B.z0 + 0.4], '#cdbfff', { r: 0.3 });
@@ -821,6 +860,7 @@ export function buildWorld() {
     const pillow = slab([PILLOW.x0, B.top, PILLOW.z0], [PILLOW.x1, B.top + 0.6, PILLOW.z1], '#ffe1ea', { r: 0.28, collider: false });
     handmade(pillow.geometry, 0.05, 1.5, 7);
     m.pillow = pillow;
+    blocker([PILLOW.x0 + 0.1, B.top, PILLOW.z0], [PILLOW.x1 - 0.05, B.top + 0.42, PILLOW.z1 - 0.1]); // you sink in a little
     // the toy-block steps up onto the bed's west side
     // J, U, N, O: one jump each (the last is the mattress's height, then a step onto the duvet)
     [[-2.4, -1.2, 1.0, 'J'], [-3.6, -2.4, 2.0, 'U'], [-4.8, -3.6, 3.0, 'N'], [-6.0, -4.8, 4.0, 'O']].forEach(([z0, z1, hgt, ch], i) => {
@@ -837,6 +877,7 @@ export function buildWorld() {
     mesh(new THREE.CircleGeometry(0.66, 32), null, [0, 0.85, 0.235], [0, 0, 0], clock, { mat: canvasMat(m.clockTex), shadow: false });
     for (const s of [-1, 1]) { ball(0.28, '#ffd25e', [s * 0.45, 1.6, 0], [1, 0.7, 1], clock); mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), '#ffffff', [s * 0.5, 0.2, 0], [0, 0, s * 0.4], clock); }
     m.clock = clock;
+    blocker([7.8, 4.2, -13.3], [9.2, 5.8, -12.3]);
     hitBox([7.6, 4.2, -13.6], [9.4, 5.8, -12.0], 'clock');
   }
 
@@ -852,11 +893,11 @@ export function buildWorld() {
       g.fillStyle = 'rgba(255,255,255,0.35)'; for (let x = 0; x < w; x += 40) g.fillRect(x, h - 50, 20, 8);
     });
     const side = clayMat('#ffffff', { map: painted, bump: 0.3 });
-    slab([C.x0, 0, C.z0], [C.x1, C.floor, C.z1], '#5aa8e8', { r: 0.1 });
+    slab([C.x0 + 0.05, 0.01, C.z0 + 0.05], [C.x1 - 0.05, C.floor, C.z1 - 0.05], '#5aa8e8', { r: 0.1 });
     slab([C.x0, 0, C.z0], [C.x1, C.h, C.z0 + T], null, { r: 0.12, mat: side });
     slab([C.x0, 0, C.z1 - T], [C.x1, C.h, C.z1], null, { r: 0.12, mat: side });
-    slab([C.x0, 0, C.z0], [C.x0 + T, C.h, C.z1], null, { r: 0.12, mat: side });
-    slab([C.x1 - T, 0, C.z0], [C.x1, C.h, C.z1], null, { r: 0.12, mat: side });
+    slab([C.x0 + 0.015, 0, C.z0 + 0.015], [C.x0 + T, C.h - 0.01, C.z1 - 0.015], null, { r: 0.12, mat: side });
+    slab([C.x1 - T, 0, C.z0 + 0.015], [C.x1 - 0.015, C.h - 0.01, C.z1 - 0.015], null, { r: 0.12, mat: side });
     // brass straps on the outside of the front and back
     for (const x of [C.x0 + 0.6, C.x1 - 0.6]) for (const [z0, z1] of [[C.z0 - 0.06, C.z0 + 0.02], [C.z1 - 0.02, C.z1 + 0.06]]) deco([x - 0.2, 0, z0], [x + 0.2, C.h + 0.05, z1], '#ffd25e', { r: 0.03 });
     // the lid, hinged at the back (south)
@@ -864,6 +905,8 @@ export function buildWorld() {
     const lid = slab([C.x0 - 0.1 - (C.x0 + C.x1) / 2, 0, C.z0 - 0.1 - C.z1], [C.x1 + 0.1 - (C.x0 + C.x1) / 2, 0.5, 0.1], null, { r: 0.2, mat: side, parent: m.lid, collider: false });
     void lid;
     m.lidBlocker = blocker([C.x0, C.h, C.z0], [C.x1, C.h + 0.5, C.z1]);
+    m.lidUpBlocker = blocker([C.x0 - 0.1, C.h + 0.1, C.z1 + 0.05], [C.x1 + 0.1, C.h + 3.0, C.z1 + 1.6]);
+    m.lidUpBlocker.visible = false;
     // Gran's blanket, and her old clay family asleep on it (they sit up when the lid lifts)
     deco([C.x0 + T, C.floor, C.z0 + T], [C.x1 - T, C.floor + 0.25, C.z1 - T], '#ffb8c9', { r: 0.1, shadow: false });
     m.family = [];

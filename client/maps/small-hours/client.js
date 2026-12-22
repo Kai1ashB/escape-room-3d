@@ -6,6 +6,7 @@
 // The design is design/maps/07-small-hours.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, softSolids } from '../../drop.js';
 import {
   buildWorld, makeItem, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD,
 } from './world.js';
@@ -82,6 +83,18 @@ export function createMap(ctx) {
     interactables.push(mesh);
     itemMeshes[id] = mesh;
   }
+  // the dolls'-house furniture is solid where it stands
+  const pieceSolids = PIECES.map((id) => {
+    const b = new THREE.Box3(), mesh = itemMeshes[id];
+    mesh.traverse((o) => { if (o.isMesh && o.material.visible !== false) b.union(new THREE.Box3().setFromObject(o)); });
+    const size = b.getSize(new THREE.Vector3());
+    const o = new THREE.Mesh(new THREE.BoxGeometry(size.x * 0.9, size.y, size.z * 0.9), new THREE.MeshBasicMaterial({ visible: false }));
+    b.getCenter(o.position);
+    o.raycast = () => {};
+    mesh.add(o);
+    mesh.userData.solid = o;
+    return o;
+  });
   // a hitbox on the chest's floor (from inside, the outer one can't be aimed at)
   {
     const o = new THREE.Mesh(new THREE.BoxGeometry(CHEST.x1 - CHEST.x0 - 0.8, 0.2, CHEST.z1 - CHEST.z0 - 0.8), new THREE.MeshBasicMaterial({ visible: false }));
@@ -164,7 +177,8 @@ export function createMap(ctx) {
   let lastPuzzle = null;
   let panelRefresh = null;
   let liftY = LIFT.high, riding = false, liftWasOpen = null;
-  let lidShown = false, trainHome = true;
+  let lidShown = false, trainStill = false;
+  const trainWas = new THREE.Vector3(), trainSolids = [m.trainBlock, m.wagonBlock];
   let insideSent = null, insideAsked = 0, bouncedAt = -9;
   let announced = 0, tested = 0, trained = 0;
   let skyStep = -1, clockMin = -1, alarmRung = false;
@@ -263,6 +277,7 @@ export function createMap(ctx) {
   // Where an item is drawn: its place, someone's hands, or nowhere
   function placeItem(id, mesh, p) {
     const where = p.items[id];
+    if (mesh.userData.solid && mesh.userData.at !== where + p.dropped?.[id]) { mesh.userData.at = where + p.dropped?.[id]; mesh.userData.solid.userData.collider = false; }
     mesh.visible = false;
     mesh.userData.reachable = false;
     mesh.userData.via = null;
@@ -310,7 +325,7 @@ export function createMap(ctx) {
     for (const spot of SPOT_IDS) m.spots[spot].visible = !p.house[spot];
   }
   function setLift(y) {
-    m.lift.position.y = y;
+    m.lift.position.y = Math.max(0.03, y); // its floor lies on the floorboards, not in them
     const top = LIFT.high + 3.2;
     m.liftRope.position.set(m.lift.position.x, (y + 1.6 + top) / 2, m.lift.position.z);
     m.liftRope.scale.y = Math.max(0.01, top - y - 1.6);
@@ -521,8 +536,11 @@ export function createMap(ctx) {
     }
     if (tv) placeTrain(tv);
     else placeTrain({ engine: new THREE.Vector3(ENGINE_AT[0], 0, ENGINE_AT[1]), engineTan: new THREE.Vector3(1, 0, 0), wagon: new THREE.Vector3(WAGON_AT[0], 0, WAGON_AT[1]), wagonTan: new THREE.Vector3(1, 0, 0) });
-    const home = !tv || tv.home;
-    if (home !== trainHome) { trainHome = home; m.trainBlock.visible = home; ctx.emit?.('colliders-changed'); }
+    // solid wherever they've stopped, once you're clear; not while they run
+    const still = m.engine.position.distanceTo(trainWas) < 0.002;
+    trainWas.copy(m.engine.position);
+    if (still !== trainStill) { trainStill = still; if (!still) { for (const o of trainSolids) o.userData.collider = false; ctx.emit?.('colliders-changed'); } }
+    if (still) softSolids(trainSolids, () => ctx.emit?.('colliders-changed'));
     const trainMoving = Boolean(tv?.moving);
     if (trainMoving && !sounds.train) { sounds.train = audio.emitter('sh-train', { position: m.engine.position.toArray(), volume: 0.8 }); play('sh-whistle', m.engine, { volume: 0.7 }); }
     if (!trainMoving && sounds.train) { sounds.train.stop(); sounds.train = null; if (tv?.bumped) play('sh-buffers', m.engine, { volume: 0.9 }); }
@@ -532,6 +550,7 @@ export function createMap(ctx) {
     if (rolling && !sounds.roll) sounds.roll = audio.emitter('sh-roll', { position: m.marble.position.toArray(), volume: 0.7 });
     if (!rolling && sounds.roll) { sounds.roll.stop(); sounds.roll = null; }
     sounds.roll?.setPosition?.((tr && tt < TEST_SECONDS ? m.spare : m.marble).position.toArray());
+    softSolids(pieceSolids, () => ctx.emit?.('colliders-changed'));
     // the wheel turns while it's lifting; the gull nods; the lid lifts at the end
     m.wheel.rotation.z += dt * (view?.stage === 'wheel' ? 1.2 : 0.08);
     if (itemMeshes.gull.visible && p.items.gull === 'perch') itemMeshes.gull.rotation.x = view?.stage === 'gull' ? Math.sin(t * 8) * 0.35 : 0;
@@ -541,6 +560,7 @@ export function createMap(ctx) {
     if (lidOpen !== lidShown) {
       lidShown = lidOpen;
       m.lidBlocker.visible = !lidOpen;
+      m.lidUpBlocker.visible = lidOpen;
       ctx.emit?.('colliders-changed');
       if (lidOpen && mc && mc.n > announced - 1 && mt < mc.seconds + 5) { play('sh-latch', m.latch, { volume: 1 }); }
     }
@@ -782,14 +802,15 @@ export function createMap(ctx) {
     const held = carrying();
     if (!held) return;
     const c = camera.position, f = feet();
-    const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize().multiplyScalar(0.45);
-    const spot = [c.x + dir.x, 0, c.z + dir.z];
     const onDesk = c.x > DESK.x0 && c.x < DESK.x1 && c.z > DESK.z0 && c.z < DESK.z1 && Math.abs(f - DESK.top) < 0.3;
     const onBed = c.x > BED.x0 && c.x < BED.x1 && c.z > BED.z0 && c.z < BED.z1 && f > BED.top - 0.2 && f < BED_WALK + 0.3;
     if (insideChest() && P().chestOpen) return act('put', { place: 'chest' });
-    if (onDesk) { spot[0] = Math.min(DESK.x1 - 0.4, Math.max(DESK.x0 + 0.4, spot[0])); spot[2] = Math.min(DESK.z1 - 0.4, Math.max(DESK.z0 + 0.4, spot[2])); spot[1] = f + 0.02; return act('put', { place: 'desk', at: spot }); }
-    if (onBed) { spot[0] = Math.min(BED.x1 - 0.6, Math.max(BED.x0 + 0.4, spot[0])); spot[2] = Math.min(BED.z1 - 0.6, Math.max(-10, spot[2])); spot[1] = f + 0.02; return act('put', { place: 'bed', at: spot }); }
-    if (f < 0.4) { spot[1] = Math.max(0.02, f + 0.02); return act('put', { place: 'floor', at: spot }); }
+    const place = onDesk ? 'desk' : onBed ? 'bed' : f < 0.45 ? 'floor' : null;
+    if (place) {
+      const at = dropSpot({ map: { root, interactables }, camera, half: PIECES.includes(held) ? 0.6 : 0.26, avoid: Object.values(itemMeshes) });
+      if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
+      return act('put', { place, at: [at[0], at[1] + 0.02, at[2]] });
+    }
     return act('put-back');
   }
 

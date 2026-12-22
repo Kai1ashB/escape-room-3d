@@ -19,6 +19,7 @@
 //   cakeLit, pa, birthday   the candle on the cake, the announcement made, the cake delivered
 //   faults        the cabin-check faults fixed
 //   takeoffAt, descentAt, landedAt, won, fusses, hints, hintCount
+import { checkDrop } from '../../drop-rules.js';
 import {
   ROWS, SEATS, seatAt, CHILLER, BOILER, PA_HANDSET, DOORS, DOOR_IDS, LAV_DOOR, NAPKINS, PILE_AT, NEAR, SEAT_REACH,
   binAt, PACK_BINS, BIN_ROWS, BIN_COLS, BAGS, BAG_IDS, turned, CART_STOPS, SALE_STOP, MEAL_FOR, SALE_ITEMS,
@@ -280,7 +281,7 @@ function doAct(room, id, action, payload, now) {
     case 'drop': {
       if (!carrying) return fail('empty-handed');
       p.items[carrying] = 'ground';
-      p.ground[carrying] = groundAt(pos ?? [0, 1.6, 0]);
+      p.ground[carrying] = checkDrop(payload.at, pos) ?? groundAt(pos ?? [0, 1.6, 0]);
       return { ok: true, item: carrying };
     }
     // put the cake (or a tray) in the chiller, the napkins back

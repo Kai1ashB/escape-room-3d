@@ -95,6 +95,8 @@ export function buildWorld() {
     return add(o);
   };
   const deco = (min, max, mat) => box(min, max, mat, { collider: false });
+  // solid but unseen, and never in the way of the crosshair
+  const stop = (min, max) => { const o = box(min, max, M.invisible); o.raycast = () => {}; return o; };
   const at = (geo, mat, pos, rot, parent = root) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(...pos);
@@ -172,7 +174,7 @@ export function buildWorld() {
   const ceil = (x0, x1, z0, z1, y) => { const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.ceiling); c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); add(c); };
   ceil(-15, 15, -11, 11, CEIL);
   ceil(-8, 8, 11, 24, LOBBY_CEIL);
-  deco([-4, CEIL, 10.9], [4, LOBBY_CEIL, 11.1], M.plain); // the step up into the lobby's tall ceiling
+  deco([-4, CEIL - 0.015, 10.9], [4, LOBBY_CEIL, 11.1], M.plain); // the step up into the lobby's tall ceiling
   add(new THREE.HemisphereLight('#fffdf4', '#bfd8cc', 1.6));
   add(new THREE.AmbientLight('#ffffff', 0.35));
   m.lights.rooms = [];
@@ -291,6 +293,7 @@ export function buildWorld() {
   tag(gd, 'guides');
   // the tube station: a chrome tube from the ceiling into a basket on a pillar
   box([3.0, 0, 1.0], [3.5, 0.9, 1.5], M.sea);
+  stop([3.14, 0.9, 1.14], [3.36, CEIL, 1.36]);
   at(new THREE.CylinderGeometry(0.09, 0.09, CEIL - 1.25, 16), M.chrome, [3.25, 1.25 + (CEIL - 1.25) / 2, 1.25]);
   const basket = at(new THREE.CylinderGeometry(0.2, 0.15, 0.16, 16, 1, true), M.chrome, [3.25, 0.98, 1.25]);
   basket.material = std('#d4dade', { metalness: 0.3, roughness: 0.28, side: THREE.DoubleSide });
@@ -309,7 +312,7 @@ export function buildWorld() {
     const x = BED_X[bed], z0 = BED_HEAD_Z + 0.05;
     const g = add(new THREE.Group()); g.position.set(x, 0, z0 + 1.0);
     at(new THREE.BoxGeometry(0.95, 0.18, 2.0), M.chrome, [0, 0.5, 0], null, g);
-    at(new THREE.BoxGeometry(0.9, 0.16, 1.94), M.mattress, [0, 0.67, 0], null, g);
+    at(new THREE.BoxGeometry(0.9, 0.16, 1.86), M.mattress, [0, 0.67, 0], null, g);
     at(new THREE.BoxGeometry(0.92, 0.06, 1.3), std(blanket, { roughness: 1 }), [0, 0.76, 0.3], null, g);
     at(new THREE.BoxGeometry(0.6, 0.1, 0.36), M.enamel, [0, 0.79, -0.72], null, g);
     for (const sz of [-0.95, 0.95]) {
@@ -328,6 +331,7 @@ export function buildWorld() {
     deco([x - 0.02, CEIL - 0.08, -11], [x + 0.02, CEIL - 0.04, -8.6], M.chrome);
     const cur = plane(1.6, 2.2, M.curtain, [x, 1.75, -10.15], Math.PI / 2);
     void cur;
+    stop([x - 0.04, 0.3, -11], [x + 0.04, 2.85, -9.35]);
   }
   // the wall units (one per bed): a chrome case with the column, a coiled tube, a bulb and a valve
   m.units = {};
@@ -355,6 +359,8 @@ export function buildWorld() {
   m.npcs.lucy = npc({ color: '#e8a06a', at: [BED_X[3], 0.75, BED_HEAD_Z + 0.55], sitting: true, extra: 'lucy' });
   m.npcs.bertie = npc({ color: '#f0c8a0', at: [BED_X[4], 0.75, BED_HEAD_Z + 0.55], sitting: true, extra: 'bertie' });
   tag(m.npcs.pike, 'patient', { bed: 1 }); tag(m.npcs.lucy, 'patient', { bed: 3 }); tag(m.npcs.bertie, 'patient', { bed: 4 });
+  stop([BED_X[1] - 0.3, 0.7, -10.6], [BED_X[1] + 0.3, 1.2, -8.9]);
+  for (const bed of [3, 4]) stop([BED_X[bed] - 0.3, 0.7, BED_HEAD_Z + 0.25], [BED_X[bed] + 0.3, 1.65, BED_HEAD_Z + 0.85]);
   // Lucy's toy shelf (her patients start here) and Bertie's ice cream
   box([BED_X[3] + 0.6, 0, -9.6], [BED_X[3] + 1.25, 0.62, -8.9], M.wood);
   deco([BED_X[3] + 0.58, 0.62, -9.62], [BED_X[3] + 1.27, 0.66, -8.88], M.enamel);
@@ -418,6 +424,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.6, 0.03, 0.4), M.chrome, [0, 0.92, 0], null, st);
   at(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 16), M.chrome, [0, 0.02, 0], null, st);
   tag(st, 'stand');
+  stop([DELIVERY.stand[0] - 0.3, 0, DELIVERY.stand[2] - 0.2], [DELIVERY.stand[0] + 0.3, 0.94, DELIVERY.stand[2] + 0.2]);
   box([14.2, 0, -10.8], [14.9, 0.9, -9.2], M.enamel);
   const ready = add(new THREE.Group()); ready.position.set(...DELIVERY.ready);
   at(new THREE.BoxGeometry(0.05, 0.36, 0.28), M.enamel, [0, 0, 0], null, ready);
@@ -441,6 +448,7 @@ export function buildWorld() {
   const tubeHead = at(new THREE.BoxGeometry(0.5, 0.3, 0.4), M.butter, [TABLE.x, CEIL - 1.3, TABLE.z]);
   at(new THREE.BoxGeometry(0.3, 0.12, 0.3), M.lead, [TABLE.x, CEIL - 1.5, TABLE.z]);
   void tubeHead;
+  stop([TABLE.x - 0.25, CEIL - 1.56, TABLE.z - 0.2], [TABLE.x + 0.25, CEIL, TABLE.z + 0.2]);
   // the booth: a lead wall with a lead-glass window, entered from inside the room
   const bw = (min, max) => box(min, max, M.lead);
   bw([BOOTH.x0, 0, BOOTH.z0 - 0.08], [-8.9, 2.3, BOOTH.z0 + 0.08]);
@@ -460,7 +468,7 @@ export function buildWorld() {
   // the processor and the light box
   box([-14.9, 0, 3.9], [-13.9, 1.1, 5.2], M.navy);
   at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.rubber, [-13.88, 0.95, 4.55], [0, 0, Math.PI / 2]);
-  const procHit = at(new THREE.BoxGeometry(1.0, 1.1, 1.3), M.invisible, [-14.4, 0.55, 4.55]);
+  const procHit = at(new THREE.BoxGeometry(1.06, 1.14, 1.36), M.invisible, [-14.4, 0.57, 4.55]);
   tag(procHit, 'processor');
   const lbTex = tex(768, 512, (c, w, h, toys) => drawFilm(c, w, h, { toys: toys ?? [], blank: !toys }));
   const lb = plane(1.5, 1.0, new THREE.MeshBasicMaterial({ map: lbTex, toneMapped: false }), LIGHTBOX, Math.PI / 2);
@@ -481,7 +489,7 @@ export function buildWorld() {
   // the surgery kit on a little cart: scissors, forceps, needle and thread, a bandage roll
   box([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3], M.chrome);
   const kit = add(new THREE.Group()); kit.position.set(EXAM_TABLE[0] + 1.7, 0.86, EXAM_TABLE[2]);
-  at(new THREE.BoxGeometry(0.55, 0.02, 0.45), std('#d6dde0', { metalness: 0.3, roughness: 0.3 }), [0, 0, 0], null, kit);
+  at(new THREE.BoxGeometry(0.55, 0.02, 0.45), std('#bfe3d4', { roughness: 0.9 }), [0, 0, 0], null, kit);
   for (const [x, z, r] of [[-0.18, -0.12, 0.3], [-0.05, -0.1, -0.2]]) at(new THREE.BoxGeometry(0.03, 0.01, 0.16), M.chrome, [x, 0.02, z], [0, r, 0], kit);
   at(new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI * 1.4), M.chrome, [0.1, 0.02, -0.1], [Math.PI / 2, 0, 0], kit);
   at(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 14), std('#ffffff', { roughness: 1 }), [0.15, 0.05, 0.1], [0, 0, Math.PI / 2], kit);
@@ -495,6 +503,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.5, 0.04, 0.04), M.chrome, [0.15, 1.45, -0.15], null, sc);
   box([-6.7, 0, 9.55], [-6.1, 0.1, 10.05], M.invisible);
   tag(sc, 'scale');
+  stop([-6.46, 0.1, 9.59], [-6.34, 1.48, 9.71]);
   box([-14.9, 0, 6.0], [-13.6, 0.9, 7.0], M.mint);
   deco([-14.95, 0.9, 5.98], [-13.58, 0.95, 7.02], M.enamel);
 
@@ -504,6 +513,7 @@ export function buildWorld() {
   // the shelves along the east wall
   for (const y of [0.8, 1.25, 1.7]) deco([SHELF.x - 0.25, y - 0.03, SHELF.z0 - 0.3], [15 - WT / 2, y, SHELF.z1 + 0.3], M.enamel);
   box([SHELF.x - 0.25, 0, SHELF.z0 - 0.3], [15 - WT / 2, 0.77, SHELF.z1 + 0.3], M.mint);
+  stop([SHELF.x - 0.25, 0.77, SHELF.z0 - 0.3], [15 - WT / 2, 1.72, SHELF.z1 + 0.3]);
   // the counter along the north wall with the tray and the order spike
   box([8.0, 0, -5.5 + WT / 2], [13.6, 0.92, -4.75], M.mint);
   deco([7.96, 0.92, -5.5 + WT / 2], [13.64, 0.96, -4.7], M.enamel);
@@ -525,8 +535,11 @@ export function buildWorld() {
   // ----- The supply room -----
   slidingDoor('supply', M.mint);
   for (const z of [1.0, 4.6]) {
-    box([8.0, 0, z - 0.25], [10.5, 2.0, z + 0.25], M.enamel);
-    for (const y of [0.5, 1.0, 1.5]) for (let k = 0; k < 4; k++) deco([8.15 + k * 0.58, y, z - 0.2], [8.6 + k * 0.58, y + 0.18, z + 0.2], std(['#ffffff', '#cfe8f8', '#f2c1d0', '#e8f2e0'][k], { roughness: 1 }));
+    // open steel shelving, stocked from both sides
+    stop([8.0, 0, z - 0.25], [10.5, 2.04, z + 0.25]);
+    for (const x of [8.02, 10.48]) for (const dz of [-0.215, 0.215]) deco([x - 0.02, 0, z + dz - 0.02], [x + 0.02, 2.04, z + dz + 0.02], M.chrome);
+    for (const y of [0.08, 0.48, 0.98, 1.48, 2.0]) deco([7.99, y, z - 0.25], [10.51, y + 0.03, z + 0.25], M.enamel);
+    for (const [r, y] of [0.11, 0.51, 1.01, 1.51].entries()) for (let k = 0; k < 4; k++) deco([8.15 + k * 0.58, y, z - 0.2], [8.6 + k * 0.58, y + 0.18 + ((k + r) % 3) * 0.06, z + 0.2], std(['#ffffff', '#cfe8f8', '#f2c1d0', '#e8f2e0'][k], { roughness: 1 }));
   }
   // the stethoscope hooks on the east wall
   deco([15 - WT / 2 - 0.04, 1.5, 2.0], [15 - WT / 2, 1.56, 3.6], M.chrome);
@@ -540,17 +553,30 @@ export function buildWorld() {
 
   // ----- The waiting room -----
   const chairMats = [CORAL, SEA, BUTTER, RED].map((c) => std(c, { roughness: 0.4, side: THREE.DoubleSide }));
+  // a molded shell: one curve for the seat and the back, given thickness and a rolled edge
+  const shellGeo = (() => {
+    const mid = new THREE.CatmullRomCurve3([[-0.25, 0.44], [-0.2, 0.465], [0, 0.445], [0.14, 0.45], [0.21, 0.53], [0.25, 0.72], [0.28, 0.87]].map(([z, y]) => new THREE.Vector3(z, y, 0))).getPoints(28);
+    const side = (k) => mid.map((p, i) => { const t = mid[Math.min(i + 1, 28)].clone().sub(mid[Math.max(0, i - 1)]).normalize(); return new THREE.Vector2(p.x - t.y * k, p.y + t.x * k); });
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape([...side(0.008), ...side(-0.008).reverse()]), { depth: 0.42, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.02, bevelSegments: 3 });
+    geo.translate(0, 0, -0.21); geo.rotateY(-Math.PI / 2);
+    return geo;
+  })();
   for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) {
     const x = 6.5 + k * 1.1, z = 9.6 - r * 1.8;
     const ch = add(new THREE.Group()); ch.position.set(x, 0, z); ch.rotation.y = Math.PI;
-    at(new THREE.SphereGeometry(0.32, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), chairMats[(k + r) % 4], [0, 0.45, 0], [Math.PI, 0, 0], ch);
-    for (const a of [0.8, 2.4, 4.0]) at(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), M.rubber, [Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.15], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3], ch);
-    box([x - 0.3, 0, z - 0.3], [x + 0.3, 0.45, z + 0.3], M.invisible);
+    at(shellGeo, chairMats[(k + r) % 4], [0, 0, 0], null, ch);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const a = new THREE.Vector3(sx * 0.15, 0.43, sz * 0.13), b = new THREE.Vector3(sx * 0.21, 0, sz * 0.2), d = b.clone().sub(a);
+      const leg = at(new THREE.CylinderGeometry(0.014, 0.011, d.length(), 8), M.rubber, a.clone().add(b).multiplyScalar(0.5).toArray(), null, ch);
+      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize());
+    }
+    stop([x - 0.25, 0, z - 0.25], [x + 0.25, 0.46, z + 0.25]);
+    stop([x - 0.25, 0.46, z - 0.3], [x + 0.25, 0.88, z - 0.18]);
   }
   const vm = add(new THREE.Group()); vm.position.set(14.4, 0, 6.6);
   at(new THREE.BoxGeometry(0.8, 1.9, 0.9), M.red, [0, 0.95, 0], null, vm);
   at(new THREE.BoxGeometry(0.04, 1.1, 0.6), M.glass, [-0.41, 1.15, 0], null, vm);
-  for (let k = 0; k < 4; k++) at(new THREE.BoxGeometry(0.04, 0.12, 0.5), [M.butter, M.sea, M.coral, M.enamel][k], [-0.38, 0.7 + k * 0.25, 0], null, vm);
+  for (let k = 0; k < 4; k++) at(new THREE.BoxGeometry(0.04, 0.12, 0.5), [M.butter, M.sea, M.coral, M.enamel][k], [-0.395, 0.7 + k * 0.25, 0], null, vm);
   box([14.0, 0, 6.15], [15, 1.9, 7.05], M.invisible);
   tag(vm, 'vending');
   const tv = add(new THREE.Group()); tv.position.set(14.5, 0, 9.5);
@@ -595,9 +621,10 @@ export function buildWorld() {
   vessel([[-5.2, HC + 1.9, 13.6], [-5.6, HC + 0.9, 14.5], [-5.4, HC + 0.3, 15.5]], 0.4, M.vein);
   vessel([[2.8, HC + 1.0, 17.6], [2.0, HC + 1.7, 16.8], [0, HC + 1.85, 16.4], [-2.0, HC + 1.7, 16.8], [-2.8, HC + 1.1, 17.6]], 0.34, M.artery);
   // the vena cava door: a big blue arch over the way in
-  const vc = at(new THREE.TorusGeometry(0.75, 0.12, 8, 24, Math.PI), M.vein, [H.x0 - WT / 2 - 0.05, 0.05, 15], [0, Math.PI / 2, 0]);
-  void vc;
-  tag(pic(1.5, 0.42, (c, w, h) => drawSign(c, w, h, { text: 'IN HERE!', sub: 'where the blood comes home', cross: false, bg: '#cfe0ff' }), [H.x0 - WT / 2 - 0.012, 2.05, 15], -Math.PI / 2, 512), 'vena');
+  const ax = H.x0 - WT / 2 - 0.06;
+  vessel([[ax, 0, 14.22], [ax, 0.8, 14.22], [ax, 1.5, 14.24], [ax, 2.02, 14.46], [ax, 2.33, 15], [ax, 2.02, 15.54], [ax, 1.5, 15.76], [ax, 0.8, 15.78], [ax, 0, 15.78]], 0.12, M.vein);
+  for (const z of [14.22, 15.78]) stop([ax - 0.12, 0, z - 0.12], [ax + 0.12, 2.0, z + 0.12]);
+  tag(pic(1.5, 0.42, (c, w, h) => drawSign(c, w, h, { text: 'IN HERE!', sub: 'where the blood comes home', cross: false, bg: '#cfe0ff' }), [H.x0 - WT / 2 - 0.012, 2.98, 15], -Math.PI / 2, 512), 'vena');
   // the rooms' labels inside
   const roomLabel = (text, x, z, rotY, bg) => pic(1.3, 0.3, (c, w, h) => drawSign(c, w, h, { text, cross: false, bg }), [x, 2.25, z], rotY, 512);
   roomLabel('RIGHT ATRIUM', -4, H.z0 + WT / 2 + 0.012, 0, '#dde8ff');
@@ -675,11 +702,20 @@ export function buildWorld() {
   }), [-7.5 + WT / 2 + 0.3, 2.0, 12.4], Math.PI / 2, 768);
   bigSign.position.x = -8 + WT / 2 + 0.012;
   tag(bigSign, 'harold-sign');
-  // a planter or two and a bench
+  // planters
+  const leafMats = ['#5a9a5a', '#46874f'].map((c) => std(c, { roughness: 0.8 }));
   for (const [x, z] of [[-7.2, 23.2], [7.2, 23.2], [7.2, 11.8]]) {
-    box([x - 0.35, 0, z - 0.35], [x + 0.35, 0.5, z + 0.35], M.coral);
-    const pl = at(new THREE.SphereGeometry(0.45, 10, 8), std('#5a9a5a', { roughness: 0.9, flatShading: true }), [x, 0.85, z]);
-    pl.scale.set(1, 1.3, 1);
+    at(new THREE.CylinderGeometry(0.34, 0.26, 0.5, 24), M.coral, [x, 0.25, z]);
+    at(new THREE.TorusGeometry(0.34, 0.025, 8, 28), M.coral, [x, 0.5, z], [Math.PI / 2, 0, 0]);
+    at(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 20), std('#5a4030', { roughness: 1 }), [x, 0.48, z]);
+    // broad leaves in two rings, leaning out
+    for (let i = 0; i < 15; i++) {
+      const inner = i >= 9, a = (i / (inner ? 6 : 9)) * Math.PI * 2 + (inner ? 0.3 : 0), tilt = inner ? 0.18 : 0.5, len = inner ? 1.05 : 0.85;
+      const leaf = new THREE.SphereGeometry(0.5, 10, 10); leaf.scale(0.19, len, 0.05); leaf.translate(0, len / 2, 0);
+      const g = add(new THREE.Group()); g.position.set(x, 0.47, z); g.rotation.y = a;
+      at(leaf, leafMats[i % 2], [0, 0, 0.05], [tilt, 0, 0], g);
+    }
+    stop([x - 0.36, 0, z - 0.36], [x + 0.36, 1.45, z + 0.36]);
   }
 
   // ----- What you can carry -----

@@ -17,6 +17,7 @@
 //   won         Mira recorded; km: how far away she was
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
+import { checkDrop } from '../../drop-rules.js';
 import {
   ITEMS, CREATURES, REEF, PUMPS, VALVE_STEPS, VALVE_START, VALVE_RIGHT, pressure, VALVE, MAST, BEDS, HYDRO,
   FIND_REACH, NEAR, FLOOR_Y, INSIDE_Y, MIRA_PASS, miraKm, HINTS, roomAt, in2, CLIMB_TO, JELLIES,
@@ -210,7 +211,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'drop': {
       if (!carrying) return fail('empty-handed');
       p.items[carrying] = 'ground';
-      p.ground[carrying] = groundAt(me?.position ?? [CLIMB_TO[0], CLIMB_TO[1] + 1.6, CLIMB_TO[2]]);
+      p.ground[carrying] = checkDrop(payload.at, me?.position) ?? groundAt(me?.position ?? [CLIMB_TO[0], CLIMB_TO[1] + 1.6, CLIMB_TO[2]]);
       return { ok: true, item: carrying };
     }
 

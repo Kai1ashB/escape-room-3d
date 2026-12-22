@@ -113,6 +113,14 @@ export function launch(vy) {
 // Your own speed (m/s), e.g. to tell a fall from a step
 export const velocity = () => (body ? [...body.vel] : [0, 0, 0]);
 export const grounded = () => Boolean(body?.grounded);
+// Where your feet are, [x, y, z] (null when you aren't in a room)
+export const feetAt = () => (body ? [...body.pos] : null);
+// Is your body inside this box ({ min, max })? A thing that turns solid waits until you're clear.
+export function insideBox({ min, max }) {
+  if (!body) return false;
+  const [x, y, z] = body.pos, r = 0.31;
+  return x + r > min[0] && x - r < max[0] && z + r > min[2] && z - r < max[2] && y + body.height > min[1] && y < max[1] - 0.01;
+}
 
 // ---------- Keyboard ----------
 const CTRL = ['ControlLeft', 'ControlRight'];

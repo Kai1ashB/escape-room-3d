@@ -6,6 +6,7 @@
 // The design is design/maps/16-tray-tables-up.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled, softSolids } from '../../drop.js';
 import { buildWorld, ITEM_SPOTS, servedSpot } from './world.js';
 import { registerSounds } from './sounds.js';
 import {
@@ -176,7 +177,7 @@ export function createMap(ctx) {
       const at = String(p.items[id]);
       o.visible = true;
       if (at.startsWith('p:') || at === 'chiller' || at === 'used') { o.visible = false; continue; }
-      if (at === 'ground') { const g = p.ground[id] ?? [0, 0, 0]; o.position.set(g[0], 0.01, g[2]); continue; }
+      if (at === 'ground') { const g = settled(p.ground[id] ?? [0, 0, 0]); o.position.set(g[0], g[1] + 0.01, g[2]); continue; }
       if (at === 'pile') { o.position.set(0, p.binsShut ? 0.01 : ITEM_SPOTS.pile[1], ITEM_SPOTS.pile[2]); continue; }
       if (at === 'lav') { o.visible = p.lav.open; o.position.set(...ITEM_SPOTS.lav); continue; }
       if (at === 'bin') { o.visible = p.binOpen; o.position.set(...ITEM_SPOTS.bin); continue; }
@@ -262,6 +263,7 @@ export function createMap(ctx) {
       lid.rotation.z = damp(lid.rotation.z, target, 5, dt);
       if (m.binStuff[id] && !PACK_BINS.includes(id)) m.binStuff[id].visible = Math.abs(lid.rotation.z) > 0.2;
     }
+    if (m.lavDoor.userData.target) softSolids([m.lavOpenBlock], () => ctx.emit?.('colliders-changed'));
     m.lavDoor.rotation.y = damp(m.lavDoor.rotation.y, m.lavDoor.userData.target ?? 0, 4, dt);
     m.cart.position.z = damp(m.cart.position.z, m.cart.userData.z ?? m.cart.position.z, 3, dt);
     m.flame.scale.y = 1.6 + Math.sin(t * 17) * 0.2;
@@ -528,6 +530,13 @@ export function createMap(ctx) {
     return el;
   };
   const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null));
+  // Q: set down what you carry on a clear spot in front of you
+  function dropIt() {
+    const at = dropSpot({ map: { root, interactables }, camera: ctx.camera, avoid: Object.values(m.items) });
+    if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
+    return act('drop', { at });
+  }
+
   const open = (title, build, { onKey, wide = false, onClose } = {}) => {
     panelRefresh = null;
     ctx.openPanel({ title, build, onKey, wide, onClose: () => { panelRefresh = null; onClose?.(); } });
@@ -797,7 +806,7 @@ export function createMap(ctx) {
     key(e) {
       if (e.code === 'KeyH') { if (P()) openHints(); return true; }
       if (e.code === 'KeyB') { if (P()) openNotebook(); return true; }
-      if (e.code === 'KeyQ') { const p = P(); if (!p || !carrying(p)) return false; act('drop'); return true; }
+      if (e.code === 'KeyQ') { const p = P(); if (!p || !carrying(p)) return false; dropIt(); return true; }
       return false;
     },
     hud(s, now) {

@@ -18,6 +18,7 @@
 //                'slot:<n>' (on the X-ray table), 'exam' (on the exam table), 'stand',
 //                'p:<player>', 'ground' (with ground[id] = [x, y, z]) or null (used up)
 //   won          the baby's on the way; wonMinutes, apartAt: when, and how far apart
+import { checkDrop } from '../../drop-rules.js';
 import {
   ITEMS, PATIENTS, ROUND_BEDS, PULSE_TOL, BP_TOL, SQUEEZE, CUFF_MAX, BP_REACH, cuffPressure, unitAt,
   SLOTS, inBooth, DEVELOP, KEY_TOY, SURGERY, EXAM_TABLE, RIGHT_TRAY, TRAY_AT, VALVES, VALVE_REACH, PODIUM, CHAMBERS,
@@ -225,7 +226,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'drop': {
       if (!carrying) return fail('empty-handed');
       p.items[carrying] = 'ground';
-      p.ground[carrying] = groundAt(pos ?? [0, 1.6, 4]);
+      p.ground[carrying] = checkDrop(payload.at, pos) ?? groundAt(pos ?? [0, 1.6, 4]);
       return { ok: true, item: carrying };
     }
 

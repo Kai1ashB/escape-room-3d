@@ -5,6 +5,7 @@
 // The design is design/maps/12-songlight.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { dropSpot, settled } from '../../drop.js';
 import { buildWorld, PORTHOLE } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawBoard, drawSonar, drawGauge, drawWheel, drawBreaker, drawComputer, sonarSquare } from './textures.js';
@@ -95,7 +96,7 @@ export function createMap(ctx) {
       if (at === 'galley') g.position.set(5.55, FLOOR_Y + 0.94, -2.2);
       else if (at === 'sand') { g.position.set(HYDRO[0], 0.02, HYDRO[1]); g.rotation.z = 0.5; }
       else if (at === 'mast') { g.position.set(SOCKET[0], SOCKET[1] - 0.1, SOCKET[2] - 0.2); }
-      else if (at === 'ground') { const [x, y, z] = p.ground[id] ?? [0, 0, 6]; g.position.set(x, y + 0.01, z); }
+      else if (at === 'ground') { const [x, y, z] = settled(p.ground[id] ?? [0, 0, 6]); g.position.set(x, y + 0.01, z); }
     }
   }
   function draw(p) {
@@ -539,7 +540,9 @@ export function createMap(ctx) {
   function dropIt() {
     const p = P();
     if (!p || !carrying(p)) return false;
-    act('drop');
+    const at = dropSpot({ map: { root, interactables }, camera: ctx.camera, avoid: Object.values(m.items) });
+    if (!at) { ctx.toast('No room to put it down here. Try a step away', 2500); return true; }
+    act('drop', { at });
     return true;
   }
 
