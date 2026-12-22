@@ -60,6 +60,7 @@ export function createMap(ctx) {
   const names = () => (state?.players ?? []).map((pl) => pl.name).join(', ');
   const whoName = (id) => state?.players?.find((pl) => pl.id === id)?.name;
   const myTrunk = (p = P()) => (p ? Object.keys(p.trunks).find((t) => p.trunks[t] === me()) ?? null : null);
+  const doorSolids = (door) => { const out = []; door.traverse((o) => { if (o.userData.collider) out.push(o); }); return out; };
   // Am I inside a trunk's walls (whoever it belongs to)?
   const inTrunk = (tk) => { const f = feetAt(); if (!f) return false; const [x, z] = TRUNKS[tk].at; return Math.abs(f[0] - x) < 0.5 && Math.abs(f[2] - z) < 0.48 && f[1] < 2; };
   const myPos = () => [ctx.camera.position.x, ctx.camera.position.z];
@@ -182,9 +183,17 @@ export function createMap(ctx) {
     const p = s?.puzzle;
     if (!p) return;
     tickShow(s);
-    m.compDoor.rotation.y = damp(m.compDoor.rotation.y, p.compartment ? -Math.PI / 2 : 0, 3, dt);
-    m.wingsDoor.rotation.y = damp(m.wingsDoor.rotation.y, p.bolt ? -Math.PI / 2 : 0, 3, dt);
-    m.dressDoor.rotation.y = damp(m.dressDoor.rotation.y, p.dressing ? Math.PI / 2 : 0, 3, dt);
+    // a door isn't solid while it swings; it is again, where it stands, once it's still and you're clear of it
+    for (const [door, to] of [[m.compDoor, p.compartment ? -Math.PI / 2 : 0], [m.wingsDoor, p.bolt ? -Math.PI / 2 : 0], [m.dressDoor, p.dressing ? Math.PI / 2 : 0]]) {
+      door.rotation.y = damp(door.rotation.y, to, 3, dt);
+      const parts = (door.userData.solids ??= doorSolids(door)), changed = () => ctx.emit?.('colliders-changed');
+      if (Math.abs(door.rotation.y - to) > 0.02) {
+        if (parts.some((o) => o.userData.collider)) { for (const o of parts) o.userData.collider = false; changed(); }
+        continue;
+      }
+      door.rotation.y = to;
+      if (parts.some((o) => !o.userData.collider)) { door.updateMatrixWorld(true); softSolids(parts, changed); }
+    }
     m.drawer.position.z = damp(m.drawer.position.z, (m.drawer.userData.z0 ??= m.drawer.position.z) - (p.drawer ? 0.3 : 0), 4, dt);
     // the gearwheel and the revolve turn to the angle the host says
     const target = (p.revolve * Math.PI) / 180;
