@@ -45,6 +45,8 @@ export function createMap(ctx) {
   document.fonts?.ready.then(() => { for (const k of Object.keys(shown)) delete shown[k]; if (P()) draw(P(), true); }).catch(() => {});
   const solidChanged = () => ctx.emit?.('colliders-changed');
   const setSolid = (o, on) => { if (o.userData.collider === on && o.visible === on) return; if (on && state) { o.visible = true; softSolids([o], solidChanged); } else { o.userData.collider = on; o.visible = on; } solidChanged(); };
+  // Things in the way that come and go (presents, sleeves, the audience): solid once you're clear of them
+  const soft = [], off = (o) => { if (o.userData.collider) { o.userData.collider = false; solidChanged(); } };
   const necks = () => Math.max(3, Math.min(7, state?.players?.length ?? 3));
   const entryView = (p) => ({ look: p.look, necks: necks(), cells: p.done.front ? p.grid : null, missing: { wool: !p.done.skein, sleeves: !p.done.wash, lights: !p.done.bulbs, trim: !p.done.swap, front: !p.done.front }, sizes: p.done.wash ? null : p.game.wash.map((s) => s.want) });
 
@@ -80,14 +82,14 @@ export function createMap(ctx) {
     m.lamp.material.emissiveIntensity = p.lamp || p.done.bulbs ? 1.7 : 0; m.lamp.material.color.set(p.lamp || p.done.bulbs ? '#ffe08a' : '#6a5a50');
     m.spares.forEach((o, i) => { o.visible = !p.done.bulbs && i < sparesLeft(p); });
     // the presents: under the tree, in somebody's arms, or in a stocking
-    m.parcels.forEach((o, i) => { const s = p.stockings.indexOf(i); o.visible = s >= 0 || parcelFree(p, i); if (s >= 0) { const [x, y, z] = D.stockingAt(s); o.position.set(x, y + 0.6, z + 0.2); o.rotation.y = 0; o.scale.setScalar(0.6); } else { const [x, , z] = D.parcelAt(i); o.position.set(x, 0, z); o.rotation.y = i * 1.1; o.scale.setScalar(1); } });
+    m.parcels.forEach((o, i) => { const s = p.stockings.indexOf(i); o.visible = s >= 0 || parcelFree(p, i); if (s >= 0) { const [x, y, z] = D.stockingAt(s); o.position.set(x, y + 0.6, z + 0.2); o.rotation.y = 0; o.scale.setScalar(0.6); } else { const [x, , z] = D.parcelAt(i); o.position.set(x, 0, z); o.rotation.y = i * 1.1; o.scale.setScalar(1); } if (s >= 0 || !o.visible) off(o.userData.solid); });
     // the Clacker, the entry, the collar
     once('board', [p.grid, clackerOn(p), p.done.front], () => paint(m.board, { grid: p.grid, on: clackerOn(p), done: p.done.front }));
     m.clackLamp.material.emissiveIntensity = clackerOn(p) ? 1.4 : 0; m.clackLamp.material.color.set(clackerOn(p) ? '#4fe08a' : '#7a2b2b');
     once('entry', entryView(p), () => paint(m.entry, entryView(p)));
     once('past', g.taste.past, () => g.taste.past.forEach((d, i) => paint(m.past[i], d)));
     // the show
-    const on = Boolean(p.show), wearing = on || p.won; m.entry.visible = !wearing; m.crowd.forEach((o) => { o.visible = p.done.taste; });
+    const on = Boolean(p.show), wearing = on || p.won; m.entry.visible = !wearing; m.crowd.forEach((o) => { o.visible = p.done.taste; }); m.sleeves.forEach((o, i) => { if (!o.g.visible) off(m.sleeveSolid[i]); }); soft.length = 0; m.parcels.forEach((o) => { if (o.visible && o.scale.x === 1) soft.push(o.userData.solid); }); if (p.done.taste) soft.push(...m.crowdSolid); m.sleeves.forEach((o, i) => { if (o.g.visible) soft.push(m.sleeveSolid[i]); });
     once('worn', [p.look, p.done.front], () => paint(m.worn, { look: p.look, cells: p.grid }));
     m.marks.forEach((o, i) => { const lit = on && D.MARKS[i] === D.markOf(p.show.call); o.visible = lit; o.material.emissiveIntensity = 0.9; o.material.opacity = 0.75; });
     m.runwayGlow.emissiveIntensity = p.done.taste ? 1.6 : 0.4;
@@ -127,6 +129,7 @@ export function createMap(ctx) {
     const p = s?.puzzle, cam = eye();
     if (!p) return;
     const now = hostNow(), mins = minutes(now);
+    softSolids(soft, solidChanged);
     const sx = Math.round(cam.x / 2) * 2, sz = Math.round(cam.z / 2) * 2; m.sun.target.position.set(sx, 0, sz); m.sun.position.set(sx, 0, sz).addScaledVector(sunDir, 28);
     // the walls come undone, one row at a time; the thread runs from the wall to the plow
     const row = 0.15, want = Math.ceil(D.wallHeight(mins) / row) * row; m.top.value = Math.abs(m.top.value - want) > 1 ? want : damp(m.top.value, want, 1.2, dt); m.rim.position.y = m.top.value + 0.03;
@@ -405,6 +408,7 @@ export function createMap(ctx) {
       const got = hand(s.puzzle), carry = got ? `Carrying ${carrying(got)} · <kbd>Q</kbd> put it back · ` : '', pose = s.puzzle.show ? '<kbd>1</kbd>–<kbd>8</kbd> strike a pose · ' : '';
       return { status: status(s), holding: `${pose}${carry}${placeName()} · <kbd>B</kbd> pattern book · <kbd>H</kbd> hints` };
     },
+    heldBy: (s, id, inView) => { const g = s.puzzle.hands[id]; return !g || inView ? null : g.bulb ? m.heldBulb : m.parcels[g.parcel]; }, // (yours is m.held)
     playerTag: (pl) => { const g = state?.puzzle?.hands[pl.id]; return g ? ` · ${carrying(g)}` : ''; },
     ending(s) {
       const p = s.puzzle, secs = Math.round((s.escapedAt - s.startedAt) / 1000), early = Math.floor(D.CLOCK.minutes - secs / 60), slips = Object.entries(p.slips), k = p.hintCount;
