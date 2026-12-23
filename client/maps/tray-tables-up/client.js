@@ -721,7 +721,7 @@ export function createMap(ctx) {
   function openManifest() {
     play('tt-ping', null, { volume: 0.3 });
     open('Crew tablet · LK 214 manifest', (b) => {
-      const filter = h('input', { type: 'text', placeholder: 'Search a name or seat', style: 'width:100%;box-sizing:border-box' });
+      const filter = h('input', { type: 'text', placeholder: 'Search a name or seat', style: 'width:100%;box-sizing:border-box;margin:4px 0' });
       const list = h('div', { class: 'tt-mono', style: 'max-width:100%;box-sizing:border-box;overflow-x:auto' });
       const drawIt = () => { const q = filter.value.trim().toUpperCase(); list.textContent = manifest().filter((l) => !q || l.includes(q)).join('\n') || 'No match.'; };
       filter.addEventListener('input', drawIt);
@@ -818,6 +818,7 @@ export function createMap(ctx) {
       const carry = held ? `Carrying: ${word(held)} · <kbd>Q</kbd> put down · ` : '';
       return { status: status(s, now), holding: `${carry}${ROOM_NAMES[roomAt(eye().toArray())] ?? ''} · <kbd>B</kbd> Dot's notebook · <kbd>H</kbd> notes` };
     },
+    heldBy: (s, id) => m.items[heldBy(s.puzzle, id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

@@ -16,6 +16,7 @@ import {
   drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawView, drawLid, drawPriceCard, drawLavSign, drawDoorPlacard,
   SKY, DEEP, SUN, CORAL, CLOUD, INK, MINT,
 } from './textures.js';
+import { furnish, luggage } from './decor.js';
 
 export function buildWorld() {
   const root = new THREE.Group();
@@ -120,8 +121,8 @@ export function buildWorld() {
   const sun = add(new THREE.DirectionalLight('#fff2d6', 0.8));
   sun.position.set(6, 8, 2);
   const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.4)); l.position.set(...pos); return l; };
-  lamp([0, 1.65, -12.3], '#fff6e6', 2.6, 7);
-  lamp([0, 1.65, 8.4], '#fff6e6', 2.6, 7);
+  lamp([0, 2.12, -12.3], '#fff6e6', 2.3, 7);
+  lamp([0, 2.12, 8.6], '#fff6e6', 2.3, 7);
   for (const z of [-7, -1, 5]) lamp([0, 1.8, z], '#ffffff', 0.8, 7);
 
   const X = CABIN.x, CEILING = CABIN.ceil;
@@ -173,6 +174,7 @@ export function buildWorld() {
     for (const d of [-1, 1]) bbox([x + d * 0.235 - 0.02, 0.5, z - 0.16], [x + d * 0.235 + 0.02, 0.64, z + 0.22], ARMREST);
     // a closed tray table on the back of this seat (for the row behind)
     bk(G.box, M('#dfe5ec', { roughness: 0.5 }), [x, 0.85, z + 0.315], [0.1, 0, 0], [0.4, 0.26, 0.01]);
+    if (!(row === 13 && letter === 'B')) { bk(G.box, CORALM, [x, 0.965, z + 0.334], [0.1, 0, 0], [0.05, 0.018, 0.012]); bk(G.box, DEEPM, [x, 0.605, z + 0.29], [0.1, 0, 0], [0.38, 0.17, 0.014]); bk(G.box, COVER, [x - 0.06, 0.69, z + 0.294], [0.1, 0, 0.05], [0.13, 0.08, 0.006]); }
   }
   for (const [id, s] of Object.entries(SEATS)) seat(s.at[0], s.at[2], s.letter, s.row);
   // 13B's seat back moves (it's leaning back at landing)
@@ -262,7 +264,7 @@ export function buildWorld() {
     const g = m.binStuff[bin];
     let k = 0;
     for (const [id, b] of Object.entries(BAGS)) {
-      const o = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.14), M(b.color, { roughness: 0.7 }));
+      const o = luggage(id, b.color, id === 'guitar' ? [0.16, 0.1, 0.36] : [0.2, 0.2, 0.14], M);
       o.position.set(((k % 3) - 1) * 0.18, 0.12, (Math.floor(k / 3) - 1.5) * 0.16); o.userData.bag = id;
       g.add(o); k++;
     }
@@ -302,7 +304,6 @@ export function buildWorld() {
     box([s > 0 ? 0.55 : -X, 0, FWD_WALL], [s > 0 ? X : -0.55, 1.0, FWD_WALL + 0.7], METAL);
     bbox([s > 0 ? 0.55 : -X, 1.0, FWD_WALL], [s > 0 ? X : -0.55, 1.03, FWD_WALL + 0.72], M('#e9eef4', { roughness: 0.3 }));
     bbox([s > 0 ? 0.55 : -X, 1.5, FWD_WALL], [s > 0 ? X : -0.55, 2.2, FWD_WALL + 0.4], METAL);
-    for (let x = 0.6; x < 2.0; x += 0.48) bbox([s * x + (s < 0 ? -0.44 : 0), 1.52, FWD_WALL + 0.4], [s * x + (s < 0 ? 0 : 0.44), 2.18, FWD_WALL + 0.41], M('#dfe5ec', { roughness: 0.3, metalness: 0.4 }));
   }
   for (const s of [-1, 1]) stop([s > 0 ? 0.55 : -X, 1.5, FWD_WALL], [s > 0 ? X : -0.55, CEILING, FWD_WALL + 0.41]);
   const cockpit = plane(0.9, 1.95, M('#dfe5ec', { roughness: 0.4 }), [0, 0.98, FWD_WALL + 0.01]);
@@ -333,7 +334,7 @@ export function buildWorld() {
   const tab = add(new THREE.Group()); tab.position.set(TABLET[0], TABLET[1], TABLET[2] + 0.05);
   const tb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.015, 0.22), DARK); tab.add(tb);
   const tscreen = pic(0.27, 0.19, (c, w, h) => drawText(c, w, h, { title: 'LK 214 · MANIFEST', lines: ['120 / 120 BOARDED', 'TAP FOR THE LIST'], size: 0.12 }), [0, 0.009, 0], [-Math.PI / 2, 0, 0], 256, { parent: tab, glow: true });
-  tscreen.userData.keep = true;
+  tscreen.userData.keep = true; tscreen.material.color.set('#b4bfca');
   tag(tab, 'tablet');
   const book = add(new THREE.Group()); book.position.set(NOTEBOOK[0], NOTEBOOK[1], NOTEBOOK[2] + 0.05); book.rotation.y = 0.3;
   const bcover = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.27), CORALM); book.add(bcover);
@@ -348,10 +349,6 @@ export function buildWorld() {
   const pah = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.18, 4, 8), DARK); pah.position.set(-0.05, 0, 0); pa.add(pah);
   tag(pa, 'pa');
   sign(0.32, 0.1, { text: 'PA · INTERPHONE', bg: INK, accent: SUN }, [X - 0.01, PA_HANDSET[1] + 0.26, PA_HANDSET[2]], faceSide(1));
-  // the forward jump seats (folded) by the doors
-  for (const s of [-1, 1]) bbox([s > 0 ? X - 0.12 : -X, 0.9, -11.3], [s > 0 ? X : -X + 0.12, 1.5, -10.9], DEEPM);
-  for (const s of [-1, 1]) stop([s > 0 ? X - 0.12 : -X, 0.9, -11.3], [s > 0 ? X : -X + 0.12, 1.5, -10.9]);
-
   // ===================================================================================
   // The doors: L1, R1, L2, R2
   // ===================================================================================
@@ -418,7 +415,7 @@ export function buildWorld() {
   for (const d of [-1, 1]) { const end = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.01, 0.9, 0.01), DEEPM); end.position.set(0, 0.52, d * (CART_HALF.z + 0.005)); cart.add(end); }
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.02, 0.06, CART_HALF.z * 2 + 0.032), SUNM); stripe.position.y = 0.8; cart.add(stripe);
   const top = pic(CART_HALF.x * 2 - 0.02, CART_HALF.z * 2 - 0.02, (c, w, h) => drawPriceCard(c, w, h), [0, 1.0, 0], [-Math.PI / 2, 0, 0], 384, { parent: cart });
-  top.userData.keep = true;
+  top.userData.keep = true; top.material.color.set('#aab2ba'); top.material.emissiveIntensity = 0; // (right under a lamp)
   for (const [it, x, z, col] of [['lagoon', -0.12, -0.3, '#3a8ad6'], ['midnight', 0, -0.3, '#1e3a8a'], ['seaglass', 0.12, -0.3, '#4cc38a']]) {
     const b = new THREE.Mesh(it === 'lagoon' ? new THREE.BoxGeometry(0.06, 0.12, 0.06) : new THREE.SphereGeometry(0.045, 12, 10), M(col, { roughness: 0.15, transparent: true, opacity: 0.85 }));
     b.position.set(x, 1.06, z); cart.add(b);
@@ -439,8 +436,7 @@ export function buildWorld() {
   let k = 0;
   for (const [id, b] of Object.entries(BAGS)) {
     const big = b.cells.length;
-    const geo = id === 'guitar' ? new THREE.BoxGeometry(0.28, 0.12, 1.1) : new THREE.BoxGeometry(0.22 + big * 0.03, 0.18 + (big > 2 ? 0.06 : 0), 0.2 + big * 0.07);
-    const o = new THREE.Mesh(geo, M(b.color, { roughness: 0.75 }));
+    const o = luggage(id, b.color, id === 'guitar' ? [0.28, 0.12, 1.1] : [0.22 + big * 0.03, 0.18 + (big > 2 ? 0.06 : 0), 0.2 + big * 0.07], M);
     o.position.set(((k % 2) - 0.5) * 0.3, 0.12 + Math.floor(k / 3) * 0.2 + k * 0.004, ((k * 0.37) % 1.2) - 0.6);
     o.rotation.y = (k % 3) * 0.3 - 0.3;
     pile.add(o); k++;
@@ -479,6 +475,8 @@ export function buildWorld() {
   });
   faultGroup('recline', (g) => { g.position.set(SEAT_X.B, 0.9, rowZ(13) + 0.3); });
 
+  furnish({ m, bk, bbox, pic, stop, M, G, X, FWD_WALL, LAV, DOORS, PA_HANDSET, cockpit, lavPivot, cart, CART_HALF, chill, boil });
+
   // ----- The things you carry -----
   const trayMesh = (n) => {
     const g = new THREE.Group();
@@ -512,7 +510,7 @@ export function buildWorld() {
     const belly = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), M('#ffffff', { roughness: 0.9 })); belly.position.set(0, 0.07, -0.025); g.add(belly);
     const beak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.06, 8), M('#ff7a1a', { roughness: 0.5 })); beak.rotation.x = -Math.PI / 2; beak.position.set(0, 0.12, -0.07); g.add(beak);
     for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), M(INK)); e.position.set(d * 0.025, 0.14, -0.055); g.add(e); }
-    m.items.puffin = g; tag(g, 'item', { item: 'puffin' });
+    m.items.puffin = g; tag(g, 'item', { item: 'puffin' }); g.userData.hold = [0, Math.PI, 0];
   }
   {
     const g = add(new THREE.Group());
@@ -529,8 +527,8 @@ export function buildWorld() {
     g.rotation.y = ry;
     const r = 0.24;
     const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 16), M(color, { roughness: 0.55 })); b.position.y = h / 2; g.add(b);
-    const face = new THREE.Mesh(new THREE.SphereGeometry(r * 0.8, 12, 10), M('#e8b890', { roughness: 0.6 })); face.position.set(0, h - r * 0.95, -r * 0.5); face.scale.z = 0.6; g.add(face);
-    for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), M(INK)); e.position.set(d * 0.07, h - 0.22, -r * 0.98); g.add(e); }
+    for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M(INK)); e.position.set(d * 0.075, h - 0.24, -r * 0.93); e.scale.z = 0.5; g.add(e); const ck = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M('#ff9f9f', { roughness: 0.8 })); ck.position.set(d * 0.125, h - 0.31, -r * 0.86); ck.scale.set(1, 0.6, 0.35); ck.rotation.y = d * 0.5; g.add(ck); const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.36, 5, 10), b.material); arm.position.set(d * 0.25, h * 0.46, -0.06); arm.rotation.set(0.35, 0, d * 0.16); g.add(arm); }
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r * 0.985); mouth.rotation.z = Math.PI; g.add(mouth);
     return g;
   }
 
