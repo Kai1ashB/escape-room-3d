@@ -11,7 +11,8 @@ export const STOCK = { x0: -5, x1: 17, z0: BACK_Z, z1: -20 };
 export const OFFICE = { x0: 18, x1: 32, z0: -30, z1: -20 };
 export const ROOM_H = 4.6;
 // Gaps in the back wall (x from, x to, height)
-export const DOORWAYS = { break: [-14.2, -12.2, 2.5], shutter: [4.7, 7.3, 3], staff: [12.9, 14.7, 2.5], office: [24, 25.8, 2.5] };
+// (the shutter is as wide as the ribbon pallet's lane, so no other pallet can end up standing in it)
+export const DOORWAYS = { break: [-14.2, -12.2, 2.5], shutter: [5.15, 6.85, 3], staff: [12.9, 14.7, 2.5], office: [24, 25.8, 2.5] };
 export const EXIT = { x0: 9.4, x1: 12.6, z: 20, h: 2.9 };
 
 // ---------- The eight aisles ----------

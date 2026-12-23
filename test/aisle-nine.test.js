@@ -183,6 +183,15 @@ test('cheese: together the five senses name every sample; nobody alone can; ever
   assert.ok(go('b', 'labels', { labels: D.SAMPLES }).ok);
 });
 
+test('once the ribbon pallet is out, no pallet can stand in the shutter doorway', () => {
+  const [a, b] = D.DOORWAYS.shutter, lane = D.palletBox(0, 0);
+  assert.ok(a >= lane.x0 - 0.1 && b <= lane.x1 + 0.1); // the doorway is its lane, and the others can't be in the lane's front squares
+  const g = setup(); skipTo(g.room, 'cans');
+  const p = g.room.puzzle, taken = new Set();
+  D.PALLETS.forEach(([v, r, c, n], i) => { if (i) for (let k = 0; k < n; k++) { const at = v ? `${p.pallets[i] + k},${c}` : `${r},${p.pallets[i] + k}`; assert.ok(!taken.has(at), at); taken.add(at); } });
+  assert.ok(!taken.has('5,2') && !taken.has('4,2'));
+});
+
 test('the pallets: the listed moves roll the ribbon pallet out; people block a roll', () => {
   const p = createPuzzle();
   let out = false;

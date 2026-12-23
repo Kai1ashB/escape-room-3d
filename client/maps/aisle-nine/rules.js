@@ -18,7 +18,7 @@
 import {
   SIGNS, CARDS, SMUDGED, SMUDGED_IDS, PRODUCT, PRODUCTS, PRODUCE, PRODUCE_PRICE, SPILLS, DOCK, BATTERY, STEP_MS, HEAD, cellAt,
   openCell, DUKE_BUTTON, freezerDoor, FREEZER_DOORS, DIALS, THERMOSTAT, BAKES, OVENS, OVEN_AT, BAKE_SLOP, RACK_WINDOW, SENSES, CHEESE_NAMES, CHEESES,
-  SAMPLES, sampleAt, BREAD_AT, DELI, GRID, PALLETS, palletBox, PALLET_H, CANS, PYRAMID_ROWS, canAt, CRATE_AT, LANES, registerAt,
+  SAMPLES, sampleAt, BREAD_AT, DELI, GRID, PALLETS, PALLET_MOVES, palletBox, PALLET_H, CANS, PYRAMID_ROWS, canAt, CRATE_AT, LANES, registerAt,
   RUSH_MS, RUSH_ITEMS, RUSH_SLIP_MS, rushLanes, TINS, FIRST_TIN, FIRST_PRICE, HAMPER, SIGN_BOARD, SCANNER, PRICE_BOARD, BELL, DEPT_IDS, SPAWNS,
   HINTS,
 } from './data.js';
@@ -476,7 +476,7 @@ export function skipTo(room, stage, now = Date.now()) {
     if (d === 'signs') p.signs = { ...SIGNS };
     if (d === 'frozen') p.dials = { ...DIALS };
     if (d === 'floor') { dukeReset(p.duke); p.duke.mask = FULL; }
-    if (d === 'pallets') p.pallets[0] = GRID.n - 1;
+    if (d === 'pallets') { p.pallets = PALLETS.map(([v, r, c]) => (v ? r : c)); for (const [i, n] of PALLET_MOVES) p.pallets[i] += n; }
     if (d === 'cans') p.cans = PYRAMID_ROWS.map((r) => [...r]);
     if (d === 'bakes') for (const o of OVENS) p.ovens[o] = { out: now };
   };
