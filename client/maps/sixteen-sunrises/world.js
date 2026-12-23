@@ -134,7 +134,7 @@ export function buildWorld() {
   // ---------- The twelve modules ----------
   const quiltRun = (id, wall, a0, a1, v0, v1, n) => { const p = onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.015); sheet(Q(id, n), p, a1 - a0, v1 - v0, WY[wall], [4, 2], G[id]); if (wall === 'end' || wall === 'door') sheet(M(id, '#cfd6d9'), onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.006), a1 - a0 + 0.03, v1 - v0 + 0.03, WY[wall], null, G[id]); };
   const pane = (id, u0, u1, v0, v1, bars = 3) => { // a window in the end wall
-    const z = mats(id); S(id, [u0, v0, LONG], [u1, v1, LONG + WALL]); B(id, [u0, v0, LONG + 0.18], [u1, v1, LONG + 0.22], GLASS, { hard: false }); for (let i = 1; i < bars; i++) { const u = u0 + ((u1 - u0) * i) / bars; B(id, [u - 0.05, v0, LONG + 0.1], [u + 0.05, v1, LONG + 0.3], z.white, { hard: false }); }
+    const z = mats(id); S(id, [u0, v0, LONG], [u1, v1, LONG + WALL]); B(id, [u0 + 0.01, v0 + 0.01, LONG + 0.18], [u1 - 0.01, v1 - 0.01, LONG + 0.22], GLASS, { hard: false }); for (let i = 1; i < bars; i++) { const u = u0 + ((u1 - u0) * i) / bars; B(id, [u - 0.05, v0, LONG + 0.1], [u + 0.05, v1, LONG + 0.3], z.white, { hard: false }); }
     for (const [a, b] of [[[u0 - 0.12, v0 - 0.12, LONG - 0.06], [u1 + 0.12, v0, LONG + 0.02]], [[u0 - 0.12, v1, LONG - 0.06], [u1 + 0.12, v1 + 0.12, LONG + 0.02]], [[u0 - 0.12, v0, LONG - 0.06], [u0, v1, LONG + 0.02]], [[u1, v0, LONG - 0.06], [u1 + 0.12, v1, LONG + 0.02]]]) B(id, a, b, z.orange, { hard: false });
   };
   for (const q of D.MODULES) {

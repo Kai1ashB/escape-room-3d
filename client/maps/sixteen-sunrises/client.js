@@ -402,6 +402,7 @@ export function createMap(ctx) {
       const p = s.puzzle, card = p.hands[me()], feet = feetAt() ?? eye().toArray(), grip = mineGrip(p);
       return { status: status(s), holding: `${card ? `Carrying ${card}'s card · <kbd>Q</kbd> put it back · ` : ''}${grip !== undefined ? `Holding handle ${Number(grip) + 1} · <kbd>Q</kbd> let go · ` : ''}${D.placeName(feet)}${floatAt(feet) ? ' · floating' : ''} · <kbd>B</kbd> handbook · <kbd>H</kbd> hints` };
     },
+    heldBy: (s, id) => m.cards[s.puzzle.hands[id]],
     playerTag: (pl) => { const p = P(); if (!p) return ''; const c = p.hands[pl.id], g = Object.keys(p.grips).find((k) => p.grips[k] === pl.id); return p.phase === 'roll' && p.called[pl.id] ? ' · on the list' : c ? ` · ${c}'s card` : g !== undefined ? ` · handle ${Number(g) + 1}` : ''; },
     ending(s) {
       const p = s.puzzle, secs = Math.round((s.escapedAt - s.startedAt) / 1000), late = secs > D.ORBIT_MIN * 60, slips = Object.entries(p.slips), k = p.hintCount, names = (s.players ?? []).map((pl) => pl.name).join(', ');
