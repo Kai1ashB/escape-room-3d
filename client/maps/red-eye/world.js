@@ -20,6 +20,7 @@ import {
   drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawPane, drawBreakerWall, drawBreakerChart, drawEicas, drawRmi, drawMcp,
   drawFuelPanel, drawWindscreen, drawContainerDoor, drawTag, drawTartan, NAVY, TANGERINE, CREAM, SKYBLUE, INK, AMBER,
 } from './textures.js';
+import { drawChartFace, drawKeyCard, drawExit, drawHoldFloor, drawHoldWall, drawLav, drawPlanks, furnish } from './decor.js';
 
 const ROWS = [1, 2, ...Array.from({ length: 31 }, (_, i) => i + 10)];
 
@@ -60,8 +61,8 @@ export function buildWorld() {
   const DARK = M('#2a2f37', { roughness: 0.6 });
   const METAL = M('#aab1ba', { roughness: 0.62, metalness: 0.2 });
   const BIN = M('#ece6d8', { roughness: 0.55 });
-  const HOLDWALL = M('#9aa3ad', { roughness: 0.8 });
-  const HOLDFLOOR = M('#5f666f', { roughness: 0.9 });
+  const HOLDWALL = M('#ffffff', { map: repeatTex(768, 768, drawHoldWall), roughness: 0.8 });
+  const HOLDFLOOR = M('#ffffff', { map: repeatTex(512, 512, drawHoldFloor), roughness: 0.85 });
   const COCKPITM = M('#3a414d', { roughness: 0.6 });
   const TANGM = M(TANGERINE, { roughness: 0.6 });
   const NAVYM = M(NAVY, { roughness: 0.7 });
@@ -90,9 +91,18 @@ export function buildWorld() {
   };
   // a floor (facing up) or a ceiling (facing down), tiled every `t` meters
   const floor = (x0, x1, z0, z1, y, mat, t = 2, down = false) => {
-    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, z1 - z0), (x1 - x0) / t, (z1 - z0) / t), mat);
+    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = geo.attributes.uv, p = geo.attributes.position; // (the pattern follows the plane, so pieces of a floor line up)
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + (x0 + x1) / 2) / t, (p.getY(i) - (z0 + z1) / 2) / t);
+    const o = new THREE.Mesh(geo, mat);
     o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); o.rotation.x = down ? Math.PI / 2 : -Math.PI / 2;
     return add(o);
+  };
+  // the same, with a square hole for each hatch
+  const holes = [[HATCH_FWD, 0.48], [HATCH_AFT, 0.38]];
+  const floorWithHatches = (x0, x1, z0, z1, ...rest) => {
+    let from = z0;
+    for (const [[hx, , hz], r] of holes) { floor(x0, x1, from, hz - r, ...rest); floor(x0, hx - r, hz - r, hz + r, ...rest); floor(hx + r, x1, hz - r, hz + r, ...rest); from = hz + r; }
+    floor(x0, x1, from, z1, ...rest);
   };
   // a wall along z at x (facing toward the middle), or along x at z (facing `face` = +1/-1)
   const wallZ = (x, z0, z1, y0, y1, mat, t = 2) => {
@@ -152,9 +162,9 @@ export function buildWorld() {
   // MAIN DECK
   // ===================================================================================
   const { x0, x1 } = MAIN;
-  floor(x0, x1, MAIN.z0, MAIN.z1, 0, CARPET, 2);
+  floorWithHatches(x0, x1, MAIN.z0, MAIN.z1, 0, CARPET, 2);
   solid([x0, -0.35, MAIN.z0], [x1, 0, MAIN.z1]); // the main deck floor (the holds' ceiling)
-  floor(-LOWER.x1, LOWER.x1, LOWER.z0, LOWER.z1, -0.35, HOLDWALL, 3, true); // seen from the holds
+  floorWithHatches(-LOWER.x1, LOWER.x1, LOWER.z0, LOWER.z1, -0.35, HOLDWALL, 2, true); // seen from the holds
   // walls, with the window band and panels
   for (const x of [x0, x1]) {
     wallZ(x, MAIN.z0, MAIN.z1, 0, MAIN.ceil, WALL, 2.4);
@@ -197,8 +207,7 @@ export function buildWorld() {
   }
   // exit doors: L1/R1 by the galley, L2/R2 by the stair, L3/R3 at the back
   for (const z of [-23.9, -12.0, 22.6]) for (const s of [-1, 1]) {
-    plane(1.0, 1.95, M('#c9c3b6', { roughness: 0.5 }), [s * 3.23, 0.98, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
-    plane(0.35, 0.08, METAL, [s * 3.22, 1.1, z - 0.25], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    pic(1.0, 1.95, drawExit, [s * 3.23, 0.98, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 512);
     sign(0.4, 0.14, { text: 'EXIT', bg: '#2a0d06', fg: '#ffd2b8', accent: null, glow: true }, [s * 3.2, 2.12, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
   }
 
@@ -211,6 +220,10 @@ export function buildWorld() {
     bk(G.box, HEADREST, [x, 1.14, z + d / 2 - 0.03], [0.12, 0, 0], [w * 0.8, 0.2, 0.02]);
     bbox([x - 0.03, 0, z - 0.1], [x + 0.03, 0.36, z + 0.1], GRAYM);
     for (const s of [-1, 1]) bbox([x + s * (w / 2) - 0.025, 0.5, z - d / 2 + 0.05], [x + s * (w / 2) + 0.025, 0.64, z + d / 2], biz ? NAVYM : GRAYM);
+    // on its back: a dark screen and a folded tray (business: in the shell)
+    const back = (dy, dz, a, b, t, mat) => { const c = Math.cos(0.12), q = Math.sin(0.12); bk(G.box, mat, [x, 0.84 + dy * c - dz * q, z + d / 2 + 0.02 + dy * q + dz * c], [0.12, 0, 0], [a, b, t]); };
+    if (biz) { bbox([x - 0.16, 0.6, z + d / 2 + 0.12], [x + 0.16, 0.82, z + d / 2 + 0.132], DARK); bbox([x - w / 2 + 0.06, 0.46, z + d / 2 + 0.12], [x + w / 2 - 0.06, 0.475, z + d / 2 + 0.135], TANGM); bbox([x - 0.24, 0.14, z + d / 2 + 0.12], [x + 0.24, 0.38, z + d / 2 + 0.135], GRAYM); }
+    else { back(0.25, 0.064, w * 0.52, 0.17, 0.012, DARK); back(-0.04, 0.066, w * 0.78, 0.24, 0.016, GRAYM); back(0.055, 0.078, 0.06, 0.02, 0.014, TANGM); back(-0.29, 0.064, w * 0.7, 0.16, 0.014, NAVYM); }
     if (biz) bbox([x - w / 2 - 0.02, 0, z + d / 2 - 0.2], [x + w / 2 + 0.02, 1.0, z + d / 2 + 0.12], M('#d7cfbf', { roughness: 0.6 }));
   }
   for (const [id, s] of Object.entries(SEATS)) {
@@ -293,8 +306,6 @@ export function buildWorld() {
   m.readerLamp = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3a2a', toneMapped: false }));
   m.readerLamp.position.set(0, 1.0, 0.035); reader.add(m.readerLamp);
   tag(reader, 'hatch', { which: 'fwd' });
-  m.holeFwd = plane(1.0, 1.0, new THREE.MeshBasicMaterial({ color: '#05070a' }), [HATCH_FWD[0], 0.006, HATCH_FWD[2]], [-Math.PI / 2, 0, 0]);
-  m.holeFwd.visible = false;
   // when a hatch is open: two yellow posts and a guard rail round the hole (you climb down with E)
   function guard(at) {
     const g = add(new THREE.Group());
@@ -344,8 +355,8 @@ export function buildWorld() {
   for (const s of [-1, 1]) {
     // the lavatories
     box([s > 0 ? 1.9 : x0, 0, -17.0], [s > 0 ? x1 : -1.9, MAIN.ceil, -14.0], WALL);
-    plane(0.7, 1.9, M('#c9c3b6', { roughness: 0.5 }), [s * 1.89, 0.95, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
-    sign(0.36, 0.12, { text: 'LAV', bg: NAVY, fg: CREAM }, [s * 1.885, 1.75, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    pic(0.7, 1.9, drawLav, [s * 1.885, 0.95, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);
+    sign(0.36, 0.12, { text: 'LAV', bg: NAVY, fg: CREAM }, [s * 1.885, 2.06, -15.5], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
     // the bulkhead into economy, with the dark entertainment screens
     box([s > 0 ? 1.97 : x0, 0, -9.6], [s > 0 ? x1 : -1.97, MAIN.ceil, -9.45], WALL);
     plane(0.8, 0.45, M('#05080c', { roughness: 0.2 }), [s * 2.6, 1.6, -9.44], [0, 0, 0]);
@@ -375,8 +386,6 @@ export function buildWorld() {
   m.socketHandle.position.set(0, 0, 0.4); m.socketHandle.visible = false; aftPivot.add(m.socketHandle);
   tag(aftPivot, 'hatch', { which: 'aft' });
   m.hatchAft = aftPivot;
-  m.holeAft = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ color: '#05070a' }), [HATCH_AFT[0], 0.006, HATCH_AFT[2]], [-Math.PI / 2, 0, 0]);
-  m.holeAft.visible = false;
   m.guardAft = guard(HATCH_AFT); m.guardAft.visible = false; m.guardAft.userData.block.position.y = -50;
   m.guardAft.userData.block.scale.set(0.8, 1, 0.8);
   tag(m.guardAft, 'ladder-down', { which: 'aft' });
@@ -530,7 +539,7 @@ export function buildWorld() {
   pic(0.16, 0.12, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${h * 0.16}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AUTOBRAKE', w / 2, h * 0.92); }, [-0.12, U.floor + 0.622, -26.2], [-Math.PI / 2, 0, 0], 128);
   tag(m.abKnob, 'autobrake');
   // the fuel panel overhead
-  m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.048, -26.5], [Math.PI / 2, 0, 0], 384);
+  m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.056, -26.5], [Math.PI / 2, 0, 0], 384);
   tag(m.fuel, 'fuel');
   bbox([-1.0, U.ceil - 0.04, -27.2], [1.0, U.ceil, -25.2], COCKPITM);
   // the yokes and the pilots' seats
@@ -595,7 +604,6 @@ export function buildWorld() {
     box([1.6, L.floor, z0], [L.x1, L.floor + 1.8, z1], DARK);
     for (let y = L.floor + 0.15; y < L.floor + 1.7; y += 0.3) bbox([1.58, y, z0 + 0.05], [1.6, y + 0.22, z1 - 0.05], M('#3d4450', { roughness: 0.5 }));
   }
-  bk(G.sphere, M('#1a1a1a', { roughness: 1 }), [1.58, L.floor + 1.2, -24.9], [0, 0, 0], [0.02, 0.28, 0.4]);
   for (let i = 0; i < 6; i++) bbox([1.57, L.floor + 0.35 + i * 0.25, -23.4], [1.585, L.floor + 0.4 + i * 0.25, -23.38], glowMat(i % 2 ? '#4cff7a' : AMBER, 1.5));
   const kit = add(new THREE.Group());
   kit.position.set(...TOOLKIT);
@@ -694,12 +702,15 @@ export function buildWorld() {
     pic(0.42, 0.12, (c, w, h) => drawSign(c, w, h, { text: `${k.toUpperCase()} MAIN GEAR ALT RELEASE`, bg: '#f2c230', fg: INK, accent: null }), [0, 0.28, 0.035], [0, 0, 0], 256, { parent: g });
     tag(g, 'gear', { handle: k });
   }
+  const planks = M('#ffffff', { map: repeatTex(512, 512, drawPlanks), roughness: 0.85 });
   for (const [xa, xb, za, zb] of [[-2.4, -0.4, 15.5, 19.6], [0.4, 2.4, 16.5, 19.6], [-2.4, -1.2, 12.5, 14.2]]) {
-    box([xa, L.floor, za], [xb, L.floor + 1.3, zb], M('#8a6a4a', { roughness: 0.8 }));
+    { const crateBox = box([xa, L.floor, za], [xb, L.floor + 1.3, zb], planks), p = crateBox.geometry.attributes.position, n = crateBox.geometry.attributes.normal, uv = crateBox.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i), Math.abs(n.getY(i)) > 0.5 ? p.getZ(i) : (p.getY(i) + 0.65) / 1.3); }
     bbox([xa - 0.01, L.floor + 0.6, za - 0.01], [xb + 0.01, L.floor + 0.66, zb + 0.01], M('#2a2f37'));
   }
   sign(1.1, 0.18, { text: 'AFT CARGO · MAIN GEAR BAY FWD', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, WING_BOX.z1 + 0.02], [0, 0, 0]);
   ladder([HATCH_AFT[0], HATCH_AFT[2] - 0.35], 'aft');
+
+  furnish({ m, add, bk, bbox, pic, M, G, U, L, HATCH_FWD, HATCH_AFT, theo, PANE });
 
   // ----- The things you carry -----
   m.items.card = itemMesh(new THREE.BoxGeometry(0.085, 0.006, 0.055), glowMat('#ffffff', 1.1), 'card');
@@ -712,6 +723,10 @@ export function buildWorld() {
   m.items.chartcase = itemMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 12), M('#6b4a2a', { roughness: 0.6 }), 'chartcase');
   m.items.chartcase.rotation.z = Math.PI / 2;
   m.items.approach = itemMesh(new THREE.BoxGeometry(0.21, 0.01, 0.3), M('#f4f0e6', { roughness: 0.8 }), 'approach');
+  // The printed faces of the chart and the key card (a picture of lines: what the chart says is on its page)
+  { const face = (w, h, y, draw, on) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(Math.round(w * 1700), Math.round(h * 1700), draw), roughness: 0.8 })); o.position.y = y; o.rotation.x = -Math.PI / 2; o.raycast = () => {}; on.add(o); return o; };
+    face(0.2, 0.29, 0.0062, drawChartFace, m.items.approach); face(0.081, 0.051, 0.0042, drawKeyCard, m.items.card).material = new THREE.MeshBasicMaterial({ map: tex(324, 204, drawKeyCard) }); }
+  m.items.approach.userData.hold = [1.1, 0, 0]; m.items.card.userData.hold = [1.1, 0, 0]; m.items.chartcase.userData.hold = [0, 0, 1.15];
   function itemMesh(geo, mat, id) {
     const o = add(new THREE.Mesh(geo, mat));
     tag(o, 'item', { item: id });

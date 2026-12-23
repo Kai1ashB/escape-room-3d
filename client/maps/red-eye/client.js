@@ -907,6 +907,7 @@ export function createMap(ctx) {
       const seat = mySeat ? `Braced in ${mySeat === 'capt' ? 'the captain\'s seat' : mySeat === 'fo' ? 'the F/O\'s seat' : mySeat} · ` : '';
       return { status, holding: `${seat}${carry}<kbd>B</kbd> Theo's guide · <kbd>H</kbd> Mags` };
     },
+    heldBy: (s, id) => m.items[heldBy(s.puzzle, id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';
