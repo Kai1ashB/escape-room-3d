@@ -142,6 +142,16 @@ All four were approved the same day.
 | R7 | Golden Hour: record sleeves | Plain colored squares | A picture, the title and the artist | Blank in hand | `sleeveTexture` |
 | R8 | Held things keep up with changes (`held-view.js`) | A copy made once | Fresh ink, a removed part and so on show right away | Needed by R5 | `sync()` |
 
+## Found by playing start to finish
+
+Every map in the list above that changed was then played from the first minute to the ending by scripted players.
+
+| # | What | Before | Now | Why | To undo |
+|---|---|---|---|---|---|
+| P1 | Golden Hour: the BASS tape in the open case | Only the thin tape itself could be taken, and the case around it got in the way | E on the open case takes the tape | Fiddly to aim at | `bass-case` in `client.js` (prompt and `interact`) |
+| P2 | The Small Hours: Pip on the desk | The zoetrope's invisible touch box reached past it and covered Pip from the front | The box is no wider than the drum, and every part of the zoetrope itself can be used | Pip couldn't be picked up from the front of the desk | the zoetrope's `hitBox` and `touch` lines in `world.js` |
+| P3 | The Small Hours: the pillow | On a slow computer you could land on it without bouncing | It catches you a little higher up, so it always bounces you | The pillow became solid in an earlier pass | the bounce window (`BED.top + 1.25`, was `0.8`) in `client.js` |
+
 ## What was checked
 
 - **Scripts, every stage of all ten maps:** flicker, solid things you can't see and things you can walk through. On eight of them
