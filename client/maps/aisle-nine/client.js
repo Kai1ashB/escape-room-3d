@@ -52,6 +52,7 @@ export function createMap(ctx) {
   const nameOf = (id) => state?.players?.find((pl) => pl.id === id)?.name ?? 'Somebody';
   const names = () => (state?.players ?? []).map((pl) => pl.name).join(', ');
   const hand = (p = P()) => p?.hands[me()] ?? null;
+  const canModels = {}; // a can to hold, by brand
   const minutes = (now = hostNow()) => (state?.startedAt ? Math.max(0, ((state.escapedAt ?? now) - state.startedAt) / 60000) : 0);
   const once = (key, value, fn) => { const k = JSON.stringify(value); if (shown[key] !== k) { shown[key] = k; fn(); } };
   document.fonts?.ready.then(() => { for (const k of Object.keys(shown)) delete shown[k]; if (P()) draw(P(), true); }).catch(() => {});
@@ -340,7 +341,7 @@ export function createMap(ctx) {
     open('Product finder', (b) => {
       const out = h('div', { class: 'an-list' });
       const paint = (q) => out.replaceChildren(...D.PRODUCTS.filter((x) => !q || `${x.full} ${x.cat} ${D.MAKERS[x.maker].name}`.toLowerCase().includes(q)).sort((x, y) => x.full.localeCompare(y.full)).map((x) => h('div', {}, h('span', { textContent: x.full }), h('small', { textContent: x.cat.toLowerCase() }), h('b', { textContent: `AISLE ${x.aisle}` }))));
-      b.append(field('', (q) => paint(q.trim().toLowerCase()), { placeholder: 'A product or a maker', style: 'width:100%;box-sizing:border-box' }), out); paint('');
+      b.append(field('', (q) => paint(q.trim().toLowerCase()), { placeholder: 'A product or a maker', style: 'width:100%;box-sizing:border-box;margin:4px 0' }), out); paint('');
     }, { wide: true });
   }
   function openScanner() {
@@ -451,6 +452,7 @@ export function createMap(ctx) {
       const got = hand(s.puzzle), carry = got ? `Carrying: ${got.can ? CAN_WORD[got.can] : 'a can of peaches'} · <kbd>Q</kbd> put it back · ` : '';
       return { status: status(s, now), holding: `${carry}${ROOMS[D.roomAt(eye().toArray())] ?? ''} · <kbd>B</kbd> binder · <kbd>H</kbd> hints` };
     },
+    heldBy: (s, id) => { const g = s.puzzle.hands[id]; return !g ? null : g.tin ? m.tins[g.tin] : (canModels[g.can] ??= new THREE.Group().add(new THREE.Mesh(m.canGeo, m.canMats[g.can]), new THREE.Mesh(m.canRim, m.canRimMat))); },
     playerTag: (pl) => { const g = state?.puzzle?.hands[pl.id]; return g ? ` · ${g.can ? `${g.can} can` : 'peaches'}` : ''; },
     ending(s) {
       const p = s.puzzle, secs = Math.round((s.escapedAt - s.startedAt) / 1000), late = Math.floor(secs / 60) - D.OPENING_MIN, slips = Object.entries(p.slips), n = p.hintCount;

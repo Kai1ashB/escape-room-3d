@@ -10,6 +10,7 @@ import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import { furnish } from './backrooms.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
 
@@ -128,7 +129,7 @@ export function buildWorld() {
   let x = -32;
   for (const [a, b, h] of [...gaps, [32, 32, 0]]) {
     if (a > x) { block([x, 0, -20.2], [a, SHOP.h, -20], WALL); kick([x, 0, -20], [a, 0.16, -19.97]); }
-    if (b > a) { block([a, h, -20.2], [b, SHOP.h, -20], WALL); for (const q of [a, b]) bb([q - 0.05, 0, -20.24], [q + 0.05, h, -19.96], STEEL); bb([a - 0.05, h, -20.24], [b + 0.05, h + 0.1, -19.96], STEEL); }
+    if (b > a) { block([a, h, -20.2], [b, SHOP.h, -20], WALL); for (const q of [a, b]) bb([q - 0.05, 0, -20.24], [q + 0.05, h, -19.96], STEEL); bb([a - 0.05, h - 0.006, -20.24], [b + 0.05, h + 0.1, -19.96], STEEL); }
     x = b;
   }
   // the fruit mural round the top
@@ -624,7 +625,6 @@ export function buildWorld() {
   // ---------- The break room ----------
   {
     const { x0, z0 } = BREAK;
-    kick([x0, 0, z0], [BREAK.x1, 0.16, z0 + 0.03]); kick([x0, 0, z0], [x0 + 0.03, 0.16, -20.2]); kick([BREAK.x1 - 0.03, 0, z0], [BREAK.x1, 0.16, -20.2]);
     const tableAt = (cx, cz) => { bake(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 40), PALE, [cx, 0.755, cz]); cyl(0.05, 0.72, STEEL, [cx, 0.37, cz]); cyl(0.32, 0.03, DARK, [cx, 0.015, cz], undefined, 28); for (const [a, b] of [[0.74, 0.38], [0.38, 0.74], [0.6, 0.6]]) solid([cx - a, 0, cz - b], [cx + a, 0.78, cz + b], { ground: a === 0.6 }); for (let i = 0; i < 4; i++) { const an = i * S / 2 + S / 4, px = cx + Math.cos(an) * 1.12, pz = cz + Math.sin(an) * 1.12, ry = -an - S / 2; bake(new RoundedBoxGeometry(0.42, 0.05, 0.42, 3, 0.02), [RED, YEL, BLUE, GREENM][i], [px, 0.45, pz], [0, ry, 0]); bake(new RoundedBoxGeometry(0.42, 0.42, 0.05, 3, 0.02), [RED, YEL, BLUE, GREENM][i], [px + Math.cos(an) * 0.2, 0.72, pz + Math.sin(an) * 0.2], [0, ry, 0]); cyl(0.03, 0.42, STEEL, [px, 0.22, pz], undefined, 12); cyl(0.19, 0.025, DARK, [px, 0.013, pz], undefined, 22); solid([px - 0.25, 0, pz - 0.25], [px + 0.25, 0.92, pz + 0.25]); } for (const [a, b] of [[0.2, 0.15], [-0.25, -0.1]]) cyl(0.045, 0.1, OFFWHITE, [cx + a, 0.83, cz + b], undefined, 18); };
     tableAt(-17.6, -24.2); tableAt(-9, -26.8);
     // lockers, a sofa, a vending machine, a counter with the coffee
@@ -659,7 +659,7 @@ export function buildWorld() {
     pic(0.9, 0.2, (c, w, h) => X.drawSign(c, w, h, { text: 'M.A.R.G.E.', bg: '#3a3f49', edge: '#3a3f49' }), [20.2, 1.08, z0 + 0.853], [0, 0, 0], 256); m.margeLamps = []; for (let i = 0; i < 12; i++) { const o = mesh(boxGeo(0.06, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: '#5a4a2a' }), [19.8 + (i % 6) * 0.16, 0.7 + Math.floor(i / 6) * 0.13, z0 + 0.855]); o.userData.keep = true; m.margeLamps.push(o); } hit([19.45, 0.5, z0 + 0.88], [20.95, 1.9, z0 + 0.92], 'marge');
     for (let i = 0; i < 3; i++) { bb([x1 - 0.6, 0, -29.6 + i * 0.6], [x1, 1.3, -29.06 + i * 0.6], M('#8a927f')); for (let k = 0; k < 3; k++) bb([x1 - 0.615, 0.1 + k * 0.41, -29.56 + i * 0.6], [x1 - 0.6, 0.45 + k * 0.41, -29.1 + i * 0.6], M('#9ba38f')); } solid([x1 - 0.615, 0, -29.6], [x1, 1.3, -27.86]);
     // the first receipt, framed
-    bb([23.9, 1.2, z0], [25.1, 2.5, z0 + 0.04], WOOD, 1); pic(1.02, 1.12, (c, w, h) => X.drawReceipt(c, w, h, D.RECEIPT_1964, { size: 0.072 }), [24.5, 1.85, z0 + 0.046], [0, 0, 0], 512); hit([23.9, 1.2, z0 + 0.05], [25.1, 2.5, z0 + 0.09], 'receipt-1964'); pic(1.0, 0.18, (c, w, h) => X.drawSign(c, w, h, { text: 'OUR FIRST SALE', bg: '#c9a13c', edge: '#8a6a1a', fg: '#3a2a08' }), [24.5, 1.06, z0 + 0.012], [0, 0, 0], 256);
+    bb([23.9, 1.2, z0], [25.1, 2.5, z0 + 0.04], WOOD, 1); pic(1.02, 1.12, (c, w, h) => X.drawReceipt(c, w, h, D.RECEIPT_1964, { size: 0.072 }), [24.5, 1.85, z0 + 0.046], [0, 0, 0], 512); hit([23.9, 1.2, z0 + 0.05], [25.1, 2.5, z0 + 0.09], 'receipt-1964'); pic(1.0, 0.18, (c, w, h) => X.drawSign(c, w, h, { text: 'OUR FIRST SALE', bg: '#c9a13c', edge: '#8a6a1a', fg: '#3a2a08' }), [24.5, 2.61, z0 + 0.012], [0, 0, 0], 256);
     pic(1.9, 1.2, (c, w, h) => X.drawPoster(c, w, h, { title: 'GUS SAYS', lines: ['NOT READY? NOT OPEN.', 'READY? SMILE.'], bg: '#e9dcae', band: X.GREEN_D }), [28.6, 2.4, z0 + 0.012], [0, 0, 0], 512);
     cyl(0.2, 0.36, M('#b56a45'), [19, 0.18, -21], undefined, 24, 0.24); for (let k = 0; k < 9; k++) bake(new THREE.SphereGeometry(0.2, 14, 10), M('#4f8f45'), [19 + Math.cos(k * 2.4) * 0.17, 0.62 + k * 0.075, -21 + Math.sin(k * 2.4) * 0.17], [k, k, 0], [1, 0.4, 0.6]); solid([18.72, 0, -21.28], [19.28, 1.35, -20.72]); void x0;
   }
@@ -696,10 +696,14 @@ export function buildWorld() {
     tag(solid([da, 0, -20.16], [db, dh, -20.04], { parent: dg }), 'locked-stock');
   }
 
+  furnish({ bb, cyl, bake, solid, pic, M, KICK });
+
   // ---------- Outside: the lot, the morning, the line ----------
-  floor(-60, 60, 20.2, 62, -0.02, M('#ffffff', { map: repeatTex(256, 256, X.drawAsphalt), roughness: 1 }), 5);
+  floor(-66, 66, 20.2, 86, -0.02, M('#ffffff', { map: repeatTex(256, 256, X.drawAsphalt), roughness: 1 }), 5);
   floor(-32, 32, 20.24, 23.4, 0.0, M('#a9a69c', { roughness: 1 }), 0);
-  { const sky = mesh(new THREE.PlaneGeometry(190, 46), new THREE.MeshBasicMaterial({ map: tex(2048, 512, X.drawMorning) }), [0, 17, 62], root, [0, S, 0]); sky.raycast = () => {}; sky.userData.keep = true; }
+  { const sky = mesh(new THREE.CylinderGeometry(64, 64, 46, 72, 1, true, -S * 0.56, S * 1.12), new THREE.MeshBasicMaterial({ map: tex(2560, 512, X.drawMorning), side: THREE.BackSide }), [0, 17, 20]); // (it curves round, so there's no edge to see from the windows)
+    { const lid = mesh(new THREE.CircleGeometry(64.2, 48), new THREE.MeshBasicMaterial({ color: '#5b97c4' }), [0, 39.9, 20], root, [S / 2, 0, 0]); lid.raycast = () => {}; }
+    sky.raycast = () => {}; sky.userData.keep = true; }
   for (let i = 0; i < 9; i++) { // parked cars
     const px = -26 + i * 6.6 + (i % 2) * 0.8, z = 34 + (i % 3) * 5, c = M(['#8f3f38', '#5f7f94', '#c9c2ac', '#4f6f55', '#a9853f'][i % 5], { roughness: 0.6 });
     bake(new RoundedBoxGeometry(1.8, 0.62, 4.2, 4, 0.2), c, [px, 0.62, z]); bake(new RoundedBoxGeometry(1.6, 0.6, 2.1, 4, 0.22), M('#3f4b54', { roughness: 0.5 }), [px, 1.14, z + 0.15]); bake(new RoundedBoxGeometry(1.5, 0.08, 1.7, 3, 0.03), c, [px, 1.43, z + 0.15]); for (const sx of [-0.82, 0.82]) for (const sz of [-1.3, 1.3]) cyl(0.33, 0.2, BLACK, [px + sx, 0.33, z + sz], [0, 0, S / 2], 22);
