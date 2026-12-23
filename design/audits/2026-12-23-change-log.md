@@ -127,13 +127,28 @@ Tests added: `test/held-view.test.js`, and one in `test/movement.test.js`.
 | W4 | Steam | 16 puffs, size 0.3, opacity 0.5 | 24, 0.2, 0.24 | Looked like floating balls | Those values |
 | W5 | Teammates' presents and bulbs | Invisible | In their hands | E1 | `heldBy` |
 
+## The for-review list, built
+
+All four were approved the same day.
+
+| # | What | Before | Now | Why | To undo |
+|---|---|---|---|---|---|
+| R1 | The Small Hours: putting things down | Away from the desk, floor and bed, a thing flew back to its place | It stays where you put it: shelves, the dolls' house, anywhere level with room for it. If nothing fits, you keep it (or it goes back, if its own place is within reach). Not on the train line, in the elevator's shaft or on the chest lid | Felt wrong | `setDown()` in `client.js`, and the `set` case in `put()` in `rules.js` |
+| R2 | The Small Hours: Ask Pip (H) | Hints only | Also says where things have been left | So nobody loses a piece up on a shelf | `about` and `whereLies` in `client.js` |
+| R3 | Cleanup on Aisle Nine: shutter | 2.6 m wide, half of it blocked by the pallets next to it | 1.7 m wide, exactly the ribbon pallet's lane, so it's always clear once that pallet is out. The puzzle and its answer did not have to change | Doors should be fully walkable | `DOORWAYS.shutter` in `data.js` (was `[4.7, 7.3, 3]`), and the sign (was 1.9 by 0.8) in `world.js` |
+| R4 | Sixteen Sunrises: flying into something slim | Stopped you dead | You slide round it, up to about a meter. Walls still stop you | The truss was a trap | `slipPast()` in `client/movement.js` |
+| R5 | Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Nightbloom, Many Hands, Songlight | What you carried was text only | It shows in your hands | As E1 | `heldBy` in each `client.js` |
+| R6 | Dead Heat | The same | Your dusting brush shows | As E1. The Vanishing Act has nothing to carry | `heldBy` in `client.js` |
+| R7 | Golden Hour: record sleeves | Plain colored squares | A picture, the title and the artist | Blank in hand | `sleeveTexture` |
+| R8 | Held things keep up with changes (`held-view.js`) | A copy made once | Fresh ink, a removed part and so on show right away | Needed by R5 | `sync()` |
+
 ## What was checked
 
 - **Scripts, every stage of all ten maps:** flicker, solid things you can't see and things you can walk through. On eight of them
   also gaps to fall through, spots you get stuck in, and what you can reach. Slug Crossing (hills) and Sixteen Sunrises
   (weightless) don't suit those last checks, so they had real key-press walks and flights instead.
 - **Pictures** of all ten maps, looked at one by one. Not every corner of every stage.
-- **Doorways** in Vital Signs, KAPOW and Aisle Nine: fully walkable once open (except item 2 in the for-review list).
+- **Doorways** in Vital Signs, KAPOW and Aisle Nine: fully walkable once open.
 - **Carrying:** things in hand on all ten maps; picking up and setting down in Vital Signs, Tray Tables Up, Aisle Nine, KAPOW and The Small Hours.
 - **Random play** against the rules, two rounds on each map. Panels at small window sizes.
 - **Restart level** on all ten maps. **Joining late** on all ten.
