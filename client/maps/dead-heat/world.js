@@ -492,7 +492,7 @@ export function buildWorld() {
     const b = add(new THREE.Group(), kit); b.position.set(0.1 + (i % 2) * 0.06, 0.09, -0.08 + Math.floor(i / 2) * 0.09); b.rotation.set(0, 0.2, Math.PI / 2);
     at(new THREE.CylinderGeometry(0.007, 0.007, 0.16, 6), M.darkwood, [0, 0, 0], null, b);
     at(new THREE.ConeGeometry(0.018, 0.05, 8), std('#3a3a3a', { roughness: 1 }), [0, 0.1, 0], [Math.PI, 0, 0], b);
-    m.brushes.push(b);
+    b.userData.hold = [0, 0, -0.5]; m.brushes.push(b);
   }
   tag(kit.children[0], 'kit'); tag(kit.children[1], 'kit');
   // the notebook (hunches)

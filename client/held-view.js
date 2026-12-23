@@ -6,32 +6,43 @@ import * as THREE from 'three';
 
 const NEAR = 0.36; // yours is held close and small, so it never pokes into a wall you stand against
 
-// Every drawn mesh of a model, copied into one group that's centered and sized for the hand
+// Every drawn mesh of a model, copied into one group that's centered and sized for the hand.
+// sync() keeps up with the model: a part that appears or goes, a color that changes (fresh ink)
 export function copyModel(src) {
   const g = new THREE.Group(), box = new THREE.Box3(), part = new THREE.Box3();
   src.updateWorldMatrix(true, true);
   const home = src.matrixWorld.clone().invert();
-  const walk = (o) => {
-    if (o !== src && !o.visible) return;
+  const pairs = [];
+  const walk = (o, shown) => {
+    if (o !== src && !o.visible) shown = false;
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
     if (o.isMesh && mat?.visible !== false && !o.userData.collider) {
       const c = new THREE.Mesh(o.geometry, o.material);
       c.matrixAutoUpdate = false;
       c.matrix.multiplyMatrices(home, o.matrixWorld);
       c.raycast = () => {};
-      g.add(c);
+      c.visible = shown;
+      g.add(c); pairs.push([c, o]);
+      if (!shown) return void o.children.forEach((k) => walk(k, shown));
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       box.union(part.copy(o.geometry.boundingBox).applyMatrix4(c.matrix));
     }
-    for (const k of o.children) walk(k);
+    for (const k of o.children) walk(k, shown);
   };
-  walk(src);
+  walk(src, true);
   if (box.isEmpty()) return null;
   const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const inner = new THREE.Group(), outer = new THREE.Group();
   inner.add(g); g.position.copy(mid).negate(); outer.add(inner);
   if (src.userData.hold) inner.rotation.set(...src.userData.hold); // turned to show its good side: [x, y, z]
-  return { group: outer, big: Math.max(size.x, size.y, size.z) };
+  const sync = () => {
+    for (const [c, o] of pairs) {
+      if (c.material !== o.material) c.material = o.material;
+      let on = true; for (let q = o; q && q !== src; q = q.parent) on &&= q.visible;
+      c.visible = on;
+    }
+  };
+  return { group: outer, big: Math.max(size.x, size.y, size.z), sync };
 }
 
 export function createHeldViews(scene) {
@@ -48,6 +59,7 @@ export function createHeldViews(scene) {
         if (s?.src !== src) { drop(id); s = { src, view: copyModel(src), t: 0 }; if (s.view) scene.add(s.view.group); shown.set(id, s); }
         if (!s.view) continue;
         const { group, big } = s.view;
+        s.view.sync();
         s.t = Math.min(1, s.t + dt * 5);
         const low = (1 - s.t) ** 2;
         if (camera) {

@@ -905,6 +905,7 @@ export function createMap(ctx) {
         : holding ? `Holding on… (keep <kbd>E</kbd> held)${glass}` : f ? `Flashlight: <b>${escape(FILTERS[f].name)}</b> · <kbd>Q</kbd> take it off` : '';
       return { status, holding: holdingText };
     },
+    heldBy: (s, id) => (id === me() ? itemMeshes[heldBy(s.puzzle, id)] : null), // (everybody else's is drawn by placeItem)
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

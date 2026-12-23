@@ -580,6 +580,7 @@ export function createMap(ctx) {
       const carry = held ? `Carrying: ${short(held)} · <kbd>Q</kbd> put down · ` : '';
       return { status, holding: `${carry}<kbd>H</kbd> Ines's notes` };
     },
+    heldBy: (s, id) => m.items[heldBy(s.puzzle, id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

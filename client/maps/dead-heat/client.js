@@ -560,6 +560,7 @@ export function createMap(ctx) {
       const holding = `${hasBrush() ? 'Brush and powder · ' : ''}<kbd>B</kbd> casebook${n ? ` (${n} statement${n === 1 ? '' : 's'} only you hold)` : ''} · <kbd>H</kbd> hunches`;
       return { status, holding };
     },
+    heldBy: (s, id) => m.brushes[s.puzzle.brushes.indexOf(id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

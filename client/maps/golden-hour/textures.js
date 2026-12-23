@@ -255,3 +255,21 @@ export function neonTexture(text) {
   document.fonts?.load('120px Righteous').then(() => tex.userData.redraw()).catch(() => {});
   return tex;
 }
+
+// The front of a record's sleeve: a bold little picture, the title and who's on it
+export function sleeveTexture({ title, artist }, i) {
+  const [paper, deep, light] = [['#ff7eb6', '#6b2a6a', '#ffe08a'], ['#7cf2d6', '#1d5a6b', '#fff6e0'], ['#c9a3ff', '#43287a', '#ffe08a'], ['#ffe08a', '#a8433a', '#fff6e0'], ['#6b8cff', '#1d2a66', '#ffd36b'], ['#ff8c6b', '#6b1f3f', '#ffe9b0']][i % 6];
+  return canvasTexture(384, 384, (c, w, h) => {
+    c.fillStyle = paper; c.fillRect(0, 0, w, h);
+    c.save(); c.beginPath(); c.rect(24, 24, w - 48, 236); c.clip(); c.fillStyle = deep; c.fillRect(0, 0, w, h);
+    c.fillStyle = light; c.strokeStyle = paper; c.lineWidth = 9;
+    if (i % 4 === 0) { c.beginPath(); c.arc(w / 2, 176, 74, 0, 7); c.fill(); for (let k = 0; k < 4; k++) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, 186 + k * 22 + Math.sin(x / 24 + k) * 6); c.stroke(); } }
+    else if (i % 4 === 1) { for (let k = 0; k < 9; k++) { c.globalAlpha = 0.45 + (k % 3) * 0.25; c.fillRect(44 + k * 34, 260 - 60 - ((k * 47) % 120), 22, 220); } c.globalAlpha = 1; }
+    else if (i % 4 === 2) { for (let k = 6; k > 0; k--) { c.fillStyle = k % 2 ? light : paper; c.beginPath(); c.arc(w / 2, 260, k * 32, 0, 7); c.fill(); } }
+    else { for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(40 + k * 66, 250); c.lineTo(73 + k * 66, 70 + (k % 2) * 40); c.lineTo(106 + k * 66, 250); c.fill(); } }
+    c.restore();
+    c.fillStyle = deep; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const fit = (text, size, weight, y) => { do c.font = `${weight} ${size}px Quicksand, sans-serif`; while (c.measureText(text).width > w - 52 && --size > 10); c.fillText(text, 26, y); };
+    fit(title, 38, 700, 312); fit(artist, 24, 600, 348);
+  });
+}

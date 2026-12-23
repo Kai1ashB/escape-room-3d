@@ -857,6 +857,7 @@ export function createMap(ctx) {
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> put back` : holding ? `Holding ${HOLDS[holding]}… (keep E held)` : '';
       return { status, holding: holdingText };
     },
+    heldBy: (s, id) => (id === me() ? itemMeshes[heldBy(s.puzzle, id)] : null), // (everybody else's is drawn by placeItem)
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

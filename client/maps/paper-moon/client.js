@@ -98,6 +98,7 @@ export function createMap(ctx) {
     root.add(mesh);
     interactables.push(mesh);
     itemMeshes[id] = mesh;
+    if (/^(letter|diagram|hoot|moon)/.test(id)) mesh.userData.hold = [0.8, 0, 0]; // tipped up, so you see what's on it
   }
   const billboards = [];
   root.traverse((o) => { if (o.userData.billboard) billboards.push(o); });
@@ -784,6 +785,7 @@ export function createMap(ctx) {
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> put back` : '';
       return { status, holding: holdingText };
     },
+    heldBy: (s, id) => (id === me() ? itemMeshes[heldBy(s.puzzle, id)] : null), // (everybody else's is drawn by placeItem)
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

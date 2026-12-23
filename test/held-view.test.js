@@ -19,11 +19,19 @@ test('a held thing copies only what is drawn, centered', () => {
   const src = thing(), { group, big } = copyModel(src);
   assert.equal(big, 1);
   const seen = []; group.updateMatrixWorld(true); group.traverse((o) => { if (o.isMesh) seen.push(o); });
-  assert.equal(seen.length, 1);
+  assert.equal(seen.filter((o) => o.visible).length, 1);
   assert.equal(seen[0].geometry, src.children[0].geometry); // shared, not doubled
-  const mid = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
+  const mid = new THREE.Box3().setFromObject(seen.find((o) => o.visible)).getCenter(new THREE.Vector3());
   assert.ok(mid.length() < 1e-6);
   assert.equal(copyModel(new THREE.Group()), null);
+});
+
+test('a held thing keeps up when its model changes in your hands', () => {
+  const src = thing(), { group, sync } = copyModel(src), copies = [];
+  group.traverse((o) => { if (o.isMesh) copies.push(o); });
+  const ink = new THREE.MeshBasicMaterial(); src.children[0].material = ink; src.children[2].visible = true; sync();
+  assert.equal(copies[0].material, ink);
+  assert.ok(copies.every((o) => o.visible));
 });
 
 test('it shows while carried, follows whoever carries it, and goes when set down', () => {

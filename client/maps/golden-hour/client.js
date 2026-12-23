@@ -7,7 +7,7 @@ import { buildWorld, ROOF } from './world.js';
 import { createBiscuit } from './biscuit.js';
 import { registerSounds } from './sounds.js';
 import { softSolids } from '../../drop.js';
-import { drawSongbookPage, polaroidTexture } from './textures.js';
+import { drawSongbookPage, polaroidTexture, sleeveTexture } from './textures.js';
 import {
   DISCS, PARTS, SPEEDS, ITEMS, RECORDS, NOTES, STORY, CROSSWORD, MUSIC_BOX, DUET_SECONDS,
   recordById, itemName, hintPuzzle,
@@ -85,6 +85,7 @@ export function createMap(ctx) {
     root.add(mesh);
     interactables.push(mesh);
     itemMeshes[id] = mesh;
+    if (id.startsWith('record:')) mesh.userData.hold = [0, Math.PI, 0]; // the side with the title toward you
   }
 
   // ---------- State ----------
@@ -788,6 +789,7 @@ export function createMap(ctx) {
       const holdingText = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> put back` : holding ? 'Holding… (keep E held)' : '';
       return { status, holding: holdingText };
     },
+    heldBy: (s, id) => (id === me() ? itemMeshes[heldBy(s.puzzle, id)] : null), // (everybody else's is drawn by placeItem)
     playerTag: (p) => {
       const held = state && heldBy(state.puzzle, p.id);
       return held ? ` · ${itemName(held)}` : '';
@@ -835,6 +837,8 @@ export function createMap(ctx) {
     } else if (item.record) {
       const i = RECORDS.findIndex((r) => r.id === item.record);
       g.userData.sleeve = s(new THREE.BoxGeometry(0.3, 0.3, 0.01), ['#ff7eb6', '#7cf2d6', '#c9a3ff', '#ffe08a', '#6b8cff', '#ff8c6b'][i % 6], [0, 0.15, 0]);
+      const print = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshStandardMaterial({ map: sleeveTexture(RECORDS[i], i), roughness: 0.6 }));
+      print.position.z = -0.006; print.rotation.y = Math.PI; print.raycast = () => {}; g.userData.sleeve.add(print); // the front of the sleeve
       const disc = s(new THREE.CylinderGeometry(0.145, 0.145, 0.004, 24), '#1d1433', [0, 0.004, 0]);
       disc.userData.vinyl = true;
       s(new THREE.CylinderGeometry(0.05, 0.05, 0.005, 16), '#ffb067', [0, 0.005, 0]);
