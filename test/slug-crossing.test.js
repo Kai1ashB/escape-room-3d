@@ -16,7 +16,7 @@ const good = (r) => { assert.equal(r.ok, true, JSON.stringify(r)); return r; };
 const no = (r, reason) => assert.equal(r.reason, reason);
 
 test('one player can start, and up to eight stand apart on solid ground', () => {
-  assert.deepEqual([info.minPlayers, info.maxPlayers, info.difficulty, info.minutes], [1, 8, 7.5, 70]);
+  assert.deepEqual([info.minPlayers, info.maxPlayers, info.difficulty, info.minutes], [1, 5, 6.5, 45]);
   const { room } = game(3, 8), all = [...room.players.values()].map((q) => q.position);
   assert.ok(room.startedAt);
   all.forEach((a, i) => { assert.ok(Math.abs(a[1] - 1.6 - D.groundAt(a[0], a[2])) < 1e-9); all.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a[0] - b[0], a[2] - b[2]) > 0.85)); });
@@ -33,7 +33,7 @@ test('a whole game, alone, in forty shuffles', () => {
     g.beds.forEach((k, bed) => { at(D.rackAt(g.names[k])); good(go('take-sign', { sign: g.names[k] })); at(D.bedAt(bed)); good(go('plant-sign', { bed })); });
     D.plankAnswers(g.joists, g.piles)[0].forEach((lane, k) => lane.forEach((size) => { at(D.PLANK_PILE); good(go('take-plank', { size })); at([D.WALK.x + D.laneLength(p.lanes[k]), 0, D.WALK.z], D.WALK.y); good(go('lay-plank', { lane: k })); }));
     assert.ok(doorOpen(p), JSON.stringify(p.done));
-    g.loops.forEach((l, i) => { if (!D.LOOPS[l.k].knotted) { at(D.ropeAt(i)); good(go('pull', { loop: i })); } });
+    g.loops.forEach((l, i) => { if (!D.LOOPS[l.k].knotted) { at(D.ropeAt(i)); good(go('mark', { loop: i })); } }); good(go('pull'));
     for (const s of D.slugAnswers(g.gravel)[0]) { at([D.SAUCERS[s][0], 0, D.SAUCERS[s][1]]); good(go('plate', { saucer: s })); }
     at([D.CLEARING.x1 - 1, 0, D.CLEARING.z1]); good(go('breakfast')); assert.ok(p.slug.ms < 20000); wait(p.slug.ms); go('tick');
     assert.ok(stairsOpen(p));
@@ -97,7 +97,11 @@ function determinant(loop) {
 test('ropes: the honest knots are knotted, the tangles come undone, and pulling a knot hangs them all up', () => {
   assert.deepEqual(D.LOOPS.map(determinant), [3, 3, 5, 1, 1, 1]); assert.deepEqual(D.LOOPS.map((l) => l.knotted), [true, true, true, false, false, false]);
   const { room, p, g, at, go, wait } = game(4); skipTo(room, 'terrace'); const free = g.loops.findIndex((l) => !D.LOOPS[l.k].knotted), knot = g.loops.findIndex((l) => D.LOOPS[l.k].knotted);
-  at(D.ropeAt(free)); good(go('pull', { loop: free })); at(D.ropeAt(knot)); no(go('pull', { loop: knot }), 'real-knot'); assert.deepEqual(p.pulled, []); at(D.ropeAt(free)); no(go('pull', { loop: free }), 'jammed'); wait(JAM_MS); good(go('pull', { loop: free }));
+  const free3 = g.loops.map((l, i) => (D.LOOPS[l.k].knotted ? -1 : i)).filter((i) => i >= 0), mark = (i) => { at(D.ropeAt(i)); return go('mark', { loop: i }); };
+  good(mark(free)); no(go('pull'), 'three-ribbons'); good(mark(knot)); good(mark(free3[1])); no(mark(free3[2]), 'no-ribbons');
+  const r = no(go('pull'), 'real-knot'); assert.deepEqual(p.pulled, []); assert.ok(!('loop' in (r ?? {}))); no(go('pull'), 'jammed'); // (it doesn't say which)
+  wait(JAM_MS); no(go('pull'), 'real-knot'); wait(JAM_MS); no(go('pull'), 'jammed'); wait(JAM_MS); // the second wrong answer costs twice as long
+  good(mark(knot)); good(mark(free3[2])); good(go('pull')); assert.ok(p.done.ropes); assert.deepEqual([...p.pulled].sort(), free3);
 });
 
 test('Gerald: nearest first, never over gravel, and a bad breakfast sends him back to bed', () => {
@@ -108,8 +112,8 @@ test('Gerald: nearest first, never over gravel, and a bad breakfast sends him ba
 });
 
 test('nothing opens early, and nonsense is refused', () => {
-  const { at, go } = game(8); at(D.TOP_LOCK, D.DECK_Y); no(go('wheel', { wheel: 0 }), 'not-yet'); no(go('banner'), 'not-yet'); at(D.ropeAt(0)); no(go('pull', { loop: 0 }), 'not-yet'); at(D.CORES); no(go('years', { years: [1950, 1960, 1970] }), 'not-yet');
-  for (const [a, q] of [['arm', { post: 9 }], ['strips', { set: 'x' }], ['take-sign', { sign: -1 }], ['pull', null], ['nope', {}], ['read', { note: 'constructor' }], ['hint', { puzzle: 'tops' }]]) assert.equal(go(a, q).ok, false, a);
+  const { at, go } = game(8); at(D.TOP_LOCK, D.DECK_Y); no(go('wheel', { wheel: 0 }), 'not-yet'); no(go('banner'), 'not-yet'); at(D.ropeAt(0)); no(go('mark', { loop: 0 }), 'not-yet'); no(go('pull'), 'not-yet'); at(D.CORES); no(go('years', { years: [1950, 1960, 1970] }), 'not-yet');
+  for (const [a, q] of [['arm', { post: 9 }], ['strips', { set: 'x' }], ['take-sign', { sign: -1 }], ['mark', null], ['pull', null], ['nope', {}], ['read', { note: 'constructor' }], ['hint', { puzzle: 'tops' }]]) assert.equal(go(a, q).ok, false, a);
 });
 
 test('every hint has three levels, in every stage', () => {

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Look** | Old Growth: a redwood forest on the morning after rain. Trunks wider than a room rise into pale mist; sword ferns, clover, mossy stones, a creek. Signs are brown boards with routed cream letters. The page theme is a redwood board. Characters wear a knit cap and carry a pack with a bedroll. |
-| **Players** | 1 to 8 (best with 3 to 6) |
-| **Difficulty** | **7.5 / 10** |
-| **Time** | about 70 minutes; the school bus comes at noon, and being late only shows on the end card |
+| **Players** | 1 to 5 (best with 2 to 4) |
+| **Difficulty** | **6.5 / 10** |
+| **Time** | about 45 minutes for a team, 60 to 75 alone; the school bus comes at noon, and being late only shows on the end card |
 | **Size** | an outdoor map of about 98 × 68 m with real hills, a rock terrace 2.5 m up, and a canopy walk 13.6 m above the creek |
 | **Status** | Built. |
 
@@ -49,14 +49,15 @@ him a better offer.
 6. **The boardwalk.** Two lanes of twelve meters, posts at uneven distances, exactly enough planks.
    Every plank ends on a post, and never side by side with another joint.
 7. **Knots that aren't.** Six closed loops of rope hold the bottom stairs up. Three are real knots and
-   must stay; the other three only look like it. Follow the overs and unders.
+   must stay; the other three only look like it. Follow the overs and unders, tie a red ribbon on three, and
+   pull them together. It never says which one was wrong, so it can't be guessed loop by loop.
 8. **Gerald's breakfast.** Four mushrooms on ten saucers. He goes to the nearest one, then the nearest
    from there, in straight lines, and never over gravel. The last one has to be at the Inn.
 9. **What only birds see.** Five things by the creek have a mark painted on top. Read them from the
    canopy, in the order the creek passes them, and set the five wheels on the last bridge.
 
-Jobs 3 to 6 can be done in any order, and so can 7 and 8, so a big crew can split up. A wrong answer
-costs about ten seconds and a remark; planks, signs and mushrooms can always be picked up again.
+Jobs 3 to 6 can be done in any order, and so can 7 and 8, so a crew can split up. A wrong answer
+costs ten seconds and a remark (twenty and then thirty, if you keep guessing); planks, signs and mushrooms can always be picked up again.
 Nothing can be lost, and nobody has to wait for anybody else.
 
 ## Ending
@@ -96,6 +97,14 @@ deadline is a cousin of Sixteen Sunrises and Tray Tables Up. What no other map h
 and read from contour lines, layers of tracks, tree rings, laying planks, real and false knots, and a
 slug.
 
+## Why 1 to 5
+
+A model of the work (walking distances from the real map, estimated thinking times) puts one player at
+about 75 minutes, two at 47, three at 35 and four at 33. After that nothing gets faster: with five,
+fewer than half the hands are on a job at any moment, and with eight about a quarter. The four jobs
+east of the creek suit four people, and a fifth can help anywhere, so five is the most. These are
+estimates until real crews have played it.
+
 ## Technical notes
 
 - Look: `forest` (`client/looks/forest.css`, the `forest` character style, font National Park).
@@ -106,6 +115,8 @@ slug.
 - The board, the strips and the forest floor all come from the same `groundAt`, so the map can't lie.
 - Every generated part is checked when it's made: one way to chain the tracks, one place for each core,
   one to four ways to lay the planks, one to three breakfasts, none of them a close call.
+- Trees, boughs, ferns and clover are drawn in patches, so what's behind you or lost in the mist costs
+  nothing.
 - Rails, ropes, brambles and reeds have unseen walls above them, so nobody can jump off the canopy walk
   or into the marsh.
 - `test/slug-crossing.test.js` checks all of that for many games, and that every puzzle can be solved.

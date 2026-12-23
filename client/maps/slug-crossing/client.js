@@ -15,7 +15,7 @@ const REASONS = {
   'hands-full': 'Your hands are full. Q puts that back.', 'someone-else': 'Somebody\'s got that one.', 'empty-handed': 'You aren\'t carrying anything.',
   'strips-wrong': 'Somebody\'s knees would be in for a surprise. At least one strip is on the wrong trail.', 'log-wrong': 'That can\'t be the order: somewhere a later foot is under an earlier one.', 'years-wrong': 'Look again: at least one of those cores doesn\'t match its neighbor.',
   'need-sign': 'You need one of the name signs first. They\'re on the rack.', 'need-plank': 'Fetch a plank from the piles first.', 'no-planks': 'That pile is empty.', taken: 'This lane is finished.', 'too-long': 'Too long: it would stick out past the island.', 'no-post': 'There\'s no post for the far end to rest on. Try another length.', hinge: 'The other lane has a joint on that post already. Two joints side by side make a hinge.',
-  'no-plank-there': 'Nothing to lift here.', 'stood-on': 'Somebody\'s standing on that one.', 'real-knot': 'That one is an honest knot! The swing drops half a meter, and everything gets hung up again.',
+  'no-plank-there': 'Nothing to lift here.', 'stood-on': 'Somebody\'s standing on that one.', 'real-knot': 'The rope creaks and holds: at least one of those three is an honest knot.', 'no-ribbons': 'All three ribbons are tied on. Take one off another loop first.', 'three-ribbons': 'Three ribbons first, then pull.',
   walking: 'Shh. Gerald is on his way.', 'no-mushrooms': 'Four mushrooms is all he eats. Take one back first.', 'four-mushrooms': 'Gerald likes four mushrooms for breakfast. Not three.', 'marks-wrong': 'The gate stays shut. Not those marks, or not in that order.', 'no-hint': 'Juniper has nothing more to say about that one.', 'unknown-action': '', 'unknown-player': '',
 };
 const SLUG_SAYS = { gravel: 'Gerald touches the gravel, pulls in his eye stalks, and goes all the way home. Try another breakfast.', lost: 'Gerald falls asleep, happy, in the wrong place. After a while he wanders back to the gap.', hungry: 'Gerald is still hungry, and goes home.' };
@@ -23,7 +23,7 @@ const CORE_NAME = ['Core 1', 'Core 2', 'Core 3'];
 
 export function createMap(ctx) {
   registerSounds(audio);
-  const { root, interactables, m, bounds, MIST } = buildWorld();
+  const { root, interactables, m, bounds, MIST, MIST_END } = buildWorld();
 
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, toldLate = false, t = 0, lastTick = 0, wonAt = null, bookPage = 0, eaten = 0;
@@ -86,7 +86,7 @@ export function createMap(ctx) {
       if (o.userData.tube) { o.userData.tube.geometry.dispose(); o.userData.tube.geometry = geo; } else { const tube = new THREE.Mesh(geo, ropeMat); tube.castShadow = tube.receiveShadow = true; tube.raycast = () => {}; o.add(tube); o.userData.tube = tube; }
       o.userData.low = Math.max(...pts.map((v) => v.y)); o.userData.line.position.y = o.userData.low + 0.55; o.userData.line.scale.y = 1.4;
     }));
-    m.loops.forEach((o, i) => { const gone = p.pulled.includes(i); o.userData.gone = gone; if (snap) o.userData.k = gone ? 1 : 0; });
+    m.loops.forEach((o, i) => { const gone = p.pulled.includes(i); o.userData.gone = gone; o.userData.ribbon.visible = p.marked.includes(i); if (snap) o.userData.k = gone ? 1 : 0; });
     m.down = p.done.ropes; if (snap || m.drop === undefined) m.drop = p.done.ropes ? 1 : 0;
     for (const h of m.hoist) for (const c of [h.c, ...h.rails]) setSolid(c, p.done.ropes);
     // Gerald's breakfast
@@ -143,9 +143,10 @@ export function createMap(ctx) {
   const motes = m.motes.geometry.attributes.position, home = motes.array.slice(), gerald = { x: D.GERALD[0], z: D.GERALD[1], turn: 0 };
   function update(dt, s) {
     t += dt;
+    const cam = eye(); for (const q of m.patches) { const d = Math.hypot(q.x - cam.x, q.z - cam.z); q.o.visible = d >= q.from && d < q.reach; }
     const p = s?.puzzle;
     if (!p) return;
-    const now = hostNow(), cam = eye();
+    const now = hostNow();
     // the sun keeps its shadows where I am; moving in steps, so their edges hold still
     const sx = Math.round(cam.x / 2) * 2, sz = Math.round(cam.z / 2) * 2, sy = D.groundAt(sx, sz) + (cam.y > 9 ? 4 : 0);
     m.sun.target.position.set(sx, sy, sz); m.sun.position.set(sx, sy, sz).addScaledVector(sunDir, 48);
@@ -228,7 +229,7 @@ export function createMap(ctx) {
       case 'lane': { if (p.done.planks) return ''; const lane = p.lanes[u.lane], end = D.laneLength(lane), side = u.lane ? 'Right' : 'Left'; return got?.plank ? (end < D.WALK.len ? `E · Lay the ${got.plank} m plank · ${side} lane, ${end} m so far` : 'This lane is finished') : got ? '' : `${side} lane: ${end} of ${D.WALK.len} m${lane.length ? ` · Q lift the last plank (${lane[lane.length - 1]} m)` : ' · bring a plank'}`; }
       case 'beaver': return 'E · Say hello';
       case 'door': return doorOpen(p) ? '' : `The way through: ${jobsDone(p)} of 4 brass tags`;
-      case 'loop': return p.done.ropes ? 'Honest knots stay' : p.pulled.includes(u.loop) ? 'This one ran free' : `E · Loop ${u.loop + 1}, up close${wait('ropes')}`;
+      case 'loop': return p.done.ropes ? 'Honest knots stay' : `E · Loop ${u.loop + 1}, up close · ${p.marked.includes(u.loop) ? 'ribbon on, ' : ''}${p.marked.length} of 3 ribbons tied${wait('ropes')}`;
       case 'saucer': return p.done.slug ? '' : slugBusy(p, hostNow()) ? 'Shh. He\'s eating.' : p.plates.includes(u.saucer) ? `E · Take the mushroom off saucer ${u.saucer + 1}` : `E · Put a mushroom on saucer ${u.saucer + 1} (${4 - p.plates.length} left)`;
       case 'bell': return p.done.slug ? 'The breakfast bell' : slugBusy(p, hostNow()) ? 'He heard you' : p.plates.length < 4 ? `The breakfast bell · ${p.plates.length} of 4 mushrooms out` : 'E · Ring for breakfast';
       case 'gerald': return 'E · Pat Gerald, gently';
@@ -262,7 +263,7 @@ export function createMap(ctx) {
       case 'pile': return p.done.planks ? null : act('take-plank', { size: u.size });
       case 'lane': return p.done.planks || !hand(p)?.plank ? null : act('lay-plank', { lane: u.lane });
       case 'beaver': return say(['The beaver looks at the boardwalk, then at you. He nods, like a boss.', 'The beaver offers you a stick. It\'s a very good stick.', 'Slap, goes the tail. That means hello. Probably.'][Math.floor(t) % 3], 4500);
-      case 'loop': return p.done.ropes || p.pulled.includes(u.loop) ? null : openLoop(u.loop);
+      case 'loop': return p.done.ropes ? null : openLoop(u.loop);
       case 'saucer': return p.done.slug ? null : act('plate', { saucer: u.saucer });
       case 'bell': return p.done.slug ? play('sc-bell', m.bell) : act('breakfast');
       case 'gerald': return act('pat');
@@ -282,7 +283,8 @@ export function createMap(ctx) {
       case 'plant-sign': play('sc-wood', D.bedAt(payload.bed), { volume: 0.8 }); if (mine && r.full) say('Seven signs, seven beds, but somebody has the wrong name.', 5000); break;
       case 'lay-plank': case 'lift-plank': play('sc-wood', [D.WALK.x, 2.2, D.WALK.z], { volume: 1 }); break;
       case 'put-back': if (mine) play('sc-wood', null, { volume: 0.3 }); break;
-      case 'pull': play('sc-rope', D.ropeAt(payload.loop), { volume: 1 }); if (!r.job) say(`Loop ${payload.loop + 1} shakes itself out into one long, straight, innocent piece of rope.`, 5000); break;
+      case 'mark': play('sc-rope', D.ropeAt(payload.loop), { volume: 0.4 }); break;
+      case 'pull': play('sc-rope', D.ropeAt(2), { volume: 1 }); break;
       case 'plate': play('sc-plop', [D.SAUCERS[payload.saucer][0], 4.8, D.SAUCERS[payload.saucer][1]], { volume: 0.8 }); break;
       case 'wheel': play('sc-click', D.TOP_LOCK, { volume: 0.7 }); break;
       case 'read': if (r.fresh) { play('sc-page', null, { volume: 0.4 }); if (mine) say('Copied into the field book (B) for everybody.', 3000); } break;
@@ -347,7 +349,7 @@ export function createMap(ctx) {
     const order = Array.from({ length: n / 3 }, (_, i) => i * 3).sort((a, b) => pts[a][2] - pts[b][2]), levels = 14; for (let q = 0; q < levels; q++) { const part = order.slice((q * order.length) / levels, ((q + 1) * order.length) / levels); for (const i of part) { c.lineCap = 'butt'; seg(i, w * 0.074, 'rgba(38,22,10,0.9)'); } c.lineCap = 'round'; for (const i of part) seg(i, w * 0.056, '#e2c98f'); for (const i of part) { const [a, b] = at(pts[i]), [a2, b2] = at(pts[(i + 3) % n]), g = Math.atan2(b2 - b, a2 - a) + 0.8, r = w * 0.024; c.strokeStyle = '#a98548'; c.lineWidth = w * 0.006; c.beginPath(); c.moveTo(a - Math.cos(g) * r, b - Math.sin(g) * r); c.lineTo(a + Math.cos(g) * r, b + Math.sin(g) * r); c.stroke(); } }
   }
   function openLoop(i) {
-    open(`Loop ${i + 1}`, (b) => { const l = P().game.loops[i]; b.append(canvas(700, 700, (c, w, ht) => drawLoop(c, w, ht, l), 56), small('Follow it round. Is it honestly knotted, or does it only look that way?'), h('div', { class: 'sc-row' }, btn('Leave it alone', () => ctx.closePanel()), btn(`Pull loop ${i + 1}`, () => act('pull', { loop: i }).then((r) => { if (r?.ok || r?.reason === 'real-knot') ctx.closePanel(); }), 'primary'))); }, { shut: (p) => p.done.ropes || p.pulled.includes(i) });
+    open(`Loop ${i + 1}`, (b) => { const l = P().game.loops[i], on = P().marked.includes(i), n = P().marked.length; b.append(canvas(700, 700, (c, w, ht) => drawLoop(c, w, ht, l), 46), small('Follow it round. Is it honestly knotted, or does it only look that way?'), h('div', { class: 'sc-row' }, btn(on ? 'Take the ribbon off' : 'Tie a ribbon on it', () => act('mark', { loop: i }), n < 3 ? 'primary' : ''), n === 3 ? btn('Pull all three', () => act('pull').then((r) => { if (r?.reason === 'real-knot') ctx.closePanel(); }), 'primary') : null), small(n ? `Ribbons on: ${[...P().marked].sort().map((v) => `loop ${v + 1}`).join(', ')}.` : 'Three ribbons for the three that only look knotted.')); }, { shut: (p) => p.done.ropes, watch: (p) => p.marked });
   }
   function openBook() {
     play('sc-page', null, { volume: 0.4 });
@@ -387,7 +389,7 @@ export function createMap(ctx) {
   return {
     root,
     background: MIST,
-    fog: new THREE.Fog(MIST, 15, 74),
+    fog: new THREE.Fog(MIST, 15, MIST_END),
     bounds,
     interactables,
     groundAt: D.groundAt,

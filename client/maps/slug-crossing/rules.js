@@ -8,9 +8,10 @@
 //   board   per trail, the strip hung under it · posts: per post, the direction of its three arms
 //   log, years, beds, lanes, pulled, plates, slug, wheels: each job's own progress
 //   hands   what each player carries: { sign } or { plank }
+//   marked  the loops with a ribbon on: three of them are pulled together, so no loop can be tried on its own
 //   jam     per job: nobody can guess again until then
 import {
-  shuffleGame, groundAt, SPAWN, KIOSK, POSTS, dirTo, REGISTER, CORES, YEARS, bedAt, rackAt, PLANK_PILE, PLANK_SIZES, WALK, laneLength, jointsOf, ropeAt, LOOPS,
+  shuffleGame, groundAt, SPAWN, KIOSK, POSTS, dirTo, REGISTER, CORES, YEARS, bedAt, rackAt, PLANK_PILE, PLANK_SIZES, WALK, laneLength, jointsOf, ropeAt, ROPE_RACK, LOOPS,
   SAUCERS, slugWalk, pathLength, SLUG_SPEED, TOP_LOCK, BANNER_ROPE, MARKS, NOTES, HINTS, GERALD, DECK_Y, CLEARING, plankAnswers, slugAnswers,
 } from './data.js';
 
@@ -18,15 +19,15 @@ export const info = Object.freeze({
   id: 'slug-crossing',
   title: 'Slug Crossing',
   look: 'forest',
-  difficulty: 7.5,
+  difficulty: 6.5,
   minPlayers: 1,
-  maxPlayers: 8,
-  minutes: 70,
+  maxPlayers: 5,
+  minutes: 45,
   blurb: 'April 1983, a redwood forest on the morning after a storm. The trail opens at noon, forty second graders are on the bus, and the wind has spun the signposts, floated off the boardwalk and scrambled every name in the fern glen. Read the hills, the mud, the tree rings and the ropes, buy a banana slug the right breakfast, and climb to the canopy walk to unroll the banner. Friendly, never scary, and fine to play on your own.',
 });
 
 export const HOLD_TARGETS = [];
-export const JAM_MS = 10000;
+export const JAM_MS = 10000; // after a wrong answer; twice that after the second for the same job, three times from the third on
 export const JOB_IDS = ['board', 'posts', 'tracks', 'rings', 'plants', 'planks', 'ropes', 'slug', 'tops'];
 
 export function createPuzzle(rand = Math.random) {
@@ -39,7 +40,7 @@ export function createPuzzle(rand = Math.random) {
     log: null, years: null,
     beds: Array(7).fill(null),
     lanes: [[], []],
-    pulled: [],
+    marked: [], pulled: [], wrongs: {},
     plates: [],
     slug: null, // { path, at, ms, ok, why } while he walks
     wheels: [0, 0, 0, 0, 0],
@@ -98,7 +99,7 @@ function doAct(room, id, action, payload, now) {
   const pos = me.position, hand = p.hands[id];
   const finish = (k, extra) => { p.done[k] = true; return { ok: true, job: k, ...extra }; };
   const jammed = (k) => (now < (p.jam[k] ?? 0) ? fail('jammed', { left: Math.ceil((p.jam[k] - now) / 1000) }) : null);
-  const wrong = (k, reason, what) => { p.jam[k] = now + JAM_MS; slip(p, what); return fail(reason, { changed: true }); };
+  const wrong = (k, reason, what) => { p.wrongs[k] = (p.wrongs[k] ?? 0) + 1; p.jam[k] = now + JAM_MS * Math.min(3, p.wrongs[k]); slip(p, what); return fail(reason, { changed: true }); };
   const grove = (k) => (p.done[k] ? fail('already-done') : bridgeOpen(p) ? null : fail('not-yet'));
   const terrace = (k) => (p.done[k] ? fail('already-done') : doorOpen(p) ? null : fail('not-yet'));
   switch (action) {
@@ -213,16 +214,24 @@ function doAct(room, id, action, payload, now) {
     }
 
     // ----- The rope loops -----
-    case 'pull': {
+    case 'mark': { // tie a ribbon on a loop, or take it off
       const i = whole(payload.loop, 6);
       if (i < 0) return fail('bad');
       if (terrace('ropes')) return terrace('ropes');
-      if (jammed('ropes')) return jammed('ropes');
-      if (p.pulled.includes(i)) return fail('bad');
       if (!near(pos, ropeAt(i))) return fail('too-far');
-      if (LOOPS[g.loops[i].k].knotted) { p.pulled = []; return wrong('ropes', 'real-knot', 'honest knots pulled'); }
-      p.pulled.push(i);
-      return p.pulled.length === 3 ? finish('ropes', { pulled: i }) : { ok: true, pulled: i };
+      if (p.marked.includes(i)) { p.marked = p.marked.filter((v) => v !== i); return { ok: true, off: true }; }
+      if (p.marked.length >= 3) return fail('no-ribbons');
+      p.marked.push(i);
+      return { ok: true };
+    }
+    case 'pull': { // all three at once, and it never says which one was wrong
+      if (terrace('ropes')) return terrace('ropes');
+      if (!near(pos, ROPE_RACK.at, 5.5)) return fail('too-far');
+      if (p.marked.length < 3) return fail('three-ribbons');
+      if (jammed('ropes')) return jammed('ropes');
+      if (p.marked.some((i) => LOOPS[g.loops[i].k].knotted)) return wrong('ropes', 'real-knot', 'honest knots pulled');
+      p.pulled = [...p.marked];
+      return finish('ropes');
     }
 
     // ----- Gerald -----
@@ -303,7 +312,7 @@ export function skipTo(room, stage, now = Date.now()) {
   if (n < 0) return false;
   if (n >= 1) { p.done.board = p.done.posts = true; p.board = [0, 1, 2, 3].map((i) => g.strips.indexOf(i)); p.posts = g.posts.map((arms, i) => arms.map((a) => dirTo(i, a.spot).dir)); }
   if (n >= 2) { for (const k of ['tracks', 'rings', 'plants', 'planks']) p.done[k] = true; p.log = g.mud.lines.map((l) => l.who); p.years = g.cores.map((c) => c[1]); p.beds = g.beds.map((k) => g.names[k]); p.lanes = plankAnswers(g.joists, g.piles)[0]; p.hands = {}; }
-  if (n >= 3) { p.done.ropes = p.done.slug = true; p.slug = null; p.pulled = g.loops.map((l, i) => (LOOPS[l.k].knotted ? -1 : i)).filter((i) => i >= 0); p.plates = slugAnswers(g.gravel)[0]; }
+  if (n >= 3) { p.done.ropes = p.done.slug = true; p.slug = null; p.pulled = g.loops.map((l, i) => (LOOPS[l.k].knotted ? -1 : i)).filter((i) => i >= 0); p.marked = [...p.pulled]; p.plates = slugAnswers(g.gravel)[0]; }
   if (n >= 4) { p.done.tops = true; p.wheels = g.tops.map((k) => MARKS.indexOf(k)); }
   if (n >= 5) { p.won = true; room.escapedAt = now; }
   return true;

@@ -118,7 +118,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
      crates in three dimensions, walk a wire over a truss outside, and catch a capsule with the arm:
      the lady who designed it all thirty years ago is finally coming to see it. Friendly, never scary.
      Drawn in the Quiet Orbit look.
-   - **Slug Crossing** (1 to 8 players, difficulty 7.5/10, about 70 minutes): the morning after a storm
+   - **Slug Crossing** (1 to 5 players, difficulty 6.5/10, about 45 minutes): the morning after a storm
      in a redwood forest, April 1983. The trail opens at noon, and a bus with forty second graders is
      on its way. Read the hills off a map, turn the signposts back, find out who walked through the
      mud first, date three trees, give seven plants their names, lay a boardwalk, and set out breakfast
