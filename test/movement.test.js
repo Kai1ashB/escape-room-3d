@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MOVE, STAND_EYE, CROUCH_EYE, createBody, stepBody, requestJump, roomColliders, eyeHeight,
+  MOVE, STAND_EYE, CROUCH_EYE, createBody, stepBody, nudge, requestJump, roomColliders, eyeHeight,
 } from '../client/movement.js';
 import { createRoom, addPlayer, movePlayer } from '../client/rooms.js';
 import { RoomHost } from '../client/room-host.js';
@@ -301,4 +301,21 @@ test('rolling ground: a wall still stops you, and a deck over a slope can be sto
   const deck = { min: [-3, 2.8, -1], max: [0, 3, 1] }, b2 = createBody([-1, 3.4, 0]);
   for (let i = 0; i < 60; i++) stepBody(b2, { groundAt }, 1 / 60, [deck]);
   assert.ok(Math.abs(b2.pos[1] - 3) < 0.01);
+});
+
+test('things that move push you aside, never through a wall, and you can\'t run through them', () => {
+  const truck = [{ x: 0, z: 0, r: 0.9, y1: 1.4 }];
+  const body = createBody([-3, 0, 0.05]);
+  let deepest = 9;
+  for (let i = 0; i < 120; i++) {
+    stepBody(body, { move: [1, 0], sprint: true }, 1 / 60, room);
+    nudge(body, truck, 1 / 60, room);
+    deepest = Math.min(deepest, Math.hypot(body.pos[0], body.pos[2]));
+  }
+  assert.ok(deepest > 1.1, `got as close as ${deepest}`);
+  const by = createBody([-0.4, 0, 0]), wall = [...room, { min: [-1.2, 0, -5], max: [-0.8, 3, 5] }];
+  for (let i = 0; i < 60; i++) nudge(by, truck, 1 / 60, wall);
+  assert.ok(by.pos[0] >= -0.51, 'stays on this side of the wall');
+  const up = createBody([0.2, 1.4, 0]);
+  assert.equal(nudge(up, truck, 1 / 60, room), false, 'standing on top is left alone');
 });

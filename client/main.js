@@ -115,6 +115,7 @@ import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
 import { isCrouching, teleport, launch, velocity, grounded, poseOther } from './movement-browser.js';
 import { view, createThirdPerson } from './third-person.js';
+import { createHeldViews } from './held-view.js';
 import { createFlashlights } from './flashlights.js';
 import './voice.js';
 
@@ -1205,6 +1206,22 @@ function syncView() {
 for (const b of document.querySelectorAll('#view-mode button')) b.addEventListener('click', () => { view.set(b.dataset.view); syncView(); });
 syncView();
 
+// ---------- What everyone's carrying (held-view.js) ----------
+const heldViews = createHeldViews(scene);
+on('map-changed', () => heldViews.clear());
+function updateHeld(dt) {
+  if (!map?.heldBy || !session || !roomState) return heldViews.clear();
+  const list = [];
+  for (const p of roomState.players ?? []) {
+    const mine = p.id === session.selfId, o = mine ? myself : others.get(p.id), src = map.heldBy(roomState, p.id, mine && !myself);
+    if (!src) continue;
+    if (mine && !myself) list.push({ id: p.id, src, camera });
+    else if (mine) { if (o.mesh.visible) list.push({ id: p.id, src, eye: camera.position, yaw: controls.yaw }); }
+    else if (o) list.push({ id: p.id, src, eye: o.mesh.position.clone().setY(o.mesh.position.y + (o.eyeY ?? 0) - (o.target.y ?? 0)), yaw: o.yaw ?? 0 });
+  }
+  heldViews.update(dt, list);
+}
+
 // ---------- Main loop ----------
 const clock = new THREE.Clock();
 let sendTimer = 0;
@@ -1250,6 +1267,7 @@ renderer.setAnimationLoop(() => {
 
   if (thirdOn()) thirdPerson.update(dt, map.root);
   syncSelf(dt);
+  updateHeld(dt);
   if (myself) thirdPerson.begin();
   if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
   thirdPerson.end();

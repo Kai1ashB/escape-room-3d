@@ -18,7 +18,7 @@
 // - Closing or reloading the tab asks for confirmation.
 import * as THREE from 'three';
 import { on, emit } from './events.js';
-import { createBody, stepBody, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
+import { createBody, stepBody, nudge, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
 import { setCeilingRoot, ceilingAbove } from './ceiling.js';
 import './movement.css';
 
@@ -199,6 +199,9 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
       sprint: has('ShiftLeft', 'ShiftRight'),
       crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),
     }, dt, float ? colliders : solid);
+    // Whoever and whatever moves about (map.movers) shoulders you aside instead of passing through you
+    const moving = map?.movers?.();
+    if (moving?.length) nudge(body, moving, dt, colliders);
     for (const { type, ...detail } of events) emit(type, detail);
 
     cam.position.set(body.pos[0], body.pos[1] + eyeHeight(body), body.pos[2]);

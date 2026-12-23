@@ -18,6 +18,9 @@
 //   playerTag(p)             extra text after a name in the player list
 //   floatAt([x, y, z] feet)   true where there's no gravity: you swim where you look (movement-browser.js)
 //   groundAt(x, z)            the height of rolling ground, where a map has hills (movement.js)
+//   heldBy(s, id, inView)    the model of what that player's carrying, or null: it's drawn in their hands (held-view.js).
+//                             inView: it's you, looking out of your own eyes
+//   movers()                  things that move on their own, [{ x, z, r, y0?, y1? }]: they push you aside (movement.js)
 //   help                     the help-bar line, if the map has extra keys
 //   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest' or 'sweater'
 //   dispose()

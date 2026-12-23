@@ -263,6 +263,24 @@ export function stepBody(body, input, dt, colliders) {
   return events;
 }
 
+// Things that move on their own (a truck driving out, somebody pacing) can't be boxes in the way: they'd
+// trap whoever they reach. Instead they shoulder you aside. movers: [{ x, z, r, y0?, y1? }], round and
+// upright, y0 to y1 tall. Call it after stepBody; walls still stop you, so nobody is pushed through one.
+export function nudge(body, movers, dt, colliders) {
+  let any = false;
+  for (const { x, z, r, y0 = 0, y1 = 1.8 } of movers) {
+    if (body.pos[1] > y1 - 0.05 || body.pos[1] + body.height < y0) continue;
+    const dx = body.pos[0] - x, dz = body.pos[2] - z, d = Math.hypot(dx, dz), gap = r + MOVE.radius * 0.9 - d;
+    if (gap <= 0) continue;
+    const step = Math.min(gap, 9 * dt); // quicker than a sprint, so you can't run through them
+    const [ux, uz] = d > 1e-3 ? [dx / d, dz / d] : [1, 0];
+    moveAxis(body, 0, ux * step, colliders);
+    moveAxis(body, 2, uz * step, colliders);
+    any = true;
+  }
+  return any;
+}
+
 // Weightless: no floor, no jump, no footsteps. The body stays upright and slides along what it hits.
 function floatBody(body, { wish = [0, 0, 0], sprint }, dt, colliders) {
   body.height = Math.max(body.height, Math.min(MOVE.standHeight, headroomAt(body, colliders)));
