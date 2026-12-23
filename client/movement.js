@@ -292,6 +292,39 @@ function floatBody(body, { wish = [0, 0, 0], sprint }, dt, colliders) {
   for (let i = 0; i < 3; i++) body.vel[i] = approach(body.vel[i], wish[i] * k * speed, MOVE.floatAccel, dt);
   const delta = body.vel.map((v) => v * dt);
   const steps = Math.min(20, Math.max(1, Math.ceil(Math.max(...delta.map(Math.abs)) / MAX_SUBSTEP)));
-  for (let s = 0; s < steps; s++) for (const i of [0, 2, 1]) if (delta[i] && moveAxis(body, i, delta[i] / steps, colliders)) { body.vel[i] = 0; delta[i] = 0; }
+  let bumped = -1;
+  for (let s = 0; s < steps; s++) for (const i of [0, 2, 1]) if (delta[i] && moveAxis(body, i, delta[i] / steps, colliders)) { body.vel[i] = 0; if (bumped < 0 || Math.abs(wish[i]) > Math.abs(wish[bumped])) bumped = i; delta[i] = 0; }
+  if (bumped >= 0 && Math.abs(wish[bumped]) * k > 0.35) slipPast(body, bumped, Math.sign(wish[bumped]), speed * 0.6 * dt, dt, colliders);
+  else if (body.slip && (body.slip.t += dt) > 0.4) body.slip = null;
   return [];
+}
+
+// Weightless and up against something slim (a truss bar, a door's edge): slide off to the nearer
+// side of it instead of stopping dead. The side is kept until you're past, so it never dithers;
+// a wall is too wide to slip past, and whatever else is in the way still stops you.
+const SLIP = 1.05; // meters: the farthest you slide to get clear
+function slipPast(body, axis, dir, step, dt, colliders) {
+  const at = (a, da, b = 0, db = 0) => { const p = [...body.pos]; p[a] += da; p[b] += db; return bodyBox(p, body.height); };
+  const box = at(axis, dir * 0.05), hits = colliders.filter((c) => overlaps(box, c));
+  // the ways round one thing: [{ axis, s: which side, need: how far }]
+  const round = (c) => {
+    const out = [];
+    for (const j of [0, 1, 2]) if (j !== axis) for (const s of [1, -1]) {
+      const need = s > 0 ? c.max[j] - box.min[j] : box.max[j] - c.min[j];
+      if (need <= SLIP) out.push({ axis: j, s, need });
+    }
+    return out;
+  };
+  // (only where it leads on: what's behind mustn't be a wall. Bars that cross are taken one by one)
+  const ways = hits.flatMap(round).filter((w) => {
+    const next = at(axis, dir * 0.5, w.axis, w.s * (w.need + 0.005));
+    return colliders.every((c) => !overlaps(next, c) || round(c).length);
+  });
+  ways.sort((a, b) => a.need - b.need);
+  const was = body.slip, kept = was && ways.find((w) => w.axis === was.axis && w.s === was.s);
+  for (const w of kept ? [kept, ...ways.filter((x) => x !== kept)] : ways) {
+    const from = body.pos[w.axis];
+    moveAxis(body, w.axis, w.s * Math.min(step, w.need + 0.005), colliders);
+    if (Math.abs(body.pos[w.axis] - from) > 1e-4) { body.slip = { axis: w.axis, s: w.s, t: 0 }; return; }
+  }
 }

@@ -319,3 +319,15 @@ test('things that move push you aside, never through a wall, and you can\'t run 
   const up = createBody([0.2, 1.4, 0]);
   assert.equal(nudge(up, truck, 1 / 60, room), false, 'standing on top is left alone');
 });
+
+test('weightless, you slide round a slim bar instead of stopping dead, but not through a wall', () => {
+  const go = (colliders, x = 0, wish = [0, 0, 1]) => { const b = createBody([x, 0, -2]); run(b, { float: true, wish }, 3, colliders); return b.pos; };
+  const post = box([-0.08, -3, -0.08], [0.08, 5, 0.08]), beam = box([-5, 0.8, -0.08], [5, 0.96, 0.08]);
+  for (const x of [0, 0.2, -0.3]) assert.ok(go([post], x)[2] > 3, `past the post from ${x}`);
+  assert.ok(go([beam])[2] > 3); // under it or over it
+  assert.ok(go([post, beam])[2] > 3); // a joint
+  assert.ok(go([post, box([0.08, -3, -1], [0.3, 5, 0.5])], 0.02)[2] > 3); // one side's shut: the other way round
+  const wall = box([-5, -5, 0], [5, 5, 0.2]), at = go([wall]);
+  assert.ok(at[2] < -0.29 && Math.abs(at[0]) < 1e-6 && Math.abs(at[1]) < 1e-6);
+  assert.ok(go([post, wall])[2] < 0);
+});
