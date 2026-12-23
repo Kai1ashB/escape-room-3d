@@ -468,7 +468,7 @@ export function createMap(ctx) {
     // The bounce: jump off the pillow and it throws you up (to the windowsill)
     {
       const c = camera.position, f = feet();
-      if (c.x > PILLOW.x0 && c.x < PILLOW.x1 && c.z > PILLOW.z0 && c.z < PILLOW.z1 && f > BED.top - 0.2 && f < BED.top + 0.8 && (ctx.velocity?.()[1] ?? 0) > 3 && t - bouncedAt > 0.5) {
+      if (c.x > PILLOW.x0 && c.x < PILLOW.x1 && c.z > PILLOW.z0 && c.z < PILLOW.z1 && f > BED.top - 0.2 && f < BED.top + 1.25 && (ctx.velocity?.()[1] ?? 0) > 3 && t - bouncedAt > 0.5) {
         bouncedAt = t;
         ctx.launch?.(BOUNCE);
         play('sh-boing', m.pillow, { volume: 0.9 });

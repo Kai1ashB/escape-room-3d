@@ -361,7 +361,7 @@ export function buildWorld() {
     mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.08, 32), '#ff6f96', [0, 0.04, 0], [0, 0, 0], m.drum);
     touch(m.zoetrope.children[0], 'zoetrope');
     blocker([-14.2, D.top, -13.2], [-12.6, D.top + 1.5, -11.6]);
-    hitBox([-14.5, D.top, -13.5], [-12.3, D.top + 1.8, -11.3], 'zoetrope');
+    hitBox([-14.05, D.top, -13.05], [-12.75, D.top + 1.7, -11.75], 'zoetrope'); // no wider than the drum, or it hides Pip
     // the loose frames, in a row on the mat (decoration: the panel uses them)
     FRAMES.forEach((f, i) => {
       sheet(0.5, 0.42, [-13.2 + (i % 4) * 0.56, D.top + 0.06 + i * 0.001, -10.8 + Math.floor(i / 4) * 0.5], [-Math.PI / 2, 0, (i % 3 - 1) * 0.15], (g, w, h) => drawFrame(g, w, h, f), { ppm: 300 });
