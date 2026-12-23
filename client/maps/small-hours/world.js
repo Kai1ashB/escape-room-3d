@@ -389,7 +389,7 @@ export function buildWorld() {
     for (let i = 0; i < 7; i++) mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), ['#ff6f96', '#ffd25e', '#77d9ac', '#7cc4ff'][i % 4], [px - 0.3 + Math.cos(i) * 0.22, D.top + 0.7, pz + 1.4 + Math.sin(i) * 0.22], [Math.cos(i) * 0.15, 0, Math.sin(i) * 0.15]);
     blocker([px - 0.75, D.top, pz + 0.95], [px + 0.15, D.top + 1.2, pz + 1.85]);
     hitBox([px - 0.8, D.top, pz + 0.9], [px + 0.2, D.top + 1.4, pz + 1.9], 'sugar');
-    for (let i = 0; i < 3; i++) anchor(`lump-${i + 1}`, [-13.3, D.top + 0.05, -7.6 + i * 0.9]);
+    [[-13.22, -7.68], [-14.16, -7.72], [-13.3, -5.5]].forEach(([x, z], i) => anchor(`lump-${i + 1}`, [x, D.top + 0.05, z])); // (clear of the press's tray, so each can be aimed at)
 
     // Juno's sketchbook, open: the Night Mail and her clay people
     sheet(2.2, 1.5, [-13.3, D.top + 0.08, -9.3], [-Math.PI / 2, 0, -0.08], (g, w, h) => {

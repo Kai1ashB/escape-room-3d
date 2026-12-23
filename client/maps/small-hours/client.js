@@ -82,6 +82,7 @@ export function createMap(ctx) {
     root.add(mesh);
     interactables.push(mesh);
     itemMeshes[id] = mesh;
+    if (['gull', 'horse', 'dresser'].includes(id)) mesh.userData.hold = [0, 2.7, 0]; // (they face away from you otherwise)
   }
   // the dolls'-house furniture is solid where it stands
   const pieceSolids = PIECES.map((id) => {
@@ -994,6 +995,8 @@ export function createMap(ctx) {
     background: '#2d2f6b',
     bounds: [],
     interactables,
+    // the toy train shoulders you off the track while it runs
+    movers: () => (trainStill ? [] : [[m.engine, 0.52, 0.62, 2.5], [m.wagon, 0.36, 0.55, 1.22]].flatMap(([g, d, r, y1]) => [-d, d].map((k) => ({ x: g.position.x + Math.cos(g.rotation.y) * k, z: g.position.z - Math.sin(g.rotation.y) * k, r, y1 })))),
     named: { lamp: m.cordBead },
     lobbyView: { position: [1.5, 9.5, 7.5], lookAt: [-8, 4.5, -8] },
     help: 'WASD move · Shift sprint · Space jump (bounce on the pillow!) · C crouch · E use · R look at what you carry · Q set it down · H ask Pip · Enter chat · Esc menu',
@@ -1022,6 +1025,7 @@ export function createMap(ctx) {
       const holding = held ? `Carrying <b>${escape(itemName(held))}</b> · <kbd>R</kbd> look · <kbd>Q</kbd> set down` : '';
       return { status, holding };
     },
+    heldBy: (s, id, inView) => (inView || id === me() ? itemMeshes[heldBy(s.puzzle, id)] : null), // (everybody else's is drawn by placeItem)
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';
