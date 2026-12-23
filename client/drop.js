@@ -17,7 +17,8 @@ function flagged(o, flag) { for (let q = o; q; q = q.parent) if (q.userData[flag
 
 // map: { root, interactables }. half: about half the thing's width. avoid: other loose things.
 // Anything that moves later (an elevator, a cart) is marked userData.noDrop: nothing rests on it.
-export function dropSpot({ map, camera, half = 0.14, avoid = [] }) {
+// allowed(x, y, z): a map's own say (nothing on the railway line).
+export function dropSpot({ map, camera, half = 0.14, avoid = [], allowed = null }) {
   const feet = feetAt() ?? [camera.position.x, camera.position.y - 1.6, camera.position.z];
   const eye = camera.position.clone();
   const look = new THREE.Vector3(); camera.getWorldDirection(look);
@@ -65,6 +66,7 @@ export function dropSpot({ map, camera, half = 0.14, avoid = [] }) {
     const w = half * 0.8;
     for (const c of solids) if (x + w > c.min[0] && x - w < c.max[0] && z + w > c.min[2] && z - w < c.max[2] && y + 0.25 > c.min[1] && y + 0.04 < c.max[1]) return null;
     for (const o of others) if (Math.hypot(o.x - x, o.z - z) < half * 2.2 && Math.abs(o.y - y) < 0.6) return null;
+    if (allowed && !allowed(x, y, z)) return null;
     // the crosshair reaches it
     const to = new THREE.Vector3(x, y + 0.06, z).sub(eye), far = to.length();
     if (far > 2.4) return null;

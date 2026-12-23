@@ -42,7 +42,7 @@ export const HOLD_TARGETS = [];
 // Places that hold one thing each
 const SINGLE = new Set(['press', 'engine', 'perch', ...SPOT_IDS]);
 // Places things can be taken from
-const TAKE_FROM = new Set(['lamp-base', 'lump-1', 'lump-2', 'lump-3', 'sill', 'bed', 'desk', 'floor', 'chest', ...SINGLE]);
+const TAKE_FROM = new Set(['lamp-base', 'lump-1', 'lump-2', 'lump-3', 'sill', 'bed', 'desk', 'floor', 'set', 'chest', ...SINGLE]);
 
 export function createPuzzle() {
   const items = {};
@@ -53,7 +53,7 @@ export function createPuzzle() {
     act: 1,
     started: false,
     items,
-    dropped: {}, // where a thing set down on the desk, floor or bed lies: id -> [x, y, z]
+    dropped: {}, // where a thing you set down lies: id -> [x, y, z]
     zoetrope: Array(FRAME_IDS.length).fill(null),
     lift: { open: false, at: 'top', movedAt: 0 },
     press: null,
@@ -356,11 +356,13 @@ function put(room, p, id, carrying, place, now, payload = {}) {
       p.items[carrying] = 'chest';
       if (carrying === 'pip') checkWin(room, now);
       return { ok: true, won: p.won };
-    case 'desk': case 'floor': case 'bed': {
-      // anything can be set down on the desk top, the floor or the bed, where the player is
+    case 'desk': case 'floor': case 'bed': case 'set': {
+      // anything can be set down anywhere, where the player is ('set': on something else than the
+      // desk top, the floor or the bed)
+      const pos = Array.isArray(payload.at) ? payload.at.slice(0, 3).map(Number) : null, fine = pos?.length === 3 && pos.every(Number.isFinite);
+      if (place === 'set' && !fine) return fail('bad-place');
       p.items[carrying] = place;
-      const pos = Array.isArray(payload.at) ? payload.at.slice(0, 3).map(Number) : null;
-      if (pos && pos.length === 3 && pos.every(Number.isFinite)) p.dropped[carrying] = [clamp(pos[0], -16.5, 16.5), clamp(pos[1], 0, 12), clamp(pos[2], -13.5, 13.5)];
+      if (fine) p.dropped[carrying] = [clamp(pos[0], -16.8, 16.8), clamp(pos[1], 0, 19), clamp(pos[2], -13.8, 13.8)];
       else delete p.dropped[carrying];
       return { ok: true };
     }

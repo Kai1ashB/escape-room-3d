@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { dropSpot, softSolids } from '../../drop.js';
 import {
-  buildWorld, makeItem, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD,
+  buildWorld, makeItem, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD, COTTAGE, SILL,
 } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFrame, drawPhoto, drawButton, drawHeightChart, drawRailway, drawNote, PAL, frameById } from './textures.js';
@@ -286,7 +286,7 @@ export function createMap(ctx) {
     if (!where) return;
     if (where.startsWith('p:')) { mesh.userData.holder = where.slice(2); mesh.visible = mesh.userData.holder !== me(); return; }
     const dropped = p.dropped?.[id];
-    if (dropped && ['desk', 'floor', 'bed'].includes(where)) {
+    if (dropped && ['desk', 'floor', 'bed', 'set'].includes(where)) {
       mesh.position.set(...dropped);
       mesh.rotation.set(0, (id.length * 1.7) % (Math.PI * 2), 0);
     } else {
@@ -803,7 +803,11 @@ export function createMap(ctx) {
     }
   }
 
-  // Q: set down what you carry where you stand (on the desk, the floor or the bed), or put it back
+  // Nothing's left where the Night Mail runs, or in the elevator's shaft
+  const linePts = Object.values(m.lines).flatMap((c) => c.getSpacedPoints(Math.ceil(c.getLength() * 2)));
+  const inShaft = (x, z) => x > LIFT.x0 - 0.3 && x < LIFT.x1 + 0.3 && z > LIFT.z0 - 0.3 && z < LIFT.z1 + 0.3;
+  const offTheLine = (x, y, z) => !inShaft(x, z) && (y > 0.9 || !linePts.some((p) => Math.hypot(p.x - x, p.z - z) < 1));
+  // Q: set down what you carry where you stand, on whatever's there
   function setDown() {
     const held = carrying();
     if (!held) return;
@@ -811,13 +815,22 @@ export function createMap(ctx) {
     const onDesk = c.x > DESK.x0 && c.x < DESK.x1 && c.z > DESK.z0 && c.z < DESK.z1 && Math.abs(f - DESK.top) < 0.3;
     const onBed = c.x > BED.x0 && c.x < BED.x1 && c.z > BED.z0 && c.z < BED.z1 && f > BED.top - 0.2 && f < BED_WALK + 0.3;
     if (insideChest() && P().chestOpen) return act('put', { place: 'chest' });
-    const place = onDesk ? 'desk' : onBed ? 'bed' : f < 0.45 ? 'floor' : null;
-    if (place) {
-      const at = dropSpot({ map: { root, interactables }, camera, half: PIECES.includes(held) ? 0.6 : 0.26, avoid: Object.values(itemMeshes) });
-      if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
-      return act('put', { place, at: [at[0], at[1] + 0.02, at[2]] });
-    }
-    return act('put-back');
+    const at = dropSpot({ map: { root, interactables }, camera, half: PIECES.includes(held) ? 0.6 : 0.26, avoid: Object.values(itemMeshes), allowed: offTheLine });
+    const home = anchors[ITEMS[held].home]?.[0]?.pos;
+    if (!at && home && Math.hypot(home[0] - c.x, home[1] - c.y + 1, home[2] - c.z) < 3) return act('put-back'); // where it came from is right here
+    if (!at) return ctx.toast('No room to put it down here. Try a step away', 2500);
+    return act('put', { place: onDesk ? 'desk' : onBed ? 'bed' : at[1] < 0.45 ? 'floor' : 'set', at: [at[0], at[1] + 0.02, at[2]] });
+  }
+  // Where something lies, in words (Pip knows where everybody left things)
+  const LANDMARKS = [[-13.5, -2.5, 'Run\'s End'], [-5.2, -5.6, 'the tunnel'], [13.4, 3, 'the chest'], [-15, 10, 'the bookshelf'], [4, 8, 'Gull Cottage'], [0, 0, 'the middle of the rug'], [9, -6, 'the bed'], [4, -12, 'the window']];
+  function whereLies([x, y, z]) {
+    if (x > COTTAGE.x0 - 0.2 && x < COTTAGE.x1 + 0.2 && z > COTTAGE.z0 - 0.2) return y > COTTAGE.eaves ? 'on Gull Cottage\'s roof' : `in Gull Cottage's ${y > COTTAGE.attic - 0.3 ? 'attic' : y > COTTAGE.first - 0.3 ? 'bedroom' : 'kitchen'}`;
+    const over = (b, top) => x > b.x0 && x < b.x1 && z > b.z0 - 0.2 && z < b.z1 && y > top - 0.3;
+    if (over(DESK, DESK.top)) return 'on the desk';
+    if (over(SILL, SILL.top)) return 'on the window sill';
+    if (over(BED, BED.top)) return 'on the bed';
+    const [, , name] = LANDMARKS.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a));
+    return y < 0.7 ? `on the floor by ${name}` : `up on something by ${name}`;
   }
 
   // ---------- Panels ----------
@@ -965,9 +978,12 @@ export function createMap(ctx) {
     play('sh-hint', null, { volume: 0.5 });
     open('Ask Pip', (b) => {
       const body = h('div', { class: 'list' });
+      const about = h('p', { class: 'note' });
       const out = h('div', { class: 'screen-text', textContent: 'Pip knew all of Gran\'s toys. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' });
       const draw = () => {
         const p = P();
+        const left = Object.keys(p.dropped).filter((id) => ['desk', 'floor', 'bed', 'set'].includes(p.items[id]));
+        about.textContent = left.length ? `Left lying about: ${left.map((id) => `${itemName(id)} (${whereLies(p.dropped[id])})`).join(', ')}.` : '';
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
@@ -977,7 +993,7 @@ export function createMap(ctx) {
         }));
       };
       draw();
-      b.append(out, body);
+      b.append(out, body, about);
       panelRefresh = draw;
     });
   }

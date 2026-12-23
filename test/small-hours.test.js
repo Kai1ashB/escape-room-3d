@@ -268,7 +268,7 @@ test('hints: Pip helps with what\'s open now; levels go up to three and are coun
   assert.ok(!availableHints(p).includes('chest'));
 });
 
-test('things set down on the desk, floor or bed stay where they were set', () => {
+test('things set down anywhere stay where they were set', () => {
   const { p, go } = setup(1);
   go('p0', 'take', { item: 'lump-coin' });
   assert.equal(go('p0', 'put', { place: 'desk', at: [-13, 6.02, -7] }).ok, true);
@@ -280,7 +280,14 @@ test('things set down on the desk, floor or bed stay where they were set', () =>
   assert.equal(p.dropped['lump-coin'], undefined);
   go('p0', 'take', { item: 'lump-coin' });
   go('p0', 'put', { place: 'floor', at: [99, -5, -99] });
-  assert.deepEqual(p.dropped['lump-coin'], [16.5, 0, -13.5]);
+  assert.deepEqual(p.dropped['lump-coin'], [16.8, 0, -13.8]);
+  // on a shelf, a roof, a toy: the same, and it can be picked up again
+  go('p0', 'take', { item: 'lump-coin' });
+  assert.equal(go('p0', 'put', { place: 'set', at: [-15, 7.2, 10] }).ok, true);
+  assert.deepEqual(p.dropped['lump-coin'], [-15, 7.2, 10]);
+  assert.equal(go('p0', 'take', { item: 'lump-coin' }).ok, true);
+  assert.equal(go('p0', 'put', { place: 'set' }).reason, 'bad-place');
+  assert.equal(p.items['lump-coin'], 'p:p0');
 });
 
 test('every sound builds: finite, not silent, within range', async () => {

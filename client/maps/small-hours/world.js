@@ -716,7 +716,7 @@ export function buildWorld() {
     for (let i = 0; i < 6; i++) ball(0.4, ['#ff6f96', '#ffd25e', '#77d9ac', '#cdbfff', '#ffb38a', '#ffffff'][i], [4.3 + i * 0.7, 2.9, -9.4 + (i % 2) * 0.5]);
     sheet(2.4, 0.9, [5.9, 1.5, -7.98], [0, 0, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 24); g.fill(); write(g, 'TOY BOX', w / 2, h / 2, { size: 46, weight: 700, align: 'center', base: 'middle', color: PAL.grape }); }, { ppm: 160 });
     // the Night Mail: the engine and its wagon at Run's End
-    m.engine = add(new THREE.Group()); m.engine.position.set(ENGINE_AT[0], RAIL_Y, ENGINE_AT[1]);
+    m.engine = add(new THREE.Group()); m.engine.userData.noDrop = true; m.engine.position.set(ENGINE_AT[0], RAIL_Y, ENGINE_AT[1]);
     slab([-1.0, 0.15, -0.55], [1.0, 1.15, 0.55], '#ff6f96', { r: 0.25, parent: m.engine, collider: false });
     slab([-1.1, 1.0, -0.6], [-0.1, 2.1, 0.6], '#7f70ff', { r: 0.2, parent: m.engine, collider: false });
     deco([-1.2, 2.1, -0.7], [0.0, 2.3, 0.7], '#5a4be0', { r: 0.08, parent: m.engine });
@@ -728,7 +728,7 @@ export function buildWorld() {
     anchor('engine', [ENGINE_AT[0] - 0.5, RAIL_Y + 0.65, ENGINE_AT[1] - 0.72], [Math.PI / 2, 0, 0]);
     touch(add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.6), HIDDEN), m.engine), 'engine').position.y = 1.1;
     for (const s of [1, -1]) sheet(0.92, 0.42, [0.42, 0.82, s * 0.556], [0, s > 0 ? 0 : Math.PI, 0], (g, w, h) => { g.fillStyle = '#fff6ec'; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); write(g, 'THE NIGHT MAIL', w / 2, h / 2, { size: 40, weight: 700, align: 'center', base: 'middle', color: PAL.grape, max: w * 0.88 }); }, { parent: m.engine, ppm: 320 });
-    m.wagon = add(new THREE.Group()); m.wagon.position.set(WAGON_AT[0], RAIL_Y, WAGON_AT[1]);
+    m.wagon = add(new THREE.Group()); m.wagon.userData.noDrop = true; m.wagon.position.set(WAGON_AT[0], RAIL_Y, WAGON_AT[1]);
     slab([-0.75, 0.2, -0.5], [0.75, 0.9, 0.5], '#ffd25e', { r: 0.2, parent: m.wagon, collider: false });
     for (const x of [-0.45, 0.45]) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 16), '#7f70ff', [x, 0.25, s * 0.52], [Math.PI / 2, 0, 0], m.wagon);
     // solid where they stand; not while they run (client.js)
@@ -865,7 +865,7 @@ export function buildWorld() {
       anchor(spot, [x, y + 0.05, z]);
     }
     for (const [room, [x, y, z]] of Object.entries({ attic: [4.2, C.attic, 10.0], bedroom: [6.1, C.first, 10.0], kitchen: [7.5, C.ground, 12.2] })) {
-      const hinge = add(new THREE.Group()); hinge.position.set(x - 0.4, y + 0.03, z);
+      const hinge = add(new THREE.Group()); hinge.userData.noDrop = true; hinge.position.set(x - 0.4, y + 0.03, z);
       deco([0, 0, -0.35], [0.8, 0.06, 0.35], '#c4844a', { r: 0.03, parent: hinge, shadow: false });
       // the dark hole it covers, and its frame in the ceiling below
       deco([x - 0.36, y - 0.03, z - 0.31], [x + 0.36, y + 0.015, z + 0.31], '#2e2140', { r: 0.01, shadow: false });
@@ -877,7 +877,7 @@ export function buildWorld() {
       m.trapdoors[room] = hinge;
     }
     // the waterwheel east of the cottage: it scoops the marble from the siding and lifts it to the roof
-    m.wheel = add(new THREE.Group()); m.wheel.position.set(WHEEL.x, WHEEL.y, WHEEL.z);
+    m.wheel = add(new THREE.Group()); m.wheel.userData.noDrop = true; m.wheel.position.set(WHEEL.x, WHEEL.y, WHEEL.z);
     mesh(new THREE.TorusGeometry(WHEEL.r, 0.16, 10, 64), '#7cc4ff', [0, 0, 0], [0, 0, 0], m.wheel);
     mesh(new THREE.TorusGeometry(WHEEL.r * 0.55, 0.1, 8, 40), '#cde3ff', [0, 0, 0], [0, 0, 0], m.wheel);
     mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 20), '#ffd25e', [0, 0, 0], [Math.PI / 2, 0, 0], m.wheel);
@@ -1005,7 +1005,7 @@ export function buildWorld() {
     // brass straps on the outside of the front and back
     for (const x of [C.x0 + 0.6, C.x1 - 0.6]) for (const [z0, z1] of [[C.z0 - 0.06, C.z0 + 0.02], [C.z1 - 0.02, C.z1 + 0.06]]) deco([x - 0.2, 0, z0], [x + 0.2, C.h + 0.05, z1], '#ffd25e', { r: 0.03 });
     // the lid, hinged at the back (south)
-    m.lid = add(new THREE.Group()); m.lid.position.set((C.x0 + C.x1) / 2, C.h, C.z1);
+    m.lid = add(new THREE.Group()); m.lid.userData.noDrop = true; m.lid.position.set((C.x0 + C.x1) / 2, C.h, C.z1);
     const lid = slab([C.x0 - 0.1 - (C.x0 + C.x1) / 2, 0, C.z0 - 0.1 - C.z1], [C.x1 + 0.1 - (C.x0 + C.x1) / 2, 0.5, 0.1], null, { r: 0.2, mat: side, parent: m.lid, collider: false });
     void lid;
     m.lidBlocker = blocker([C.x0, C.h, C.z0], [C.x1, C.h + 0.5, C.z1]);
