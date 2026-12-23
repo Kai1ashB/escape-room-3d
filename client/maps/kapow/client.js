@@ -656,6 +656,8 @@ export function createMap(ctx) {
     fog: null,
     bounds: [],
     interactables,
+    // the ladder truck shoulders you aside on its way to the park
+    movers: () => (truckT >= 0 && truckT < 1 ? [-1.15, 0, 1.15].map((d) => ({ x: m.truck.position.x + Math.sin(m.truck.rotation.y) * d, z: m.truck.position.z + Math.cos(m.truck.rotation.y) * d, r: 0.9, y1: 1.9 })) : []),
     named: { door: m.door, phone: m.phone, dial: m.dial, tank: m.tank },
     lobbyView: { position: [0, 13, 19], lookAt: [0, 0, -2] },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (peel and stick sound effects) · Q put down · B handbook · H Letty\'s tips · Enter chat · Esc menu',
@@ -685,6 +687,7 @@ export function createMap(ctx) {
       const carry = held ? `Carrying: ${word(held)} · <kbd>Q</kbd> put down · ` : '';
       return { status, holding: `${carry}<kbd>B</kbd> handbook · <kbd>H</kbd> Letty's tips` };
     },
+    heldBy: (s, id) => m.items[heldBy(s.puzzle, id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';

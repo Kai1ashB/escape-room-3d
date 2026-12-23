@@ -17,6 +17,7 @@ import {
   drawHalftone, drawGutter, drawSfx, drawSign, drawCaption, drawText, drawThought, drawStrip, drawCover, drawSkyWindow, drawDial,
   INK, PAPER, YELLOW, RED, BLUE, PINK, GREEN, ORANGE, PURPLE,
 } from './textures.js';
+import { FACADES, FACE_H, FACE_W, SCENES, drawFace, drawSkyline, furnish } from './streets.js';
 
 const ZEP_H = 3.2;
 const TENT = [16.3, -6.2];
@@ -145,14 +146,15 @@ export function buildWorld() {
     shop: { floor: ['#ffd1e0', 'rgba(220,40,110,0.2)'], wall: ['#ff8fa3', 'rgba(255,255,255,0.4)'] },
     mast: { floor: ['#d8d0b8', 'rgba(80,60,0,0.15)'], wall: ['#9ad8ff', 'rgba(47,128,255,0.25)'] },
   };
-  const backdrop = {};
+  const backdrop = {}; // per panel: the scene painted inside, and the building front outside
   for (const [k, b] of Object.entries(PANELS)) {
     const st = STYLE[k];
     const w = b.x1 - b.x0, d = b.z1 - b.z0;
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, d), toon('#ffffff', { map: repeat(tex(256, 256, (c, cw, ch) => drawHalftone(c, cw, ch, { base: st.floor[0], dot: st.floor[1], spacing: 32, r: 5 })), w / 2, d / 2), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     fl.rotation.x = -Math.PI / 2; fl.position.set((b.x0 + b.x1) / 2, 0.01, (b.z0 + b.z1) / 2);
     add(fl);
-    backdrop[k] = new THREE.MeshBasicMaterial({ map: repeat(tex(256, 256, (c, cw, ch) => drawHalftone(c, cw, ch, { base: st.wall[0], dot: st.wall[1], spacing: 24, r: 5 })), 1, 1) });
+    const face = (list) => new THREE.MeshBasicMaterial({ map: repeat(tex(1024, 751, drawFace(list, k))) });
+    backdrop[k] = { in: face(SCENES), out: face(FACADES) };
   }
   // One border of a panel (side n/s/e/w), with its entrance gap: a black wall, painted inside
   function border(k, side) {
@@ -167,16 +169,17 @@ export function buildWorld() {
       if (q - p < 0.01) continue;
       if (alongX) box([p, 0, fixed - BORDER / 2], [q, BORDER_H, fixed + BORDER / 2], inkFlat, { line: 0 });
       else box([fixed - BORDER / 2, 0, p], [fixed + BORDER / 2, BORDER_H, q], inkFlat, { line: 0 });
-      // the panel's background art, on the inside face (a strip of ink left above it)
-      const a0 = Math.max(p, (alongX ? b.x0 : b.z0) + BORDER / 2), a1 = Math.min(q, (alongX ? b.x1 : b.z1) - BORDER / 2);
-      if (a1 - a0 < 0.05) continue;
-      const len = a1 - a0, hgt = BORDER_H - 0.25;
-      const geo = new THREE.PlaneGeometry(len, hgt);
-      const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) { uv.setX(i, uv.getX(i) * len / 2); uv.setY(i, uv.getY(i) * hgt / 2); } uv.needsUpdate = true;
-      const face = new THREE.Mesh(geo, backdrop[k]);
-      const off = fixed + inward * (BORDER / 2 + 0.01);
-      if (alongX) { face.position.set((a0 + a1) / 2, hgt / 2, off); face.rotation.y = inward > 0 ? 0 : Math.PI; } else { face.position.set(off, hgt / 2, (a0 + a1) / 2); face.rotation.y = inward > 0 ? Math.PI / 2 : -Math.PI / 2; }
-      add(face);
+      // the scene on the inside face and the building front on the street side (a strip of ink left above both)
+      const paint = (a0, a1, mat, out) => {
+        const len = a1 - a0; if (len < 0.05) return;
+        const n = len < 3 ? len / FACE_W : Math.max(1, Math.round(len / FACE_W)), geo = new THREE.PlaneGeometry(len, FACE_H), uv = geo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * n);
+        const face = new THREE.Mesh(geo, mat), away = out ? -inward : inward, off = fixed + away * (BORDER / 2 + 0.01);
+        if (alongX) { face.position.set((a0 + a1) / 2, FACE_H / 2, off); face.rotation.y = away > 0 ? 0 : Math.PI; } else { face.position.set(off, FACE_H / 2, (a0 + a1) / 2); face.rotation.y = away > 0 ? Math.PI / 2 : -Math.PI / 2; }
+        add(face);
+      };
+      paint(Math.max(p, (alongX ? b.x0 : b.z0) + BORDER / 2), Math.min(q, (alongX ? b.x1 : b.z1) - BORDER / 2), backdrop[k].in, false);
+      paint(p + 0.05, q - 0.05, backdrop[k].out, true);
     }
   }
   for (const k of Object.keys(PANELS)) for (const s of ['n', 's', 'e', 'w']) border(k, s);
@@ -390,7 +393,9 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.8, 1.4, 0.8), invisible, [0, 0.7, 0], null, stand, 0);
     solid([MUFFS_AT[0] - 0.3, 0, MUFFS_AT[2] - 0.3], [MUFFS_AT[0] + 0.3, 1.2, MUFFS_AT[2] + 0.3]);
     tag(stand, 'muffstand');
-    sign(0.9, 0.35, { text: 'SHHH-PROOF!', bg: '#ffffff' }, [MUFFS_AT[0], 1.45, MUFFS_AT[2] - 0.32], Math.PI);
+    // (its sign stands on a post, front and back)
+    box([MUFFS_AT[0] - 0.45, 1.56, MUFFS_AT[2] - 0.31], [MUFFS_AT[0] + 0.45, 1.91, MUFFS_AT[2] - 0.28], toon('#ffffff'), { collider: false, line: 0.015 }); at(new THREE.CylinderGeometry(0.02, 0.02, 1.52, 8), toon('#c0c8d0'), [MUFFS_AT[0], 0.8, MUFFS_AT[2] - 0.295], null, root, 0.01);
+    for (const s of [-1, 1]) sign(0.88, 0.33, { text: 'SHHH-PROOF!', bg: '#ffffff' }, [MUFFS_AT[0], 1.735, MUFFS_AT[2] - 0.295 + s * 0.022], s < 0 ? Math.PI : 0);
     // shelves of bottled noises along the east wall
     for (const y of [0.6, 1.3, 2.0]) {
       box([PANELS.shop.x1 - 0.75, y - 0.05, 0.4], [PANELS.shop.x1 - 0.15, y, 4.0], toon('#8a5a3a'), { collider: false, line: 0.015 });
@@ -445,6 +450,7 @@ export function buildWorld() {
     const dial = pic(0.8, 0.55, (c, w, h, o = {}) => drawDial(c, w, h, { goo: true, lit: false, ...o }), [DIAL[0], DIAL[1], DIAL[2]], Math.PI, 512);
     box([DIAL[0] - 0.43, DIAL[1] - 0.31, DIAL[2] + 0.005], [DIAL[0] + 0.43, DIAL[1] + 0.31, DIAL[2] + 0.06], toon('#c0c8d0'), { collider: false, line: 0.015 });
     m.dial = dial;
+    pic(0.78, 0.53, (c, w, h) => drawSign(c, w, h, { text: 'OTHER SIDE!', sub: 'DIAL FACES THE GATE', bg: YELLOW }), [DIAL[0], DIAL[1], DIAL[2] + 0.068], 0, 512);
     tag(dial, 'dial');
     // the power box and its lamp
     const pb = add(new THREE.Group()); pb.position.set(POWERBOX[0], POWERBOX[1], POWERBOX[2]);
@@ -577,6 +583,11 @@ export function buildWorld() {
     for (const [dx, dy, dz, r] of [[0, 0, 0, 1.2], [-1.2, -0.2, 0.2, 0.9], [1.3, -0.2, -0.1, 1.0], [0.4, 0.5, 0.3, 0.8]]) at(new THREE.SphereGeometry(r, 14, 10), cloudMat, [dx, dy, dz], null, g, 0.05);
   };
   for (const [x, y, z, s] of [[-30, -3, -20, 3], [28, -4, -10, 3.5], [-26, -5, 18, 3], [24, -3, 22, 2.8], [0, -6, -28, 4], [-12, -4, 24, 2.5], [10, -5, 40, 3], [-40, 6, -8, 3], [42, 8, 6, 3.5], [-8, 12, -40, 4], [18, 10, -34, 3], [0, -8, 30, 3]]) cloud(x, y, z, s);
+  { // the rest of Bright City, a long way off
+    const t = repeat(tex(2048, 256, drawSkyline), 3, 1), far = new THREE.Mesh(new THREE.CylinderGeometry(92, 92, 34, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.4, side: THREE.BackSide, fog: false }));
+    t.wrapT = THREE.ClampToEdgeWrapping; far.position.set(0, -2, 6); far.raycast = () => {}; add(far);
+  }
+  furnish({ root, add, at, box, solid, pic, toon });
   // little planes and birds far off? No: a friendly sun
   const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshBasicMaterial({ color: '#fff2a0' }));
   sunDisc.position.set(30, 26, -50); sunDisc.lookAt(0, 0, 0); add(sunDisc);
@@ -598,7 +609,7 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.34, 0.02, 0.22), toon(ORANGE), [0, 0.02, 0], null, g, 0.01);
     pic(0.3, 0.18, (c, w, h) => drawSign(c, w, h, { text: 'PIER PASS', sub: 'M. MARIGOLD', bg: ORANGE }), [0, 0.035, 0], 0, 256, { parent: g }).rotation.x = -Math.PI / 2;
     const hit = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.6), invisible); hit.position.y = 0.1; g.add(hit);
-    m.items.pass = add(g);
+    m.items.pass = add(g); g.userData.hold = [0.8, 0, 0];
     tag(g, 'item', { item: 'pass' });
   }
   {
