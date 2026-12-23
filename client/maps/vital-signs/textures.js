@@ -20,32 +20,32 @@ function wrapLines(c, text, maxW) {
 }
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 
-// The floor: big checkerboard linoleum, mint and cream, with a faint wax sheen
+// The floor: big checkerboard linoleum (2 m a picture), marbled, with a faint wax sheen
 export function drawFloor(c, w, h) {
-  const n = 4, s = w / n;
+  const n = 4, s = w / n, r = rng(3);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    c.fillStyle = (i + j) % 2 ? '#cde9dc' : '#f3eee0';
-    c.fillRect(i * s, j * s, s, s);
+    const dark = (i + j) % 2; c.fillStyle = dark ? '#c6e4d6' : '#efe9da'; c.fillRect(i * s, j * s, s, s);
+    c.save(); c.beginPath(); c.rect(i * s, j * s, s, s); c.clip(); c.lineCap = 'round';
+    for (let k = 0; k < 26; k++) { const x = (i + r()) * s, y = (j + r()) * s, l = s * (0.08 + r() * 0.2), a = r() * 0.9 + (dark ? 0.2 : 1.6); c.strokeStyle = r() > 0.5 ? 'rgba(255,255,255,0.35)' : dark ? 'rgba(60,130,110,0.14)' : 'rgba(150,130,90,0.13)'; c.lineWidth = s * (0.006 + r() * 0.02); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + s * 0.03, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+    c.restore();
   }
-  const r = rng(3);
-  c.globalAlpha = 0.05;
-  for (let k = 0; k < 300; k++) { c.fillStyle = r() > 0.5 ? '#ffffff' : '#7a9a8a'; c.fillRect(r() * w, r() * h, 2 + r() * 6, 1); }
-  c.globalAlpha = 1;
-  c.strokeStyle = 'rgba(80,110,100,0.15)'; c.lineWidth = 1;
+  c.strokeStyle = 'rgba(60,90,80,0.28)'; c.lineWidth = w * 0.0025;
   for (let i = 0; i <= n; i++) { c.beginPath(); c.moveTo(i * s, 0); c.lineTo(i * s, h); c.stroke(); c.beginPath(); c.moveTo(0, i * s); c.lineTo(w, i * s); c.stroke(); }
 }
-// The walls: mint tile up to the rail, a coral stripe and a seafoam rail, cream plaster above
+// The walls (3 m by 3 m a picture): mint tile up to the rail, a coral stripe and a seafoam rail, cream plaster above
 export function drawWall(c, w, h) {
+  const u = h / 3, r = rng(17), rail = h * 0.55, top = h - rail, t = w / 20;
   c.fillStyle = CREAM; c.fillRect(0, 0, w, h);
-  const rail = h * 0.55; // the rail is 1.35 m up a 3 m wall... roughly
-  const tile = 24;
-  c.fillStyle = MINT; c.fillRect(0, h - rail, w, rail);
-  c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2;
-  for (let y = h - rail; y < h; y += tile) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-  for (let x = 0; x < w; x += tile) { c.beginPath(); c.moveTo(x, h - rail); c.lineTo(x, h); c.stroke(); }
-  c.fillStyle = DEEP; c.fillRect(0, h - 10, w, 10);
-  c.fillStyle = CORAL; c.fillRect(0, h - rail - 10, w, 6);
-  c.fillStyle = SEA; c.fillRect(0, h - rail - 4, w, 8);
+  for (let k = 0; k < 900; k++) { c.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.25)' : 'rgba(160,140,100,0.05)'; c.beginPath(); c.arc(r() * w, r() * top, u * (0.004 + r() * 0.012), 0, 7); c.fill(); }
+  c.fillStyle = '#e9f3ea'; c.fillRect(0, top, w, rail); // grout
+  for (let y = top, j = 0; y < h; y += t, j++) for (let i = 0; i < 20; i++) {
+    const g = t * 0.045, x = i * t + g, q = t - 2 * g, v = r(); c.fillStyle = v > 0.86 ? '#a2dac5' : v < 0.14 ? '#85c6ad' : MINT; c.fillRect(x, y + g, q, q);
+    c.fillStyle = 'rgba(255,255,255,0.32)'; c.fillRect(x, y + g, q, t * 0.05); c.fillRect(x, y + g, t * 0.05, q); c.fillStyle = 'rgba(20,90,75,0.16)'; c.fillRect(x, y + g + q - t * 0.05, q, t * 0.05); c.fillRect(x + q - t * 0.05, y + g, t * 0.05, q);
+    c.fillStyle = 'rgba(255,255,255,0.12)'; c.beginPath(); c.moveTo(x + q * 0.55, y + g); c.lineTo(x + q * 0.85, y + g); c.lineTo(x + q * 0.35, y + g + q); c.lineTo(x + q * 0.05, y + g + q); c.fill();
+  }
+  c.fillStyle = CORAL; c.fillRect(0, top - u * 0.115, w, u * 0.075); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(0, top - u * 0.115, w, u * 0.012);
+  c.fillStyle = SEA; c.fillRect(0, top - u * 0.04, w, u * 0.08); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(0, top - u * 0.036, w, u * 0.014); c.fillStyle = 'rgba(0,50,45,0.25)'; c.fillRect(0, top + u * 0.028, w, u * 0.012);
+  c.fillStyle = DEEP; c.fillRect(0, h - u * 0.12, w, u * 0.12); c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(0, h - u * 0.12, w, u * 0.012);
 }
 // The ceiling: acoustic tiles with little holes
 export function drawCeiling(c, w, h) {
@@ -123,7 +123,11 @@ export function drawEyeChart(c, w, h) {
 // drawn bright. toys: ids in slot order
 export function drawFilm(c, w, h, { toys = [], blank = false } = {}) {
   c.fillStyle = '#0b1418'; c.fillRect(0, 0, w, h);
-  if (blank) { c.fillStyle = 'rgba(160,200,220,0.08)'; c.fillRect(0, 0, w, h); return; }
+  if (blank) { // no film clipped up: the empty milky panel, switched low
+    const g = c.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, w * 0.6); g.addColorStop(0, '#8fa6ab'); g.addColorStop(1, '#5d7278'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(20,40,50,0.35)'; c.lineWidth = 3; for (const x of [1 / 3, 2 / 3]) { c.beginPath(); c.moveTo(w * x, 0); c.lineTo(w * x, h); c.stroke(); }
+    c.fillStyle = '#39494e'; for (const x of [1, 3, 5]) c.fillRect(w * x / 6 - 26, 0, 52, 20); c.fillStyle = 'rgba(20,35,45,0.75)'; c.font = `600 ${Math.round(h * 0.075)}px Oswald, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NO FILM', w / 2, h * 0.5); c.textAlign = 'left'; return;
+  }
   const cw = w / 3;
   toys.forEach((toy, i) => {
     if (!toy) return;

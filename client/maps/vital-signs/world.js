@@ -22,6 +22,7 @@ const DOOR_H = 2.2;
 const WT = 0.2; // wall thickness
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
 const glowMat = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
+import { big, dress, drawCasing, drawChamber, drawCupboard, drawFog, drawLead, furnish } from './decor.js';
 const repeat = (tex, x = 1, y = 1) => { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(x, y); return tex; };
 
 export function buildWorld() {
@@ -38,14 +39,14 @@ export function buildWorld() {
   const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
 
   // ----- Materials -----
-  const wallTex = repeat(canvasTexture(512, 256, drawWall), 1, 1);
+  const wallTex = repeat(canvasTexture(1536, 1536, drawWall), 1, 1); wallTex.wrapT = THREE.ClampToEdgeWrapping;
   const M = {
-    floor: std('#ffffff', { map: repeat(canvasTexture(256, 256, drawFloor), 16, 18), roughness: 0.35 }),
+    floor: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, drawFloor), 16, 18), roughness: 0.35 }),
     wall: std('#ffffff', { map: wallTex, roughness: 0.7 }),
     plain: std(CREAM, { roughness: 0.8 }),
-    ceiling: std('#ffffff', { map: repeat(canvasTexture(128, 128, drawCeiling), 30, 36), roughness: 1 }),
+    ceiling: std('#ffffff', { map: repeat(canvasTexture(512, 512, big(drawCeiling, 128)), 30, 36), roughness: 1 }),
     chrome: std('#d4dade', { metalness: 0.3, roughness: 0.28 }),
-    enamel: std(WHITE, { roughness: 0.3 }),
+    enamel: std('#e6e3d8', { roughness: 0.42 }),
     mint: std(MINT, { roughness: 0.4 }),
     sea: std(SEA, { roughness: 0.4 }),
     deep: std(DEEP, { roughness: 0.45 }),
@@ -60,16 +61,20 @@ export function buildWorld() {
     vinyl: std('#2b7d72', { roughness: 0.35 }),
     glass: new THREE.MeshStandardMaterial({ color: '#cfe8ef', transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0.1, depthWrite: false }),
     leadGlass: new THREE.MeshStandardMaterial({ color: '#d8c890', transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false }),
-    fog: new THREE.MeshBasicMaterial({ map: canvasTexture(64, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#c8d4d8'); g.addColorStop(1, '#eef2f2'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), toneMapped: false }),
-    heart: std('#ffffff', { map: repeat(canvasTexture(256, 256, drawHeartSkin), 2, 1), roughness: 0.5 }),
+    heart: std('#ffffff', { map: repeat(canvasTexture(1536, 1536, big(drawHeartSkin, 256)), 2, 1), roughness: 0.5 }),
     heartIn: std('#e88a82', { roughness: 0.7 }),
-    heartBlue: std('#9fb6e6', { roughness: 0.7 }),
-    heartRed: std('#e06a66', { roughness: 0.7 }),
+    heartBlue: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, drawChamber('#8fa8e0', 5))), roughness: 0.6 }),
+    heartRed: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, drawChamber('#dc6c68', 9))), roughness: 0.6 }),
     vein: std('#4a78c8', { roughness: 0.5 }),
     artery: std('#c8343a', { roughness: 0.5 }),
     lungs: std('#f2a0b4', { roughness: 0.6 }),
+    // furniture fronts, one picture to a meter (see meterUV)
+    cabinet: std('#ffffff', { map: repeat(canvasTexture(768, 768, drawCupboard(MINT))), roughness: 0.45 }),
+    steelbox: std('#ffffff', { map: repeat(canvasTexture(512, 512, drawCupboard('#bcc7cb', { drawer: false, metal: true }))), roughness: 0.4, metalness: 0.15 }),
+    casing: std('#ffffff', { map: repeat(canvasTexture(768, 1536, drawCasing)), roughness: 0.55 }),
+    leadwall: std('#ffffff', { map: repeat(canvasTexture(512, 1024, drawLead)), roughness: 0.6, metalness: 0.2 }),
     invisible: new THREE.MeshBasicMaterial({ visible: false }),
-    curtain: std('#ffffff', { map: repeat(canvasTexture(256, 256, drawCurtain), 1, 1), roughness: 1, side: THREE.DoubleSide }),
+    curtain: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, big(drawCurtain, 256)), 1, 1), roughness: 1, side: THREE.DoubleSide }),
   };
 
   // ----- Helpers -----
@@ -87,7 +92,9 @@ export function buildWorld() {
   const box = (min, max, mat, { collider = true, shadow = false } = {}) => {
     const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     const geo = new THREE.BoxGeometry(...size);
-    if (mat === M.wall) meterUV(geo, size);
+    if (mat === M.wall) { meterUV(geo, size); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (min[1] + uv.getY(i) * size[1]) / CEIL); } // (the rail's at one height everywhere)
+    else if ([M.heartBlue, M.heartRed].includes(mat)) { meterUV(geo, size); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (min[1] + uv.getY(i) * size[1]) / HEART_CEIL); }
+    else if ([M.cabinet, M.steelbox, M.casing, M.leadwall].includes(mat)) meterUV(geo, size.map((v) => Math.max(1, Math.round(v))), 1);
     const o = new THREE.Mesh(geo, mat);
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     o.castShadow = o.receiveShadow = shadow;
@@ -182,7 +189,7 @@ export function buildWorld() {
   const lamp = (x, z, y = CEIL - 0.02, power = 1, color = '#fff8ea') => {
     // a fluorescent panel in the ceiling and a soft light under it
     at(new THREE.BoxGeometry(1.2, 0.04, 0.5), glowMat('#fffbef', 1.15), [x, y - 0.02, z]);
-    const l = add(new THREE.PointLight(color, 5 * power, 9, 1.6)); l.position.set(x, y - 0.4, z);
+    const l = add(new THREE.PointLight(color, 3.9 * power, 9, 1.6)); l.position.set(x, y - 0.4, z);
     m.lights.rooms.push(l);
     return l;
   };
@@ -211,7 +218,8 @@ export function buildWorld() {
     const P = (off, dy = 0) => (axis === 'x' ? [c, y + dy, face + side * off] : [face + side * off, y + dy, c]);
     const rot = axis === 'x' ? (side > 0 ? 0 : Math.PI) : (side > 0 ? Math.PI / 2 : -Math.PI / 2);
     at(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.03), M.chrome, P(0.015), [0, rot, 0]);
-    plane(w, h, M.fog, P(0.032), rot);
+    const view = canvasTexture(768, 528, drawFog(Math.round(Math.abs(c) * 7 + Math.abs(fixed) + side + 3))); plane(w, h, new THREE.MeshStandardMaterial({ map: view, emissive: '#ffffff', emissiveMap: view, emissiveIntensity: 0.35, roughness: 0.25 }), P(0.032), rot);
+    for (const [dx, dy, a, b] of [[0, 0, 0.03, h], [0, 0.12, w, 0.03]]) { const q = P(0.04, dy); void dx; at(new THREE.BoxGeometry(a, b, 0.02), M.chrome, q, [0, rot, 0]); }
     at(new THREE.BoxGeometry(w + 0.2, 0.05, 0.14), M.chrome, P(0.07, -h / 2 - 0.08), [0, rot, 0]);
   };
   for (const x of [-12, -6.5, 9, 13]) fogWindow('x', -11, x, 1);
@@ -246,9 +254,9 @@ export function buildWorld() {
 
   // ----- The nurses' station -----
   // the Nightingale 7: a wall of cream cabinets along the north side, with tape reels and lamps
-  box([CORE.x0, 0, CORE.z0], [CORE.x1, 2.1, CORE.z0 + 0.6], M.enamel);
+  box([CORE.x0, 0, CORE.z0], [CORE.x1, 2.1, CORE.z0 + 0.6], M.casing);
   deco([CORE.x0 - 0.02, 2.1, CORE.z0 - 0.02], [CORE.x1 + 0.02, 2.2, CORE.z0 + 0.62], M.sea);
-  const nightTex = tex(512, 512, (c, w, h) => drawNightingale(c, w, h, { mode: 'lockout' }));
+  const nightTex = tex(1024, 1024, (c, w, h, o) => big(drawNightingale, 512)(c, w, h, o ?? { mode: 'lockout' }));
   const night = plane(2.2, 2.0, new THREE.MeshBasicMaterial({ map: nightTex, toneMapped: false }), [-1.2, 1.05, CORE.z0 + 0.61]);
   night.userData.tex = nightTex;
   m.screens.nightingale = night;
@@ -271,7 +279,7 @@ export function buildWorld() {
   box([1.35, 0, -1.45], [2.05, 0.95, -0.85], M.invisible);
   tag(tt, 'teletype');
   // the counters round the station (gaps on the east and west sides)
-  const counter = (min, max) => { box(min, [max[0], 1.0, max[2]], M.mint); deco([min[0] - 0.04, 1.0, min[2] - 0.04], [max[0] + 0.04, 1.06, max[2] + 0.04], M.enamel); };
+  const counter = (min, max) => { box(min, [max[0], 1.0, max[2]], M.cabinet); deco([min[0] - 0.04, 1.0, min[2] - 0.04], [max[0] + 0.04, 1.06, max[2] + 0.04], M.enamel); };
   counter([CORE.x0, 0, CORE.z1 - 0.5], [CORE.x1, 0, CORE.z1]);
   counter([CORE.x0, 0, CORE.z0 + 0.6], [CORE.x0 + 0.5, 0, -0.9]);
   counter([CORE.x0, 0, 0.9], [CORE.x0 + 0.5, 0, CORE.z1 - 0.5]);
@@ -426,7 +434,7 @@ export function buildWorld() {
   at(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 16), M.chrome, [0, 0.02, 0], null, st);
   tag(st, 'stand');
   stop([DELIVERY.stand[0] - 0.3, 0, DELIVERY.stand[2] - 0.2], [DELIVERY.stand[0] + 0.3, 0.94, DELIVERY.stand[2] + 0.2]);
-  box([14.2, 0, -10.8], [14.9, 0.9, -9.2], M.enamel);
+  box([14.2, 0, -10.8], [14.9, 0.9, -9.2], M.cabinet);
   const ready = add(new THREE.Group()); ready.position.set(...DELIVERY.ready);
   at(new THREE.BoxGeometry(0.05, 0.36, 0.28), M.enamel, [0, 0, 0], null, ready);
   m.readyButton = at(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), M.red, [0.04, -0.05, 0], [0, 0, Math.PI / 2], ready);
@@ -439,7 +447,7 @@ export function buildWorld() {
   m.xrayLamp = at(new THREE.SphereGeometry(0.07, 12, 8), glowMat('#5a2a20', 1), [-7 + WT / 2 + 0.06, 2.4, 1.2]);
   pic(0.5, 0.36, drawRadiation, [-7 + WT / 2 + 0.012, 1.9, 1.25], Math.PI / 2, 256);
   // the table and its overhead tube
-  box([TABLE.x - 1.1, 0, TABLE.z - 0.45], [TABLE.x + 1.1, TABLE.y - 0.04, TABLE.z + 0.45], M.navy);
+  box([TABLE.x - 1.1, 0, TABLE.z - 0.45], [TABLE.x + 1.1, TABLE.y - 0.04, TABLE.z + 0.45], M.steelbox);
   const xt = add(new THREE.Group()); xt.position.set(TABLE.x, TABLE.y, TABLE.z);
   at(new THREE.BoxGeometry(2.2, 0.04, 0.9), M.enamel, [0, -0.02, 0], null, xt);
   for (const [x, z] of SLOTS) at(new THREE.PlaneGeometry(0.5, 0.6), std('#dfe6e8', { roughness: 0.3 }), [x - TABLE.x, 0.002, z - TABLE.z], [-Math.PI / 2, 0, 0], xt);
@@ -451,7 +459,7 @@ export function buildWorld() {
   void tubeHead;
   stop([TABLE.x - 0.25, CEIL - 1.56, TABLE.z - 0.2], [TABLE.x + 0.25, CEIL, TABLE.z + 0.2]);
   // the booth: a lead wall with a lead-glass window, entered from inside the room
-  const bw = (min, max) => box(min, max, M.lead);
+  const bw = (min, max) => box(min, max, M.leadwall);
   bw([BOOTH.x0, 0, BOOTH.z0 - 0.08], [-8.9, 2.3, BOOTH.z0 + 0.08]);
   bw([-7.7, 0, BOOTH.z0 - 0.08], [BOOTH.x1, 2.3, BOOTH.z0 + 0.08]);
   bw([-8.9, 0, BOOTH.z0 - 0.08], [-7.7, 1.0, BOOTH.z0 + 0.08]);
@@ -482,13 +490,13 @@ export function buildWorld() {
 
   // ----- The exam room -----
   slidingDoor('exam', M.mint);
-  box([EXAM_TABLE[0] - 1.0, 0, EXAM_TABLE[2] - 0.38], [EXAM_TABLE[0] + 1.0, EXAM_TABLE[1] - 0.06, EXAM_TABLE[2] + 0.38], M.chrome);
+  box([EXAM_TABLE[0] - 1.0, 0, EXAM_TABLE[2] - 0.38], [EXAM_TABLE[0] + 1.0, EXAM_TABLE[1] - 0.06, EXAM_TABLE[2] + 0.38], M.steelbox);
   const et = add(new THREE.Group()); et.position.set(EXAM_TABLE[0], EXAM_TABLE[1] - 0.06, EXAM_TABLE[2]);
   at(new THREE.BoxGeometry(2.0, 0.1, 0.72), M.vinyl, [0, 0.05, 0], null, et);
-  at(new THREE.BoxGeometry(1.9, 0.005, 0.5), std('#ffffff', { roughness: 1 }), [0, 0.103, 0], null, et);
+  at(new THREE.BoxGeometry(1.9, 0.005, 0.5), std('#dcdcd2', { roughness: 1 }), [0, 0.103, 0], null, et);
   tag(et, 'examtable');
   // the surgery kit on a little cart: scissors, forceps, needle and thread, a bandage roll
-  box([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3], M.chrome);
+  box([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3], M.steelbox);
   const kit = add(new THREE.Group()); kit.position.set(EXAM_TABLE[0] + 1.7, 0.86, EXAM_TABLE[2]);
   at(new THREE.BoxGeometry(0.55, 0.02, 0.45), std('#bfe3d4', { roughness: 0.9 }), [0, 0, 0], null, kit);
   for (const [x, z, r] of [[-0.18, -0.12, 0.3], [-0.05, -0.1, -0.2]]) at(new THREE.BoxGeometry(0.03, 0.01, 0.16), M.chrome, [x, 0.02, z], [0, r, 0], kit);
@@ -512,7 +520,7 @@ export function buildWorld() {
   box([-6.7, 0, 9.55], [-6.1, 0.1, 10.05], M.invisible);
   tag(sc, 'scale');
   stop([-6.46, 0.1, 9.59], [-6.34, 1.48, 9.71]);
-  box([-14.9, 0, 6.0], [-13.6, 0.9, 7.0], M.mint);
+  box([-14.9, 0, 6.0], [-13.6, 0.9, 7.0], M.cabinet);
   deco([-14.95, 0.9, 5.98], [-13.58, 0.95, 7.02], M.enamel);
 
   // ----- The pharmacy -----
@@ -520,10 +528,10 @@ export function buildWorld() {
   sign(0.5, 0.5, { text: 'Rx', cross: false, bg: WHITE }, [7 - WT / 2 - 0.012, 1.55, -1.7], -Math.PI / 2);
   // the shelves along the east wall
   for (const y of [0.8, 1.25, 1.7]) deco([SHELF.x - 0.25, y - 0.03, SHELF.z0 - 0.3], [15 - WT / 2, y, SHELF.z1 + 0.3], M.enamel);
-  box([SHELF.x - 0.25, 0, SHELF.z0 - 0.3], [15 - WT / 2, 0.77, SHELF.z1 + 0.3], M.mint);
+  box([SHELF.x - 0.25, 0, SHELF.z0 - 0.3], [15 - WT / 2, 0.77, SHELF.z1 + 0.3], M.cabinet);
   stop([SHELF.x - 0.25, 0.77, SHELF.z0 - 0.3], [15 - WT / 2, 1.72, SHELF.z1 + 0.3]);
   // the counter along the north wall with the tray and the order spike
-  box([8.0, 0, -5.5 + WT / 2], [13.6, 0.92, -4.75], M.mint);
+  box([8.0, 0, -5.5 + WT / 2], [13.6, 0.92, -4.75], M.cabinet);
   deco([7.96, 0.92, -5.5 + WT / 2], [13.64, 0.96, -4.7], M.enamel);
   const tray = add(new THREE.Group()); tray.position.set(...TRAY_AT);
   at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.chrome, [0, 0, 0], null, tray);
@@ -697,7 +705,7 @@ export function buildWorld() {
   m.tin = tin;
   tag(tin, 'tin');
   // lights inside Harold: soft pink, one each side
-  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(new THREE.PointLight(c, 3.2, 7, 1.6)); l.position.set(x, HC - 0.3, z); }
+  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(new THREE.PointLight(c, 3.2, 7, 1.6)); l.position.set(x, HC - 0.6, z); }
   // the podium and the SQUEEZE lever
   const pod = add(new THREE.Group()); pod.position.set(...PODIUM);
   at(new THREE.BoxGeometry(1.0, 1.0, 0.6), M.red, [0, 0.5, 0], null, pod);
@@ -732,6 +740,8 @@ export function buildWorld() {
     stop([x - 0.36, 0, z - 0.36], [x + 0.36, 1.45, z + 0.36]);
   }
 
+  furnish({ add, at, box, deco, stop, pic, M, std, root, CEIL, WT });
+
   // ----- What you can carry -----
   m.items.steth1 = itemModel('steth');
   m.items.steth2 = itemModel('steth');
@@ -764,7 +774,7 @@ export function buildWorld() {
     }
     if (extra === 'lucy') {
       // a white cast on her left arm, pigtails
-      at(new THREE.CapsuleGeometry(0.07, 0.25, 4, 8), M.enamel, [0.3, 0.45, 0.08], [0.4, 0, -0.5], body);
+      at(new THREE.CapsuleGeometry(0.075, 0.24, 6, 14), M.enamel, [0.3, 0.27, 0.14], [0.75, 0, -0.35], body); at(new THREE.SphereGeometry(0.055, 12, 10), std('#e8a06a'), [0.35, 0.15, 0.27], null, body);
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.08, 10, 8), std('#6a3a1a'), [sx * 0.25, H2 - 0.08, -0.02], null, body);
     }
     if (extra === 'bertie') {
@@ -785,6 +795,7 @@ export function buildWorld() {
     if (extra === 'rosa') {
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.1, 10, 8), std('#2a1a12'), [sx * 0.18, H2 - 0.05, -0.08], null, body);
     }
+    dress(extra, { body, H2, at, std, lying });
     if (lying) { body.rotation.x = -Math.PI / 2; body.position.y = 0.12; }
     // a hit box over the whole person
     const hit = at(lying ? new THREE.BoxGeometry(0.6, 0.5, 1.6) : new THREE.BoxGeometry(0.6, H2, 0.6), M.invisible, lying ? [0, 0.1, -0.75] : [0, H2 / 2, 0], null, g);

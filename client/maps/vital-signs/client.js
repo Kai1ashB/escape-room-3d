@@ -782,6 +782,8 @@ export function createMap(ctx) {
     fog: null,
     bounds: [],
     interactables,
+    // Opal and the gurney, coming through at the end
+    movers: () => (finaleAt == null ? [] : [...[-0.65, 0, 0.65].map((k) => ({ x: m.gurney.position.x + Math.sin(m.gurney.rotation.y) * k, z: m.gurney.position.z + Math.cos(m.gurney.rotation.y) * k, r: 0.45, y1: 1.1 })), { x: m.npcs.opal.position.x, z: m.npcs.opal.position.z, r: 0.28 }]),
     named: { nightingale: m.screens.nightingale, heart: m.lungs, tray: m.trayFixture },
     lobbyView: { position: [-3.2, 2.1, 8.2], lookAt: [0.8, 1.4, 15] },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold E on Harold\'s lever) · Q put down · B Pocket Guide · H Opal\'s tips · Enter chat · Esc menu',
@@ -821,6 +823,7 @@ export function createMap(ctx) {
       const carry = held ? `Carrying: ${short(held)} · <kbd>Q</kbd> put down · ` : '';
       return { status, holding: `${extra}${carry}<kbd>B</kbd> guide · <kbd>H</kbd> Opal's tips` };
     },
+    heldBy: (s, id) => m.items[heldBy(s.puzzle, id)],
     playerTag: (pl) => {
       const p = state?.puzzle;
       if (!p) return '';
