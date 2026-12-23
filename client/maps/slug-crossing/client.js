@@ -393,6 +393,8 @@ export function createMap(ctx) {
     bounds,
     interactables,
     groundAt: D.groundAt,
+    // Gerald has right of way: you step round him (or hop over)
+    movers: () => [-0.42, 0, 0.42].map((k) => ({ x: gerald.x + Math.sin(gerald.turn) * k, z: gerald.z + Math.cos(gerald.turn) * k, r: 0.2, y0: D.TERRACE, y1: D.TERRACE + 0.42 })),
     named: { gerald: m.gerald, beaver: m.beaver },
     lobbyView: { position: [-32.6, 4, 26.6], lookAt: [-41, 3.95, 19.9] },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q back / put down · B field book · H hints · Enter chat · Esc menu',
@@ -417,6 +419,7 @@ export function createMap(ctx) {
       const got = hand(s.puzzle), carry = got ? `Carrying ${carrying(got)} · <kbd>Q</kbd> put it back · ` : '';
       return { status: status(s), holding: `${carry}${placeName()} · <kbd>B</kbd> field book · <kbd>H</kbd> hints` };
     },
+    heldBy: (s, id, inView) => { const g = s.puzzle.hands[id]; return !g || inView ? null : g.sign !== undefined ? m.signs[g.sign] : m.heldPlank; }, // (yours is m.held)
     playerTag: (pl) => { const g = state?.puzzle?.hands[pl.id]; return g ? ` · ${carrying(g)}` : ''; },
     ending(s) {
       const p = s.puzzle, secs = Math.round((s.escapedAt - s.startedAt) / 1000), early = Math.floor(D.CLOCK.minutes - secs / 60), slips = Object.entries(p.slips), k = p.hintCount;
