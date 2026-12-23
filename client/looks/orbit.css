@@ -24,7 +24,7 @@ body[data-look='orbit'] button.primary { color: #fff; background: var(--or-navy)
 body[data-look='orbit'] button.primary:hover { background: #2d4259; }
 body[data-look='orbit'] button.ghost { background: #fff; border-style: dashed; }
 body[data-look='orbit'] button.danger { background: #fff; color: var(--or-orange); border-color: var(--or-orange); }
-body[data-look='orbit'] input[type='text'], body[data-look='orbit'] input:not([type]), body[data-look='orbit'] input[type='number'], body[data-look='orbit'] select { font: 700 17px 'Space Mono', monospace; padding: 9px 12px; margin: 4px; background: #f3f6f7; border: 2px solid var(--or-line); border-radius: 12px; color: var(--or-ink); outline: none; box-shadow: none; }
+body[data-look='orbit'] input[type='text'], body[data-look='orbit'] input:is(:not([type]), [type='password']), body[data-look='orbit'] input[type='number'], body[data-look='orbit'] select { font: 700 17px 'Space Mono', monospace; padding: 9px 12px; margin: 4px; background: #f3f6f7; border: 2px solid var(--or-line); border-radius: 12px; color: var(--or-ink); outline: none; box-shadow: none; }
 body[data-look='orbit'] select { font: 600 15px 'Space Grotesk', sans-serif; background: #fff; max-width: 100%; }
 body[data-look='orbit'] input:focus, body[data-look='orbit'] select:focus { background: #fff; border-color: var(--or-orange); }
 body[data-look='orbit'] input::placeholder { color: rgba(29, 36, 48, 0.5); }

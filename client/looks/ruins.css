@@ -34,7 +34,7 @@ body[data-look='ruins'] button.primary { background: linear-gradient(180deg, #6f
   box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 3px 0 var(--rn-turq-d), 0 0 16px rgba(63, 208, 196, 0.45); }
 body[data-look='ruins'] button.ghost { background: transparent; box-shadow: none; border-style: dashed; }
 body[data-look='ruins'] button.danger { color: #8c2f1f; border-color: #8c2f1f; }
-body[data-look='ruins'] input[type='text'], body[data-look='ruins'] input:not([type]) {
+body[data-look='ruins'] input[type='text'], body[data-look='ruins'] input:is(:not([type]), [type='password']) {
   font: 400 18px Metamorphous, serif; padding: 9px 10px; margin: 4px; background: rgba(90, 65, 35, 0.15); border: 2px solid var(--rn-sand-d); border-radius: 6px;
   color: var(--rn-carve); outline: none; box-shadow: inset 2px 2px 4px rgba(60, 40, 20, 0.35);
 }

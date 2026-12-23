@@ -27,7 +27,7 @@ body[data-look='abyss'] button:disabled { opacity: 0.4; }
 body[data-look='abyss'] button.primary { background: radial-gradient(circle at 30% 30%, #8fffe9, var(--ab-teal)); color: #02221f; border-color: transparent; box-shadow: 0 0 22px rgba(63, 240, 208, 0.6); }
 body[data-look='abyss'] button.ghost { background: transparent; border-color: rgba(255, 79, 216, 0.55); }
 body[data-look='abyss'] button.danger { color: var(--ab-pink); border-color: rgba(255, 79, 216, 0.6); }
-body[data-look='abyss'] input[type='text'], body[data-look='abyss'] input:not([type]) {
+body[data-look='abyss'] input[type='text'], body[data-look='abyss'] input:is(:not([type]), [type='password']) {
   font: 700 18px Syne, sans-serif; padding: 10px 14px; margin: 4px; background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(63, 240, 208, 0.4); border-radius: 999px;
   color: var(--ab-teal); outline: none; box-shadow: none;
 }

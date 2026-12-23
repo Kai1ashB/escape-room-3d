@@ -29,12 +29,12 @@ body[data-look='pixel'] button:focus-visible { outline: 3px solid var(--yellow);
 body[data-look='pixel'] button.primary { background: var(--coral); color: var(--cream); box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.3), inset 4px 4px 0 rgba(255, 255, 255, 0.22), 0 -4px var(--navy), 0 4px var(--navy), -4px 0 var(--navy), 4px 0 var(--navy); filter: none; }
 body[data-look='pixel'] button.primary::before { content: '\25B6\00a0'; font-size: 9px; vertical-align: 1px; }
 body[data-look='pixel'] button.danger { background: var(--navy); color: var(--coral); }
-body[data-look='pixel'] input[type='text'], body[data-look='pixel'] input:not([type]) {
+body[data-look='pixel'] input[type='text'], body[data-look='pixel'] input:is(:not([type]), [type='password']) {
   font: 400 26px 'VT323', monospace; padding: 4px 10px; margin: 4px; border: none; border-radius: 0; background: var(--navy); color: var(--teal);
   box-shadow: 0 -4px var(--teal), 0 4px var(--teal), -4px 0 var(--teal), 4px 0 var(--teal);
 }
 body[data-look='pixel'] input::placeholder { color: rgba(92, 242, 214, 0.5); }
-body[data-look='pixel'] input:not([type]):focus { box-shadow: 0 -4px var(--yellow), 0 4px var(--yellow), -4px 0 var(--yellow), 4px 0 var(--yellow); }
+body[data-look='pixel'] input:is(:not([type]), [type='password']):focus { box-shadow: 0 -4px var(--yellow), 0 4px var(--yellow), -4px 0 var(--yellow), 4px 0 var(--yellow); }
 body[data-look='pixel'] input[type='range'], body[data-look='pixel'] input[type='checkbox'] { accent-color: var(--yellow); }
 
 /* ---------- Menus and panels ---------- */

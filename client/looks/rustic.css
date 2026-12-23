@@ -43,12 +43,12 @@ body[data-look='rustic'] button.primary { color: #f1e6cb; border-color: #4a1a12;
 body[data-look='rustic'] button.primary:hover { background: linear-gradient(#9a4232, #742a1e); }
 body[data-look='rustic'] button.ghost { background: transparent; border-color: transparent; box-shadow: none; text-decoration: underline var(--rs-pine); }
 body[data-look='rustic'] button.danger { background: transparent; border-color: transparent; box-shadow: none; color: var(--danger); text-decoration: underline; }
-body[data-look='rustic'] input[type='text'], body[data-look='rustic'] input:not([type]) {
+body[data-look='rustic'] input[type='text'], body[data-look='rustic'] input:is(:not([type]), [type='password']) {
   font: 400 21px 'Alegreya', serif; padding: 8px 10px; margin: 4px; border: none; border-bottom: 2px solid #6b5a40; border-radius: 0;
   background: rgba(255, 248, 225, 0.45); color: var(--rs-ink); box-shadow: none; outline: none;
 }
 body[data-look='rustic'] input::placeholder { color: rgba(46, 36, 24, 0.45); font-style: italic; }
-body[data-look='rustic'] input:not([type]):focus, body[data-look='rustic'] input[type='text']:focus { border-bottom-color: var(--rs-oxblood); background: rgba(255, 248, 225, 0.7); }
+body[data-look='rustic'] input:is(:not([type]), [type='password']):focus, body[data-look='rustic'] input[type='text']:focus { border-bottom-color: var(--rs-oxblood); background: rgba(255, 248, 225, 0.7); }
 body[data-look='rustic'] input[type='range'], body[data-look='rustic'] input[type='checkbox'] { accent-color: var(--rs-oxblood); }
 
 /* ---------- Menus and panels ---------- */

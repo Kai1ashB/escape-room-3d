@@ -70,6 +70,11 @@ export class RoomHost {
         this.broadcast({ t: 'new-game', state: snapshot(room) });
         return;
       }
+      case 'record': {
+        // The game just finished was the fastest anyone has played this map (online-ui.js)
+        if (id === this.hostId && Number.isFinite(msg.ms)) this.broadcast({ t: 'record', map: cleanId(msg.map), ms: msg.ms });
+        return;
+      }
       case 'debug-skip': {
         if (!this.debug || typeof rulesOf(room).skipTo !== 'function') return;
         rulesOf(room).skipTo(room, String(msg.stage));

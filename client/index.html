@@ -16,7 +16,11 @@
       <div class="panel title-card">
         <div class="title-mark" aria-hidden="true"></div>
         <h1 class="game-title">Multiplayer<br />Escape Rooms</h1>
-        <p class="byline"><sub>by Kai1ashB</sub></p>
+        <div class="byline-row">
+          <p class="byline"><sub>by Kai1ashB</sub></p>
+          <!-- Optional: an account only keeps track of which maps you've finished (online-ui.js) -->
+          <button id="account-open" type="button" hidden></button>
+        </div>
         <label class="field">
           <span>Your name</span>
           <input id="name" maxlength="20" autocomplete="off" spellcheck="false" />
@@ -31,7 +35,7 @@
           <button id="create" class="primary">Create a room</button>
           <div class="divider"><span>or join a friend</span></div>
           <div class="row">
-            <input id="code" maxlength="8" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
+            <input id="code" maxlength="9" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
             <button id="join">Join</button>
           </div>
         </div>
@@ -40,13 +44,40 @@
       <!-- Which map a new room plays: click a map to choose it -->
       <div id="map-picker" class="panel maps-card">
         <h3 class="maps-card-title">Choose a map</h3>
+        <div class="seg map-filter" role="radiogroup" aria-label="Which maps to list" hidden></div>
         <div id="map-list" class="map-list" role="listbox" tabindex="0" aria-label="Maps"></div>
         <div class="map-detail">
           <b id="map-title"></b>
           <small id="map-meta"></small>
+          <p id="map-best" class="map-best" aria-live="polite" hidden></p>
           <label class="hard-toggle"><input type="checkbox" id="hard-mode"> Hard mode <span>· the crosshair doesn't light up on usable things and shows no prompt (+1 difficulty)</span></label>
           <p id="map-blurb" class="map-blurb"></p>
         </div>
+      </div>
+    </div>
+
+    <!-- The optional account: signing in, or the maps still to do and the ones completed (online-ui.js) -->
+    <div id="account" class="screen" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
+      <div class="panel">
+        <h2 id="account-title"></h2>
+        <form id="account-form">
+          <p class="note">Optional: an account keeps track of the maps you've completed and the ones still to do. You don't need one to play.</p>
+          <label class="field"><span>Username</span><input id="account-name" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" /></label>
+          <label class="field"><span>Password</span><input id="account-password" type="password" maxlength="100" autocomplete="current-password" /></label>
+          <p id="account-status" class="status" role="alert"></p>
+          <button id="account-enter" class="primary" type="submit">Sign in</button>
+          <button id="account-create" type="button">Create account</button>
+          <p class="note">A forgotten password can't be recovered, so save it somewhere.</p>
+        </form>
+        <div id="account-home">
+          <p id="account-count" class="note"></p>
+          <div id="account-maps"></div>
+          <div class="game-buttons">
+            <button id="account-leave" type="button">Sign out</button>
+            <button id="account-delete" class="danger" type="button">Delete account</button>
+          </div>
+        </div>
+        <button id="account-close" type="button">Close</button>
       </div>
     </div>
 
@@ -140,6 +171,7 @@
       <div class="panel end-panel">
         <h2 id="end-title"></h2>
         <div id="end-body"></div>
+        <p id="end-best" class="map-best" hidden></p>
         <div class="host-only game-buttons">
           <button id="end-again" class="primary" type="button">Play again</button>
           <button id="end-map" type="button">New map</button>
@@ -154,7 +186,9 @@
     <div id="new-map" class="screen" hidden>
       <div class="panel maps-card">
         <h3 class="maps-card-title">Next map for all</h3>
+        <div class="seg map-filter" role="radiogroup" aria-label="Which maps to list" hidden></div>
         <div id="new-map-list" class="map-list" aria-label="Maps"></div>
+        <p id="new-map-best" class="map-best" aria-live="polite" hidden></p>
         <label class="hard-toggle"><input type="checkbox" id="new-map-hard"> Hard mode</label>
         <p id="new-map-note" class="note"></p>
         <button id="new-map-go" class="primary" type="button"></button>

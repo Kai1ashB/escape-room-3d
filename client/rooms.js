@@ -60,7 +60,7 @@ export function addPlayer(room, id, name, character, accessory, now = Date.now()
   const player = {
     id,
     slot, // 0..MAX_PLAYERS-1, unique in the room: which voice channel carries this player (voice.js)
-    name: (name || 'Player').slice(0, 20),
+    name: String(name || 'Player').slice(0, 20),
     character: pick.id,
     color: pick.color, // derived from the character; kept for chat and older code
     accessory: sanitizeAccessory(accessory), // one optional accessory on top of the blob

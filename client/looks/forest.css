@@ -24,7 +24,7 @@ body[data-look='forest'] button.primary { color: var(--fo-deep); background: var
 body[data-look='forest'] button.primary:hover { background: #ffbe63; }
 body[data-look='forest'] button.ghost { background: var(--fo-soft); border-style: dashed; }
 body[data-look='forest'] button.danger { background: var(--fo-soft); color: var(--fo-amber); border-color: var(--fo-amber); }
-body[data-look='forest'] input[type='text'], body[data-look='forest'] input:not([type]), body[data-look='forest'] input[type='number'], body[data-look='forest'] select { font: 700 17px 'National Park', sans-serif; padding: 9px 12px; margin: 4px; background: var(--fo-deep); border: 2px solid var(--fo-line); border-radius: 12px; color: var(--fo-cream); outline: none; box-shadow: none; }
+body[data-look='forest'] input[type='text'], body[data-look='forest'] input:is(:not([type]), [type='password']), body[data-look='forest'] input[type='number'], body[data-look='forest'] select { font: 700 17px 'National Park', sans-serif; padding: 9px 12px; margin: 4px; background: var(--fo-deep); border: 2px solid var(--fo-line); border-radius: 12px; color: var(--fo-cream); outline: none; box-shadow: none; }
 body[data-look='forest'] select { font: 600 15px 'National Park', sans-serif; background: var(--fo-soft); max-width: 100%; }
 body[data-look='forest'] input:focus, body[data-look='forest'] select:focus { background: var(--fo-soft); border-color: var(--fo-amber); }
 body[data-look='forest'] input::placeholder { color: rgba(246, 226, 166, 0.6); }

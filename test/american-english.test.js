@@ -49,8 +49,8 @@ const BANNED = [
   [new RegExp('\\b(Mr|Mrs|Dr|Ms)(?= [A-Z])'), 'a period after the title (Mr.)'],
 ];
 
-// Real names that must stay as they are (web APIs, HTML attributes, fonts)
-const ALLOWED = [/createAnalyser/g, /AnalyserNode/g, /aria-labelledby/gi, /labelledby/gi, /Alegreya/g];
+// Real names that must stay as they are (web APIs, HTML attributes, fonts), and American words with a British one inside
+const ALLOWED = [/createAnalyser/g, /AnalyserNode/g, /aria-labelledby/gi, /labelledby/gi, /Alegreya/g, /programme(?=r|d)/gi];
 
 function trackedTextFiles() {
   return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })

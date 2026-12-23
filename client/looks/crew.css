@@ -28,7 +28,7 @@ body[data-look='crew'] button:disabled { opacity: 0.45; }
 body[data-look='crew'] button.primary { background: linear-gradient(90deg, var(--cr-red) 0 50%, #ff9d8c 50%); color: #fff; }
 body[data-look='crew'] button.ghost { background: linear-gradient(90deg, var(--cr-sea) 0 50%, #5fb4ee 50%); color: #fff; }
 body[data-look='crew'] button.danger { background: transparent; color: var(--cr-red); box-shadow: none; border-style: dashed; border-color: var(--cr-red); }
-body[data-look='crew'] input[type='text'], body[data-look='crew'] input:not([type]), body[data-look='crew'] input[type='number'] {
+body[data-look='crew'] input[type='text'], body[data-look='crew'] input:is(:not([type]), [type='password']), body[data-look='crew'] input[type='number'] {
   font: 600 17px 'Outfit', sans-serif; letter-spacing: 1px; padding: 9px 14px; margin: 4px; background: #fff; border: 3px solid var(--cr-navy); border-radius: 999px;
   color: var(--cr-navy); outline: none; box-shadow: none;
 }

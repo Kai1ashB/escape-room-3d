@@ -24,7 +24,7 @@ body[data-look='sweater'] button.primary { color: #fff; background: var(--sw-gre
 body[data-look='sweater'] button.primary:hover { background: #257a5d; }
 body[data-look='sweater'] button.ghost { background: #fff; }
 body[data-look='sweater'] button.danger { background: #fff; color: var(--sw-red); border-color: var(--sw-red); }
-body[data-look='sweater'] input[type='text'], body[data-look='sweater'] input:not([type]), body[data-look='sweater'] input[type='number'], body[data-look='sweater'] select { font: 700 17px 'Baloo 2', sans-serif; padding: 8px 14px; margin: 4px; background: #fff; border: 2px dashed var(--sw-seam); border-radius: 999px; color: var(--sw-ink); outline: none; box-shadow: none; }
+body[data-look='sweater'] input[type='text'], body[data-look='sweater'] input:is(:not([type]), [type='password']), body[data-look='sweater'] input[type='number'], body[data-look='sweater'] select { font: 700 17px 'Baloo 2', sans-serif; padding: 8px 14px; margin: 4px; background: #fff; border: 2px dashed var(--sw-seam); border-radius: 999px; color: var(--sw-ink); outline: none; box-shadow: none; }
 body[data-look='sweater'] select { font: 600 15px 'Baloo 2', sans-serif; max-width: 100%; }
 body[data-look='sweater'] input:focus, body[data-look='sweater'] select:focus { background: #fff; border-color: var(--sw-green); }
 body[data-look='sweater'] input::placeholder { color: rgba(107, 74, 80, 0.8); }

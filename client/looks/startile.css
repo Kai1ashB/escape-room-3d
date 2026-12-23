@@ -29,12 +29,12 @@ body[data-look='startile'] button.primary { background: linear-gradient(180deg, 
 body[data-look='startile'] button.primary:hover { filter: brightness(1.08); }
 body[data-look='startile'] button.ghost { color: var(--st-ivory); border-color: var(--st-jade); }
 body[data-look='startile'] button.danger { color: #ffb3c0; border-color: var(--st-garnet); }
-body[data-look='startile'] input[type='text'], body[data-look='startile'] input:not([type]) {
+body[data-look='startile'] input[type='text'], body[data-look='startile'] input:is(:not([type]), [type='password']) {
   font: 400 20px 'Grandstander', sans-serif; padding: 8px 10px; margin: 4px; border: none; border-bottom: 1.5px solid var(--st-gold); border-radius: 7px;
   background: rgba(240, 178, 60, 0.06); color: var(--st-gold); box-shadow: none; outline: none;
 }
 body[data-look='startile'] input::placeholder { color: rgba(240, 178, 60, 0.45); }
-body[data-look='startile'] input:not([type]):focus, body[data-look='startile'] input[type='text']:focus { background: rgba(240, 178, 60, 0.12); }
+body[data-look='startile'] input:is(:not([type]), [type='password']):focus, body[data-look='startile'] input[type='text']:focus { background: rgba(240, 178, 60, 0.12); }
 body[data-look='startile'] input[type='range'], body[data-look='startile'] input[type='checkbox'] { accent-color: var(--st-gold); }
 
 /* ---------- Menus and panels ---------- */

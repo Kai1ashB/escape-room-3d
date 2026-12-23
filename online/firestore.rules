@@ -1,0 +1,42 @@
+// Who may read and write the shared data: best times (everybody) and accounts (their owner only).
+// Paste this into the Firebase console: Firestore Database > Rules > Publish.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One document per time that beat the record when it was set: { ms, names, hard, at }.
+    // Anyone may add one (no account needed to play); nobody may change or remove one here,
+    // so deleting a bad one in the console brings the record before it back.
+    match /maps/{map}/times/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 5;
+      allow create: if map.matches('^[a-z0-9-]{2,40}$') && id.size() <= 40 && isTime(request.resource.data);
+    }
+
+    // An account's finished maps: { done: { <map id>: true } }
+    match /players/{uid} {
+      allow read, delete: if owns(uid);
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['done'])
+        && request.resource.data.done is map
+        && request.resource.data.done.size() <= 200;
+    }
+
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isTime(d) {
+      return d.keys().hasOnly(['ms', 'names', 'hard', 'at']) && d.keys().hasAll(['ms', 'names', 'hard', 'at'])
+        && d.ms is int && d.ms >= 5000 && d.ms <= 86400000
+        && d.hard is bool
+        && d.at == request.time
+        && d.names is list && d.names.size() >= 1 && d.names.size() <= 10
+        && isName(d.names, 0) && isName(d.names, 1) && isName(d.names, 2) && isName(d.names, 3) && isName(d.names, 4)
+        && isName(d.names, 5) && isName(d.names, 6) && isName(d.names, 7) && isName(d.names, 8) && isName(d.names, 9);
+    }
+    function isName(names, i) {
+      return names.size() <= i || (names[i] is string && names[i].size() >= 1 && names[i].size() <= 20);
+    }
+  }
+}

@@ -30,12 +30,12 @@ body[data-look='deco'] button.primary { background: linear-gradient(180deg, var(
 body[data-look='deco'] button.primary:hover { filter: brightness(1.08); }
 body[data-look='deco'] button.ghost { color: var(--dc-ivory); border-color: var(--dc-jade); }
 body[data-look='deco'] button.danger { color: #e07a85; border-color: var(--dc-garnet); }
-body[data-look='deco'] input[type='text'], body[data-look='deco'] input:not([type]) {
+body[data-look='deco'] input[type='text'], body[data-look='deco'] input:is(:not([type]), [type='password']) {
   font: 400 20px Limelight, serif; padding: 8px 10px; margin: 4px; border: none; border-bottom: 1.5px solid var(--dc-gold); border-radius: 0;
   background: rgba(212, 175, 55, 0.06); color: var(--dc-gold); box-shadow: none; outline: none;
 }
 body[data-look='deco'] input::placeholder { color: rgba(212, 175, 55, 0.45); }
-body[data-look='deco'] input:not([type]):focus, body[data-look='deco'] input[type='text']:focus { background: rgba(212, 175, 55, 0.12); }
+body[data-look='deco'] input:is(:not([type]), [type='password']):focus, body[data-look='deco'] input[type='text']:focus { background: rgba(212, 175, 55, 0.12); }
 body[data-look='deco'] input[type='range'], body[data-look='deco'] input[type='checkbox'] { accent-color: var(--dc-gold); }
 
 /* ---------- Menus and panels ---------- */

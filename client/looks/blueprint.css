@@ -31,12 +31,12 @@ body[data-look='blueprint'] button.primary:hover { background: #ffffff; }
 body[data-look='blueprint'] button.primary::after { content: '\00a0\2192'; }
 body[data-look='blueprint'] button.ghost { border-style: dashed; }
 body[data-look='blueprint'] button.danger { border-color: var(--red); color: var(--red); }
-body[data-look='blueprint'] input[type='text'], body[data-look='blueprint'] input:not([type]) {
+body[data-look='blueprint'] input[type='text'], body[data-look='blueprint'] input:is(:not([type]), [type='password']) {
   font: 400 18px 'IBM Plex Mono', monospace; padding: 8px 6px; margin: 4px; border: none; border-bottom: 2px solid var(--ink);
   border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; outline: none;
 }
 body[data-look='blueprint'] input::placeholder { color: rgba(234, 244, 255, 0.5); }
-body[data-look='blueprint'] input:not([type]):focus, body[data-look='blueprint'] input[type='text']:focus { border-bottom-color: var(--sun); }
+body[data-look='blueprint'] input:is(:not([type]), [type='password']):focus, body[data-look='blueprint'] input[type='text']:focus { border-bottom-color: var(--sun); }
 body[data-look='blueprint'] input[type='range'], body[data-look='blueprint'] input[type='checkbox'] { accent-color: var(--sun); }
 
 /* ---------- Menus and panels ---------- */

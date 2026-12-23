@@ -29,7 +29,7 @@ body[data-look='comic'] button:disabled { opacity: 0.45; }
 body[data-look='comic'] button.primary { background: linear-gradient(90deg, var(--cm-red) 0 50%, #ff6a6a 50%); color: #fff; }
 body[data-look='comic'] button.ghost { background: linear-gradient(90deg, var(--cm-sea) 0 50%, #5a9cff 50%); color: #fff; }
 body[data-look='comic'] button.danger { background: transparent; color: var(--cm-red); box-shadow: none; border-style: dashed; border-color: var(--cm-red); }
-body[data-look='comic'] input[type='text'], body[data-look='comic'] input:not([type]), body[data-look='comic'] input[type='number'] {
+body[data-look='comic'] input[type='text'], body[data-look='comic'] input:is(:not([type]), [type='password']), body[data-look='comic'] input[type='number'] {
   font: 600 17px Bangers, sans-serif; letter-spacing: 1px; padding: 9px 14px; margin: 4px; background: #fff; border: 3px solid var(--cm-navy); border-radius: 999px;
   color: var(--cm-navy); outline: none; box-shadow: none;
 }

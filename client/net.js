@@ -10,11 +10,16 @@
 // Inside the room players are known by random ids, not by their PeerJS ids: a PeerJS id is
 // an address another browser could open a connection to (and read its IP from), so only
 // the host's transport knows them.
+//
+// The broker itself isn't trusted either: it only ever sees a scramble of the room's code, and
+// what the browsers send each other through it is signed with a key made from that code
+// (secrets.js). Whoever runs it, or breaks into it, can't join, listen in or pose as the host.
 import Peer from 'peerjs';
+import { roomSecrets, signPeer } from './secrets.js';
 import { RoomHost } from './room-host.js';
 import { MOVE_CHANNEL, RELAY_MS, counter, freshness, createMoveBatcher, unbatch } from './move-relay.js';
 
-const ID_PREFIX = 'escroom3d-v1-';
+const ID_PREFIX = 'escroom3d-v2-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CONNECT_TIMEOUT_MS = 15000;
 export const HOST_PLAYER_ID = 'host'; // the host's id inside the room
@@ -31,23 +36,36 @@ const PEER_OPTIONS = __PEER_LOCAL__
   ? { host: location.hostname, port: __PEER_PORT__, path: '/peer', secure: false }
   : {};
 
-export function randomCode(length = 5) {
-  let code = '';
-  for (let i = 0; i < length; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-  return code;
+// A room's code is its only secret, so it has to be long enough that nobody can guess it
+// (32 possible characters, 8 of them: over a trillion codes)
+const CODE_LENGTH = 8;
+export function randomCode(length = CODE_LENGTH) {
+  return [...crypto.getRandomValues(new Uint8Array(length))].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
 }
+// How a code is written for people: ABCD-EFGH
+export const codeText = (code) => code.replace(/^(.{4})(.{4})$/, '$1-$2');
 
-export function hostPeerId(code) {
-  return ID_PREFIX + code;
+// Working out a room's address and key takes a moment, so it's done ahead: for the next room
+// we might make, or for the one we've been invited to
+let spare = null;
+export function prepareRoom(code) {
+  if (!code) code = (spare ??= randomCode());
+  roomSecrets(code).catch(() => {});
+}
+export function nextCode() {
+  const code = spare ?? randomCode();
+  spare = null;
+  return code;
 }
 
 export function normalizeCode(text) {
   return String(text ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 }
 
-function openPeer(id) {
+function openPeer(id, key) {
   return new Promise((resolve, reject) => {
     const peer = id ? new Peer(id, PEER_OPTIONS) : new Peer(PEER_OPTIONS);
+    try { signPeer(peer, key); } catch (err) { peer.destroy(); return reject(err); }
     const fail = (err) => { peer.destroy(); reject(err); };
     peer.once('open', () => { peer.off('error', fail); resolve(peer); });
     peer.once('error', fail);
@@ -86,7 +104,8 @@ function watchConnection(conn, onGone) {
 
 // options: { map, debug, hard } for the RoomHost
 export async function hostRoom(code, { map, debug = false, hard = false } = {}) {
-  const peer = await openPeer(hostPeerId(code));
+  const { address, key } = await roomSecrets(code);
+  const peer = await openPeer(ID_PREFIX + address, key);
   const conns = new Map(); // player id -> data connection
   const moveConns = new Map(); // player id -> the guest's positions channel
   const idByPeer = new Map(); // PeerJS id -> player id
@@ -167,8 +186,10 @@ export async function hostRoom(code, { map, debug = false, hard = false } = {}) 
 }
 
 export async function joinRoom(code, name) {
-  const peer = await openPeer();
-  const conn = peer.connect(hostPeerId(code), { reliable: true, serialization: 'json' });
+  const { address, key } = await roomSecrets(code);
+  const hostPeerId = ID_PREFIX + address;
+  const peer = await openPeer(null, key);
+  const conn = peer.connect(hostPeerId, { reliable: true, serialization: 'json' });
 
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => fail(new Error('timeout')), CONNECT_TIMEOUT_MS);
@@ -189,7 +210,7 @@ export async function joinRoom(code, name) {
   const session = {
     selfId: null, // set from the host's welcome
     hostId: HOST_PLAYER_ID,
-    hostPeerId: hostPeerId(code),
+    hostPeerId,
     peer,
     isHost: false,
     code,
@@ -207,7 +228,7 @@ export async function joinRoom(code, name) {
     if (msg?.t === 'welcome' && typeof msg.you?.id === 'string') {
       session.selfId = msg.you.id;
       if (msg.moveChannel === MOVE_CHANNEL && !quick) {
-        quick = peer.connect(hostPeerId(code), { reliable: false, serialization: 'json', label: MOVE_CHANNEL });
+        quick = peer.connect(hostPeerId, { reliable: false, serialization: 'json', label: MOVE_CHANNEL });
         quick.on('data', receive);
         quick.on('error', () => {}); // positions just fall back to the main channel
       }

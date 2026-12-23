@@ -27,7 +27,7 @@ body[data-look='market'] button.primary:hover { background: radial-gradient(circ
 body[data-look='market'] button.primary:focus-visible { outline: none; text-decoration: underline; }
 body[data-look='market'] button.ghost { background: #fff; border-style: dashed; }
 body[data-look='market'] button.danger { background: #fff; color: var(--mk-red); border-color: var(--mk-red); }
-body[data-look='market'] input[type='text'], body[data-look='market'] input:not([type]), body[data-look='market'] input[type='number'], body[data-look='market'] select { font: 700 17px 'Courier Prime', monospace; padding: 9px 12px; margin: 4px; background: #f3f5f2; border: 3px solid var(--mk-green); border-radius: 10px; color: var(--mk-ink); outline: none; box-shadow: none; }
+body[data-look='market'] input[type='text'], body[data-look='market'] input:is(:not([type]), [type='password']), body[data-look='market'] input[type='number'], body[data-look='market'] select { font: 700 17px 'Courier Prime', monospace; padding: 9px 12px; margin: 4px; background: #f3f5f2; border: 3px solid var(--mk-green); border-radius: 10px; color: var(--mk-ink); outline: none; box-shadow: none; }
 body[data-look='market'] select { font: 600 15px Rubik, sans-serif; background: #fff; max-width: 100%; }
 body[data-look='market'] input:focus, body[data-look='market'] select:focus { background: #fff; border-color: var(--mk-red); }
 body[data-look='market'] input::placeholder { color: rgba(29, 36, 48, 0.5); }

@@ -104,10 +104,10 @@ import { loadMap, fetchMap } from './maps/client.js';
 import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
-import { hostRoom, joinRoom, randomCode, normalizeCode } from './net.js';
+import { hostRoom, joinRoom, nextCode, prepareRoom, codeText, normalizeCode } from './net.js';
 import { emit, on } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
-import { characterById, playerColor } from './characters.js';
+import { characterById, playerColor, plainColor } from './characters.js';
 import { STAND_EYE } from './movement.js';
 import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import { EMOTES, emoteById, emoteByKey } from './emotes-data.js';
@@ -118,6 +118,7 @@ import { view, createThirdPerson } from './third-person.js';
 import { createHeldViews } from './held-view.js';
 import { createFlashlights } from './flashlights.js';
 import './voice.js';
+import { setupOnline } from './online-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));
@@ -208,6 +209,7 @@ function mapRow(id) {
 // The Practice Room tops every list, then the newest map first (the maps' own order is the order they were made in)
 const LISTED = ['practice', ...MAP_IDS.filter((id) => id !== 'practice').reverse()];
 $('map-list').append(...LISTED.map(mapRow));
+let online = { showBest() {}, listed: () => LISTED }; // best times and accounts, once the page is set up
 const mapRows = () => [...$('map-list').children];
 // A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
 // steps it down, to no less than 70%). Run again when the look or its fonts change.
@@ -236,6 +238,7 @@ function showLobbyMap(id = lobbyMap) {
   $('hard-mode').checked = hardMode;
   for (const row of mapRows()) row.querySelector('.map-row-meta').textContent = `${playersText(MAPS[row.dataset.id].info)} · ${difficultyOf(MAPS[row.dataset.id].info)}/10`;
   $('map-blurb').textContent = info.blurb ?? '';
+  online.showBest('map-best', id);
   for (const row of mapRows()) {
     row.setAttribute('aria-selected', String(row.dataset.id === lobbyMap));
     row.classList.toggle('shown', row.dataset.id === id);
@@ -266,11 +269,11 @@ $('map-list').addEventListener('click', (e) => {
   if (row && row.dataset.id !== lobbyMap) chooseMap(row.dataset.id);
 });
 $('map-list').addEventListener('keydown', (e) => {
-  const at = LISTED.indexOf(lobbyMap);
-  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: LISTED.length - 1 }[e.key];
+  const list = online.listed(), at = list.indexOf(lobbyMap);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();
-  chooseMap(LISTED[Math.max(0, Math.min(LISTED.length - 1, to))], { scroll: true });
+  if (list.length) chooseMap(list[Math.max(0, Math.min(list.length - 1, to))], { scroll: true });
 });
 
 // The lobby's backdrop: a picture of each map's opening view (client/public/lobby/<id>.webp,
@@ -380,9 +383,10 @@ function showLobby(code, status = '', isError = false) {
   $('join-invite').hidden = !invited;
   $('join-normal').hidden = invited;
   $('map-picker').hidden = invited; // a guest plays whatever the host chose
-  $('invite-code').textContent = code || '';
+  $('invite-code').textContent = codeText(code || '');
   $('code').value = code || '';
   setStatus(status, isError);
+  prepareRoom(invited ? code : '');
   (nameInput.value ? (invited ? $('join-invited') : $('create')) : nameInput).focus();
 }
 
@@ -406,7 +410,7 @@ async function start(kind, code) {
   try {
     if (kind === 'host') {
       for (let attempt = 0; ; attempt++) {
-        code = randomCode();
+        code = nextCode();
         setStatus('Creating room…');
         try {
           session = await hostRoom(code, { map: lobbyMap, debug: DEBUG, hard: hardMode });
@@ -418,7 +422,7 @@ async function start(kind, code) {
     } else {
       code = normalizeCode(code);
       if (!code) throw new Error('no-code');
-      setStatus(`Connecting to room ${code}…`);
+      setStatus(`Connecting to room ${codeText(code)}…`);
       session = await joinRoom(code);
     }
     inbox = null;
@@ -436,8 +440,8 @@ async function start(kind, code) {
 function errorText(err, code) {
   switch (err.message === 'no-room' || err.message === 'timeout' || err.message === 'no-code' ? err.message : err.type) {
     case 'no-code': return 'Type a room code first.';
-    case 'no-room': return `There's no room ${code} right now. Check the code, or ask your friend to create a new one.`;
-    case 'timeout': return `Couldn't connect to room ${code}. The host may have left, or a network is blocking the connection.`;
+    case 'no-room': return `There's no room ${codeText(code)} right now. Check the code, or ask your friend to create a new one.`;
+    case 'timeout': return `Couldn't connect to room ${codeText(code)}. The host may have left, or a network is blocking the connection.`;
     case 'browser-incompatible': return "This browser can't do peer-to-peer connections. Try Chrome, Edge or Firefox.";
     case 'network':
     case 'server-error':
@@ -522,7 +526,7 @@ async function enterGame({ you, state, characterFallback }) {
   $('lobby-backdrop').hidden = true;
   $('hud').hidden = false;
   labelRoom(state);
-  $('pause-code').textContent = session.code;
+  $('pause-code').textContent = codeText(session.code);
   history.replaceState(null, '', `?room=${session.code}`);
   camera.position.fromArray(you.position);
   controls.yaw = you.rotationY ?? 0;
@@ -537,12 +541,12 @@ async function enterGame({ you, state, characterFallback }) {
   const fallback = characterFallback?.reason === 'taken'
     ? ` · ${characterById(characterFallback.requested).name} was taken, you're ${characterById(you.character).name}`
     : '';
-  toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${session.code}`) + fallback, fallback ? 5000 : 4000);
+  toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${codeText(session.code)}`) + fallback, fallback ? 5000 : 4000);
   emit('game-enter', { session, you, state, world, camera, others, map });
   for (const msg of waiting) onMessage(msg);
 }
 
-const labelRoom = (state) => { $('room-label').textContent = `Room ${session.code}${state.hard ? ' · Hard' : ''}`; };
+const labelRoom = (state) => { $('room-label').textContent = `Room ${codeText(session.code)}${state.hard ? ' · Hard' : ''}`; };
 
 // The host started the level over, or took the room to another map. Everyone stays connected
 // (voice too): the new game is built, and you're put at its start.
@@ -572,7 +576,7 @@ async function restartGame({ state }) {
   dropSelf();
   roomState = null;
   endShown = false;
-  $('map-status').textContent = $('holding').textContent = '';
+  $('map-status').textContent = $('holding').textContent = holdingShown = '';
   labelRoom(state);
   for (const p of state.players) { addOther(p); placeOther(p, true); }
   emit('game-restart', { you, state, map });
@@ -595,7 +599,7 @@ function leaveGame(status) {
   setMode('lobby');
   history.replaceState(null, '', location.pathname);
   showLobby('', status, Boolean(status));
-  $('map-status').textContent = $('holding').textContent = '';
+  $('map-status').textContent = $('holding').textContent = holdingShown = '';
   dropMap();
   showLobbyMap();
 }
@@ -910,7 +914,7 @@ document.querySelectorAll('.keys button').forEach((b) =>
 function addChat({ name, color, text }) {
   const line = document.createElement('div');
   line.className = 'line';
-  line.innerHTML = `<b style="color:${color}">${escapeHtml(name)}</b> ${escapeHtml(text)}`;
+  line.innerHTML = `<b style="color:${plainColor(color)}">${escapeHtml(name)}</b> ${escapeHtml(text)}`;
   const log = $('chat-log');
   log.appendChild(line);
   while (log.children.length > 8) log.firstChild.remove();
@@ -978,6 +982,7 @@ function showNewMap() {
     row.querySelector('.map-row-meta').textContent = `${playersText(info)} · ${hard ? Math.min(10, info.difficulty + 1) : info.difficulty}/10`;
   }
   const info = MAPS[nextMap]?.info;
+  online.showBest('new-map-best', nextMap);
   const fits = Boolean(info) && count <= info.maxPlayers;
   $('new-map-go').disabled = !fits;
   $('new-map-go').textContent = fits ? `Play ${info.title}` : 'Pick a map';
@@ -1156,15 +1161,26 @@ function toast(text, ms = 2500) {
 }
 
 // The map's status (timer, waiting for players) and what you're holding
-let hudShownAt = 0;
+let hudShownAt = 0, holdingShown = '';
 function updateHud(now) {
   if (now - hudShownAt < 200) return;
   hudShownAt = now;
   const { status = '', holding = '' } = map.hud(roomState, hostNow()) ?? {};
   if ($('map-status').textContent !== status) $('map-status').textContent = status;
-  if ($('holding').innerHTML !== holding) $('holding').innerHTML = holding;
+  if (holding !== holdingShown) { holdingShown = holding; $('holding').replaceChildren(...plainMarkup(holding)); }
+}
+// The maps write this line with <kbd> and <b>. Names in it come from other players' browsers, so
+// anything else in there is taken as text (parsing a document this way never runs or loads any of it).
+function plainMarkup(html) {
+  return [...new DOMParser().parseFromString(html, 'text/html').body.childNodes].map((n) => {
+    if (!['KBD', 'B'].includes(n.nodeName)) return n.textContent;
+    const e = document.createElement(n.nodeName);
+    e.textContent = n.textContent;
+    return e;
+  });
 }
 
+online = setupOnline({ maps: MAPS, listed: LISTED, session: () => session, toast, debug: DEBUG });
 showLobbyMap(); // the map behind the title screen
 // The list opens at its top, on the Practice Room and the newest maps, unless the link asked for one map
 if (new URLSearchParams(location.search).has('map')) $('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });

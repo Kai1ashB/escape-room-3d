@@ -30,8 +30,10 @@ export function characterById(id) {
 
 // Color for a player object; falls back to its stored color (or gray) if the id is unknown.
 export function playerColor(player) {
-  return characterById(player?.character)?.color ?? player?.color ?? '#888888';
+  return characterById(player?.character)?.color ?? plainColor(player?.color);
 }
+// A color that came from another player's browser: anything that isn't one becomes gray
+export const plainColor = (color) => (/^#[0-9a-f]{3,8}$/i.test(color) ? color : '#888888');
 
 // Accessories: a player can wear one (or none) on top of their blob.
 export const ACCESSORIES = Object.freeze(

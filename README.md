@@ -13,7 +13,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
    - **Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes): locked in the Pixel
      Palace arcade on closing night, 1989. Rebuild the secret last level of STARFALL and fly it
      together, one stick each, before midnight. You start split between the arcade and the
-     programrs' lab upstairs. Drawn in the Pixel Retrotech look.
+     programmers' lab upstairs. Drawn in the Pixel Retrotech look.
    - **Drawn In** (2 to 6 players, difficulty 5/10, about 40 minutes): pulled into an
      architect's unfinished blueprint at five in the morning. Measure, draw and ink the Lantern
      House until you can walk out of its front door before the archive van comes at six. You
@@ -59,7 +59,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
      trinkets with six choosy monkeys, share the spring's water out evenly over the terraces, seat
      the council by its carved rules and fill the box, all before the three o'clock rain. Drawn in
      the Sunlit Ruins look.
-   - **Songlight** (exactly 2 players, difficulty 5.5/10, about 40 minutes): December, 1997. Tethys
+   - **Songlight** (exactly 2 players, difficulty 6.5/10, about 50 minutes): December, 1997. Tethys
      Station sits on the sea floor of a calm bay with every outside light off for Dark Night, and
      Mira the humpback will sing her way past at 11:40. A curious grouper has knocked out the
      power, so the two of you, one inside and one out on the reef (swap any time through the moon
@@ -135,6 +135,8 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
 
+Picking a map shows its best time and the team that set it. An account is optional: it keeps track of which maps you've completed and which are still to do, and the map list can show just one or the other. (Both appear once the game's free database is set up: [`online/README.md`](online/README.md).)
+
 | Key | Action |
 | --- | --- |
 | Mouse | Look around (the game captures the mouse; Esc gives it back) |
@@ -165,6 +167,8 @@ There is no game server. The player who creates a room hosts it: their browser r
 
 **Privacy.** Rooms are a star: every guest connects only to the host, for game data and for voice (the host forwards each voice to the other players), so guests never connect to each other and can't see each other's IP addresses. Inside a room players are known by random ids, never by their PeerJS ids, and guests refuse any connection that isn't the host's. As in any peer-to-peer game, the host and each guest do connect directly, so those two can see each other's address; hiding that too would mean relaying everything through a server, which adds lag.
 
+**If a service gets hacked.** The game leans on two outside services and trusts neither. The PeerJS broker never learns a room's code, and the introductions it passes on are signed with a key made from that code, so it can't join a room, pose as a player or listen in; it sees the network addresses of whoever connects to it, as any server does. The database for best times and accounts never gets a username, a password or an email address, only scrambles of the first two. Neither can run anything on a player's computer: the published page only runs its own scripts. Details in [`online/README.md`](online/README.md).
+
 - The room closes when its host leaves.
 - Room codes and invite links stop working once the room closes.
 
@@ -189,6 +193,8 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/main.js` | Game loop, lobby (the scrollable map list, with a picture of the chosen map behind it), HUD, keypad and panels, chat, pause menu, end card |
 | `client/public/lobby/` | The lobby's pictures of each map (`<map>.webp`), taken by `scripts/lobby-pictures.cjs`: run it again after changing how a map looks |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
+| `client/net.js`, `client/secrets.js` | Connecting the players' browsers, and the signing and scrambling that keep the outside services from learning anything |
+| `client/online.js`, `client/online-ui.js`, `online/` | Best times and the optional accounts: talking to the database, what players see, and the database's rules and setup guide |
 | `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps, and each map's look (the pixel look renders at a quarter resolution with hard outlines; the blueprint look draws flat and unlit, with no tone mapping, glow or shadows) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
 | `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the apartment), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |

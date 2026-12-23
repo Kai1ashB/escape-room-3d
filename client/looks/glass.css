@@ -32,12 +32,12 @@ body[data-look='glass'] button:disabled { opacity: 0.45; filter: none; }
 body[data-look='glass'] button.primary { background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 42%), var(--gl-ruby); }
 body[data-look='glass'] button.ghost { background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 42%), var(--gl-emerald); }
 body[data-look='glass'] button.danger { background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 42%), var(--gl-amethyst); }
-body[data-look='glass'] input[type='text'], body[data-look='glass'] input:not([type]) {
+body[data-look='glass'] input[type='text'], body[data-look='glass'] input:is(:not([type]), [type='password']) {
   font: 500 20px 'EB Garamond', serif; padding: 8px 10px; margin: 4px; border: 3px solid var(--gl-lead); border-radius: 4px;
   background: #0d0c13; color: var(--gl-amber); box-shadow: var(--gl-edge); outline: none;
 }
 body[data-look='glass'] input::placeholder { color: rgba(239, 227, 196, 0.4); }
-body[data-look='glass'] input:not([type]):focus, body[data-look='glass'] input[type='text']:focus { box-shadow: inset 0 0 0 1px var(--gl-amber), 0 0 12px rgba(242, 165, 26, 0.35); }
+body[data-look='glass'] input:is(:not([type]), [type='password']):focus, body[data-look='glass'] input[type='text']:focus { box-shadow: inset 0 0 0 1px var(--gl-amber), 0 0 12px rgba(242, 165, 26, 0.35); }
 body[data-look='glass'] input[type='range'], body[data-look='glass'] input[type='checkbox'] { accent-color: var(--gl-amber); }
 
 /* ---------- Menus and panels ---------- */
