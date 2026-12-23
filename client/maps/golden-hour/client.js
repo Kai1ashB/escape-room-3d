@@ -372,7 +372,7 @@ export function createMap(ctx) {
         if (held && ITEMS[held]?.record && !p.record) return `E · Put ${itemName(held)} on`;
         return p.record ? 'E · Record player' : 'An empty record player';
       case 'crate': return held && ITEMS[held]?.record ? `E · Put ${itemName(held)} back` : 'E · Look through the records';
-      case 'bass-case': return ['sofa', 'playing', 'bass-case'].includes(p.biscuit) ? (p.biscuit === 'bass-case' ? 'Biscuit is asleep on the bass case' : 'A lilac bass case · it won’t open') : p.items['tape-bass'] === 'bass-case' ? '' : 'An empty bass case';
+      case 'bass-case': return ['sofa', 'playing', 'bass-case'].includes(p.biscuit) ? (p.biscuit === 'bass-case' ? 'Biscuit is asleep on the bass case' : 'A lilac bass case · it won’t open') : p.items['tape-bass'] === 'bass-case' ? (held ? `Hands full (${itemName(held)})` : `E · Take the ${itemName('tape-bass')}`) : 'An empty bass case';
       case 'biscuit':
         if (held === 'toy-mouse' && p.biscuit === 'sofa') return 'E · Give Biscuit his mouse';
         return 'E · Pet Biscuit';
@@ -480,6 +480,7 @@ export function createMap(ctx) {
         return openCrate();
       case 'bass-case':
         if (p.biscuit === 'bass-case') { play('gh-grumble', biscuit.group, { volume: 0.5, rate: 0.8 }); return ctx.toast("Biscuit's tail flicks. He's not moving. Maybe some music?"); }
+        if (p.items['tape-bass'] === 'bass-case') return act('take', { item: 'tape-bass' }); // the whole open case will do, not just the tape
         return ctx.toast(['sofa', 'playing'].includes(p.biscuit) ? "It's latched, and Biscuit keeps an eye on it." : 'The case is open.');
       case 'biscuit':
         if (held === 'toy-mouse' && p.biscuit === 'sofa') return act('put', { place: 'biscuit' });
