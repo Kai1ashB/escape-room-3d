@@ -22,6 +22,7 @@ import * as aisleNine from './aisle-nine/rules.js';
 import * as guestStar from './guest-star/rules.js';
 import * as sixteenSunrises from './sixteen-sunrises/rules.js';
 import * as slugCrossing from './slug-crossing/rules.js';
+import * as worstInShow from './worst-in-show/rules.js';
 
 // In the order they were made; the lobby lists the Practice Room, then the rest newest first (main.js).
 export const MAPS = Object.freeze({
@@ -46,6 +47,7 @@ export const MAPS = Object.freeze({
   'guest-star': guestStar,
   'sixteen-sunrises': sixteenSunrises,
   'slug-crossing': slugCrossing,
+  'worst-in-show': worstInShow,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

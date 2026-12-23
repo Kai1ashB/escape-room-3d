@@ -1,0 +1,135 @@
+/* Ugly Sweater: a contest night in 1976 (design/maps/21-worst-in-show.md, design/styles/used/ugly-sweater.webp).
+   Cards are cream with a red knitted border, a green line inside it and a row of party bulbs on top;
+   buttons are felt patches with running stitches. Headings in Chango, everything else in Baloo 2.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='sweater'] {
+  --sw-cream: #fff6e3; --sw-paper: #fffdf6; --sw-red: #b91f34; --sw-green: #1c614a; --sw-ink: #35202a; --sw-soft: #6b4a50; --sw-seam: #b98a76; --sw-tint: #fbe6c9; --sw-gold: #e0a02c;
+  --sw-knit: repeating-linear-gradient(62deg, rgba(70, 0, 14, 0.24) 0 2px, transparent 2px 6px), repeating-linear-gradient(-62deg, rgba(255, 190, 180, 0.2) 0 2px, transparent 2px 6px);
+  --plum: #fff6e3; --plum-deep: #fff6e3; --pink: #b91f34; --peach: #b91f34; --gold: #1c614a;
+  --mint: #1c614a; --lilac: #6b4a50; --fog: #35202a; --muted: #6b4a50;
+  --glass: rgba(255, 246, 227, 0.97); --glass-strong: #fff6e3; --line: #b98a76; --danger: #b91f34;
+  --sunset: #1c614a; --title: 'Chango', sans-serif; --ink: #fff6e3;
+  background: #161d42; color: var(--sw-ink); font: 500 17px 'Baloo 2', sans-serif;
+}
+body[data-look='sweater'] b, body[data-look='sweater'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: felt patches with running stitches ---------- */
+body[data-look='sweater'] button { font: 700 16px/1.25 'Baloo 2', sans-serif; letter-spacing: 0; text-transform: none; padding: 10px 20px; margin: 4px; color: var(--sw-ink); background: #fff; border: 2px dashed var(--sw-seam); border-radius: 999px; filter: none; box-shadow: none; }
+body[data-look='sweater'] button:hover { background: var(--sw-tint); }
+body[data-look='sweater'] button:active { transform: translateY(2px); }
+body[data-look='sweater'] button:focus-visible { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
+body[data-look='sweater'] button:disabled { opacity: 0.55; }
+body[data-look='sweater'] button.primary { color: #fff; background: var(--sw-green); border-color: #bfe6cf; }
+body[data-look='sweater'] button.primary:hover { background: #257a5d; }
+body[data-look='sweater'] button.ghost { background: #fff; }
+body[data-look='sweater'] button.danger { background: #fff; color: var(--sw-red); border-color: var(--sw-red); }
+body[data-look='sweater'] input[type='text'], body[data-look='sweater'] input:not([type]), body[data-look='sweater'] input[type='number'], body[data-look='sweater'] select { font: 700 17px 'Baloo 2', sans-serif; padding: 8px 14px; margin: 4px; background: #fff; border: 2px dashed var(--sw-seam); border-radius: 999px; color: var(--sw-ink); outline: none; box-shadow: none; }
+body[data-look='sweater'] select { font: 600 15px 'Baloo 2', sans-serif; max-width: 100%; }
+body[data-look='sweater'] input:focus, body[data-look='sweater'] select:focus { background: #fff; border-color: var(--sw-green); }
+body[data-look='sweater'] input::placeholder { color: rgba(107, 74, 80, 0.8); }
+body[data-look='sweater'] input[type='range'], body[data-look='sweater'] input[type='checkbox'] { accent-color: var(--sw-red); }
+
+/* ---------- Menus and panels ---------- */
+body[data-look='sweater'] .screen { background: rgba(22, 29, 66, 0.35); }
+body[data-look='sweater'] .panel, body[data-look='sweater'] .glass { background: var(--sw-cream); background-clip: padding-box; border: 16px solid var(--sw-red); border-radius: 30px; overflow: hidden auto; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 3px var(--sw-green), 0 12px 30px rgba(10, 12, 34, 0.45); }
+body[data-look='sweater'] .panel { border-color: transparent; background-color: transparent; }
+body[data-look='sweater'] .panel { padding: 44px 26px 22px; gap: 10px; background-image: radial-gradient(circle, #2d97a8 0 6px, transparent 6.8px), radial-gradient(circle, #c8283c 0 6px, transparent 6.8px), radial-gradient(circle, #e0a02c 0 6px, transparent 6.8px), linear-gradient(var(--sw-cream), var(--sw-cream)), var(--sw-knit), linear-gradient(var(--sw-red), var(--sw-red)); background-size: 54px 16px, 54px 16px, 54px 16px, auto, auto, auto, auto; background-position: 10px 16px, 28px 16px, 46px 16px, 0 0, 0 0, 0 0, 0 0; background-repeat: repeat-x, repeat-x, repeat-x, no-repeat, repeat, repeat, no-repeat; background-origin: padding-box, padding-box, padding-box, padding-box, border-box, border-box, border-box; background-clip: padding-box, padding-box, padding-box, padding-box, border-box, border-box, border-box; }
+body[data-look='sweater'] .panel > * { max-width: 100%; }
+body[data-look='sweater'] .panel h2 { font: 400 32px/1.15 'Chango', sans-serif; text-align: center; color: var(--sw-red); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='sweater'] .field, body[data-look='sweater'] .check { font-size: 16px; color: var(--sw-ink); }
+body[data-look='sweater'] .note { font-size: 15px; color: var(--sw-soft); }
+body[data-look='sweater'] .status { font: 600 15px 'Baloo 2', sans-serif; color: var(--sw-ink); }
+body[data-look='sweater'] .divider { font: 700 14px 'Baloo 2', sans-serif; letter-spacing: 1px; color: var(--sw-green); }
+body[data-look='sweater'] .divider::before, body[data-look='sweater'] .divider::after { background: var(--sw-seam); }
+body[data-look='sweater'] .panel::-webkit-scrollbar-thumb { background: var(--sw-red); }
+body[data-look='sweater'] .seg { border: 2px dashed var(--sw-seam); border-radius: 999px; padding: 2px; background: #fff; }
+body[data-look='sweater'] .seg button { margin: 0; padding: 6px 0; font-size: 14px; background: transparent; box-shadow: none; border: none; border-radius: 999px; }
+body[data-look='sweater'] .seg button[aria-checked='true'] { background: var(--sw-green); color: #fff; }
+
+/* Lobby */
+body[data-look='sweater'] #lobby { background: linear-gradient(90deg, rgba(22, 29, 66, 0.5), rgba(22, 29, 66, 0) 62%); }
+body[data-look='sweater'] .title-mark { display: none; }
+body[data-look='sweater'] .game-title { font: 400 28px/1.2 'Chango', sans-serif; letter-spacing: 0; text-align: center; color: var(--sw-red); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='sweater'] .byline { font: 700 17px 'Baloo 2', sans-serif; letter-spacing: 0; text-transform: none; text-align: center; color: var(--sw-green); margin-top: 0; }
+body[data-look='sweater'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='sweater'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='sweater'] #map-picker.maps-card { padding-top: 42px; }
+body[data-look='sweater'] .maps-card-title { font: 400 22px/32px 'Chango', sans-serif; color: var(--sw-red); }
+body[data-look='sweater'] .map-list::-webkit-scrollbar-thumb { background: var(--sw-red); }
+body[data-look='sweater'] .map-row { margin: 0; padding: 0 14px; border: 2px dashed var(--sw-seam); border-radius: 16px; background: #fff; box-shadow: none; color: var(--sw-ink); }
+body[data-look='sweater'] .map-row:hover, body[data-look='sweater'] .map-row.shown { background: var(--sw-tint); border-color: var(--sw-red); }
+body[data-look='sweater'] .map-row[aria-selected='true'] { border: 2px solid var(--sw-green); background: #dcefdf; box-shadow: none; }
+body[data-look='sweater'] .map-row-name, body[data-look='sweater'] .map-row[aria-selected='true'] .map-row-name { font: 700 16px/1.45 'Baloo 2', sans-serif; color: var(--sw-ink); }
+body[data-look='sweater'] .map-row-look { font: 700 13px/1.25 'Baloo 2', sans-serif; text-transform: none; letter-spacing: 0; color: var(--sw-red); }
+body[data-look='sweater'] .map-row-meta { font: 500 14px/1.25 'Baloo 2', sans-serif; color: var(--sw-soft); }
+body[data-look='sweater'] .map-detail b { font: 400 20px/1.25 'Chango', sans-serif; color: var(--sw-red); }
+body[data-look='sweater'] .map-detail small, body[data-look='sweater'] .map-blurb { font-size: 15px; line-height: 1.45; color: var(--sw-ink); }
+
+/* Keypad */
+body[data-look='sweater'] #keypad-display { border-radius: 14px; border: 2px dashed var(--sw-seam); background: #fff; color: var(--sw-red); font: 400 28px 'Chango', sans-serif; letter-spacing: 8px; }
+body[data-look='sweater'] #keypad-display.error { color: #7a1020; }
+body[data-look='sweater'] .keys button { font: 700 20px 'Baloo 2', sans-serif; margin: 0; }
+body[data-look='sweater'] .keys button[data-key='enter'] { background: var(--sw-green); color: #fff; }
+
+/* ---------- HUD: sewn-in labels ---------- */
+body[data-look='sweater'] .chip { background: var(--sw-cream); border: 3px solid var(--sw-red); border-radius: 18px; box-shadow: 0 2px 7px rgba(10, 12, 34, 0.35); color: var(--sw-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='sweater'] #room-label { padding: 4px 16px; font: 700 15px 'Baloo 2', sans-serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='sweater'] #players { font-size: 15px; }
+body[data-look='sweater'] #players small { color: var(--sw-soft); }
+body[data-look='sweater'] #crosshair, body[data-look='sweater'] #crosshair.target { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2.5px solid #fff6e3; border-radius: 50%; background: radial-gradient(circle, #b91f34 0 2.5px, transparent 3px); box-shadow: 0 0 0 1.5px rgba(53, 32, 42, 0.65); opacity: 0.95; transition: transform 0.1s; }
+body[data-look='sweater'] #crosshair.target { transform: scale(1.5); opacity: 1; }
+body[data-look='sweater'] #prompt { top: calc(50% + 26px); padding: 5px 16px; font: 600 16px 'Baloo 2', sans-serif; color: var(--sw-ink); max-width: min(640px, 80vw); }
+body[data-look='sweater'] #toast { padding: 9px 22px; font: 600 18px/1.4 'Baloo 2', sans-serif; color: var(--sw-ink); background: var(--sw-cream); border: 3px solid var(--sw-red); border-radius: 20px; box-shadow: 0 3px 12px rgba(10, 12, 34, 0.4); max-width: min(760px, 86vw); }
+body[data-look='sweater'] #map-status { padding: 5px 18px; font: 700 15px 'Baloo 2', sans-serif; letter-spacing: 0; color: var(--sw-ink); background: var(--sw-cream); border: 3px solid var(--sw-green); border-radius: 18px; box-shadow: 0 2px 8px rgba(10, 12, 34, 0.35); }
+body[data-look='sweater'] #holding { padding: 4px 16px; font-size: 15px; }
+body[data-look='sweater'] #help { padding: 4px 16px; font-size: 14px; }
+body[data-look='sweater'] #fps { font: 700 13px 'Baloo 2', sans-serif; }
+body[data-look='sweater'] kbd, body[data-look='sweater'] #holding kbd, body[data-look='sweater'] #help kbd { font: 700 0.85em 'Baloo 2', sans-serif; padding: 1px 8px; border: none; border-radius: 8px; background: var(--sw-green); color: #fff; box-shadow: none; }
+body[data-look='sweater'] #chat-log { font-size: 16px; text-shadow: none; }
+body[data-look='sweater'] #chat-log .line { background: var(--sw-cream); border: 3px solid var(--sw-red); border-radius: 18px; color: var(--sw-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='sweater'] .map-panel h2 { font-size: 27px; }
+body[data-look='sweater'] #panel-body .paper, body[data-look='sweater'] #panel-body .screen-text { padding: 14px 18px; border-radius: 16px; background: var(--sw-paper); color: var(--sw-ink); border: 2px dashed var(--sw-seam); font: 500 17px/1.5 'Baloo 2', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='sweater'] #panel-body .big { font: 400 26px 'Chango', sans-serif; color: var(--sw-red); }
+body[data-look='sweater'] #panel-body .list button { text-align: left; font: 700 16px 'Baloo 2', sans-serif; border-radius: 16px; }
+body[data-look='sweater'] #panel-body .list button small { font: 500 14px 'Baloo 2', sans-serif; color: var(--sw-soft); margin-top: 2px; }
+body[data-look='sweater'] button.on, body[data-look='sweater'] #panel-body .list button.on { background: var(--sw-green); color: #fff; border-color: #bfe6cf; }
+body[data-look='sweater'] #panel-body .dial { font: 400 28px 'Chango', sans-serif; color: var(--sw-red); background: #fff; border: 2px dashed var(--sw-seam); border-radius: 14px; }
+body[data-look='sweater'] #panel-body canvas { border-radius: 12px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='sweater'] .end-panel h2 { font-size: 38px; }
+body[data-look='sweater'] #end-body { color: var(--sw-ink); font-size: 17px; }
+body[data-look='sweater'] #end-body .stat { font: 400 42px 'Chango', sans-serif; color: var(--sw-green); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='sweater'] .char-body { border-radius: 16px; border: 2px dashed transparent; background: #fff; box-shadow: none; }
+body[data-look='sweater'] .char-swatch:hover .char-body { background: var(--sw-tint); }
+body[data-look='sweater'] .char-swatch input:checked + .char-body { border-color: var(--sw-green); background: #dcefdf; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='sweater'] .char-style { border-radius: 16px; background: #fff; border: 2px dashed var(--sw-seam); box-shadow: none; }
+body[data-look='sweater'] .char-name, body[data-look='sweater'] .char-slot, body[data-look='sweater'] .char-legend, body[data-look='sweater'] .char-tagline { font-size: 14px; }
+body[data-look='sweater'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='sweater'] .vc-self { font: 700 12px 'Baloo 2', sans-serif; background: var(--sw-green); color: #fff; border: none; border-radius: 8px; box-shadow: none; }
+body[data-look='sweater'] .vc-buttons button { font-size: 13px; padding: 6px 4px; }
+body[data-look='sweater'] #emote-bar { border-radius: 18px; }
+body[data-look='sweater'] #room-label, body[data-look='sweater'] #pause-code, body[data-look='sweater'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+/* ---------- Worst in Show's panels ---------- */
+body[data-look='sweater'] .ws-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+body[data-look='sweater'] .ws-tabs button { margin: 0; padding: 5px 13px; font-size: 15px; }
+body[data-look='sweater'] .ws-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+body[data-look='sweater'] .ws-row button { margin: 0; }
+body[data-look='sweater'] .ws-trims { display: grid; grid-template-columns: 78px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; margin-top: 10px; }
+body[data-look='sweater'] .ws-trims button { margin: 0; padding: 6px 4px; font-size: 15px; }
+body[data-look='sweater'] .ws-grid { display: grid; grid-template-columns: 82px repeat(9, minmax(0, 1fr)); width: min(100%, 60vh, 620px); margin: 0 auto; touch-action: none; user-select: none; }
+body[data-look='sweater'] #panel-body input.ws-jot { width: calc(100% - 4px); min-width: 0; margin: 2px; padding: 0 2px; min-height: 24px; border-radius: 6px; font: 700 14px 'Baloo 2', sans-serif; text-align: center; letter-spacing: 0; text-transform: none; }
+body[data-look='sweater'] #panel-body input.ws-jot.col { padding: 0; font-size: 12px; }
+body[data-look='sweater'] .ws-cell { aspect-ratio: 1; background: #fff; border: 1px solid var(--sw-seam); cursor: pointer; display: grid; place-items: center; }
+body[data-look='sweater'] .ws-cell.r { border-right: 3px solid var(--sw-soft); }
+body[data-look='sweater'] .ws-cell.b { border-bottom: 3px solid var(--sw-soft); }
+body[data-look='sweater'] .ws-cell.knit { background: var(--sw-knit), var(--sw-red); }
+body[data-look='sweater'] .ws-cell.gap::after { content: '×'; font: 700 20px/1 'Baloo 2', sans-serif; color: var(--sw-soft); }
+body[data-look='sweater'] .ws-grid.off .ws-cell { background: #e8dcc8; cursor: default; }
+@media (max-width: 760px) { body[data-look='sweater'] .ws-trims { grid-template-columns: repeat(2, minmax(0, 1fr)); } body[data-look='sweater'] .ws-trims b { grid-column: 1 / -1; } }

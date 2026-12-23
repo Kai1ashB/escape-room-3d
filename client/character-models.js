@@ -49,6 +49,19 @@ function frontZ(y, k = 1) {
   return FRONT * Math.sqrt(Math.max(0, RADIUS ** 2 - dy ** 2)) * k;
 }
 
+// Knitting in the player's color, with two cream bands and a row of snowflakes round the middle
+const knits = new Map();
+function knitMat(color) {
+  if (knits.has(color)) return knits.get(color);
+  const c = document.createElement('canvas'), W = 1024, H = 1024, cols = 64, rows = 64, g = c.getContext('2d'), base = new THREE.Color(color), hex = (k, to = '#000000') => `#${base.clone().lerp(new THREE.Color(to), k).getHexString()}`;
+  c.width = W; c.height = H;
+  const flake = ['...#...', '#..#..#', '.#.#.#.', '..###..', '.#.#.#.', '#..#..#', '...#...'], light = (r, k) => (r === 24 || r === 25 || r === 43 || r === 44 || (r === 22 && k % 2) || (r === 46 && k % 2) || (r >= 31 && r < 38 && flake[r - 31][k % 16 - 4] === '#')), own = [hex(0), hex(0.3), hex(0.28, '#ffffff')], cream = ['#fff3dc', '#cbb894', '#ffffff'];
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const [main, dark, hi] = light(r, k) ? cream : own, x = k * 16, y = r * 16; g.fillStyle = dark; g.fillRect(x, y, 16, 16); g.lineCap = 'round'; for (const s of [-1, 1]) { g.strokeStyle = main; g.lineWidth = 5.6; g.beginPath(); g.moveTo(x + 8 + s * 5.8, y - 1); g.lineTo(x + 8 + s * 2, y + 12.5); g.stroke(); g.strokeStyle = hi; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 7 + s * 5.4, y + 1); g.lineTo(x + 7 + s * 2.4, y + 10); g.stroke(); } }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 1 }); knits.set(color, m);
+  return m;
+}
+
 // ---------- Blob looks, one per map style ----------
 // Each builds the body and face into `rig` and returns { eyes, mouth }; a map picks one with
 // its look (maps/*/rules.js info.look). More can be added to match design/style-explore.
@@ -409,6 +422,24 @@ const STYLES = {
     const eyes = [-1, 1].map((sx) => mesh(sphere(0.03, 12, 10), lit, rig, [sx * 0.085, EYE_Y + 0.03, FRONT * 0.323], null, [0.75, 1.5, 0.5]));
     for (const e of eyes) e.castShadow = false;
     const mouth = mesh(sphere(0.035, 12, 8), lit, rig, [0, EYE_Y - 0.075, FRONT * 0.318], null, [1.2, 0.4, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
+  // Ugly Sweater: knitted from top to toe, in a patterned sweater of your color, with a bobble hat,
+  // button eyes and mittens
+  sweater(rig, color) {
+    const wool = knitMat(color), cream = mat('#fff3dc', { roughness: 1 }), hat = mat(`#${new THREE.Color(color).multiplyScalar(0.62).getHexString()}`, { roughness: 1 }), button = mat('#2a1a22', { roughness: 0.4 });
+    // stitches stay the same height from top to toe (a capsule's own texture stretches down the sides)
+    const torso = new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), at = torso.attributes.position, uv = torso.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, at.getY(i) / (BODY + RADIUS * 2) + 0.5);
+    mesh(torso, wool, rig, [0, CENTER, 0]);
+    mesh(new THREE.SphereGeometry(RADIUS + 0.02, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), hat, rig, [0, EYE_Y + 0.12, 0], null, [1, 1.02, 1]);
+    mesh(new THREE.CylinderGeometry(RADIUS + 0.045, RADIUS + 0.045, 0.13, 36), cream, rig, [0, EYE_Y + 0.17, 0]);
+    for (const y of [0.105, 0.235]) mesh(new THREE.TorusGeometry(RADIUS + 0.02, 0.026, 8, 36), cream, rig, [0, EYE_Y + y, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.IcosahedronGeometry(0.115, 2), cream, rig, [0, EYE_Y + 0.51, 0]);
+    for (const s of [-1, 1]) mesh(sphere(0.085, 16, 12), cream, rig, [s * 0.36, 0.72, FRONT * 0.06], null, [0.85, 1.1, 0.95]);
+    const eyes = [-1, 1].map((sx) => { const e = mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.022, 22), button, rig, [sx * 0.1, EYE_Y - 0.03, FRONT * 0.287], [Math.PI / 2, 0, 0]); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.025, 8), cream, e, [a * 0.014, 0, b * 0.014]).castShadow = false; e.castShadow = false; return e; });
+    const mouth = mesh(sphere(0.04, 12, 8), mat('#8a2436'), rig, [0, EYE_Y - 0.14, FRONT * 0.295], null, [1.3, 0.5, 0.3]);
     mouth.visible = false;
     return { eyes, mouth };
   },

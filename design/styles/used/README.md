@@ -37,5 +37,6 @@ map's own lobby picture.)
 <tr>
 <td width="33%" valign="top"><a href="quiet-orbit.webp"><img src="quiet-orbit.webp" width="260" alt="Quiet Orbit"></a><br><b>Quiet Orbit</b><br>Sixteen Sunrises<br><sub>white quilted space station, orange rails, a window full of Earth</sub></td>
 <td width="33%" valign="top"><a href="old-growth.webp"><img src="old-growth.webp" width="260" alt="Old Growth"></a><br><b>Old Growth</b><br>Slug Crossing<br><sub>redwoods in the mist, routed wood signs, moss and ferns</sub></td>
+<td width="33%" valign="top"><a href="ugly-sweater.webp"><img src="ugly-sweater.webp" width="260" alt="Ugly Sweater"></a><br><b>Ugly Sweater</b><br>Worst in Show<br><sub>everything knitted: loud walls, a wool tree, party bulbs, bobble hats</sub></td>
 </tr>
 </table>

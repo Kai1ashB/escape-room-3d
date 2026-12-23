@@ -105,6 +105,8 @@ export class RoomHost {
         if (now - (this.lastEmote.get(id) ?? -Infinity) < EMOTE_GAP) return;
         this.lastEmote.set(id, now);
         this.broadcast({ t: 'emote', id, emote: emote.id });
+        // On a map that watches for them (a judge asking for a wave), an emote can change the room too
+        if (rulesOf(room).onEmote?.(room, id, emote.id, now)) this.broadcast({ t: 'state', state: snapshot(room) });
         return;
       }
       case 'voice': {
