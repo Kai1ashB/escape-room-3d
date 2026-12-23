@@ -1,0 +1,132 @@
+/* Field Guide: a bird rehabilitation barn on the prairie (design/maps/22-wing-it.md,
+   design/styles/used/soft-landing.png). Cards are plates from an old field guide: cream paper, a thin rule
+   and two watercolor washes; buttons are leaf-shaped. Headings in Young Serif, captions handwritten in
+   Caveat, everything else in Karla.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='fieldguide'] {
+  --fg-paper: #fdf8ea; --fg-card: #fffdf5; --fg-ink: #2f3c46; --fg-soft: #55636c; --fg-rust: #a93f27; --fg-teal: #2c6570; --fg-egg: #8ecbd0; --fg-butter: #f3cf63; --fg-line: #cbbd97; --fg-tint: #fbf0cf; --fg-pick: #ddf0f0;
+  --fg-wash: radial-gradient(circle 190px at 100% 0, rgba(142, 203, 208, 0.62), rgba(142, 203, 208, 0.4) 62%, rgba(142, 203, 208, 0) 66%), radial-gradient(circle 150px at 0 100%, rgba(243, 207, 99, 0.55), rgba(243, 207, 99, 0.34) 62%, rgba(243, 207, 99, 0) 66%);
+  --plum: #fdf8ea; --plum-deep: #fdf8ea; --pink: #a93f27; --peach: #a93f27; --gold: #2c6570;
+  --mint: #2c6570; --lilac: #55636c; --fog: #2f3c46; --muted: #55636c;
+  --glass: rgba(253, 248, 234, 0.97); --glass-strong: #fdf8ea; --line: #cbbd97; --danger: #a93f27;
+  --sunset: #f3cf63; --title: 'Young Serif', serif; --ink: #2f3c46;
+  background: #b9dbe3; color: var(--fg-ink); font: 500 17px 'Karla', sans-serif;
+}
+body[data-look='fieldguide'] b, body[data-look='fieldguide'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: leaves ---------- */
+body[data-look='fieldguide'] button { font: 700 16px/1.25 'Karla', sans-serif; letter-spacing: 0; text-transform: none; padding: 10px 20px; margin: 4px; color: var(--fg-ink); background: #fff; border: 2px solid var(--fg-ink); border-radius: 22px 7px 22px 7px; filter: none; box-shadow: none; }
+body[data-look='fieldguide'] button:hover { background: var(--fg-tint); }
+body[data-look='fieldguide'] button:active { transform: translateY(2px); }
+body[data-look='fieldguide'] button:focus-visible { outline: 3px solid #e8765a; outline-offset: 2px; }
+body[data-look='fieldguide'] button:disabled { opacity: 0.55; }
+body[data-look='fieldguide'] button.primary { color: var(--fg-ink); background: var(--fg-butter); border-color: var(--fg-ink); }
+body[data-look='fieldguide'] button.primary:hover { background: #f8dc85; }
+body[data-look='fieldguide'] button.ghost { background: #fff; border-color: #5d9aa3; }
+body[data-look='fieldguide'] button.danger { background: #fff; color: var(--fg-rust); border-color: var(--fg-rust); }
+body[data-look='fieldguide'] input[type='text'], body[data-look='fieldguide'] input:is(:not([type]), [type='password']), body[data-look='fieldguide'] input[type='number'], body[data-look='fieldguide'] select { font: 700 17px 'Karla', sans-serif; padding: 8px 14px; margin: 4px; background: #fff; border: 2px solid var(--fg-ink); border-radius: 16px 6px 16px 6px; color: var(--fg-ink); outline: none; box-shadow: none; }
+body[data-look='fieldguide'] select { font: 600 15px 'Karla', sans-serif; max-width: 100%; }
+body[data-look='fieldguide'] input:focus, body[data-look='fieldguide'] select:focus { background: #fff; border-color: #3f8791; box-shadow: 0 0 0 2px rgba(142, 203, 208, 0.8); }
+body[data-look='fieldguide'] input::placeholder { color: rgba(85, 99, 108, 0.9); }
+body[data-look='fieldguide'] input[type='range'], body[data-look='fieldguide'] input[type='checkbox'] { accent-color: #3f8791; }
+
+/* ---------- Menus and panels: plates from the guide ---------- */
+body[data-look='fieldguide'] .screen { background: rgba(72, 104, 112, 0.34); }
+body[data-look='fieldguide'] .panel, body[data-look='fieldguide'] .glass { background: var(--fg-wash), var(--fg-paper); border: 1.5px solid var(--fg-line); outline: 1px solid var(--fg-line); outline-offset: -8px; border-radius: 5px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 12px 30px rgba(40, 60, 66, 0.38); }
+body[data-look='fieldguide'] .panel { padding: 30px 32px 24px; gap: 10px; }
+body[data-look='fieldguide'] .panel > * { max-width: 100%; }
+body[data-look='fieldguide'] .panel h2 { font: 400 33px/1.15 'Young Serif', serif; text-align: center; color: var(--fg-ink); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='fieldguide'] .field, body[data-look='fieldguide'] .check { font-size: 16px; color: var(--fg-ink); }
+body[data-look='fieldguide'] .note { font-size: 15.5px; color: var(--fg-soft); }
+body[data-look='fieldguide'] .status { font: 600 15px 'Karla', sans-serif; color: var(--fg-ink); }
+body[data-look='fieldguide'] .divider { font: 700 21px 'Caveat', cursive; letter-spacing: 0; text-transform: none; color: var(--fg-teal); }
+body[data-look='fieldguide'] .divider::before, body[data-look='fieldguide'] .divider::after { background: var(--fg-line); }
+body[data-look='fieldguide'] .panel::-webkit-scrollbar-thumb { background: #7fb3ba; }
+body[data-look='fieldguide'] .seg { border: 2px solid var(--fg-ink); border-radius: 18px 7px 18px 7px; padding: 2px; background: #fff; }
+body[data-look='fieldguide'] .seg button { margin: 0; padding: 6px 0; font-size: 14px; background: transparent; box-shadow: none; border: none; border-radius: 15px 5px 15px 5px; }
+body[data-look='fieldguide'] .seg button[aria-checked='true'] { background: var(--fg-egg); color: var(--fg-ink); }
+
+/* Lobby */
+body[data-look='fieldguide'] #lobby { background: linear-gradient(90deg, rgba(60, 92, 100, 0.34), rgba(60, 92, 100, 0) 62%); }
+body[data-look='fieldguide'] .title-mark { display: none; }
+body[data-look='fieldguide'] .game-title { font: 400 34px/1.12 'Young Serif', serif; letter-spacing: -0.3px; text-align: center; color: var(--fg-ink); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='fieldguide'] .byline { font: 700 24px 'Caveat', cursive; letter-spacing: 0; text-transform: none; text-align: center; color: var(--fg-rust); margin-top: 0; }
+body[data-look='fieldguide'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='fieldguide'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='fieldguide'] #map-picker.maps-card { padding-top: 26px; }
+body[data-look='fieldguide'] .maps-card-title { font: 400 23px/32px 'Young Serif', serif; color: var(--fg-ink); }
+body[data-look='fieldguide'] .map-list::-webkit-scrollbar-thumb { background: #7fb3ba; }
+body[data-look='fieldguide'] .map-row { margin: 0; padding: 0 14px; border: 1.5px solid var(--fg-line); border-radius: 16px 6px 16px 6px; background: var(--fg-card); box-shadow: none; color: var(--fg-ink); }
+body[data-look='fieldguide'] .map-row:hover, body[data-look='fieldguide'] .map-row.shown { background: var(--fg-tint); border-color: var(--fg-ink); }
+body[data-look='fieldguide'] .map-row[aria-selected='true'] { border: 2px solid var(--fg-teal); background: var(--fg-pick); box-shadow: none; }
+body[data-look='fieldguide'] .map-row-name, body[data-look='fieldguide'] .map-row[aria-selected='true'] .map-row-name { font: 400 17px/1.4 'Young Serif', serif; color: var(--fg-ink); }
+body[data-look='fieldguide'] .map-row-look { font: 700 18px/1.1 'Caveat', cursive; text-transform: none; letter-spacing: 0; color: var(--fg-rust); }
+body[data-look='fieldguide'] .map-row-meta { font: 500 14px/1.25 'Karla', sans-serif; color: var(--fg-soft); }
+body[data-look='fieldguide'] .map-detail b { font: 400 21px/1.25 'Young Serif', serif; color: var(--fg-ink); }
+body[data-look='fieldguide'] .map-detail small, body[data-look='fieldguide'] .map-blurb { font-size: 15px; line-height: 1.45; color: var(--fg-ink); }
+
+/* Keypad */
+body[data-look='fieldguide'] #keypad-display { border-radius: 5px; border: 2px solid var(--fg-ink); background: #fff; color: var(--fg-rust); font: 400 28px 'Young Serif', serif; letter-spacing: 8px; }
+body[data-look='fieldguide'] #keypad-display.error { color: #7a1020; }
+body[data-look='fieldguide'] .keys button { font: 700 20px 'Karla', sans-serif; margin: 0; }
+body[data-look='fieldguide'] .keys button[data-key='enter'] { background: var(--fg-butter); }
+
+/* ---------- HUD: leg bands and slips of paper ---------- */
+body[data-look='fieldguide'] .chip { background: var(--fg-paper); border: 1.5px solid var(--fg-line); border-radius: 5px; box-shadow: 0 2px 8px rgba(40, 60, 66, 0.28); color: var(--fg-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='fieldguide'] #room-label { padding: 5px 18px; border-radius: 20px; font: 700 15px 'Karla', sans-serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='fieldguide'] #players { font-size: 15px; }
+body[data-look='fieldguide'] #players small { color: var(--fg-soft); }
+body[data-look='fieldguide'] #crosshair, body[data-look='fieldguide'] #crosshair.target { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2.5px solid #2f3c46; border-radius: 50%; background: radial-gradient(circle, #a93f27 0 2.5px, transparent 3px); box-shadow: 0 0 0 1.5px rgba(253, 248, 234, 0.9), inset 0 0 0 1.5px rgba(253, 248, 234, 0.7); opacity: 0.95; transition: transform 0.1s; }
+body[data-look='fieldguide'] #crosshair.target { transform: scale(1.5); opacity: 1; }
+body[data-look='fieldguide'] #prompt { top: calc(50% + 26px); padding: 6px 16px; font: 600 16px 'Karla', sans-serif; color: var(--fg-ink); max-width: min(640px, 80vw); }
+body[data-look='fieldguide'] #toast { padding: 10px 22px; font: 400 18.5px/1.4 'Young Serif', serif; color: var(--fg-ink); background: var(--fg-paper); border: 1.5px solid var(--fg-line); border-left: 7px solid var(--fg-egg); border-radius: 5px; box-shadow: 0 3px 14px rgba(40, 60, 66, 0.34); max-width: min(760px, 86vw); }
+body[data-look='fieldguide'] #map-status { padding: 6px 18px; font: 700 15px 'Karla', sans-serif; letter-spacing: 0; color: var(--fg-ink); background: var(--fg-paper); border: 1.5px solid var(--fg-line); border-radius: 20px; box-shadow: 0 2px 8px rgba(40, 60, 66, 0.28); }
+body[data-look='fieldguide'] #holding { padding: 5px 16px; font-size: 15px; }
+body[data-look='fieldguide'] #help { padding: 5px 16px; font-size: 14px; }
+body[data-look='fieldguide'] #fps { font: 700 13px 'Karla', sans-serif; }
+body[data-look='fieldguide'] kbd, body[data-look='fieldguide'] #holding kbd, body[data-look='fieldguide'] #help kbd { font: 700 0.85em 'Karla', sans-serif; padding: 1px 8px; border: none; border-radius: 5px; background: var(--fg-egg); color: #20323a; box-shadow: none; }
+body[data-look='fieldguide'] #chat-log { font-size: 16px; text-shadow: none; }
+body[data-look='fieldguide'] #chat-log .line { background: var(--fg-paper); border: 1.5px solid var(--fg-line); border-radius: 5px; color: var(--fg-ink); }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='fieldguide'] .map-panel h2 { font-size: 28px; }
+body[data-look='fieldguide'] #panel-body .paper, body[data-look='fieldguide'] #panel-body .screen-text { padding: 15px 19px; border-radius: 5px; background: var(--fg-card); color: var(--fg-ink); border: 1.5px solid var(--fg-line); font: 500 17px/1.52 'Karla', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='fieldguide'] #panel-body .big { font: 400 26px 'Young Serif', serif; color: var(--fg-rust); }
+body[data-look='fieldguide'] #panel-body .list button { text-align: left; font: 700 16px 'Karla', sans-serif; border-radius: 16px 6px 16px 6px; }
+body[data-look='fieldguide'] #panel-body .list button small { font: 500 14px 'Karla', sans-serif; color: var(--fg-soft); margin-top: 2px; }
+body[data-look='fieldguide'] button.on, body[data-look='fieldguide'] #panel-body .list button.on { background: var(--fg-egg); color: var(--fg-ink); border-color: var(--fg-ink); }
+body[data-look='fieldguide'] #panel-body .dial { font: 400 28px 'Young Serif', serif; color: var(--fg-rust); background: #fff; border: 2px solid var(--fg-ink); border-radius: 5px; }
+body[data-look='fieldguide'] #panel-body canvas { border-radius: 4px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='fieldguide'] .end-panel h2 { font-size: 40px; }
+body[data-look='fieldguide'] #end-body { color: var(--fg-ink); font-size: 17px; }
+body[data-look='fieldguide'] #end-body .stat { font: 400 42px 'Young Serif', serif; color: var(--fg-rust); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='fieldguide'] .char-body { border-radius: 14px 5px 14px 5px; border: 2px solid transparent; background: var(--fg-card); box-shadow: none; }
+body[data-look='fieldguide'] .char-swatch:hover .char-body { background: var(--fg-tint); }
+body[data-look='fieldguide'] .char-swatch input:checked + .char-body { border-color: var(--fg-teal); background: var(--fg-pick); box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='fieldguide'] .char-style { border-radius: 14px 5px 14px 5px; background: var(--fg-card); border: 1.5px solid var(--fg-line); box-shadow: none; }
+body[data-look='fieldguide'] .char-name, body[data-look='fieldguide'] .char-slot, body[data-look='fieldguide'] .char-legend, body[data-look='fieldguide'] .char-tagline { font-size: 14px; }
+body[data-look='fieldguide'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='fieldguide'] .vc-self { font: 700 12px 'Karla', sans-serif; background: var(--fg-egg); color: var(--fg-ink); border: none; border-radius: 5px; box-shadow: none; }
+body[data-look='fieldguide'] .vc-buttons button { font-size: 13px; padding: 6px 4px; }
+body[data-look='fieldguide'] #emote-bar { border-radius: 5px; }
+body[data-look='fieldguide'] #room-label, body[data-look='fieldguide'] #pause-code, body[data-look='fieldguide'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+/* ---------- Wing It's panels ---------- */
+body[data-look='fieldguide'] .wi-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+body[data-look='fieldguide'] .wi-tabs button { margin: 0; padding: 5px 13px; font-size: 15px; }
+body[data-look='fieldguide'] .wi-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+body[data-look='fieldguide'] .wi-row button { margin: 0; }
+body[data-look='fieldguide'] .wi-wing { flex-wrap: nowrap; }
+body[data-look='fieldguide'] .wi-wing canvas { min-width: 0; margin: 0 !important; }
+body[data-look='fieldguide'] .wi-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+body[data-look='fieldguide'] .wi-names button { margin: 0; padding: 7px 6px; font-size: 15px; }
+body[data-look='fieldguide'] .wi-names button small { display: block; font: 700 17px/1.1 'Caveat', cursive; color: var(--fg-rust); }
+body[data-look='fieldguide'] .wi-names button.used { opacity: 0.6; }
+body[data-look='fieldguide'] .wi-drawers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+body[data-look='fieldguide'] .wi-drawers button { margin: 0; padding: 6px 2px; font-size: 14px; }
+@media (max-width: 760px) { body[data-look='fieldguide'] .wi-names { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

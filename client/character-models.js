@@ -464,6 +464,46 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Field Guide: a volunteer at the bird barn (design/maps/22-wing-it.md). A canvas apron with a pocket in
+  // the player's color, a headband with a feather in it, and one long leather glove
+  fieldguide(rig, color) {
+    const cloth = mat(color, { roughness: 0.85 }), canvas = mat('#f4ead0', { roughness: 1 }), leather = mat('#8c5e3b', { roughness: 0.75 }), rust = mat('#a93f27', { roughness: 0.8 }), dark = mat('#2f3c46', { roughness: 0.35 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 32), cloth, rig, [0, CENTER, 0]);
+    const wrap = (r, h, a, m, y) => mesh(new THREE.CylinderGeometry(r, r + 0.012, h, 26, 1, true, Math.PI - a, a * 2), m, rig, [0, y, 0]);
+    canvas.side = THREE.DoubleSide; wrap(RADIUS + 0.012, 0.6, 1.25, canvas, 0.58); wrap(RADIUS + 0.012, 0.16, 0.62, canvas, 0.95);
+    const pocket = mat(color, { roughness: 0.7 }); pocket.side = THREE.DoubleSide; wrap(RADIUS + 0.024, 0.2, 0.5, pocket, 0.52);
+    mesh(new THREE.TorusGeometry(RADIUS + 0.008, 0.017, 8, 32), leather, rig, [0, 0.86, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.TorusGeometry(RADIUS * 0.94, 0.032, 10, 32), canvas, rig, [0, EYE_Y + 0.16, 0], [Math.PI / 2, 0, 0]);
+    const plume = mesh(sphere(0.06, 14, 10), rust, rig, [0.2, EYE_Y + 0.33, -FRONT * 0.13], [0.35, 0, -0.35], [0.5, 2.9, 0.18]); mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.38, 6), canvas, plume, [0, 0, 0]).scale.set(2, 0.32, 5.5);
+    mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.2, 16), leather, rig, [0.35, 0.8, FRONT * 0.08], [0.35, 0, 0.2]); mesh(sphere(0.082, 16, 12), leather, rig, [0.365, 0.68, FRONT * 0.115], null, [0.85, 1.05, 1]);
+    mesh(sphere(0.07, 14, 10), cloth, rig, [-0.345, 0.72, FRONT * 0.06], null, [0.85, 1.1, 0.95]);
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.03, 12, 10), dark, rig, [sx * 0.09, EYE_Y, FRONT * 0.285], null, [0.9, 1.25, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const sx of [-1, 1]) mesh(sphere(0.034, 12, 8), mat('#f0a48c', { roughness: 1 }), rig, [sx * 0.155, EYE_Y - 0.075, FRONT * 0.252], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), rust, rig, [0, EYE_Y - 0.09, FRONT * 0.288], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
+  // Gaslight: a doctor's assistant (design/maps/23-take-with-tea.md). A top hat, a brass monocle with a
+  // glowing lens, a cravat and brass buttons on a waistcoat in the player's color
+  gaslight(rig, color) {
+    const coat = mat(color, { roughness: 0.38 }), felt = mat('#2a1a22', { roughness: 0.7 }), band = mat(color, { roughness: 0.5 }), brass = mat('#d2a24c', { roughness: 0.28, metalness: 0.85 }), linen = mat('#f7eeda', { roughness: 0.8 }), ink = mat('#1c120d', { roughness: 0.3 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), coat, rig, [0, CENTER, 0]);
+    mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.022, 40), felt, rig, [0, EYE_Y + 0.2, 0]); mesh(new THREE.TorusGeometry(0.4, 0.016, 8, 40), felt, rig, [0, EYE_Y + 0.205, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.CylinderGeometry(0.256, 0.236, 0.23, 36), felt, rig, [0, EYE_Y + 0.325, 0]); mesh(new THREE.CylinderGeometry(0.247, 0.242, 0.075, 36, 1, true), band, rig, [0, EYE_Y + 0.25, 0]);
+    mesh(new THREE.TorusGeometry(RADIUS + 0.004, 0.03, 10, 36), linen, rig, [0, 0.95, 0], [Math.PI / 2, 0, 0]);
+    for (const s of [-1, 1]) mesh(sphere(0.055, 14, 10), linen, rig, [s * 0.058, 0.94, FRONT * 0.315], [0, 0, s * 0.25], [1.15, 0.72, 0.5]); mesh(sphere(0.026, 12, 8), brass, rig, [0, 0.94, FRONT * 0.336]);
+    for (const y of [0.8, 0.66, 0.52]) mesh(sphere(0.024, 12, 10), brass, rig, [0, y, FRONT * (RADIUS + 0.002)], null, [1, 1, 0.6]);
+    for (const s of [-1, 1]) mesh(sphere(0.07, 14, 10), linen, rig, [s * 0.35, 0.7, FRONT * 0.06], null, [0.85, 1.1, 0.95]);
+    const lens = new THREE.MeshBasicMaterial({ color: '#8dffc0' });
+    mesh(new THREE.TorusGeometry(0.066, 0.013, 10, 28), brass, rig, [0.1, EYE_Y, FRONT * 0.286], [0, -FRONT * -0.33, 0]); const glow = mesh(new THREE.CircleGeometry(0.06, 24), lens, rig, [0.1, EYE_Y, FRONT * 0.286], [0, Math.PI - 0.33, 0]); glow.castShadow = false;
+    { const pts = Array.from({ length: 12 }, (_, i) => { const k = i / 11; return new THREE.Vector3(0.16 + Math.sin(k * Math.PI) * 0.13, EYE_Y - 0.03 - k * 0.42, FRONT * (0.27 + Math.sin(k * Math.PI) * -0.02 + k * 0.03)); }); mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.006, 6), brass, rig, [0, 0, 0]).castShadow = false; }
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.031, 12, 10), ink, rig, [sx * 0.1, EYE_Y, FRONT * (sx > 0 ? 0.3 : 0.283)], null, [0.85, 1.25, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7d1830'), rig, [0, EYE_Y - 0.11, FRONT * 0.285], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

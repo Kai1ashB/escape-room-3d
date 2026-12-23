@@ -39,4 +39,8 @@ map's own lobby picture.)
 <td width="33%" valign="top"><a href="old-growth.webp"><img src="old-growth.webp" width="260" alt="Old Growth"></a><br><b>Old Growth</b><br>Slug Crossing<br><sub>redwoods in the mist, routed wood signs, moss and ferns</sub></td>
 <td width="33%" valign="top"><a href="ugly-sweater.webp"><img src="ugly-sweater.webp" width="260" alt="Ugly Sweater"></a><br><b>Ugly Sweater</b><br>Worst in Show<br><sub>everything knitted: loud walls, a wool tree, party bulbs, bobble hats</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="soft-landing.png"><img src="soft-landing.png" width="260" alt="Soft Landing"></a><br><b>Soft Landing</b><br>Wing It<br><sub>a white barn full of birds, field guide pages, a big spring sky</sub></td>
+<td width="33%" valign="top"><a href="gaslight-alchemy.png"><img src="gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>Take With Tea<br><sub>plum parlor in front, green-tiled potion lab behind the books</sub></td>
+</tr>
 </table>

@@ -26,6 +26,7 @@
     "@fontsource/baloo-2": "^5.3.1",
     "@fontsource/bangers": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
     "@fontsource/chango": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/comic-neue": "^5.3.1",
@@ -37,7 +38,10 @@
     "@fontsource/fredoka": "^5.3.1",
     "@fontsource/grandstander": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/im-fell-english-sc": "^5.3.1",
     "@fontsource/josefin-sans": "^5.3.1",
+    "@fontsource/karla": "^5.3.1",
     "@fontsource/lexend": "^5.3.1",
     "@fontsource/limelight": "^5.3.1",
     "@fontsource/marcellus": "^5.3.1",
@@ -58,6 +62,7 @@
     "@fontsource/special-elite": "^5.3.1",
     "@fontsource/syne": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "peerjs": "^1.5.5"
   }
 }

@@ -131,6 +131,18 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
      nobody has seen, find out what the judges can't resist, and walk the runway in one sweater with a
      neck hole each, while a snowplow slowly unravels the walls. Friendly, never scary. Drawn in the
      Ugly Sweater look.
+   - **Wing It** (exactly 2 players, difficulty 7/10, about 50 minutes): a bird rehabilitation center in
+     Kansas on a windy April morning in 2009. Everybody there is well enough to go home, and a crow has
+     pulled all the latches. Tell six brown birds apart by what they do, name five singers under towels,
+     walk a shy quail home without looking at her, settle the pigeons' pecking order, fly a hawk from glove
+     to glove, and then run down the meadow, side by side, with two cranes who don't know yet that they can
+     fly. Friendly, never scary. Drawn in the Soft Landing look.
+   - **Take With Tea** (2 to 6 players, difficulty 8.5/10, about 65 minutes): foggy London, 1886. Your
+     new employer has drunk her own potion and turned into a teapot; she's perfectly well, and furious.
+     Find the laboratory behind the books, learn what four peculiar engines make of a Yawn or a Storm, brew
+     yourselves honest, light and thin as air, work out what she drank last night, and put it all away
+     again before Lady Pym calls, who must find a parlor. Just a parlor. Friendly, never scary. Drawn in
+     the Gaslight Alchemy look.
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
@@ -218,7 +230,10 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/maps/sixteen-sunrises/` | Sixteen Sunrises: `data.js` (the twelve modules, beds and postcards, sky and thrusters, crates, bean, truss, calls, handles, arm, notes, handbook, Bram's lines and hints), `rules.js` (power and naps, the six systems, trim, the arm, the airlock), `world.js` (the station, the outside and the sky), `textures.js` (signs, desks and pictures drawn on canvas), `client.js` (interaction, panels, the hatch), `sounds.js` |
 | `client/maps/slug-crossing/` | Slug Crossing: `data.js` (the hills, trails, signposts, mud, tree rings, plant key, planks, rope loops, Gerald, painted tops, notes, field book and hints), `rules.js` (all the checking), `world.js` (the forest, the marsh, the hollow tree, the terrace and the canopy walk), `textures.js` (maps, signs and pages drawn on canvas), `client.js` (interaction, panels, Gerald, the ending), `sounds.js` |
 | `client/maps/worst-in-show/` | Worst in Show: `data.js` (the places, the shuffling, notes, pattern book and hints), `rules.js` (all the checking, poses included), `world.js` (the knitted hall and the town outside), `textures.js` (knitting, mittens, sweaters and cards drawn on canvas), `client.js` (interaction, panels, the unraveling walls, the show), `sounds.js` |
-| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, `deco.css` for Art Deco Gilt, `ruins.css` for Sunlit Ruins, `abyss.css` for Abyssal Bioluminescence, `clinic.css` for Atomic Clinic, `comic.css` for Comic Pop, `cabin.css` for Jet Cabin, `crew.css` for Sky Crew, `market.css` for Corner Supermarket, `startile.css` for Starry Tilework, `orbit.css` for Quiet Orbit, `forest.css` for Old Growth, `sweater.css` for Ugly Sweater, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
+| `client/maps/wing-it/` | Wing It: `data.js` (the birds, their habits and songs, the hay yard, the flight, the wind, notes, field guide and hints), `rules.js` (all the checking, where Violet walks and what the hawk flies through included), `world.js` (the barn, the flight and the meadow), `textures.js` (field guide pages, charts and feathers drawn on canvas), `client.js` (interaction, panels, the birds, the run), `sounds.js` |
+| `client/maps/take-with-tea/` | Take With Tea: `data.js` (the house, the engines and recipes, the shuffling, notes, hidden ink, house rules and hints), `rules.js` (all the checking, potions and Lady Pym included), `world.js` (the parlor, the turning walls, the laboratory, the gallery and the study), `textures.js` (paper, tiles, labels and notes drawn on canvas), `client.js` (interaction, panels, potions, the ending), `sounds.js` |
+| `client/maps/build-kit.js`, `panel-kit.js`, `sound-kit.js` | Building blocks for newer maps: shapes, solids and notes; panels and their parts; sounds made of tones and noise |
+| `client/looks/` | Page themes, one per map look (`pixel.css` for Pixel Retrotech, `blueprint.css` for Blueprint, `paper.css` for Papercraft, `rustic.css` for Rustic, `glass.css` for Nouveau Glass, `noir.css` for Film Noir, `deco.css` for Art Deco Gilt, `ruins.css` for Sunlit Ruins, `abyss.css` for Abyssal Bioluminescence, `clinic.css` for Atomic Clinic, `comic.css` for Comic Pop, `cabin.css` for Jet Cabin, `crew.css` for Sky Crew, `market.css` for Corner Supermarket, `startile.css` for Starry Tilework, `orbit.css` for Quiet Orbit, `forest.css` for Old Growth, `sweater.css` for Ugly Sweater, `fieldguide.css` for Soft Landing, `gaslight.css` for Gaslight Alchemy, and so on); a map's `info.look` picks one, Sunset Lo-fi is the default |
 | `client/flashlights.js` | Flashlights for the dark maps: your own beam, everyone else's (from their hand, pointing where they look), what a point is lit by and where a beam crosses a pane |
 | `client/third-person.js` | The optional third-person view: an over-the-shoulder camera that keeps out of walls and aims where the first-person crosshair does |
 | `design/maps/` | Map designs (story, puzzles, answers: spoilers!) |

@@ -3,15 +3,6 @@
 Ready for a future map. The ideas are only starting points: every map still gets its own story and
 a uniqueness check against every `design/maps/*.md` before anything is built.
 
-## Gaslight Alchemy
-
-London, 1886. One room with two faces: a proper plum-and-walnut parlor that turns, at a brass seam in the floor, into a green-tiled secret laboratory of copper stills and glowing potions. The darkest of the new six, but cozy: the mystery is curious, never scary.
-
-- **Good for:** brewing, two-sided rooms, things that change what they are when you drink something.
-- **Watch out for:** Nightbloom is also dark and glassy (keep flashlights out of this one); keep Vital Signs' medicine measuring out of the potion puzzles.
-
-<img src="gaslight-alchemy.png" width="640" alt="Gaslight Alchemy">
-
 ## Illuminated Page
 
 Inside a medieval manuscript. Everything is flat paint on vellum with a brown pen line, and only the gold leaf is real metal that catches the light. Talking margins, giant first letters, and a very serious snail.
@@ -39,15 +30,6 @@ A desert railroad town in 1880s sunshine. Sun-bleached painted false fronts, a b
 
 <img src="high-noon-letterpress.png" width="640" alt="High Noon Letterpress">
 
-## Soft Landing
-
-A bird rehabilitation center in a white timber barn, with a big wire flight aviary on the back. It's washed in like a page of a field guide: robin's-egg blue, butter yellow, coral. A barn owl in a blue wing wrap, a pelican in a kiddie pool, a basket of ducklings, a chickadee being weighed in a mug. Players wear an apron and a feather, with a leather glove on one hand and a feeding puppet on the other.
-
-- **Good for:** birds with habits and opinions as the puzzle: leg bands, feather matching, songs, who can share a perch with whom, feeding rounds, wind and flight tests, and an ending where everyone is released.
-- **Watch out for:** Vital Signs is already a hospital with patients, charts, X-rays and medicine, so make this one about bird behavior and release, not diagnosis. Tray Tables Up has feeding rounds with picky customers. Every bird is on the mend: no injuries shown.
-
-<img src="soft-landing.png" width="640" alt="Soft Landing">
-
 ## Atomic Lounge
 
 Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An early sketch.
@@ -59,7 +41,7 @@ Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An earl
 
 ## Gaps still open
 
-After twenty-one maps, these are free for whichever style comes next:
+After twenty-three maps, these are free for whichever style comes next:
 
 - **Difficulty:** very easy (1.5 to 4), and 5.5.
 - **Players:** exactly 3, exactly 4, 1 to 3, and anything that starts at 1 and goes past 6.

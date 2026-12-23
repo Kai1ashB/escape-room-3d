@@ -1,0 +1,138 @@
+/* Gaslight: a proper London parlor with a secret laboratory behind it (design/maps/23-take-with-tea.md,
+   design/styles/used/gaslight-alchemy.png). Menus are an apothecary's label: cream paper, a double ink
+   rule and a rounded top. What floats over the game is dark bottle glass edged with brass. Everything is
+   set in IM Fell English, a typeface as crooked as the house.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow;
+   the dark chips redefine them once more. */
+/* The old type has only one shape for a straight quotation mark, a closing one, so that mark comes from EB Garamond */
+@font-face { font-family: 'Fell Quotes'; font-display: swap; src: url('@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2') format('woff2'); unicode-range: U+22; }
+body[data-look='gaslight'] {
+  --gl-paper: #f3e8ca; --gl-card: #fbf4de; --gl-ink: #24150e; --gl-soft: #5a4334; --gl-plum: #5b2338; --gl-brass: #c79a4b; --gl-line: #8d6b3c; --gl-green: #17603f; --gl-dark: rgba(14, 30, 24, 0.94); --gl-tint: #ecdcb0; --gl-pick: #dbe9cf;
+  --gl-label: radial-gradient(ellipse at 50% 30%, #f9f0d8, #efe2c0 62%, #dfcd9f);
+  --plum: #f3e8ca; --plum-deep: #f3e8ca; --pink: #8a1f3a; --peach: #5b2338; --gold: #5b2338;
+  --mint: #17603f; --lilac: #5a4334; --fog: #24150e; --muted: #5a4334;
+  --glass: #f3e8ca; --glass-strong: #f3e8ca; --line: #8d6b3c; --danger: #8a1f3a;
+  --sunset: #c79a4b; --title: 'Fell Quotes', 'IM Fell English SC', serif; --ink: #24150e;
+  background: #1c1418; color: var(--gl-ink); font: 400 18.5px 'Fell Quotes', 'IM Fell English', serif;
+}
+body[data-look='gaslight'] b, body[data-look='gaslight'] strong { font-weight: 400; font-family: 'Fell Quotes', 'IM Fell English SC', serif; color: inherit; }
+
+/* ---------- Controls ---------- */
+body[data-look='gaslight'] button { font: 400 18.5px/1.2 'Fell Quotes', 'IM Fell English', serif; letter-spacing: 0; text-transform: none; padding: 9px 18px; margin: 4px; color: var(--gl-ink); background: rgba(255, 251, 236, 0.82); border: 1.5px solid var(--gl-ink); border-radius: 4px; filter: none; box-shadow: none; }
+body[data-look='gaslight'] button:hover { background: #fffaea; border-color: var(--gl-plum); }
+body[data-look='gaslight'] button:active { transform: translateY(1px); }
+body[data-look='gaslight'] button:focus-visible { outline: 3px solid #1e7a50; outline-offset: 2px; }
+body[data-look='gaslight'] button:disabled { opacity: 0.55; }
+body[data-look='gaslight'] button.primary { color: #eafff1; background: linear-gradient(180deg, #1e7a50, #123f30); border-color: #0a1a14; }
+body[data-look='gaslight'] button.primary:hover { background: linear-gradient(180deg, #249160, #164c3a); }
+body[data-look='gaslight'] button.ghost { background: transparent; border-style: dashed; }
+body[data-look='gaslight'] button.danger { background: transparent; color: #7d1830; border-color: #7d1830; }
+body[data-look='gaslight'] input[type='text'], body[data-look='gaslight'] input:is(:not([type]), [type='password']), body[data-look='gaslight'] input[type='number'], body[data-look='gaslight'] select { font: 400 19px 'Fell Quotes', 'IM Fell English', serif; padding: 7px 12px; margin: 4px; background: rgba(255, 251, 236, 0.85); border: none; border-bottom: 2px solid var(--gl-ink); border-radius: 3px 3px 0 0; color: var(--gl-ink); outline: none; box-shadow: none; }
+body[data-look='gaslight'] select { font-size: 16.5px; max-width: 100%; }
+body[data-look='gaslight'] input:focus, body[data-look='gaslight'] select:focus { background: #fffaea; border-bottom-color: #1e7a50; box-shadow: 0 2px 0 #1e7a50; }
+body[data-look='gaslight'] input::placeholder { color: rgba(90, 67, 52, 0.85); }
+body[data-look='gaslight'] input[type='range'], body[data-look='gaslight'] input[type='checkbox'] { accent-color: #1e7a50; }
+
+/* ---------- Menus and panels: apothecary's labels ---------- */
+body[data-look='gaslight'] .screen { background: rgba(12, 10, 12, 0.46); }
+body[data-look='gaslight'] .panel, body[data-look='gaslight'] .glass { background: var(--gl-label); border: 2px solid var(--gl-ink); outline: 1px solid var(--gl-ink); outline-offset: -8px; border-radius: 24px 24px 6px 6px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 5px rgba(199, 154, 75, 0.6), 0 14px 38px rgba(0, 0, 0, 0.55); }
+body[data-look='gaslight'] .panel { padding: 30px 32px 24px; gap: 10px; }
+body[data-look='gaslight'] .panel > * { max-width: 100%; }
+body[data-look='gaslight'] .panel h2 { font: 400 36px/1.08 'Fell Quotes', 'IM Fell English SC', serif; text-align: center; color: var(--gl-plum); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; }
+body[data-look='gaslight'] .field, body[data-look='gaslight'] .check { font-size: 18px; color: var(--gl-ink); }
+body[data-look='gaslight'] .note { font-size: 17px; color: var(--gl-soft); }
+body[data-look='gaslight'] .status { font: 400 17px 'Fell Quotes', 'IM Fell English', serif; color: var(--gl-ink); }
+body[data-look='gaslight'] .divider { font: italic 400 18px 'Fell Quotes', 'IM Fell English', serif; letter-spacing: 0; text-transform: none; color: var(--gl-plum); }
+body[data-look='gaslight'] .divider::before, body[data-look='gaslight'] .divider::after { background: var(--gl-line); }
+body[data-look='gaslight'] .panel::-webkit-scrollbar-thumb { background: var(--gl-brass); }
+body[data-look='gaslight'] .seg { border: 1.5px solid var(--gl-ink); border-radius: 4px; padding: 2px; background: rgba(255, 251, 236, 0.8); }
+body[data-look='gaslight'] .seg button { margin: 0; padding: 6px 0; font-size: 16px; background: transparent; box-shadow: none; border: none; border-radius: 3px; }
+body[data-look='gaslight'] .seg button[aria-checked='true'] { background: #1a5a40; color: #eafff1; }
+
+/* Lobby */
+body[data-look='gaslight'] #lobby { background: linear-gradient(90deg, rgba(20, 10, 14, 0.5), rgba(20, 10, 14, 0) 62%); }
+body[data-look='gaslight'] .title-mark { display: none; }
+body[data-look='gaslight'] .game-title { font: 400 39px/1.02 'Fell Quotes', 'IM Fell English SC', serif; letter-spacing: 0; text-align: center; color: var(--gl-plum); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='gaslight'] .byline { font: italic 400 20px 'Fell Quotes', 'IM Fell English', serif; letter-spacing: 0; text-transform: none; text-align: center; color: var(--gl-soft); margin-top: 0; }
+body[data-look='gaslight'] .row input { letter-spacing: 3px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 17px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='gaslight'] .row input::placeholder { letter-spacing: 2px; }
+body[data-look='gaslight'] #map-picker.maps-card { padding-top: 26px; }
+body[data-look='gaslight'] .maps-card-title { font: 400 25px/32px 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-plum); }
+body[data-look='gaslight'] .map-list::-webkit-scrollbar-thumb { background: var(--gl-brass); }
+body[data-look='gaslight'] .map-row { margin: 0; padding: 0 14px; border: 1px solid var(--gl-line); border-radius: 4px; background: var(--gl-card); box-shadow: none; color: var(--gl-ink); }
+body[data-look='gaslight'] .map-row:hover, body[data-look='gaslight'] .map-row.shown { background: var(--gl-tint); border-color: var(--gl-ink); }
+body[data-look='gaslight'] .map-row[aria-selected='true'] { border: 2px solid var(--gl-green); background: var(--gl-pick); box-shadow: none; }
+body[data-look='gaslight'] .map-row-name, body[data-look='gaslight'] .map-row[aria-selected='true'] .map-row-name { font: 400 20px/1.25 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-ink); }
+body[data-look='gaslight'] .map-row-look { font: italic 400 16.5px/1.15 'Fell Quotes', 'IM Fell English', serif; text-transform: none; letter-spacing: 0; color: #7d1830; }
+body[data-look='gaslight'] .map-row-meta { font: 400 15.5px/1.25 'Fell Quotes', 'IM Fell English', serif; color: var(--gl-soft); }
+body[data-look='gaslight'] .map-detail b { font: 400 24px/1.2 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-plum); }
+body[data-look='gaslight'] .map-detail small, body[data-look='gaslight'] .map-blurb { font-size: 16.5px; line-height: 1.38; color: var(--gl-ink); }
+
+/* Keypad */
+body[data-look='gaslight'] #keypad-display { border-radius: 4px; border: 2px solid var(--gl-ink); background: #fffaea; color: var(--gl-plum); font: 400 30px 'Fell Quotes', 'IM Fell English SC', serif; letter-spacing: 8px; }
+body[data-look='gaslight'] #keypad-display.error { color: #7a1020; }
+body[data-look='gaslight'] .keys button { font: 400 22px 'Fell Quotes', 'IM Fell English', serif; margin: 0; }
+body[data-look='gaslight'] .keys button[data-key='enter'] { background: #1a5a40; color: #eafff1; }
+
+/* ---------- HUD: dark bottle glass, edged with brass ---------- */
+body[data-look='gaslight'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { --fog: #f6ebcd; --muted: #d8c798; --gold: #ffd27a; --peach: #ffd27a; --pink: #ffb7a8; --mint: #8dffc0; --lilac: #d8c798; --line: #c79a4b; --glass: rgba(14, 30, 24, 0.94); --glass-strong: #0e1e18; --ink: #f6ebcd; --gl-ink: #f6ebcd; background: rgba(14, 30, 24, 0.94); border: 1px solid #c79a4b; border-radius: 4px; box-shadow: 0 2px 9px rgba(0, 0, 0, 0.45); color: #f6ebcd; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='gaslight'] :is(.chip, #emote-bar) button { background: rgba(243, 232, 202, 0.12); border-color: #c79a4b; color: #f6ebcd; }
+body[data-look='gaslight'] :is(.chip, #emote-bar) button:hover { background: rgba(243, 232, 202, 0.24); }
+body[data-look='gaslight'] #room-label { padding: 5px 18px; font: 400 17px 'Fell Quotes', 'IM Fell English', serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='gaslight'] #players { font-size: 17px; }
+body[data-look='gaslight'] #players small { color: #d8c798; }
+body[data-look='gaslight'] #crosshair, body[data-look='gaslight'] #crosshair.target { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid rgba(14, 30, 24, 0.9); border-radius: 50%; background: #4dff9a; box-shadow: 0 0 7px rgba(77, 255, 154, 0.75); opacity: 0.95; transition: transform 0.1s; }
+body[data-look='gaslight'] #crosshair.target { transform: scale(1.5); background: #ffd27a; box-shadow: 0 0 8px rgba(255, 210, 122, 0.9); opacity: 1; }
+body[data-look='gaslight'] #prompt { top: calc(50% + 26px); padding: 6px 16px; font: 400 18.5px 'Fell Quotes', 'IM Fell English', serif; max-width: min(640px, 80vw); }
+body[data-look='gaslight'] #toast { padding: 10px 24px; font: 400 21px/1.32 'Fell Quotes', 'IM Fell English', serif; color: #24150e; background: var(--gl-label); border: 1.5px solid #24150e; outline: 1px solid #24150e; outline-offset: -5px; border-radius: 5px; box-shadow: 0 0 0 3px rgba(199, 154, 75, 0.7), 0 4px 16px rgba(0, 0, 0, 0.5); max-width: min(780px, 86vw); }
+body[data-look='gaslight'] #map-status { padding: 6px 18px; font: 400 17.5px 'Fell Quotes', 'IM Fell English', serif; letter-spacing: 0; }
+body[data-look='gaslight'] #holding { padding: 5px 16px; font-size: 17px; }
+body[data-look='gaslight'] #help { padding: 5px 16px; font-size: 16px; }
+body[data-look='gaslight'] #fps { font: 400 14px 'Fell Quotes', 'IM Fell English', serif; }
+body[data-look='gaslight'] kbd, body[data-look='gaslight'] #holding kbd, body[data-look='gaslight'] #help kbd { font: 400 0.92em 'Fell Quotes', 'IM Fell English SC', serif; padding: 0 8px; border: none; border-radius: 3px; background: #c79a4b; color: #24150e; box-shadow: none; }
+body[data-look='gaslight'] #chat-log { font-size: 18px; text-shadow: none; }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='gaslight'] .map-panel h2 { font-size: 32px; }
+body[data-look='gaslight'] #panel-body .paper, body[data-look='gaslight'] #panel-body .screen-text { padding: 15px 20px; border-radius: 4px; background: var(--gl-card); color: var(--gl-ink); border: 1px solid var(--gl-line); font: 400 19px/1.42 'Fell Quotes', 'IM Fell English', serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='gaslight'] #panel-body .big { font: 400 28px 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-plum); }
+body[data-look='gaslight'] #panel-body .list button { text-align: left; font: 400 18.5px 'Fell Quotes', 'IM Fell English', serif; }
+body[data-look='gaslight'] #panel-body .list button small { font: 400 16px 'Fell Quotes', 'IM Fell English', serif; color: var(--gl-soft); margin-top: 2px; }
+body[data-look='gaslight'] button.on, body[data-look='gaslight'] #panel-body .list button.on { background: #1a5a40; color: #eafff1; border-color: #0a1a14; }
+body[data-look='gaslight'] button.on small, body[data-look='gaslight'] #panel-body .list button.on small { color: #cfeedb; }
+body[data-look='gaslight'] #panel-body .dial { font: 400 30px 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-plum); background: #fffaea; border: 2px solid var(--gl-ink); border-radius: 4px; }
+body[data-look='gaslight'] #panel-body canvas { border-radius: 4px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='gaslight'] .end-panel h2 { font-size: 46px; }
+body[data-look='gaslight'] #end-body { color: var(--gl-ink); font-size: 19px; }
+body[data-look='gaslight'] #end-body .stat { font: 400 46px 'Fell Quotes', 'IM Fell English SC', serif; color: var(--gl-plum); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='gaslight'] .char-body { border-radius: 4px; border: 2px solid transparent; background: var(--gl-card); box-shadow: none; }
+body[data-look='gaslight'] .char-swatch:hover .char-body { background: var(--gl-tint); }
+body[data-look='gaslight'] .char-swatch input:checked + .char-body { border-color: var(--gl-green); background: var(--gl-pick); box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='gaslight'] .char-style { border-radius: 4px; background: var(--gl-card); border: 1px solid var(--gl-line); box-shadow: none; }
+body[data-look='gaslight'] .char-name, body[data-look='gaslight'] .char-slot, body[data-look='gaslight'] .char-legend, body[data-look='gaslight'] .char-tagline { font-size: 16px; }
+body[data-look='gaslight'] .char-cycle { margin: 0; padding: 0 6px; font-size: 16px; }
+body[data-look='gaslight'] .vc-self { font: 400 14px 'Fell Quotes', 'IM Fell English', serif; background: #c79a4b; color: #24150e; border: none; border-radius: 3px; box-shadow: none; }
+body[data-look='gaslight'] .vc-buttons button { font-size: 15px; padding: 6px 4px; }
+body[data-look='gaslight'] #room-label, body[data-look='gaslight'] #pause-code, body[data-look='gaslight'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+/* ---------- Take With Tea's close-ups ---------- */
+body[data-look='gaslight'] .tt-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 12px; }
+body[data-look='gaslight'] .tt-tabs button { margin: 0; padding: 5px 14px; font-size: 17px; }
+body[data-look='gaslight'] .tt-tabs button.on { background: #1a5a40; color: #eafff1; border-color: #0a1a14; }
+body[data-look='gaslight'] .tt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 2px; }
+body[data-look='gaslight'] .tt-row button { margin: 0; }
+body[data-look='gaslight'] .tt-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; justify-items: center; }
+body[data-look='gaslight'] .tt-card { position: relative; width: fit-content; }
+body[data-look='gaslight'] .tt-card .tt-corner { position: absolute; width: 30%; height: 38%; margin: 0; padding: 0; background: transparent; border: none; box-shadow: none; border-radius: 6px; cursor: pointer; }
+body[data-look='gaslight'] .tt-card .tt-corner:hover { background: rgba(30, 122, 80, 0.16); }
+body[data-look='gaslight'] .tt-card .tt-corner:is(.c0, .c2) { left: 1%; }
+body[data-look='gaslight'] .tt-card .tt-corner:is(.c1, .c3) { right: 1%; }
+body[data-look='gaslight'] .tt-card .tt-corner:is(.c0, .c1) { top: 1%; }
+body[data-look='gaslight'] .tt-card .tt-corner:is(.c2, .c3) { bottom: 1%; }
+body[data-look='gaslight'] #panel-body .tt-honest { color: #0b5f4b; font-style: italic; text-shadow: 0 0 10px rgba(77, 255, 176, 0.55); }
+@media (max-width: 760px) { body[data-look='gaslight'] .tt-cards { gap: 4px 6px; } }
