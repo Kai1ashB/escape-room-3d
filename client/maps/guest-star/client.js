@@ -353,6 +353,7 @@ export function createMap(ctx) {
       const got = hand(s.puzzle), carry = got ? `Carrying ${carrying(got)}${got.tile !== undefined ? ' · <kbd>R</kbd> turn it' : ''} · <kbd>Q</kbd> put it back · ` : '';
       return { status: status(s), holding: `${carry}${D.ROOMS[D.roomAt(eye().toArray())].name} · <kbd>B</kbd> house book · <kbd>H</kbd> hints` };
     },
+    heldBy: (s, id, inView) => { const g = s.puzzle.hands[id]; return !g ? null : g.tile !== undefined ? (inView ? null : m.tiles[g.tile]) : g.piece ? m.pieces[g.piece] : m.lamps[g.lamp]; }, // (your own tile is drawn turned the way you've turned it)
     playerTag: (pl) => { const g = state?.puzzle?.hands[pl.id]; return g ? ` · ${carrying(g)}` : ''; },
     ending(s) {
       const p = s.puzzle, secs = Math.round((s.escapedAt - s.startedAt) / 1000), n = D.ballsLeft(secs / 60), slips = Object.entries(p.slips), k = p.hintCount;
