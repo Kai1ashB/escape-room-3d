@@ -22,7 +22,6 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="unused/magnifying-transmitter.png"><img src="unused/magnifying-transmitter.png" width="260" alt="Magnifying Transmitter"></a><br><b>Magnifying Transmitter</b><br>Nikola Tesla's laboratory in Colorado Springs, 1899</td>
-<td width="33%" valign="top"><a href="unused/world-final.png"><img src="unused/world-final.png" width="260" alt="World Final"></a><br><b>World Final</b><br>the last round of a chess championship in 1972</td>
 </tr>
 </table>
 
@@ -72,6 +71,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <tr>
 <td width="33%" valign="top"><a href="used/rookie-card.png"><img src="used/rookie-card.png" width="260" alt="Rookie Card"></a><br><b>Rookie Card</b><br>The Long Time-Out</td>
 <td width="33%" valign="top"><a href="used/linen-postcard.png"><img src="used/linen-postcard.png" width="260" alt="Linen Postcard"></a><br><b>Linen Postcard</b><br>Back by Noon</td>
+<td width="33%" valign="top"><a href="used/world-final.png"><img src="used/world-final.png" width="260" alt="World Final"></a><br><b>World Final</b><br>The Sealed Move</td>
 </tr>
 </table>
 

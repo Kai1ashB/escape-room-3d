@@ -138,10 +138,12 @@ body[data-look='worldfinal'] .chessboard button.last { box-shadow: inset 0 0 0 4
 body[data-look='worldfinal'] .chessboard button.can::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: rgba(38, 32, 31, 0.42); }
 body[data-look='worldfinal'] .chessboard button.can.full::after { inset: 5%; background: none; border: 5px solid rgba(163, 32, 47, 0.75); }
 body[data-look='worldfinal'] .chessboard .coord { position: absolute; left: 4px; top: 2px; font: 700 11px/1 'Libre Baskerville', serif; color: rgba(38, 32, 31, 0.72); pointer-events: none; }
+@media (max-height: 480px), (max-width: 480px) { body[data-look='worldfinal'] .chessboard .coord { left: 2px; top: 1px; font-size: 7px; } }
 body[data-look='worldfinal'] .chessboard img { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; }
 body[data-look='worldfinal'] .boardside { display: flex; gap: 22px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 body[data-look='worldfinal'] .boardside > div:last-child { flex: 1 1 220px; min-width: 200px; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
-body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 15.5px; }
+body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: repeat(2, auto 1fr); gap: 4px 8px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 900px) { body[data-look='worldfinal'] .moves { grid-template-columns: auto 1fr; } }
 
 body[data-look='worldfinal'] .moves b { color: var(--wf-red); }
 body[data-look='worldfinal'] .chessboard button.shut { cursor: default; }

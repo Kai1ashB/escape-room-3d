@@ -57,15 +57,6 @@ Nikola Tesla's laboratory on the prairie at Colorado Springs, a summer night in 
 
 <img src="magnifying-transmitter.png" width="640" alt="Magnifying Transmitter">
 
-## World Final
-
-The last round of a chess championship in 1972. A walnut and maple floor of sixty-four squares, a red velvet curtain, pieces taller than the players, a wall board for the audience, a two-faced clock, and players dressed as king, queen and rook.
-
-- **Good for:** being the pieces, positions to work out together, a clock with two sides, a sealed move, a hall that has to stay quiet.
-- **Watch out for:** The Vanishing Act has the velvet curtain and the stage, Many Hands has moves on a grid. Must work for people who have never played chess.
-
-<img src="world-final.png" width="640" alt="World Final">
-
 ## Atomic Lounge
 
 Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An early sketch.

@@ -7,7 +7,7 @@
 | **Difficulty** | **8 / 10** |
 | **Time** | about 65 minutes; a real chess clock runs all the while, one side at a time, and it only shows on the end card |
 | **Size** | about 26 × 38 m: one hall, two mirrored wings, a glass passage and a room nobody has opened since 1931 |
-| **Status** | Being built. |
+| **Status** | Built, live. |
 
 > The last game for the title is on hold, the envelope with the next move in it is empty, and the only two
 > people who can sort it out are the two who aren't allowed to talk to each other. No chess knowledge needed: how every piece
