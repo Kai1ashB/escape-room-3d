@@ -12,15 +12,6 @@ Inside a medieval manuscript. Everything is flat paint on vellum with a brown pe
 
 <img src="illuminated-page.png" width="640" alt="Illuminated Page">
 
-## Neon Rain
-
-A covered night market in 2088. Wet black asphalt mirrors every hand-bent neon sign; noodle steam, bundled cables, vending machines. Busy and friendly, not grim.
-
-- **Good for:** signs that switch letters on and off, reflections that say something the sign doesn't, haggling.
-- **Watch out for:** Aisle Nine is also a shop, so don't make it about running stalls. Our first map set in the future.
-
-<img src="neon-rain.png" width="640" alt="Neon Rain">
-
 ## High Noon Letterpress
 
 A desert railroad town in 1880s sunshine. Sun-bleached painted false fronts, a boardwalk, red mesas and a tumbleweed; every sign is set in wood type and printed a little crooked.
@@ -41,7 +32,7 @@ Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An earl
 
 ## Gaps still open
 
-After twenty-three maps, these are free for whichever style comes next:
+After twenty-four maps, these are free for whichever style comes next:
 
 - **Difficulty:** very easy (1.5 to 4), and 5.5.
 - **Players:** exactly 3, exactly 4, 1 to 3, and anything that starts at 1 and goes past 6.

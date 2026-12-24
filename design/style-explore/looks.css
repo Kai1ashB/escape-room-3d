@@ -621,28 +621,27 @@
 [data-style='zellige'] kbd { font-family: 'Reem Kufi'; background: var(--saffron); color: var(--night); border-radius: 4px; padding: 0 7px; }
 
 /* =========================================================
-   NEON RAIN: bent tubes on black glass
+   NEON RAIN: black glass with a corner missing, acid yellow, print that slipped
    ========================================================= */
-[data-style='neon'] { --dark: #0e0b1c; --pink: #ff3d9a; --cyan: #2de2ff; --lime: #b8ff3d; --text: #efeaff; color: var(--text); font-family: 'Chakra Petch', sans-serif; font-size: 17px; }
-[data-style='neon'] .screen { background: rgba(10, 8, 21, 0.5); }
-[data-style='neon'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(10,8,21,0.88), rgba(10,8,21,0) 62%); justify-content: flex-start; padding-left: 90px; }
-[data-style='neon'] .title-card, [data-style='neon'] .panel { width: 430px; padding: 34px; background: rgba(14, 11, 28, 0.94); border: 3px solid var(--cyan); border-radius: 18px; box-shadow: 0 0 22px rgba(45,226,255,0.55), inset 0 0 22px rgba(45,226,255,0.18); }
-[data-style='neon'] .title-mark { width: 70px; height: 12px; border: 3px solid var(--lime); border-radius: 8px; box-shadow: 0 0 12px var(--lime); }
-[data-style='neon'] h1 { font-family: 'Monoton', cursive; font-weight: 400; font-size: 39px; line-height: 1.2; color: #ffc2de; text-shadow: 0 0 6px var(--pink), 0 0 22px var(--pink); }
-[data-style='neon'] .byline { font-weight: 600; font-size: 20px; color: var(--cyan); } [data-style='neon'] .byline sub { vertical-align: baseline; }
-[data-style='neon'] h2 { font-family: 'Monoton'; font-weight: 400; font-size: 42px; color: #ffc2de; text-shadow: 0 0 6px var(--pink), 0 0 22px var(--pink); }
-[data-style='neon'] .btn { padding: 11px 18px; font-weight: 600; text-align: left; background: #1b1733; border: 2px solid #5b5391; border-radius: 10px; }
-[data-style='neon'] .btn.primary { background: var(--pink); border-color: var(--pink); color: #1a0410; font-weight: 700; box-shadow: 0 0 18px rgba(255,61,154,0.6); }
-[data-style='neon'] .btn.ghost { border-color: var(--lime); color: var(--lime); } [data-style='neon'] .btn.danger { border-color: #ff8a5c; color: #ffb08f; }
-[data-style='neon'] input:not([type]) { padding: 10px; background: #1b1733; border: 2px solid #5b5391; border-radius: 10px; outline: none; }
+[data-style='neon'] { --dark: #0b0614; --card: #160c26; --lift: #22123b; --acid: #f2ff2b; --pink: #ff2e88; --cyan: #19e3ff; --lime: #b6ff3a; --line: #5a3f94; --text: #f6f1ff; color: var(--text); font-family: 'Chakra Petch', sans-serif; font-size: 17px; }
+[data-style='neon'] .screen { background: rgba(11, 6, 20, 0.5); }
+[data-style='neon'][data-view='title'] .screen { background: linear-gradient(90deg, rgba(11,6,20,0.8), rgba(11,6,20,0) 58%); justify-content: flex-start; padding-left: 90px; }
+[data-style='neon'] .title-card, [data-style='neon'] .panel { width: 440px; padding: 32px 34px 34px 40px; background: linear-gradient(90deg, var(--acid) 7px, transparent 7px), linear-gradient(-45deg, var(--pink) 22px, var(--card) 22.8px); border: none; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%); }
+[data-style='neon'] .title-mark { width: 128px; height: 14px; background: repeating-linear-gradient(90deg, var(--acid) 0 3px, transparent 3px 5px, var(--acid) 5px 10px, transparent 10px 13px, var(--acid) 13px 14px, transparent 14px 19px); }
+[data-style='neon'] h1, [data-style='neon'] h2 { font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: 41px; line-height: 1.05; text-transform: uppercase; color: #fff; text-shadow: -3px 0 var(--cyan), 3px 0 var(--pink); }
+[data-style='neon'] .byline { font-weight: 600; font-size: 20px; color: var(--acid); } [data-style='neon'] .byline sub { vertical-align: baseline; }
+[data-style='neon'] .btn { padding: 12px 18px; font-weight: 600; text-align: left; color: var(--text); background: linear-gradient(-45deg, var(--cyan) 8px, var(--lift) 8.6px); border: none; border-left: 4px solid var(--cyan); border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%); }
+[data-style='neon'] .btn.primary { background: var(--acid); border-left-color: var(--pink); color: #14081f; font-weight: 700; }
+[data-style='neon'] .btn.ghost { background: linear-gradient(-45deg, var(--line) 8px, #130a22 8.6px); border-left-color: var(--line); } [data-style='neon'] .btn.danger { background: linear-gradient(-45deg, #ff6a55 8px, #33101f 8.6px); border-left-color: #ff6a55; color: #ffc9c0; }
+[data-style='neon'] input:not([type]) { padding: 10px; background: #130a22; border: 1.5px solid var(--line); border-bottom: 3px solid var(--cyan); border-radius: 0; outline: none; }
 [data-style='neon'] input[type='range'], [data-style='neon'] input[type='checkbox'] { accent-color: var(--pink); }
-[data-style='neon'] .note { font-size: 15px; color: #cbc3ec; }
-[data-style='neon'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(14, 11, 28, 0.9); border: 1.5px solid #5b5391; border-radius: 10px; padding: 5px 13px; }
-[data-style='neon'] .players { top: 62px; } [data-style='neon'] .players i { box-shadow: 0 0 8px var(--c); } [data-style='neon'] :is(.room-tag b, .players .speaking) { color: var(--lime); }
-[data-style='neon'] .help { font-size: 15px; } [data-style='neon'] .prompt { border-color: var(--cyan); box-shadow: 0 0 12px rgba(45,226,255,0.4); }
-[data-style='neon'] .crosshair { width: 16px; height: 16px; border: 2.5px solid var(--lime); border-radius: 50%; box-shadow: 0 0 10px var(--lime); }
-[data-style='neon'] .toast { font-size: 22px; font-weight: 700; border-color: var(--pink); color: #ffc2de; box-shadow: 0 0 16px rgba(255,61,154,0.5); }
-[data-style='neon'] kbd { font-family: 'Chakra Petch'; font-weight: 700; background: var(--cyan); color: var(--dark); border-radius: 5px; padding: 0 7px; }
+[data-style='neon'] .note { font-size: 15px; color: #c9bcec; }
+[data-style='neon'] :is(.room-tag, .players, .voice-pill, .prompt, .toast, .help, .chat > *) { background: rgba(14, 7, 26, 0.92); border: none; border-left: 4px solid var(--pink); border-radius: 0; padding: 6px 14px; }
+[data-style='neon'] .players { top: 62px; border-left-color: var(--cyan); } [data-style='neon'] .players i { border-radius: 0; transform: rotate(45deg); } [data-style='neon'] :is(.room-tag b, .players .speaking) { color: var(--acid); }
+[data-style='neon'] .help { font-size: 15px; border-left-color: var(--line); } [data-style='neon'] .prompt { border-left-color: var(--acid); }
+[data-style='neon'] .crosshair { width: 16px; height: 16px; background: none; border: 2.5px solid var(--acid); border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); }
+[data-style='neon'] .toast { font-size: 22px; font-weight: 700; color: #14081f; background: var(--acid); border-left-color: var(--pink); }
+[data-style='neon'] kbd { font-family: 'Chakra Petch'; font-weight: 700; background: var(--cyan); color: var(--dark); border-radius: 0; padding: 0 7px; }
 
 /* =========================================================
    QUIET ORBIT: labels, checklists, white panels, one orange

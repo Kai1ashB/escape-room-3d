@@ -504,6 +504,32 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Neon Rain: a courier on a wet night in 2088 (design/maps/24-afterimage.md). A tall-collared jacket with a
+  // slipped, two-tone print, chrome cheek plates, a light-bar visor with two lit eyes, and glowing piping
+  neon(rig, color) {
+    const base = new THREE.Color(color), hex = (c) => `#${c.getHexString()}`, lit = (c, k = 1.35) => { const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) }); o.toneMapped = false; return o; };
+    const skin = mat(color, { roughness: 0.34, metalness: 0.08 }), jacket = mat('#17102a', { roughness: 0.42, metalness: 0.15 }), panel = mat(hex(base.clone().lerp(new THREE.Color('#0b0614'), 0.45)), { roughness: 0.4 }), chrome = mat('#dfe6f5', { roughness: 0.16, metalness: 0.95 }), acid = lit('#f2ff2b', 1.1), glow = lit(hex(base.clone().lerp(new THREE.Color('#ffffff'), 0.12)), 1.5), visor = mat('#07040f', { roughness: 0.12, metalness: 0.6 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
+    // the jacket: boxy, cropped, one sleeve panel in the player's color, and a collar up to the ears
+    const cut = [[0.31, 0.34], [0.35, 0.36], [0.365, 0.6], [0.35, 0.86], [0.325, 0.96]].map(([r, y]) => new THREE.Vector2(r, y));
+    mesh(new THREE.LatheGeometry(cut, 36), jacket, rig); mesh(new THREE.LatheGeometry(cut.map((v) => new THREE.Vector2(v.x + 0.004, v.y)), 10, Math.PI * 0.62, Math.PI * 0.34), panel, rig);
+    const collar = mesh(new THREE.CylinderGeometry(0.375, 0.325, 0.2, 30, 1, true, 0.62, Math.PI * 2 - 1.24), new THREE.MeshStandardMaterial({ color: '#17102a', roughness: 0.42, side: THREE.DoubleSide }), rig, [0, 1.03, 0], [0, Math.PI, 0]); void collar;
+    const rim = (r, y, a, len, m, tube = 0.011) => { const o = mesh(new THREE.TorusGeometry(r, tube, 6, 40, len), m, rig, [0, y, 0], [-Math.PI / 2, 0, a]); o.castShadow = false; return o; };
+    rim(0.376, 1.13, Math.PI / 2 + 0.62, Math.PI * 2 - 1.24, glow); rim(0.357, 0.36, 0, Math.PI * 2, glow, 0.014);
+    for (const [y, w] of [[0.8, 0.13], [0.74, 0.08]]) mesh(new THREE.BoxGeometry(w, 0.022, 0.01), acid, rig, [0.14, y, FRONT * 0.33], [0, 0.42, 0]).castShadow = false;
+    mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), acid, rig, [0, 0.64, FRONT * 0.362]).castShadow = false;
+    // chrome: cheeks, one ear, and an antenna
+    for (const s of [-1, 1]) mesh(sphere(0.085, 14, 10), chrome, rig, [s * 0.235, EYE_Y - 0.09, FRONT * 0.165], [0, 0, s * 0.3], [0.5, 1.05, 0.9]);
+    mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.05, 20), chrome, rig, [0.305, EYE_Y + 0.03, 0], [0, 0, Math.PI / 2]); mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.3, 8), chrome, rig, [0.32, EYE_Y + 0.2, 0.02], [0.16, 0, -0.1]); mesh(sphere(0.022, 10, 8), acid, rig, [0.335, EYE_Y + 0.36, 0.045]).castShadow = false;
+    // the visor: dark glass right round the face, with a lit edge
+    mesh(new THREE.CylinderGeometry(0.313, 0.313, 0.17, 30, 1, true, Math.PI - 1.12, 2.24), new THREE.MeshStandardMaterial({ color: '#07040f', roughness: 0.12, metalness: 0.6, side: THREE.DoubleSide }), rig, [0, EYE_Y + 0.005, 0]); void visor;
+    for (const y of [EYE_Y + 0.093, EYE_Y - 0.083]) { const o = mesh(new THREE.TorusGeometry(0.314, 0.008, 6, 30, 2.24), glow, rig, [0, y, 0], [-Math.PI / 2, 0, Math.PI / 2 - 1.12]); o.castShadow = false; }
+    const eyes = [-1, 1].map((sx) => mesh(new THREE.BoxGeometry(0.052, 0.082, 0.012), lit('#eafcff', 1.5), rig, [sx * 0.092, EYE_Y + 0.004, FRONT * 0.309], [0, sx * -0.3, 0]));
+    for (const e of eyes) e.castShadow = false;
+    const mouth = mesh(new THREE.BoxGeometry(0.1, 0.03, 0.012), lit('#ff2e88', 1.4), rig, [0, EYE_Y - 0.13, FRONT * 0.303]);
+    mouth.castShadow = false; mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

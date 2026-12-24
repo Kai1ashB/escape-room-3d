@@ -1,0 +1,142 @@
+/* Neon Rain: a loud, wet, wide-awake city in 2088 (design/maps/24-afterimage.md, design/styles/used/neon-rain.png).
+   Menus are cut from black glass with a corner missing: a hard acid-yellow edge, hot pink and electric blue
+   print that has slipped a little, and a barcode nobody asked for. Everything is set in Chakra Petch.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='neon'] {
+  --ne-ink: #0b0614; --ne-card: #160c26; --ne-lift: #22123b; --ne-acid: #f2ff2b; --ne-pink: #ff2e88; --ne-blue: #19e3ff; --ne-lime: #b6ff3a; --ne-text: #f6f1ff; --ne-soft: #c9bcec; --ne-line: #5a3f94;
+  --plum: #0b0614; --plum-deep: #0b0614; --pink: #ff5fa4; --peach: #f2ff2b; --gold: #f2ff2b;
+  --mint: #b6ff3a; --lilac: #c9bcec; --fog: #f6f1ff; --muted: #c9bcec;
+  --glass: rgba(14, 7, 26, 0.95); --glass-strong: #0f0820; --line: #5a3f94; --danger: #ff6a55;
+  --sunset: linear-gradient(90deg, #f2ff2b, #ff2e88); --title: 'Chakra Petch', sans-serif; --ink: #f6f1ff;
+  background: #0b0614; color: var(--ne-text); font: 500 16.5px 'Chakra Petch', sans-serif;
+}
+body[data-look='neon'] b, body[data-look='neon'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: a corner is always missing ---------- */
+body[data-look='neon'] button { font: 600 16.5px/1.2 'Chakra Petch', sans-serif; letter-spacing: 0.2px; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--ne-text); background: linear-gradient(-45deg, var(--ne-blue) 8px, var(--ne-lift) 8.6px); border: none; border-left: 4px solid var(--ne-blue); border-radius: 0; filter: none; box-shadow: none; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%); }
+body[data-look='neon'] button:hover { background: linear-gradient(-45deg, var(--ne-pink) 8px, #35194f 8.6px); border-left-color: var(--ne-pink); }
+body[data-look='neon'] button:active { transform: translate(1px, 1px); }
+body[data-look='neon'] button:focus-visible { outline: none; background: linear-gradient(-45deg, var(--ne-acid) 8px, #35194f 8.6px); border-left-color: var(--ne-acid); box-shadow: inset 0 0 0 2px var(--ne-acid); }
+body[data-look='neon'] button:disabled { opacity: 0.5; }
+body[data-look='neon'] button.primary { color: #14081f; font-weight: 700; background: var(--ne-acid); border-left-color: var(--ne-pink); }
+body[data-look='neon'] button.primary:hover { background: #ffffff; }
+body[data-look='neon'] button.primary:focus-visible { background: #ffffff; }
+body[data-look='neon'] button.ghost { background: linear-gradient(-45deg, var(--ne-line) 8px, #130a22 8.6px); border-left-color: var(--ne-line); }
+body[data-look='neon'] button.danger { background: linear-gradient(-45deg, #ff6a55 8px, #33101f 8.6px); border-left-color: #ff6a55; color: #ffc9c0; }
+body[data-look='neon'] input[type='text'], body[data-look='neon'] input:is(:not([type]), [type='password']), body[data-look='neon'] input[type='number'], body[data-look='neon'] select { font: 600 17px 'Chakra Petch', sans-serif; padding: 9px 12px; margin: 4px; background: #130a22; border: 1.5px solid var(--ne-line); border-bottom: 3px solid var(--ne-blue); border-radius: 0; color: var(--ne-text); outline: none; box-shadow: none; }
+body[data-look='neon'] select { font-size: 15px; max-width: 100%; }
+body[data-look='neon'] select option { background: #130a22; color: var(--ne-text); }
+body[data-look='neon'] input:focus, body[data-look='neon'] select:focus { background: #1d1035; border-color: var(--ne-blue); border-bottom-color: var(--ne-acid); }
+body[data-look='neon'] input::placeholder { color: rgba(201, 188, 236, 0.8); }
+body[data-look='neon'] input[type='range'], body[data-look='neon'] input[type='checkbox'] { accent-color: var(--ne-pink); }
+
+/* ---------- Menus and panels: black glass, one corner cut, hazard tape down the side ---------- */
+body[data-look='neon'] .screen { background: rgba(7, 3, 14, 0.42); }
+body[data-look='neon'] .panel, body[data-look='neon'] .glass {
+  background: linear-gradient(-135deg, var(--ne-acid) 21px, transparent 22px), linear-gradient(45deg, var(--ne-acid) 21px, transparent 22px),
+    repeating-linear-gradient(-45deg, var(--ne-acid) 0 9px, #14081f 9px 18px) 0 0 / 9px 100% no-repeat,
+    repeating-linear-gradient(0deg, rgba(25, 227, 255, 0.045) 0 1px, transparent 1px 4px), linear-gradient(160deg, #1a0d30, #0d0619 70%);
+  border: 2px solid var(--ne-acid); border-left: none; border-radius: 0; outline: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+body[data-look='neon'] .panel { padding: 28px 30px 26px 36px; gap: 10px; }
+body[data-look='neon'] .panel > * { max-width: 100%; }
+body[data-look='neon'] .panel h2 { font: italic 700 33px/1.08 'Chakra Petch', sans-serif; letter-spacing: 0; text-transform: uppercase; color: #ffffff; background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: -2.5px 0 var(--ne-blue), 2.5px 0 var(--ne-pink); }
+body[data-look='neon'] .field, body[data-look='neon'] .check { font-size: 16px; color: var(--ne-text); }
+body[data-look='neon'] .note { font-size: 15px; line-height: 1.4; color: var(--ne-soft); }
+body[data-look='neon'] .status { font: 600 15.5px 'Chakra Petch', sans-serif; color: var(--ne-acid); }
+body[data-look='neon'] .divider { font: 700 14.5px 'Chakra Petch', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--ne-blue); }
+body[data-look='neon'] .divider::before, body[data-look='neon'] .divider::after { background: var(--ne-line); }
+body[data-look='neon'] .panel::-webkit-scrollbar-thumb { background: var(--ne-pink); border-radius: 0; }
+body[data-look='neon'] .seg { border: 1.5px solid var(--ne-line); border-radius: 0; padding: 2px; background: #130a22; }
+body[data-look='neon'] .seg button { margin: 0; padding: 7px 0; font-size: 14.5px; background: transparent; border: none; clip-path: none; }
+body[data-look='neon'] .seg button[aria-checked='true'] { background: var(--ne-acid); color: #14081f; }
+
+/* Lobby */
+body[data-look='neon'] #lobby { background: linear-gradient(90deg, rgba(7, 3, 14, 0.55), rgba(7, 3, 14, 0) 62%); }
+body[data-look='neon'] .title-mark { display: block; width: 96px; height: 16px; border-radius: 0; box-shadow: none; background: repeating-linear-gradient(90deg, #f6f1ff 0 3px, transparent 3px 5px, #f6f1ff 5px 6px, transparent 6px 10px, #f6f1ff 10px 14px, transparent 14px 16px, #f6f1ff 16px 17px, transparent 17px 21px); }
+body[data-look='neon'] .title-mark::before, body[data-look='neon'] .title-mark::after { display: none; }
+body[data-look='neon'] .game-title { font: italic 700 40px/1 'Chakra Petch', sans-serif; letter-spacing: -0.5px; text-transform: uppercase; color: var(--ne-acid); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: -3px 0 rgba(25, 227, 255, 0.85), 3px 0 rgba(255, 46, 136, 0.95); overflow-wrap: normal; word-break: normal; }
+body[data-look='neon'] .byline { font: 600 17px 'Chakra Petch', sans-serif; letter-spacing: 0; text-transform: none; color: #ffffff; margin-top: 2px; }
+body[data-look='neon'] .row input { letter-spacing: 2px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='neon'] .row input::placeholder { letter-spacing: 1px; }
+body[data-look='neon'] #map-picker.maps-card { padding-top: 22px; }
+body[data-look='neon'] .maps-card-title { font: italic 700 23px/30px 'Chakra Petch', sans-serif; text-transform: uppercase; color: var(--ne-acid); }
+body[data-look='neon'] .map-list::-webkit-scrollbar-thumb { background: var(--ne-pink); border-radius: 0; }
+body[data-look='neon'] .map-row { margin: 0; padding: 0 14px; border: 1px solid var(--ne-line); border-left: 4px solid var(--ne-line); background: #150b25; box-shadow: none; color: var(--ne-text); clip-path: none; }
+body[data-look='neon'] .map-row:hover, body[data-look='neon'] .map-row.shown { background: #281546; border-color: var(--ne-blue); }
+body[data-look='neon'] .map-row[aria-selected='true'] { border: 2px solid var(--ne-acid); border-left: 8px solid var(--ne-acid); background: #2c2408; box-shadow: none; }
+body[data-look='neon'] .map-row-name, body[data-look='neon'] .map-row[aria-selected='true'] .map-row-name { font: 700 18px/1.25 'Chakra Petch', sans-serif; color: #ffffff; }
+body[data-look='neon'] .map-row-look { font: 600 14px/1.15 'Chakra Petch', sans-serif; text-transform: none; letter-spacing: 0; color: #ff8fc0; }
+body[data-look='neon'] .map-row-meta { font: 500 14px/1.25 'Chakra Petch', sans-serif; color: var(--ne-soft); }
+body[data-look='neon'] .map-detail b { font: 700 20px/1.2 'Chakra Petch', sans-serif; color: var(--ne-acid); }
+body[data-look='neon'] .map-detail small, body[data-look='neon'] .map-blurb { font-size: 15px; line-height: 1.42; color: var(--ne-text); }
+
+/* Keypad */
+body[data-look='neon'] #keypad-display { border-radius: 0; border: 2px solid var(--ne-blue); background: #061420; color: var(--ne-blue); font: 700 30px 'Chakra Petch', sans-serif; letter-spacing: 8px; }
+body[data-look='neon'] #keypad-display.error { color: #ff8a7a; border-color: #ff6a55; }
+body[data-look='neon'] .keys button { font: 700 21px 'Chakra Petch', sans-serif; margin: 0; }
+body[data-look='neon'] .keys button[data-key='enter'] { background: var(--ne-acid); color: #14081f; }
+
+/* ---------- HUD ---------- */
+body[data-look='neon'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: rgba(12, 6, 22, 0.92); border: none; border-left: 4px solid var(--ne-pink); border-radius: 0; box-shadow: none; color: var(--ne-text); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='neon'] :is(.chip, #emote-bar) button { clip-path: none; background: rgba(90, 63, 148, 0.45); border-left: none; }
+body[data-look='neon'] :is(.chip, #emote-bar) button:hover { background: rgba(255, 46, 136, 0.55); }
+body[data-look='neon'] #room-label { padding: 6px 16px; font: 600 15.5px 'Chakra Petch', sans-serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='neon'] #players { font-size: 15.5px; border-left-color: var(--ne-blue); }
+body[data-look='neon'] #players small { color: var(--ne-soft); }
+body[data-look='neon'] #crosshair { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: none; border-radius: 0; opacity: 1; box-shadow: none; transition: transform 0.1s;
+  background: linear-gradient(#f2ff2b, #f2ff2b) 0 0 / 6px 2px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 0 0 / 2px 6px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 100% 0 / 6px 2px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 100% 0 / 2px 6px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 0 100% / 6px 2px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 0 100% / 2px 6px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 100% 100% / 6px 2px no-repeat, linear-gradient(#f2ff2b, #f2ff2b) 100% 100% / 2px 6px no-repeat, radial-gradient(circle, #f2ff2b 1.6px, transparent 2.2px); filter: drop-shadow(0 0 1.5px #0b0614) drop-shadow(0 0 1px #0b0614); }
+body[data-look='neon'] #crosshair.target { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: none; border-radius: 0; box-shadow: none; opacity: 1; transform: scale(1.6) rotate(45deg); filter: drop-shadow(0 0 1.5px #0b0614) hue-rotate(255deg) saturate(1.5); }
+body[data-look='neon'] #prompt { top: calc(50% + 30px); padding: 7px 16px; font: 600 16.5px 'Chakra Petch', sans-serif; max-width: min(640px, 80vw); border-left-color: var(--ne-acid); }
+body[data-look='neon'] #toast { padding: 11px 24px; font: 600 19px/1.34 'Chakra Petch', sans-serif; color: #14081f; background: var(--ne-acid); border: none; border-left: 10px solid var(--ne-pink); border-radius: 0; outline: none; box-shadow: none; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); max-width: min(800px, 86vw); text-shadow: none; }
+body[data-look='neon'] #map-status { padding: 7px 18px; font: 700 16px 'Chakra Petch', sans-serif; letter-spacing: 0; border-left-color: var(--ne-acid); }
+body[data-look='neon'] #holding { padding: 6px 16px; font-size: 15.5px; }
+body[data-look='neon'] #help { padding: 5px 14px; font-size: 13px; }
+body[data-look='neon'] #fps { font: 600 13.5px 'Chakra Petch', sans-serif; }
+body[data-look='neon'] kbd, body[data-look='neon'] #holding kbd, body[data-look='neon'] #help kbd { font: 700 0.92em 'Chakra Petch', sans-serif; padding: 1px 8px; border: none; border-radius: 0; background: var(--ne-blue); color: #0b0614; box-shadow: none; }
+body[data-look='neon'] #chat-log { font-size: 16px; text-shadow: none; }
+
+/* ---------- A map's close-up panels ---------- */
+body[data-look='neon'] .map-panel h2 { font-size: 27px; }
+body[data-look='neon'] #panel-body .paper, body[data-look='neon'] #panel-body .screen-text { padding: 15px 20px; border-radius: 0; background: #f6f1e4; color: #1a1026; border: none; border-left: 8px solid var(--ne-pink); font: 500 17px/1.5 'Chakra Petch', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='neon'] #panel-body .screen-text { background: #07131f; color: #c8f8ff; border-left-color: var(--ne-blue); }
+body[data-look='neon'] #panel-body .big { font: italic 700 27px 'Chakra Petch', sans-serif; color: var(--ne-acid); }
+body[data-look='neon'] #panel-body .list button { text-align: left; font: 600 16.5px 'Chakra Petch', sans-serif; }
+body[data-look='neon'] #panel-body .list button small { font: 500 14.5px 'Chakra Petch', sans-serif; color: var(--ne-soft); margin-top: 2px; }
+body[data-look='neon'] button.on, body[data-look='neon'] #panel-body .list button.on { background: var(--ne-acid); color: #14081f; border-left-color: var(--ne-pink); }
+body[data-look='neon'] button.on small, body[data-look='neon'] #panel-body .list button.on small { color: #3b2a14; }
+body[data-look='neon'] #panel-body .dial { font: 700 28px 'Chakra Petch', sans-serif; color: var(--ne-blue); background: #061420; border: 2px solid var(--ne-blue); border-radius: 0; }
+body[data-look='neon'] #panel-body canvas { border-radius: 0; box-shadow: none !important; }
+
+/* End card */
+body[data-look='neon'] .end-panel h2 { font-size: 42px; }
+body[data-look='neon'] #end-body { color: var(--ne-text); font-size: 17px; }
+body[data-look='neon'] #end-body .stat { font: italic 700 46px 'Chakra Petch', sans-serif; color: var(--ne-acid); text-shadow: -3px 0 var(--ne-blue), 3px 0 var(--ne-pink); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='neon'] .char-body { border-radius: 0; border: 2px solid transparent; background: #1c0f33; box-shadow: none; }
+body[data-look='neon'] .char-swatch:hover .char-body { background: #2d1850; }
+body[data-look='neon'] .char-swatch input:checked + .char-body { border-color: var(--ne-acid); background: #2c2408; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='neon'] .char-style { border-radius: 0; background: #150b25; border: 1px solid var(--ne-line); box-shadow: none; }
+body[data-look='neon'] .char-name, body[data-look='neon'] .char-slot, body[data-look='neon'] .char-legend, body[data-look='neon'] .char-tagline { font-size: 14.5px; }
+body[data-look='neon'] .char-cycle { margin: 0; padding: 0 6px; font-size: 15px; clip-path: none; }
+body[data-look='neon'] .vc-self { font: 700 13px 'Chakra Petch', sans-serif; background: var(--ne-blue); color: #0b0614; border: none; border-radius: 0; box-shadow: none; }
+body[data-look='neon'] .vc-buttons button { font-size: 14px; padding: 7px 4px; }
+body[data-look='neon'] #room-label, body[data-look='neon'] #pause-code, body[data-look='neon'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+/* ---------- Afterimage's close-ups ---------- */
+body[data-look='neon'] .af-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 12px; }
+body[data-look='neon'] .af-tabs button { margin: 0; padding: 7px 14px; font-size: 15px; }
+body[data-look='neon'] .af-breakers { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+body[data-look='neon'] .af-breakers button { margin: 0; padding: 12px 0 10px; text-align: center; font-size: 24px; font-weight: 700; border-left: none; border-top: 5px solid var(--ne-pink); clip-path: none; }
+body[data-look='neon'] .af-breakers button small { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 1px; }
+body[data-look='neon'] .af-breakers button.on { background: #3a1030; color: #ffd4e7; box-shadow: inset 0 0 18px rgba(255, 46, 136, 0.7); }
+body[data-look='neon'] .af-breakers button.on small { color: #ffd4e7; }
+body[data-look='neon'] .af-breakers button.off { background: #0d0718; color: #a394c9; border-top-color: #3b2a63; }
+body[data-look='neon'] .af-breakers button.off small { color: #a394c9; }
+body[data-look='neon'] .af-booth { text-align: center; }
+body[data-look='neon'] .af-booth .op { font: italic 700 34px/1.2 'Chakra Petch', sans-serif; color: #ffffff; text-shadow: -2.5px 0 var(--ne-blue), 2.5px 0 var(--ne-pink); margin: 8px 0; }
+body[data-look='neon'] .af-booth input { width: 190px; font-size: 30px; text-align: center; letter-spacing: 3px; }
+body[data-look='neon'] .af-booth .clock { font: 700 30px 'Chakra Petch', sans-serif; color: var(--ne-acid); }
+@media (max-width: 760px) { body[data-look='neon'] .af-breakers { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

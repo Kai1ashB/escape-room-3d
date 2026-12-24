@@ -36,7 +36,7 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `gaslight` | Gaslight Alchemy: 1886 parlor and secret potion lab |
 | `scriptorium` | Illuminated Page: inside a medieval manuscript |
 | `zellige` | Starry Tilework: an early sketch only (Guest Star uses a different, neutral storybook version) |
-| `neon` | Neon Rain: 2088 night market in the rain |
+| `neon` | Neon Rain: a loud, wet city roof in 2088 under a hot pink sky, long coats with a line of light, and afterimages |
 | `orbit` | Quiet Orbit: 2049 space station |
 | `frontier` | High Noon Letterpress: 1880s desert railroad town |
 | `forest` | Old Growth: a redwood wilderness on a misty morning after rain |

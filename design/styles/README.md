@@ -2,8 +2,8 @@
 
 Every look we've explored, in two folders. Open a folder to see the pictures.
 
-- [`unused/`](unused/): **4 styles with no map yet**
-- [`used/`](used/): **23 styles that already have a map**
+- [`unused/`](unused/): **3 styles with no map yet**
+- [`used/`](used/): **24 styles that already have a map**
 
 When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
 
@@ -12,10 +12,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <table>
 <tr>
 <td width="33%" valign="top"><a href="unused/illuminated-page.png"><img src="unused/illuminated-page.png" width="260" alt="Illuminated Page"></a><br><b>Illuminated Page</b><br>inside a medieval manuscript</td>
-<td width="33%" valign="top"><a href="unused/neon-rain.png"><img src="unused/neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>2088 night market in the rain</td>
 <td width="33%" valign="top"><a href="unused/high-noon-letterpress.png"><img src="unused/high-noon-letterpress.png" width="260" alt="High Noon Letterpress"></a><br><b>High Noon Letterpress</b><br>1880s desert railroad town</td>
-</tr>
-<tr>
 <td width="33%" valign="top"><a href="unused/atomic-lounge.png"><img src="unused/atomic-lounge.png" width="260" alt="Atomic Lounge"></a><br><b>Atomic Lounge</b><br>retro space-age (mostly used up by Atomic Clinic)</td>
 </tr>
 </table>
@@ -61,6 +58,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <tr>
 <td width="33%" valign="top"><a href="used/soft-landing.png"><img src="used/soft-landing.png" width="260" alt="Soft Landing"></a><br><b>Soft Landing</b><br>Wing It</td>
 <td width="33%" valign="top"><a href="used/gaslight-alchemy.png"><img src="used/gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>Take With Tea</td>
+<td width="33%" valign="top"><a href="used/neon-rain.png"><img src="used/neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>Afterimage</td>
 </tr>
 </table>
 

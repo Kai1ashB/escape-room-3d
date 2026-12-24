@@ -25,6 +25,7 @@ import * as slugCrossing from './slug-crossing/rules.js';
 import * as worstInShow from './worst-in-show/rules.js';
 import * as wingIt from './wing-it/rules.js';
 import * as takeWithTea from './take-with-tea/rules.js';
+import * as afterimage from './afterimage/rules.js';
 
 // In the order they were made; the lobby lists the Practice Room, then the rest newest first (main.js).
 export const MAPS = Object.freeze({
@@ -52,6 +53,7 @@ export const MAPS = Object.freeze({
   'worst-in-show': worstInShow,
   'wing-it': wingIt,
   'take-with-tea': takeWithTea,
+  afterimage,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';
