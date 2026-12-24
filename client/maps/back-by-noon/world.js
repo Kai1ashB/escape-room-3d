@@ -11,7 +11,7 @@ import * as X from './textures.js';
 const H = Math.PI / 2, { C, PAL } = X;
 const SUN = [['#ffe0a8', 3.1, -19, 24, 15], ['#fff3d2', 3.2, 17, 30, 14], ['#ffc383', 3.2, 21, 17, 12], ['#e9eef0', 1.9, -11, 32, 13]], HEMI = [['#fff0d2', '#9d8a5c', 1.35], ['#e6fbff', '#7f9a72', 1.4], ['#ffe2c0', '#7d7464', 1.25], ['#dfe6ea', '#7d7f7a', 1.6]];
 export const HEDGE = [0, 1.66, 1.9, 1.75];
-export const BENCHES = [[7.35, -4.6, -H], [-7.35, 3.3, H], [3.8, -7.35, 0], [3.7, 7.35, Math.PI]], LAMPS = [[-8.9, -8.6], [8.9, -8.4], [8.4, 9.4], [-7.3, 10.3]];
+export const BENCHES = [[7.75, -4.6, -H], [-7.75, 3.3, H], [3.8, -7.75, 0], [3.7, 7.75, Math.PI]], LAMPS = [[-8.9, -8.6], [8.9, -8.4], [8.4, 9.4], [-7.3, 10.3]];
 
 export function buildWorld() {
   const root = new THREE.Group(); root.name = 'back-by-noon';
