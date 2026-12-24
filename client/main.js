@@ -746,7 +746,7 @@ function applyState(state) {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);
       const extra = map?.playerTag?.(p) ?? '';
       // data-player-id lets voice chat highlight whoever is speaking
-      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}${escapeHtml(extra)}</div>`;
+      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}<span class="where">${escapeHtml(extra)}</span></div>`;
     })
     .join('');
 
@@ -1195,6 +1195,8 @@ function updateHud(now) {
   hudShownAt = now;
   const { status = '', holding = '' } = map.hud(roomState, hostNow()) ?? {};
   if ($('map-status').textContent !== status) $('map-status').textContent = status;
+  // What the map says after each name (where somebody is) can change without the room's state changing
+  if (map.playerTag) for (const p of roomState.players) { const el = $('players').querySelector(`[data-player-id="${CSS.escape(p.id)}"] .where`), tag = map.playerTag(p) ?? ''; if (el && el.textContent !== tag) el.textContent = tag; }
   if (holding !== holdingShown) { holdingShown = holding; $('holding').replaceChildren(...plainMarkup(holding)); }
 }
 // The maps write this line with <kbd> and <b>. Names in it come from other players' browsers, so

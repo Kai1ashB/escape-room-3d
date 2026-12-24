@@ -8,7 +8,7 @@
 | **Time** | about 75 minutes, 90 for first-timers. The tower clock doesn't count minutes: it counts how often you changed history |
 | **Size** | one town square, 46 × 46 m, four times over: 1907, 1947, 1987 and 2027 |
 | **Ways to win** | three, each with its own puzzle, its own 2027 and its own ending |
-| **Status** | Built. |
+| **Status** | Built, live. |
 
 > The town of Noon gets paved over at noon.
 > You can't stop it today. You could stop it in 1907.

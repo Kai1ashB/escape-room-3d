@@ -155,3 +155,9 @@ body[data-look='postcard'] .bn-tree canvas { cursor: pointer; }
 #bn-glass { position: fixed; left: 50%; top: 50%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; border: 16px solid #c9973a; box-shadow: 0 0 0 3px #7a5516, inset 0 0 0 3px #7a5516, inset 0 0 40px rgba(20, 30, 40, 0.45), 0 8px 26px rgba(20, 30, 40, 0.5); pointer-events: none; z-index: 3; }
 #bn-glass span { position: absolute; left: 50%; bottom: -21px; transform: translate(-50%, 50%); padding: 3px 18px; background: #fbf3e0; border: 3px solid #7a5516; border-radius: 20px; font: 700 20px 'Cabin', sans-serif; color: #22354a; white-space: nowrap; }
 @media (max-width: 760px) { body[data-look='postcard'] .bn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } body[data-look='postcard'] .bn-town { font-size: 13px; } }
+
+/* The last card has the most to say: a wider one, so every button fits on a short screen */
+body[data-look='postcard'] .end-panel { width: min(560px, 94vw); gap: 8px; }
+body[data-look='postcard'] #end-title { font-size: 44px; line-height: 1; }
+body[data-look='postcard'] #end-body { font-size: 16px; line-height: 1.3; gap: 4px; }
+body[data-look='postcard'] #end-body .stat { font-size: 36px; margin: 0; }

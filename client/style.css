@@ -92,6 +92,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #room-label { position: absolute; top: 14px; left: 16px; padding: 6px 14px; border-radius: 14px; font-weight: 700; }
 #players { position: absolute; top: 54px; left: 16px; padding: 8px 14px; border-radius: 16px; font-size: 14px; line-height: 1.7; }
 #players:empty { display: none; }
+#players span:first-child { text-shadow: 0 0 1.5px rgba(0, 0, 0, 0.75); } /* a white dot shows on a white card too */
 #players small { color: var(--muted); font-weight: 500; }
 #crosshair { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255, 126, 182, 0.8), 0 0 12px var(--pink); transition: all 0.12s; }
 #crosshair.target { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: transparent; border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255, 224, 138, 0.8); }
