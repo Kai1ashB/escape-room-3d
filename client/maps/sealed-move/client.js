@@ -61,7 +61,7 @@ export function createMap(ctx) {
   function draw(p, snap) {
     const g = p.game, st = stageOf(p);
     gate.open = p.done.cross; door.open = p.door; if (snap) { gate.k = gate.open ? 1 : 0; door.k = door.open ? 1 : 0; }
-    setSolid(m.gateSolid, !gate.open); setSolid(m.doorSolid, !door.open); setSolid(m.leafSolid, door.open);
+    setSolid(m.gateSolid, !gate.open); setSolid(m.doorSolid, !door.open); setSolid(m.leafSolid, door.open); setSolid(m.gateOpen, gate.open);
     bigMen(p, st, snap); wallMen(p, st, snap); glass(p); minis(p); cards(p);
     for (const c of D.COLORS) { once(`sheet${c}`, [g.sheet, c], () => paint(m.walls[c], { game: g, color: c })); once(`sampler${c}`, g.stitch, () => paint(m.stitch[c], { game: g, color: c })); }
     once('photo', g.end, () => { let b = unpack(g.end.at); for (const w of g.end.best.split(' ')) b = after(b, unpackMove(w)); paint(m.photo, { kings: { w: b.indexOf('wK'), b: b.indexOf('bK') } }); });
@@ -88,7 +88,7 @@ export function createMap(ctx) {
       const away = s === null || s === undefined || st === 'won'; o.anim = { from: here, to, at: t + (away && st !== 'won' ? i * 0.12 : 0), len: clamp(0.55 + far * 0.13, 0.7, 2), high: away ? 3.2 : o.man[1] === 'N' || near ? 2.5 : 0 }; setBig(o, false); if (!away) play('slide', o, { volume: 1 }); else if (first || late) play('take', o, { volume: 0.8 });
     });
   }
-  const setBig = (o, on) => { const s = o.solid; const i = soft.indexOf(s); if (!on) { if (i >= 0) soft.splice(i, 1); if (s.userData.collider) { s.userData.collider = false; solidChanged(); } } else if (i < 0) { s.userData.collider = false; soft.push(s); } };
+  const setBig = (o, on) => { const s = o.solid; const i = soft.indexOf(s); if (!on) { if (i >= 0) soft.splice(i, 1); if (s.userData.collider) { s.userData.collider = false; solidChanged(); } } else if (i < 0) { s.userData.collider = false; soft.push(s); if (!o.anim) softSolids([s], solidChanged); } };
   function lineUp(p, i) { const c = p.game.men[i][0], k = p.game.men.slice(0, i).filter((q, j) => q[0] === c && p.floor.at[j] !== null).length; return p.floor.at[i] === null ? null : [[-4.8, 4.8, -3.2, 3.2, -5.6, 5.6, -4, 4][k % 8], 0, 7.4 * D.sideOf(c)]; }
   function moveMen() {
     for (const o of m.men ?? []) { const a = o.anim; if (!a) continue; const u = clamp((t - a.at) / a.len), k = ease(u); if (a.fade) { o.scale.setScalar(Math.max(0.01, 1 - k)); if (u >= 1) { o.visible = false; o.anim = null; } continue; } if (a.grow) { o.scale.setScalar(Math.max(0.01, k)); if (u >= 1) o.anim = null; continue; } o.position.set(a.from[0] + (a.to[0] - a.from[0]) * k, a.from[1] * (1 - k) + (a.high ?? 0) * Math.sin(Math.PI * k), a.from[2] + (a.to[2] - a.from[2]) * k); o.scale.setScalar(1); if (u >= 1) { o.position.set(...a.to); o.anim = null; setBig(o, true); if (a.high) play('tap', o, { volume: 1 }); } }
@@ -178,7 +178,7 @@ export function createMap(ctx) {
     softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
     moveMen(); pointing(p, st); if (s.startedAt && !p.won) bell(p, st, c);
     m.beam.visible = t < beamUntil; m.beam.material.opacity = 0.55 + 0.35 * Math.sin(t * 22);
-    if (gate.k !== (gate.open ? 1 : 0)) gate.k = gate.open ? Math.min(1, gate.k + dt / 1.2) : 0; m.gate.rotation.y = ease(gate.k) * Math.PI / 2; if (door.k !== (door.open ? 1 : 0)) door.k = door.open ? Math.min(1, door.k + dt / 2) : 0; m.door.rotation.y = ease(door.k) * Math.PI / 2;
+    if (gate.k !== (gate.open ? 1 : 0)) gate.k = gate.open ? Math.min(1, gate.k + dt / 1.2) : 0; m.gate.rotation.y = ease(gate.k) * 2.93; if (door.k !== (door.open ? 1 : 0)) door.k = door.open ? Math.min(1, door.k + dt / 2) : 0; m.door.rotation.y = ease(door.k) * Math.PI / 2; m.door.position.z = -0.7 + 0.07 * ease(door.k);
     for (const o of m.wallMen) if (o.visible && o.to) o.position.set(damp(o.position.x, o.to[0], 9, dt), damp(o.position.y, o.to[1], 9, dt), damp(o.position.z, o.to[2], 9, dt));
     // the clock: a hand that runs, or an ordinary one that ticks
     for (const k of [1, -1]) { const d = m.dials[k], a = d.run ? D.angleOf(p.flag, now) : p.done.flag || !p.done.cross ? Math.floor(now / 1000) * 6 % 360 : 0; d.hand.rotation.z = (-a * Math.PI) / 180; if (d.run && Math.floor(a / 30) !== d.was) { d.was = Math.floor(a / 30); if (D.sideOf(other(d.color)) * cam.z > 0) play('tick', d, { volume: 0.7 }); } }
@@ -193,7 +193,7 @@ export function createMap(ctx) {
   }
 
   // ---------- The end ----------
-  const beats = new Set(); let meetX = 0.8, 
+  const beats = new Set(); let meetX = 0.8;
   function finale() {
     if (wonAt === null) return; const el = (performance.now() - wonAt) / 1000, at = (k, sec, fn) => { if (el >= sec && !beats.has(k)) { beats.add(k); if (el < 45) fn(); } };
     at('won', 0.1, () => { play('applause', null, { volume: 0.9 }); play('crowd', null, { volume: 0.5 }); say(SAY.won, 6000); const people = [eye(), ...others().map((q) => q.mesh.position)]; meetX = [0.8, -2.4, 4].sort((a, b) => Math.min(...people.map((q) => Math.hypot(q.x - b, q.z))) - Math.min(...people.map((q) => Math.hypot(q.x - a, q.z))))[0]; });

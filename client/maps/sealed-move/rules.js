@@ -193,7 +193,7 @@ function doAct(room, p, me, id, action, payload, now) {
     }
     case 'floor-again': {
       if (stageOf(p) !== 'draw' || !p.floor.moves) return fail('nothing-back');
-      if (!near(pos, STAND(c))) return fail('too-far');
+      if (!COLORS.some((k) => near(pos, STAND(k)))) return fail('too-far');
       resetEnd(p); return { ok: true, again: true };
     }
     case 'caught': { // you noticed it yourself: you stood where the other color was looking
