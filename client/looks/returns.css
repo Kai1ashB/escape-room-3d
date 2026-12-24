@@ -1,0 +1,185 @@
+/* Return to Sender: a parcel on its way back (design/maps/29-put-it-back.md, design/styles/used/returns.png).
+   Kraft paper folded around a typed form, string, airmail stripes and a red rubber stamp.
+   Titles are Stardos Stencil, the rest is Zilla Slab.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='returns'] {
+  --rt-ink: #2b1d12; --rt-soft: #5b4431; --rt-card: #f6ebd3; --rt-tint: #fbe3b4; --rt-red: #a8281e; --rt-orange: #a8281e; --rt-deep: #7c1d15; --rt-teal: #5a3a20; --rt-mint: #f9dfb6; --rt-gold: #eeb23c; --rt-purple: #a8281e; --rt-line: #b8936a;
+  --rt-kraft: repeating-linear-gradient(93deg, rgba(80, 48, 20, 0.05) 0 1px, transparent 1px 4px), linear-gradient(#cfa474, #c5986a);
+  --plum: #2b1d12; --plum-deep: #2b1d12; --pink: #a8281e; --peach: #a8281e; --gold: #7c1d15;
+  --mint: #4c6a35; --lilac: #345f86; --fog: #2b1d12; --muted: #5b4431;
+  --glass: rgba(246, 235, 211, 0.98); --glass-strong: #f6ebd3; --line: #b8936a; --danger: #a8281e;
+  --sunset: linear-gradient(90deg, #a8281e, #5a3a20); --title: 'Stardos Stencil', 'Zilla Slab', serif; --ink: #2b1d12;
+  background: #b9683f; color: var(--rt-ink); font: 500 16.5px 'Zilla Slab', Georgia, serif;
+}
+body[data-look='returns'] b, body[data-look='returns'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: paper tabs, and a pencil for the one that matters ---------- */
+body[data-look='returns'] button { font: 700 14px/1.2 'Zilla Slab', Georgia, serif; letter-spacing: 0.1px; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--rt-ink); background: #fffaf0; border: 2px solid var(--rt-teal); border-radius: 8px; filter: none; box-shadow: 0 3px 0 var(--rt-teal); }
+body[data-look='returns'] button:hover { background: var(--rt-mint); }
+body[data-look='returns'] button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rt-teal); }
+body[data-look='returns'] button:focus-visible { outline: 3px solid var(--rt-purple); outline-offset: 2px; }
+body[data-look='returns'] button:disabled { opacity: 0.55; }
+body[data-look='returns'] button.primary { color: var(--rt-ink); padding-right: 34px; padding-left: 26px; background: linear-gradient(90deg, #eeb23c 0 calc(100% - 22px), #b9bfc8 calc(100% - 22px) calc(100% - 13px), #f0a0a2 calc(100% - 13px)) padding-box; border-color: var(--rt-ink); box-shadow: 0 3px 0 var(--rt-ink); }
+body[data-look='returns'] button.primary:hover { background: linear-gradient(90deg, #f8c65c 0 calc(100% - 22px), #ccd2da calc(100% - 22px) calc(100% - 13px), #f7b2b4 calc(100% - 13px)) padding-box; }
+body[data-look='returns'] button.ghost { background: transparent; border-color: var(--rt-line); box-shadow: none; color: var(--rt-ink); }
+body[data-look='returns'] button.ghost:hover { background: var(--rt-tint); border-color: var(--rt-orange); }
+body[data-look='returns'] button.danger { background: #fff4f2; border-color: #b8322a; color: #962018; box-shadow: 0 3px 0 #b8322a; }
+body[data-look='returns'] input[type='text'], body[data-look='returns'] input:is(:not([type]), [type='password']), body[data-look='returns'] input[type='number'], body[data-look='returns'] select { font: 700 15px 'Zilla Slab', Georgia, serif; padding: 9px 12px; margin: 4px; background: #fffaf0; border: 2px solid var(--rt-line); border-radius: 8px; color: var(--rt-ink); outline: none; box-shadow: none; }
+body[data-look='returns'] select { font-size: 15px; max-width: 100%; }
+body[data-look='returns'] select option { background: #fffaf0; color: var(--rt-ink); }
+body[data-look='returns'] input:focus, body[data-look='returns'] select:focus { border-color: var(--rt-orange); }
+body[data-look='returns'] input::placeholder { color: rgba(91, 68, 49, 0.9); }
+body[data-look='returns'] input[type='range'], body[data-look='returns'] input[type='checkbox'] { accent-color: var(--rt-orange); }
+
+/* ---------- Menus and panels: a page of the notebook ---------- */
+body[data-look='returns'] .screen { background: rgba(43, 29, 18, 0.38); }
+body[data-look='returns'] .panel, body[data-look='returns'] .glass {
+  background: var(--rt-ruled); background-color: var(--rt-card); border: 2px solid var(--rt-ink); border-left: 14px solid #5a3a20; border-radius: 4px 14px 14px 4px; outline: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 5px 6px 0 -1px #e9e4d2, 5px 6px 0 0 var(--rt-ink), 0 14px 30px rgba(43, 29, 18, 0.42); }
+body[data-look='returns'] .panel { padding: 22px 26px 22px 34px; gap: 10px; }
+body[data-look='returns'] .panel > * { max-width: 100%; }
+body[data-look='returns'] .panel h2 { font: 400 31px/1.2 'Stardos Stencil', 'Zilla Slab', serif; letter-spacing: 0; text-transform: none; color: var(--rt-purple); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; padding-bottom: 8px; border-bottom: 3px solid var(--rt-ink); box-shadow: none; }
+body[data-look='returns'] .field, body[data-look='returns'] .check { font-size: 16px; color: var(--rt-ink); }
+body[data-look='returns'] .note { font-size: 15px; line-height: 1.42; color: var(--rt-soft); }
+body[data-look='returns'] .status { font: 700 13.5px 'Zilla Slab', Georgia, serif; color: var(--rt-deep); }
+body[data-look='returns'] .divider { font: 700 12.5px 'Zilla Slab', Georgia, serif; letter-spacing: 0.4px; text-transform: none; color: var(--rt-teal); }
+body[data-look='returns'] .divider::before, body[data-look='returns'] .divider::after { background: var(--rt-line); }
+body[data-look='returns'] .panel::-webkit-scrollbar-thumb { background: var(--rt-orange); border-radius: 8px; }
+body[data-look='returns'] .seg { border: 2px solid var(--rt-teal); border-radius: 5px; padding: 2px; background: #fffaf0; }
+body[data-look='returns'] .seg button { margin: 0; padding: 7px 0; font-size: 14.5px; background: transparent; border: none; box-shadow: none; border-radius: 7px; }
+body[data-look='returns'] .seg button[aria-checked='true'] { background: var(--rt-teal); color: #fffaf0; }
+
+/* Lobby */
+body[data-look='returns'] #lobby { background: linear-gradient(90deg, rgba(43, 29, 18, 0.3), rgba(43, 29, 18, 0) 60%); }
+body[data-look='returns'] .title-mark { display: block; width: 100%; height: 18px; border-radius: 4px; box-shadow: none; background: var(--rt-marble) 0 0 / 72px 72px; border: 2px solid #5a3a20; }
+body[data-look='returns'] .title-mark::before, body[data-look='returns'] .title-mark::after { display: none; }
+body[data-look='returns'] .game-title { font: 400 41px/1.12 'Stardos Stencil', 'Zilla Slab', serif; letter-spacing: 0; text-transform: none; color: var(--rt-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='returns'] .byline { font: 700 14.5px 'Zilla Slab', Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--rt-teal); margin-top: 2px; }
+body[data-look='returns'] .row input { letter-spacing: 1.5px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='returns'] .row input::placeholder { letter-spacing: 0.5px; }
+body[data-look='returns'] #map-picker.maps-card { padding-top: 20px; }
+body[data-look='returns'] .maps-card-title { font: 400 27px/32px 'Stardos Stencil', 'Zilla Slab', serif; text-transform: none; color: var(--rt-purple); }
+body[data-look='returns'] .map-list::-webkit-scrollbar-thumb { background: var(--rt-orange); border-radius: 8px; }
+body[data-look='returns'] .map-row { margin: 0; padding: 0 14px; border: 2px solid var(--rt-line); border-radius: 8px; background: #fffaf0; box-shadow: none; color: var(--rt-ink); }
+body[data-look='returns'] .map-row:hover, body[data-look='returns'] .map-row.shown { background: var(--rt-mint); border-color: var(--rt-teal); }
+body[data-look='returns'] .map-row[aria-selected='true'] { border: 3px solid var(--rt-orange); background: var(--rt-tint); box-shadow: none; }
+body[data-look='returns'] .map-row-name, body[data-look='returns'] .map-row[aria-selected='true'] .map-row-name { font: 700 15.5px/1.25 'Zilla Slab', Georgia, serif; color: var(--rt-ink); }
+body[data-look='returns'] .map-row-look { font: 700 12px/1.15 'Zilla Slab', Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--rt-deep); }
+body[data-look='returns'] .map-row-meta { font: 400 12px/1.25 'Zilla Slab', Georgia, serif; color: var(--rt-soft); }
+body[data-look='returns'] .map-detail b { font: 400 26px/1.2 'Stardos Stencil', 'Zilla Slab', serif; color: var(--rt-deep); }
+body[data-look='returns'] .map-detail small, body[data-look='returns'] .map-blurb { font-size: 15px; line-height: 1.42; color: var(--rt-ink); }
+
+/* Keypad */
+body[data-look='returns'] #keypad-display { border-radius: 5px; border: 3px solid var(--rt-ink); background: #fffaf0; color: var(--rt-ink); font: 700 26px 'Zilla Slab', Georgia, serif; letter-spacing: 8px; }
+body[data-look='returns'] #keypad-display.error { color: #b8322a; border-color: #b8322a; }
+body[data-look='returns'] .keys button { font: 700 17px 'Zilla Slab', Georgia, serif; margin: 0; }
+body[data-look='returns'] .keys button[data-key='enter'] { background: var(--rt-gold); color: var(--rt-ink); }
+
+/* ---------- HUD ---------- */
+body[data-look='returns'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: #f6ebd3; border: 2px solid var(--rt-ink); border-top: 5px solid var(--rt-orange); border-radius: 6px; box-shadow: 0 2px 8px rgba(43, 29, 18, 0.28); color: var(--rt-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='returns'] #chat-log .line { border-width: 2px; border-top-width: 2px; border-top-color: var(--rt-ink); }
+body[data-look='returns'] :is(.chip, #emote-bar) button { background: #fffaf0; border: 2px solid var(--rt-line); box-shadow: none; }
+body[data-look='returns'] :is(.chip, #emote-bar) button:hover { background: var(--rt-mint); }
+body[data-look='returns'] #room-label { padding: 6px 16px; font: 700 13.5px 'Zilla Slab', Georgia, serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='returns'] #players { font-size: 15.5px; }
+body[data-look='returns'] #players small { color: var(--rt-soft); }
+body[data-look='returns'] #crosshair { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #fffaf0; border-radius: 50%; background: var(--rt-orange); opacity: 1; box-shadow: 0 0 0 1.5px var(--rt-ink); transition: transform 0.1s; }
+body[data-look='returns'] #crosshair.target { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid var(--rt-ink); border-radius: 50%; background: var(--rt-gold); box-shadow: 0 0 0 3px #fffaf0, 0 0 0 4.5px var(--rt-ink); opacity: 1; transform: scale(1.5); }
+body[data-look='returns'] #prompt { top: calc(50% + 30px); padding: 7px 16px; font: 700 14.5px 'Zilla Slab', Georgia, serif; max-width: min(640px, 80vw); border-top-color: var(--rt-gold); }
+body[data-look='returns'] #toast { padding: 13px 26px; font: 400 17px/1.4 'Zilla Slab', Georgia, serif; color: var(--rt-ink); background: linear-gradient(rgba(43, 29, 18, 0.07), rgba(43, 29, 18, 0) 9px), #f3d9a4; border: none; border-radius: 2px 2px 10px 2px; outline: none; box-shadow: 0 6px 16px rgba(43, 29, 18, 0.4); max-width: min(780px, 86vw); text-shadow: none; }
+body[data-look='returns'] #map-status { padding: 7px 18px; font: 700 14px 'Zilla Slab', Georgia, serif; letter-spacing: 0; border-top-color: var(--rt-red); font-variant-numeric: tabular-nums; }
+body[data-look='returns'] #holding { padding: 6px 16px; font-size: 15.5px; }
+body[data-look='returns'] #help { padding: 5px 14px; font-size: 13.5px; border-top-width: 2px; border-top-color: var(--rt-ink); }
+body[data-look='returns'] #fps { font: 700 13px 'Zilla Slab', Georgia, serif; color: var(--rt-ink); }
+body[data-look='returns'] kbd, body[data-look='returns'] #holding kbd, body[data-look='returns'] #help kbd { font: 700 0.92em 'Zilla Slab', Georgia, serif; padding: 1px 8px; border: none; border-radius: 5px; background: var(--rt-ink); color: #fffaf0; box-shadow: none; }
+body[data-look='returns'] #chat-log { font-size: 16px; text-shadow: none; }
+
+/* ---------- A map's close-up panels: another page ---------- */
+body[data-look='returns'] .map-panel h2 { font-size: 26px; }
+body[data-look='returns'] #panel-body .paper, body[data-look='returns'] #panel-body .screen-text { padding: 16px 20px; border-radius: 6px; background: #fffaf0; color: var(--rt-ink); border: 2px solid var(--rt-line); border-top: 6px solid var(--rt-red); font: 400 16px/1.5 'Zilla Slab', Georgia, serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='returns'] #panel-body .screen-text { background: #1d3a2f; color: #f3f7ee; border-color: #1d3a2f; border-top-color: var(--rt-gold); }
+body[data-look='returns'] #panel-body .big { font: 400 32px 'Stardos Stencil', 'Zilla Slab', serif; color: var(--rt-deep); }
+body[data-look='returns'] #panel-body .list button { text-align: left; font: 700 14.5px 'Zilla Slab', Georgia, serif; }
+body[data-look='returns'] #panel-body .list button small { font: 400 12.5px 'Zilla Slab', Georgia, serif; color: var(--rt-soft); margin-top: 2px; }
+body[data-look='returns'] button.on, body[data-look='returns'] #panel-body .list button.on { background: var(--rt-teal); color: #fffaf0; border-color: #000000; }
+body[data-look='returns'] button.on small, body[data-look='returns'] #panel-body .list button.on small { color: #e7edf3; }
+body[data-look='returns'] #panel-body .dial { font: 700 24px 'Zilla Slab', Georgia, serif; color: var(--rt-deep); background: #fffaf0; border: 3px solid var(--rt-orange); border-radius: 5px; }
+body[data-look='returns'] #panel-body canvas { border-radius: 5px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='returns'] .end-panel h2 { font-size: 50px; }
+body[data-look='returns'] #end-body { color: var(--rt-ink); font-size: 17px; }
+body[data-look='returns'] #end-body .stat { font: 400 46px 'Stardos Stencil', 'Zilla Slab', serif; color: var(--rt-deep); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='returns'] .char-body { border-radius: 6px; border: 2px solid transparent; background: var(--rt-tint); box-shadow: none; }
+body[data-look='returns'] .char-swatch:hover .char-body { background: var(--rt-mint); }
+body[data-look='returns'] .char-swatch input:checked + .char-body { border-color: var(--rt-orange); background: #fffaf0; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='returns'] .char-style { border-radius: 6px; background: #fffaf0; border: 2px solid var(--rt-line); box-shadow: none; }
+body[data-look='returns'] .char-name, body[data-look='returns'] .char-slot, body[data-look='returns'] .char-legend, body[data-look='returns'] .char-tagline { font-size: 14.5px; }
+body[data-look='returns'] .char-cycle { margin: 0; padding: 0 6px; font-size: 15px; box-shadow: none; }
+body[data-look='returns'] .vc-self { font: 700 12.5px 'Zilla Slab', Georgia, serif; background: var(--rt-teal); color: #fffaf0; border: none; border-radius: 6px; box-shadow: none; }
+body[data-look='returns'] .vc-buttons button { font-size: 14px; padding: 7px 4px; }
+body[data-look='returns'] #room-label, body[data-look='returns'] #pause-code, body[data-look='returns'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+
+/* The last card has the most to say: a wider one, so every button fits on a short screen */
+body[data-look='returns'] .end-panel { width: min(560px, 94vw); gap: 8px; }
+body[data-look='returns'] #end-title { font-size: 44px; line-height: 1; }
+body[data-look='returns'] #end-body { font-size: 16px; line-height: 1.3; gap: 4px; }
+body[data-look='returns'] #end-body .stat { font-size: 36px; margin: 0; }
+
+/* ---------- What makes it a parcel: kraft paper around a typed form, string, a red stamp ---------- */
+body[data-look='returns'] .panel, body[data-look='returns'] .glass { background: var(--rt-card); border: 11px solid #c79a6b; border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(43, 29, 18, 0.35), 0 0 0 1.5px #5a3a20, 0 10px 26px rgba(43, 29, 18, 0.45); }
+body[data-look='returns'] .panel { padding: 20px 26px; }
+body[data-look='returns'] .panel h2, body[data-look='returns'] .maps-card-title { font-family: 'Stardos Stencil', 'Zilla Slab', serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+body[data-look='returns'] .panel h2 { font-size: 27px; border-bottom: 2px dashed var(--rt-line); }
+body[data-look='returns'] .game-title { font-weight: 700; font-size: 38px; letter-spacing: 1px; text-transform: uppercase; }
+body[data-look='returns'] .title-mark { height: 14px; border: none; border-radius: 0; background: repeating-linear-gradient(-55deg, #a8281e 0 14px, #f6ebd3 14px 20px, #345f86 20px 34px, #f6ebd3 34px 40px); }
+body[data-look='returns'] button { border: 1.5px solid #5a3a20; border-radius: 3px; background: #fffaf0; box-shadow: 0 2px 0 #8a6038; font-size: 15px; }
+body[data-look='returns'] button:hover { background: #fbe3b4; }
+body[data-look='returns'] button.primary { padding: 11px 22px; color: #fff6e6; background: #a8281e; border: 1.5px solid #5e120c; box-shadow: 0 3px 0 #5e120c; font: 700 16px/1.2 'Stardos Stencil', 'Zilla Slab', serif; letter-spacing: 1.2px; text-transform: uppercase; }
+body[data-look='returns'] button.primary:hover { background: #bf372b; }
+body[data-look='returns'] button.ghost { background: transparent; box-shadow: none; }
+body[data-look='returns'] .seg button { background: transparent; border: none; box-shadow: none; }
+body[data-look='returns'] .map-row, body[data-look='returns'] .char-style, body[data-look='returns'] .char-body { border-radius: 3px; }
+body[data-look='returns'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: #f1dcb4; border: 1.5px solid #5a3a20; border-radius: 3px; box-shadow: 0 2px 7px rgba(43, 29, 18, 0.35); }
+body[data-look='returns'] #map-status { border-left: 8px solid #a8281e; }
+body[data-look='returns'] #prompt { border-left: 8px solid #eeb23c; }
+body[data-look='returns'] #toast { background: #f6ebd3; border: 1.5px solid #5a3a20; border-left: 10px solid #a8281e; border-radius: 3px; font-weight: 500; }
+body[data-look='returns'] #panel-body .paper { background: #fffaf0; border: 1.5px solid var(--rt-line); border-top: 1.5px solid var(--rt-line); border-radius: 2px; font: 500 16.5px/1.5 'Zilla Slab', Georgia, serif; }
+
+/* ---------- Put It Back: the dictionary, the carvings, the feather wall, the slate and the ride ---------- */
+body[data-look='returns'] .pb-row, body[data-look='returns'] .pb-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body[data-look='returns'] .pb-tabs { gap: 5px; margin-bottom: 10px; }
+body[data-look='returns'] .pb-tabs button { margin: 0; padding: 7px 12px; font-size: 14px; }
+body[data-look='returns'] .pb-row button { margin: 0; }
+body[data-look='returns'] .pb-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; }
+body[data-look='returns'] .pb-page { padding: 9px 10px 10px; background: #fffaf0; border: 1.5px solid var(--rt-line); border-radius: 2px; }
+body[data-look='returns'] .pb-page.ink { background: #f3e1c0; border-color: #a8281e; }
+body[data-look='returns'] .pb-words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+body[data-look='returns'] .pb-page > button { width: 100%; margin: 8px 0 0; padding: 6px 4px; font-size: 13.5px; }
+body[data-look='returns'] .pb-page .pb-inked { margin: 8px 0 0; text-align: center; color: #a8281e; font: 700 14px 'Stardos Stencil', 'Zilla Slab', serif; letter-spacing: 1.5px; text-transform: uppercase; }
+body[data-look='returns'] .pb-sign { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; margin: 0; padding: 4px 2px; font: 600 14px/1.15 'Zilla Slab', Georgia, serif; background: #fffaf0; box-shadow: none; }
+body[data-look='returns'] .pb-sign canvas, body[data-look='returns'] #panel-body .pb-sign canvas { width: 46px; height: 46px; border-radius: 0; }
+body[data-look='returns'] button.pb-sign.on { background: #eeb23c; color: var(--rt-ink); border-color: #5a3a20; box-shadow: 0 0 0 2px #a8281e; }
+body[data-look='returns'] .pb-sign em { font-style: normal; color: #7c1d15; min-height: 1.15em; }
+body[data-look='returns'] .pb-sign.inked em { color: #a8281e; font-weight: 700; }
+body[data-look='returns'] .pb-line { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px; background: #ead0a0; border: 1.5px solid var(--rt-line); border-radius: 2px; min-height: 74px; align-items: center; }
+body[data-look='returns'] .pb-line .pb-sign { min-width: 62px; background: transparent; border-color: transparent; }
+body[data-look='returns'] .pb-line button.pb-sign:hover { background: #fbe3b4; }
+body[data-look='returns'] .pb-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; }
+body[data-look='returns'] .pb-look { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+body[data-look='returns'] .pb-look > div { padding: 8px; background: #fffaf0; border: 1.5px solid var(--rt-line); border-radius: 2px; }
+body[data-look='returns'] .pb-look h3, body[data-look='returns'] .pb-h { margin: 0 0 6px; font: 700 15px 'Stardos Stencil', 'Zilla Slab', serif; letter-spacing: 0.8px; text-transform: uppercase; color: #7c1d15; }
+body[data-look='returns'] .pb-look .pb-line { min-height: 0; padding: 4px; }
+body[data-look='returns'] .pb-look .pb-line .pb-sign { min-width: 46px; font-size: 12.5px; }
+body[data-look='returns'] #panel-body .pb-look .pb-sign canvas { width: 34px; height: 34px; }
+body[data-look='returns'] .pb-wall { display: grid; grid-template-columns: minmax(230px, 400px) minmax(190px, 1fr); gap: 18px; align-items: start; }
+body[data-look='returns'] #panel-body canvas.pb-board { width: 100%; height: auto; max-height: 58vh; object-fit: contain; cursor: pointer; touch-action: none; }
+body[data-look='returns'] #panel-body .pb-racks { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+body[data-look='returns'] .pb-racks button { margin: 0; padding: 4px; }
+body[data-look='returns'] .pb-racks button.on { background: #eeb23c; border-color: #5a3a20; box-shadow: 0 0 0 2px #a8281e; }
+body[data-look='returns'] .pb-said { min-height: 1.4em; margin: 0; font-weight: 700; color: #a8281e; }
+@media (max-width: 720px) { body[data-look='returns'] .pb-wall { grid-template-columns: 1fr; } }
+#pb-dark { position: fixed; inset: 0; background: #0d0704; opacity: 0; pointer-events: none; z-index: 1; }

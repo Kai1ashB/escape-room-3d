@@ -30,6 +30,7 @@ import * as theLongTimeOut from './the-long-time-out/rules.js';
 import * as backByNoon from './back-by-noon/rules.js';
 import * as sealedMove from './sealed-move/rules.js';
 import * as oneCreditShort from './one-credit-short/rules.js';
+import * as putItBack from './put-it-back/rules.js';
 
 // In the order they were made; the lobby lists the Practice Room, then the rest newest first (main.js).
 export const MAPS = Object.freeze({
@@ -62,6 +63,7 @@ export const MAPS = Object.freeze({
   'back-by-noon': backByNoon,
   'sealed-move': sealedMove,
   'one-credit-short': oneCreditShort,
+  'put-it-back': putItBack,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

@@ -648,6 +648,41 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth, sway: (t, m) => { tassel.rotation.z = Math.sin(m.phase) * 0.55 * m.move + Math.sin(t * 1.7) * 0.05; tassel.rotation.x = Math.sin(m.phase * 0.5 + 1) * 0.4 * m.move + Math.cos(t * 1.3) * 0.04 - m.air * 0.7; } };
   },
+  // Return to Sender: a clerk of the Department of Returns on field duty (design/maps/29-put-it-back.md). A work coat in the player's color with the
+  // sleeves rolled up, a round-brimmed felt hat that's too big, a satchel across the front, and a luggage tag on a string that swings
+  returns(rig, color) {
+    const base = new THREE.Color(color), tone = (c, k) => `#${base.clone().lerp(new THREE.Color(c), k).getHexString()}`;
+    const skin = mat(tone('#ffe9cf', 0.42), { roughness: 0.6 }), coat = mat(color, { roughness: 0.85 }), dark = mat(tone('#2a1a10', 0.38), { roughness: 0.85 });
+    const felt = new THREE.MeshStandardMaterial({ color: tone('#a87a4c', 0.62), roughness: 0.95, side: THREE.DoubleSide }), band = mat(tone('#3a2114', 0.7), { roughness: 0.8 }), leather = mat('#8a5527', { roughness: 0.6 }), flap = mat('#9d6531', { roughness: 0.6 }), brass = mat('#d6a540', { roughness: 0.35, metalness: 0.6 }), paper = new THREE.MeshStandardMaterial({ color: '#f2dfb4', roughness: 0.9, side: THREE.DoubleSide }), red = mat('#b03024', { roughness: 0.8 }), ink = mat('#1f150e', { roughness: 0.35 }), boot = mat('#5b3820', { roughness: 0.7 }), sole = mat('#33210f', { roughness: 0.9 });
+    const turn = (pts, m) => mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 44), m, rig);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
+    // the coat, buttoned up, with a turned-down collar and a belt
+    turn([[0.36, 0.16], [0.378, 0.2], [0.372, 0.42], [0.356, 0.62], [0.352, 0.8], [0.33, 0.93], [0.308, 0.99]], new THREE.MeshStandardMaterial({ color, roughness: 0.85, side: THREE.DoubleSide }));
+    turn([[0.3, 1.02], [0.345, 0.985], [0.352, 0.945], [0.322, 0.955]], dark); turn([[0.376, 0.5], [0.384, 0.51], [0.384, 0.56], [0.374, 0.57]], leather); mesh(new THREE.TorusGeometry(0.032, 0.008, 6, 4), brass, rig, [0, 0.535, FRONT * 0.386], [0, 0, Math.PI / 4]);
+    for (const y of [0.66, 0.77, 0.88]) mesh(sphere(0.017, 10, 8), brass, rig, [0, y, FRONT * (0.362 - Math.max(0, y - 0.8) * 0.28)]);
+    // the satchel on its strap
+    mesh(new THREE.TorusGeometry(0.405, 0.013, 6, 48), leather, rig, [0, 0.735, 0], [Math.PI / 2, 0.62, 0]).scale.set(0.95, 0.95, 1.6);
+    const bag = new THREE.Group(); bag.position.set(-0.385, 0.42, FRONT * 0.06); bag.rotation.y = Math.PI / 2; rig.add(bag);
+    mesh(new THREE.BoxGeometry(0.25, 0.2, 0.09), leather, bag); mesh(new THREE.BoxGeometry(0.262, 0.115, 0.102), flap, bag, [0, 0.052, 0]); mesh(new THREE.BoxGeometry(0.034, 0.045, 0.112), brass, bag, [0, -0.008, 0]); mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.28, 12), paper, bag, [0, 0.13, 0], [0, 0, Math.PI / 2]);
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(s * 0.335, 0.86, 0); arm.rotation.z = s * 0.3; rig.add(arm);
+      mesh(new THREE.CapsuleGeometry(0.066, 0.14, 6, 14), coat, arm, [0, -0.09, 0]); mesh(new THREE.CylinderGeometry(0.077, 0.077, 0.05, 18), dark, arm, [0, -0.19, 0]); mesh(new THREE.CapsuleGeometry(0.047, 0.09, 6, 12), skin, arm, [0, -0.26, 0]); mesh(sphere(0.06, 14, 10), skin, arm, [0, -0.34, 0]);
+      mesh(sphere(0.108, 18, 12), boot, rig, [s * 0.14, 0.075, FRONT * 0.09], null, [0.92, 0.72, 1.4]); mesh(sphere(0.111, 18, 8), sole, rig, [s * 0.14, 0.03, FRONT * 0.09], null, [0.95, 0.3, 1.43]); mesh(new THREE.CylinderGeometry(0.088, 0.09, 0.09, 18), boot, rig, [s * 0.14, 0.13, FRONT * 0.0]);
+    }
+    // the hat: a wide round brim that dips, a dented crown and a dark band, a little tipped back
+    const hat = new THREE.Group(); hat.position.set(0, EYE_Y + 0.165, FRONT * -0.015); hat.rotation.x = FRONT * -0.1; rig.add(hat);
+    mesh(new THREE.LatheGeometry([[0.24, 0.02], [0.32, 0.018], [0.42, -0.004], [0.5, -0.022], [0.53, -0.006], [0.525, 0.006], [0.49, -0.006], [0.41, 0.014], [0.3, 0.036]].map(([r, y]) => new THREE.Vector2(r, y)), 48), felt, hat);
+    mesh(new THREE.LatheGeometry([[0.314, 0.01], [0.312, 0.1], [0.292, 0.19], [0.25, 0.245], [0.15, 0.25], [0.06, 0.215], [0.001, 0.208]].map(([r, y]) => new THREE.Vector2(r, y)), 44), felt, hat); mesh(new THREE.CylinderGeometry(0.316, 0.319, 0.062, 44, 1, true), band, hat, [0, 0.052, 0]);
+    // the tag that says where to send you if you get lost
+    const tag = new THREE.Group(); tag.position.set(0.13, 0.83, FRONT * 0.365); rig.add(tag);
+    mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 5), red, tag, [0, -0.045, 0]); mesh(new THREE.BoxGeometry(0.1, 0.15, 0.008), paper, tag, [0, -0.15, 0]); mesh(new THREE.BoxGeometry(0.074, 0.014, 0.011), red, tag, [0, -0.135, 0]); mesh(new THREE.BoxGeometry(0.074, 0.008, 0.011), ink, tag, [0, -0.165, 0]); mesh(new THREE.BoxGeometry(0.05, 0.008, 0.011), ink, tag, [0, -0.185, 0]); mesh(new THREE.TorusGeometry(0.011, 0.004, 6, 14), red, tag, [0, -0.09, 0]);
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.033, 14, 10), ink, rig, [sx * 0.1, EYE_Y - 0.03, FRONT * 0.283], null, [0.9, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const s of [-1, 1]) mesh(sphere(0.036, 12, 8), mat(tone('#ff6a5a', 0.5), { roughness: 1 }), rig, [s * 0.165, EYE_Y - 0.105, FRONT * 0.249], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7a1f2b'), rig, [0, EYE_Y - 0.14, FRONT * 0.284], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth, sway: (t, m) => { tag.rotation.z = Math.sin(m.phase) * 0.5 * m.move + Math.sin(t * 1.6) * 0.06; tag.rotation.x = FRONT * (0.05 + Math.abs(Math.sin(m.phase * 0.5)) * 0.3 * m.move + m.air * 0.8); hat.position.y = EYE_Y + 0.165 + m.air * 0.05; } };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

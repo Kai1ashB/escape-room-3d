@@ -1,7 +1,7 @@
 // The ride home. A ride is { leg, d0, t0, v, ... }: which stretch the carts are on, and how far along they are. 'out' leaves the platform, 'fork' is one
 // of the seven forks (they're all the same cavern, lit differently each time, and you can't see that in the dark between them), 'home' comes out at the camp.
 export const SPEED = 6.4, SLOW = 2.6, BRAKE_MS = 5000, FORK_AT = 46, ARM = 18, BEND = 22;
-export const LEGS = { out: 18, fork: FORK_AT + ARM, home: 30 };
+export const LEGS = { out: 14, fork: FORK_AT + ARM, home: 30 };
 export const CAVE = [200, 0, 0];
 export const BEAMS = [13, 32]; // where you should duck
 export const legOf = (n, forks = 7) => (n < 0 ? 'out' : n >= forks ? 'home' : 'fork');
@@ -11,7 +11,7 @@ export const paced = (r, now, v) => ({ ...r, d0: dAt(r, now), t0: now, v });
 const wave = (d) => { const u = Math.max(0, Math.min(1, d / FORK_AT)); return Math.sin(u * Math.PI) ** 2; };
 // Where the front of the train is d meters along, and which way it points: { x, y, z, h, p } (h like a player's rotationY, p the pitch)
 function spot(leg, d, turn) {
-  if (leg === 'out') return [-7 + d, 0, -78];
+  if (leg === 'out') return [d, 0, -78];
   if (leg === 'home') return [21 - d, 0, 8.6];
   const [X, Y, Z] = CAVE, main = (u) => [X + 3.2 * Math.sin((u / FORK_AT) * Math.PI * 2) * wave(u), Y + 1.5 * wave(u) + 0.35 * Math.sin(u * 0.55) * wave(u), Z - u];
   if (d <= FORK_AT) return main(d);

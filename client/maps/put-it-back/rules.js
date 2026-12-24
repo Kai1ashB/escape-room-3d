@@ -403,7 +403,7 @@ function doAct(room, id, action, payload, now) {
       if (p.seats[id] === undefined) return fail('bad');
       if (p.ride) return fail('rolling');
       const i = p.seats[id]; delete p.seats[id];
-      return { ok: true, to: [-7.5 - R.seatOffset(i).back * 0 + (5 - i) * 0.9, 0, -75.2] };
+      return { ok: true, to: [-R.seatOffset(i).back + (i % 2 ? 0.5 : -0.5), 0, -76] };
     }
     case 'lever': {
       if (!p.ride) return fail('not-yet');
