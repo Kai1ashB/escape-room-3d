@@ -5,7 +5,7 @@ What's planned next, in rough order. Check items off as they land.
 ## Design rules
 
 - **Friendly, never creepy or scary.** No horror, jump scares, gore, dark threatening spaces or unsettling audio. Puzzles should feel clever and cozy, not tense.
-- **At least 60 fps for every player.** The game draws once per screen refresh, so faster screens (120, 144 Hz) get smoother play. Graphics **Auto** lowers quality (bloom, resolution, shadows) on computers that can't keep 60. Each new map is checked against this on a real mid-range laptop. Audio only needs position updates at 30 Hz or more (sound itself runs on the browser's audio thread).
+- **At least 60 fps for every player.** The game draws once per screen refresh, so faster screens (120, 144 Hz) get smoother play. Graphics **Auto** lowers quality (a little resolution, then bloom, more resolution, shadows) on computers that can't keep 60. Each new map is checked against this on a real mid-range laptop. Audio only needs position updates at 30 Hz or more (sound itself runs on the browser's audio thread).
 - **No two maps alike, in any aspect (must check before building).** Every new map design is checked against every existing map for layout (shape, split or shared start, how areas open up), puzzle types and mechanics, story and goal, timer, setting, era, weather, props and set pieces, and player count and difficulty. If any of these is too close to an earlier map, change it before building. Each design doc in `design/maps/` ends with a **Uniqueness check** table, one row per existing map, saying what could look alike and why it isn't.
 - One main theme across all menus and the HUD: **Sunset Lo-fi** (frosted glass, sunset gradients, soft glow). Each map can have its own look for its 3D room; the explored looks are in `design/styles/`, sorted into `used/` and `unused/`.
 
@@ -94,6 +94,8 @@ What's planned next, in rough order. Check items off as they land.
 ## Later
 
 - [x] **Flashlights in the game** for the dark looks (first used by Nightbloom; Songlight, the Abyssal Bioluminescence map, chose living light instead): F toggles your own beam, everyone sees each other's cone, colored glass tints a beam, and a map can hide clues that only show under a beam (`client/flashlights.js`).
+
+- [ ] **To do: merge the still pieces of the five oldest maps** (Golden Hour, Player Two, Drawn In, Paper Moon, Ink & Tide), so each is drawn in a few hundred calls instead of a few thousand. Newer maps already do it with `mergeStatic` (`client/merge-static.js`), called at the end of their `world.js` with everything that moves, hides or changes in `keep`. Check each map afterward: doors, props, aiming and flicker.
 
 - [ ] Measure frame rates on real computers (a mid-range laptop, an integrated-graphics laptop, a gaming PC) and keep each map's budget: draw calls, lights, shadow size.
 

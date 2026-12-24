@@ -9,6 +9,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPixelatedPass } from 'three/examples/jsm/postprocessing/RenderPixelatedPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { createShadowWatch } from './shadow-watch.js';
+import { stepFrom, qualityLevels } from './quality-levels.js';
 import { setClayDetail } from './clay-material.js';
 
 // Everything a map holds on the graphics card: shapes, pictures and shadow maps. A game starts with a fresh copy of its
@@ -64,33 +66,32 @@ const NoirShader = {
 // Graphics quality. The goal is never to drop below 60 frames a second; screens faster than
 // 60 Hz (120, 144, ...) get every frame they can show, since the game draws once per screen
 // refresh. In 'auto' mode, while more than one frame in ten takes longer than 1/55 s, the
-// quality steps down (bloom off, lower resolution, then shadows drawn once a second instead
-// of every frame); after a while at a lower level it tries the level above again, and steps
+// quality steps down (a slightly lower resolution, bloom off, lower resolution again, then shadows
+// drawn once a second instead of whenever something moves: see quality-levels.js); after a while at a lower level it tries the level above again, and steps
 // back down if that's too slow, waiting longer before the next try. One-off hitches (loading a model, compiling a shader)
 // are ignored. 'high' keeps full quality, 'low' keeps the cheapest.
 export const GRAPHICS_MODES = ['auto', 'high', 'low'];
 const SLOW = 1 / 55; // a frame slower than this would show as under 60 fps
+const CRAWL = 1 / 35; // and when the usual frame is this slow, it steps down two levels at once
 const HITCH = 0.1; // frames slower than this are one-off hitches, not counted
 const PIXEL_SIZE = 4; // the pixel look's chunky pixels, in screen pixels
 
-function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir }) {
+function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir, sizeGlow }) {
   const GLOW = bloom.strength;
   let glow = 1; // how much of the glow is showing: it fades in and out instead of popping
-  const LEVELS = [
-    { bloom: true, ratio: maxRatio, shadows: true },
-    { bloom: false, ratio: maxRatio, shadows: true },
-    { bloom: false, ratio: Math.min(maxRatio, 1.5), shadows: true },
-    { bloom: false, ratio: Math.min(maxRatio, 1), shadows: true },
-    { bloom: false, ratio: Math.min(maxRatio, 1), shadows: 'static' },
-    { bloom: false, ratio: Math.min(maxRatio, 0.75), shadows: 'static' },
-  ].filter((l, i, all) => i === 0 || JSON.stringify(l) !== JSON.stringify(all[i - 1]));
+  const LEVELS = qualityLevels(maxRatio);
+  // What a level changes in the look being shown: the others are passed over
+  const matters = (l) => `${pixel.on ? '' : l.ratio} ${!pixel.on && !flat.on && !flat.noGlow && l.bloom} ${!flat.on && l.shadows}`;
+  const watch = createShadowWatch(scene);
+  let shadowsStale = true; // drawn again next frame whatever moved
   const LOW = LEVELS.length - 1;
   let mode = GRAPHICS_MODES.includes(localStorage.getItem('graphics.mode')) ? localStorage.getItem('graphics.mode') : 'auto';
   let level = mode === 'low' ? LOW : 0;
-  let last = 0, frames = 0, slow = 0, hitches = 0, span = 0; // the current judging window
+  let last = 0, frames = 0, slow = 0, crawls = 0, hitches = 0, span = 0; // the current judging window
   let fps = 60, fpsFrames = 0, fpsTime = 0; // shown in the FPS counter
   let probing = false, retryIn = 15, wait = 0; // trying a higher level, and when to next
   let shadowAge = 0; // seconds since static shadows were last drawn
+  let shadowDraws = 0;
   let plain = false; // clay without its thumbprints (see render)
   apply(level, 0);
 
@@ -101,27 +102,32 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
     // screen's resolution doesn't change what it costs: it always runs at ratio 1
     renderer.setPixelRatio(pixel.on ? 1 : now.ratio);
     composer.setPixelRatio(now.ratio);
+    sizeGlow();
     // Static shadows: the shadow map is drawn about once a second (without the players, who
     // move) instead of every frame. Turning shadows fully off would make the browser rebuild
     // every material, a visible freeze; this needs no rebuild.
     // Flat looks (blueprint) are unlit, so they draw no shadows and no glow at any level
-    renderer.shadowMap.autoUpdate = now.shadows === true && !flat.on;
+    // Otherwise they're drawn whenever something that throws one moves (shadow-watch.js)
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.live = now.shadows === true && !flat.on;
+    shadowsStale = true;
     if (now.shadows !== true) shadowAge = Infinity;
-    frames = slow = hitches = span = 0;
+    frames = slow = crawls = hitches = span = 0;
   }
   function judge(dt) {
     span += Math.min(dt, 0.5);
     if (dt > HITCH) hitches++; // one is a hitch; several in a window means it's just slow
-    else { frames++; if (dt > SLOW) slow++; }
+    else { frames++; if (dt > SLOW) slow++; if (dt > CRAWL) crawls++; }
     if (span < (probing ? 3 : 2)) return;
     const tooSlow = hitches >= 3 || (frames > 0 && slow / frames > 0.1);
     if (tooSlow && level < LOW) {
       if (probing) retryIn = Math.min(retryIn * 2, 240); // that level was too much: wait longer
       probing = false; wait = 0;
-      apply(level + 1, level);
+      const next = stepFrom(LEVELS, level, 1, matters);
+      apply(crawls > frames / 2 ? stepFrom(LEVELS, next, 1, matters) : next);
     } else {
       if (probing) { probing = false; retryIn = 15; }
-      frames = slow = hitches = span = 0;
+      frames = slow = crawls = hitches = span = 0;
     }
   }
   return {
@@ -130,11 +136,13 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
     get fps() { return fps; },
     get mode() { return mode; },
     reapply() { apply(level); },
+    get shadowDraws() { return shadowDraws; }, // (these two are for the graphics checks)
+    get shadowCause() { return watch.cause; },
     setMode(next) {
       if (!GRAPHICS_MODES.includes(next)) return;
       mode = next;
       try { localStorage.setItem('graphics.mode', mode); } catch {}
-      apply(mode === 'low' ? LOW : 0, level);
+      apply(mode === 'low' ? LOW : 0);
       probing = false; retryIn = 15; wait = 0;
     },
     render() {
@@ -143,13 +151,19 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       last = t;
       fpsFrames++; fpsTime += dt;
       if (fpsTime >= 0.5) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
-      if (document.hidden) { frames = slow = hitches = span = 0; } // background tabs are throttled
+      if (document.hidden) { frames = slow = crawls = hitches = span = 0; } // background tabs are throttled
       else if (mode === 'auto') {
         judge(dt);
         // after a while at a lower level, see if the one above is fast enough now
-        if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(level - 1, level); }
+        if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(stepFrom(LEVELS, level, -1, matters)); }
       }
+      // Everything's place in the world is worked out here, once, for all the passes below
+      scene.updateMatrixWorld();
       let movers = null;
+      if (renderer.shadowMap.live) {
+        if (watch.changed(dt, shadowsStale || renderer.shadowMap.needsUpdate)) renderer.shadowMap.needsUpdate = true;
+        shadowsStale = false;
+      }
       if (LEVELS[level].shadows === 'static' && !flat.on && (shadowAge += dt) > 1) {
         shadowAge = 0;
         movers = [];
@@ -166,11 +180,14 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       // (turning them on or off rebuilds the clay materials, so it doesn't flip back and forth)
       if (level === LOW) plain = true; else if (level === 0) plain = false;
       setClayDetail(!(clay.on && plain));
+      if (renderer.shadowMap.needsUpdate) shadowDraws++;
+      scene.matrixWorldAutoUpdate = false;
       if (pixel.on) pixel.composer.render();
       // (the noir look's black and white is a pass too, so it always goes through the passes;
       // the glow pass is skipped while it has nothing to add)
       else if (glow > 0 || extras || noir.enabled) { bloom.enabled = glow > 0; composer.render(); }
       else renderer.render(scene, camera);
+      scene.matrixWorldAutoUpdate = true;
       if (movers) for (const m of movers) m.castShadow = true;
     },
   };
@@ -207,6 +224,8 @@ export function buildScene(container) {
   clay.ao.blendIntensity = 0.85;
   clay.ao.enabled = false;
   composer.addPass(clay.ao);
+  // The glow keeps one size whatever the resolution, so it spreads just as far when that steps down
+  const sizeGlow = () => bloom.setSize(innerWidth * maxRatio, innerHeight * maxRatio);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.5, 0.9);
   composer.addPass(bloom);
   clay.tiltX = new ShaderPass(TiltShiftShader);
@@ -238,14 +257,14 @@ export function buildScene(container) {
     renderer.setSize(innerWidth, innerHeight);
     composer.setSize(innerWidth, innerHeight);
     pixel.composer.setSize(innerWidth, innerHeight);
-    bloom.setSize(innerWidth / 2, innerHeight / 2);
+    sizeGlow();
     tiltSize();
   });
 
   // The Blueprint look (design/styles/used/blueprint-workshop.png): flat unlit fills and
   // white ink lines, drawn straight to the screen with exact colors (no tone mapping or glow)
   const flat = { on: false, noGlow: false };
-  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir });
+  const quality = adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, pixel, flat, clay, noir, sizeGlow });
 
   // Each look sets up the renderer its own way
   function useLook(look) {

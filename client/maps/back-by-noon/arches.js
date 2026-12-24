@@ -77,7 +77,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
     T.scissorTest = true; T.scissor.set(Math.floor(box.x * T.width), Math.floor(box.y * T.height), Math.ceil((box.z - box.x) * T.width), Math.ceil((box.w - box.y) * T.height)); T.viewport.set(0, 0, T.width, T.height);
     // that very arch has no pane in the picture, or you'd be looking at its back
     const twin = pane && panes.find((p) => p.e === to && p.a === pane.a), seen = twin?.o.visible, lensOn = lens.visible; if (twin) twin.o.visible = false; lens.visible = false;
-    busy = true; light(to); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = stale[to] || !shadows[to].map || (auto && frame % 12 === to * 3); stale[to] = false; const upd = scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate = false;
+    busy = true; light(to); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = stale[to] || !shadows[to].map || (renderer.shadowMap.live && frame % 12 === to * 3); stale[to] = false; const upd = scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate = false;
     renderer.setRenderTarget(T); if (renderer.autoClear === false) renderer.clear(); renderer.render(scene, cam);
     scene.matrixWorldAutoUpdate = upd; light(live); renderer.shadowMap.autoUpdate = auto; renderer.shadowMap.needsUpdate = need; busy = false; if (twin) twin.o.visible = seen; lens.visible = lensOn;
     renderer.setRenderTarget(was); if (camera.viewport) renderer.state.viewport(camera.viewport);
@@ -99,7 +99,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
     camera.updateMatrixWorld(); if (e !== shown) { shown = e; stale[e] = true; } light(e); if (stale[e]) { renderer.shadowMap.needsUpdate = true; stale[e] = false; }
     frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const near = [];
     for (const p of panes) { p.slot = -1; p.o.visible = on[p.a]; p.o.position.z = p.z + (camera.position.z < p.z ? SHIFT : -SHIFT); p.o.updateMatrixWorld(); if (p.e === e && on[p.a] && frustum.intersectsObject(p.o)) near.push([Math.hypot(p.x - camera.position.x, p.z - camera.position.z), p]); }
-    const most = (renderer.shadowMap.autoUpdate ? 3 : 2) - (glass.on ? 2 : 0); near.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, most)).forEach(([, p], i) => { p.slot = i + (glass.on ? 1 : 0); });
+    const most = (renderer.shadowMap.live ? 3 : 2) - (glass.on ? 2 : 0); near.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, most)).forEach(([, p], i) => { p.slot = i + (glass.on ? 1 : 0); });
     lens.visible = glass.on && glass.year !== e; if (lens.visible) { const d = 0.13, half = d * Math.tan((camera.fov * Math.PI) / 360), r = 0.64 * half * Math.min(1, camera.aspect); lens.position.set(0, 0, -d).applyQuaternion(camera.quaternion).add(camera.position); lens.quaternion.copy(camera.quaternion); lens.scale.setScalar(r); lens.updateMatrixWorld(); }
   }
   // Did you just walk through one? Returns how far to move you, in years' squares
