@@ -587,6 +587,30 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // World Final: a second at the championship (design/maps/27-the-sealed-move.md), turned on a lathe like a chess piece: a weighted
+  // base with felt under it, collar rings, a pawn's round head in the player's color, and a small gold coronet, because everybody can be promoted
+  worldfinal(rig, color) {
+    const base = new THREE.Color(color), tone = (c, k) => `#${base.clone().lerp(new THREE.Color(c), k).getHexString()}`;
+    const wood = mat(color, { roughness: 0.46 }), deep = mat(tone('#26201f', 0.45), { roughness: 0.46 }), gold = mat('#dcae52', { roughness: 0.34, metalness: 0.6 }), ivory = mat('#f4e9d2', { roughness: 0.5 }), ink = mat('#181312', { roughness: 0.35 }), felt = mat('#235c46', { roughness: 1 });
+    const turn = (pts, m, y = 0) => mesh(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), 40), m, rig, [0, y, 0]);
+    turn([[0.001, 0], [0.4, 0], [0.4, 0.025], [0.001, 0.025]], felt);
+    turn([[0.4, 0.025], [0.425, 0.05], [0.425, 0.13], [0.385, 0.17], [0.36, 0.2], [0.375, 0.235], [0.36, 0.275], [0.31, 0.31], [0.285, 0.4]], deep);
+    turn([[0.285, 0.4], [0.262, 0.55], [0.25, 0.72], [0.262, 0.86], [0.29, 0.93]], wood);
+    turn([[0.29, 0.93], [0.36, 0.955], [0.375, 0.985], [0.34, 1.015], [0.27, 1.035]], deep); mesh(new THREE.TorusGeometry(0.352, 0.022, 10, 44), gold, rig, [0, 0.985, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.TorusGeometry(0.283, 0.016, 8, 40), gold, rig, [0, 0.41, 0], [Math.PI / 2, 0, 0]);
+    mesh(sphere(0.335, 36, 24), wood, rig, [0, EYE_Y - 0.03, 0], null, [1, 0.97, 1]);
+    // the coronet
+    mesh(new THREE.CylinderGeometry(0.205, 0.19, 0.075, 32, 1, true), mat('#dcae52', { roughness: 0.34, metalness: 0.6, side: THREE.DoubleSide }), rig, [0, EYE_Y + 0.285, 0]); mesh(sphere(0.186, 24, 12), deep, rig, [0, EYE_Y + 0.27, 0], null, [1, 0.5, 1]);
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; mesh(new THREE.ConeGeometry(0.036, 0.08, 10), gold, rig, [Math.cos(a) * 0.2, EYE_Y + 0.355, Math.sin(a) * 0.2]); mesh(sphere(0.019, 10, 8), ivory, rig, [Math.cos(a) * 0.2, EYE_Y + 0.4, Math.sin(a) * 0.2]); }
+    // short arms with gloves, for touching pieces with
+    for (const s of [-1, 1]) { mesh(new THREE.CapsuleGeometry(0.06, 0.2, 6, 14), wood, rig, [s * 0.325, 0.72, FRONT * 0.02], [0, 0, s * 0.28]); mesh(new THREE.TorusGeometry(0.058, 0.014, 8, 20), gold, rig, [s * 0.366, 0.6, FRONT * 0.02], [Math.PI / 2, s * 0.28, 0]); mesh(sphere(0.068, 14, 10), ivory, rig, [s * 0.385, 0.545, FRONT * 0.03]); }
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.034, 14, 10), ink, rig, [sx * 0.105, EYE_Y - 0.0, FRONT * 0.318], null, [0.9, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const s of [-1, 1]) mesh(sphere(0.036, 12, 8), mat(tone('#ff6a5a', 0.45), { roughness: 1 }), rig, [s * 0.18, EYE_Y - 0.09, FRONT * 0.272], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7a1f2b'), rig, [0, EYE_Y - 0.125, FRONT * 0.306], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

@@ -28,6 +28,7 @@ import * as takeWithTea from './take-with-tea/rules.js';
 import * as afterimage from './afterimage/rules.js';
 import * as theLongTimeOut from './the-long-time-out/rules.js';
 import * as backByNoon from './back-by-noon/rules.js';
+import * as sealedMove from './sealed-move/rules.js';
 
 // In the order they were made; the lobby lists the Practice Room, then the rest newest first (main.js).
 export const MAPS = Object.freeze({
@@ -58,6 +59,7 @@ export const MAPS = Object.freeze({
   afterimage,
   'the-long-time-out': theLongTimeOut,
   'back-by-noon': backByNoon,
+  'sealed-move': sealedMove,
 });
 export const MAP_IDS = Object.keys(MAPS);
 export const DEFAULT_MAP = 'golden-hour';

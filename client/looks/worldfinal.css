@@ -1,0 +1,176 @@
+/* World Final: the score sheet of a championship game (design/maps/27-the-sealed-move.md, design/styles/used/world-final.png).
+   Cream paper, a checkered edge, ink, and one red. Titles are DM Serif Display, the rest is Libre Baskerville.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='worldfinal'] {
+  --wf-ink: #26201f; --wf-soft: #5e524a; --wf-card: #fffaf0; --wf-tint: #f6e4d2; --wf-red: #a3202f; --wf-orange: #a3202f; --wf-deep: #a3202f; --wf-teal: #26201f; --wf-mint: #f1e6cf; --wf-gold: #dcae52; --wf-purple: #a3202f; --wf-line: #cdbd9f;
+  --wf-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' shape-rendering='crispEdges'%3E%3Crect width='36' height='36' fill='%23fffaf0'/%3E%3Cpath fill='%2326201f' d='M0 0h6v6h-6zM6 6h6v6h-6zM12 0h6v6h-6zM18 6h6v6h-6zM24 0h6v6h-6zM30 6h6v6h-6zM0 12h6v6h-6zM6 18h6v6h-6zM0 24h6v6h-6zM6 30h6v6h-6zM24 12h6v6h-6zM30 18h6v6h-6zM24 24h6v6h-6zM30 30h6v6h-6zM12 24h6v6h-6zM18 30h6v6h-6z'/%3E%3C/svg%3E");
+  --plum: #26201f; --plum-deep: #26201f; --pink: #a3202f; --peach: #a3202f; --gold: #a3202f;
+  --mint: #235c46; --lilac: #235c46; --fog: #26201f; --muted: #5e524a;
+  --glass: rgba(255, 250, 240, 0.98); --glass-strong: #fffaf0; --line: #cdbd9f; --danger: #a3202f;
+  --sunset: linear-gradient(90deg, #a3202f, #26201f); --title: 'DM Serif Display', Georgia, serif; --ink: #26201f;
+  background: #6b3f26; color: var(--wf-ink); font: 400 15px 'Libre Baskerville', Georgia, serif;
+}
+body[data-look='worldfinal'] b, body[data-look='worldfinal'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: printed on the sheet ---------- */
+body[data-look='worldfinal'] button { font: 700 14px/1.2 'Libre Baskerville', Georgia, serif; letter-spacing: 0.1px; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--wf-ink); background: #ffffff; border: 2px solid var(--wf-teal); border-radius: 5px; filter: none; box-shadow: 0 3px 0 var(--wf-teal); }
+body[data-look='worldfinal'] button:hover { background: var(--wf-mint); }
+body[data-look='worldfinal'] button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wf-teal); }
+body[data-look='worldfinal'] button:focus-visible { outline: 3px solid var(--wf-purple); outline-offset: 2px; }
+body[data-look='worldfinal'] button:disabled { opacity: 0.55; }
+body[data-look='worldfinal'] button.primary { color: #ffffff; background: var(--wf-deep); border-color: #5e0f1a; box-shadow: 0 3px 0 #5e0f1a; }
+body[data-look='worldfinal'] button.primary:hover { background: #bd3040; }
+body[data-look='worldfinal'] button.ghost { background: transparent; border-color: var(--wf-line); box-shadow: none; color: var(--wf-ink); }
+body[data-look='worldfinal'] button.ghost:hover { background: var(--wf-tint); border-color: var(--wf-orange); }
+body[data-look='worldfinal'] button.danger { background: #fff4f2; border-color: #c22a2a; color: #a11c1c; box-shadow: 0 3px 0 #c22a2a; }
+body[data-look='worldfinal'] input[type='text'], body[data-look='worldfinal'] input:is(:not([type]), [type='password']), body[data-look='worldfinal'] input[type='number'], body[data-look='worldfinal'] select { font: 600 15px 'Libre Baskerville', Georgia, serif; padding: 9px 12px; margin: 4px; background: #ffffff; border: 2px solid var(--wf-line); border-radius: 8px; color: var(--wf-ink); outline: none; box-shadow: none; }
+body[data-look='worldfinal'] select { font-size: 15px; max-width: 100%; }
+body[data-look='worldfinal'] select option { background: #ffffff; color: var(--wf-ink); }
+body[data-look='worldfinal'] input:focus, body[data-look='worldfinal'] select:focus { border-color: var(--wf-orange); }
+body[data-look='worldfinal'] input::placeholder { color: rgba(94, 82, 74, 0.85); }
+body[data-look='worldfinal'] input[type='range'], body[data-look='worldfinal'] input[type='checkbox'] { accent-color: var(--wf-orange); }
+
+/* ---------- Menus and panels: the back of a worldfinal ---------- */
+body[data-look='worldfinal'] .screen { background: rgba(38, 32, 31, 0.35); }
+body[data-look='worldfinal'] .panel, body[data-look='worldfinal'] .glass {
+  background: var(--wf-card); border: 12px solid; border-image: var(--wf-check) 12 round; border-radius: 0; outline: 2px solid var(--wf-ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 28px rgba(38, 32, 31, 0.45); }
+body[data-look='worldfinal'] .panel { padding: 24px 28px 24px; gap: 10px; }
+body[data-look='worldfinal'] .panel > * { max-width: 100%; }
+body[data-look='worldfinal'] .panel h2 { font: 400 34px/1.15 'DM Serif Display', Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--wf-purple); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; padding-bottom: 8px; border-bottom: 2px solid var(--wf-ink); box-shadow: 0 3px 0 var(--wf-card), 0 4px 0 var(--wf-ink); }
+body[data-look='worldfinal'] .field, body[data-look='worldfinal'] .check { font-size: 16px; color: var(--wf-ink); }
+body[data-look='worldfinal'] .note { font-size: 15px; line-height: 1.42; color: var(--wf-soft); }
+body[data-look='worldfinal'] .status { font: 700 13.5px 'Libre Baskerville', Georgia, serif; color: var(--wf-deep); }
+body[data-look='worldfinal'] .divider { font: 700 12.5px 'Libre Baskerville', Georgia, serif; letter-spacing: 0.4px; text-transform: none; color: var(--wf-teal); }
+body[data-look='worldfinal'] .divider::before, body[data-look='worldfinal'] .divider::after { background: var(--wf-line); }
+body[data-look='worldfinal'] .panel::-webkit-scrollbar-thumb { background: var(--wf-orange); border-radius: 8px; }
+body[data-look='worldfinal'] .seg { border: 2px solid var(--wf-teal); border-radius: 5px; padding: 2px; background: #ffffff; }
+body[data-look='worldfinal'] .seg button { margin: 0; padding: 7px 0; font-size: 14.5px; background: transparent; border: none; box-shadow: none; border-radius: 7px; }
+body[data-look='worldfinal'] .seg button[aria-checked='true'] { background: var(--wf-teal); color: #ffffff; }
+
+/* Lobby */
+body[data-look='worldfinal'] #lobby { background: linear-gradient(90deg, rgba(38, 32, 31, 0.28), rgba(38, 32, 31, 0) 60%); }
+body[data-look='worldfinal'] .title-mark { display: block; width: 100%; height: 14px; border-radius: 0; box-shadow: none; background: repeating-conic-gradient(var(--wf-ink) 0 25%, #fffaf0 0 50%) 0 0 / 14px 14px; border: 1px solid var(--wf-ink); }
+body[data-look='worldfinal'] .title-mark::before, body[data-look='worldfinal'] .title-mark::after { display: none; }
+body[data-look='worldfinal'] .game-title { font: 400 50px/1.02 'DM Serif Display', Georgia, serif; letter-spacing: -0.5px; text-transform: none; color: var(--wf-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='worldfinal'] .byline { font: 700 14.5px 'Libre Baskerville', Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--wf-teal); margin-top: 2px; }
+body[data-look='worldfinal'] .row input { letter-spacing: 1.5px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='worldfinal'] .row input::placeholder { letter-spacing: 0.5px; }
+body[data-look='worldfinal'] #map-picker.maps-card { padding-top: 20px; }
+body[data-look='worldfinal'] .maps-card-title { font: 400 27px/32px 'DM Serif Display', Georgia, serif; text-transform: none; color: var(--wf-purple); }
+body[data-look='worldfinal'] .map-list::-webkit-scrollbar-thumb { background: var(--wf-orange); border-radius: 8px; }
+body[data-look='worldfinal'] .map-row { margin: 0; padding: 0 14px; border: 2px solid var(--wf-line); border-radius: 5px; background: #ffffff; box-shadow: none; color: var(--wf-ink); }
+body[data-look='worldfinal'] .map-row:hover, body[data-look='worldfinal'] .map-row.shown { background: var(--wf-mint); border-color: var(--wf-teal); }
+body[data-look='worldfinal'] .map-row[aria-selected='true'] { border: 3px solid var(--wf-orange); background: var(--wf-tint); box-shadow: none; }
+body[data-look='worldfinal'] .map-row-name, body[data-look='worldfinal'] .map-row[aria-selected='true'] .map-row-name { font: 700 15.5px/1.25 'Libre Baskerville', Georgia, serif; color: var(--wf-ink); }
+body[data-look='worldfinal'] .map-row-look { font: 600 12px/1.15 'Libre Baskerville', Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--wf-deep); }
+body[data-look='worldfinal'] .map-row-meta { font: 500 12px/1.25 'Libre Baskerville', Georgia, serif; color: var(--wf-soft); }
+body[data-look='worldfinal'] .map-detail b { font: 400 26px/1.2 'DM Serif Display', Georgia, serif; color: var(--wf-deep); }
+body[data-look='worldfinal'] .map-detail small, body[data-look='worldfinal'] .map-blurb { font-size: 15px; line-height: 1.42; color: var(--wf-ink); }
+
+/* Keypad */
+body[data-look='worldfinal'] #keypad-display { border-radius: 5px; border: 3px solid var(--wf-ink); background: #ffffff; color: var(--wf-ink); font: 700 26px 'Libre Baskerville', Georgia, serif; letter-spacing: 8px; }
+body[data-look='worldfinal'] #keypad-display.error { color: #b3261e; border-color: #c22a2a; }
+body[data-look='worldfinal'] .keys button { font: 700 17px 'Libre Baskerville', Georgia, serif; margin: 0; }
+body[data-look='worldfinal'] .keys button[data-key='enter'] { background: var(--wf-deep); color: #ffffff; }
+
+/* ---------- HUD ---------- */
+body[data-look='worldfinal'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: rgba(255, 250, 240, 0.98); border: 3px solid var(--wf-orange); border-radius: 6px; box-shadow: 0 2px 8px rgba(38, 32, 31, 0.25); color: var(--wf-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='worldfinal'] #chat-log .line { border-width: 2px; }
+body[data-look='worldfinal'] :is(.chip, #emote-bar) button { background: #ffffff; border: 2px solid var(--wf-line); box-shadow: none; }
+body[data-look='worldfinal'] :is(.chip, #emote-bar) button:hover { background: var(--wf-mint); }
+body[data-look='worldfinal'] #room-label { padding: 6px 16px; font: 700 13.5px 'Libre Baskerville', Georgia, serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='worldfinal'] #players { font-size: 15.5px; border-color: var(--wf-teal); }
+body[data-look='worldfinal'] #players small { color: var(--wf-soft); }
+body[data-look='worldfinal'] #crosshair { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #ffffff; border-radius: 50%; background: var(--wf-orange); opacity: 1; box-shadow: 0 0 0 1.5px var(--wf-ink); transition: transform 0.1s; }
+body[data-look='worldfinal'] #crosshair.target { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid var(--wf-ink); border-radius: 50%; background: var(--wf-gold); box-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--wf-ink); opacity: 1; transform: scale(1.5); }
+body[data-look='worldfinal'] #prompt { top: calc(50% + 30px); padding: 7px 16px; font: 700 14.5px 'Libre Baskerville', Georgia, serif; max-width: min(640px, 80vw); border-color: var(--wf-teal); }
+body[data-look='worldfinal'] #toast { padding: 11px 24px; font: 600 16.5px/1.36 'Libre Baskerville', Georgia, serif; color: var(--wf-ink); background: linear-gradient(var(--wf-card), var(--wf-card)) padding-box, linear-gradient(var(--wf-red), var(--wf-red)) border-box; border: 4px solid transparent; border-radius: 3px; outline: none; box-shadow: 0 4px 14px rgba(38, 32, 31, 0.35); max-width: min(800px, 86vw); text-shadow: none; }
+body[data-look='worldfinal'] #map-status { padding: 7px 18px; font: 700 14px 'Libre Baskerville', Georgia, serif; letter-spacing: 0; border-color: var(--wf-purple); font-variant-numeric: tabular-nums; }
+body[data-look='worldfinal'] #holding { padding: 6px 16px; font-size: 15.5px; }
+body[data-look='worldfinal'] #help { padding: 5px 14px; font-size: 13px; border-width: 2px; }
+body[data-look='worldfinal'] #fps { font: 600 13px 'Libre Baskerville', Georgia, serif; color: var(--wf-ink); }
+body[data-look='worldfinal'] kbd, body[data-look='worldfinal'] #holding kbd, body[data-look='worldfinal'] #help kbd { font: 700 0.92em 'Libre Baskerville', Georgia, serif; padding: 1px 8px; border: none; border-radius: 6px; background: var(--wf-purple); color: #ffffff; box-shadow: none; }
+body[data-look='worldfinal'] #chat-log { font-size: 16px; text-shadow: none; }
+
+/* ---------- A map's close-up panels: a sheet from the same pad ---------- */
+body[data-look='worldfinal'] .map-panel h2 { font-size: 25px; }
+body[data-look='worldfinal'] #panel-body .paper, body[data-look='worldfinal'] #panel-body .screen-text { padding: 16px 20px; border-radius: 6px; background: #ffffff; color: var(--wf-ink); border: 2px solid var(--wf-line); border-top: 8px solid var(--wf-teal); font: 500 15px/1.5 'Libre Baskerville', Georgia, serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='worldfinal'] #panel-body .screen-text { background: #241a10; color: #ffd9a0; border-color: #241a10; border-top-color: var(--wf-gold); }
+body[data-look='worldfinal'] #panel-body .big { font: 400 32px 'DM Serif Display', Georgia, serif; color: var(--wf-deep); }
+body[data-look='worldfinal'] #panel-body .list button { text-align: left; font: 700 14.5px 'Libre Baskerville', Georgia, serif; }
+body[data-look='worldfinal'] #panel-body .list button small { font: 500 12.5px 'Libre Baskerville', Georgia, serif; color: var(--wf-soft); margin-top: 2px; }
+body[data-look='worldfinal'] button.on, body[data-look='worldfinal'] #panel-body .list button.on { background: var(--wf-teal); color: #ffffff; border-color: #000000; }
+body[data-look='worldfinal'] button.on small, body[data-look='worldfinal'] #panel-body .list button.on small { color: #f1e6cf; }
+body[data-look='worldfinal'] #panel-body .dial { font: 700 24px 'Libre Baskerville', Georgia, serif; color: var(--wf-deep); background: #ffffff; border: 3px solid var(--wf-orange); border-radius: 5px; }
+body[data-look='worldfinal'] #panel-body canvas { border-radius: 5px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='worldfinal'] .end-panel h2 { font-size: 50px; }
+body[data-look='worldfinal'] #end-body { color: var(--wf-ink); font-size: 17px; }
+body[data-look='worldfinal'] #end-body .stat { font: 400 46px 'DM Serif Display', Georgia, serif; color: var(--wf-deep); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='worldfinal'] .char-body { border-radius: 6px; border: 2px solid transparent; background: var(--wf-tint); box-shadow: none; }
+body[data-look='worldfinal'] .char-swatch:hover .char-body { background: var(--wf-mint); }
+body[data-look='worldfinal'] .char-swatch input:checked + .char-body { border-color: var(--wf-orange); background: #ffffff; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='worldfinal'] .char-style { border-radius: 6px; background: #ffffff; border: 2px solid var(--wf-line); box-shadow: none; }
+body[data-look='worldfinal'] .char-name, body[data-look='worldfinal'] .char-slot, body[data-look='worldfinal'] .char-legend, body[data-look='worldfinal'] .char-tagline { font-size: 14.5px; }
+body[data-look='worldfinal'] .char-cycle { margin: 0; padding: 0 6px; font-size: 15px; box-shadow: none; }
+body[data-look='worldfinal'] .vc-self { font: 700 12.5px 'Libre Baskerville', Georgia, serif; background: var(--wf-teal); color: #ffffff; border: none; border-radius: 6px; box-shadow: none; }
+body[data-look='worldfinal'] .vc-buttons button { font-size: 14px; padding: 7px 4px; }
+body[data-look='worldfinal'] #room-label, body[data-look='worldfinal'] #pause-code, body[data-look='worldfinal'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+
+/* ---------- Back by Noon's close-ups ---------- */
+body[data-look='worldfinal'] .bn-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+body[data-look='worldfinal'] .bn-cards button { margin: 0; padding: 7px 7px 6px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 3px; box-shadow: 0 2px 5px rgba(38, 32, 31, 0.22); font-size: 14.5px; }
+body[data-look='worldfinal'] .bn-cards button:hover { border-color: var(--wf-teal); background: #ffffff; transform: rotate(-0.6deg); }
+body[data-look='worldfinal'] .bn-cards canvas { width: 100% !important; border-radius: 0 !important; }
+body[data-look='worldfinal'] .bn-cards figure { margin: 0; padding: 7px 7px 5px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 3px; text-align: center; font: 700 12.5px 'Libre Baskerville', Georgia, serif; }
+body[data-look='worldfinal'] .bn-says p { margin: 0 0 9px; }
+body[data-look='worldfinal'] .bn-says p:last-child { margin: 0; }
+body[data-look='worldfinal'] .bn-town { width: 100%; border-collapse: collapse; font: 600 13px/1.25 'Libre Baskerville', Georgia, serif; }
+body[data-look='worldfinal'] .bn-town :is(th, td) { padding: 5px 7px; border-bottom: 1px solid var(--wf-line); text-align: left; }
+body[data-look='worldfinal'] .bn-town th { color: var(--wf-teal); font-weight: 700; }
+body[data-look='worldfinal'] .bn-town td.gone { color: #6f7a86; font-weight: 500; }
+body[data-look='worldfinal'] .bn-town td.old { opacity: 0.62; }
+body[data-look='worldfinal'] .bn-page { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+body[data-look='worldfinal'] .bn-page canvas { width: 100% !important; max-height: 70vh; object-fit: contain; border-radius: 0 !important; }
+body[data-look='worldfinal'] .bn-page figure { margin: 0; }
+body[data-look='worldfinal'] .bn-page figure canvas { border: 8px solid #ffffff; box-shadow: 0 2px 8px rgba(38, 32, 31, 0.25); }
+body[data-look='worldfinal'] .bn-page figcaption { margin: 10px 0 6px; font: 700 16px/1.4 'Libre Baskerville', Georgia, serif; text-align: center; }
+body[data-look='worldfinal'] .bn-page p { margin: 0; font-size: 15px; line-height: 1.45; text-align: center; }
+body[data-look='worldfinal'] .bn-box { display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 12px 14px; margin: 0 0 10px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 4px; }
+body[data-look='worldfinal'] .bn-box.on { border-color: var(--wf-teal); box-shadow: inset 5px 0 0 var(--wf-teal); }
+body[data-look='worldfinal'] .bn-box > i { width: 26px; height: 26px; border: 2px solid var(--wf-ink); border-radius: 3px; font: 700 20px/22px 'Libre Baskerville', Georgia, serif; text-align: center; color: var(--wf-deep); }
+body[data-look='worldfinal'] .bn-box b { font-size: 17.5px; }
+body[data-look='worldfinal'] .bn-box p { margin: 0; font-size: 15px; line-height: 1.4; }
+body[data-look='worldfinal'] .bn-box .todo { grid-column: 2; font: 700 12.5px/1.4 'Libre Baskerville', Georgia, serif; color: var(--wf-teal); }
+body[data-look='worldfinal'] .bn-box button { grid-column: 2; justify-self: start; margin: 6px 0 0; }
+body[data-look='worldfinal'] .bn-tree canvas { cursor: pointer; }
+/* the looking glass: a brass ring around another year */
+#bn-glass { position: fixed; left: 50%; top: 50%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; border: 16px solid #c9973a; box-shadow: 0 0 0 3px #7a5516, inset 0 0 0 3px #7a5516, inset 0 0 40px rgba(20, 30, 40, 0.45), 0 8px 26px rgba(20, 30, 40, 0.5); pointer-events: none; z-index: 3; }
+#bn-glass span { position: absolute; left: 50%; bottom: -21px; transform: translate(-50%, 50%); padding: 3px 18px; background: #fbf3e0; border: 3px solid #7a5516; border-radius: 20px; font: 700 18px 'Libre Baskerville', Georgia, serif; color: #22354a; white-space: nowrap; }
+@media (max-width: 760px) { body[data-look='worldfinal'] .bn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } body[data-look='worldfinal'] .bn-town { font-size: 13px; } }
+
+/* The last card has the most to say: a wider one, so every button fits on a short screen */
+body[data-look='worldfinal'] .end-panel { width: min(560px, 94vw); gap: 8px; }
+body[data-look='worldfinal'] #end-title { font-size: 44px; line-height: 1; }
+body[data-look='worldfinal'] #end-body { font-size: 16px; line-height: 1.3; gap: 4px; }
+body[data-look='worldfinal'] #end-body .stat { font-size: 36px; margin: 0; }
+
+/* The boards in this map's panels */
+body[data-look='worldfinal'] .chessboard { display: grid; width: min(64vh, 560px, 100%); aspect-ratio: 1; margin: 4px auto; border: 3px solid var(--wf-ink); user-select: none; }
+body[data-look='worldfinal'] .chessboard button { all: unset; box-sizing: border-box; position: relative; display: block; min-width: 0; min-height: 0; cursor: pointer; background: #ecd9b4; }
+body[data-look='worldfinal'] .chessboard button.dark { background: #a8754c; }
+body[data-look='worldfinal'] .chessboard button:focus-visible { outline: 3px solid var(--wf-red); outline-offset: -3px; }
+body[data-look='worldfinal'] .chessboard button.from { background: #e2bd55; }
+body[data-look='worldfinal'] .chessboard button.last { box-shadow: inset 0 0 0 4px rgba(226, 189, 85, 0.95); }
+body[data-look='worldfinal'] .chessboard button.can::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: rgba(38, 32, 31, 0.42); }
+body[data-look='worldfinal'] .chessboard button.can.full::after { inset: 5%; background: none; border: 5px solid rgba(163, 32, 47, 0.75); }
+body[data-look='worldfinal'] .chessboard .coord { position: absolute; left: 4px; top: 2px; font: 700 11px/1 'Libre Baskerville', serif; color: rgba(38, 32, 31, 0.72); pointer-events: none; }
+body[data-look='worldfinal'] .chessboard img { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; }
+body[data-look='worldfinal'] .boardside { display: flex; gap: 22px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+body[data-look='worldfinal'] .boardside > div:last-child { flex: 1 1 220px; min-width: 200px; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 15.5px; }
