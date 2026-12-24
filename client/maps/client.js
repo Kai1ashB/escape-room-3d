@@ -16,6 +16,7 @@
 //   update(dt, state)        every frame
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
+//   seat()                    { feet, eye, low } while you sit or hide in something: you go where it goes and only look around (low: others see you crouch)
 //   floatAt([x, y, z] feet)   true where there's no gravity: you swim where you look (movement-browser.js)
 //   groundAt(x, z)            the height of rolling ground, where a map has hills (movement.js)
 //   heldBy(s, id, inView)    the model of what that player's carrying, or null: it's drawn in their hands (held-view.js).
@@ -25,7 +26,7 @@
 //   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon', 'rookie', 'postcard', 'worldfinal' or 'homeroom'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
-//        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
+//        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet), turn(by) }
 import { sanitizeMap, mapById } from './index.js';
 
 const LOADERS = {

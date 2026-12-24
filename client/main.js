@@ -886,6 +886,7 @@ const mapContext = {
   hostNow: () => hostNow(),
   isCrouching: () => isCrouching(),
   teleport: (feet) => teleport(feet),
+  turn: (by) => { controls.yaw += by; }, // turns your view along (a car that takes a corner)
   shift: (by) => shift(by, camera),
   launch: (vy) => launch(vy),
   velocity: () => velocity(),

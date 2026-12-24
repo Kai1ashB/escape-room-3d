@@ -4,7 +4,8 @@
 //
 // Keys: WASD/arrows move · Shift (hold) sprint · Space jump · C (hold) crouch.
 // Where a map has no gravity (map.floatAt), W goes where you look, Space up and C down.
-// Where a map has hills (map.groundAt), you walk on them.
+// Where a map has hills (map.groundAt), you walk on them. Where it has something to sit or hide in
+// (map.seat), you go where that goes.
 //
 // Browser shortcuts the game guards against while you're in a room:
 // - Ctrl isn't a game key, because Ctrl+W (close tab), Ctrl+T, Ctrl+N and Ctrl+Q can't be
@@ -18,7 +19,7 @@
 // - Closing or reloading the tab asks for confirmation.
 import * as THREE from 'three';
 import { on, emit } from './events.js';
-import { createBody, stepBody, nudge, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
+import { MOVE, createBody, stepBody, nudge, requestJump, eyeHeight, STAND_EYE, CROUCH_EYE } from './movement.js';
 import { setCeilingRoot, ceilingAbove } from './ceiling.js';
 import './movement.css';
 
@@ -179,7 +180,15 @@ addEventListener('popstate', () => {
 
 // ---------- Every frame ----------
 on('tick', ({ dt, camera: cam, others, keys }) => {
-  if (body && keys) {
+  const seat = body && keys ? map?.seat?.() : null;
+  if (seat) {
+    // Sitting in something, or hiding in it (map.seat): you stay where it is, and only look around
+    body.pos.splice(0, 3, ...seat.feet); body.vel.fill(0);
+    body.grounded = true; body.jumpBuffer = 0; body.sprinting = false;
+    body.crouched = Boolean(seat.low); body.height = seat.low ? MOVE.crouchHeight : MOVE.standHeight;
+    cam.position.set(...seat.eye);
+    if (cam.fov !== baseFov) { cam.fov = baseFov; cam.updateProjectionMatrix(); }
+  } else if (body && keys) {
     const has = (...codes) => codes.some((c) => keys.has(c));
     const f = (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0);
     const r = (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0);

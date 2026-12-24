@@ -66,7 +66,7 @@ export function leon(K) {
     receiver.visible = phone; mug.visible = coffee; cookie.visible = treat; flash.visible = !done && !coffee; lens.visible = flash.visible;
     if (now.wave > 0) { now.wave -= dt; set(0, 2.5, 0.35, 0.5 + Math.sin(t * 9) * 0.35, dt); } else if (done) set(0, how.seated ? 0.55 : s * 0.42 * w, how.seated ? 0.1 : 0.2, how.seated ? 0.9 : 0.25, dt); else if (coffee) set(0, 0, 0.16, 0.3, dt); else set(0, 0.42 + Math.sin(t * 1.1) * 0.05, 0.14, 1.0, dt); // the flashlight, held out in front
     if (phone) set(1, 0.95, 0.55, 2.25, dt); else if (coffee) { const q = Math.max(0, Math.sin(t * 1.3)); set(1, 0.5 + q * 0.75, 0.2, 1.35 + q * 0.65, dt); } else if (treat) set(1, 1.15, 0.06, 0.55, dt); else if (how.seated) set(1, 0.55, 0.1, 0.9, dt); else set(1, -s * 0.5 * w, 0.17, 0.22 + 0.2 * w, dt);
-    flash.rotation.x = arms[0].rotation.x + arms[0].low.rotation.x === 0 ? 0 : -(arms[0].rotation.x + arms[0].low.rotation.x) + 0.16; // it points ahead, and a little down
+    flash.rotation.x = 0.16 - arms[0].rotation.x - arms[0].low.rotation.x; // it points ahead, and a little down
     gown.visible = cap.visible = Boolean(how.dressed); for (const o of sleeves) o.visible = Boolean(how.dressed); patch.visible = !how.dressed;
     pool.visible = !done && !how.off && !coffee; if (pool.visible) lit(now.x, now.z, now.a, how.power ?? 0.3);
     const left = L.said - performance.now(); bubble.visible = left > 0; bubble.material.opacity = Math.min(1, left / 300); L.whistle = Math.max(0, L.whistle - dt);
@@ -79,7 +79,7 @@ export function leon(K) {
 // ---------- The senior class ----------
 // seats: [[x, y, z]] where each of them stands; they look toward -z. place(mode, k, t): mode 'crouch' or 'stand', k: how far they've got up
 export function crowd(K, seats) {
-  const n = seats.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
+  const n = seats.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
   const inst = (geo, mat = new THREE.MeshStandardMaterial({ roughness: 0.9 }), many = n) => { const o = new THREE.InstancedMesh(geo, mat, many); o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; o.visible = false; K.add(o); K.keep(o); K.deaf(o); return o; };
   const gown = inst(V([[0.27, 0], [0.25, 0.25], [0.235, 0.6], [0.23, 0.82], [0.2, 0.96], [0.1, 1.05], [0.06, 1.06]], 14)), head = inst(new THREE.SphereGeometry(0.15, 14, 11)), hair = inst(new THREE.SphereGeometry(0.162, 14, 9, 0, Math.PI * 2, 0, 1.5)), arm = inst(new THREE.CapsuleGeometry(0.055, 0.34, 3, 8), undefined, n * 2);
   const hatGeo = (() => { const o = K.painted([[new THREE.CylinderGeometry(0.135, 0.14, 0.08, 16), C.green, [0, 0, 0]], [new THREE.BoxGeometry(0.36, 0.014, 0.36), C.green, [0, 0.045, 0]], [new THREE.BoxGeometry(0.17, 0.005, 0.005), '#f2b632', [0.085, 0.055, 0]], [new THREE.CylinderGeometry(0.005, 0.011, 0.08, 6), '#f2b632', [0.17, 0.015, 0]]]); return o; })(), hat = inst(hatGeo.geometry, hatGeo.material);
@@ -100,5 +100,5 @@ export function crowd(K, seats) {
     });
     for (const o of all) { o.instanceMatrix.needsUpdate = true; }
   };
-  void up; return { place, show: (on) => { for (const o of all) o.visible = on; } };
+  return { place, show: (on) => { for (const o of all) o.visible = on; } };
 }

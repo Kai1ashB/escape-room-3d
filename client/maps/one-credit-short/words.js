@@ -221,6 +221,9 @@ export const PICTURES = [
   ['2003', 'You learned my name on the first day.'], ['2009', 'I teach here now. You still say good morning first.'], ['2012', "Don't fold the chairs yet."],
 ];
 
+// What he says to each of them, before he shuts the door
+export const LAST_SHUTS = ['Twice. And once in the soup.', 'It was only the one umbrella.', 'A dentist. Well, look at that.', "I wasn't busy.", 'It was a good spoon.', '…A very good dog.', 'It was on your lunch box.', 'Well. One of us had to.', "Don't fold the… hm."];
+
 // ----- The end card -----
 export const SUPERLATIVES = {
   cookies: 'Most Likely to Get Caught', phone: 'Best Telephone Voice', hides: 'Most Likely to Live in a Locker', runs: 'Most Likely to Run in the Halls', pass: 'Best Dressed (Antler)', flips: 'Best Hands With a Spatula',

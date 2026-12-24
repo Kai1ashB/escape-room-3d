@@ -6,7 +6,7 @@ import { builder } from '../build-kit.js';
 import * as S from './school.js';
 import * as X from './textures.js';
 import { furnish } from './rooms.js';
-import { outside } from './outside.js';
+import { outside, CHAIRS } from './outside.js';
 import { crowd, leon } from './people.js';
 
 const H = Math.PI / 2, { C } = X, { CEIL, ROOMS } = S;
@@ -178,7 +178,7 @@ export function buildWorld() {
     for (const [a, b] of [[0.38, 0.4], [1.5, 1.52]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.4, b - a, 0.33), inside); o.position.set(0, (a + b) / 2, -0.19); deaf(o); g.add(o); }
     const books = painted(['#b8322a', '#2f5f9e', '#f0bb3c', '#7a4aa0', '#1f5c46'].slice(0, 3 + (i % 3)).map((c, j) => [new THREE.BoxGeometry(0.045, 0.22 + ((i + j) % 3) * 0.03, 0.18), c, [-0.14 + j * 0.055, 0.51 + ((i + j) % 3) * 0.015, -0.2]])); deaf(books); g.add(books);
     const face = pic(0.3, 0.42, (c, w, h, d) => { c.fillStyle = '#3a4148'; c.fillRect(0, 0, w, h); if (d?.k !== undefined) X.picture(d.k)(c, w, h); }, [0, 1.17, -0.345], [0, 0, 0], 384, g), d = swingDoor(g, 0.42, 1.84, 0.1, X.lockerDoor({ color, n: 400 + i, dot: true }), color === C.locker ? green : yellow);
-    const o = m.loose[i] = { g, hinge: d.hinge, face, k: 0, at: [l.x, l.z] }; o.hit = hit([-0.21, 0.1, -0.06], [0.21, 1.94, 0.05], 'loose', { n: i }, g); o.leaf = solidAt(g, [-0.225, 0.1, 0.02], [-0.185, 1.94, 0.42], false); o.leaf.userData.collider = o.leaf.visible = false; m.keepers = (m.keepers ?? []).concat(d.hinge);
+    const o = m.loose[i] = { g, hinge: d.hinge, face, k: 0, at: [l.x, l.z] }; o.hit = hit([-0.21, 0.1, -0.06], [0.21, 1.94, 0.05], 'loose', { n: i }, g); o.leaf = solidAt(g, [-0.225, 0.1, 0.02], [-0.185, 1.94, 0.42], false); o.leaf.userData.collider = o.leaf.visible = false;
     solidAt(g, [-0.21, 0.1, -0.05], [0.21, 1.94, 0], false);
   });
   S.HIDES.forEach((l, i) => {
@@ -245,7 +245,7 @@ export function buildWorld() {
 
   const Q = { ...K, K, m, root, T, SKIN, blob, edge, wb, span, wall, frameAt, frameXYZ, solidAt, lights, clock, poster, cork, note, capModel, surf, plain, mats: { steel, brass, white, dark, green, yellow, trimG, oak, oakDark, stone, red, glass, brick, lamp, lampOff, inside, terr } };
   furnish(Q); outside(Q);
-  m.leon = leon(K); m.crowd = crowd(K);
+  m.leon = leon(K); m.crowd = crowd(K, CHAIRS.map(([x, z]) => [x, 0, z + 0.47]));
   { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', soft.p, 3], ['normal', soft.n, 3], ['uv', soft.u, 2], ['color', soft.c, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); const o = new THREE.Mesh(g, SOFT); o.renderOrder = 1; deaf(o); K.keep(o); root.add(o); }
   K.finish(m);
   return { root, interactables, m, bounds: [], SKY, K };
