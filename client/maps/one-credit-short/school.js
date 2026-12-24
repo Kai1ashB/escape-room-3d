@@ -5,7 +5,7 @@
 //   | quad | gard |
 //   A ---- B ---- C      z = 10
 // x = -18     0     18
-export const HALF = 2, CEIL = 3.2; // a hall is 4 m wide
+export const HALF = 2, CEIL = 3.2, WALL = 0.4; // a hall is 4 m wide, and a wall between it and a room as thick as a locker is deep
 export const CORNER = { A: [-18, 10], B: [0, 10], C: [18, 10], D: [18, -10], E: [0, -10], F: [-18, -10] };
 export const HALLS = [[-20, 20, 8, 12], [-20, 20, -12, -8], [-20, -16, -12, 12], [-2, 2, -12, 12], [16, 20, -12, 12]]; // x0, x1, z0, z1
 
@@ -37,7 +37,7 @@ export const hallAt = (k) => { const [x, z] = ROOMS[k].door; return ROOMS[k].alo
 // The telephone on the wall just inside, and where you stand to use it (a: the way you face, 0 is south)
 export function phoneAt(k) {
   const r = ROOMS[k], [x, z] = r.door, [ox, oz] = outward(k), s = 1.55 * (r.side ?? 1);
-  const wall = r.along === 'x' ? [x + s, z - oz * 0.12] : [x - ox * 0.12, z + s];
+  const wall = r.along === 'x' ? [x + s, z - oz * WALL] : [x - ox * WALL, z + s];
   return { wall, stand: [wall[0] - ox * 0.75, wall[1] - oz * 0.75], a: Math.atan2(ox, oz) };
 }
 export const inBox = (x, z, r, by = 0) => x > r.x0 - by && x < r.x1 + by && z > r.z0 - by && z < r.z1 + by;
