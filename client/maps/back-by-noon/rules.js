@@ -17,8 +17,8 @@
 //   known    per year, the version of history somebody last saw there; facts, habits: what people told you
 //   jam      per job: nobody can guess again until then
 import {
-  shuffleGame, SPAWN, eraOf, local, LOTS, ARCHES, SPOTS, PUMP, WAGON, WHEEL, DOT, PIP, PEAR, COUNTER, PLACES, KEEPER, ROPE, PHOTOS, DOOR, CAST, TREE, WAYS, STROKES, STROKE_MS, FADE,
-  history, waysOf, openWay, shopPoint, keepsakes, allKept, keepWays, pears, tipKeys, SNIPS, canReach, perchAt, twigAt, castOf, pullers, isEdge, isTower, beside, cellMid, pathOK, census, SHOP,
+  shuffleGame, SPAWN, SIGNPOST, eraOf, local, ARCHES, SPOTS, PUMP, WAGON, WHEEL, DOT, PIP, PEAR, COUNTER, PLACES, KEEPER, ROPE, PHOTOS, DOOR, CAST, TREE, WAYS, STROKES, STROKE_MS, FADE,
+  history, waysOf, openWay, shopPoint, keepsakes, allKept, keepWays, pears, tipKeys, SNIPS, canReach, perchAt, twigAt, castOf, pullers, isEdge, isTower, beside, cellMid, pathOK, census, SHOP, CELL,
 } from './data.js';
 import { HINTS, NOTES } from './words.js';
 
@@ -116,7 +116,7 @@ function doAct(room, id, action, payload, now) {
   if (action === 'tick') return fail('tick');
   if (!me) return fail('bad');
   const e = eraOf(me.position[0]), here = local(me.position), at = [here[0], here[2]], held = p.hold[id];
-  const near = (spot, r = 2.9) => gap(at, spot) < r;
+  const near = (spot, r = 3.3) => gap(at, spot) < r;
   const jammed = (k) => (now < (p.jam[k] ?? 0) ? fail('jammed', { wait: Math.ceil((p.jam[k] - now) / 1000) }) : null);
   const wrong = (k, reason, extra) => { const n = (p.wrongs[k] = (p.wrongs[k] ?? 0) + 1); p.jam[k] = now + JAM_MS * Math.min(3, n); return { ok: false, reason, changed: true, wait: (JAM_MS * Math.min(3, n)) / 1000, ...extra }; };
   const finish = (k, extra) => { p.done[k] = true; p.when[k] = now; return { ok: true, ...extra }; };
@@ -130,7 +130,7 @@ function doAct(room, id, action, payload, now) {
       if (a < 0 || c < 0) return fail('bad');
       if (e !== 3) return fail('wrong-year');
       if (p.done.arch[a]) return fail('already-done');
-      if (!near(ARCHES[a].at, 3.4)) return fail('too-far');
+      if (!near(ARCHES[a].at, 5.2)) return fail('too-far');
       const no = jammed('card'); if (no) return no;
       if (g.cards.right[ARCHES[a].to[3]] !== c) return wrong('card', 'wrong-card', { a });
       p.done.arch[a] = true; p.when[`arch${a}`] = now;
@@ -143,7 +143,7 @@ function doAct(room, id, action, payload, now) {
       if (i < 0) return fail('bad');
       const y = year(0); if (y) return y;
       if (p.done.key) return fail('already-done');
-      if (!near(SPOTS[i], 2.6)) return fail('too-far');
+      if (!near(SPOTS[i], 3.3)) return fail('too-far');
       if (p.dug.includes(i)) return fail('dug');
       const no = jammed('dig'); if (no) return no;
       p.dug = [...p.dug, i];
@@ -154,7 +154,7 @@ function doAct(room, id, action, payload, now) {
     case 'wagon': {
       const y = year(0); if (y) return y;
       if (p.done.wagon) return fail('already-done');
-      if (!near(WAGON, 4)) return fail('too-far');
+      if (!near(WAGON, 4.9)) return fail('too-far');
       if (!p.done.key) return fail('locked');
       return finish('wagon');
     }
@@ -166,7 +166,7 @@ function doAct(room, id, action, payload, now) {
       const y = year(0); if (y) return y;
       if (!p.done.wagon) return fail('nailed');
       if (p.done.proof) return fail('signed');
-      if (!near([LOTS[k].x, LOTS[k].z], 4.6)) return fail('too-far');
+      if (!near(shopPoint(k, ...SIGNPOST), 3.5)) return fail('too-far');
       if (settling(p, now) && p.wave.e === 0) return fail('settling', { wait: Math.ceil((p.wave.at + SETTLE_MS - now) / 1000) });
       if (held && held.k !== 'sign') return fail('hands-full');
       const was = p.lots[k];
@@ -179,7 +179,6 @@ function doAct(room, id, action, payload, now) {
     // ----- 1907: the keeper's path -----
     case 'wheel': {
       const y = year(0); if (y) return y;
-      if (held?.k === 'wheel') { delete p.hold[id]; p.wheel = [Math.max(-15, Math.min(15, at[0])), Math.max(-15, Math.min(15, at[1]))]; const wiped = p.roll.length > 0; p.roll = []; return { ok: true, down: true, wiped }; }
       if (held) return fail('hands-full');
       if (!p.done.wagon) return fail('locked');
       if (p.noon.phase !== 'wait') return fail('signed');
@@ -187,6 +186,13 @@ function doAct(room, id, action, payload, now) {
       if (!near(p.wheel)) return fail('too-far');
       p.hold[id] = { k: 'wheel' }; p.roll = [];
       return { ok: true };
+    }
+    // whatever you're carrying: the wheel stays where you stand, a sign goes back up, a keepsake back on the counter
+    case 'drop': {
+      if (!held) return fail('empty');
+      if (held.k === 'wheel') { delete p.hold[id]; p.wheel = [Math.max(-15, Math.min(15, at[0])), Math.max(-15, Math.min(15, at[1]))]; const wiped = p.roll.length > 0; p.roll = []; return { ok: true, k: 'wheel', wiped }; }
+      putBack(p, id); rewrite(p, now);
+      return { ok: true, k: held.k };
     }
     case 'roll': {
       const c = whole(payload.c, 81);
@@ -197,6 +203,8 @@ function doAct(room, id, action, payload, now) {
       if (c === last) return fail('same');
       if (!roll.length) { if (!isEdge(c)) return fail('from-edge'); p.roll = [c]; return { ok: true, c }; }
       if (c === roll.at(-2)) { p.roll = roll.slice(0, -1); return { ok: true, c, back: true }; }
+      // walked off the green and came back somewhere else: that's a new start
+      if (isEdge(c) && !roll.includes(c) && gap(cellMid(c), cellMid(last)) > CELL * 1.6) { p.roll = [c]; return { ok: true, c, fresh: true }; }
       if (!beside(c, last) || roll.includes(c)) return fail('gap');
       if (roll.length >= g.green.chalk) return fail('no-chalk');
       p.roll = [...roll, c];
@@ -246,7 +254,7 @@ function doAct(room, id, action, payload, now) {
       const place = whole(payload.place, PLACES.length);
       if (place < 0) return fail('bad');
       if (held?.k !== 'keep' || held.y !== e || ways.four < 0) return fail('empty');
-      if (!near(shopPoint(ways.four, ...PLACES[place].at), 3)) return fail('too-far');
+      if (!near(shopPoint(ways.four, ...PLACES[place].at), 3.4)) return fail('too-far');
       if (kept(p)[e].some((q, j) => j < e && q === place)) return fail('full');
       delete p.hold[id];
       p.keeps = p.keeps.map((q, i) => (i === e ? place : q));
@@ -260,7 +268,7 @@ function doAct(room, id, action, payload, now) {
       if (c < 0 || e > 2) return fail('bad');
       if (!p.done.wagon) return fail('locked');
       if (p.done.proof) return fail('signed');
-      if (!near(PEAR, 5)) return fail('too-far');
+      if (!near(PEAR, 6.5)) return fail('too-far');
       if (!pearAlive(p, e)) return fail('stump');
       const tips = tipKeys(pears(p.cuts)[e]), cuts = p.cuts[e].filter((k) => tips.includes(k));
       if (!tips.includes(c)) return fail('bad');
@@ -277,7 +285,7 @@ function doAct(room, id, action, payload, now) {
       if (!openWay(ways, 'pear')) return fail('stump');
       if (held) return fail('hands-full');
       const from = p.perch[id] ?? null, cells = pears(p.cuts)[3].cells;
-      if (from === null && !near(PEAR, 5)) return fail('too-far');
+      if (from === null && !near(PEAR, 6.5)) return fail('too-far');
       if (from === c || !canReach(cells, from, c)) return fail('out-of-reach');
       p.perch[id] = c;
       return { ok: true, c, at: perchAt(c) };
@@ -311,7 +319,7 @@ function doAct(room, id, action, payload, now) {
       return { ok: true, way };
     }
     case 'rope-start': {
-      if (gap(at, ROPE) > 2.3) return fail('too-far');
+      if (gap(at, ROPE) > 3) return fail('too-far');
       if (p.noon.phase === 'strike') return fail('striking');
       if (held) return fail('hands-full');
       p.pull[id] = { e, at: now };
@@ -388,7 +396,7 @@ function settle(room, now) {
     if (p.hold[id] && heldYear(p.hold[id]) !== e) { putBack(p, id); rewrite(p, now); tell(p, 'stayed', id); changed = true; }
     if (p.known[e] !== p.version && (e > 0 || p.done.arch.some(Boolean))) { p.known[e] = p.version; changed = true; }
     if (p.perch[id] !== undefined) { const [x, y, z] = perchAt(p.perch[id]); if (e !== 3 || Math.abs(at[0] - x) > 0.9 || at[1] - 1.6 < y - 0.7 || Math.abs(at[2] - z) > 0.9) { delete p.perch[id]; changed = true; } }
-    if (p.pull[id] && (p.pull[id].e !== e || gap([at[0], at[2]], ROPE) > 2.6)) { delete p.pull[id]; changed = true; }
+    if (p.pull[id] && (p.pull[id].e !== e || gap([at[0], at[2]], ROPE) > 3.3)) { delete p.pull[id]; changed = true; }
   }
   // the pear holds everybody
   if (!p.champ && openWay(past(p).ways, 'pear')) {

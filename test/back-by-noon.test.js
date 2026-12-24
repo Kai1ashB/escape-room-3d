@@ -21,12 +21,12 @@ function game(n = 3, seed = 7) {
     hang(want, id = 'p0') {
       for (let k = 0; k < 8; k++) {
         if (G.p.lots[k] === want[k]) continue;
-        const from = G.p.lots.findIndex((t, j) => j > k && t === want[k] && t !== want[j]), src = from < 0 ? G.p.lots.findIndex((t, j) => j > k && t === want[k]) : from, go = (j) => G.at(id, 0, [D.LOTS[j].x * 0.85, D.LOTS[j].z * 0.85]);
+        const from = G.p.lots.findIndex((t, j) => j > k && t === want[k] && t !== want[j]), src = from < 0 ? G.p.lots.findIndex((t, j) => j > k && t === want[k]) : from, go = (j) => G.at(id, 0, D.shopPoint(j, ...D.SIGNPOST));
         go(src); ok(G.do(id, 'sign', { k: src })); go(k); ok(G.do(id, 'sign', { k })); go(src); ok(G.do(id, 'sign', { k: src })); G.tick(SETTLE_MS);
       }
       assert.deepEqual(G.p.town, want);
     },
-    pave(way = G.g.green.way, id = 'p0') { G.at(id, 0, G.p.wheel); ok(G.do(id, 'wheel')); let r; for (const c of way) { G.at(id, 0, D.cellMid(c)); r = G.do(id, 'roll', { c }); } ok(G.do(id, 'wheel')); return r; },
+    pave(way = G.g.green.way, id = 'p0') { G.at(id, 0, G.p.wheel); ok(G.do(id, 'wheel')); let r; for (const c of way) { G.at(id, 0, D.cellMid(c)); r = G.do(id, 'roll', { c }); } ok(G.do(id, 'drop')); return r; },
     pose(id, e) { onEmote(room, id, e, now); },
   };
   for (const id of G.ids) G.join(id);
@@ -83,7 +83,7 @@ test('the postcards light the arches, and guessing costs time', () => {
 
 test('Pip only tells when Pip is old enough, and the key can only be dug up in 1907', () => {
   const G = game(3); G.lights(); const { spot } = G.g.key;
-  G.at('p0', 0, [0, 16]); no(G.do('p0', 'wagon'), 'locked'); G.at('p0', 0, [D.LOTS[0].x, -14]); no(G.do('p0', 'sign', { k: 0 }), 'nailed');
+  G.at('p0', 0, [0, 16]); no(G.do('p0', 'wagon'), 'locked'); G.at('p0', 0, D.shopPoint(0, ...D.SIGNPOST)); no(G.do('p0', 'sign', { k: 0 }), 'nailed');
   for (const e of [1, 2, 3]) { G.at('p1', e, D.PIP[e]); ok(G.do('p1', 'ask')); assert.ok(G.p.heard[`key${e}`]); }
   G.at('p0', 2, D.SPOTS[spot]); no(G.do('p0', 'dig', { i: spot }), 'wrong-year');
   const bad = (spot + 1) % 12; G.at('p0', 0, D.SPOTS[bad]); no(G.do('p0', 'dig', { i: bad }), 'wrong-spot'); no(G.do('p0', 'dig', { i: bad }), 'dug'); G.at('p0', 0, D.SPOTS[spot]); no(G.do('p0', 'dig', { i: spot }), 'jammed'); G.tick(JAM_MS);
@@ -92,16 +92,16 @@ test('Pip only tells when Pip is old enough, and the key can only be dug up in 1
 
 test('signs: history only follows when all eight hang, things stay in their own year, and people tell you why', () => {
   const G = game(3); G.lights(); G.key(); const was = [...G.p.town], n = G.p.clock;
-  G.at('p0', 0, [-8, -14]); ok(G.do('p0', 'sign', { k: 0 })); assert.equal(G.p.lots[0], null); assert.deepEqual(G.p.town, was);
-  G.at('p0', 1, [-8, -14]); G.tick(100); assert.deepEqual(G.p.lots, was, 'back on its hook'); assert.equal(G.p.hold.p0, undefined); assert.equal(G.p.news.k, 'stayed'); assert.equal(G.p.clock, n);
+  G.at('p0', 0, D.shopPoint(0, ...D.SIGNPOST)); ok(G.do('p0', 'sign', { k: 0 })); assert.equal(G.p.lots[0], null); assert.deepEqual(G.p.town, was);
+  G.at('p0', 1, D.shopPoint(0, ...D.SIGNPOST)); G.tick(100); assert.deepEqual(G.p.lots, was, 'back on its hook'); assert.equal(G.p.hold.p0, undefined); assert.equal(G.p.news.k, 'stayed'); assert.equal(G.p.clock, n);
   // two people swap two
   const j = range(8).find((k) => k > 0 && was[k] !== was[0]);
-  G.at('p0', 0, [-8, -14]); ok(G.do('p0', 'sign', { k: 0 })); G.at('p1', 0, [D.LOTS[j].x * 0.85, D.LOTS[j].z * 0.85]); ok(G.do('p1', 'sign', { k: j }));
-  G.at('p0', 0, [D.LOTS[j].x * 0.85, D.LOTS[j].z * 0.85]); ok(G.do('p0', 'sign', { k: j })); assert.deepEqual(G.p.town, was); G.at('p1', 0, [-8, -14]); assert.equal(ok(G.do('p1', 'sign', { k: 0 })).history, true); assert.equal(G.p.town[0], was[j]); assert.equal(G.p.clock, n + 1);
-  no(G.do('p1', 'sign', { k: 0 }), 'settling'); G.tick(SETTLE_MS); ok(G.do('p1', 'sign', { k: 0 })); ok(G.do('p1', 'sign', { k: 0 })); assert.equal(G.p.clock, n + 1, 'back on the same hook: nothing happened');
+  G.at('p0', 0, D.shopPoint(0, ...D.SIGNPOST)); ok(G.do('p0', 'sign', { k: 0 })); G.at('p1', 0, D.shopPoint(j, ...D.SIGNPOST)); ok(G.do('p1', 'sign', { k: j }));
+  G.at('p0', 0, D.shopPoint(j, ...D.SIGNPOST)); ok(G.do('p0', 'sign', { k: j })); assert.deepEqual(G.p.town, was); G.at('p1', 0, D.shopPoint(0, ...D.SIGNPOST)); assert.equal(ok(G.do('p1', 'sign', { k: 0 })).history, true); assert.equal(G.p.town[0], was[j]); assert.equal(G.p.clock, n + 1);
+  no(G.do('p1', 'sign', { k: 0 }), 'settling'); G.tick(SETTLE_MS); ok(G.do('p1', 'sign', { k: 0 })); ok(G.do('p1', 'sign', { k: 0 })); assert.equal(G.p.clock, n + 1, 'back on the same hook: nothing happened'); ok(G.do('p1', 'sign', { k: 0 })); { const lots = [...G.p.town]; ok(G.do('p1', 'drop')); assert.deepEqual(G.p.lots, lots); assert.equal(G.p.clock, n + 1); no(G.do('p1', 'drop'), 'empty'); }
   const h = D.history(G.p.town, G.g.town.rules); for (const e of [1, 2, 3]) { G.at('p2', e, D.PIP[e]); ok(G.do('p2', 'ask')); for (const w of h.why[e]) if (w) assert.ok(G.p.facts[w[0] === 'lonely' ? 'lonely' : w[0] + w[1]]); }
   // leaving with a sign in your hands
-  G.at('p1', 0, [-8, -14]); ok(G.do('p1', 'sign', { k: 0 })); onLeave(G.room, 'p1'); G.room.players.delete('p1'); assert.ok(!G.p.lots.includes(null));
+  G.at('p1', 0, D.shopPoint(0, ...D.SIGNPOST)); ok(G.do('p1', 'sign', { k: 0 })); onLeave(G.room, 'p1'); G.room.players.delete('p1'); assert.ok(!G.p.lots.includes(null));
 });
 
 test('forty years: feuds first, then loneliness, then admiration', () => {
@@ -114,8 +114,9 @@ test('forty years: feuds first, then loneliness, then admiration', () => {
 test('the keeper\'s path: chalk, corners, and what three later years put in the way', () => {
   const G = game(3); G.at('p0', 0, D.WHEEL); no(G.do('p0', 'wheel'), 'locked'); G.lights(); G.key(); const { way, chalk } = G.g.green;
   G.at('p0', 0, D.WHEEL); ok(G.do('p0', 'wheel')); G.at('p0', 0, D.cellMid(40 + 9 * 3)); no(G.do('p0', 'roll', { c: 40 + 27 }), 'from-edge');
+  { const far = [0, 8, 72, 80].filter((c) => !G.g.green.way.includes(c) && Math.hypot(...D.cellMid(c).map((v, i) => v - D.cellMid(G.g.green.way[0])[i])) > 4); for (const c of far.slice(0, 2)) { G.at('p0', 0, D.cellMid(c)); ok(G.do('p0', 'roll', { c })); assert.deepEqual(G.p.roll, [c]); } } // off the green and back on somewhere else: a new start
   G.at('p0', 0, D.cellMid(way[0])); ok(G.do('p0', 'roll', { c: way[0] })); G.at('p0', 0, D.cellMid(way[1])); ok(G.do('p0', 'roll', { c: way[1] })); G.at('p0', 0, D.cellMid(way[0])); assert.ok(ok(G.do('p0', 'roll', { c: way[0] })).back); assert.equal(G.p.roll.length, 1);
-  assert.ok(ok(G.do('p0', 'wheel')).wiped); assert.equal(G.p.roll.length, 0);
+  assert.ok(ok(G.do('p0', 'drop')).wiped); assert.equal(G.p.roll.length, 0);
   // the short way in from the south is blocked in some year or other
   const direct = G.pave([76, 67, 58]); assert.ok(direct.laid); assert.ok(direct.open.includes(false)); assert.ok(!G.p.done.path);
   const r = G.pave(); assert.deepEqual(r.open, [true, true, true]); assert.ok(G.p.done.path); assert.equal(G.p.path.length, chalk);
@@ -132,9 +133,10 @@ test('The Four Lives: three keepsakes go the long way', () => {
     assert.ok(ready(G.p, 'four')); assert.ok(kept(G.p)[3].every((q) => q >= 0));
     // taking one away again, and it stays in its year
     G.at('p0', 0, D.shopPoint(L, 0, -2)); ok(G.do('p0', 'keepsake')); assert.ok(!ready(G.p, 'four')); G.at('p0', 1, D.shopPoint(L, 0, -2)); G.tick(100); assert.equal(G.p.keeps[0], null); assert.equal(G.p.hold.p0, undefined);
+    G.at('p0', 0, D.shopPoint(L, 0, -2)); ok(G.do('p0', 'keepsake')); ok(G.do('p0', 'drop')); assert.equal(G.p.keeps[0], null);
     G.at('p0', 0, D.shopPoint(L, 0, -2)); ok(G.do('p0', 'keepsake')); G.at('p0', 0, D.shopPoint(L, ...D.PLACES[w[0]].at)); ok(G.do('p0', 'hide', { place: w[0] }));
     G.at('p2', 3, D.DOT); no(G.do('p2', 'form', { way: 'pear' }), 'not-yet'); ok(G.do('p2', 'form', { way: 'four' })); assert.equal(G.p.route, 'four'); assert.equal(G.p.noon.phase, 'wait', 'nobody can get to the bell yet');
-    G.at('p0', 0, [-8, -14]); no(G.do('p0', 'sign', { k: 0 }), 'signed'); G.pave(); assert.equal(G.p.noon.phase, 'ring');
+    G.at('p0', 0, D.shopPoint(0, ...D.SIGNPOST)); no(G.do('p0', 'sign', { k: 0 }), 'signed'); G.pave(); assert.equal(G.p.noon.phase, 'ring');
   }
 });
 

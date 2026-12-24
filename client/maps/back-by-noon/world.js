@@ -90,7 +90,7 @@ export function buildWorld() {
       const s = y.kit.shops[k], num = deaf(mesh(new THREE.CircleGeometry(0.17, 28), M('#ffffff', { map: b.tex(96, 96, X.lotNumber(k)), transparent: true }), [0, 2.74, 0.07], s.root)); num.castShadow = false;
       tag(b.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.5, 0.6), new THREE.MeshBasicMaterial({ visible: false })), s.live), 'keeper', { k, e }).position.set(0, 0.95, -4.4);
       if (e) return; // 1907: the shop sign on its post in front
-      const [px, pz] = D.shopPoint(k, 2.7, 1.9), g = group([px, 0, pz], art, lot.ry); keep(g); mesh(Cy(0.055, 2.5), wood, [0, 1.25, 0], g); mesh(B(1.2, 0.07, 0.07), wood, [0.02, 2.42, 0], g); const swing = group([0, 2.38, 0], g);
+      const [px, pz] = D.shopPoint(k, ...D.SIGNPOST), g = group([px, 0, pz], art, lot.ry); keep(g); mesh(Cy(0.055, 2.5), wood, [0, 1.25, 0], g); mesh(B(1.2, 0.07, 0.07), wood, [0.02, 2.42, 0], g); const swing = group([0, 2.38, 0], g);
       const plate = mesh(B(1.05, 0.82, 0.06), M('#5e3c20'), [0, -0.47, 0], swing), faces = [1, -1].map((q) => { const f = mesh(new THREE.PlaneGeometry(1.01, 0.79), M('#ffffff'), [0, -0.47, q * 0.034], swing, [0, q > 0 ? 0 : Math.PI, 0]); f.castShadow = false; return f; }); deaf(g); solid([px - 0.1, 0, pz - 0.1], [px + 0.1, 2.5, pz + 0.1], false);
       hit([px - 0.62, 1.1, pz - 0.62], [px + 0.62, 2.5, pz + 0.62], 'sign', { k }); m.signs[0][k] = { g, swing, plate, faces };
     });

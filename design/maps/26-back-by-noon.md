@@ -31,7 +31,7 @@ Nobody is in danger. Nobody gets lost in time. Worst case, the town gets a parki
    hundred and twenty years.
 2. **The past runs downhill.** Change something in 1907 and a ripple goes through 1947, 1987 and 2027 while you watch. Change something in 1987 and only 2027 notices.
 3. **An arch is a hole, not a door.** You see the other year through it, live, with your friends in it.
-4. **The looking glass.** Everybody has one (Q): it shows the spot you're standing on in another year.
+4. **The looking glass.** Everybody has one (F): it shows the spot you're standing on in another year.
 
 ## The place
 

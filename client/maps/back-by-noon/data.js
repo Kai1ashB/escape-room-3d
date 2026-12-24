@@ -26,6 +26,7 @@ export const shopAt = ([x, , z], pad = 0) => LOTS.findIndex((_, k) => { const [a
 export const DOORWAY = 1.6;
 
 export const TOWER = { half: 2.1, room: 1.7, door: 0.75, h: 11 };
+export const SIGNPOST = [2.7, 1.9]; // 1907's shop signs, from the middle of the shop front
 export const PUMP = [-11.4, 11.4], PEAR = [0, -17.3], PRESS = [17.6, 0], ROAD = [0, 18.4], PORCH = [-17.6, 0];
 export const WAGON = [0, 19.2], WHEEL = [2.6, 16.6], DOT = [2.4, 15.4], PIP = [[-15.6, -1.4], [-16, 1.2], [-16, 1.2], [-17.2, 0]], RACK = [-16, -2.4], TIMELINE = [-16, 2.6], CASE = [-14.8, 4.4];
 export const SPAWN = [[-1.2, 13.6], [0.4, 13.4], [-2.6, 14.2], [-3.6, 13.2], [1.8, 12.8], [3.2, 13.4], [-0.4, 12.4], [-1.9, 12.2]];
