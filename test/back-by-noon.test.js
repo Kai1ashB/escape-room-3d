@@ -114,7 +114,7 @@ test('forty years: feuds first, then loneliness, then admiration', () => {
 test('the keeper\'s path: chalk, corners, and what three later years put in the way', () => {
   const G = game(3); G.at('p0', 0, D.WHEEL); no(G.do('p0', 'wheel'), 'locked'); G.lights(); G.key(); const { way, chalk } = G.g.green;
   G.at('p0', 0, D.WHEEL); ok(G.do('p0', 'wheel')); G.at('p0', 0, D.cellMid(40 + 9 * 3)); no(G.do('p0', 'roll', { c: 40 + 27 }), 'from-edge');
-  { const far = [0, 8, 72, 80].filter((c) => !G.g.green.way.includes(c) && Math.hypot(...D.cellMid(c).map((v, i) => v - D.cellMid(G.g.green.way[0])[i])) > 4); for (const c of far.slice(0, 2)) { G.at('p0', 0, D.cellMid(c)); ok(G.do('p0', 'roll', { c })); assert.deepEqual(G.p.roll, [c]); } } // off the green and back on somewhere else: a new start
+  { const far = [0, 8, 72, 80].filter((c) => !G.g.green.way.includes(c) && Math.hypot(...D.cellMid(c).map((v, i) => v - D.cellMid(G.g.green.way[0])[i])) > 4); for (const c of far.slice(0, 2)) { G.at('p0', 0, D.cellMid(c)); ok(G.do('p0', 'roll', { c })); assert.deepEqual(G.p.roll, [c]); no(G.do('p0', 'roll', { c }), 'same'); ok(G.do('p0', 'roll', { c, fresh: true })); } } // off the green and back on somewhere else: a new start
   G.at('p0', 0, D.cellMid(way[0])); ok(G.do('p0', 'roll', { c: way[0] })); G.at('p0', 0, D.cellMid(way[1])); ok(G.do('p0', 'roll', { c: way[1] })); G.at('p0', 0, D.cellMid(way[0])); assert.ok(ok(G.do('p0', 'roll', { c: way[0] })).back); assert.equal(G.p.roll.length, 1);
   assert.ok(ok(G.do('p0', 'drop')).wiped); assert.equal(G.p.roll.length, 0);
   // the short way in from the south is blocked in some year or other

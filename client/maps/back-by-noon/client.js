@@ -28,7 +28,7 @@ export function createMap(ctx) {
   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1.4), sun = new THREE.DirectionalLight('#ffffff', 3); sun.castShadow = true; root.add(hemi, sun, sun.target);
 
   // ---------- State ----------
-  let state = null, last = null, t = 0, lastTick = 0, wonAt = null, bookPage = 0, pulling = false, rollAt = 0, lastCell = -1, strokes = 0, shotK = '', wave = 0, yearSeen = null, flash = 0, photoKey = '';
+  let state = null, last = null, t = 0, lastTick = 0, wonAt = null, bookPage = 0, pulling = false, rollAt = 0, lastCell = -1, off = false, strokes = 0, shotK = '', wave = 0, yearSeen = null, flash = 0, photoKey = '';
   const shown = {}, told = {}, loops = {}, due = [0, 0, 0, 0], rip = [null, null, null, null], swing = [], heads = [];
   const P = () => state?.puzzle, me = () => ctx.selfId(), hostNow = () => ctx.hostNow?.() ?? Date.now(), eye = () => ctx.camera.position, V = (...a) => new THREE.Vector3(...a);
   const play = (name, where, opts = {}) => audio.play(`bn-${name}`, { position: where ? (Array.isArray(where) ? where : where.getWorldPosition(V()).toArray()) : undefined, ...opts });
@@ -273,7 +273,7 @@ export function createMap(ctx) {
     if (yearSeen !== e) { yearSeen = e; if (time.glass.on && time.glass.year === e) glass(false); }
     if (photoDue && t > photoDue) takePhotos();
     // the wheel paves what you walk over
-    if (holds()?.k === 'wheel' && e === 0) { const c = D.cellAt(x, z); if (c >= 0 && !D.isTower(c) && c !== p.roll.at(-1) && (c !== lastCell || t - rollAt > 1.2)) { const [cx, cz] = D.cellMid(c); if (Math.max(Math.abs(cx - x), Math.abs(cz - z)) < 0.56 && t - rollAt > 0.12 && (p.roll.length || D.isEdge(c) || t - rollAt > 3)) { lastCell = c; rollAt = t; act('roll', { c }); } } if (c < 0) lastCell = -1; }
+    if (holds()?.k === 'wheel' && e === 0) { const c = D.cellAt(x, z); if (c >= 0 && !D.isTower(c) && (off || c !== p.roll.at(-1)) && (c !== lastCell || t - rollAt > 1.2)) { const [cx, cz] = D.cellMid(c); if (Math.max(Math.abs(cx - x), Math.abs(cz - z)) < 0.56 && t - rollAt > 0.12 && (p.roll.length || D.isEdge(c) || t - rollAt > 3)) { lastCell = c; rollAt = t; act('roll', off ? { c, fresh: true } : { c }); off = false; } } if (c < 0) lastCell = -1; if (Math.max(Math.abs(x), Math.abs(z)) > (D.SIDE * D.CELL) / 2 + 0.4) off = p.roll.length > 0; }
     // Say cheese
     if (p.shot) { const n = Math.ceil((p.shot.at + SHOT_MS - now) / 1000), k = `${p.shot.at}|${n}`; if (k !== shotK && n > 0) { shotK = k; play('tick'); } } else if (shotK) { shotK = ''; play('shutter'); }
     // Twelve strokes

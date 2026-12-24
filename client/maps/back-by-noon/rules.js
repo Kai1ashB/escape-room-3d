@@ -200,11 +200,11 @@ function doAct(room, id, action, payload, now) {
       if (held?.k !== 'wheel' || e !== 0) return fail('no-wheel');
       if (gap(at, cellMid(c)) > 1.9) return fail('too-far');
       const roll = p.roll, last = roll.at(-1);
-      if (c === last) return fail('same');
       if (!roll.length) { if (!isEdge(c)) return fail('from-edge'); p.roll = [c]; return { ok: true, c }; }
-      if (c === roll.at(-2)) { p.roll = roll.slice(0, -1); return { ok: true, c, back: true }; }
+      if (c === last && payload.fresh !== true) return fail('same');
+      if (c === roll.at(-2) && payload.fresh !== true) { p.roll = roll.slice(0, -1); return { ok: true, c, back: true }; }
       // walked off the green and came back somewhere else: that's a new start
-      if (isEdge(c) && !roll.includes(c) && gap(cellMid(c), cellMid(last)) > CELL * 1.6) { p.roll = [c]; return { ok: true, c, fresh: true }; }
+      if (isEdge(c) && (payload.fresh === true || (!roll.includes(c) && gap(cellMid(c), cellMid(last)) > CELL * 1.6))) { p.roll = [c]; return { ok: true, c, fresh: true }; }
       if (!beside(c, last) || roll.includes(c)) return fail('gap');
       if (roll.length >= g.green.chalk) return fail('no-chalk');
       p.roll = [...roll, c];
