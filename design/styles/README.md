@@ -2,7 +2,7 @@
 
 Every look we've explored, in two folders. Open a folder to see the pictures.
 
-- [`unused/`](unused/): **3 styles with no map yet**
+- [`unused/`](unused/): **8 styles with no map yet**
 - [`used/`](used/): **26 styles that already have a map**
 
 When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
@@ -14,6 +14,15 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <td width="33%" valign="top"><a href="unused/illuminated-page.png"><img src="unused/illuminated-page.png" width="260" alt="Illuminated Page"></a><br><b>Illuminated Page</b><br>inside a medieval manuscript</td>
 <td width="33%" valign="top"><a href="unused/high-noon-letterpress.png"><img src="unused/high-noon-letterpress.png" width="260" alt="High Noon Letterpress"></a><br><b>High Noon Letterpress</b><br>1880s desert railroad town</td>
 <td width="33%" valign="top"><a href="unused/atomic-lounge.png"><img src="unused/atomic-lounge.png" width="260" alt="Atomic Lounge"></a><br><b>Atomic Lounge</b><br>retro space-age (mostly used up by Atomic Clinic)</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="unused/golden-trace.png"><img src="unused/golden-trace.png" width="260" alt="Golden Trace"></a><br><b>Golden Trace</b><br>a circuit board factory laid out like its own product</td>
+<td width="33%" valign="top"><a href="unused/cherenkov-blue.png"><img src="unused/cherenkov-blue.png" width="260" alt="Cherenkov Blue"></a><br><b>Cherenkov Blue</b><br>a very well-behaved reactor control room in 1974</td>
+<td width="33%" valign="top"><a href="unused/lamplight-lode.png"><img src="unused/lamplight-lode.png" width="260" alt="Lamplight Lode"></a><br><b>Lamplight Lode</b><br>a cozy mine deep under a mountain</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="unused/magnifying-transmitter.png"><img src="unused/magnifying-transmitter.png" width="260" alt="Magnifying Transmitter"></a><br><b>Magnifying Transmitter</b><br>Nikola Tesla's laboratory in Colorado Springs, 1899</td>
+<td width="33%" valign="top"><a href="unused/world-final.png"><img src="unused/world-final.png" width="260" alt="World Final"></a><br><b>World Final</b><br>the last round of a chess championship in 1972</td>
 </tr>
 </table>
 
