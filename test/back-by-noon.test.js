@@ -167,10 +167,11 @@ test('The Champion Pear: snip, wait forty years, climb', () => {
   marks.forEach((m, i) => {
     const id = G.ids[i], from = new Map(cells.map((c) => c[0]).filter((k) => D.canReach(cells, null, k)).map((k) => [k, null])), q = [...from.keys()]; while (q.length && !from.has(m)) { const k = q.shift(); for (const [j] of cells) if (!from.has(j) && D.canReach(cells, k, j)) { from.set(j, k); q.push(j); } }
     const way = []; for (let k = m; k !== null; k = from.get(k)) way.unshift(k);
-    G.at(id, 3, [0, -14]); for (const c of way) { const r = ok(G.do(id, 'climb', { c })); G.at(id, 3, [r.at[0], r.at[2]], r.at[1]); }
+    G.at(id, 3, [0, -14]); for (const c of way) { const r = ok(G.do(id, 'climb', { c })); G.tick(300); assert.equal(G.p.perch[id], c, 'their new position may take a moment to arrive'); G.at(id, 3, [r.at[0], r.at[2]], r.at[1]); }
     G.tick(100); assert.equal(G.p.champ, i === 2);
   });
   G.at('p0', 3, D.DOT); G.tick(100); assert.ok(G.p.champ, 'once it held, it held'); ok(G.do('p0', 'form', { way: 'pear' }));
+  G.tick(2000); assert.equal(G.p.perch.p0, undefined, 'walked away: not in the tree'); assert.notEqual(G.p.perch.p1, undefined);
 });
 
 test('noon: oldest year first, before it fades, and everybody home', () => {

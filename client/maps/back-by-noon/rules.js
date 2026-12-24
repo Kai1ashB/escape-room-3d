@@ -287,7 +287,7 @@ function doAct(room, id, action, payload, now) {
       const from = p.perch[id] ?? null, cells = pears(p.cuts)[3].cells;
       if (from === null && !near(PEAR, 6.5)) return fail('too-far');
       if (from === c || !canReach(cells, from, c)) return fail('out-of-reach');
-      p.perch[id] = c;
+      p.perch[id] = c; (room.climbed ??= {})[id] = now;
       return { ok: true, c, at: perchAt(c) };
     }
 
@@ -395,7 +395,8 @@ function settle(room, now) {
     // things stay in their own year
     if (p.hold[id] && heldYear(p.hold[id]) !== e) { putBack(p, id); rewrite(p, now); tell(p, 'stayed', id); changed = true; }
     if (p.known[e] !== p.version && (e > 0 || p.done.arch.some(Boolean))) { p.known[e] = p.version; changed = true; }
-    if (p.perch[id] !== undefined) { const [x, y, z] = perchAt(p.perch[id]); if (e !== 3 || Math.abs(at[0] - x) > 0.9 || at[1] - 1.6 < y - 0.7 || Math.abs(at[2] - z) > 0.9) { delete p.perch[id]; changed = true; } }
+    // (on their way up: where they stand takes a moment to get here)
+    if (p.perch[id] !== undefined && now - (room.climbed?.[id] ?? 0) > 1500) { const [x, y, z] = perchAt(p.perch[id]); if (e !== 3 || Math.abs(at[0] - x) > 0.9 || at[1] - 1.6 < y - 0.7 || Math.abs(at[2] - z) > 0.9) { delete p.perch[id]; changed = true; } }
     if (p.pull[id] && (p.pull[id].e !== e || gap([at[0], at[2]], ROPE) > 3.3)) { delete p.pull[id]; changed = true; }
   }
   // the pear holds everybody
