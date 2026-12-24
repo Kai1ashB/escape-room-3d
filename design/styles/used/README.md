@@ -46,5 +46,6 @@ map's own lobby picture.)
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="rookie-card.png"><img src="rookie-card.png" width="260" alt="Rookie Card"></a><br><b>Rookie Card</b><br>The Long Time-Out<br><sub>a 1993 trading card: small-town gym, orange and teal, shirt numbers, a foil line</sub></td>
+<td width="33%" valign="top"><a href="linen-postcard.png"><img src="linen-postcard.png" width="260" alt="Linen Postcard"></a><br><b>Linen Postcard</b><br>Back by Noon<br><sub>one square in four years, tinted by hand: honey 1907, mint 1947, orange 1987, gray 2027</sub></td>
 </tr>
 </table>

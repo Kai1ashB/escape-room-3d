@@ -32,7 +32,7 @@ Retro space-age: boomerang wallpaper, a porthole planet, bubble helmets. An earl
 
 ## Gaps still open
 
-After twenty-five maps, these are free for whichever style comes next:
+After twenty-six maps, these are free for whichever style comes next:
 
 - **Difficulty:** very easy (1.5 to 4), and 5.5.
 - **Players:** exactly 3, exactly 4, 1 to 3, and anything that starts at 1 and goes past 6.

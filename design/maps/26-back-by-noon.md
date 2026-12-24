@@ -76,9 +76,9 @@ tires; in 2027 it fixes bicycles.
    and you're in it. Already. Same coat, same satchel, doing something silly next to a lamp in 1907. So go there, stand exactly like that, and have somebody press the button, or it never happened.
 
    **The Champion Pear.** *A tree that carries three people is a county champion, and nobody parks on a champion.* The nursery has to live next to the pear wall from 1947 on. Then the pear has to be grown: snip buds in 1907, 1947 and 1987,
-   each time forty years of growth follow by strict rules, and in 2027 the branches have to reach three brass marks on the wall. Then climb it. All three of you.
+   each time forty years of growth follow by strict rules, and in 2027 the branches have to reach three brass stars on the wall and leave its two round windows free. Then climb it. All three of you.
 6. **Noon.** Dot signs, valid from noon. But noon is only noon if it was noon before: the bell has to ring in 1907, then 1947, then 1987, then 2027, each before the last one fades. Then it strikes twelve, the arches go out one after another, and
-   everybody has to be back by the twelfth stroke. The tower says which arch goes first. Plan who rings where, and which way they run home.
+   everybody has to be back by the twelfth stroke. The bell rope says which arch goes out first (at once), which second (at the sixth stroke) and which holds. Plan who rings where, and which way they run home.
 
 ## Three endings
 

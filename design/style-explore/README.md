@@ -38,6 +38,7 @@ The first three styles live in `main.js`; the rest each have a module in `looks/
 | `zellige` | Starry Tilework: an early sketch only (Guest Star uses a different, neutral storybook version) |
 | `neon` | Neon Rain: a loud, wet city roof in 2088 under a hot pink sky, long coats with a line of light, and afterimages |
 | `rookie` | Rookie Card: a small-town field house in January 1993, painted like a pack of trading cards |
+| `postcard` | Linen Postcard: one small-town square in four different years, tinted by hand and printed on linen |
 | `orbit` | Quiet Orbit: 2049 space station |
 | `frontier` | High Noon Letterpress: 1880s desert railroad town |
 | `forest` | Old Growth: a redwood wilderness on a misty morning after rain |
