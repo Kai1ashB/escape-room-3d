@@ -7,7 +7,7 @@
 | **Difficulty** | **7.5 / 10** |
 | **Time** | about 65 minutes; there's no countdown, and the only clock is a man on his rounds |
 | **Size** | about 74 × 53 m: halls in a figure eight around two courtyards, ten rooms and a parking lot |
-| **Status** | In progress. |
+| **Status** | Built, live. |
 
 > It's the last evening of the school year, and the senior class has one prank left: a surprise graduation for the
 > custodian, who left this school one credit short in 1971 and never went home. He's still in the building. He must not find out.
@@ -89,7 +89,7 @@ Six rooms are open from the start, so everybody can be somewhere else. Seven thi
    are the tune Leon whistles. Get all four instruments to play it in the same key.
 10. **TAKE A SEAT LEON.** Thirteen letters to paint and half the stencils missing. A 3 is an E, if you're standing on your head.
 11. **Student driver, please be patient.** The driver's ed car is standing in the bus lane. One of you has the wheel, one has the pedals, and
-    somebody has painted CLASS OF 2012 all over the windshield. Park it, and mind the cones.
+    somebody has painted CLASS OF 2012 all over the back window. Park it, and mind the cones.
 12. **The diploma.** Name, class, and the credit it's for. Everything somebody found out, on one sheet of paper.
 13. **The last round.** He's back at his closet and he's about to fold the chairs. He can't walk past an open locker. Open one where he can see it, get out of
     sight, open the next one, and lead him all the way around the school to the Quad. In every locker he shuts there's a picture.
