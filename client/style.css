@@ -109,6 +109,7 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 #help { position: absolute; bottom: 14px; right: 16px; padding: 5px 14px; border-radius: 999px; font-size: 12px; opacity: 0.8; }
 
 #chat { position: absolute; left: 16px; bottom: 14px; width: 380px; display: flex; flex-direction: column; gap: 6px; }
+#hud:has(#fps:not([hidden])) #chat { bottom: 60px; } /* above the frame rate */
 #chat-log { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; }
 #chat-log .line { padding: 3px 12px; border-radius: 12px; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity 1s; }
 #chat-log .line.faded { opacity: 0; }
