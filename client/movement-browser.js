@@ -110,6 +110,14 @@ export function teleport(feet) {
   body.vel.fill(0);
 }
 
+// Moves you by [dx, dy, dz] without your noticing: no stop, no landing, and the view moves along at once
+// (Back by Noon's arches, where the other side looks exactly like this one did)
+export function shift([dx, dy, dz], camera) {
+  if (!body) return;
+  body.pos[0] += dx; body.pos[1] += dy; body.pos[2] += dz;
+  camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+}
+
 // Throws you upward at vy m/s (a map's springy things: Small Hours' bed). Your own sideways
 // speed is kept; the jump's buffer and coyote time are used up so it can't double up.
 export function launch(vy) {

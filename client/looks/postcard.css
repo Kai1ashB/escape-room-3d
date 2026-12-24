@@ -1,0 +1,151 @@
+/* Linen Postcard: the hand-tinted cards on a drugstore rack (design/maps/26-back-by-noon.md, design/styles/used/
+   linen-postcard.png). Menus are the back of a postcard: cream linen, a white border with a thin ink line in it, a postmark's
+   wavy lines, a stamp where there's room. Titles are the script of "Greetings from" (Yellowtail), the rest is Cabin.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='postcard'] {
+  --pc-ink: #22354a; --pc-soft: #546172; --pc-card: #fbf3e0; --pc-tint: #fbe6cf; --pc-orange: #c8403a; --pc-deep: #b03030; --pc-teal: #1c6f74; --pc-mint: #dcefe9; --pc-gold: #f0b43c; --pc-purple: #b03030; --pc-line: #d9c8a6;
+  --pc-foil: linear-gradient(90deg, #c8403a 0 25%, #f0b43c 25% 50%, #3d9a8b 50% 75%, #3a6fa8 75%);
+  --pc-linen: repeating-linear-gradient(0deg, rgba(140, 110, 60, 0.055) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(140, 110, 60, 0.055) 0 1px, transparent 1px 3px);
+  --plum: #22354a; --plum-deep: #22354a; --pink: #c8403a; --peach: #b03030; --gold: #b03030;
+  --mint: #1c6f74; --lilac: #1c6f74; --fog: #22354a; --muted: #546172;
+  --glass: rgba(251, 243, 224, 0.97); --glass-strong: #fbf3e0; --line: #d9c8a6; --danger: #b3261e;
+  --sunset: linear-gradient(90deg, #c8403a, #1c6f74); --title: 'Yellowtail', cursive; --ink: #22354a;
+  background: #cfe3e0; color: var(--pc-ink); font: 500 16.5px 'Cabin', sans-serif;
+}
+body[data-look='postcard'] b, body[data-look='postcard'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: pressed into the card ---------- */
+body[data-look='postcard'] button { font: 700 16px/1.2 'Cabin', sans-serif; letter-spacing: 0.1px; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--pc-ink); background: #ffffff; border: 2px solid var(--pc-teal); border-radius: 5px; filter: none; box-shadow: 0 3px 0 var(--pc-teal); }
+body[data-look='postcard'] button:hover { background: var(--pc-mint); }
+body[data-look='postcard'] button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pc-teal); }
+body[data-look='postcard'] button:focus-visible { outline: 3px solid var(--pc-purple); outline-offset: 2px; }
+body[data-look='postcard'] button:disabled { opacity: 0.55; }
+body[data-look='postcard'] button.primary { color: #ffffff; background: var(--pc-deep); border-color: #7a1c1c; box-shadow: 0 3px 0 #7a1c1c; }
+body[data-look='postcard'] button.primary:hover { background: #cf4a44; }
+body[data-look='postcard'] button.ghost { background: transparent; border-color: var(--pc-line); box-shadow: none; color: var(--pc-ink); }
+body[data-look='postcard'] button.ghost:hover { background: var(--pc-tint); border-color: var(--pc-orange); }
+body[data-look='postcard'] button.danger { background: #fff4f2; border-color: #c22a2a; color: #a11c1c; box-shadow: 0 3px 0 #c22a2a; }
+body[data-look='postcard'] input[type='text'], body[data-look='postcard'] input:is(:not([type]), [type='password']), body[data-look='postcard'] input[type='number'], body[data-look='postcard'] select { font: 600 17px 'Cabin', sans-serif; padding: 9px 12px; margin: 4px; background: #ffffff; border: 2px solid var(--pc-line); border-radius: 8px; color: var(--pc-ink); outline: none; box-shadow: none; }
+body[data-look='postcard'] select { font-size: 15px; max-width: 100%; }
+body[data-look='postcard'] select option { background: #ffffff; color: var(--pc-ink); }
+body[data-look='postcard'] input:focus, body[data-look='postcard'] select:focus { border-color: var(--pc-orange); }
+body[data-look='postcard'] input::placeholder { color: rgba(84, 97, 114, 0.85); }
+body[data-look='postcard'] input[type='range'], body[data-look='postcard'] input[type='checkbox'] { accent-color: var(--pc-orange); }
+
+/* ---------- Menus and panels: the back of a postcard ---------- */
+body[data-look='postcard'] .screen { background: rgba(34, 53, 74, 0.35); }
+body[data-look='postcard'] .panel, body[data-look='postcard'] .glass {
+  background: var(--pc-linen), var(--pc-card); border: 9px solid #ffffff; border-radius: 6px; outline: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 0 0 1.5px var(--pc-ink), 0 10px 26px rgba(34, 53, 74, 0.35); }
+body[data-look='postcard'] .panel { padding: 24px 28px 24px; gap: 10px; }
+body[data-look='postcard'] .panel > * { max-width: 100%; }
+body[data-look='postcard'] .panel h2 { font: 400 34px/1.15 'Yellowtail', cursive; letter-spacing: 0; text-transform: none; color: var(--pc-purple); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; padding-bottom: 8px; border-bottom: 6px solid; border-image: var(--pc-foil) 1; }
+body[data-look='postcard'] .field, body[data-look='postcard'] .check { font-size: 16px; color: var(--pc-ink); }
+body[data-look='postcard'] .note { font-size: 15px; line-height: 1.42; color: var(--pc-soft); }
+body[data-look='postcard'] .status { font: 700 15.5px 'Cabin', sans-serif; color: var(--pc-deep); }
+body[data-look='postcard'] .divider { font: 700 14.5px 'Cabin', sans-serif; letter-spacing: 0.4px; text-transform: none; color: var(--pc-teal); }
+body[data-look='postcard'] .divider::before, body[data-look='postcard'] .divider::after { background: var(--pc-line); }
+body[data-look='postcard'] .panel::-webkit-scrollbar-thumb { background: var(--pc-orange); border-radius: 8px; }
+body[data-look='postcard'] .seg { border: 2px solid var(--pc-teal); border-radius: 5px; padding: 2px; background: #ffffff; }
+body[data-look='postcard'] .seg button { margin: 0; padding: 7px 0; font-size: 14.5px; background: transparent; border: none; box-shadow: none; border-radius: 7px; }
+body[data-look='postcard'] .seg button[aria-checked='true'] { background: var(--pc-teal); color: #ffffff; }
+
+/* Lobby */
+body[data-look='postcard'] #lobby { background: linear-gradient(90deg, rgba(34, 53, 74, 0.28), rgba(34, 53, 74, 0) 60%); }
+body[data-look='postcard'] .title-mark { display: block; width: 100%; height: 12px; border-radius: 6px; box-shadow: none; background: var(--pc-foil); }
+body[data-look='postcard'] .title-mark::before, body[data-look='postcard'] .title-mark::after { display: none; }
+body[data-look='postcard'] .game-title { font: 400 50px/1.02 'Yellowtail', cursive; letter-spacing: -0.5px; text-transform: none; color: var(--pc-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='postcard'] .byline { font: 700 16.5px 'Cabin', sans-serif; letter-spacing: 0; text-transform: none; color: var(--pc-teal); margin-top: 2px; }
+body[data-look='postcard'] .row input { letter-spacing: 1.5px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='postcard'] .row input::placeholder { letter-spacing: 0.5px; }
+body[data-look='postcard'] #map-picker.maps-card { padding-top: 20px; }
+body[data-look='postcard'] .maps-card-title { font: 400 27px/32px 'Yellowtail', cursive; text-transform: none; color: var(--pc-purple); }
+body[data-look='postcard'] .map-list::-webkit-scrollbar-thumb { background: var(--pc-orange); border-radius: 8px; }
+body[data-look='postcard'] .map-row { margin: 0; padding: 0 14px; border: 2px solid var(--pc-line); border-radius: 5px; background: #ffffff; box-shadow: none; color: var(--pc-ink); }
+body[data-look='postcard'] .map-row:hover, body[data-look='postcard'] .map-row.shown { background: var(--pc-mint); border-color: var(--pc-teal); }
+body[data-look='postcard'] .map-row[aria-selected='true'] { border: 3px solid var(--pc-orange); background: var(--pc-tint); box-shadow: none; }
+body[data-look='postcard'] .map-row-name, body[data-look='postcard'] .map-row[aria-selected='true'] .map-row-name { font: 700 17.5px/1.25 'Cabin', sans-serif; color: var(--pc-ink); }
+body[data-look='postcard'] .map-row-look { font: 600 14px/1.15 'Cabin', sans-serif; text-transform: none; letter-spacing: 0; color: var(--pc-deep); }
+body[data-look='postcard'] .map-row-meta { font: 500 14px/1.25 'Cabin', sans-serif; color: var(--pc-soft); }
+body[data-look='postcard'] .map-detail b { font: 400 26px/1.2 'Yellowtail', cursive; color: var(--pc-deep); }
+body[data-look='postcard'] .map-detail small, body[data-look='postcard'] .map-blurb { font-size: 15px; line-height: 1.42; color: var(--pc-ink); }
+
+/* Keypad */
+body[data-look='postcard'] #keypad-display { border-radius: 5px; border: 3px solid var(--pc-ink); background: #ffffff; color: var(--pc-ink); font: 700 28px 'Cabin', sans-serif; letter-spacing: 8px; }
+body[data-look='postcard'] #keypad-display.error { color: #b3261e; border-color: #c22a2a; }
+body[data-look='postcard'] .keys button { font: 700 19px 'Cabin', sans-serif; margin: 0; }
+body[data-look='postcard'] .keys button[data-key='enter'] { background: var(--pc-deep); color: #ffffff; }
+
+/* ---------- HUD ---------- */
+body[data-look='postcard'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: rgba(251, 243, 224, 0.97); border: 3px solid var(--pc-orange); border-radius: 6px; box-shadow: 0 2px 8px rgba(34, 53, 74, 0.25); color: var(--pc-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='postcard'] #chat-log .line { border-width: 2px; }
+body[data-look='postcard'] :is(.chip, #emote-bar) button { background: #ffffff; border: 2px solid var(--pc-line); box-shadow: none; }
+body[data-look='postcard'] :is(.chip, #emote-bar) button:hover { background: var(--pc-mint); }
+body[data-look='postcard'] #room-label { padding: 6px 16px; font: 700 15.5px 'Cabin', sans-serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='postcard'] #players { font-size: 15.5px; border-color: var(--pc-teal); }
+body[data-look='postcard'] #players small { color: var(--pc-soft); }
+body[data-look='postcard'] #crosshair { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #ffffff; border-radius: 50%; background: var(--pc-orange); opacity: 1; box-shadow: 0 0 0 1.5px var(--pc-ink); transition: transform 0.1s; }
+body[data-look='postcard'] #crosshair.target { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid var(--pc-ink); border-radius: 50%; background: var(--pc-gold); box-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--pc-ink); opacity: 1; transform: scale(1.5); }
+body[data-look='postcard'] #prompt { top: calc(50% + 30px); padding: 7px 16px; font: 700 16.5px 'Cabin', sans-serif; max-width: min(640px, 80vw); border-color: var(--pc-teal); }
+body[data-look='postcard'] #toast { padding: 11px 24px; font: 600 18.5px/1.36 'Cabin', sans-serif; color: var(--pc-ink); background: linear-gradient(var(--pc-card), var(--pc-card)) padding-box, var(--pc-foil) border-box; border: 6px solid transparent; border-radius: 16px; outline: none; box-shadow: 0 4px 14px rgba(34, 53, 74, 0.35); max-width: min(800px, 86vw); text-shadow: none; }
+body[data-look='postcard'] #map-status { padding: 7px 18px; font: 700 16px 'Cabin', sans-serif; letter-spacing: 0; border-color: var(--pc-purple); font-variant-numeric: tabular-nums; }
+body[data-look='postcard'] #holding { padding: 6px 16px; font-size: 15.5px; }
+body[data-look='postcard'] #help { padding: 5px 14px; font-size: 13px; border-width: 2px; }
+body[data-look='postcard'] #fps { font: 600 13.5px 'Cabin', sans-serif; color: var(--pc-ink); }
+body[data-look='postcard'] kbd, body[data-look='postcard'] #holding kbd, body[data-look='postcard'] #help kbd { font: 700 0.92em 'Cabin', sans-serif; padding: 1px 8px; border: none; border-radius: 6px; background: var(--pc-purple); color: #ffffff; box-shadow: none; }
+body[data-look='postcard'] #chat-log { font-size: 16px; text-shadow: none; }
+
+/* ---------- A map's close-up panels: a card you turn over ---------- */
+body[data-look='postcard'] .map-panel h2 { font-size: 25px; }
+body[data-look='postcard'] #panel-body .paper, body[data-look='postcard'] #panel-body .screen-text { padding: 16px 20px; border-radius: 6px; background: #ffffff; color: var(--pc-ink); border: 2px solid var(--pc-line); border-top: 8px solid var(--pc-teal); font: 500 17px/1.5 'Cabin', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='postcard'] #panel-body .screen-text { background: #241a10; color: #ffd9a0; border-color: #241a10; border-top-color: var(--pc-gold); }
+body[data-look='postcard'] #panel-body .big { font: 400 32px 'Yellowtail', cursive; color: var(--pc-deep); }
+body[data-look='postcard'] #panel-body .list button { text-align: left; font: 700 16.5px 'Cabin', sans-serif; }
+body[data-look='postcard'] #panel-body .list button small { font: 500 14.5px 'Cabin', sans-serif; color: var(--pc-soft); margin-top: 2px; }
+body[data-look='postcard'] button.on, body[data-look='postcard'] #panel-body .list button.on { background: var(--pc-teal); color: #ffffff; border-color: #0f4a4e; }
+body[data-look='postcard'] button.on small, body[data-look='postcard'] #panel-body .list button.on small { color: #dff5f0; }
+body[data-look='postcard'] #panel-body .dial { font: 700 26px 'Cabin', sans-serif; color: var(--pc-deep); background: #ffffff; border: 3px solid var(--pc-orange); border-radius: 5px; }
+body[data-look='postcard'] #panel-body canvas { border-radius: 5px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='postcard'] .end-panel h2 { font-size: 50px; }
+body[data-look='postcard'] #end-body { color: var(--pc-ink); font-size: 17px; }
+body[data-look='postcard'] #end-body .stat { font: 400 46px 'Yellowtail', cursive; color: var(--pc-deep); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='postcard'] .char-body { border-radius: 6px; border: 2px solid transparent; background: var(--pc-tint); box-shadow: none; }
+body[data-look='postcard'] .char-swatch:hover .char-body { background: var(--pc-mint); }
+body[data-look='postcard'] .char-swatch input:checked + .char-body { border-color: var(--pc-orange); background: #ffffff; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='postcard'] .char-style { border-radius: 6px; background: #ffffff; border: 2px solid var(--pc-line); box-shadow: none; }
+body[data-look='postcard'] .char-name, body[data-look='postcard'] .char-slot, body[data-look='postcard'] .char-legend, body[data-look='postcard'] .char-tagline { font-size: 14.5px; }
+body[data-look='postcard'] .char-cycle { margin: 0; padding: 0 6px; font-size: 15px; box-shadow: none; }
+body[data-look='postcard'] .vc-self { font: 700 13px 'Cabin', sans-serif; background: var(--pc-teal); color: #ffffff; border: none; border-radius: 6px; box-shadow: none; }
+body[data-look='postcard'] .vc-buttons button { font-size: 14px; padding: 7px 4px; }
+body[data-look='postcard'] #room-label, body[data-look='postcard'] #pause-code, body[data-look='postcard'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+
+/* ---------- Back by Noon's close-ups ---------- */
+body[data-look='postcard'] .bn-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+body[data-look='postcard'] .bn-cards button { margin: 0; padding: 7px 7px 6px; background: #ffffff; border: 1.5px solid var(--pc-line); border-radius: 3px; box-shadow: 0 2px 5px rgba(34, 53, 74, 0.22); font-size: 14.5px; }
+body[data-look='postcard'] .bn-cards button:hover { border-color: var(--pc-teal); background: #ffffff; transform: rotate(-0.6deg); }
+body[data-look='postcard'] .bn-cards canvas { width: 100% !important; border-radius: 0 !important; }
+body[data-look='postcard'] .bn-cards figure { margin: 0; padding: 7px 7px 5px; background: #ffffff; border: 1.5px solid var(--pc-line); border-radius: 3px; text-align: center; font: 700 14.5px 'Cabin', sans-serif; }
+body[data-look='postcard'] .bn-says p { margin: 0 0 9px; }
+body[data-look='postcard'] .bn-says p:last-child { margin: 0; }
+body[data-look='postcard'] .bn-town { width: 100%; border-collapse: collapse; font: 600 15px/1.25 'Cabin', sans-serif; }
+body[data-look='postcard'] .bn-town :is(th, td) { padding: 5px 7px; border-bottom: 1px solid var(--pc-line); text-align: left; }
+body[data-look='postcard'] .bn-town th { color: var(--pc-teal); font-weight: 700; }
+body[data-look='postcard'] .bn-town td.gone { color: #6f7a86; font-weight: 500; }
+body[data-look='postcard'] .bn-town td.old { opacity: 0.62; }
+body[data-look='postcard'] .bn-box { display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 12px 14px; margin: 0 0 10px; background: #ffffff; border: 1.5px solid var(--pc-line); border-radius: 4px; }
+body[data-look='postcard'] .bn-box.on { border-color: var(--pc-teal); box-shadow: inset 5px 0 0 var(--pc-teal); }
+body[data-look='postcard'] .bn-box > i { width: 26px; height: 26px; border: 2px solid var(--pc-ink); border-radius: 3px; font: 700 22px/22px 'Cabin', sans-serif; text-align: center; color: var(--pc-deep); }
+body[data-look='postcard'] .bn-box b { font-size: 17.5px; }
+body[data-look='postcard'] .bn-box p { margin: 0; font-size: 15px; line-height: 1.4; }
+body[data-look='postcard'] .bn-box .todo { grid-column: 2; font: 700 14.5px/1.4 'Cabin', sans-serif; color: var(--pc-teal); }
+body[data-look='postcard'] .bn-box button { grid-column: 2; justify-self: start; margin: 6px 0 0; }
+body[data-look='postcard'] .bn-tree canvas { cursor: pointer; }
+/* the looking glass: a brass ring around another year */
+#bn-glass { position: fixed; left: 50%; top: 50%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; border: 16px solid #c9973a; box-shadow: 0 0 0 3px #7a5516, inset 0 0 0 3px #7a5516, inset 0 0 40px rgba(20, 30, 40, 0.45), 0 8px 26px rgba(20, 30, 40, 0.5); pointer-events: none; z-index: 3; }
+#bn-glass span { position: absolute; left: 50%; bottom: -21px; transform: translate(-50%, 50%); padding: 3px 18px; background: #fbf3e0; border: 3px solid #7a5516; border-radius: 20px; font: 700 20px 'Cabin', sans-serif; color: #22354a; white-space: nowrap; }
+@media (max-width: 760px) { body[data-look='postcard'] .bn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } body[data-look='postcard'] .bn-town { font-size: 13px; } }
