@@ -189,7 +189,7 @@ export function buildWorld() {
       things.clear(); list.forEach((c, i) => { const [x, z] = D.cellMid(c), o = new THREE.Mesh(kinds[i % kinds.length].geometry, b.PAINT); o.position.set(x, 0, z); o.castShadow = o.receiveShadow = true; o.raycast = () => {}; things.add(o); });
     }, dispose() { for (const k of kinds) k.geometry.dispose(); } };
   }
-  return { root, interactables, m, bounds: { min: [-24, -24], max: [D.OFF * 3 + 24, 24] } };
+  return { root, interactables, m, bounds: [] };
 }
 const V = (pts) => new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(...q)), 22);
 // What each year put on the green

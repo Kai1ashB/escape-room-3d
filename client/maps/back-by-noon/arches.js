@@ -84,6 +84,13 @@ export function createTime({ ctx, root, years, sun, hemi }) {
     mat.uniforms.map.value = T.texture; mat.uniforms.live.value = direct ? 2 : 1;
   }
 
+  // A photograph of a year, as pixels (upside down, the way the card hands them over)
+  function photograph(e, { from, look: at, fov }, w, h) {
+    const T = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: 4 }); T.isXRRenderTarget = true; T.texture.colorSpace = THREE.SRGBColorSpace;
+    const c = new THREE.PerspectiveCamera(fov, w / h, 0.2, 200), was = renderer.getRenderTarget(), back = Math.max(0, shown), px = new Uint8Array(w * h * 4), vis = panes.map((p) => p.o.visible), lensOn = lens.visible, need = renderer.shadowMap.needsUpdate; c.position.set(from[0] + e * OFF, 1.45, from[1]); c.lookAt(at[0] + e * OFF, at[1], at[2]); c.updateMatrixWorld(); c.updateProjectionMatrix();
+    for (const p of panes) p.o.visible = false; lens.visible = false; busy = true; light(e); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(T); renderer.render(scene, c); renderer.readRenderTargetPixels(T, 0, 0, w, h, px); renderer.setRenderTarget(was); light(back); busy = false; renderer.shadowMap.needsUpdate = need; stale[e] = true; panes.forEach((p, i) => { p.o.visible = vis[i]; }); lens.visible = lensOn; T.dispose(); return { px, camera: c };
+  }
+
   // ---------- Every frame ----------
   // The last word before the picture is drawn. In third person the camera can still be on the other side of an arch
   function view(camera) {
@@ -103,7 +110,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
     return null;
   }
   return {
-    on, glass, view, crossed, panes, get shown() { return shown; }, changed(e) { stale[e] = true; }, tick(dt) { t += dt; },
+    on, glass, view, photograph, light, crossed, panes, get shown() { return shown; }, changed(e) { stale[e] = true; }, tick(dt) { t += dt; },
     // somebody else went through: their figure goes with them instead of sliding across
     follow(others) { for (const o of others.values()) { const d = o.target.x - o.mesh.position.x; if (Math.abs(d) > OFF / 2) o.mesh.position.x += Math.round(d / OFF) * OFF; } },
     dispose() { for (const T of Object.values(targets)) T.dispose(); for (const s of shadows) s.dispose(); paneGeo.dispose(); lens.geometry.dispose(); for (const p of panes) p.o.material.dispose(); lens.material.dispose(); },

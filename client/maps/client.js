@@ -55,6 +55,7 @@ const LOADERS = {
   'take-with-tea': () => import('./take-with-tea/client.js'),
   afterimage: () => import('./afterimage/client.js'),
   'the-long-time-out': () => import('./the-long-time-out/client.js'),
+  'back-by-noon': () => import('./back-by-noon/client.js'),
 };
 
 // Fetches a map's code without building it (rejects if it can't be had)
