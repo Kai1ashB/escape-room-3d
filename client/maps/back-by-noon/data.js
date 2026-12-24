@@ -307,7 +307,7 @@ export function castOf(ids, e) { const n = ids.length, k = Math.min(CAST, Math.m
 // ---------- Noon ----------
 export const ROPE = [0, 0], STROKES = 12, STROKE_MS = 2300, FADE = [9000, 9000, 16000]; // how long a noon carries into the next year
 export const pullers = (n, e) => (n >= 6 && e < 3 ? 2 : 1);
-export const DARK_AT = [1, 5, STROKES]; // at which stroke the first, second and third arch go out
+export const DARK_AT = [1, 6, STROKES]; // at which stroke the first, second and third arch go out
 
 export function shuffleGame(rand = Math.random) {
   return { cards: shuffleCards(rand), key: shuffleKey(rand), town: shuffleTown(rand), green: shuffleGreen(rand), pear: shufflePear(rand), photos: shufflePhotos(rand), out: mixed(rand, [0, 1, 2]) };
