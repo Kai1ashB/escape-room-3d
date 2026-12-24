@@ -42,7 +42,7 @@ export function copyModel(src) {
       c.visible = on;
     }
   };
-  return { group: outer, big: Math.max(size.x, size.y, size.z), sync };
+  return { group: outer, big: Math.max(size.x, size.y, size.z), tall: size.y, sync };
 }
 
 export function createHeldViews(scene) {
@@ -58,7 +58,7 @@ export function createHeldViews(scene) {
         let s = shown.get(id);
         if (s?.src !== src) { drop(id); s = { src, view: copyModel(src), t: 0 }; if (s.view) scene.add(s.view.group); shown.set(id, s); }
         if (!s.view) continue;
-        const { group, big } = s.view;
+        const { group, big, tall } = s.view;
         s.view.sync();
         s.t = Math.min(1, s.t + dt * 5);
         const low = (1 - s.t) ** 2;
@@ -67,6 +67,10 @@ export function createHeldViews(scene) {
           group.position.copy(camera.position).addScaledVector(fwd, NEAR).addScaledVector(side, 0.185).addScaledVector(up, -0.125 - low * 0.14);
           group.quaternion.copy(camera.quaternion).multiply(tilt);
           group.scale.setScalar(THREE.MathUtils.clamp(big * 0.5, 0.1, 0.17) / big);
+        } else if (src.userData.push) { // something on a handle, rolled along in front of them at its real size
+          fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+          group.position.copy(eye).addScaledVector(fwd, src.userData.push); group.position.y += tall / 2 - 1.6;
+          group.rotation.set(0, yaw, 0);
         } else {
           fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
           group.position.copy(eye).addScaledVector(fwd, 0.44).addScaledVector(side, 0.1); group.position.y -= 0.62 + low * 0.2;
