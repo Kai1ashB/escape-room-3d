@@ -192,9 +192,12 @@ function doAct(room, p, me, id, action, payload, now) {
       return { ok: true, floor: m };
     }
     case 'floor-again': {
-      if (stageOf(p) !== 'draw' || !p.floor.moves) return fail('nothing-back');
+      const st = stageOf(p); if (!['cross', 'draw'].includes(st) || !p.floor.moves) return fail('nothing-back');
       if (!COLORS.some((k) => near(pos, STAND(k)))) return fail('too-far');
-      resetEnd(p); return { ok: true, again: true };
+      if (st === 'draw') { resetEnd(p); return { ok: true, again: true }; }
+      // while you're still crossing: only with nobody on the squares, so that no piece comes down on anybody
+      if ([...room.players.values()].some((q) => q.position && squareOf(q.position[0], q.position[2]) >= 0)) return fail('off-first');
+      p.floor = { at: [...p.game.crossAt], turn: p.game.cross.first, moves: 0, line: [] }; return { ok: true, again: true, cross: true };
     }
     case 'caught': { // you noticed it yourself: you stood where the other color was looking
       if (!['apart', 'cross'].includes(stageOf(p))) return fail('tick');

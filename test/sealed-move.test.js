@@ -163,6 +163,12 @@ test('crossing: turns, no taking, nobody under a piece, and only the far side co
   no(G.at('w', D.SPAWN('w'), 'across'), 'too-far'); ok(G.at('w', D.SPAWN('b'), 'across')); assert.ok(!G.p.done.cross);
 });
 
+test('crossing: the pieces can go back to the start, once everybody is off the squares', () => {
+  const G = game(43); R.skipTo(G.room, 'cross'); G.stand('p0', D.SPAWN('w')); G.stand('p1', D.SPAWN('b')); const c = G.p.floor.turn; no(G.at(c, D.STAND(c), 'floor-again'), 'nothing-back');
+  ok(G.do(G.who(c), 'floor-move', mv(G.g.cross.best.split(' ')[0]))); G.stand('p1', D.squareAt(0)); no(G.at('w', D.STAND('w'), 'floor-again'), 'off-first');
+  G.stand('p1', D.SPAWN('b')); ok(G.at('w', D.STAND('w'), 'floor-again')); assert.deepEqual(G.p.floor.at, G.g.crossAt); assert.equal(G.p.floor.turn, c); assert.equal(G.p.floor.moves, 0);
+});
+
 test('standing on the floor: guarded squares ring, corners are let go', () => {
   const b = C.unpack('bRa4'); const [x, , z] = D.squareAt(C.sq('e4'));
   assert.equal(D.caught(b, 'w', x, z), C.sq('e4')); assert.equal(D.caught(b, 'b', x, z), null); assert.equal(D.caught(b, 'w', x + 0.6, z + 0.6), null); assert.equal(D.caught(b, 'w', x + 0.6, z), C.sq('e4')); assert.equal(D.caught(b, 'w', x, z + 1.6), null);

@@ -75,7 +75,7 @@ what happened, what is there, and what comes next". Three jobs, in any order:
 Then the brakes come off:
 
 4. **Touch-move.** Cross the floor to the other side. You may not stand where the other color guards, and only the other one of you can move those pieces out of
-   the way, one move each, in turn, like the real thing.
+   the way, one move each, in turn, like the real thing. If the pieces end up in a muddle, "Begin again" at the stand wheels them back.
 
 **Free to go anywhere:**
 

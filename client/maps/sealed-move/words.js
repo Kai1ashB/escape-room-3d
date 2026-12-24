@@ -189,6 +189,7 @@ export const SAY = {
   door: 'Six squares of the wall board swing away. It smells of floor wax and peppermint in there.',
   cards: 'The last card swings on its peg. Aunt Mildred, Uncle Horace, and the position on the wall board outside. It\'s the same one. Go and look at the photograph.',
   ten: 'It\'s ten o\'clock! The hall is filling up. Pim: "They want the sealed move. It\'s Black\'s turn. THREE EACH, and nobody loses. Go on!"',
+  back: 'Pim wheels every big piece back to where it stood this morning. "Again! Nobody\'s looking. Except me."',
   again: 'Pim puts everything back the way it was. "Nobody saw that. Well. Four hundred people saw that. Again!"',
   draw: 'Stalemate. Black can\'t move, and nobody has said check. It\'s so quiet that you can hear the wind stop. Somebody ought to shake hands.',
   won: 'Four hundred people stand up at once.',
