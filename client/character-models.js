@@ -611,6 +611,43 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth };
   },
+  // Homeroom: a graduate on the last evening of the year (design/maps/28-one-credit-short.md). A bell-shaped gown in the player's
+  // color with wide sleeves, a white collar, honor cords, sneakers, and a square cap whose tassel really swings
+  homeroom(rig, color) {
+    const base = new THREE.Color(color), tone = (c, k) => `#${base.clone().lerp(new THREE.Color(c), k).getHexString()}`;
+    const skin = mat(tone('#ffe9cf', 0.42), { roughness: 0.6 }), gown = new THREE.MeshStandardMaterial({ color, roughness: 0.78, side: THREE.DoubleSide }), fold = mat(tone('#101822', 0.2), { roughness: 0.82 }), dark = mat(tone('#101822', 0.42), { roughness: 0.75 });
+    const white = mat('#fbfaf4', { roughness: 0.8 }), gold = mat('#f2b632', { roughness: 0.5 }), red = mat('#c23b32', { roughness: 0.7 }), ink = mat('#1b212b', { roughness: 0.35 });
+    const turn = (pts, m) => mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 44), m, rig);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
+    // the gown, its hem and the yoke over the shoulders
+    turn([[0.445, 0.15], [0.43, 0.3], [0.385, 0.56], [0.35, 0.8], [0.33, 0.93], [0.306, 1.0]], gown); turn([[0.449, 0.15], [0.446, 0.19]], dark); mesh(new THREE.TorusGeometry(0.449, 0.009, 6, 48), dark, rig, [0, 0.15, 0], [Math.PI / 2, 0, 0]);
+    turn([[0.366, 0.79], [0.342, 0.93], [0.312, 1.008]], fold); mesh(new THREE.TorusGeometry(0.307, 0.022, 8, 40), white, rig, [0, 1.004, 0], [Math.PI / 2, 0, 0]);
+    // the front: a zipper, a white V, and the cords
+    mesh(new THREE.BoxGeometry(0.012, 0.6, 0.012), dark, rig, [0, 0.49, FRONT * 0.405], [FRONT * 0.135, 0, 0]);
+    { const v = new THREE.Shape(); v.moveTo(-0.075, 0.075); v.lineTo(0.075, 0.075); v.lineTo(0, -0.075); mesh(new THREE.ShapeGeometry(v), new THREE.MeshStandardMaterial({ color: '#fbfaf4', roughness: 0.8, side: THREE.DoubleSide }), rig, [0, 0.93, FRONT * 0.352], [FRONT * 0.24, 0, 0]).castShadow = false; }
+    for (const s of [-1, 1]) for (const [k, m] of [[0.115, gold], [0.145, white]]) { mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.5, 8), m, rig, [s * k, 0.735, FRONT * (0.364 - k * 0.2)], [FRONT * 0.11, 0, 0]); mesh(new THREE.ConeGeometry(0.019, 0.06, 8), m, rig, [s * k, 0.465, FRONT * (0.392 - k * 0.2)]); }
+    // bell sleeves and hands
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(s * 0.325, 0.86, 0); arm.rotation.z = s * 0.32; rig.add(arm);
+      mesh(new THREE.CylinderGeometry(0.062, 0.125, 0.32, 20, 1, true), gown, arm, [0, -0.13, 0]); mesh(sphere(0.066, 16, 10), gown, arm, [0, 0.03, 0]); mesh(new THREE.TorusGeometry(0.125, 0.008, 6, 24), dark, arm, [0, -0.29, 0], [Math.PI / 2, 0, 0]);
+      mesh(new THREE.CapsuleGeometry(0.047, 0.08, 6, 12), skin, arm, [0, -0.27, 0]); mesh(sphere(0.062, 14, 10), skin, arm, [0, -0.35, 0]);
+      // sneakers
+      mesh(sphere(0.11, 18, 12), red, rig, [s * 0.14, 0.066, FRONT * 0.1], null, [0.9, 0.6, 1.4]); mesh(sphere(0.111, 18, 8), white, rig, [s * 0.14, 0.036, FRONT * 0.1], null, [0.94, 0.36, 1.44]); mesh(sphere(0.06, 12, 8), white, rig, [s * 0.14, 0.066, FRONT * 0.215], null, [1.05, 0.7, 0.75]);
+    }
+    // the cap: a corner to the front, a button, and the tassel on its cord
+    mesh(new THREE.CylinderGeometry(0.297, 0.308, 0.13, 40), fold, rig, [0, EYE_Y + 0.215, 0], [FRONT * -0.05, 0, 0]); mesh(sphere(0.3, 32, 16), fold, rig, [0, EYE_Y + 0.27, 0], null, [1, 0.42, 1]);
+    const cap = new THREE.Group(); cap.position.set(0, EYE_Y + 0.418, 0); cap.rotation.set(FRONT * -0.07, Math.PI / 4, 0); rig.add(cap);
+    mesh(new THREE.BoxGeometry(0.62, 0.024, 0.62), fold, cap); mesh(new THREE.BoxGeometry(0.636, 0.009, 0.636), dark, cap, [0, -0.0135, 0]); mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.02, 14), gold, cap, [0, 0.02, 0]);
+    mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.34, 6), gold, cap, [0.155, 0.018, -0.07], [0, Math.atan2(0.07, 0.155) * 2, Math.PI / 2]);
+    const tassel = new THREE.Group(); tassel.position.set(0.325, 0.016, -0.14); cap.add(tassel);
+    mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.1, 6), gold, tassel, [0, -0.05, 0]); mesh(sphere(0.018, 10, 8), gold, tassel, [0, -0.105, 0]); mesh(new THREE.CylinderGeometry(0.013, 0.027, 0.13, 12), gold, tassel, [0, -0.17, 0]); mesh(new THREE.CylinderGeometry(0.0195, 0.0195, 0.014, 12), red, tassel, [0, -0.121, 0]);
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.033, 14, 10), ink, rig, [sx * 0.1, EYE_Y - 0.01, FRONT * 0.283], null, [0.9, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const s of [-1, 1]) mesh(sphere(0.036, 12, 8), mat(tone('#ff6a5a', 0.5), { roughness: 1 }), rig, [s * 0.165, EYE_Y - 0.085, FRONT * 0.249], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7a1f2b'), rig, [0, EYE_Y - 0.12, FRONT * 0.284], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth, sway: (t, m) => { tassel.rotation.z = Math.sin(m.phase) * 0.55 * m.move + Math.sin(t * 1.7) * 0.05; tassel.rotation.x = Math.sin(m.phase * 0.5 + 1) * 0.4 * m.move + Math.cos(t * 1.3) * 0.04 - m.air * 0.7; } };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
@@ -835,7 +872,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
   group.name = `character:${character.id}`;
   const rig = new THREE.Group(); // everything that bobs, wobbles and squashes
   group.add(rig);
-  const { eyes, mouth } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color, character.id);
+  const { eyes, mouth, sway } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color, character.id); // sway: what hangs loose on it (a tassel)
 
   let worn = new THREE.Group();
   let animate = null;
@@ -911,6 +948,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
     }
 
     animate?.(t, motion);
+    sway?.(t, motion);
   }
 
   return {

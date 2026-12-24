@@ -1,0 +1,132 @@
+/* Homeroom: a composition notebook on the last day of school (design/maps/28-one-credit-short.md, design/styles/used/homeroom.png).
+   Ruled paper with a red margin, black tape down the spine, poster marker, pencil yellow and chalkboard green.
+   Titles are Permanent Marker, the rest is Atkinson Hyperlegible.
+   main.js sets body[data-look] to the map's look (info.look in each map's rules.js).
+   The Sunset Lo-fi variables are redefined first, so feature modules (voice, audio, characters) follow. */
+body[data-look='homeroom'] {
+  --hr-ink: #1f2a37; --hr-soft: #4a5663; --hr-card: #fdfcf5; --hr-tint: #fff0b8; --hr-red: #b8322a; --hr-orange: #1f5c46; --hr-deep: #1f5c46; --hr-teal: #1f2a37; --hr-mint: #e2f0e7; --hr-gold: #f7c63f; --hr-purple: #b8322a; --hr-line: #b9c6d6;
+  --hr-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%231b1d22'/%3E%3Cg fill='%23f4f1e6'%3E%3Cellipse cx='45.6' cy='63.1' rx='4.9' ry='1.6' transform='rotate(2 45.6 63.1)'/%3E%3Cellipse cx='-0.3' cy='46.3' rx='4.8' ry='2.6' transform='rotate(153 -0.3 46.3)'/%3E%3Cellipse cx='95.7' cy='46.3' rx='4.8' ry='2.6' transform='rotate(153 95.7 46.3)'/%3E%3Cellipse cx='21.9' cy='0.2' rx='4.7' ry='4.1' transform='rotate(94 21.9 0.2)'/%3E%3Cellipse cx='21.9' cy='96.2' rx='4.7' ry='4.1' transform='rotate(94 21.9 96.2)'/%3E%3Cellipse cx='15.6' cy='87.0' rx='1.9' ry='3.7' transform='rotate(19 15.6 87.0)'/%3E%3Cellipse cx='49.3' cy='78.6' rx='4.9' ry='3.6' transform='rotate(22 49.3 78.6)'/%3E%3Cellipse cx='1.8' cy='5.8' rx='6.1' ry='2.7' transform='rotate(23 1.8 5.8)'/%3E%3Cellipse cx='1.8' cy='101.8' rx='6.1' ry='2.7' transform='rotate(23 1.8 101.8)'/%3E%3Cellipse cx='97.8' cy='5.8' rx='6.1' ry='2.7' transform='rotate(23 97.8 5.8)'/%3E%3Cellipse cx='97.8' cy='101.8' rx='6.1' ry='2.7' transform='rotate(23 97.8 101.8)'/%3E%3Cellipse cx='-1.0' cy='40.7' rx='3.8' ry='3.2' transform='rotate(34 -1.0 40.7)'/%3E%3Cellipse cx='95.0' cy='40.7' rx='3.8' ry='3.2' transform='rotate(34 95.0 40.7)'/%3E%3Cellipse cx='51.8' cy='84.7' rx='4.3' ry='4.1' transform='rotate(13 51.8 84.7)'/%3E%3Cellipse cx='53.3' cy='48.7' rx='2.0' ry='3.0' transform='rotate(171 53.3 48.7)'/%3E%3Cellipse cx='57.2' cy='45.8' rx='3.5' ry='1.3' transform='rotate(21 57.2 45.8)'/%3E%3Cellipse cx='-3.1' cy='-2.3' rx='4.9' ry='2.3' transform='rotate(92 -3.1 -2.3)'/%3E%3Cellipse cx='-3.1' cy='93.7' rx='4.9' ry='2.3' transform='rotate(92 -3.1 93.7)'/%3E%3Cellipse cx='92.9' cy='-2.3' rx='4.9' ry='2.3' transform='rotate(92 92.9 -2.3)'/%3E%3Cellipse cx='92.9' cy='93.7' rx='4.9' ry='2.3' transform='rotate(92 92.9 93.7)'/%3E%3Cellipse cx='83.1' cy='37.0' rx='3.1' ry='2.0' transform='rotate(85 83.1 37.0)'/%3E%3Cellipse cx='34.9' cy='49.1' rx='5.6' ry='2.7' transform='rotate(7 34.9 49.1)'/%3E%3Cellipse cx='36.6' cy='82.5' rx='1.8' ry='1.3' transform='rotate(172 36.6 82.5)'/%3E%3Cellipse cx='41.0' cy='37.3' rx='5.4' ry='1.5' transform='rotate(140 41.0 37.3)'/%3E%3Cellipse cx='21.2' cy='7.5' rx='2.9' ry='2.5' transform='rotate(127 21.2 7.5)'/%3E%3Cellipse cx='21.2' cy='103.5' rx='2.9' ry='2.5' transform='rotate(127 21.2 103.5)'/%3E%3Cellipse cx='33.0' cy='61.1' rx='1.9' ry='2.6' transform='rotate(53 33.0 61.1)'/%3E%3Cellipse cx='32.6' cy='43.7' rx='5.0' ry='3.8' transform='rotate(61 32.6 43.7)'/%3E%3Cellipse cx='-4.2' cy='16.1' rx='6.1' ry='2.3' transform='rotate(48 -4.2 16.1)'/%3E%3Cellipse cx='91.8' cy='16.1' rx='6.1' ry='2.3' transform='rotate(48 91.8 16.1)'/%3E%3Cellipse cx='73.6' cy='21.1' rx='4.6' ry='4.0' transform='rotate(87 73.6 21.1)'/%3E%3Cellipse cx='17.2' cy='76.3' rx='4.1' ry='1.9' transform='rotate(29 17.2 76.3)'/%3E%3Cellipse cx='-1.6' cy='-0.1' rx='4.1' ry='1.3' transform='rotate(82 -1.6 -0.1)'/%3E%3Cellipse cx='-1.6' cy='95.9' rx='4.1' ry='1.3' transform='rotate(82 -1.6 95.9)'/%3E%3Cellipse cx='94.4' cy='-0.1' rx='4.1' ry='1.3' transform='rotate(82 94.4 -0.1)'/%3E%3Cellipse cx='94.4' cy='95.9' rx='4.1' ry='1.3' transform='rotate(82 94.4 95.9)'/%3E%3Cellipse cx='84.7' cy='64.2' rx='3.0' ry='1.6' transform='rotate(134 84.7 64.2)'/%3E%3Cellipse cx='48.2' cy='47.0' rx='3.3' ry='3.3' transform='rotate(113 48.2 47.0)'/%3E%3Cellipse cx='85.9' cy='15.6' rx='3.0' ry='3.8' transform='rotate(71 85.9 15.6)'/%3E%3Cellipse cx='31.7' cy='82.8' rx='4.7' ry='2.5' transform='rotate(54 31.7 82.8)'/%3E%3Cellipse cx='70.5' cy='50.0' rx='1.7' ry='1.2' transform='rotate(6 70.5 50.0)'/%3E%3Cellipse cx='12.6' cy='85.1' rx='3.7' ry='1.9' transform='rotate(111 12.6 85.1)'/%3E%3Cellipse cx='45.3' cy='5.6' rx='4.4' ry='3.4' transform='rotate(66 45.3 5.6)'/%3E%3Cellipse cx='45.3' cy='101.6' rx='4.4' ry='3.4' transform='rotate(66 45.3 101.6)'/%3E%3Cellipse cx='73.0' cy='40.1' rx='4.5' ry='3.9' transform='rotate(50 73.0 40.1)'/%3E%3Cellipse cx='55.7' cy='33.4' rx='3.4' ry='3.4' transform='rotate(144 55.7 33.4)'/%3E%3Cellipse cx='15.4' cy='66.1' rx='2.4' ry='1.3' transform='rotate(9 15.4 66.1)'/%3E%3Cellipse cx='86.2' cy='87.4' rx='4.2' ry='3.6' transform='rotate(97 86.2 87.4)'/%3E%3Cellipse cx='76.1' cy='68.2' rx='2.5' ry='2.0' transform='rotate(176 76.1 68.2)'/%3E%3Cellipse cx='65.9' cy='47.2' rx='4.6' ry='1.8' transform='rotate(153 65.9 47.2)'/%3E%3Cellipse cx='67.3' cy='37.8' rx='2.8' ry='2.4' transform='rotate(82 67.3 37.8)'/%3E%3Cellipse cx='7.9' cy='31.9' rx='5.0' ry='3.4' transform='rotate(79 7.9 31.9)'/%3E%3Cellipse cx='103.9' cy='31.9' rx='5.0' ry='3.4' transform='rotate(79 103.9 31.9)'/%3E%3Cellipse cx='66.8' cy='72.9' rx='4.8' ry='4.0' transform='rotate(93 66.8 72.9)'/%3E%3Cellipse cx='16.9' cy='20.1' rx='4.7' ry='2.7' transform='rotate(14 16.9 20.1)'/%3E%3Cellipse cx='64.1' cy='32.8' rx='2.8' ry='2.2' transform='rotate(57 64.1 32.8)'/%3E%3Cellipse cx='0.7' cy='34.6' rx='3.0' ry='1.8' transform='rotate(110 0.7 34.6)'/%3E%3Cellipse cx='96.7' cy='34.6' rx='3.0' ry='1.8' transform='rotate(110 96.7 34.6)'/%3E%3Cellipse cx='28.4' cy='49.6' rx='2.3' ry='3.9' transform='rotate(85 28.4 49.6)'/%3E%3Cellipse cx='15.6' cy='44.6' rx='4.6' ry='3.7' transform='rotate(63 15.6 44.6)'/%3E%3Cellipse cx='44.2' cy='75.4' rx='1.8' ry='3.5' transform='rotate(104 44.2 75.4)'/%3E%3Cellipse cx='51.6' cy='73.1' rx='3.5' ry='3.2' transform='rotate(169 51.6 73.1)'/%3E%3Cellipse cx='5.0' cy='10.2' rx='4.4' ry='2.1' transform='rotate(4 5.0 10.2)'/%3E%3Cellipse cx='101.0' cy='10.2' rx='4.4' ry='2.1' transform='rotate(4 101.0 10.2)'/%3E%3C/g%3E%3C/svg%3E");
+  --hr-ruled: linear-gradient(90deg, transparent 0 16px, rgba(200, 60, 52, 0.5) 16px 18px, transparent 18px) local, repeating-linear-gradient(#fdfcf5 0 27px, #dbe6f1 27px 28px) local;
+  --plum: #1f2a37; --plum-deep: #1f2a37; --pink: #b8322a; --peach: #b8322a; --gold: #1f5c46;
+  --mint: #1f5c46; --lilac: #2f5f9e; --fog: #1f2a37; --muted: #4a5663;
+  --glass: rgba(253, 252, 245, 0.98); --glass-strong: #fdfcf5; --line: #b9c6d6; --danger: #b8322a;
+  --sunset: linear-gradient(90deg, #1f5c46, #1f2a37); --title: 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; --ink: #1f2a37;
+  background: #cdb98f; color: var(--hr-ink); font: 400 16px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+}
+body[data-look='homeroom'] b, body[data-look='homeroom'] strong { font-weight: 700; color: inherit; }
+
+/* ---------- Controls: paper tabs, and a pencil for the one that matters ---------- */
+body[data-look='homeroom'] button { font: 700 14px/1.2 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 0.1px; text-transform: none; padding: 10px 18px; margin: 4px; color: var(--hr-ink); background: #ffffff; border: 2px solid var(--hr-teal); border-radius: 8px; filter: none; box-shadow: 0 3px 0 var(--hr-teal); }
+body[data-look='homeroom'] button:hover { background: var(--hr-mint); }
+body[data-look='homeroom'] button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hr-teal); }
+body[data-look='homeroom'] button:focus-visible { outline: 3px solid var(--hr-purple); outline-offset: 2px; }
+body[data-look='homeroom'] button:disabled { opacity: 0.55; }
+body[data-look='homeroom'] button.primary { color: var(--hr-ink); padding-right: 34px; padding-left: 26px; background: linear-gradient(90deg, #f7c63f 0 calc(100% - 22px), #b9bfc8 calc(100% - 22px) calc(100% - 13px), #f0a0a2 calc(100% - 13px)) padding-box; border-color: var(--hr-ink); box-shadow: 0 3px 0 var(--hr-ink); }
+body[data-look='homeroom'] button.primary:hover { background: linear-gradient(90deg, #ffd964 0 calc(100% - 22px), #ccd2da calc(100% - 22px) calc(100% - 13px), #f7b2b4 calc(100% - 13px)) padding-box; }
+body[data-look='homeroom'] button.ghost { background: transparent; border-color: var(--hr-line); box-shadow: none; color: var(--hr-ink); }
+body[data-look='homeroom'] button.ghost:hover { background: var(--hr-tint); border-color: var(--hr-orange); }
+body[data-look='homeroom'] button.danger { background: #fff4f2; border-color: #b8322a; color: #962018; box-shadow: 0 3px 0 #b8322a; }
+body[data-look='homeroom'] input[type='text'], body[data-look='homeroom'] input:is(:not([type]), [type='password']), body[data-look='homeroom'] input[type='number'], body[data-look='homeroom'] select { font: 700 15px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; padding: 9px 12px; margin: 4px; background: #ffffff; border: 2px solid var(--hr-line); border-radius: 8px; color: var(--hr-ink); outline: none; box-shadow: none; }
+body[data-look='homeroom'] select { font-size: 15px; max-width: 100%; }
+body[data-look='homeroom'] select option { background: #ffffff; color: var(--hr-ink); }
+body[data-look='homeroom'] input:focus, body[data-look='homeroom'] select:focus { border-color: var(--hr-orange); }
+body[data-look='homeroom'] input::placeholder { color: rgba(74, 86, 99, 0.9); }
+body[data-look='homeroom'] input[type='range'], body[data-look='homeroom'] input[type='checkbox'] { accent-color: var(--hr-orange); }
+
+/* ---------- Menus and panels: a page of the notebook ---------- */
+body[data-look='homeroom'] .screen { background: rgba(31, 42, 55, 0.38); }
+body[data-look='homeroom'] .panel, body[data-look='homeroom'] .glass {
+  background: var(--hr-ruled); background-color: var(--hr-card); border: 2px solid var(--hr-ink); border-left: 14px solid #1b1d22; border-radius: 4px 14px 14px 4px; outline: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 5px 6px 0 -1px #e9e4d2, 5px 6px 0 0 var(--hr-ink), 0 14px 30px rgba(31, 42, 55, 0.42); }
+body[data-look='homeroom'] .panel { padding: 22px 26px 22px 34px; gap: 10px; }
+body[data-look='homeroom'] .panel > * { max-width: 100%; }
+body[data-look='homeroom'] .panel h2 { font: 400 31px/1.2 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; letter-spacing: 0; text-transform: none; color: var(--hr-purple); background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: none; padding-bottom: 8px; border-bottom: 3px solid var(--hr-ink); box-shadow: none; }
+body[data-look='homeroom'] .field, body[data-look='homeroom'] .check { font-size: 16px; color: var(--hr-ink); }
+body[data-look='homeroom'] .note { font-size: 15px; line-height: 1.42; color: var(--hr-soft); }
+body[data-look='homeroom'] .status { font: 700 13.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-deep); }
+body[data-look='homeroom'] .divider { font: 700 12.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 0.4px; text-transform: none; color: var(--hr-teal); }
+body[data-look='homeroom'] .divider::before, body[data-look='homeroom'] .divider::after { background: var(--hr-line); }
+body[data-look='homeroom'] .panel::-webkit-scrollbar-thumb { background: var(--hr-orange); border-radius: 8px; }
+body[data-look='homeroom'] .seg { border: 2px solid var(--hr-teal); border-radius: 5px; padding: 2px; background: #ffffff; }
+body[data-look='homeroom'] .seg button { margin: 0; padding: 7px 0; font-size: 14.5px; background: transparent; border: none; box-shadow: none; border-radius: 7px; }
+body[data-look='homeroom'] .seg button[aria-checked='true'] { background: var(--hr-teal); color: #ffffff; }
+
+/* Lobby */
+body[data-look='homeroom'] #lobby { background: linear-gradient(90deg, rgba(31, 42, 55, 0.3), rgba(31, 42, 55, 0) 60%); }
+body[data-look='homeroom'] .title-mark { display: block; width: 100%; height: 18px; border-radius: 4px; box-shadow: none; background: var(--hr-marble) 0 0 / 72px 72px; border: 2px solid #1b1d22; }
+body[data-look='homeroom'] .title-mark::before, body[data-look='homeroom'] .title-mark::after { display: none; }
+body[data-look='homeroom'] .game-title { font: 400 41px/1.12 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; letter-spacing: 0; text-transform: none; color: var(--hr-deep); background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; text-shadow: none; overflow-wrap: normal; word-break: normal; }
+body[data-look='homeroom'] .byline { font: 700 14.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 0; text-transform: none; color: var(--hr-teal); margin-top: 2px; }
+body[data-look='homeroom'] .row input { letter-spacing: 1.5px; text-transform: uppercase; text-align: center; min-width: 0; font-size: 15px; padding-left: 6px; padding-right: 6px; text-overflow: clip; }
+body[data-look='homeroom'] .row input::placeholder { letter-spacing: 0.5px; }
+body[data-look='homeroom'] #map-picker.maps-card { padding-top: 20px; }
+body[data-look='homeroom'] .maps-card-title { font: 400 27px/32px 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; text-transform: none; color: var(--hr-purple); }
+body[data-look='homeroom'] .map-list::-webkit-scrollbar-thumb { background: var(--hr-orange); border-radius: 8px; }
+body[data-look='homeroom'] .map-row { margin: 0; padding: 0 14px; border: 2px solid var(--hr-line); border-radius: 8px; background: #ffffff; box-shadow: none; color: var(--hr-ink); }
+body[data-look='homeroom'] .map-row:hover, body[data-look='homeroom'] .map-row.shown { background: var(--hr-mint); border-color: var(--hr-teal); }
+body[data-look='homeroom'] .map-row[aria-selected='true'] { border: 3px solid var(--hr-orange); background: var(--hr-tint); box-shadow: none; }
+body[data-look='homeroom'] .map-row-name, body[data-look='homeroom'] .map-row[aria-selected='true'] .map-row-name { font: 700 15.5px/1.25 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-ink); }
+body[data-look='homeroom'] .map-row-look { font: 700 12px/1.15 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; text-transform: none; letter-spacing: 0; color: var(--hr-deep); }
+body[data-look='homeroom'] .map-row-meta { font: 400 12px/1.25 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-soft); }
+body[data-look='homeroom'] .map-detail b { font: 400 26px/1.2 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; color: var(--hr-deep); }
+body[data-look='homeroom'] .map-detail small, body[data-look='homeroom'] .map-blurb { font-size: 15px; line-height: 1.42; color: var(--hr-ink); }
+
+/* Keypad */
+body[data-look='homeroom'] #keypad-display { border-radius: 5px; border: 3px solid var(--hr-ink); background: #ffffff; color: var(--hr-ink); font: 700 26px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 8px; }
+body[data-look='homeroom'] #keypad-display.error { color: #b8322a; border-color: #b8322a; }
+body[data-look='homeroom'] .keys button { font: 700 17px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; margin: 0; }
+body[data-look='homeroom'] .keys button[data-key='enter'] { background: var(--hr-gold); color: var(--hr-ink); }
+
+/* ---------- HUD ---------- */
+body[data-look='homeroom'] :is(.chip, #map-status, #chat-log .line, #emote-bar) { background: #fffef8; border: 2px solid var(--hr-ink); border-top: 5px solid var(--hr-orange); border-radius: 6px; box-shadow: 0 2px 8px rgba(31, 42, 55, 0.28); color: var(--hr-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-look='homeroom'] #chat-log .line { border-width: 2px; border-top-width: 2px; border-top-color: var(--hr-ink); }
+body[data-look='homeroom'] :is(.chip, #emote-bar) button { background: #ffffff; border: 2px solid var(--hr-line); box-shadow: none; }
+body[data-look='homeroom'] :is(.chip, #emote-bar) button:hover { background: var(--hr-mint); }
+body[data-look='homeroom'] #room-label { padding: 6px 16px; font: 700 13.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 0; max-width: 40vw; }
+body[data-look='homeroom'] #players { font-size: 15.5px; }
+body[data-look='homeroom'] #players small { color: var(--hr-soft); }
+body[data-look='homeroom'] #crosshair { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #ffffff; border-radius: 50%; background: var(--hr-orange); opacity: 1; box-shadow: 0 0 0 1.5px var(--hr-ink); transition: transform 0.1s; }
+body[data-look='homeroom'] #crosshair.target { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid var(--hr-ink); border-radius: 50%; background: var(--hr-gold); box-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--hr-ink); opacity: 1; transform: scale(1.5); }
+body[data-look='homeroom'] #prompt { top: calc(50% + 30px); padding: 7px 16px; font: 700 14.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; max-width: min(640px, 80vw); border-top-color: var(--hr-gold); }
+body[data-look='homeroom'] #toast { padding: 13px 26px; font: 400 17px/1.4 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-ink); background: linear-gradient(rgba(31, 42, 55, 0.07), rgba(31, 42, 55, 0) 9px), #ffef9e; border: none; border-radius: 2px 2px 10px 2px; outline: none; box-shadow: 0 6px 16px rgba(31, 42, 55, 0.4); max-width: min(780px, 86vw); text-shadow: none; }
+body[data-look='homeroom'] #map-status { padding: 7px 18px; font: 700 14px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; letter-spacing: 0; border-top-color: var(--hr-red); font-variant-numeric: tabular-nums; }
+body[data-look='homeroom'] #holding { padding: 6px 16px; font-size: 15.5px; }
+body[data-look='homeroom'] #help { padding: 5px 14px; font-size: 13.5px; border-top-width: 2px; border-top-color: var(--hr-ink); }
+body[data-look='homeroom'] #fps { font: 700 13px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-ink); }
+body[data-look='homeroom'] kbd, body[data-look='homeroom'] #holding kbd, body[data-look='homeroom'] #help kbd { font: 700 0.92em 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; padding: 1px 8px; border: none; border-radius: 5px; background: var(--hr-ink); color: #ffffff; box-shadow: none; }
+body[data-look='homeroom'] #chat-log { font-size: 16px; text-shadow: none; }
+
+/* ---------- A map's close-up panels: another page ---------- */
+body[data-look='homeroom'] .map-panel h2 { font-size: 26px; }
+body[data-look='homeroom'] #panel-body .paper, body[data-look='homeroom'] #panel-body .screen-text { padding: 16px 20px; border-radius: 6px; background: #ffffff; color: var(--hr-ink); border: 2px solid var(--hr-line); border-top: 6px solid var(--hr-red); font: 400 16px/1.5 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; white-space: pre-wrap; box-shadow: none; }
+body[data-look='homeroom'] #panel-body .screen-text { background: #1d3a2f; color: #f3f7ee; border-color: #1d3a2f; border-top-color: var(--hr-gold); }
+body[data-look='homeroom'] #panel-body .big { font: 400 32px 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; color: var(--hr-deep); }
+body[data-look='homeroom'] #panel-body .list button { text-align: left; font: 700 14.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; }
+body[data-look='homeroom'] #panel-body .list button small { font: 400 12.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-soft); margin-top: 2px; }
+body[data-look='homeroom'] button.on, body[data-look='homeroom'] #panel-body .list button.on { background: var(--hr-teal); color: #ffffff; border-color: #000000; }
+body[data-look='homeroom'] button.on small, body[data-look='homeroom'] #panel-body .list button.on small { color: #e7edf3; }
+body[data-look='homeroom'] #panel-body .dial { font: 700 24px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--hr-deep); background: #ffffff; border: 3px solid var(--hr-orange); border-radius: 5px; }
+body[data-look='homeroom'] #panel-body canvas { border-radius: 5px; box-shadow: none !important; }
+
+/* End card */
+body[data-look='homeroom'] .end-panel h2 { font-size: 50px; }
+body[data-look='homeroom'] #end-body { color: var(--hr-ink); font-size: 17px; }
+body[data-look='homeroom'] #end-body .stat { font: 400 46px 'Permanent Marker', 'Atkinson Hyperlegible', sans-serif; color: var(--hr-deep); margin: 6px 0; }
+
+/* Feature modules: characters, voice, audio */
+body[data-look='homeroom'] .char-body { border-radius: 6px; border: 2px solid transparent; background: var(--hr-tint); box-shadow: none; }
+body[data-look='homeroom'] .char-swatch:hover .char-body { background: var(--hr-mint); }
+body[data-look='homeroom'] .char-swatch input:checked + .char-body { border-color: var(--hr-orange); background: #ffffff; box-shadow: inset 0 -5px 0 var(--char-color); }
+body[data-look='homeroom'] .char-style { border-radius: 6px; background: #ffffff; border: 2px solid var(--hr-line); box-shadow: none; }
+body[data-look='homeroom'] .char-name, body[data-look='homeroom'] .char-slot, body[data-look='homeroom'] .char-legend, body[data-look='homeroom'] .char-tagline { font-size: 14.5px; }
+body[data-look='homeroom'] .char-cycle { margin: 0; padding: 0 6px; font-size: 15px; box-shadow: none; }
+body[data-look='homeroom'] .vc-self { font: 700 12.5px 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; background: var(--hr-teal); color: #ffffff; border: none; border-radius: 6px; box-shadow: none; }
+body[data-look='homeroom'] .vc-buttons button { font-size: 14px; padding: 7px 4px; }
+body[data-look='homeroom'] #room-label, body[data-look='homeroom'] #pause-code, body[data-look='homeroom'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
+
+
+/* The last card has the most to say: a wider one, so every button fits on a short screen */
+body[data-look='homeroom'] .end-panel { width: min(560px, 94vw); gap: 8px; }
+body[data-look='homeroom'] #end-title { font-size: 44px; line-height: 1; }
+body[data-look='homeroom'] #end-body { font-size: 16px; line-height: 1.3; gap: 4px; }
+body[data-look='homeroom'] #end-body .stat { font-size: 36px; margin: 0; }
+

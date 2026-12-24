@@ -22,7 +22,7 @@
 //                             inView: it's you, looking out of your own eyes
 //   movers()                  things that move on their own, [{ x, z, r, y0?, y1? }]: they push you aside (movement.js)
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon', 'rookie', 'postcard' or 'worldfinal'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon', 'rookie', 'postcard', 'worldfinal' or 'homeroom'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -57,6 +57,7 @@ const LOADERS = {
   'the-long-time-out': () => import('./the-long-time-out/client.js'),
   'back-by-noon': () => import('./back-by-noon/client.js'),
   'sealed-move': () => import('./sealed-move/client.js'),
+  'one-credit-short': () => import('./one-credit-short/client.js'),
 };
 
 // Fetches a map's code without building it (rejects if it can't be had)
