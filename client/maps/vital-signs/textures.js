@@ -75,6 +75,15 @@ export function drawSign(c, w, h, { text = '', sub = '', bg = WHITE, fg = NAVY, 
 export function drawText(c, w, h, { title = '', lines = [], bg = WHITE, fg = NAVY, accent = RED, font = 'Lexend', size = 0.06, titleFont = 'Righteous' } = {}) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   c.strokeStyle = NAVY; c.lineWidth = Math.max(3, w * 0.008); c.strokeRect(2, 2, w - 4, h - 4);
+  const tall = () => { // how far down the words would reach at this size
+    let to = h * 0.06;
+    c.font = `400 ${Math.round(w * size * 1.35)}px ${titleFont}, sans-serif`;
+    if (title) to += (wrapLines(c, title, w * 0.88).length * 1.5 + 0.3) * w * size;
+    c.font = `500 ${Math.round(w * size)}px ${font}, sans-serif`;
+    for (const para of lines) to += (wrapLines(c, para, w * 0.88).length * 1.3 + 0.5) * w * size;
+    return to - w * size * 0.7;
+  };
+  while (size > 0.02 && tall() > h * 0.96) size *= 0.96;
   let y = h * 0.06;
   if (title) {
     c.fillStyle = accent; c.font = `400 ${Math.round(w * size * 1.35)}px ${titleFont}, sans-serif`; c.textBaseline = 'top';
