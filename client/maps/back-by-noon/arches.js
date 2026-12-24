@@ -28,7 +28,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
   const on = [false, false, false], stale = [true, true, true, true], eye = new THREE.Vector3(), glass = { on: false, year: 0 };
   let shown = -1, busy = false, t = 0, frame = 0;
   // One sun, and a shadow picture for each year
-  const shadows = years.map(() => { const s = new THREE.DirectionalLight().shadow, c = s.camera; s.mapSize.set(2048, 2048); c.left = c.bottom = -25; c.right = c.top = 25; c.near = 1; c.far = 90; c.updateProjectionMatrix(); s.bias = -0.0004; s.normalBias = 0.035; return s; });
+  const shadows = years.map(() => { const s = new THREE.DirectionalLight().shadow, c = s.camera; s.mapSize.set(2048, 2048); c.left = c.bottom = -31; c.right = c.top = 31; c.near = 1; c.far = 90; c.updateProjectionMatrix(); s.bias = -0.0004; s.normalBias = 0.035; return s; });
 
   // ---------- The panes ----------
   const panes = [], paneGeo = new THREE.ShapeGeometry(archShape(), 24);
@@ -49,7 +49,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
   const targets = {};
   function target(slot, direct) {
     const k = `${slot}${direct ? 'd' : ''}`; renderer.getDrawingBufferSize(size); const f = Math.min(1, 2048 / size.x) * (slot ? 0.6 : 1), w = Math.max(2, Math.round(size.x * f)), h = Math.max(2, Math.round(size.y * f)); let T = targets[k];
-    if (!T) { T = targets[k] = new THREE.WebGLRenderTarget(w, h, { type: direct ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: slot ? 0 : 4 }); if (direct) { T.isXRRenderTarget = true; T.texture.colorSpace = THREE.SRGBColorSpace; } } // (finished exactly like the screen, so nothing has to be built twice)
+    if (!T) { T = targets[k] = new THREE.WebGLRenderTarget(w, h, { type: direct ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: slot ? 0 : 4 }); if (direct) { T.isXRRenderTarget = true; T.texture.colorSpace = THREE.SRGBColorSpace; T.texture.internalFormat = 'RGBA8'; } } // (finished exactly like the screen, so nothing has to be built twice)
     else if (T.width !== w || T.height !== h) T.setSize(w, h);
     return T;
   }
@@ -86,7 +86,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
 
   // A photograph of a year, as pixels (upside down, the way the card hands them over)
   function photograph(e, { from, look: at, fov }, w, h) {
-    const T = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: 4 }); T.isXRRenderTarget = true; T.texture.colorSpace = THREE.SRGBColorSpace;
+    const T = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: 4 }); T.isXRRenderTarget = true; T.texture.colorSpace = THREE.SRGBColorSpace; T.texture.internalFormat = 'RGBA8';
     const c = new THREE.PerspectiveCamera(fov, w / h, 0.2, 200), was = renderer.getRenderTarget(), back = Math.max(0, shown), px = new Uint8Array(w * h * 4), vis = panes.map((p) => p.o.visible), lensOn = lens.visible, need = renderer.shadowMap.needsUpdate; c.position.set(from[0] + e * OFF, 1.45, from[1]); c.lookAt(at[0] + e * OFF, at[1], at[2]); c.updateMatrixWorld(); c.updateProjectionMatrix();
     for (const p of panes) p.o.visible = false; lens.visible = false; busy = true; light(e); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(T); renderer.render(scene, c); renderer.readRenderTargetPixels(T, 0, 0, w, h, px); renderer.setRenderTarget(was); light(back); busy = false; renderer.shadowMap.needsUpdate = need; stale[e] = true; panes.forEach((p, i) => { p.o.visible = vis[i]; }); lens.visible = lensOn; T.dispose(); return { px, camera: c };
   }

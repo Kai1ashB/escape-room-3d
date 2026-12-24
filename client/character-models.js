@@ -559,7 +559,7 @@ const STYLES = {
   // front over a cream shirt, a knitted scarf with a tail, a satchel on a strap, a flat traveling cap with goggles pushed up on it
   postcard(rig, color) {
     const base = new THREE.Color(color), tone = (c, k) => `#${base.clone().lerp(new THREE.Color(c), k).getHexString()}`;
-    const skin = mat(color, { roughness: 0.6 }), coat = new THREE.MeshStandardMaterial({ color: tone('#3b2a20', 0.42), roughness: 0.92, side: THREE.DoubleSide }), hem = mat(tone('#24180f', 0.62), { roughness: 0.92 }), cream = mat('#f3e6c8', { roughness: 0.95 }), leather = mat('#7a4a26', { roughness: 0.7 }), brass = mat('#d9a441', { roughness: 0.35, metalness: 0.55 }), glass = mat('#bfe3e6', { roughness: 0.2 });
+    const skin = mat(color, { roughness: 0.6 }), coat = new THREE.MeshStandardMaterial({ color: tone('#3b2a20', 0.42), roughness: 0.92, side: THREE.DoubleSide }), hem = mat(tone('#24180f', 0.62), { roughness: 0.92 }), ink = mat('#2a1e18', { roughness: 0.35 }), cream = mat('#f3e6c8', { roughness: 0.95 }), leather = mat('#7a4a26', { roughness: 0.7 }), brass = mat('#d9a441', { roughness: 0.35, metalness: 0.55 }), glass = mat('#2f6f78', { roughness: 0.25 });
     const scarf = mat(`#${base.clone().offsetHSL(0.5, 0.05, 0.08).getHexString()}`, { roughness: 0.98 }), turn = (pts, m, from = 0, len = Math.PI * 2) => mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 36, from, len), m, rig);
     mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
     turn([[0.306, 0.4], [0.314, 0.6], [0.306, 0.93]], cream);
@@ -577,9 +577,9 @@ const STYLES = {
     // sleeves, hands and boots
     for (const s of [-1, 1]) { const arm = mesh(new THREE.CapsuleGeometry(0.07, 0.24, 6, 14), coat, rig, [s * 0.365, 0.72, FRONT * 0.02], [0, 0, s * 0.2]); void arm; mesh(sphere(0.068, 14, 10), skin, rig, [s * 0.405, 0.535, FRONT * 0.03]); mesh(sphere(0.115, 18, 12), leather, rig, [s * 0.135, 0.055, FRONT * 0.1], null, [0.92, 0.6, 1.4]); }
     // the cap, with goggles on it
-    mesh(sphere(0.31, 28, 14), hem, rig, [0, EYE_Y + 0.14, 0], null, [1.04, 0.62, 1.06]); mesh(new THREE.CylinderGeometry(0.2, 0.215, 0.02, 24, 1, false, Math.PI - 1.1, 2.2), hem, rig, [0, EYE_Y + 0.135, FRONT * 0.15], [FRONT * -0.14, 0, 0], [1.05, 1, 1.15]);
-    const band = mesh(new THREE.TorusGeometry(0.318, 0.014, 6, 40), leather, rig, [0, EYE_Y + 0.21, 0], [Math.PI / 2 + 0.1, 0, 0]); void band;
-    for (const s of [-1, 1]) { mesh(new THREE.TorusGeometry(0.058, 0.016, 8, 24), brass, rig, [s * 0.075, EYE_Y + 0.225, FRONT * 0.312], [0.28, s * -0.2, 0]); mesh(new THREE.CircleGeometry(0.055, 20), glass, rig, [s * 0.075, EYE_Y + 0.227, FRONT * 0.318], [FRONT * -0.28 + Math.PI, s * -0.2, 0]).castShadow = false; }
+    mesh(new THREE.CylinderGeometry(0.309, 0.313, 0.1, 40), hem, rig, [0, EYE_Y + 0.14, 0]); mesh(sphere(0.33, 32, 18), coat, rig, [0, EYE_Y + 0.215, FRONT * 0.012], [FRONT * -0.1, 0, 0], [1.08, 0.52, 1.1]); mesh(sphere(0.026, 10, 8), hem, rig, [0, EYE_Y + 0.39, 0], null, [1, 0.6, 1]); mesh(new THREE.CylinderGeometry(0.2, 0.215, 0.022, 28, 1, false, Math.PI - 1.15, 2.3), hem, rig, [0, EYE_Y + 0.11, FRONT * 0.16], [FRONT * -0.16, 0, 0], [1.1, 1, 1.15]);
+    const band = mesh(new THREE.TorusGeometry(0.356, 0.014, 6, 44), leather, rig, [0, EYE_Y + 0.215, FRONT * 0.012], [Math.PI / 2 + 0.05, 0, 0]); void band;
+    for (const s of [-1, 1]) { mesh(new THREE.TorusGeometry(0.058, 0.016, 8, 24), brass, rig, [s * 0.078, EYE_Y + 0.222, FRONT * 0.362], [0.2, s * -0.2, 0]); mesh(new THREE.CircleGeometry(0.055, 20), glass, rig, [s * 0.078, EYE_Y + 0.223, FRONT * 0.37], [0.2, Math.PI + s * -0.2, 0]).castShadow = false; }
     const eyes = [-1, 1].map((sx) => mesh(sphere(0.032, 14, 10), ink, rig, [sx * 0.095, EYE_Y - 0.01, FRONT * 0.284], null, [0.9, 1.3, 0.6]));
     for (const e of eyes) e.castShadow = false;
     for (const s of [-1, 1]) mesh(sphere(0.034, 12, 8), mat(tone('#ff6a5a', 0.45), { roughness: 1 }), rig, [s * 0.16, EYE_Y - 0.085, FRONT * 0.25], null, [1, 0.6, 0.4]).castShadow = false;
