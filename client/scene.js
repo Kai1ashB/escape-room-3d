@@ -11,6 +11,23 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { setClayDetail } from './clay-material.js';
 
+// Everything a map holds on the graphics card: shapes, pictures and shadow maps. A game starts with a fresh copy of its
+// map, so whatever isn't handed back piles up with every restart. (Anything shared that's still in use is simply sent
+// to the card again the next time it's drawn. Shaders are kept: the next map often needs the same ones.)
+export function holdings(root) {
+  const found = new Set();
+  root.traverse((o) => {
+    if (o.geometry) found.add(o.geometry);
+    if (o.isInstancedMesh || o.isLight) found.add(o);
+    for (const m of [o.material, o.customDepthMaterial].flat()) {
+      if (!m) continue;
+      for (const v of Object.values(m)) if (v?.isTexture) found.add(v);
+      for (const u of Object.values(m.uniforms ?? {})) if (u?.value?.isTexture) found.add(u.value);
+    }
+  });
+  return [...found].filter((x) => typeof x.dispose === 'function');
+}
+
 // The clay look's miniature blur: the top and bottom of the picture go soft, a wide band across
 // the middle stays sharp, as in a photo of a tabletop model. One pass per direction.
 const TiltShiftShader = {
@@ -267,7 +284,7 @@ export function buildScene(container) {
     // Swap the map shown: the old one is taken out (and disposed), the new one added
     mount(map) {
       if (mounted === map) return;
-      if (mounted) { scene.remove(mounted.root); mounted.dispose?.(); }
+      if (mounted) { scene.remove(mounted.root); const held = holdings(mounted.root); mounted.dispose?.(); for (const x of held) x.dispose(); }
       mounted = map;
       if (!map) return;
       useLook(map.look);

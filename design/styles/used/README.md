@@ -44,4 +44,7 @@ map's own lobby picture.)
 <td width="33%" valign="top"><a href="gaslight-alchemy.png"><img src="gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>Take With Tea<br><sub>plum parlor in front, green-tiled potion lab behind the books</sub></td>
 <td width="33%" valign="top"><a href="neon-rain.png"><img src="neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>Afterimage<br><sub>a hot pink night over a wet city in 2088, acid yellow edges, afterimages</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="rookie-card.png"><img src="rookie-card.png" width="260" alt="Rookie Card"></a><br><b>Rookie Card</b><br>The Long Time-Out<br><sub>a 1993 trading card: small-town gym, orange and teal, shirt numbers, a foil line</sub></td>
+</tr>
 </table>

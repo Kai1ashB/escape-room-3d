@@ -49,6 +49,7 @@ function frontZ(y, k = 1) {
   return FRONT * Math.sqrt(Math.max(0, RADIUS ** 2 - dy ** 2)) * k;
 }
 
+const jerseys = new Map(); // a number on a shirt, per character
 // Knitting in the player's color, with two cream bands and a row of snowflakes round the middle
 const knits = new Map();
 function knitMat(color) {
@@ -530,6 +531,30 @@ const STYLES = {
     mouth.castShadow = false; mouth.visible = false;
     return { eyes, mouth };
   },
+  // Rookie Card: a kid on a very small team (design/maps/25-the-long-time-out.md). A tank-top jersey in the player's color
+  // with white piping and a number front and back, a terry headband, wristbands and white high-tops with a colored cuff
+  rookie(rig, color, id) {
+    const base = new THREE.Color(color), skin = mat(color, { roughness: 0.62 }), shirt = mat(`#${base.clone().lerp(new THREE.Color('#ffffff'), 0.86).getHexString()}`, { roughness: 0.92 }), trim = mat(`#${base.clone().lerp(new THREE.Color('#1c1a36'), 0.55).getHexString()}`, { roughness: 0.9 }), shorts = mat(`#${base.clone().lerp(new THREE.Color('#1c1a36'), 0.35).getHexString()}`, { roughness: 0.95 }), white = mat('#fbf7ee', { roughness: 0.75 }), ink = mat('#1c1a36', { roughness: 0.35 });
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
+    const turn = (pts, m) => mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 36), m, rig), hoop = (r, y, tube, m) => mesh(new THREE.TorusGeometry(r, tube, 8, 40), m, rig, [0, y, 0], [Math.PI / 2, 0, 0]);
+    turn([[0.309, 0.42], [0.322, 0.46], [0.318, 0.7], [0.312, 0.9], [0.303, 0.955]], shirt); hoop(0.307, 0.95, 0.013, trim); hoop(0.32, 0.44, 0.013, trim);
+    turn([[0.31, 0.16], [0.362, 0.17], [0.352, 0.3], [0.316, 0.435]], shorts); hoop(0.36, 0.178, 0.011, white);
+    // the number: whichever two digits belong to this character, five fingers or fewer
+    const n = [...String(id ?? color)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), number = `${1 + (n % 5)}${Math.floor(n / 5) % 6}`, key = `${color}|${number}`;
+    if (!jerseys.has(key)) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const draw = () => { g.clearRect(0, 0, 256, 256); g.font = '190px Graduate, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 20; g.lineJoin = 'round'; g.strokeStyle = '#ffffff'; g.strokeText(number, 128, 138); g.fillStyle = `#${trim.color.getHexString()}`; g.fillText(number, 128, 138); }; draw(); const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; document.fonts?.load?.('190px Graduate').then(() => { draw(); map.needsUpdate = true; }).catch(() => {}); jerseys.set(key, new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); }
+    for (const a of [Math.PI, 0]) { const o = mesh(new THREE.CylinderGeometry(0.3225, 0.3265, 0.32, 20, 1, true, a - 0.5, 1.0), jerseys.get(key), rig, [0, 0.69, 0]); o.castShadow = false; }
+    hoop(0.291, EYE_Y + 0.135, 0.034, white); mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 36, 1, true), trim, rig, [0, EYE_Y + 0.135, 0]).scale.set(1.09, 1, 1.09);
+    for (const s of [-1, 1]) {
+      mesh(sphere(0.085, 16, 12), skin, rig, [s * 0.365, 0.62, FRONT * 0.05], null, [0.8, 1.1, 0.95]); mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.05, 18), white, rig, [s * 0.36, 0.71, FRONT * 0.045], [0, 0, s * 0.12]);
+      mesh(sphere(0.115, 18, 12), white, rig, [s * 0.135, 0.055, FRONT * 0.12], null, [0.9, 0.55, 1.45]); mesh(new THREE.CylinderGeometry(0.082, 0.09, 0.11, 18), white, rig, [s * 0.135, 0.12, FRONT * 0.03]); mesh(new THREE.TorusGeometry(0.083, 0.014, 6, 20), shorts, rig, [s * 0.135, 0.165, FRONT * 0.03], [Math.PI / 2, 0, 0]);
+    }
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.032, 14, 10), ink, rig, [sx * 0.095, EYE_Y - 0.01, FRONT * 0.284], null, [0.9, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const s of [-1, 1]) mesh(sphere(0.034, 12, 8), mat(`#${base.clone().lerp(new THREE.Color('#ff6a5a'), 0.45).getHexString()}`, { roughness: 1 }), rig, [s * 0.16, EYE_Y - 0.085, FRONT * 0.25], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7a1f2b'), rig, [0, EYE_Y - 0.12, FRONT * 0.284], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks
@@ -754,7 +779,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
   group.name = `character:${character.id}`;
   const rig = new THREE.Group(); // everything that bobs, wobbles and squashes
   group.add(rig);
-  const { eyes, mouth } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color);
+  const { eyes, mouth } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color, character.id);
 
   let worn = new THREE.Group();
   let animate = null;

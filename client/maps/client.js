@@ -22,7 +22,7 @@
 //                             inView: it's you, looking out of your own eyes
 //   movers()                  things that move on their own, [{ x, z, r, y0?, y1? }]: they push you aside (movement.js)
 //   help                     the help-bar line, if the map has extra keys
-//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide' or 'gaslight', 'neon'
+//   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon' or 'rookie'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet) }
@@ -54,6 +54,7 @@ const LOADERS = {
   'wing-it': () => import('./wing-it/client.js'),
   'take-with-tea': () => import('./take-with-tea/client.js'),
   afterimage: () => import('./afterimage/client.js'),
+  'the-long-time-out': () => import('./the-long-time-out/client.js'),
 };
 
 // Fetches a map's code without building it (rejects if it can't be had)
