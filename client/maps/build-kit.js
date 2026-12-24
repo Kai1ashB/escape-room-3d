@@ -37,7 +37,7 @@ export function builder(root) {
 
   // ----- Shapes drawn once and merged by material -----
   const baked = new Map();
-  const shaped = (geo, pos = [0, 0, 0], rot = [0, 0, 0], scale = null) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.applyMatrix4(m4.compose(new THREE.Vector3(...pos), q4.setFromEuler(e4.set(rot[0], rot[1], rot[2], 'YXZ')), scale ? new THREE.Vector3(...scale) : one)); };
+  const shaped = (geo, pos, rot, scale = null) => { pos ??= [0, 0, 0]; rot ??= [0, 0, 0]; const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.applyMatrix4(m4.compose(new THREE.Vector3(...pos), q4.setFromEuler(e4.set(rot[0], rot[1], rot[2], 'YXZ')), scale ? new THREE.Vector3(...scale) : one)); };
   const bake = (geo, mat, pos, rot, scale) => { if (!baked.has(mat)) baked.set(mat, []); baked.get(mat).push(shaped(geo, pos, rot, scale)); };
   const boxGeo = (w, h, d, t = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [a, b] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * a / t, uv.getY(i) * b / t); } } return g; };
   const bb = (a, b, mat, t = 1) => bake(boxGeo(b[0] - a[0], b[1] - a[1], b[2] - a[2], mat.map ? t : 0), mat, mid(a, b));
