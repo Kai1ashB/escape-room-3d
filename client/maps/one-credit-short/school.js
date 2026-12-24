@@ -122,3 +122,23 @@ export const insideHide = (i) => { const h = HIDES[i]; return [h.x - h.out[0] * 
 export const ROW = { x: 20, z0: -9.35, w: 0.5, n: 12 };
 export const rowZ = (i) => ROW.z0 + (i + 0.5) * ROW.w; // i from 0; 13 is a little apart
 export const Z13 = ROW.z0 + 12 * ROW.w + 0.45;
+
+// ----- Where things are, that you can do something with (the rules check that you're close enough) -----
+export const SPOTS = {
+  lost: [-3.95, 15.2], antler: [-4.75, 15.6], fax: [-9.4, 15.2], computer: [-7.6, 18.2], reader: [6.7, 19.7], drawers: [17.4, 16.4],
+  board: [-28.85, 0], chart: [-25, -5.85], cake: [-17, -17], pegs: [19.85, -16.4], photo: [28.85, -3.5], box: [23.2, 3.65],
+  baton: [-17, 15.5], bottle: [0.55, -18.2], lectern: [-11.4, -5.6], stand: [-6.6, -5.6], chair: [-9, -6.2], music: [-13.1, -3.9], rope: [-4.35, -5.2],
+};
+export const HOME = [18, 5.8]; // where he waits before the last round: his closet's door is behind him
+export const FRONT = [-9, -3.9], QUAD_DOOR = [-16.7, 0]; // before the stage; and just outside the Quad's west doors
+export const AISLE = [QUAD_DOOR, [-9, 0], FRONT];
+export const STAND_AT = [[-20.3, 17.3], [-18.3, 18.7], [-15.7, 18.7], [-13.7, 17.3]]; // flute, trumpet, horn, saxophone
+export const CORDS = Array.from({ length: 5 }, (_, i) => [-12 + i * 1.5, -7.35]);
+export const STAGE = { x0: -14, x1: -4, z0: -8, z1: -4.8, y: 0.34 };
+// The banner: thirteen letters and three gaps along the art room's far wall
+export const SPACE_W = 0.72, BANNER_Z = -20.9, BANNER_Y = 1.6;
+export const spaceX = (cell) => 13 + (cell - 7.5) * SPACE_W; // cell from 0 to 15, gaps included
+// The wall of elements in the chemistry room: column 0 to 17, row 0 to 8
+export const TILE = { w: 0.54, h: 0.27, x: -4.25, y: 2.86, z: -20.9 };
+export const tileAt = ([c, r]) => [TILE.x + (c - 8.5) * TILE.w, TILE.y - r * TILE.h - (r > 6 ? 0.1 : 0), TILE.z];
+export const SPAWN = [[-1.9, 16.6], [1.9, 16.6], [-0.7, 17.6], [0.8, 17.6], [0, 15.8]];

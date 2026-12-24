@@ -47,6 +47,17 @@ He'll stay on for as long as you give him something to answer. ASK HIM THINGS. I
 We need three things out of him, and we can't just ask: his HAT SIZE, his favorite CAKE, and the NAME his mother gave him. Pretend to be somebody. Never, ever say what it's for.
 
 Tess` },
+  index: { title: 'The card drawers', text: (g) => `DRAWER 1, A TO C
+
+APPLEGATE, L. (Class of 1971)
+On film: frame ${frameName(g.frames.record)}
+
+Letters go across, numbers go down. Please do not lick the cards.` },
+  tune: { title: 'The tune he whistles', text: (g) => `Always the same eight notes, over and over. After the first one it goes:
+
+${shapeText(g.tune)}.
+
+What the notes are called, we couldn't tell you.` },
   record: { title: "Leon's record", text: (g) => `APPLEGATE, L.   Class of 1971   Homeroom 12
 
 LOCKER 212.   COMBINATION ${g.comb.join(' - ')}
