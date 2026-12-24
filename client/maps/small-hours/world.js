@@ -264,8 +264,8 @@ export function buildWorld() {
     // the sill (Juno's drawing and the gull wait here)
     slab([SILL.x0, SILL.top - 0.45, SILL.z0], [SILL.x1, SILL.top, SILL.z1], '#ffffff', { r: 0.2 });
     anchor('sill', [6.4, SILL.top, -13.35], [0, -0.4, 0]);
-    sheet(1.6, 1.2, [3.8, SILL.top + 0.02, -13.4], [-Math.PI / 2, 0, 0.15], (g, w, h) => drawCrayon(g, w, h, 'gull'), { ppm: 160 });
-    sheet(1.2, 0.8, [1.6, SILL.top + 0.03, -13.2], [-Math.PI / 2, 0, -0.2], (g, w, h) => drawNote(g, w, h, { texts: [STORY.gullNote], hand: true, size: 26, color: '#fff7c8' }), { ppm: 160 });
+    sheet(1.28, 0.96, [3.8, SILL.top + 0.02, -13.42], [-Math.PI / 2, 0, 0.06], (g, w, h) => drawCrayon(g, w, h, 'gull'), { ppm: 200 });
+    sheet(1.2, 0.8, [1.6, SILL.top + 0.03, -13.42], [-Math.PI / 2, 0, -0.1], (g, w, h) => drawNote(g, w, h, { texts: [STORY.gullNote], hand: true, size: 26, color: '#fff7c8' }), { ppm: 160 });
     hitBox([0.6, SILL.top, -13.9], [4.8, SILL.top + 0.6, -12.8], 'gull-note');
     // a pot of clay succulents
     const pot = mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.8, 18), '#ff9a6b', [0.05, SILL.top + 0.4, -13.4]);
@@ -364,9 +364,9 @@ export function buildWorld() {
     hitBox([-14.05, D.top, -13.05], [-12.75, D.top + 1.7, -11.75], 'zoetrope'); // no wider than the drum, or it hides Pip
     // the loose frames, in a row on the mat (decoration: the panel uses them)
     FRAMES.forEach((f, i) => {
-      sheet(0.5, 0.42, [-13.2 + (i % 4) * 0.56, D.top + 0.06 + i * 0.001, -10.8 + Math.floor(i / 4) * 0.5], [-Math.PI / 2, 0, (i % 3 - 1) * 0.15], (g, w, h) => drawFrame(g, w, h, f), { ppm: 300 });
+      sheet(0.42, 0.353, [-13.92 + (i % 4) * 0.47, D.top + 0.06 + i * 0.001, -10.95 + Math.floor(i / 4) * 0.42], [-Math.PI / 2, 0, (i % 3 - 1) * 0.1], (g, w, h) => drawFrame(g, w, h, f), { ppm: 357 });
     });
-    hitBox([-13.6, D.top, -11.2], [-10.9, D.top + 0.6, -9.9], 'zoetrope');
+    hitBox([-14.15, D.top, -11.15], [-12.2, D.top + 0.3, -10.2], 'zoetrope');
 
     // Gran's candy-store sugar press, its tray, the sugar jar and three lumps of clay
     const px = -15.3, pz = -6.6;

@@ -278,7 +278,7 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.035, 0.014, Math.hypot(z1 - z0, y1 - y0)), M.iron, [GEAR.x, (y0 + y1) / 2, (z0 + z1) / 2], [-Math.atan2(y1 - y0, z1 - z0), 0, 0]);
   }
   stop([CRANK[0] - 0.05, 0.9, CRANK[2] - 0.3], [GEAR.x + 0.3, 1.36, CRANK[2] + 0.3]);
-  sign(0.8, 0.26, { lines: ['REVOLVE'], font: 'Poiret One' }, [UNDER.x1 - WT / 2 - 0.012, 2.35, GEAR.z], -Math.PI / 2, 384);
+  sign(0.8, 0.26, { lines: ['REVOLVE'], font: 'Poiret One' }, [UNDER.x1 - WT / 2 - 0.012, 2.2, GEAR.z - 1.5], -Math.PI / 2, 384);
   // gold work lights in cages
   for (const [x, z] of [[-2.5, 0.5], [2.5, -1.5]]) {
     at(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.15, 0.7) }), [x, H_UNDER - 0.35, z]);

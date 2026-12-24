@@ -236,7 +236,7 @@ export function buildWorld() {
   sign(1.3, 0.32, { text: 'SUPPLY' }, [7 - WT / 2 - 0.01, 2.55, 2.9], -Math.PI / 2);
   sign(1.3, 0.32, { text: 'EXAM' }, [-5.7, 2.55, 5.5 - WT / 2 - 0.01], Math.PI);
   sign(1.4, 0.32, { text: 'WAITING' }, [5.7, 2.55, 5.5 - WT / 2 - 0.01], Math.PI);
-  sign(2.6, 0.42, { text: 'LOBBY · HAROLD THE HEART', cross: false, bg: BUTTER }, [0, 2.95, 5.5 - WT / 2 - 0.01], Math.PI);
+  sign(1.86, 0.28, { text: 'LOBBY · HAROLD THE HEART', cross: false, bg: BUTTER }, [0, 2.845, 5.5 - WT / 2 - 0.01], Math.PI);
   // the corridor's rail: chrome bumper rails along the walls, and a big starburst clock
   const rail = (axis, fixed, a, b, side) => {
     const y = 0.9, off = side * (WT / 2 + 0.05);
@@ -307,7 +307,7 @@ export function buildWorld() {
   const basket = at(new THREE.CylinderGeometry(0.2, 0.15, 0.16, 16, 1, true), M.chrome, [3.25, 0.98, 1.25]);
   basket.material = std('#d4dade', { metalness: 0.3, roughness: 0.28, side: THREE.DoubleSide });
   tag(basket, 'tube');
-  sign(0.6, 0.18, { text: 'TUBE · STATION 4', cross: false }, [3.25, 0.65, 1.5 + 0.012], 0);
+  sign(0.42, 0.13, { text: 'TUBE · STATION 4', cross: false }, [3.0 - 0.012, 0.65, 1.25], -Math.PI / 2); // the side you walk past
   // the keypunch: a desk with a keyboard and a card hopper
   box([-3.45, 0, 1.0], [-2.75, 0.74, 1.8], M.sea);
   const kp = add(new THREE.Group()); kp.position.set(-3.1, 0.74, 1.4);
@@ -473,7 +473,7 @@ export function buildWorld() {
   for (let i = 0; i < 3; i++) at(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), M.navy, [-0.45 + i * 0.25, 0.17, 0], [-0.25, 0, 0], cp);
   m.exposeButton = at(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 16), M.red, [0.45, 0.17, 0], [-0.25, 0, 0], cp);
   tag(cp, 'expose');
-  pic(0.6, 0.14, (c, w, h) => drawSign(c, w, h, { text: 'EXPOSE', cross: false, bg: RED, fg: '#ffffff' }), [-7.7, 1.25, BOOTH.z0 + 0.09], 0, 256);
+  pic(0.42, 0.1, (c, w, h) => drawSign(c, w, h, { text: 'EXPOSE', cross: false, bg: RED, fg: '#ffffff' }), [-7.35, 1.2, BOOTH.z0 + 0.09], 0, 256);
   // the processor and the light box
   box([-14.9, 0, 3.9], [-13.9, 1.1, 5.2], M.navy);
   at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.rubber, [-13.88, 0.95, 4.55], [0, 0, Math.PI / 2]);

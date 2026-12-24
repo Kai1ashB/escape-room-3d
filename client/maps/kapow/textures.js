@@ -62,7 +62,7 @@ export function drawSign(c, w, h, { text = '', sub = '', bg = YELLOW, fg = INK }
 export function drawCaption(c, w, h, { text = 'MEANWHILE...' } = {}) {
   c.fillStyle = INK; c.fillRect(0, 0, w, h);
   c.fillStyle = YELLOW; c.fillRect(6, 6, w - 12, h - 12);
-  c.fillStyle = INK; c.font = FONT(h * 0.42); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = INK; c.font = FONT(fitSize(c, text, h * 0.42, FONT, w - h * 0.5)); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, w / 2, h / 2 + 2);
 }
 // A block of text on a page: a title and wrapped lines (for the catalog, posters, notices)

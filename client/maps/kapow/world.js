@@ -131,8 +131,8 @@ export function buildWorld() {
     g.rotation.set(-Math.PI / 2, 0, rotZ);
   };
   gutterWord('PANEL STREET', [0, 0.012, -2.5]);
-  gutterWord('GUTTER LANE', [-6.5, 0.012, 2], Math.PI / 2);
-  gutterWord('GUTTER LANE', [6.5, 0.012, 2], Math.PI / 2);
+  gutterWord('GUTTER LANE', [-6.5, 0.012, 3.6], Math.PI / 2);
+  gutterWord('GUTTER LANE', [6.5, 0.012, 3.6], Math.PI / 2);
   gutterWord('ZEPPELIN VIEW', [0, 0.012, 9.6]);
 
   solid([PAGE.x0 - 2, -0.5, PAGE.z0 - 2], [PAGE.x1 + 2, 0, ZEP.z1 + 2]); // the solid floor underfoot
@@ -186,8 +186,8 @@ export function buildWorld() {
   // a caption box at the top of each panel's back wall: its number and name
   const CAPTIONS = { hq: '1 · MARIGOLD\'S CLUBHOUSE', fire: '2 · FIRE STATION NO. 9', fair: '3 · THE PIER FUNFAIR', park: '4 · CITY PARK', shop: '5 · LETTY\'S SOUND-EFFECTS SHOP', mast: '6 · THE MOORING MAST' };
   for (const [k, b] of Object.entries(PANELS)) {
-    const cx = k === 'mast' ? b.x1 - 2.4 : b.x0 + 2.25;
-    pic(4.3, 0.62, (c, w, h) => drawCaption(c, w, h, { text: CAPTIONS[k] }), [cx, BORDER_H - 0.55, b.z0 + BORDER / 2 + 0.03], 0, 1024);
+    const cx = k === 'mast' ? b.x1 - 2.05 : b.x0 + 2.05;
+    pic(3.7, 0.62, (c, w, h) => drawCaption(c, w, h, { text: CAPTIONS[k] }), [cx, BORDER_H - 0.55, b.z0 + BORDER / 2 + 0.03], 0, 1024);
   }
 
   // ----- Panel 1: Marigold's clubhouse -----

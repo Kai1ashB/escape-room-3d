@@ -519,7 +519,7 @@ export function buildWorld() {
       hit.position.set(0, 0, s * arm);
       tag(hit, id); pivot.add(hit);
     }
-    const sign = paperMesh(0.5, 0.3, (g, w, h) => drawPaper(g, w, h, { text: 'GROTTO GATE: pump the pool down to lift the gate. (The handle lives in the cellar.)', size: 28 }), [H - 0.03, 1.6, 2.4], [0, -Math.PI / 2, 0]);
+    const sign = paperMesh(0.5, 0.3, (g, w, h) => drawPaper(g, w, h, { text: 'GROTTO GATE: pump the pool down to lift the gate. (The handle lives in the cellar.)', size: 28 }), [H - 0.03, 1.74, 2.4], [0, -Math.PI / 2, 0]);
     tag(sign, 'pump-card'); add(sign);
     // the portcullis
     const gate = new THREE.Group();

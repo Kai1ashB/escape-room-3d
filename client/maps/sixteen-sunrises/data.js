@@ -236,14 +236,14 @@ export const NOTES = {
 export const POSTCARDS = [['Anouk', 'Freya\'s wall is on my left.'], ['Basil', 'The wall with the door is on my right. Freya\'s wall is on my left.'], ['Cosmo', 'Basil\'s wall is on my left.'], ['Delphine', 'I look straight across the room at Freya.'], ['Emeka', 'Nobody ever asks me.'], ['Freya', 'Basil\'s wall is on my left.']];
 // Odile's labels: [module or 'hub', u, v, w, wall, text]. wall: left, right, end, door
 export const LABELS = [
-  ['power', 2.7, 2.3, 0, 'end', 'SLEEP. DO NOT PRESS. I mean it. O.'], ['power', -5.9, 2.7, 4.5, 'left', 'BATTERIES. All eight are happy. Don\'t look at them like that. O.'],
+  ['power', 2.7, 2.3, 0, 'end', 'SLEEP. DO NOT PRESS. I mean it. O.'], ['power', -5.9, 2.92, 4.5, 'left', 'BATTERIES. All eight are happy. Don\'t look at them like that. O.'],
   ['gym', 5.9, 2.8, 4, 'right', 'BICYCLES. They go nowhere, very fast. O.'], ['gym', -5.9, 2.6, 8.6, 'left', 'THE TREADMILL is on the wall. It doesn\'t know. O.'],
   ['water', 5.9, 3.5, 4.2, 'right', 'YESTERDAY\'S TEA. Also tomorrow\'s. O.'], ['water', -5.9, 2.6, 8, 'left', 'If it wobbles, it\'s water. If it wobbles and it\'s green, call me. O.'],
   ['wardroom', 5.9, 2.7, 4, 'right', 'NO CRUMBS. A crumb up here is forever. O.'], ['wardroom', 2.6, 3.0, 0, 'end', 'Best table in the universe. Book ahead. O.'],
-  ['command', 5.9, 2.7, 4, 'right', 'THE GOOD CHAIR. Take turns. O.'], ['command', 3.6, 3.4, 0, 'end', 'If a light is blinking, that\'s normal. If ALL of them are, that\'s a party. O.'],
+  ['command', 5.9, 2.7, 4, 'right', 'THE GOOD CHAIR. Take turns. O.'], ['command', 4.0, 3.4, 0, 'end', 'If a light is blinking, that\'s normal. If ALL of them are, that\'s a party. O.'],
   ['comms', 5.9, 2.7, 4, 'right', 'SPEAK CLEARLY. Space is big. O.'], ['lab', 5.9, 2.7, 3.6, 'right', 'Do not taste the science. O.'],
-  ['lab', -5.9, 2.7, 8, 'left', 'This drawer sticks. So does everything in it. O.'], ['garden', -5.9, 3.0, 3, 'left', 'TOMATOES. Escape artists, the lot of them. O.'],
-  ['quarters', 5.9, 1.2, 9.2, 'right', 'ODD SOCKS. Their partners went home on the ferry. O.'], ['airlock', 5.9, 3.2, 6.2, 'right', 'Pockets? O.'],
+  ['lab', -5.9, 2.7, 8, 'left', 'This drawer sticks. So does everything in it. O.'], ['garden', -5.9, 2.75, 3, 'left', 'TOMATOES. Escape artists, the lot of them. O.'],
+  ['quarters', 5.9, 1.2, 9.2, 'right', 'ODD SOCKS. Their partners went home on the ferry. O.'], ['airlock', 5.9, 2.75, 6.2, 'right', 'Pockets? O.'],
   ['airlock', -5.9, 2.9, 5.6, 'left', 'FIVE SUITS, ten arms. Count both. O.'], ['berth', 5.9, 2.7, 4, 'right', 'WELCOME MAT goes here. (Never got one.) O.'],
   ['berth', -5.9, 2.7, 4, 'left', 'Knock first. It\'s only polite. O.'], ['cargo', 5.9, 3.6, 1, 'right', 'This way up. Ha. O.'],
 ];

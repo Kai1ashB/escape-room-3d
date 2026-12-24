@@ -318,7 +318,8 @@ export function buildWorld() {
     const letter = sheet(0.34, 0.46, [x - 0.8, 0.765, z + 0.05], [-Math.PI / 2, 0, 0.1], drawLetter, { ppm: 1100 });
     touch(letter, 'letter');
     mesh(new THREE.DodecahedronGeometry(0.04, 0), toon(PAL.stone), [x - 0.7, 0.79, z - 0.15], undefined, root, { line: 0.006 });
-    sheet(0.3, 0.09, [x, 0.72, z + 0.505], 's', (g, w, h) => drawSign(g, w, h, 'The Press', { bg: PAL.woodDark }), { ppm: 900 });
+    deco([x - 0.17, 0.655, z + 0.5], [x + 0.17, 0.76, z + 0.512], WOOD, { line: 0.004 }); // a board for the sign
+    sheet(0.3, 0.09, [x, 0.708, z + 0.518], 's', (g, w, h) => drawSign(g, w, h, 'The Press', { bg: PAL.woodDark }), { ppm: 900 });
   }
   // The inking table: brushes and eight little dishes, one for each jar
   {
@@ -332,7 +333,8 @@ export function buildWorld() {
     for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.01, 0.025, 0.22, 6), toon(PAL.woodPale), [x + 0.5, 0.82, z + 0.05 + i * 0.07], [0, 0, Math.PI / 2], root, { line: 0.004 });
     anchor('inking', [x - 0.1, 0.805, z + 0.06], [0, 0, 0]);
     hitBox([x - 0.7, 0.78, z - 0.35], [x + 0.7, 1.0, z + 0.35], 'inking');
-    sheet(0.5, 0.12, [x, 0.77, z + 0.355], 's', (g, w, h) => drawSign(g, w, h, 'Inking Table', { bg: PAL.woodDark }), { ppm: 900 });
+    deco([x - 0.27, 0.66, z + 0.35], [x + 0.27, 0.8, z + 0.362], WOOD, { line: 0.004 });
+    sheet(0.5, 0.12, [x, 0.73, z + 0.368], 's', (g, w, h) => drawSign(g, w, h, 'Inking Table', { bg: PAL.woodDark }), { ppm: 900 });
   }
   // A sketchbook by the moon window (and one in each other room): Kaede's hints
   const sketchbook = (pos, rot = 0) => {
@@ -400,7 +402,8 @@ export function buildWorld() {
       const xx = i < 4 ? -4.0 - i * 0.8 : -4.3 - (i - 4) * 1.0;
       // key blocks on the middle shelf, color blocks on the bottom one, face out to the room
       anchor(slot, [xx, y + 0.13, 5.8], [-Math.PI / 2 + 0.25, Math.PI, 0]);
-      sheet(0.3, 0.08, [xx, y + 0.02, 5.615], 'n', (g, w, h) => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h); g.strokeStyle = PAL.sumi; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); write(g, label[slot], w / 2, h * 0.7, { size: 40, align: 'center', weight: 800, max: w * 0.85 }); }, { ppm: 700 });
+      if (y > 0.3) deco([xx - 0.165, y - 0.075, 5.608], [xx + 0.165, y, 5.62], WOOD, { line: 0.003 });
+      sheet(0.3, 0.08, [xx, y > 0.3 ? y - 0.026 : y + 0.02, y > 0.3 ? 5.602 : 5.615], 'n', (g, w, h) => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, h); g.strokeStyle = PAL.sumi; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); write(g, label[slot], w / 2, h * 0.7, { size: 40, align: 'center', weight: 800, max: w * 0.85 }); }, { ppm: 700 });
       hitBox([xx - 0.25, y, 5.55], [xx + 0.25, y + 0.42, 5.98], 'rack', { slot });
     });
     sheet(1.6, 0.24, [-5.3, 1.85, 5.99], 'n', (g, w, h) => drawSign(g, w, h, 'The Blocks', { bg: PAL.indigo }), { ppm: 500 });

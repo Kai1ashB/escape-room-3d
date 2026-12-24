@@ -238,6 +238,7 @@ export function buildWorld() {
     }
     bbox([xa, 1.72, zFront - 0.15], [xb, 1.725, zBack + 0.1], INSIDE);
   }
+  const binLabel = (id, pos, s, parent = root) => pic(0.12, 0.06, (c, w, h) => { c.fillStyle = DEEP; c.fillRect(0, 0, w, h); c.fillStyle = CLOUD; c.font = `700 ${h * 0.7}px 'Outfit', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(id, w / 2, h * 0.55); }, pos, [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 64, { parent });
   for (let r = 1; r <= ROWS; r++) {
     const z = rowZ(r);
     for (const s of [-1, 1]) {
@@ -248,6 +249,7 @@ export function buildWorld() {
       door.position.set(s * -0.016, -0.23, 0); pivot.add(door);
       const latch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.035, 0.12), GRAYM);
       latch.position.set(s * -0.035, -0.4, 0); pivot.add(latch);
+      binLabel(id, [s * -0.0325, -0.07, -0.3], s, pivot); // on the door, and inside for when it's open
       tag(pivot, 'bin', { bin: id });
       m.lids[id] = pivot;
       // inside: what's in each bin
@@ -257,7 +259,7 @@ export function buildWorld() {
     }
   }
   for (let r = 1; r <= ROWS; r++) for (const s of [-1, 1]) {
-    pic(0.12, 0.06, (c, w, h) => { c.fillStyle = DEEP; c.fillRect(0, 0, w, h); c.fillStyle = CLOUD; c.font = `700 ${h * 0.7}px 'Outfit', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${r}${s < 0 ? 'L' : 'R'}`, w / 2, h * 0.55); }, [s * 0.765, 2.13, rowZ(r) - 0.3], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 64);
+    binLabel(`${r}${s < 0 ? 'L' : 'R'}`, [s * 0.765, 2.13, rowZ(r) - 0.3], s);
   }
   // the packing bins hold the Puffins' bags (shown once they're packed); Pebble hides in 9L
   for (const bin of PACK_BINS) {

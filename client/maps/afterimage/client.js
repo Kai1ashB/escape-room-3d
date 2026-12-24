@@ -244,7 +244,7 @@ export function createMap(ctx) {
       const awake = live && i < k, at = awake ? spots[i].at : D.EYES[i].console, q = (spotsNow[i] ??= [...at]); q[0] = damp(q[0], at[0], 9, dt); q[1] = damp(q[1], at[1], 9, dt); const [x, z] = D.EYES[i].at, y = D.EYE_Y;
       e.lidK = damp(e.lidK ?? 1, awake ? 0 : 1, 4, dt); e.spot.visible = e.beam.visible = awake; e.sight.visible = awake; e.spot.position.x = q[0]; e.spot.position.z = q[1]; e.spot.rotation.z = t * 0.6; e.lid.rotation.set(0, Math.atan2(-(q[0] - x), -(q[1] - z)), 0, 'YXZ'); e.lid.rotation.x = e.lidK * Math.PI * -0.95 + Math.max(0, Math.sin(t * 0.8 + i * 2) - 0.985) * -60 * (awake ? 1 : 0);
       lookAt(e.ball, [x, y, z], [q[0], 0, q[1]], 14, dt); dir.set(q[0] - x, -y, q[1] - z); const len = dir.length(); e.beam.scale.set(1, len, 1); e.beam.quaternion.setFromUnitVectors(V(0, -1, 0), dir.normalize()); e.beam.material.opacity = awake && !spots[i].home ? 0.16 : 0.1;
-      const face = Math.atan2(cam.x - x, cam.z - z); e.plate.rotation.y = face; e.plate.position.x = x + Math.sin(face) * 0.09; e.plate.position.z = z + Math.cos(face) * 0.09;
+      const face = Math.atan2(cam.x - x, cam.z - z); e.plate.rotation.y = face; e.plate.position.x = x + Math.sin(face) * 0.16; e.plate.position.z = z + Math.cos(face) * 0.16;
       const seen = awake && D.watched(spots, i), held = p.holds[`console${i}`]; once(`pad${i}`, p.done.hall ? 'done' : !awake ? 'asleep' : held ? 'held' : seen ? 'seen' : 'free', () => paint(e.pad, { n: i, state: p.done.hall ? 'done' : !awake ? 'asleep' : held ? 'held' : seen ? 'seen' : 'free' }));
     });
     const held = D.EYES.slice(0, k).filter((_, i) => p.holds[`console${i}`]).length, left = p.allAt ? Math.max(0, Math.ceil((p.allAt + D.HOLD_MS - now) / 1000)) : 0;
