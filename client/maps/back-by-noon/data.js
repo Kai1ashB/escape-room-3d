@@ -293,9 +293,9 @@ export const perchAt = (k) => { const [x, y] = twigAt(k); return [x, y + 0.08, T
 // ---------- The Promise: three photographs with you in them ----------
 // from: where the camera stands, look: what it looks at, spots: places to stand. (In 1907 the green's an open lawn.)
 export const PHOTOS = [
-  { from: [5.6, -14.9], look: [-1, 1.1, -2], fov: 58, spots: [[2.6, -9.4], [0.2, -11.6], [-3.4, -9.8], [-1.4, -6.6], [4.8, -5.4], [-6.2, -7.6], [1.6, -4.2]] },
-  { from: [14.4, 14.6], look: [12.4, 1.1, 0], fov: 58, spots: [[13.2, 9.4], [9.4, 7.9], [14.6, 6.2], [11, 4.4], [13.4, 1.6], [9.8, 0.4], [15.2, -2.4]] },
-  { from: [-8.2, 13.6], look: [-13, 1.1, 0], fov: 58, spots: [[-9.4, 8.4], [-12.4, 8.2], [-14.6, 6.4], [-10.6, 4.8], [-13, 2.4], [-9.8, 0.6], [-14, -1.8]] },
+  { from: [9.8, -12.8], look: [0.9, 1.1, -14.2], fov: 58, spots: [[5.5, -14], [6.5, -15.5], [5.5, -11], [4.5, -15.5], [4, -12.5], [2, -11], [2.5, -13.5]] },
+  { from: [8.1, 14.3], look: [-0.6, 1.1, 11.9], fov: 58, spots: [[3.5, 13], [4, 15.5], [5, 11], [3, 11], [2, 14], [1, 11], [0.5, 15]] },
+  { from: [-2.6, 14.3], look: [3.1, 1.1, 7.3], fov: 58, spots: [[-0.5, 10.5], [1, 11.5], [2.5, 12.5], [-2, 9.5], [-0.5, 8], [1.5, 9.5], [5.5, 10]] },
 ];
 export const POSES = ['wave', 'dance', 'cheer', 'laugh', 'love', 'shrug', 'thumbs', 'sleep'];
 export const CAST = 5; // at most this many in one picture

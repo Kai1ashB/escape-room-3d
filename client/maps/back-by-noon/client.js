@@ -124,7 +124,7 @@ export function createMap(ctx) {
       const away = [...ctx.others.values()].filter((o) => o.mesh.visible); for (const o of away) o.mesh.visible = false; const tr = m.tripods[e], was = tr.g.visible, gx = tr.xs.map((o) => o.visible); tr.g.visible = false; for (const o of tr.xs) o.visible = false; const grid = m.grid.visible; m.grid.visible = false;
       const { px, camera } = time.photograph(e, D.PHOTOS[e], W, HH); tr.g.visible = was; tr.xs.forEach((o, i) => { o.visible = gx[i]; }); m.grid.visible = grid; for (const o of away) o.mesh.visible = true; for (const o of dolls) { o.group.removeFromParent(); o.dispose(); }
       const cv = document.createElement('canvas'); cv.width = W; cv.height = HH; const c = cv.getContext('2d'), im = c.createImageData(W, HH), k = [0.86, 0.6, 0.38][e]; for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) { const a = ((HH - 1 - y) * W + x) * 4, i = (y * W + x) * 4, g = px[a] * 0.3 + px[a + 1] * 0.59 + px[a + 2] * 0.11, s = [Math.min(255, g * 1.12 + 14), g * 0.98 + 8, g * 0.78]; for (let q = 0; q < 3; q++) im.data[i + q] = px[a + q] * (1 - k) + s[q] * k; im.data[i + 3] = 255; } c.putImageData(im, 0, 0);
-      const order = cast.map((q) => ({ q, x: V(q.spot[0] + e * OFF, 1, q.spot[1]).project(camera).x })).sort((a, b) => a.x - b.x); m.plates[e].userData.shot = cv; m.plates[e].userData.names = order.map(({ q }) => state.players.find((x) => x.id === q.id)?.name ?? '?'); paint(m.plates[e], { image: cv, names: `From left: ${m.plates[e].userData.names.join(', ')}`, done: p.photos[e] });
+      const order = cast.map((q) => ({ q, x: V(q.spot[0] + e * OFF, 1, q.spot[1]).project(camera).x })).sort((a, b) => a.x - b.x); m.plates[e].userData.shot = cv; m.plates[e].userData.names = `From left: ${order.map(({ q }) => `${state.players.find((x) => x.id === q.id)?.name ?? '?'} (${T.POSING[q.pose]})`).join(', ')}.`; paint(m.plates[e], { image: cv, names: m.plates[e].userData.names, done: p.photos[e] });
     }
     time.changed(year());
   }
@@ -211,7 +211,11 @@ export function createMap(ctx) {
   }
   function openPlan(e) { ui.open(`The green, ${YEARS[e]}`, (b, p) => b.append(px2(canvas(760, 820, (c, w, hh) => X.greenPlan(c, w, hh, { year: YEARS[e], things: p.game.green.things[e], path: p.path }))), small(e === 0 ? 'Open lawn, for now.' : 'Red plots have something standing on them that year.')), { watch: (p) => [p.path], onKey: null }); }
   function openPage(i) {
-    ui.open(`The Noon Reader, May 15, ${YEARS[i]}`, (b, p) => { const o = m.plates[i].userData, open = D.openWay(past(p).ways, 'promise'), cast = open ? plan(i, p) : []; b.append(px2(canvas(900, 1220, (c, w, hh) => X.frontPage(i)(c, w, hh, { image: open ? o.shot : null, names: open ? `From left: ${o.names?.join(', ') ?? ''}` : '', done: p.photos[i] }))), small(open ? `${cast.length} of you, on ${cast.length} spots, doing ${cast.length} silly things (keys 1 to 8). Somebody has to press the button in ${YEARS[i]}.` : 'There\'s an empty box where the picture should be. The Reader has to be next door to its press in all four years.')); }, { watch: (p) => [p.photos, D.openWay(past(p).ways, 'promise'), photoKey] });
+    ui.open(`The Noon Reader, May 15, ${YEARS[i]}`, (b, p) => {
+      const o = m.plates[i].userData, open = D.openWay(past(p).ways, 'promise') && o.shot, page = canvas(900, 1220, (c, w, hh) => X.frontPage(i)(c, w, hh, { image: open ? o.shot : null, names: open ? o.names : '', done: p.photos[i] }));
+      if (!open) return b.append(px2(page), small('There\'s an empty box where the picture should be. The Reader has to be next door to its press in all four years.'));
+      b.append(h('div', { class: 'bn-page' }, page, h('figure', {}, canvas(o.shot.width, o.shot.height, (c) => c.drawImage(o.shot, 0, 0)), h('figcaption', { textContent: o.names }), h('p', { textContent: p.photos[i] ? 'It\'s true now. That was you.' : `Be in ${YEARS[i]}, on the chalk crosses, each where the picture has you, doing what it says (keys 1 to 8). Somebody who isn't in it presses the button.` }))));
+    }, { wide: true, watch: (p) => [p.photos, D.openWay(past(p).ways, 'promise'), photoKey, photoDue === 0] });
   }
   function openAsk(e) { let list = T.askText(P(), e); act('ask'); ui.open(T.speaker(e), (b, p) => { list = T.askText(p, e); b.append(h('div', { class: 'paper bn-says' }, ...list.map((x) => h('p', { textContent: x })))); }, { watch: (p) => [p.town, p.done.key, p.done.wagon, p.path] }); }
   function openKeeper(k) { const e = year(), p = P(), t0 = e ? past(p).years[e][k] : p.lots[k]; if (t0 === null || t0 < 0) return; act('keeper', { k }); ui.open(D.TRADES[t0].names[e], (b, q) => b.append(paper(T.keeperText(t0, k, e, q.game)))); }
@@ -294,8 +298,8 @@ export function createMap(ctx) {
   function status(s) {
     const p = s.puzzle, st = stageOf(p); if (!s.startedAt) return 'Waiting to start'; if (p.won) return 'Noon. Everybody\'s home.'; const y = YEARS[year()];
     if (st === 'start') return `${y} · Which postcard goes on which arch?`; if (st === 'years') return `${y} · Arches ${p.done.arch.filter(Boolean).length}/3 · What did Pip bury, and where?`;
-    if (st === 'noon') { const n = p.noon; if (n.phase === 'strike') return `STROKE ${strokeAt(n, hostNow())} OF 12 · ${year() === 3 ? 'You\'re home!' : 'GET BACK TO 2027!'}`; return `${y} · The bell: ${YEARS.map((q, i) => `${q} ${i < n.rung.length ? '✓' : '–'}`).join('  ')}`; }
-    const { ways } = past(p); return `${y} · Path ${p.done.path ? '✓' : p.path ? 'blocked' : '–'} · ${p.done.proof ? 'Dot has signed ✓' : `2027: ${p.known[3] === p.version ? `${ways.open} of 8 shops open` : 'nobody has looked yet'}`} · History changed ${p.clock}x`;
+    if (st === 'noon') { const n = p.noon; if (n.phase === 'strike') return `STROKE ${strokeAt(n, hostNow())} OF 12 · ${year() === 3 ? 'You\'re home!' : 'GET BACK TO 2027!'}`; return `${y} · The bell: ${YEARS.map((q, i) => `${q} ${i < n.rung.length ? '✓' : '○'}`).join('  ')}`; }
+    const { ways } = past(p); return `${y} · Path ${p.done.path ? '✓' : p.path ? 'blocked' : '○'} · ${p.done.proof ? 'Dot has signed ✓' : `2027: ${p.known[3] === p.version ? `${ways.open} of 8 shops open` : 'nobody has looked yet'}`} · History changed ${p.clock}x`;
   }
   const KEY = (k) => `<kbd>${k}</kbd>`;
   return {

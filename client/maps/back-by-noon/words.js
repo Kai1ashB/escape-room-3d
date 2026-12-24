@@ -29,6 +29,9 @@ export function timelineText(g) {
 }
 export const cardText = ([roof, bench, lamp, corner]) => `${cap(TINTS[roof].name)} tower roof, ${TINTS[bench].name} benches, ${LAMPS[lamp]}, ${CORNERS[corner]}.`;
 
+// What everybody's doing in the old photographs, the way a newspaper says it
+export const POSING = { wave: 'waving', dance: 'dancing', cheer: 'cheering', laugh: 'laughing', love: 'in love', shrug: 'shrugging', thumbs: 'thumbs up', sleep: 'asleep' };
+
 // ---------- People ----------
 export const factText = ([a, b]) => `nearer ${MARKS[a][0]} than ${MARKS[b][0]}`;
 const ANNOY = ['flour in the air from four in the morning', 'hammering from dawn to dusk', 'that press thumping all night long', 'bees, bees, and more bees', 'lint. On everything. Everywhere', 'tin whistles and drums, all day'];
