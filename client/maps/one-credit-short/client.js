@@ -68,7 +68,7 @@ export function createMap(ctx) {
   function draw(p) {
     const g = p.game, d = p.done;
     once('papers', g.seed, () => { for (const o of m.notes) if (o !== m.map && o !== m.photo && o !== m.hearing && o !== m.faxed && o.userData.note !== 'rule') paint(o, { g }); paint(m.photo, { row: g.photo }); });
-    once('map', [g.route, d.keys], () => paint(m.map, { route: g.route, keys: d.keys })); once('screen', [d.proof, d.print], () => paint(m.screen, { proof: d.proof, done: d.print })); m.faxed.visible = d.proof;
+    once('map', [g.route, d.keys], () => paint(m.map, { route: g.route, keys: d.keys })); once('screen', [d.proof, d.print], () => paint(m.screen, { proof: d.proof, done: d.print })); m.faxed.visible = d.proof; m.batonHit.visible = !d.band; // (the march lies right behind it)
     once('reader', [g.seed, p.film], () => paint(m.reader, { g, at: p.film ?? [0, 0] })); once('board', [p.board, d.plan], () => paint(m.board, { board: p.board, done: d.plan }));
     // the cake
     p.cake.forEach(([s, up], i) => { const o = m.layers[s], from = o.at ?? i, y = (i + 0.5) * CAKE.h; if (o.at !== undefined && !fresh && (o.at !== i || o.up !== up)) { o.flip = 0; o.y0 = o.position.y; o.r0 = o.rotation.x; } else if (o.flip === undefined || fresh) { o.position.set(0, y, 0); o.rotation.x = up ? 0 : Math.PI; o.flip = 1; } o.y1 = y; o.r1 = up ? 0 : Math.PI; o.at = i; o.up = up; void from; });
