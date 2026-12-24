@@ -15,7 +15,7 @@
 ## The story
 
 October 1926, Sorrel Canyon. **Buck Halloran** ("*I Took It!*, 400 pages, 31 pictures of the author") came out of here fifteen years ago with a golden spoon
-and a limp he never explains. The Halvorsen Museum has had the spoon in a glass case ever since. Then **Miss Edwina Pell** of
+and a limp he never explains. The Halvorsen Museum has had the spoon in a glass case ever since. Then **Miss Augusta Thripp** of
 the Department of Returns, second basement, opened a drawer and found the letter that had come with it: a rubbing of the vault's front door that
 nobody had ever read. She has filled in the form. The form says: *Return the object. Leave the place as it was found.*
 
@@ -43,9 +43,9 @@ for about two thousand years.
 
 ## The language
 
-Twenty-four words. Which sign means what is shuffled every game, and so is the grammar: where the verb goes, whether *not* stands before
+Twenty-seven words. Which sign means what is shuffled every game, and so is the grammar: where the verb goes, whether *not* stands before
 or after it, where *left* and *right* go. Every sign anybody looks at goes into the notebook for the whole team. Write your guess under a sign and
-everybody sees it. The words come on eight pages of three; when you think a page is right, have it stamped. If all three are right they're in
+everybody sees it. The words come on nine pages of three; when you think a page is right, have it stamped. If all three are right they're in
 ink for good. If not, the pad needs a while to dry, longer each time, and it doesn't say which was wrong.
 
 Nothing asks whether you had a page stamped. You can work from a hunch. The traps will let you know.
@@ -78,7 +78,7 @@ racks fit in exactly one way, that the jars can make the weight, and that there'
 
 ## Ending
 
-The carts come out into the sun next to the truck. Miss Pell stamps the form. The end card has the time, how many times the vault was rude to
+The carts come out into the sun next to the truck. Miss Thripp stamps the form. The end card has the time, how many times the vault was rude to
 you, who kept their hat, and what Orrun's last line said, translated.
 
 ## Uniqueness check
