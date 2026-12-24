@@ -3,7 +3,7 @@
 Every look we've explored, in two folders. Open a folder to see the pictures.
 
 - [`unused/`](unused/): **8 styles with no map yet**
-- [`used/`](used/): **26 styles that already have a map**
+- [`used/`](used/): **27 styles that already have a map**
 
 When a map is built in a style, move its picture from `unused/` to `used/` and update the two lists.
 
@@ -72,6 +72,9 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <td width="33%" valign="top"><a href="used/rookie-card.png"><img src="used/rookie-card.png" width="260" alt="Rookie Card"></a><br><b>Rookie Card</b><br>The Long Time-Out</td>
 <td width="33%" valign="top"><a href="used/linen-postcard.png"><img src="used/linen-postcard.png" width="260" alt="Linen Postcard"></a><br><b>Linen Postcard</b><br>Back by Noon</td>
 <td width="33%" valign="top"><a href="used/world-final.png"><img src="used/world-final.png" width="260" alt="World Final"></a><br><b>World Final</b><br>The Sealed Move</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="used/homeroom.png"><img src="used/homeroom.png" width="260" alt="Homeroom"></a><br><b>Homeroom</b><br>One Credit Short</td>
 </tr>
 </table>
 

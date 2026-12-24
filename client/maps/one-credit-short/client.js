@@ -15,9 +15,9 @@ import * as S from './school.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import * as W from './words.js';
-import { BUS_MS, FAX_MS, SEATS, TIGHT_MS, createPuzzle, holdOf, inPlace, nextClass, legLeft, placed, poseOf, seatSpot, stageOf, unseen } from './rules.js';
+import { BUS_MS, FAX_MS, TIGHT_MS, createPuzzle, holdOf, nextClass, legLeft, placed, poseOf, seatSpot, stageOf, unseen } from './rules.js';
 
-const { damp, clamp } = THREE.MathUtils, H = Math.PI / 2, LETTER = (i) => String.fromCharCode(65 + i), CLASS = (k) => S.CLASS_NAME[S.CLASSES[k]], list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+const { damp, clamp } = THREE.MathUtils, H = Math.PI / 2, LETTER = (i) => String.fromCharCode(65 + i), CLASS = (k) => S.CLASS_NAME[S.CLASSES[k]];
 const REASONS = {
   'need-two': 'This takes at least two of you. Wait for somebody.', finished: 'He\'s graduated. Nothing left to do.', bad: 'That doesn\'t do anything.', 'too-far': 'Get a little closer.', 'already-done': 'That\'s already done.', 'not-yet': 'Not yet.', 'in-locker': 'You\'re standing in a locker.', 'no-hint': 'Tess has nothing more to say about that one.', his: 'He has his hand on it already.', taken: 'Somebody has that one.',
   'too-wide': 'You fit in. The antler doesn\'t.', gone: 'Somebody has it.', 'hands-full': 'Your hands are full. Q puts that down.', 'empty-handed': 'You aren\'t carrying anything.', 'no-pass': 'It isn\'t good for the last round.', driving: 'Not while you\'re in the car.', 'not-here': 'That doesn\'t go here.', 'cap-big': 'It would come down over his ears. That size isn\'t his.', 'cap-small': 'It would sit up there like a bottle cap. That size isn\'t his.',
@@ -43,15 +43,15 @@ export function createMap(ctx) {
   const nameOf = (id) => (id === me() ? 'You' : state?.players?.find((q) => q.id === id)?.name ?? 'Somebody'), others = () => [...ctx.others.values()], seatOf = (p) => ['wheel', 'pedals'].find((k) => p.seats[k] === me());
   const say = (text, ms = 5000) => { if (text) ctx.toast(text, ms); };
   // Bigger news waits its turn
-  const tell = (text, ms = 6500, sound = null, where = null) => { const now = performance.now(), at = Math.max(now, sayUntil); sayUntil = at + ms - 1100; setTimeout(() => { if (!P()) return; if (sound) play(sound, where, { volume: 0.8 }); say(text, ms); }, at - now); };
+  let batch = 0; const hush = () => { batch++; sayUntil = 0; }; // whatever was still waiting to be said is old news now
+  const tell = (text, ms = 6500, sound = null, where = null) => { const now = performance.now(), at = Math.max(now, sayUntil), mine = batch; sayUntil = at + ms - 1100; setTimeout(() => { if (!P() || mine !== batch) return; if (sound) play(sound, where, { volume: 0.8 }); say(text, ms); }, at - now); };
   const spot = () => { const d = V(); ctx.camera.getWorldDirection(d); return { x: eye().x, z: eye().z, a: Math.atan2(d.x, d.z) }; };
   document.fonts?.ready.then(() => { for (const k of Object.keys(shown)) delete shown[k]; if (P()) draw(P()); }).catch(() => {});
 
   const meter = h('div', { id: 'oc-eye', hidden: true }, h('b', { textContent: 'He sees you' }), h('span', {}, h('i'))); document.body.append(meter);
   const out = K.hit([-0.3, -0.3, -0.3], [0.3, 0.3, 0.3], 'out'); out.visible = false;
-  const crowdSolids = [[-13.42, -9.98], [-8.02, -4.58]].flatMap(([a, b]) => [[-1.56, -1.12], [6.64, 7.1]].map(([c, d]) => K.solid([a, 0, c], [b, 1.1, d]))); for (const o of crowdSolids) o.userData.collider = o.visible = false;
+  const crowdSolids = [[-13.42, -9.98], [-8.02, -4.58]].map(([a, b]) => K.solid([a, 0, -1.56], [b, 2.6, 7.1], undefined, false)); for (const o of crowdSolids) o.userData.collider = o.visible = false;
   const ghostTex = K.tex(192, 217, X.space); m.stamp.material.map = ghostTex; m.stamp.visible = false;
-  m.photo.userData.game = true;
 
   const { ui, said, ...open } = makePanels({ ctx, P, act, play, why, me, nameOf, hostNow, spot });
 
@@ -74,7 +74,7 @@ export function createMap(ctx) {
     p.cake.forEach(([s, up], i) => { const o = m.layers[s], from = o.at ?? i, y = (i + 0.5) * CAKE.h; if (o.at !== undefined && !fresh && (o.at !== i || o.up !== up)) { o.flip = 0; o.y0 = o.position.y; o.r0 = o.rotation.x; } else if (o.flip === undefined || fresh) { o.position.set(0, y, 0); o.rotation.x = up ? 0 : Math.PI; o.flip = 1; } o.y1 = y; o.r1 = up ? 0 : Math.PI; o.at = i; o.up = up; void from; });
     m.cake.visible = !d.cake;
     // the wall that speaks element
-    once('said', [p.spell, d.spell], () => { if (performance.now() > wrongWord) paint(m.said, { parts: p.spell.map((e) => D.ELEMENTS[e]), done: d.spell }); }); glide('cabinet', d.spell ? 1 : 0, (k) => { m.cabinet.position.y = 1.52 - k * 0.86; }, 3); for (const o of interactables) if (o.userData.id === 'cabinet') o.visible = !d.spell;
+    once('said', [p.spell, d.spell], () => { if (performance.now() > wrongWord) paint(m.said, { parts: p.spell.map((e) => D.ELEMENTS[e]), done: d.spell }); }); glide('cabinet', d.spell ? 1 : 0, (k) => { m.cabinet.position.y = 1.52 - k * 0.86; m.cabinet.visible = k < 0.99; }, 3); setSolid(m.cakeSolid, ['none', 'home'].includes(p.items.cake.at)); for (const o of interactables) if (o.userData.id === 'cabinet') o.visible = !d.spell;
     // the banner on the art room's wall, and the pegboard
     const up = ['none', 'home'].includes(p.items.banner.at); m.paper.visible = up; m.spaces.forEach((o, i) => { o.visible = up; once(`space${i}`, [p.banner[i], d.paint], () => paint(o, { ...(p.banner[i] ?? {}), ok: d.paint })); });
     const has = D.stencilsFor(g.missing), held = new Set(Object.values(p.sten).map((q) => q.s)); for (const [s, q] of Object.entries(m.pegs)) { const i = has.indexOf(s); q.g.visible = i >= 0 && !held.has(s); if (i >= 0) q.g.position.set(19.93, 2.2 - Math.floor(i / 5) * 0.55, -17.4 + (i % 5) * 0.5); }
@@ -123,7 +123,7 @@ export function createMap(ctx) {
     if (now('paint')) { play('bell'); tell('TAKE A SEAT LEON. Nobody will ever know about the numbers. Take it down and hang it in the Quad.', 8000); }
     if (now('print')) { play('print', m.screen); tell('It\'s printing. There\'s a diploma with his whole name on it in the tray.', 7000); }
     for (const k of ['record', 'table', 'memo', 'rule', 'tune']) if (p.read[k] && !q.read[k] && k !== 'record') { if (k === 'tune') tell('That\'s the tune he whistles! Everybody has it written down now (B).', 6000); else if (k === 'table') tell('When each class was taught, spring 1971. It\'s in the notebook (B).', 5500); else if (k === 'memo') tell('Mr. Lyman\'s memo is in the notebook (B).', 5000); }
-    for (const [n, at] of Object.entries(p.loose)) if (q.loose[n] === undefined) { void at; play('pop', m.loose[n].g, { volume: 1 }); } for (const n of Object.keys(q.loose)) if (p.loose[n] === undefined) play('bang', m.loose[n].g, { volume: 0.9 });
+    for (const n of Object.keys(p.loose)) if (q.loose[n] === undefined) play('pop', m.loose[n].g, { volume: 1 }); for (const n of Object.keys(q.loose)) if (p.loose[n] === undefined) play('bang', m.loose[n].g, { volume: 0.9 });
     p.row.forEach((on, i) => { if (on !== q.row[i]) play(on ? 'swing' : 'bang', m.row[i].g, { volume: 0.5, delay: i * 0.02 }); });
     if (p.flips > q.flips) play('flip', m.cake); if (p.hid && Object.keys(p.hid).length !== Object.keys(q.hid).length) for (let i = 0; i < 6; i++) { const a = Object.values(p.hid).includes(i), b = Object.values(q.hid).includes(i); if (a !== b) { play('hide', m.hides[i].g, { volume: 0.7 }); m.hides[i].k = 1; } }
     if (p.call?.got && !q.call?.got) { play('hook', m.phones[p.call.to].g); } if (p.call?.end && !q.call?.end) play('hook', m.phones[p.call.to].g); if (p.fax && !q.fax) play('fax', [-9.4, 1, 15.2], { volume: 0.9 });
@@ -138,22 +138,22 @@ export function createMap(ctx) {
         case 'bump': { if (x.what === 'cone') { cones.set(x.i, t); play('bump', [LOT.cones[x.i][0], 0.3, LOT.cones[x.i][1]]); } else play(x.what === 'curb' ? 'curb' : 'bump', m.car); if (seatOf(p)) say(x.what === 'cone' ? 'A cone. It\'s used to it.' : x.what === 'curb' ? 'That\'s the curb.' : 'Don\'t. That\'s the principal\'s.', 2600); break; }
         case 'swept': tell('Leon has walked by the Math Club\'s lockers and shut them all.', 5500); break;
         case 'tidied': tell(`Leon has tidied up ${th(x.what)}. It's in the lost and found, in the lobby.`, 5500); break;
-        case 'placed': play('put', S.SPOTS.chair.length ? [-9, 1, -6] : null); tell(`${who} brought ${th(x.what)}. ${placed(p)} of 7 in place.`, 5000, 'good'); break;
+        case 'placed': play('put', [-9, 1, -6]); tell(`${who} brought ${th(x.what)}. ${placed(p)} of 7 in place.`, 5000, 'good'); break;
         case 'fact': tell(`${W.FACTS[x.what].label}: ${W.FACTS[x.what].it(p.game)}. He told you himself. It's in the notebook (B).`, 7000, 'good'); break;
         case 'fax': tell('The card goes to the school board. Seven people are looking for their glasses.', 6000); break;
         case 'parked': play('horn2', m.car); tell('Parked! Here comes the bus with everybody on it.', 6500); break;
         case 'all': ctx.closePanel?.(); tell('Everything is in place. He\'s standing at his closet, one door from going home.', 7500, 'bell'); tell('Open the loose lockers one by one, the ones with the yellow dot, and let him follow them to the Quad. Stay out of his light!', 11000); break;
-        case 'door': play('door', L.g); tell('He\'s at the Quad\'s doors! In by the east side, everybody, and take hold of a cord by the stage (hold E).', 10000); break;
+        case 'door': hush(); play('door', L.g); tell('He\'s at the Quad\'s doors! In by the east side, everybody, and take hold of a cord by the stage (hold E).', 10000); break;
         case 'hush': tell('He\'s coming up the aisle. Hold on… not a sound…', 5000, 'shh'); break;
         case 'early': tell('Somebody let go too early. He\'s turned around for a moment. Take hold again!', 5500, 'no'); break;
-        case 'now': say('NOW! LET GO!', 4000); play('bell'); break;
-        case 'caught': { bubble(W.CAUGHT[x.line], 4200); play('hello', L.g); if (!by) say(`Leon walked ${who} back to the lobby, with a cookie.${x.what ? ` ${th(x.what)[0].toUpperCase()}${th(x.what).slice(1)} is in the lost and found.` : ''}`, 5000); break; }
+        case 'now': hush(); say('NOW! LET GO!', 4000); play('bell'); break;
+        case 'caught': { bubble(W.CAUGHT[x.line], 4200); play('hello', L.g); if (!by) say(`Leon walked ${who} back to the lobby, with a cookie.${x.what ? ` ${th(x.what)[0].toUpperCase()}${th(x.what).slice(1)} ${x.what === 'capgown' ? 'are' : 'is'} in the lost and found.` : ''}`, 5000); break; }
         case 'ran': if (by) tell('It says you ran. The time card has gone blank. From the first class again, and walk!', 6000, 'no'); else tell(`${who} ran. The time card has gone blank.`, 5000); break;
         case 'listen': bubble('Hm? Sneakers.', 2200); play('hello', L.g, { volume: 0.7 }); if (by) say('He heard you running!', 3000); break;
       }
     }
     heard = p.news.at(-1)?.n ?? heard;
-    if (p.won && !q.won) ctx.closePanel?.();
+    if (p.won && !q.won) { hush(); ctx.closePanel?.(); }
   }
   const bubble = (text, ms = 3000) => { m.leon.say(text, ms); bubbleUntil = performance.now() + ms; };
 
@@ -163,13 +163,13 @@ export function createMap(ctx) {
     if (soft.length) softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
     doors(p, pose, st); for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     for (const o of Object.values(m.layers)) if (o.flip < 1) { o.flip = Math.min(1, o.flip + dt / 0.55); const k = o.flip * o.flip * (3 - 2 * o.flip), a = Math.sin(o.flip * Math.PI); o.position.set(a * 0.16, o.y0 + (o.y1 - o.y0) * k + a * 0.42, 0); o.rotation.x = o.r0 + (o.r1 - o.r0) * k; }
-    m.hides.forEach((o, i) => { if (o.k > 0) { o.k = Math.max(0, o.k - dt / 0.7); o.hinge.rotation.y = -Math.sin(Math.min(1, o.k * 1.4) * Math.PI) * 0.9; } void i; });
+    for (const o of m.hides) if (o.k > 0) { o.k = Math.max(0, o.k - dt / 0.7); o.hinge.rotation.y = -Math.sin(Math.min(1, o.k * 1.4) * Math.PI) * 0.9; }
     // the time on every clock: he winds them himself, and they're two minutes slow
     const mins = 7 * 60 + 38 + (s.startedAt ? Math.max(0, ((s.escapedAt ?? now) - s.startedAt) / 60000) : 0); once('clocks', Math.floor(mins * 4), () => { for (const [a, b] of m.clocks) { a.rotation.z = -((mins / 60) % 12) * (Math.PI / 6); b.rotation.z = -(mins % 60) * (Math.PI / 30); } });
     // telephones
     const c = p.call, ringing = c && !c.got && !c.end; for (const [k, q] of Object.entries(m.phones)) q.lamp.material.emissiveIntensity = ringing && c.to === k ? (Math.sin(t * 14) > 0 ? 2.4 : 0.2) : c?.got && !c.end && (c.to === k || c.from === k) ? 1.2 : 0; if (ringing && t > ringAt) { ringAt = t + 2.6; play('ring', m.phones[c.to].g, { volume: 1 }); } if (ringing && c.by === me() && t > purrAt) { purrAt = t + 2.6; play('purr', null, { volume: 0.5 }); }
     m.faxLamp.material.emissiveIntensity = p.fax && !p.done.proof ? (Math.sin(t * 9) > 0 ? 2.2 : 0.2) : p.done.proof ? 1.2 : 0; if (wrongWord && performance.now() > wrongWord) { wrongWord = 0; delete shown.said; draw(p); }
-    aimed(p); leon(p, pose, st, now, dt, here); drive(p, now, dt); if (p.bus) bus(p, now);
+    aimed(p); if (here === 'homeec') spatula(p, dt); leon(p, pose, st, now, dt); drive(p, now, dt); if (p.bus) bus(p, now);
     // evening comes
     const want = { waiting: 0.12, evening: 0.12 + 0.43 * clamp(s.startedAt ? (now - s.startedAt) / (55 * 60000) : 0, 0, 1), last: 0.72, shh: 0.9, won: 1 }[st]; dusk = fresh || !dusk ? want : damp(dusk, want, 0.4, dt); once('dusk', Math.round(dusk * 50), () => { m.duskSky.material.opacity = dusk; m.sun.color.set('#ffd9a0').lerp(C2, dusk); m.sun.intensity = 3 - dusk * 1.7; m.hemi.intensity = 1.5 - dusk * 0.55; });
     const lot = here === 'lot'; if (lot !== inLot) { inLot = lot; m.lightOn(lot); }
@@ -178,7 +178,7 @@ export function createMap(ctx) {
     if (s.startedAt && !p.won) { notice(p, pose, cam, dt, now); running(p, here, dt); whistling(p, pose, now); if (s.players?.[0]?.id === me() && now - sentTick > 450) { sentTick = now; ctx.request('tick', {}); } }
     meter.hidden = watch < 0.04 || p.won; if (!meter.hidden) meter.lastChild.firstChild.style.width = `${Math.round(watch * 100)}%`;
     if (holding && Math.hypot(cam.x - S.CORDS[Number(holding.slice(4))][0], cam.z - S.CORDS[Number(holding.slice(4))][1]) > 2.8) release();
-    if (p.won) finale(p, now, dt);
+    if (p.won) finale(p, now);
   }
   const C2 = new THREE.Color('#ff9a5e');
 
@@ -208,13 +208,13 @@ export function createMap(ctx) {
 
   // ---------- Leon ----------
   const HOP = 0.48;
-  function leon(p, pose, st, now, dt, here) {
+  function leon(p, pose, st, now, dt) {
     const L = m.leon, phone = p.call?.got && !p.call.end; let how = { x: pose.x, z: pose.z, a: pose.a, y: 0, moving: pose.moving, why: pose.why, spin: p.leon.spin, power: 0.3 + watch * 0.5 };
     if (p.won) how = { ...how, ...graduate(p, now) }; L.g.visible = true; L.update(dt, t, how);
     if (p.won) return;
     if (pose.why !== whyWas) { whyWas = pose.why; if (W.HUMS[pose.why] && !pose.moving && performance.now() > bubbleUntil) { bubble(W.HUMS[pose.why], 2600); play('hum', L.g, { volume: 0.6 }); } if (pose.why === 'hm') { bubble('Hm. Nobody there.', 1800); play('hum', L.g); } if (pose.why === 'closet' && p.done.all) bubble('Well. That\'s the floors.', 3000); if (pose.why === 'look' && p.done.all) bubble('Who\'s putting these up?', 2600); }
     if (phone) { const text = said(p.call, p.game), key = `${p.call.t0}/${p.call.step}/${p.call.keep}`; if (saidWas !== key) { saidWas = key; bubble(text, 6200); play('talk', L.g, { volume: 0.9 }); if (p.call.by === me()) play('talk', null, { volume: 0.35 }); } }
-    const d = Math.hypot(eye().x - pose.x, eye().z - pose.z); if (pose.moving && d < 26) { if (t > stepAt) { stepAt = t + (p.leon.v > 2 ? 0.36 : 0.54); play('step', [pose.x, 0.1, pose.z], { volume: 0.55 }); } if (t > keysAt) { keysAt = t + 1.5 + Math.random(); play('keys', [pose.x, 0.9, pose.z], { volume: 0.7 }); } } void here; void st;
+    const d = Math.hypot(eye().x - pose.x, eye().z - pose.z); if (pose.moving && d < 26) { if (t > stepAt) { stepAt = t + (p.leon.v > 2 ? 0.36 : 0.54); play('step', [pose.x, 0.1, pose.z], { volume: 0.55 }); } if (t > keysAt) { keysAt = t + 1.5 + Math.random(); play('keys', [pose.x, 0.9, pose.z], { volume: 0.7 }); } }
   }
   // The same eight notes on every computer: which one it is comes from the host's clock
   function whistling(p, pose, now) {
@@ -232,12 +232,16 @@ export function createMap(ctx) {
   const offTick = ctx.on?.('tick', ({ keys }) => { const p = P(); if (!p) return; const at = p.seats.pedals === me() && !p.done.car, g = at ? (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) : 0; if (g !== pedal) { pedal = g; if (at) ctx.request('pedal', { g }); } });
   const busAt = (p, now) => { const k = clamp((now - p.bus) / (BUS_MS * 0.62), 0, 1); return 70 + (BAY[0] - 70) * (1 - (1 - k) ** 2.4); };
   function bus(p, now) {
-    const b = m.bus, x = busAt(p, now), was = b.position.x; b.visible = true; if (!told.bus && !p.done.crowd) { told.bus = true; play('bus', [52, 1, BAY[1]], { volume: 1 }); } b.position.x = x; for (const w of b.wheels) w.rotation.z += (was - x) / 0.46; const k = clamp((now - p.bus) / 1600, 0, 1); for (const q of m.gate) q.g.rotation.y = q.s * 1.45 * k; for (const o of b.solids) setSolid(o, x === BAY[0]);
+    const b = m.bus, x = busAt(p, now), was = b.position.x; b.visible = true; if (!told.bus && !p.done.crowd) { told.bus = true; play('bus', [52, 1, BAY[1]], { volume: 1 }); } b.position.x = x; for (const w of b.wheels) w.rotation.z += (was - x) / 0.46; const k = clamp((now - p.bus) / 1600, 0, 1); for (const q of m.gate) q.g.rotation.y = q.s * 1.45 * k; for (const o of b.solids) setSolid(o, x === BAY[0]); for (const q of m.gate) setSolid(q.solid, k === 1);
   }
 
   // ---------- The end ----------
-  const NOTES = []; // the march, for whoever has ears
-  function march(tune) { const T0 = 1.6, beat = 0.42; if (!NOTES.length) for (const rep of [0, 1]) D.TUNES[tune].forEach((n, i) => NOTES.push([T0 + (rep * 8 + i) * beat, n])); for (const [at, n] of NOTES) { BAND.forEach(({ s }, i) => play(s, [-13.1, 1.2, -3.9], { volume: 0.5, rate: 2 ** ((i === 1 ? n + 7 : n) / 12 - (i === 3 ? 0 : 0)), delay: at })); } for (let i = 0; i < 16; i++) { play('drum', [-13.6, 0.8, -3.9], { volume: 0.7, delay: T0 + i * beat }); if (i % 2) play('snare', [-13.6, 0.8, -3.9], { volume: 0.5, delay: T0 + i * beat }); } NOTES.length = 0; }
+  // the march, for whoever has ears: twice through his tune, four instruments and a drum
+  function march(tune) {
+    const T0 = 1.6, beat = 0.42, at = [-13.1, 1.2, -3.9], drum = [-13.6, 0.8, -3.9];
+    for (const rep of [0, 1]) D.TUNES[tune].forEach((n, i) => BAND.forEach(({ s }, k) => play(s, at, { volume: 0.5, rate: 2 ** ((k === 1 ? n + 7 : n) / 12), delay: T0 + (rep * 8 + i) * beat })));
+    for (let i = 0; i < 16; i++) { play('drum', drum, { volume: 0.7, delay: T0 + i * beat }); if (i % 2) play('snare', drum, { volume: 0.5, delay: T0 + i * beat }); }
+  }
   const wonFor = (p, now) => (now - (p.when.won ?? now)) / 1000;
   // Up the three steps, into a gown, and down on a chair he set up himself
   function graduate(p, now) {
@@ -245,8 +249,8 @@ export function createMap(ctx) {
     if (e < 6.4) return { a: Math.PI * (1 - smooth(1.2, 2.2)), off: true, dressed: e > 5.2, why: 'done', x: fx, z: fz };
     const k = clamp((e - 6.4) / 2.2, 0, 1), z = fz + (-6.02 - fz) * k, y = S.STAGE.y * clamp((-4.35 - z) / 0.5, 0, 1); return { x: fx, z, y, a: k < 1 ? Math.PI : Math.PI * (1 - smooth(8.7, 9.5)), moving: k > 0 && k < 1, dressed: true, seated: e > 9.5, off: true, why: 'done' };
   }
-  function finale(p, now, dt) {
-    const e = wonFor(p, now), at = (k, sec, fn) => { if (e >= sec && !beats.has(k)) { beats.add(k); if (e < sec + 12) fn(); } }; void dt;
+  function finale(p, now) {
+    const e = wonFor(p, now), at = (k, sec, fn) => { if (e >= sec && !beats.has(k)) { beats.add(k); if (e < sec + 12) fn(); } };
     m.drop.scale.y = Math.max(0.02, 1 - Math.abs(Math.cos(clamp(e / 0.9, 0, 1) * H)) * (1 - clamp(e / 0.9, 0, 1))); const glow = clamp(e / 0.8, 0, 1); m.bulbMat.emissiveIntensity = 2.4 * glow; m.glow.intensity = 9 * glow;
     m.crowd.show(p.done.crowd); m.crowd.place(clamp((e - 0.2) / 1.5, 0, 1), t, e > 3 && e < 9 ? e - 3 : null, clamp(e, 0, 1) * clamp((13 - e) / 3, 0.12, 1));
     at('drop', 0, () => { play('unroll', [-9, 3, -7], { volume: 1 }); play('cheer', [-9, 1.5, 3], { volume: 1 }); play('clap', [-9, 1.5, 3], { volume: 0.8 }); march(p.game.tune); say('SURPRISE!', 3000); });
@@ -255,10 +259,15 @@ export function createMap(ctx) {
   }
 
   // ---------- Aiming at a tile, or a space on the banner ----------
-  const dir = V(), HITS = { tile: null, space: null }; let target = { tile: null, space: null };
+  const dir = V(), spat = { i: 0, till: 0, home: [m.spatula.position.x, m.spatula.position.y, m.spatula.position.z, m.spatula.rotation.y] }; let target = { tile: null, space: null };
   const onWall = (z) => { ctx.camera.getWorldDirection(dir); const c = eye(); if (Math.abs(dir.z) < 0.01) return null; const k = (z - c.z) / dir.z; return k > 0 && k < 6 ? [c.x + dir.x * k, c.y + dir.y * k] : null; };
+  // the spatula shows which layer you're about to turn: it goes in right under it, from your side
+  function spatula(p, dt) {
+    const o = m.spatula, on = performance.now() < spat.till && !p.done.layers, a = Math.atan2(eye().z - CAKE.z, eye().x - CAKE.x), to = on ? [CAKE.x + Math.cos(a) * 0.46, CAKE.y + spat.i * CAKE.h + (spat.i ? 0 : 0.006), CAKE.z + Math.sin(a) * 0.46, -a] : spat.home;
+    ['x', 'y', 'z'].forEach((k, i) => { o.position[k] = damp(o.position[k], to[i], 16, dt); }); const d = Math.atan2(Math.sin(to[3] - o.rotation.y), Math.cos(to[3] - o.rotation.y)); o.rotation.y += Math.abs(d) < 0.002 ? 0 : d * Math.min(1, 16 * dt);
+  }
   function aimed(p) {
-    const here = S.placeOf(eye().x, eye().z); target = { tile: null, space: null }; void HITS;
+    const here = S.placeOf(eye().x, eye().z); target = { tile: null, space: null };
     if (here === 'chem' && !p.done.spell) { const q = onWall(-20.88); if (q) { const c = Math.round((q[0] - S.TILE.x) / S.TILE.w + 8.5); let r = (S.TILE.y - q[1]) / S.TILE.h; r = Math.round(r > 6.6 ? r - 0.1 / S.TILE.h : r); const e = TILE_AT[[c, r].join()]; if (e !== undefined) target.tile = e; } }
     m.frame.visible = target.tile !== null; if (m.frame.visible) { const [x, y] = S.tileAt(D.cellOf(target.tile + 1)); m.frame.position.set(x, y, -20.892); }
     if (here === 'art' && ['none', 'home'].includes(p.items.banner.at)) { const q = onWall(-20.93); if (q && Math.abs(q[1] - 1.6) < 0.6) { const c = Math.round((q[0] - S.spaceX(0)) / S.SPACE_W), i = CELLS.indexOf(c); if (i >= 0) target.space = i; } }
@@ -276,9 +285,9 @@ export function createMap(ctx) {
       case 'computer': return d.print ? 'The office computer: PRINTED' : d.proof ? 'E · Print his diploma' : 'E · The office computer';
       case 'fax': return p.fax ? (d.proof ? 'The fax machine' : 'Sending… the school board is reading it') : held === 'card' ? (d.walk ? 'E · Fax the time card to the school board' : 'The school board will want to see all seven punches') : 'The fax machine to the school board';
       case 'reader': return 'E · The microfiche reader'; case 'board': return d.plan ? 'E · Mr. Lyman\'s board. It can be done.' : 'E · Mr. Lyman\'s board: seven classes';
-      case 'layer': return d.layers ? (d.cake ? '' : held === 'flavor' ? 'E · Pour the flavoring over it' : 'It needs a spoonful of his favorite flavor') : u.i ? 'E · Spatula under this layer: it and all above it turn over' : 'E · Spatula under the whole cake: all of it turns over';
+      case 'layer': spat.i = u.i; spat.till = performance.now() + 150; return d.layers ? (d.cake ? '' : held === 'flavor' ? 'E · Pour the flavoring over it' : 'It needs a spoonful of his favorite flavor') : u.i ? 'E · Spatula under this layer: it and all above it turn over' : 'E · Spatula under the whole cake: all of it turns over';
       case 'tile': return d.spell ? 'The wall of elements' : target.tile === null ? 'The wall of elements' : `E · ${D.ELEMENTS[target.tile]}`; case 'speak': return d.spell ? '' : `E · Say it${jam('spell')}`; case 'wipe': return d.spell || !p.spell.length ? 'The wipe button' : 'E · Wipe it'; case 'cabinet': return d.keys || p.read.spell ? 'The flavorings, behind glass. The wall opens it.' : 'The flavorings, behind glass';
-      case 'space': { if (d.paint) return p.items.banner.at === 'home' ? (held ? 'Your hands are full' : 'E · Take down the banner') : 'The banner'; if (target.space === null) return 'The banner'; const on = p.banner[target.space], what = on ? D.readsAs(on.s, on.r) || 'a mess' : null; return sten ? `F · Turn the stencil  E · Paint it here${what ? `, over the ${what}` : ''}` : what ? `Letter ${target.space + 1} of 13 says ${what}` : `Letter ${target.space + 1} of 13 is missing. Stencils are on the pegboard.`; }
+      case 'space': { if (d.paint) return p.items.banner.at === 'home' ? (held ? 'Your hands are full' : 'E · Take down the banner') : 'The banner'; if (target.space === null) return 'The banner'; const on = p.banner[target.space], what = on ? D.readsAs(on.s, on.r) || 'a mess' : null; return sten ? `E · Paint it here${what ? `, over the ${what}` : ''}. F · Turn the stencil` : what ? `Letter ${target.space + 1} of 13 says ${what}` : `Letter ${target.space + 1} of 13 is missing. Stencils are on the pegboard.`; }
       case 'stencil': return d.paint ? '' : sten?.s === u.s ? 'E · Hang it back' : `E · Take the ${/\d/.test(u.s) ? 'number' : 'letter'} ${u.s}`;
       case 'stand': return d.band ? `The ${D.STANDS[u.i].name.toLowerCase()}'s stand` : `E · The ${D.STANDS[u.i].name.toLowerCase()}'s stand${p.stands[u.i] === null ? ', empty' : `: sheet ${LETTER(p.stands[u.i])}`}`; case 'baton': return d.band ? 'The conductor\'s stand' : `E · Raise the baton${p.stands.includes(null) ? ' (every stand needs a sheet)' : jam('band')}`;
       case 'box': return d.keys ? 'The key box, empty' : `E · Leon's key box. The padlock is as old as he is.${jam('keys')}`;
@@ -290,7 +299,7 @@ export function createMap(ctx) {
       case 'loose': { if (st === 'shh' || p.won) return ''; const on = p.loose[u.n] !== undefined, wait = Math.ceil(((p.tight[u.n] ?? -1e12) + TIGHT_MS - hostNow()) / 1000); return on ? (last_ ? `“${W.PICTURES[PICTURE_AT[u.n]][1]}” Class of ${W.PICTURES[PICTURE_AT[u.n]][0]}` : 'E · Push it shut') : wait > 0 ? `He shut this one tight · ${wait} s` : last_ ? 'E · Open this locker for him to find' : 'E · Pop it open (it shuts by itself, unless he gets there first)'; }
       case 'hide': return Object.values(p.hid).includes(u.i) ? 'Somebody\'s in there' : held === 'antler' ? 'You\'d fit. The antler wouldn\'t.' : 'E · Get in and pull the door shut';
       case 'door': return door(p, u.door); case 'seat': return d.car ? 'The driver\'s ed car, parked' : p.seats[u.k] ? 'Taken' : held ? 'Not with your hands full' : u.k === 'wheel' ? 'E · Get in at the wheel' : 'E · Get in at the pedals';
-      case 'cord': return !d.quad ? 'The cord that lets the banner down. Not yet.' : p.cords[`cord${u.cord}`] === me() ? (p.shh !== null ? 'LET GO!' : 'Hold on… don\'t let go…') : p.cords[`cord${u.cord}`] ? 'Somebody has this one' : p.shh !== null ? '' : 'Hold E · Take hold of this cord';
+      case 'cord': return !d.quad ? 'The cord that lets the banner down. Not yet.' : p.cords[`cord${u.cord}`] === me() ? (p.shh !== null ? 'LET GO!' : 'Hold on, and don\'t let go. You can look around!') : p.cords[`cord${u.cord}`] ? 'Somebody has this one' : p.shh !== null ? '' : 'Hold E · Take hold of this cord';
       case 'place': { const k = u.what, q = p.items[k], there = { diploma: 'The lectern, for the diploma', cake: 'A little table, for the cake', capgown: 'The chair of honor, for the cap and gown', folder: 'The band\'s music stands, for the march', banner: 'The rope for the banner' }[k]; return q.at === 'set' ? '' : held === k ? `E · ${{ diploma: 'Put the diploma on the lectern', cake: 'Put down the cake', capgown: 'Lay the cap and gown on the chair', folder: 'Hand out the march', banner: 'Hoist the banner, rolled up' }[k]}` : there; }
     }
     return '';
@@ -399,5 +408,4 @@ export function createMap(ctx) {
     },
     dispose() { offTick?.(); meter.remove(); for (const l of Object.values(loops)) l?.stop?.(); root.traverse((o) => { o.geometry?.dispose?.(); }); },
   };
-  void list; void inPlace; void SEATS;
 }

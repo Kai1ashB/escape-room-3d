@@ -58,8 +58,8 @@ export const louver = (color) => (c, w, h) => { c.fillStyle = color; c.fillRect(
 
 // ---------- Signs and posters ----------
 export const roomSign = (name, no) => (c, w, h) => { box(c, 0, 0, w, h, h * 0.12, C.green, '#0f3c2c', h / 18); line(c, name.toUpperCase(), w * 0.5, h * (no ? 0.4 : 0.52), h * 0.42, w * 0.88, { color: '#ffffff' }); if (no) line(c, no, w * 0.5, h * 0.78, h * 0.24, w * 0.8, { color: '#f7dd8a' }); };
-export const poster = ({ bg = '#fdfcf5', fg = C.ink, title, body = '', accent = C.red, art = null, tilt = 0 }) => (c, w, h) => {
-  c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = accent; c.lineWidth = w / 36; c.strokeRect(w * 0.035, w * 0.035, w - w * 0.07, h - w * 0.07); void tilt;
+export const poster = ({ bg = '#fdfcf5', fg = C.ink, title, body = '', accent = C.red, art = null }) => (c, w, h) => {
+  c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = accent; c.lineWidth = w / 36; c.strokeRect(w * 0.035, w * 0.035, w - w * 0.07, h - w * 0.07);
   const top = art ? 0.44 : 0.08; if (art) { c.save(); art(c, w, h * 0.44); c.restore(); }
   para(c, title, w * 0.09, h * top, w * 0.82, h * (body ? 0.3 : 0.86 - top + 0.05), w * 0.17, { font: HAND, color: accent, align: 'center', lead: 1.1, middle: true }); if (body) para(c, body, w * 0.1, h * (top + 0.32), w * 0.8, h * (0.92 - top - 0.32), w * 0.085, { color: fg, align: 'center', weight: 700, middle: true });
 };
@@ -128,7 +128,7 @@ export function chart(c, w, h) { // minutes between every two classes
 export function frameOf(g, [c, r]) {
   for (const k of ['record', 'table', 'memo']) if (g.frames[k][0] === c && g.frames[k][1] === r) return { k, title: NOTES[k].title, text: NOTES[k].text(g) };
   let n = 0; for (let i = 0; i < r * 10 + c; i++) if (!Object.values(g.frames).some(([a, b]) => b * 10 + a === i)) n++; // which of the others this is
-  const order = [...KIDS.map((q) => ['kid', q]), ...PAGES.map((q) => ['page', q])], step = 13, q = order[(n * step + g.seed) % order.length], back = order[(n * step + g.seed + 1) % order.length]; void back;
+  const order = [...KIDS.map((q) => ['kid', q]), ...PAGES.map((q) => ['page', q])], step = 13, q = order[(n * step + g.seed) % order.length];
   if (n * 1 >= order.length) return { k: 'blank', title: 'THIS FRAME LEFT BLANK', text: 'On purpose.' };
   return q[0] === 'kid' ? { k: 'kid', title: `${q[1].n}   Class of 1971`, text: q[1].t } : { k: 'page', title: q[1][0], text: q[1][1] };
 }
