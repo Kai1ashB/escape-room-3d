@@ -217,7 +217,7 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
       crouch: has('KeyC') || (keyboardLocked && has(...CTRL)),
     }, dt, float ? colliders : solid);
     // Whoever and whatever moves about (map.movers) shoulders you aside instead of passing through you
-    const moving = map?.movers?.();
+    const moving = map?.movers?.(body.pos);
     if (moving?.length) nudge(body, moving, dt, colliders);
     for (const { type, ...detail } of events) emit(type, detail);
 

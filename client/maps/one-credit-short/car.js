@@ -5,6 +5,15 @@
 // A car: { x, z, h, w, g, t0, s }: where its back axle was at t0, which way it points (h: 0 is east, a quarter turn south),
 // the wheel (-2 hard left .. 2 hard right), the pedal (1 forward, -1 back, 0 standing) and how far it can go.
 export const AXLE = 2.5, REAR = 0.8, FRONT = 3.3, SIDE = 0.86; // the body, seen from the back axle
+// Something long and flat-sided that pushes people aside (see nudge in movement.js): the round spot of it that's nearest to
+// whoever is at `at`, so its sides push straight out instead of making people slide along
+const INSET = 0.3;
+export function flatSide([px, , pz], { x, z, h }, back, front, side, y1) {
+  const c = Math.cos(h), s = Math.sin(h), u = c * (px - x) + s * (pz - z), v = c * (pz - z) - s * (px - x), a = back + INSET, b = front - INSET, d = side - INSET;
+  let nu = Math.max(a, Math.min(b, u)), nv = Math.max(-d, Math.min(d, v)), r = INSET + 0.03;
+  if (nu === u && nv === v) { const out = [[b - u, 1, 0], [u - a, -1, 0], [d - v, 0, 1], [v + d, 0, -1]].sort((p, q) => p[0] - q[0])[0]; nu -= out[1] * 0.02; nv -= out[2] * 0.02; r += out[0] + 0.02; }
+  return { x: x + c * nu - s * nv, z: z + s * nu + c * nv, r, y1 };
+}
 const BEND = [0, 13, 31].map((d) => Math.tan((d * Math.PI) / 180) / AXLE);
 export const FORWARD = 1.25, BACK = 0.95; // m/s
 export const bend = (w) => Math.sign(w) * BEND[Math.abs(w)];

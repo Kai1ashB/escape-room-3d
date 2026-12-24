@@ -291,3 +291,14 @@ test('nothing anybody sends can break the evening', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(G.p)), JSON.parse(JSON.stringify(G.p)));
   }
 });
+
+test('the car pushes people straight out from its sides', async () => {
+  const { flatSide, REAR, FRONT, SIDE } = await import('../client/maps/one-credit-short/car.js');
+  for (const h of [0, 0.7, -2.1]) for (let u = -1.6; u <= 4.1; u += 0.19) for (let v = -1.5; v <= 1.5; v += 0.17) {
+    const at = [3 + Math.cos(h) * u - Math.sin(h) * v, 0, 5 + Math.sin(h) * u + Math.cos(h) * v], m = flatSide(at, { x: 3, z: 5, h }, -REAR, FRONT, SIDE, 1.5), dx = at[0] - m.x, dz = at[2] - m.z, d = Math.hypot(dx, dz), gap = m.r + 0.27 - d;
+    const du = (Math.cos(h) * dx + Math.sin(h) * dz) / d, dv = (Math.cos(h) * dz - Math.sin(h) * dx) / d, inside = u > -REAR && u < FRONT && Math.abs(v) < SIDE;
+    assert.ok(!inside || gap > 0.29, `inside at ${u} ${v}`);
+    const [x, y] = [u + du * Math.max(0, gap), v + dv * Math.max(0, gap)]; assert.ok(x > FRONT + 0.05 || x < -REAR - 0.05 || Math.abs(y) > SIDE + 0.05, `not out at ${u} ${v}`);
+    if (u > -0.4 && u < 2.9 && Math.abs(v) > SIDE) assert.ok(Math.abs(du) < 1e-6, 'the side pushes sideways');
+  }
+});

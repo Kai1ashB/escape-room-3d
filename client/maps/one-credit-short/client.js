@@ -10,7 +10,7 @@ import { BAY } from './outside.js';
 import { registerSounds, BAND } from './sounds.js';
 import { makePanels, THINGS } from './panels.js';
 import { sees, NOTICE_MS } from './leon.js';
-import { AXLE, carAt, bend, LOT } from './car.js';
+import { AXLE, REAR, FRONT, SIDE, carAt, flatSide, bend, LOT } from './car.js';
 import * as S from './school.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -384,9 +384,9 @@ export function createMap(ctx) {
       const k = seatOf(p); if (!k) return null; const [x, z] = seatSpot(p, k, hostNow()); return { feet: [x, 0.1, z], eye: [x, 1.14, z], low: true };
     },
     view(camera) { const p = P(), sat = p && (p.hid[me()] !== undefined || seatOf(p)); out.visible = Boolean(sat); if (sat) { camera.getWorldDirection(dir); out.position.copy(camera.position).addScaledVector(dir, 0.55); } },
-    movers() {
+    movers(at) {
       const p = P(); if (!p) return []; const now = hostNow(), a = [], pose = poseOf(p, now); if (p.started) { const e = p.won ? graduate(p, now) : null; a.push({ x: e?.x ?? pose.x, z: e?.z ?? pose.z, r: 0.34 }); }
-      const c = carAt(p.car, now); for (const u of [-0.1, 0.9, 1.9, 2.65]) a.push({ x: c.x + Math.cos(c.h) * u, z: c.z + Math.sin(c.h) * u, r: 0.93, y1: 1.5 }); if (p.bus) { const x = busAt(p, now); if (x !== BAY[0]) for (let i = -3; i <= 3; i++) a.push({ x: x + i * 1.25, z: BAY[1], r: 1.45, y1: 2.8 }); }
+      const c = carAt(p.car, now); a.push(flatSide(at, c, -REAR, FRONT, SIDE, 1.5)); if (p.bus) { const x = busAt(p, now); if (x !== BAY[0]) a.push(flatSide(at, { x, z: BAY[1], h: 0 }, -4.4, 4.4, 1.22, 2.8)); }
       return a;
     },
     heldBy(s, id) { const p = s.puzzle, k = holdOf(p, id), q = p.sten[id]; return k ? m.items[k] : q ? m.pegs[q.s].g : null; },
