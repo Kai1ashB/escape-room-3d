@@ -1313,6 +1313,7 @@ renderer.setAnimationLoop(() => {
   syncSelf(dt);
   updateHeld(dt);
   if (myself) thirdPerson.begin();
+  map?.view?.(camera); // (the last word on where it's seen from: Back by Noon's four years)
   if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
   thirdPerson.end();
   updateFps(performance.now());
