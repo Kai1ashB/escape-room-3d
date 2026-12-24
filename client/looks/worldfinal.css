@@ -31,7 +31,7 @@ body[data-look='worldfinal'] input:focus, body[data-look='worldfinal'] select:fo
 body[data-look='worldfinal'] input::placeholder { color: rgba(94, 82, 74, 0.85); }
 body[data-look='worldfinal'] input[type='range'], body[data-look='worldfinal'] input[type='checkbox'] { accent-color: var(--wf-orange); }
 
-/* ---------- Menus and panels: the back of a worldfinal ---------- */
+/* ---------- Menus and panels: a sheet from the arbiter's pad ---------- */
 body[data-look='worldfinal'] .screen { background: rgba(38, 32, 31, 0.35); }
 body[data-look='worldfinal'] .panel, body[data-look='worldfinal'] .glass {
   background: var(--wf-card); border: 12px solid; border-image: var(--wf-check) 12 round; border-radius: 0; outline: 2px solid var(--wf-ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 28px rgba(38, 32, 31, 0.45); }
@@ -122,38 +122,6 @@ body[data-look='worldfinal'] .vc-buttons button { font-size: 14px; padding: 7px 
 body[data-look='worldfinal'] #room-label, body[data-look='worldfinal'] #pause-code, body[data-look='worldfinal'] #invite-code { overflow-wrap: anywhere; white-space: normal; }
 
 
-/* ---------- Back by Noon's close-ups ---------- */
-body[data-look='worldfinal'] .bn-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-body[data-look='worldfinal'] .bn-cards button { margin: 0; padding: 7px 7px 6px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 3px; box-shadow: 0 2px 5px rgba(38, 32, 31, 0.22); font-size: 14.5px; }
-body[data-look='worldfinal'] .bn-cards button:hover { border-color: var(--wf-teal); background: #ffffff; transform: rotate(-0.6deg); }
-body[data-look='worldfinal'] .bn-cards canvas { width: 100% !important; border-radius: 0 !important; }
-body[data-look='worldfinal'] .bn-cards figure { margin: 0; padding: 7px 7px 5px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 3px; text-align: center; font: 700 12.5px 'Libre Baskerville', Georgia, serif; }
-body[data-look='worldfinal'] .bn-says p { margin: 0 0 9px; }
-body[data-look='worldfinal'] .bn-says p:last-child { margin: 0; }
-body[data-look='worldfinal'] .bn-town { width: 100%; border-collapse: collapse; font: 600 13px/1.25 'Libre Baskerville', Georgia, serif; }
-body[data-look='worldfinal'] .bn-town :is(th, td) { padding: 5px 7px; border-bottom: 1px solid var(--wf-line); text-align: left; }
-body[data-look='worldfinal'] .bn-town th { color: var(--wf-teal); font-weight: 700; }
-body[data-look='worldfinal'] .bn-town td.gone { color: #6f7a86; font-weight: 500; }
-body[data-look='worldfinal'] .bn-town td.old { opacity: 0.62; }
-body[data-look='worldfinal'] .bn-page { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 18px; align-items: center; }
-body[data-look='worldfinal'] .bn-page canvas { width: 100% !important; max-height: 70vh; object-fit: contain; border-radius: 0 !important; }
-body[data-look='worldfinal'] .bn-page figure { margin: 0; }
-body[data-look='worldfinal'] .bn-page figure canvas { border: 8px solid #ffffff; box-shadow: 0 2px 8px rgba(38, 32, 31, 0.25); }
-body[data-look='worldfinal'] .bn-page figcaption { margin: 10px 0 6px; font: 700 16px/1.4 'Libre Baskerville', Georgia, serif; text-align: center; }
-body[data-look='worldfinal'] .bn-page p { margin: 0; font-size: 15px; line-height: 1.45; text-align: center; }
-body[data-look='worldfinal'] .bn-box { display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 12px 14px; margin: 0 0 10px; background: #ffffff; border: 1.5px solid var(--wf-line); border-radius: 4px; }
-body[data-look='worldfinal'] .bn-box.on { border-color: var(--wf-teal); box-shadow: inset 5px 0 0 var(--wf-teal); }
-body[data-look='worldfinal'] .bn-box > i { width: 26px; height: 26px; border: 2px solid var(--wf-ink); border-radius: 3px; font: 700 20px/22px 'Libre Baskerville', Georgia, serif; text-align: center; color: var(--wf-deep); }
-body[data-look='worldfinal'] .bn-box b { font-size: 17.5px; }
-body[data-look='worldfinal'] .bn-box p { margin: 0; font-size: 15px; line-height: 1.4; }
-body[data-look='worldfinal'] .bn-box .todo { grid-column: 2; font: 700 12.5px/1.4 'Libre Baskerville', Georgia, serif; color: var(--wf-teal); }
-body[data-look='worldfinal'] .bn-box button { grid-column: 2; justify-self: start; margin: 6px 0 0; }
-body[data-look='worldfinal'] .bn-tree canvas { cursor: pointer; }
-/* the looking glass: a brass ring around another year */
-#bn-glass { position: fixed; left: 50%; top: 50%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; border: 16px solid #c9973a; box-shadow: 0 0 0 3px #7a5516, inset 0 0 0 3px #7a5516, inset 0 0 40px rgba(20, 30, 40, 0.45), 0 8px 26px rgba(20, 30, 40, 0.5); pointer-events: none; z-index: 3; }
-#bn-glass span { position: absolute; left: 50%; bottom: -21px; transform: translate(-50%, 50%); padding: 3px 18px; background: #fbf3e0; border: 3px solid #7a5516; border-radius: 20px; font: 700 18px 'Libre Baskerville', Georgia, serif; color: #22354a; white-space: nowrap; }
-@media (max-width: 760px) { body[data-look='worldfinal'] .bn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } body[data-look='worldfinal'] .bn-town { font-size: 13px; } }
-
 /* The last card has the most to say: a wider one, so every button fits on a short screen */
 body[data-look='worldfinal'] .end-panel { width: min(560px, 94vw); gap: 8px; }
 body[data-look='worldfinal'] #end-title { font-size: 44px; line-height: 1; }
@@ -174,3 +142,19 @@ body[data-look='worldfinal'] .chessboard img { position: absolute; inset: 4%; wi
 body[data-look='worldfinal'] .boardside { display: flex; gap: 22px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 body[data-look='worldfinal'] .boardside > div:last-child { flex: 1 1 220px; min-width: 200px; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
 body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 15.5px; }
+
+body[data-look='worldfinal'] .moves b { color: var(--wf-red); }
+body[data-look='worldfinal'] .chessboard button.shut { cursor: default; }
+body[data-look='worldfinal'] .chessboard button.numbered { cursor: default; }
+body[data-look='worldfinal'] .chessboard button i { position: absolute; inset: 16%; display: grid; place-items: center; border-radius: 50%; background: var(--wf-ink); color: #fffaf0; font: 700 20px/1 'Libre Baskerville', serif; pointer-events: none; }
+body[data-look='worldfinal'] .chessboard button i.white { background: #fffaf0; color: var(--wf-ink); border: 2px solid var(--wf-ink); }
+body[data-look='worldfinal'] .wf-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+body[data-look='worldfinal'] .wf-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+body[data-look='worldfinal'] .wf-tabs button { margin: 0; padding: 7px 11px; font-size: 13px; box-shadow: none; }
+body[data-look='worldfinal'] .wf-says { margin: 0; padding: 10px 14px; background: #ffffff; border: 2px solid var(--wf-line); border-left: 8px solid var(--wf-red); font: 700 15px/1.42 'Libre Baskerville', Georgia, serif; }
+body[data-look='worldfinal'] .wf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+body[data-look='worldfinal'] .wf-cards figure { margin: 0; padding: 10px; background: #ffffff; border: 2px solid var(--wf-line); }
+body[data-look='worldfinal'] .wf-cards figcaption { margin-top: 8px; font-size: 14px; line-height: 1.42; }
+body[data-look='worldfinal'] .wf-cards figcaption b { display: block; margin-top: 6px; }
+body[data-look='worldfinal'] .wf-rules { display: grid; grid-template-columns: 58px 1fr; gap: 10px 14px; align-items: center; font-size: 15px; line-height: 1.42; }
+body[data-look='worldfinal'] .wf-rules img { width: 58px; height: 58px; }

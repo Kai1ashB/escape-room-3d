@@ -146,3 +146,51 @@ export const HINTS = [
     'Black pieces that could still move spoil it. So they have to be blocked, or taken. Black can put a piece where White can take it: that\'s help, too.',
     null ] },
 ];
+
+export const ENVELOPE = `(on the front, in ink)
+SEALED MOVE, game 24, after White's move 41. C. LUND. Not to be opened before 9 o'clock.
+
+(the sheet beside it)
+Nothing on this side.
+
+(the other side of it)
+Nothing on this side, either.`;
+
+export const TITLES = { 'notice-w': 'To both seconds', 'notice-b': 'To both seconds', 'split-w': 'The Great Split', 'split-b': 'The Great Split', 'program-w': 'The players', 'program-b': 'The players', own: 'Ottoline Brandt\'s notebook', his: 'Casimir Lund\'s notebook', envelope: 'The envelope', chart: 'Pencil marks', tin: 'The tin', photo: 'The photograph' };
+export const TEXTS = { 'notice-w': NOTICE, 'notice-b': NOTICE, 'split-w': SPLIT, 'split-b': SPLIT, 'program-w': PROGRAM, 'program-b': PROGRAM, own: LETTER_O, his: LETTER_C, envelope: ENVELOPE, chart: CHART, tin: TIN, photo: PLAN };
+
+// The card in everybody's notebook
+export const RULES = [
+  ['R', 'The rook goes straight: along a row or up and down a file, as far as it likes, until something is in the way.'],
+  ['B', 'The bishop goes diagonally, as far as it likes, until something is in the way.'],
+  ['Q', 'The queen goes like a rook or like a bishop, whichever she wants.'],
+  ['N', 'The knight jumps: two squares one way and one square sideways. Nothing can be in its way.'],
+  ['K', 'The king goes one square in any direction, but never to a square that the other side guards.'],
+  ['P', 'The pawn goes one square straight ahead (White\'s toward row 8, Black\'s toward row 1). It only takes diagonally: one square ahead and to the side. Those two are also the squares it guards.'],
+];
+export const WORDS = `GUARD: a piece guards every square it could take something on. A piece that can't be jumped over closes the line behind it.
+TAKE: move to a square where the other side has a piece, and that piece is gone. You never take your own.
+CHECK: the king stands on a square the other side guards. He has to get out of it at once: by moving, by taking, or by putting something in between.
+MATE: check, and there's no way out. Somebody has lost.
+STALEMATE: no check, but the side to move has no move at all. Nobody has lost.
+
+Every square has a name: a letter from White's left (a to h) and a number from White's side (1 to 8).`;
+
+// What Pim says when something has happened
+export const SAY = {
+  start: 'Psst! I\'m Pim, on the ladder by the wall board. You two aren\'t allowed to talk to each other. I didn\'t hear a thing. Read the notice on the easel.',
+  wall: 'Pim: "That\'s it! That\'s how it stood last night. I\'d know that position anywhere, I dusted it."',
+  glass: 'Pim: "You agreed on something! Through a pane of glass! Nobody\'s done that since 1931."',
+  blind: 'Pim: "Three boards, two people, half a board each. Mr. Tack is going to want to sit down."',
+  cross: 'The brakes come off with a clack. Pim: "You can move the big ones now! Just point at them, from anywhere. Mind the bell. And I\'d like to see somebody in the MIDDLE of my hall for once."',
+  over: 'You\'re both across. The big pieces are wheeled aside, and nothing rings. Pim: "Go anywhere you like. There\'s a door in my wall board. I\'ve never seen it open."',
+  stitch: 'There it is: a small brass key, warm from somebody\'s pocket thirty-four years ago. Pim: "There\'s a keyhole on my board, between d2 and e2. I always thought it was a mistake in the paint."',
+  flag: 'Six times in the red. Somewhere behind the wall board a bolt slides back. Pim: "That lock has been waiting for the two of you to be polite to each other."',
+  door: 'Six squares of the wall board swing away. It smells of floor wax and peppermint in there.',
+  cards: 'The last card swings on its peg. Aunt Mildred, Uncle Horace, and the position on the wall board outside. It\'s the same one. Go and look at the photograph.',
+  ten: 'It\'s ten o\'clock! The hall is filling up. Pim: "They want the sealed move. It\'s Black\'s turn. THREE EACH, and nobody loses. Go on!"',
+  again: 'Pim puts everything back the way it was. "Nobody saw that. Well. Four hundred people saw that. Again!"',
+  draw: 'Stalemate. Black can\'t move, and nobody has said check. It\'s so quiet that you can hear the wind stop. Somebody ought to shake hands.',
+  won: 'Four hundred people stand up at once.',
+  end: 'Casimir: "You kept the pawn." Ottoline: "You kept the hat." The Split ends the way it began: with two people and one board.',
+};

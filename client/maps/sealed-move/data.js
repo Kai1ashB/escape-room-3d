@@ -42,7 +42,7 @@ export const HIDE_AT = { // on White's side; Black's is the mirror image
   hatbox: [-7.0, 1.02, 11.35], boots: [-9.0, 0.2, 11.3], suitcase: [-11.2, 0.35, 11.4], basket: [-15.7, 0.3, 13.7],
 };
 export const hideAt = (c, id) => M(c, HIDE_AT[id]);
-export const LOCK = [9.3, 1.15, -0.45]; // the keyhole, in the wall board
+export const LOCK = [9.3, 1.17, 0]; // the keyhole, in the wall board
 export const TIN_AT = [13.0, 0.5, 0.35];
 export const PEGS = 10;
 export const pegAt = (i) => [10.75 + i * 0.52, 1.52, -4.34];
@@ -50,7 +50,7 @@ export const CARD_BELL = [16.1, 1.35, -4.2];
 export const shelfAt = (k) => [10.9 + (k % 5) * 0.62 + (k > 4 ? 0.12 : 0), k > 4 ? 0.62 : 1.02, 4.12]; // cream on top, brown below
 export const PHOTO_AT = [16.5, 1.5, -1.6];
 export const PIM_AT = [8.75, 1.32, 3.75];
-export const PARK = [...[4.35, 5.6].flatMap((z) => [7.35, 8.6].flatMap((x) => [[x, 0, -z], [x, 0, z]]))]; // pieces that aren't on the board
+export const PARK = [...[4.72, 5.8].flatMap((z) => [7.35, 8.6].flatMap((x) => [[x, 0, -z], [x, 0, z]]))]; // pieces that aren't on the board
 export const NOTES = {
   'notice-w': { at: NOTICE_AT('w') }, 'notice-b': { at: NOTICE_AT('b') }, 'split-w': { at: M('w', [1.9, 1.6, 11]) }, 'split-b': { at: M('b', [1.9, 1.6, 11]) },
   'program-w': { at: M('w', [2.6, 0.5, 16.6]) }, 'program-b': { at: M('b', [2.6, 0.5, 16.6]) }, own: { at: M('w', [6.9, 0.8, 15.2]) }, his: { at: M('b', [6.9, 0.8, 15.2]) },
