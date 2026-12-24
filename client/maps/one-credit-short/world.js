@@ -25,7 +25,7 @@ export function buildWorld() {
   const glass = new THREE.MeshStandardMaterial({ color: '#eaf4f2', transparent: true, opacity: 0.12, roughness: 0.08, depthWrite: false }); glass.userData.noCast = true;
   const block1 = surf(X.block('#f3ead3', '#d8cdb2'), { roughness: 0.8 }), block2 = surf(X.block('#dfd0ab', '#c6b68f'), { roughness: 0.62 });
   const brick = surf(X.brick, { roughness: 0.95 }), ceilingMat = surf(X.ceilingTile, { roughness: 1, emissive: '#fff4dc', emissiveIntensity: 0.16 }, 256), terr = surf(X.terrazzo('#dfd3b8', ['#b98a5a', '#8fa08c', '#f7efdb', '#a8604a', '#77837f', '#e8b94e']), { roughness: 0.52 }, 1024);
-  const lamp = M('#fffaf0', { emissive: '#fff1d2', emissiveIntensity: 1.05 }), lampOff = M('#e9e2cf', { emissive: '#fff1d2', emissiveIntensity: 0.12 }); lamp.userData.noCast = lampOff.userData.noCast = true;
+  const lamp = M('#fffaf0', { emissive: '#fff1d2', emissiveIntensity: 0.72 }), lampOff = M('#e9e2cf', { emissive: '#fff1d2', emissiveIntensity: 0.12 }); lamp.userData.noCast = lampOff.userData.noCast = true;
   const plain = (color, o = {}) => surf(X.plaster(color), { roughness: 0.92, ...o }, 256);
   // How a side of a wall is dressed: low up to h meters, high above it, a band between them, a skirting board
   const SKIN = {
@@ -52,7 +52,7 @@ export function buildWorld() {
   const blob = (x0, z0, x1, z1, k = 1, y = 0.005, e = 0.16) => { const X_ = [x0 - e, Math.min(x0 + e, (x0 + x1) / 2), Math.max(x1 - e, (x0 + x1) / 2), x1 + e], Z_ = [z0 - e, Math.min(z0 + e, (z0 + z1) / 2), Math.max(z1 - e, (z0 + z1) / 2), z1 + e], U = [0, 0.5, 0.5, 1]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) flat(X_[i], X_[i + 1], Z_[j], Z_[j + 1], U[i], U[i + 1], U[j], U[j + 1], 0.42 * k, y); };
   const edge = (axis, a, b, at, side, k = 1, y = 0.004, wide = 0.42, down = false) => { const q = at + side * wide, lo = Math.min(at, q), hi = Math.max(at, q); if (axis === 'x') flat(a, b, lo, hi, 0.5, 0.5, side > 0 ? 0.5 : 1, side > 0 ? 1 : 0.5, 0.3 * k, y, down); else flat(lo, hi, a, b, side > 0 ? 0.5 : 1, side > 0 ? 1 : 0.5, 0.5, 0.5, 0.3 * k, y, down); };
   const outerTops = [];
-  // A wall. Its near face is on `line`, the far one t further toward dir. holes: [from, to, y0, y1, 'door' | 'window' | 'open' | null]
+  // A wall. Its near face is on `line`, the far one t further toward dir. holes: [from, to, y0, y1, 'door' | 'window' | 'open' | 'back' | null]
   function wall(axis, line, dir, from, to, near, far, holes = [], { t = T, top = CEIL } = {}) {
     const D = (d) => line + dir * d, P = (a, b, y0, y1, d0, d1) => span(axis, a, b, y0, y1, D(d0), D(d1));
     const bit = (a, b, y0, y1) => {
@@ -65,6 +65,10 @@ export function buildWorld() {
     };
     let c = from; for (const [a, b, y0, y1, kind] of [...holes].sort((p, q) => p[0] - q[0])) {
       bit(c, a, 0, top); bit(a, b, 0, y0); bit(a, b, y1, top); c = b; if (!kind) continue;
+      if (kind === 'back') { // a locker in the wall: the room behind it only sees its wall
+        const k = far, d = [t - 0.028, t], cut = Math.min(Math.max(k.h, y0), y1), e = 0.01; if (cut > y0) wb(...P(a - e, b + e, y0 - e, cut, ...d), k.low, k.t); if (y1 > cut) wb(...P(a - e, b + e, cut, y1 + e, ...d), k.high, k.t); // a little over the edge: no hairline cracks
+        if (!k.out) { bb(...P(a, b, 0, 0.11, t, t + 0.018), k.foot); if (k.band) bb(...P(a, b, k.h - 0.045, k.h + 0.045, t, t + 0.014), k.band); } continue;
+      }
       const f = 0.075, mat = kind === 'window' ? white : trimG, jut = 0.03;
       for (const [p, q, u, v] of [[a - f, a + 0.015, y0 ? y0 - f : 0, y1 + f], [b - 0.015, b + f, y0 ? y0 - f : 0, y1 + f], [a + 0.015, b - 0.015, y1 - 0.015, y1 + f], ...(y0 ? [[a + 0.015, b - 0.015, y0 - f, y0 + 0.015]] : [])]) bb(...P(p, q, u, v, -jut, t + jut), mat);
       if (kind === 'window') {
@@ -87,12 +91,12 @@ export function buildWorld() {
     math: [surf(X.vinyl('#b9cfdb', '#dbe6ea'), { roughness: 0.55 }), 1.2], band: [surf(X.carpet('#5a3a3f', ['#6a464b', '#4c3035', '#8a5a4a']), { roughness: 1 }), 1.6], chem: [surf(X.vinyl('#a9cbc0', '#dce9e0'), { roughness: 0.55 }), 1.2], closet: [surf(X.plaster('#a9a598'), { roughness: 0.9 }, 256), 1.6],
   };
   floor(-20.2, 20.2, 8, 12.2, terr, 2); floor(-20.2, 20.2, -12.2, -8, terr, 2); for (const x of [-18, 0, 18]) floor(x - 2.2, x + 2.2, -8, 8, terr, 2);
-  roof(-20.4, 20.4, 7.6, 12.4); roof(-20.4, 20.4, -12.4, -7.6); for (const x of [-18, 0, 18]) roof(x - 2.4, x + 2.4, -7.6, 7.6);
-  for (const [k, [mat, t]] of Object.entries(FLOORS)) { const r = ROOMS[k], x = r.along === 'x', south = r.door[1] > 0, east = r.door[0] > 0; const q = x ? [r.x0, r.x1, south ? 12.2 : r.z0, south ? r.z1 : -12.2] : [east ? 20.2 : r.x0, east ? r.x1 : -20.2, r.z0, r.z1]; floor(...q, mat, t); const c = x ? [r.x0 - 0.3, r.x1 + 0.3, south ? 12.4 : r.z0 - 0.3, south ? r.z1 + 0.3 : -12.4] : [east ? 20.4 : r.x0 - 0.3, east ? r.x1 + 0.3 : -20.4, r.z0 - 0.3, r.z1 + 0.3]; ROOF[k] ? roof(...ROOF[k]) : roof(...c); }
+  roof(-20.35, 20.35, 7.65, 12.35); roof(-20.35, 20.35, -12.35, -7.65); for (const x of [-18, 0, 18]) roof(x - 2.35, x + 2.35, -7.65, 7.65); // a little short of the walls' outsides, which run past them
+  for (const [k, [mat, t]] of Object.entries(FLOORS)) { const r = ROOMS[k], x = r.along === 'x', south = r.door[1] > 0, east = r.door[0] > 0; const q = x ? [r.x0, r.x1, south ? 12.2 : r.z0, south ? r.z1 : -12.2] : [east ? 20.2 : r.x0, east ? r.x1 : -20.2, r.z0, r.z1]; floor(...q, mat, t); const c = x ? [r.x0 - 0.25, r.x1 + 0.25, south ? 12.35 : r.z0 - 0.25, south ? r.z1 + 0.25 : -12.35] : [east ? 20.35 : r.x0 - 0.25, east ? r.x1 + 0.25 : -20.35, r.z0 - 0.25, r.z1 + 0.25]; ROOF[k] ? roof(...ROOF[k]) : roof(...c); }
 
   // ---------- The holes in the walls: doors, lockers, windows ----------
   const doorHole = (k) => { const r = ROOMS[k], c = r.along === 'x' ? r.door[0] : r.door[1]; return [c - DOOR, c + DOOR, 0, 2.2, 'door']; }, wideHole = (c) => [c - WIDE, c + WIDE, 0, 2.3, 'door'];
-  const looseHole = (i) => { const l = S.LOOSE[i], c = l.out[0] ? l.z : l.x; return [c - 0.21, c + 0.21, 0.1, 1.94, null]; }, hideHole = (i) => { const l = S.HIDES[i], c = l.out[0] ? l.z : l.x; return [c - 0.45, c + 0.45, 0, 2.06, null]; };
+  const looseHole = (i) => { const l = S.LOOSE[i], c = l.out[0] ? l.z : l.x; return [c - 0.21, c + 0.21, 0.1, 1.94, 'back']; }, hideHole = (i) => { const l = S.HIDES[i], c = l.out[0] ? l.z : l.x; return [c - 0.45, c + 0.45, 0, 2.06, null]; };
   const { hall, out } = SKIN;
   // the south hall
   wall('x', 12, 1, -20, -10, hall, SKIN.band, [looseHole(5), hideHole(0), doorHole('band'), looseHole(4)]); wall('x', 12, 1, -10, -4.5, hall, SKIN.office, [doorHole('office')]);
@@ -102,7 +106,7 @@ export function buildWorld() {
   wall('x', -12, -1, 6, 20, hall, SKIN.art, [looseHole(12), doorHole('art'), hideHole(3), looseHole(13)]);
   // the west and the east hall
   wall('z', -20, -1, -12.4, -6, hall, out, [hideHole(2), window_(-8.3, -6.6)]); wall('z', -20, -1, -6, 6, hall, SKIN.history, [looseHole(7), doorHole('history'), looseHole(6)]); wall('z', -20, -1, 6, 12.4, hall, out, [window_(6.4, 7.9), hideHole(5), window_(9.6, 11.4)]);
-  const z0 = S.ROW.z0, rowHole = [z0, z0 + 6, 0.1, 1.94, null], hole13 = [S.Z13 - 0.25, S.Z13 + 0.25, 0.1, 1.94, null];
+  const z0 = S.ROW.z0, rowHole = [z0, z0 + 6, 0.1, 1.94, 'back'], hole13 = [S.Z13 - 0.25, S.Z13 + 0.25, 0.1, 1.94, 'back'];
   wall('z', 20, 1, -12.4, -10.5, hall, out); wall('z', 20, 1, -10.5, 3.5, hall, SKIN.math, [rowHole, hole13, doorHole('math'), looseHole(15)]); wall('z', 20, 1, 3.5, 8, hall, SKIN.closet, [doorHole('closet'), looseHole(0)]); wall('z', 20, 1, 8, 12.4, hall, out, [wideHole(10)]);
   // around the courtyards
   const low = (a, b) => window_(a, b, 0.62, 2.62);
@@ -198,8 +202,8 @@ export function buildWorld() {
     o.hit = hit([-0.245, 0.1, -0.06], [0.245, 1.94, 0.05], i < 12 ? 'row' : 'thirteen', { i }, g); if (i < 12) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.018, 0.33), inside); s.position.set(0, 1.5, -0.19); deaf(s); g.add(s); }
   }
   solid([20, 0.1, z0], [20.05, 1.94, z0 + 6], root, false); solid([20, 0.1, S.Z13 - 0.25], [20.05, 1.94, S.Z13 + 0.25], root, false); bb([19.93, 1.94, z0 - 0.04], [20, 1.985, z0 + 6.04], yellow); bb([19.95, 0, z0 - 0.04], [20, 0.1, z0 + 6.04], dark); bb([19.95, 0, S.Z13 - 0.27], [20, 0.1, S.Z13 + 0.27], dark); for (const z of [S.Z13 - 0.255, S.Z13 + 0.255]) { const seam = M('#8d979c', { metalness: 0.5, roughness: 0.5 }); for (let y = 0.2; y < 1.9; y += 0.12) orb(0.012, seam, [19.965, y, z], [1, 1.6, 1], 6); }
-  // six caps in 13, one on every shelf, biggest at the bottom
-  { const g = m.thirteen.g; for (let i = 0; i < 6; i++) { const y = 1.62 - i * 0.27, shelf = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.014, 0.33), inside); shelf.position.set(0, y, -0.19); deaf(shelf); g.add(shelf); const c = m.caps[i] = group([0, y + 0.012, -0.19], g); c.add(capModel(0.215 + i * 0.012)); const tag_ = pic(0.15, 0.062, X.capSize(i), [0, y - 0.034, -0.02], [0, 0, 0], 160, g); tag_.castShadow = false; hit([-0.235, y - 0.06, -0.36], [0.235, y + 0.2, 0.0], 'cap', { i }, g); } }
+  // six caps in 13, one on every shelf, biggest at the bottom; square to the shelf, so no corner pokes out
+  { const g = m.thirteen.g; for (let i = 0; i < 6; i++) { const y = 1.62 - i * 0.27, shelf = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.014, 0.33), inside); shelf.position.set(0, y, -0.19); deaf(shelf); g.add(shelf); const c = m.caps[i] = group([0, y + 0.012, -0.19], g); c.add(capModel(0.215 + i * 0.012)); c.rotation.y = H / 2; const tag_ = pic(0.15, 0.062, X.capSize(i), [0, y - 0.034, -0.02], [0, 0, 0], 160, g); tag_.castShadow = false; hit([-0.235, y - 0.06, -0.36], [0.235, y + 0.2, 0.0], 'cap', { i }, g); } }
   // A mortarboard, seen from anywhere: its board, the cap under it and the tassel
   function capModel(s, color = '#1f5c46') { const o = painted([[new THREE.CylinderGeometry(s * 0.42, s * 0.45, s * 0.36, 22), color, [0, s * 0.2, 0]], [new THREE.BoxGeometry(s * 1.28, 0.012, s * 1.28), color, [0, s * 0.4, 0], [0, Math.PI / 4, 0]], [new THREE.CylinderGeometry(0.01, 0.01, 0.012, 10), '#f2b632', [0, s * 0.4 + 0.012, 0]], [new THREE.BoxGeometry(s * 0.8, 0.005, 0.005), '#f2b632', [s * 0.38, s * 0.4 + 0.01, 0.02], [0, -0.1, 0]], [new THREE.CylinderGeometry(0.006, 0.012, 0.085, 8), '#f2b632', [s * 0.77, s * 0.4 - 0.036, 0.055]]]); deaf(o); return o; }
 
@@ -251,4 +255,4 @@ export function buildWorld() {
   return { root, interactables, m, bounds: [], SKY, K };
 }
 // Roofs that aren't simply the room and its walls
-const ROOF = { office: [-10.1, -4.6, 12.4, 19.3], lobby: [-4.6, 4.6, 12.4, 19.3], library: [4.6, 18.3, 12.4, 21.3], band: [-24.3, -10.1, 12.4, 21.3], homeec: [-24.3, -9.5, -21.3, -12.4], chem: [-9.5, 1.3, -21.3, -12.4], math: [20.4, 29.3, -10.8, 3.5], closet: [20.4, 25.3, 3.5, 8.3] };
+const ROOF = { office: [-10.1, -4.6, 12.35, 19.25], lobby: [-4.6, 4.6, 12.35, 19.25], library: [4.6, 18.25, 12.35, 21.25], band: [-24.25, -10.1, 12.35, 21.25], homeec: [-24.25, -9.5, -21.25, -12.35], chem: [-9.5, 1.25, -21.25, -12.35], math: [20.35, 29.25, -10.75, 3.5], closet: [20.35, 25.25, 3.5, 8.25] };
