@@ -26,7 +26,7 @@ function game(n = 3, seed = 7) {
       }
       assert.deepEqual(G.p.town, want);
     },
-    pave(way = G.g.green.way, id = 'p0') { G.at(id, 0, G.p.wheel); ok(G.do(id, 'wheel')); let r; for (const c of way) { G.at(id, 0, D.cellMid(c)); r = G.do(id, 'roll', { c }); } ok(G.do(id, 'drop')); return r; },
+    pave(way = G.g.green.way, id = 'p0') { G.at(id, 0, G.p.wheel); ok(G.do(id, 'wheel')); let r; for (const c of way) { G.at(id, 0, D.cellMid(c)); r = G.do(id, 'roll', { c }); } if (G.p.hold[id]) ok(G.do(id, 'drop')); assert.ok(Math.hypot(...G.p.wheel) > 5, 'never left standing in the tower door'); return r; },
     pose(id, e) { onEmote(room, id, e, now); },
   };
   for (const id of G.ids) G.join(id);

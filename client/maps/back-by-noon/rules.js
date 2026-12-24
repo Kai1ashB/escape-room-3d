@@ -190,7 +190,7 @@ function doAct(room, id, action, payload, now) {
     // whatever you're carrying: the wheel stays where you stand, a sign goes back up, a keepsake back on the counter
     case 'drop': {
       if (!held) return fail('empty');
-      if (held.k === 'wheel') { delete p.hold[id]; p.wheel = [Math.max(-15, Math.min(15, at[0])), Math.max(-15, Math.min(15, at[1]))]; const wiped = p.roll.length > 0; p.roll = []; return { ok: true, k: 'wheel', wiped }; }
+      if (held.k === 'wheel') { delete p.hold[id]; p.wheel = wheelSpot(p, at); const wiped = p.roll.length > 0; p.roll = []; return { ok: true, k: 'wheel', wiped, home: p.wheel[0] === WHEEL[0] && p.wheel[1] === WHEEL[1] }; }
       putBack(p, id); rewrite(p, now);
       return { ok: true, k: held.k };
     }
@@ -212,7 +212,7 @@ function doAct(room, id, action, payload, now) {
       p.path = p.roll; p.roll = [];
       change(p, 0, 'path', now);
       const open = [1, 2, 3].map((y) => pathOpen(p, y));
-      p.done.path = open.every(Boolean); if (p.done.path) p.when.path = now;
+      p.done.path = open.every(Boolean); if (p.done.path) { p.when.path = now; delete p.hold[id]; p.wheel = [...WHEEL]; } // done with it: back to the wagon
       startNoon(p);
       return { ok: true, c, laid: true, open };
     }
@@ -346,7 +346,9 @@ function doAct(room, id, action, payload, now) {
   }
 }
 
-function startNoon(p) { if (p.noon.phase === 'wait' && p.done.proof && p.done.path) { p.noon = { ...p.noon, phase: 'ring', rung: [] }; tell(p, 'noon'); } }
+// where the wheel ends up when it's put down: never in or around the tower, where it would stand in the only door
+const wheelSpot = (p, at) => (p.noon.phase !== 'wait' || Math.max(Math.abs(at[0]), Math.abs(at[1])) < 3.6 ? [...WHEEL] : at.map((v) => Math.max(-15, Math.min(15, v))));
+function startNoon(p) { if (p.noon.phase === 'wait' && p.done.proof && p.done.path) { const who = holderOf(p, 'wheel'); if (who) delete p.hold[who]; p.wheel = [...WHEEL]; p.noon = { ...p.noon, phase: 'ring', rung: [] }; tell(p, 'noon'); } }
 
 // Emotes (keys 1 to 8) are how you pose for a picture
 export function onEmote(room, id, emote, now = Date.now()) {

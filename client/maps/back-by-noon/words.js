@@ -89,7 +89,7 @@ export const SAY = {
   wagon: 'The wagon\'s open. Eight signs to hang, one path to pave, and a hundred and twenty years to see how it goes.',
   stayed: 'You can walk through time. Things can\'t. It stayed behind.',
   ripple: 'It\'s 1907, and it\'s settled. Watch it run through the years.',
-  path: 'All the way to the bell, in every year.', half: 'The path is laid. But not everywhere.',
+  path: 'All the way to the bell, in every year. The wheel goes back to the wagon.', half: 'The path is laid. But not everywhere.',
   photo: 'Click. That\'s it. That\'s the picture. It was you all along.', photos: 'All three front pages are true. Show them to Dot.', blurry: 'Not the same picture. Not yet.',
   champ: 'It holds. All of you, and it doesn\'t even creak. That\'s a champion.', kept: 'Three keepsakes, still in the house in 2027. Go and tell Dot.',
   proof: 'Dot ticks the box, signs, and puts the cap back on her pen. "Valid from noon," she says. "So let\'s hear it."',
