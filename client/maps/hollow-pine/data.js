@@ -92,7 +92,7 @@ export const STORY = {
   postTag: 'My three, eldest first. Count the nails Silas drove. · A.T.',
   smithyTag: 'Frozen shut. It\'ll give to Josiah\'s last word down the wire.',
   officeTag: 'Set me to the minute the last coach of the year pulled out. · J.T.',
-  timetableNote: 'Last coach of the year: Thursday 3rd November.',
+  timetableNote: 'Last coach of the year: Thursday, November 3.',
   forgeNote: 'Coal, wind, a steady grip and three good blows. Never could do it on my own. · S.',
   ledger: [
     'ASSAY LEDGER · J. Thorne',
@@ -120,7 +120,7 @@ export const HINT_PUZZLES = [
   ] },
   { id: 'coach', name: 'The Office\'s dial', hints: [
     'The Post\'s timetable says when the coaches ran; the Smithy\'s chalkboard says which ran late.',
-    'The last coach of the year left on Thursday 3rd November, the later Thursday coach. The chalkboard says how late it was.',
+    'The last coach of the year left on Thursday, November 3, the later Thursday coach. The chalkboard says how late it was.',
     'The 2:50 left 35 minutes late: 3:25. Set the dial to 0 3 2 5.',
   ] },
   { id: 'forge', name: 'Silas\'s forge', hints: [

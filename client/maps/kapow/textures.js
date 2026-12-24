@@ -48,13 +48,15 @@ export function drawSfx(c, w, h, { word = '', color = YELLOW, burst = true } = {
   c.restore();
 }
 // A sign: comic lettering on a colored board with an ink border
+// The largest font size, up to size, at which the text is no wider than max
+export const fitSize = (c, text, size, font, max) => { c.font = font(size); return Math.min(size, (size * max) / Math.max(1, c.measureText(text).width)); };
 export function drawSign(c, w, h, { text = '', sub = '', bg = YELLOW, fg = INK } = {}) {
   c.fillStyle = INK; c.fillRect(0, 0, w, h);
   c.fillStyle = bg; c.fillRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12);
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
   const size = Math.min(h * (sub ? 0.5 : 0.66), (w * 1.6) / Math.max(4, text.length));
-  c.font = FONT(size); c.fillText(text, w / 2, sub ? h * 0.4 : h * 0.54);
-  if (sub) { c.font = BODY(h * 0.2); c.fillText(sub, w / 2, h * 0.76); }
+  c.font = FONT(fitSize(c, text, size, FONT, w - h * 0.24)); c.fillText(text, w / 2, sub ? h * 0.4 : h * 0.54);
+  if (sub) { c.font = BODY(fitSize(c, sub, h * 0.2, BODY, w - h * 0.24)); c.fillText(sub, w / 2, h * 0.76); }
 }
 // A caption box (yellow, square, the narrator's voice)
 export function drawCaption(c, w, h, { text = 'MEANWHILE...' } = {}) {
@@ -159,15 +161,15 @@ export function drawCover(c, w, h, { title = 'THE MIGHTY MARIGOLD', issue = '#1'
   drawHalftone(c, w, h, { base: bg, dot: 'rgba(255,255,255,0.3)', spacing: 18, r: 4 });
   c.fillStyle = INK; c.lineWidth = 10; c.strokeStyle = INK; c.strokeRect(5, 5, w - 10, h - 10);
   c.fillStyle = RED; c.fillRect(10, 10, w - 20, h * 0.2);
-  c.fillStyle = YELLOW; c.font = FONT(h * 0.1); c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.lineWidth = 8; c.strokeText(title, w / 2, h * 0.11); c.fillText(title, w / 2, h * 0.11);
+  c.fillStyle = YELLOW; c.font = FONT(fitSize(c, title, h * 0.1, FONT, w * 0.86)); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = Math.min(8, h * 0.014); c.strokeText(title, w / 2, h * 0.11); c.fillText(title, w / 2, h * 0.11);
   c.fillStyle = '#fff'; c.font = FONT(h * 0.07); c.fillText(issue, w * 0.88, h * 0.26);
   // the hero, flying: a body, a cape, a fist forward
   c.fillStyle = YELLOW; c.beginPath(); c.ellipse(w * 0.5, h * 0.6, w * 0.22, h * 0.08, -0.3, 0, Math.PI * 2); c.fill(); c.lineWidth = 5; c.stroke();
   c.fillStyle = RED; c.beginPath(); c.moveTo(w * 0.42, h * 0.58); c.lineTo(w * 0.1, h * 0.75); c.lineTo(w * 0.2, h * 0.62); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#f2c8a0'; c.beginPath(); c.arc(w * 0.7, h * 0.52, w * 0.07, 0, Math.PI * 2); c.fill(); c.stroke();
   burstPath(c, w * 0.78, h * 0.82, w * 0.18, h * 0.08, 12, 0.7, 3); c.fillStyle = '#fff'; c.fill(); c.stroke();
-  c.fillStyle = RED; c.font = FONT(h * 0.08); c.fillText('WHOOSH!', w * 0.78, h * 0.825);
+  c.fillStyle = RED; c.font = FONT(fitSize(c, 'WHOOSH!', h * 0.08, FONT, w * 0.24)); c.fillText('WHOOSH!', w * 0.78, h * 0.825);
 }
 // Sky through a round window: blue with a puffy cloud
 export function drawSkyWindow(c, w, h, { seed = 1 } = {}) {

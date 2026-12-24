@@ -66,9 +66,10 @@ export function drawSign(c, w, h, { text = '', sub = '', bg = WHITE, fg = NAVY, 
     x0 = h * 0.85;
   }
   c.fillStyle = fg; c.textBaseline = 'middle';
-  c.font = `600 ${Math.round(h * (sub ? 0.36 : 0.48))}px Oswald, sans-serif`;
-  c.fillText(text, x0, sub ? h * 0.38 : h / 2, w - x0 - 10);
-  if (sub) { c.font = `500 ${Math.round(h * 0.2)}px Lexend, sans-serif`; c.fillStyle = DEEP; c.fillText(sub, x0, h * 0.74, w - x0 - 10); }
+  // the letters get smaller to fit, never squeezed
+  const fitted = (t, y, size, font) => { c.font = font(size); const wide = c.measureText(t).width, max = w - x0 - Math.max(10, h * 0.12); if (wide > max) c.font = font((size * max) / wide); c.fillText(t, x0, y); };
+  fitted(text, sub ? h * 0.38 : h / 2, h * (sub ? 0.36 : 0.48), (px) => `600 ${Math.round(px)}px Oswald, sans-serif`);
+  if (sub) { c.fillStyle = DEEP; fitted(sub, h * 0.74, h * 0.2, (px) => `500 ${Math.round(px)}px Lexend, sans-serif`); }
 }
 // A plain card of words (signs, posters, charts)
 export function drawText(c, w, h, { title = '', lines = [], bg = WHITE, fg = NAVY, accent = RED, font = 'Lexend', size = 0.06, titleFont = 'Righteous' } = {}) {
@@ -179,7 +180,7 @@ export function drawMercury(c, w, h, { value = 0, open = false } = {}) {
   c.fillStyle = g; rr(c, x - 6, y, 12, bot - y + 4, 6); c.fill();
   c.textAlign = 'center'; c.fillStyle = open ? RED : DEEP; c.font = `600 ${Math.round(w * 0.08)}px Lexend, sans-serif`;
   c.fillText(open ? 'VALVE OPEN' : 'VALVE SHUT', w / 2, h * 0.96);
-  c.fillText('mm Hg', w / 2, h * 0.025 + 8);
+  c.fillText('mm Hg', w * 0.8, h * 0.025 + 8);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 // Dr. Lindqvist's order, in a terrible slanted scrawl on a pharmacy slip
@@ -246,7 +247,7 @@ export function drawTestPattern(c, w, h) {
   c.fillStyle = '#222'; c.beginPath(); c.arc(w / 2, h / 2, h * 0.32, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#eee'; c.beginPath(); c.arc(w / 2, h / 2, h * 0.28, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#222'; c.font = `700 ${Math.round(h * 0.1)}px Oswald, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('PLEASE STAND BY', w / 2, h / 2);
+  c.fillText('PLEASE', w / 2, h * 0.44); c.fillText('STAND BY', w / 2, h * 0.57);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 // A bottle's label (a short line in two)
@@ -274,7 +275,7 @@ export function drawRadiation(c, w, h) {
   c.strokeStyle = NAVY; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6);
   c.fillStyle = NAVY; c.font = `600 ${Math.round(h * 0.2)}px Oswald, sans-serif`; c.textAlign = 'center';
   c.fillText('X-RAY IN USE', w / 2, h * 0.38);
-  c.font = `500 ${Math.round(h * 0.13)}px Lexend, sans-serif`;
+  c.font = `500 ${Math.round(Math.min(h * 0.13, w * 0.066))}px Lexend, sans-serif`;
   c.fillText('Staff behind the lead wall', w / 2, h * 0.62);
   c.fillText('when the lamp is lit', w / 2, h * 0.82);
   c.textAlign = 'left';

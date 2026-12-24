@@ -91,7 +91,7 @@ body[data-look='clinic'] .keys button[data-key='enter'] { background: var(--cl-r
 
 /* ---------- HUD ---------- */
 body[data-look='clinic'] .chip { background: #fff; border: 2px solid var(--cl-navy); border-radius: 10px; box-shadow: 0 3px 0 rgba(34, 56, 90, 0.6); color: var(--cl-navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
-body[data-look='clinic'] #room-label { position: relative; padding: 4px 14px 4px 34px; font: 600 14px Oswald, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+body[data-look='clinic'] #room-label { padding: 4px 14px 4px 34px; font: 600 14px Oswald, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
 body[data-look='clinic'] #room-label::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; display: grid; place-items: center; background: var(--cl-red); color: #fff; font: 700 20px Lexend, sans-serif; border-radius: 8px 0 0 8px; }
 body[data-look='clinic'] #players { font-size: 14px; }
 body[data-look='clinic'] #players small { color: var(--muted); }
@@ -99,7 +99,7 @@ body[data-look='clinic'] #crosshair, body[data-look='clinic'] #crosshair.target 
   linear-gradient(var(--cl-red), var(--cl-red)) center / 14px 4px no-repeat, linear-gradient(var(--cl-red), var(--cl-red)) center / 4px 14px no-repeat; opacity: 0.85; transition: transform 0.1s; }
 body[data-look='clinic'] #crosshair.target { transform: scale(1.4); opacity: 1; }
 body[data-look='clinic'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 500 15px Lexend, sans-serif; color: var(--cl-navy); border-radius: 999px; }
-body[data-look='clinic'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 Righteous, sans-serif; color: var(--cl-deep); background: #fff; border: 3px solid var(--cl-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cl-navy); position: relative; }
+body[data-look='clinic'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 Righteous, sans-serif; color: var(--cl-deep); background: #fff; border: 3px solid var(--cl-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cl-navy); }
 body[data-look='clinic'] #toast::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 38px; display: grid; place-items: center; background: var(--cl-red); color: #fff; font: 700 24px Lexend, sans-serif; border-radius: 999px 0 0 999px; }
 body[data-look='clinic'] #map-status { padding: 6px 18px; font: 600 14px Oswald, sans-serif; letter-spacing: 2px; color: #fff; background: var(--cl-deep); border: 2px solid var(--cl-navy); border-radius: 999px; box-shadow: 0 3px 0 var(--cl-navy); }
 body[data-look='clinic'] #holding { padding: 4px 14px; font-size: 14px; }

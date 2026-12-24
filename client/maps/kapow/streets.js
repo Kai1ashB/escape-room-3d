@@ -60,7 +60,7 @@ export const FACADES = {
     bricks(c, '#d9423a', 'rgba(80,0,0,0.5)', 0, FACE_H, 9); dots(c, 0, 2.0, FACE_W, 1.1, 'rgba(90,0,0,0.25)');
     rect(c, -0.1, -0.1, FACE_W + 0.2, 0.36, '#f4f1e6'); rect(c, -0.1, 0.36, FACE_W + 0.2, 0.09, '#ffcc44'); rect(c, -0.1, 2.42, FACE_W + 0.2, 0.14, '#f4f1e6');
     pane(c, 0.35, 0.8, 0.8, 1.35, { frame: '#f4f1e6', arch: true, glass: '#9fdcff' }); pane(c, 3.35, 0.8, 0.8, 1.35, { frame: '#f4f1e6', arch: true, glass: '#9fdcff', inside: (x, y, w, h) => { round(c, x + w * 0.5, y + h * 0.62, 0.15, '#f6c9a0', 0.02); shape(c, RED, 0.02, () => { c.arc(x + w * 0.5, y + h * 0.58, 0.18, Math.PI, 0); c.closePath(); }); rect(c, x + w * 0.2, y + h * 0.75, w * 0.6, h * 0.3, ORANGE, 0.02); } });
-    const s = [2.25, 1.4]; poly(c, [[s[0] - 0.55, s[1] - 0.55], [s[0], s[1] - 0.72], [s[0] + 0.55, s[1] - 0.55], [s[0] + 0.5, s[1] + 0.25], [s[0], s[1] + 0.7], [s[0] - 0.5, s[1] + 0.25]], '#ffcc44', 0.05); word(c, '9', s[0], s[1] - 0.02, 0.85, RED); word(c, 'BRIGHT CITY', s[0], s[1] - 0.47, 0.15);
+    const s = [2.25, 1.4]; poly(c, [[s[0] - 0.55, s[1] - 0.55], [s[0], s[1] - 0.72], [s[0] + 0.55, s[1] - 0.55], [s[0] + 0.5, s[1] + 0.25], [s[0], s[1] + 0.7], [s[0] - 0.5, s[1] + 0.25]], '#ffcc44', 0.05); word(c, '9', s[0], s[1] - 0.02, 0.85, RED); word(c, 'BRIGHT CITY', s[0], s[1] - 0.47, 0.125);
     for (const x of [1.42, 3.08]) { rect(c, x - 0.05, 0.62, 0.1, 0.16, '#555b66', 0.02); poly(c, [[x - 0.17, 0.78], [x + 0.17, 0.78], [x + 0.12, 1.12], [x - 0.12, 1.12]], '#ffe680', 0.028); }
     rect(c, 0.45, 2.68, 0.7, 0.34, '#c0c8d0'); for (const x of [0.62, 0.98]) { round(c, x, 2.85, 0.1, '#ffcc44'); round(c, x, 2.85, 0.03, INK, 0); } word(c, 'NO PARKING. EVER.', 2.95, 2.83, 0.22, '#ffffff'); sidewalk(c);
   },

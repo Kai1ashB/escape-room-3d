@@ -39,9 +39,8 @@ export function drawSign(c, w, h, { text = '', sub = '', bg = DEEP, fg = CLOUD, 
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   if (accent) { c.fillStyle = accent; c.fillRect(0, h * 0.86, w, h * 0.14); }
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = F(h * (sub ? 0.4 : 0.52));
-  c.fillText(text, w / 2, h * (sub ? 0.36 : 0.46), w * 0.9);
-  if (sub) { c.font = F(h * 0.2, 500); c.globalAlpha = 0.85; c.fillText(sub, w / 2, h * 0.68, w * 0.9); c.globalAlpha = 1; }
+  fitted(c, text, w / 2, h * (sub ? 0.36 : 0.46), h * (sub ? 0.4 : 0.52), w * 0.9);
+  if (sub) { c.globalAlpha = 0.85; fitted(c, sub, w / 2, h * 0.68, h * 0.2, w * 0.9, 500); c.globalAlpha = 1; }
 }
 export function drawText(c, w, h, { title = '', lines = [], size = 0.06 } = {}) {
   c.fillStyle = CLOUD; c.fillRect(0, 0, w, h);
@@ -106,14 +105,16 @@ export function drawLid(c, w, h, { n = 1 } = {}) {
   c.fillStyle = DEEP; c.beginPath(); c.arc(w / 2, h / 2, h * 0.36, 0, Math.PI * 2); c.fill();
   c.fillStyle = CLOUD; c.font = F(h * 0.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), w / 2, h * 0.53);
 }
+// Text no wider than max: the letters get smaller, never squeezed
+function fitted(c, text, x, y, size, max, weight) { c.font = F(size, weight); const wide = c.measureText(text).width; if (wide > max) c.font = F((size * max) / wide, weight); c.fillText(text, x, y); }
 export function drawPriceCard(c, w, h) {
   c.fillStyle = CLOUD; c.fillRect(0, 0, w, h);
   c.fillStyle = DEEP; c.fillRect(0, 0, w, h * 0.16);
-  c.fillStyle = CLOUD; c.font = F(h * 0.09); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LARKSPUR AIR · SKY SHOP', w / 2, h * 0.08);
-  c.textAlign = 'left'; c.fillStyle = INK; c.font = F(h * 0.065, 500);
-  CATALOG.forEach((it, i) => { const y = h * (0.26 + i * 0.11); c.fillText(it.name.replace(' perfume', ''), w * 0.05, y, w * 0.72); c.textAlign = 'right'; c.fillText(`$${it.usd}`, w * 0.95, y); c.textAlign = 'left'; });
+  c.fillStyle = CLOUD; c.textAlign = 'center'; c.textBaseline = 'middle'; fitted(c, 'LARKSPUR AIR · SKY SHOP', w / 2, h * 0.08, h * 0.09, w * 0.92);
+  c.textAlign = 'left'; c.fillStyle = INK;
+  CATALOG.forEach((it, i) => { const y = h * (0.26 + i * 0.11); fitted(c, it.name.replace(' perfume', ''), w * 0.05, y, h * 0.065, w * 0.7, 500); c.textAlign = 'right'; fitted(c, `$${it.usd}`, w * 0.95, y, h * 0.065, w * 0.17, 500); c.textAlign = 'left'; });
   c.fillStyle = CORAL; c.fillRect(0, h * 0.84, w, h * 0.16);
-  c.fillStyle = CLOUD; c.font = F(h * 0.065); c.textAlign = 'center'; c.fillText(`$1 = ${RATE} crowns · change given in crowns`, w / 2, h * 0.92, w * 0.94);
+  c.fillStyle = CLOUD; c.textAlign = 'center'; fitted(c, `$1 = ${RATE} crowns`, w / 2, h * 0.893, h * 0.06, w * 0.92); fitted(c, 'change given in crowns', w / 2, h * 0.953, h * 0.045, w * 0.92);
 }
 export function drawLavSign(c, w, h, { vacant = false } = {}) {
   c.fillStyle = '#e9eef4'; c.fillRect(0, 0, w, h);

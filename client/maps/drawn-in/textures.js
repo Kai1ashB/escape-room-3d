@@ -149,7 +149,7 @@ export function drawPlan(g, w, h, { model = false } = {}) {
     const pts = [[1.9, -0.1], [2.15, 0.08], [2.35, -0.12], [2.6, 0.1], [2.8, -0.08], [3.05, 0.06]];
     pts.forEach(([x, z], i) => { const [px, py] = P(x, z); if (i) g.lineTo(px, py); else g.moveTo(px, py); });
     g.stroke();
-    write(g, 'snapped off', ...P(2.5, 0.65), { size: S * 0.3, align: 'center', color: PAL.sun });
+    write(g, 'snapped off', ...P(3.6, 0.65), { size: S * 0.3, align: 'center', color: PAL.sun });
   } else {
     swing(2.05, 0, 0.9, 0, Math.PI * 0.5);
     // an empty dimension for Door B: measure it
@@ -182,7 +182,7 @@ export function drawPlan(g, w, h, { model = false } = {}) {
   }
   // the side column
   const cx = X0 + 10 * S + S * 0.8, cw = w - cx - S * 0.5;
-  write(g, model ? 'MODEL · TOP VIEW' : 'PLAN', cx, Y0 + S * 0.2, { size: S * 0.55 });
+  write(g, model ? 'MODEL · TOP VIEW' : 'PLAN', cx, Y0 + S * 0.2, { size: S * (model ? 0.42 : 0.55) });
   write(g, model ? 'SCALE 1:20' : 'SCALE 1:50', cx, Y0 + S * 0.85, { size: S * 0.34, font: MONO, weight: 600, color: PAL.sun });
   let y = Y0 + S * 1.6;
   const legend = [['ink', 'solid: drawn'], ['dash', 'dashed: still to draw'], ['pencil', 'pencil: just a thought']];

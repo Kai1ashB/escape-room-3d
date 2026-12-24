@@ -89,7 +89,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; }
 .chip { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(30, 10, 50, 0.3); }
-#room-label { position: absolute; top: 14px; left: 16px; padding: 6px 14px; border-radius: 14px; font-weight: 700; }
+#room-label { position: absolute; top: 14px; left: 16px; width: fit-content; padding: 6px 14px; border-radius: 14px; font-weight: 700; }
 #players { position: absolute; top: 54px; left: 16px; padding: 8px 14px; border-radius: 16px; font-size: 14px; line-height: 1.7; }
 #players:empty { display: none; }
 #players span:first-child { text-shadow: 0 0 1.5px rgba(0, 0, 0, 0.75); } /* a white dot shows on a white card too */
@@ -102,14 +102,14 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #toast:empty { display: none; }
 /* with a panel or keypad open, the message shows under it instead of over its contents */
 body.panel-open #toast { top: auto; bottom: 5%; }
-#fps { position: absolute; bottom: 14px; left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#fps { position: absolute; bottom: var(--fps-bottom, 14px); left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); }
 .seg button { flex: 1; padding: 6px 0; border: 0; border-radius: 999px; background: transparent; color: var(--fog); font-size: 13px; }
 .seg button[aria-checked='true'] { background: linear-gradient(90deg, var(--pink), var(--peach)); color: var(--plum); }
-#help { position: absolute; bottom: 14px; right: 16px; padding: 5px 14px; border-radius: 999px; font-size: 12px; opacity: 0.8; }
+#help { position: absolute; bottom: 14px; right: 16px; max-width: calc(100vw - 32px); padding: 5px 14px; border-radius: 999px; font-size: 12px; opacity: 0.8; }
 
-#chat { position: absolute; left: 16px; bottom: 14px; width: 380px; display: flex; flex-direction: column; gap: 6px; }
-#hud:has(#fps:not([hidden])) #chat { bottom: 60px; } /* above the frame rate */
+#chat { position: absolute; left: 16px; bottom: var(--chat-bottom, 14px); width: 380px; display: flex; flex-direction: column; gap: 6px; }
+#hud:has(#fps:not([hidden])) #chat { bottom: max(60px, calc(var(--fps-bottom, 14px) + 46px), var(--chat-bottom, 14px)); } /* above the frame rate */
 #chat-log { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; }
 #chat-log .line { padding: 3px 12px; border-radius: 12px; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity 1s; }
 #chat-log .line.faded { opacity: 0; }
@@ -158,8 +158,9 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 }
 
 /* ---------- Map HUD: timer/status on top, what you're holding at the bottom ---------- */
-#map-status { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#holding { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+/* hud-layout.js sets --status-top, --holding-bottom, --chat-bottom and --fps-bottom when chips would meet */
+#map-status { position: absolute; top: var(--status-top, 14px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 6px 16px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+#holding { position: absolute; bottom: max(52px, var(--holding-bottom, 0px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 5px 14px; border-radius: 16px; font-size: 14px; text-align: center; }
 #map-status:empty, #holding:empty { display: none; }
 #holding kbd, #help kbd { font: 700 11px 'Quicksand', sans-serif; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.12); }
 
@@ -167,7 +168,7 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 .map-panel { width: 520px; }
 .map-panel h2 { font-size: 30px; }
 .map-panel.wide { width: min(1100px, 96vw); }
-#panel-body { display: flex; flex-direction: column; gap: 12px; }
+#panel-body { flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
 #panel-body p { margin: 0; line-height: 1.5; }
 #panel-body .paper { padding: 16px 18px; border-radius: 14px; background: #fff4c2; color: var(--plum); font-weight: 700; line-height: 1.55; white-space: pre-line; }
 #panel-body .row-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -188,7 +189,7 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 #end-body .stat { font: 400 28px var(--title); color: var(--gold); }
 
 /* Emotes: G shows the bar, 1-8 act one out */
-#emote-bar { position: absolute; bottom: 54px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px 10px; border-radius: 18px; }
+#emote-bar { position: absolute; bottom: max(54px, var(--holding-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px 10px; border-radius: 18px; }
 #emote-bar[hidden] { display: none; }
 #emote-bar button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px; margin: 0; padding: 6px 4px; border-radius: 12px; font-size: 11px; }
 #emote-bar .emote-icon { font-size: 22px; line-height: 1; }

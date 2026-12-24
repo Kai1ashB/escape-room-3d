@@ -60,11 +60,12 @@ export function drawBoard(c, w, h) {
   c.strokeStyle = '#9aa4a8'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10);
   const blue = '#1f4fa8', red = '#c0392b', green = '#1e7f5a', ink = '#1d2a33';
   c.fillStyle = blue; c.font = font(44, 800, 'Syne'); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  for (let s = 44; s > 20 && c.measureText(BOARD.title).width > w * 0.68 - 60; s--) c.font = font(s, 800, 'Syne');
   c.fillText(BOARD.title, 32, 62);
   c.fillStyle = ink; c.font = font(22, 600, 'Patrick Hand');
   wrap(c, BOARD.intro, 32, 96, w * 0.56, 26);
   // the table
-  const cols = [32, 230, 450, 690], top = 160;
+  const cols = [32, 262, 455, 745], top = 160;
   c.font = font(21, 800); c.fillStyle = red;
   ['WHO', 'WHERE', 'WAKES IF YOU...', 'GLOWS'].forEach((t, i) => c.fillText(t, cols[i], top));
   c.strokeStyle = red; c.lineWidth = 2; c.beginPath(); c.moveTo(28, top + 8); c.lineTo(w * 0.62 + 40, top + 8); c.stroke();

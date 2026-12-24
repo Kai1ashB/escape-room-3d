@@ -149,9 +149,9 @@ export function feather(c, x, y, u, f, { outline = false, tint = null } = {}) {
 // Duchess's wing, spread flat on the chart. gaps: which are missing; fitted: the feather in each gap, or null
 export function drawWing(c, w, h, { wing, fitted = [null, null, null], done = false }) {
   plate(c, w, h); const x0 = w * 0.095, step = (w * 0.865) / D.PLUMES, u = Math.min(step / 2.3, (h * 0.75) / 15), y0 = h * 0.905, X = (i) => x0 + step * (i + 0.45);
-  text(c, 'Duchess · right wing, from below', w * 0.52, h * 0.05, `${h * 0.05}px ${HEAD}`);
+  text(c, 'Duchess · right wing, from below', w * 0.52, h * 0.075, `${h * 0.045}px ${HEAD}`);
   for (let k = 0; k <= 15; k++) { const y = y0 - k * u; c.strokeStyle = k % 5 ? 'rgba(79,143,154,0.2)' : 'rgba(79,143,154,0.55)'; c.lineWidth = k % 5 ? 1 : 2; c.beginPath(); c.moveTo(x0, y); c.lineTo(w * 0.97, y); c.stroke(); for (const q of [0.25, 0.5, 0.75]) { if (k === 15) break; c.beginPath(); c.moveTo(x0, y - q * u); c.lineTo(x0 + (q === 0.5 ? 12 : 7), y - q * u); c.strokeStyle = 'rgba(79,143,154,0.7)'; c.lineWidth = 1; c.stroke(); } text(c, `${k}`, x0 - w * 0.008, y, `700 ${u * 0.62}px ${BODY}`, TEAL, 'right'); }
-  text(c, 'inches', x0 - w * 0.045, y0 - u * 7.5, `700 ${u * 0.95}px ${HAND}`, RUST);
+  text(c, 'inches', x0 + w * 0.012, y0 - u * 15.45, `700 ${u * 0.8}px ${HAND}`, RUST, 'left');
   for (let i = 0; i < D.PLUMES; i++) { const g = wing.gaps.indexOf(i), f = g < 0 ? { len: D.LENGTHS[i], bands: D.bandsOf(wing, i), side: 'R' } : fitted[g]; if (f) feather(c, X(i), y0, u, f, g >= 0 && !done ? { tint: '#a3785a' } : {}); else feather(c, X(i), y0, u, { len: D.LENGTHS[i], side: 'R', bands: [] }, { outline: true }); text(c, `${i + 1}`, X(i), h * 0.945, `700 ${u * 0.8}px ${BODY}`, g < 0 ? INK : RUST); }
 }
 export function drawDrawer(c, w, h, { f, taken = false }) { // one loose feather against the drawer's ruler

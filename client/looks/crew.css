@@ -90,7 +90,7 @@ body[data-look='crew'] .keys button[data-key='enter'] { background: var(--cr-red
 
 /* ---------- HUD ---------- */
 body[data-look='crew'] .chip { background: #fff; border: 2px solid var(--cr-navy); border-radius: 10px; box-shadow: 0 3px 0 rgba(29, 43, 58, 0.6); color: var(--cr-navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
-body[data-look='crew'] #room-label { position: relative; padding: 4px 14px 4px 34px; font: 600 14px 'Outfit', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+body[data-look='crew'] #room-label { padding: 4px 14px 4px 34px; font: 600 14px 'Outfit', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
 body[data-look='crew'] #room-label::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; display: grid; place-items: center; background: var(--cr-red); color: #fff; font: 700 20px 'Outfit', sans-serif; border-radius: 8px 0 0 8px; }
 body[data-look='crew'] #players { font-size: 14px; }
 body[data-look='crew'] #players small { color: var(--muted); }
@@ -98,7 +98,7 @@ body[data-look='crew'] #crosshair, body[data-look='crew'] #crosshair.target { wi
   linear-gradient(var(--cr-red), var(--cr-red)) center / 14px 4px no-repeat, linear-gradient(var(--cr-red), var(--cr-red)) center / 4px 14px no-repeat; opacity: 0.85; transition: transform 0.1s; }
 body[data-look='crew'] #crosshair.target { transform: scale(1.4); opacity: 1; }
 body[data-look='crew'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 500 15px 'Outfit', sans-serif; color: var(--cr-navy); border-radius: 999px; }
-body[data-look='crew'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 'Outfit', sans-serif; color: var(--cr-deep); background: #fff; border: 3px solid var(--cr-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cr-navy); position: relative; }
+body[data-look='crew'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 'Outfit', sans-serif; color: var(--cr-deep); background: #fff; border: 3px solid var(--cr-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cr-navy); }
 body[data-look='crew'] #toast::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 38px; display: grid; place-items: center; background: var(--cr-red); color: #fff; font: 700 24px 'Outfit', sans-serif; border-radius: 999px 0 0 999px; }
 body[data-look='crew'] #map-status { padding: 6px 18px; font: 600 14px 'Outfit', sans-serif; letter-spacing: 2px; color: #fff; background: var(--cr-deep); border: 2px solid var(--cr-navy); border-radius: 999px; box-shadow: 0 3px 0 var(--cr-navy); }
 body[data-look='crew'] #holding { padding: 4px 14px; font-size: 14px; }

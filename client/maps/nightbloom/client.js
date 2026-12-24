@@ -877,7 +877,7 @@ export function createMap(ctx) {
       const f = s?.puzzle ? filterOf(s.puzzle, id) : null;
       return f ? { color: FILTERS[f].color, filter: FILTERS[f].filter } : { color: FLASHLIGHT_COLOR, filter: null };
     },
-    help: 'WASD move · Shift sprint · Space jump · C crouch · F flashlight · E use (hold on some) · R look at what you carry · Q set it down (or take the glass off your flashlight) · H moth book · Enter chat · Esc menu',
+    help: 'WASD move · Shift sprint · Space jump · C crouch · F flashlight · E use (hold on some) · R look at what you carry · Q set it down / glass off · H moth book · Enter chat · Esc menu',
     apply,
     prompt,
     interact,

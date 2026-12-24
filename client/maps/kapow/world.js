@@ -573,7 +573,7 @@ export function buildWorld() {
     env.scale.set(11, 3.6, 4.2); env.children[0].scale.set(1.006, 1.017, 1.014);
     for (const [ry, rz] of [[0, 0], [0, Math.PI / 2], [0, Math.PI], [0, -Math.PI / 2]]) { const fin = at(new THREE.BoxGeometry(2.2, 1.6, 0.12), toon(YELLOW), [cx + 10.2, ZEP_H + 4.2, cz], [rz, ry, 0], root, 0.03); fin.translateY(1.2); }
     for (const x of [-4, 0, 4]) at(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), inkFlat, [cx + x, ZEP_H + 1.0, cz], null, root, 0);
-    pic(6, 1.4, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = `${h * 0.7}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = INK; c.strokeText('THE QUIET ZEPPELIN', w / 2, h / 2); c.fillStyle = '#ffffff'; c.fillText('THE QUIET ZEPPELIN', w / 2, h / 2); }, [cx, ZEP_H + 4.2, cz - 4.25], Math.PI, 1024, { transparent: true });
+    pic(6, 1.4, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = `${h * 0.56}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = INK; c.strokeText('THE QUIET ZEPPELIN', w / 2, h / 2); c.fillStyle = '#ffffff'; c.fillText('THE QUIET ZEPPELIN', w / 2, h / 2); }, [cx, ZEP_H + 4.2, cz - 4.25], Math.PI, 1024, { transparent: true });
   }
 
   // ----- Clouds below and around the page -----

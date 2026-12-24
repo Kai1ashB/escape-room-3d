@@ -40,15 +40,19 @@ export function drawPanel(c, w, h, { base = CREAM } = {}) {
   c.strokeStyle = 'rgba(30,53,87,0.12)'; c.lineWidth = 3;
   for (let x = 0; x < w; x += w / 4) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
 }
+// Text no wider than max: the letters get smaller, never squeezed
+const fitted = (c, text, x, y, size, max, font) => { c.font = font(size); const wide = c.measureText(text).width; if (wide > max) c.font = font((size * max) / wide); c.fillText(text, x, y); };
 export function drawSign(c, w, h, { text = '', sub = '', bg = NAVY, fg = CREAM, accent = TANGERINE, glow = false } = {}) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   if (accent) { c.fillStyle = accent; c.fillRect(0, 0, h * 0.12, h); }
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
   if (glow) { c.shadowColor = fg; c.shadowBlur = h * 0.15; }
-  c.font = F(h * (sub ? 0.42 : 0.56));
-  c.fillText(text, w / 2 + (accent ? h * 0.06 : 0), h * (sub ? 0.4 : 0.52), w * 0.9);
+  // long placards take two lines, then smaller letters
+  c.font = F(h * 0.56); const words = text.split(' '), x = w / 2 + (accent ? h * 0.06 : 0);
+  if (!sub && words.length > 3 && c.measureText(text).width > w * 1.2) { const k = Math.ceil(words.length / 2); fitted(c, words.slice(0, k).join(' '), x, h * 0.29, h * 0.38, w * 0.9, F); fitted(c, words.slice(k).join(' '), x, h * 0.73, h * 0.38, w * 0.9, F); }
+  else fitted(c, text, x, h * (sub ? 0.4 : 0.52), h * (sub ? 0.42 : 0.56), w * 0.88, F);
   c.shadowBlur = 0;
-  if (sub) { c.font = F(h * 0.2, 600); c.globalAlpha = 0.8; c.fillText(sub, w / 2, h * 0.78, w * 0.9); c.globalAlpha = 1; }
+  if (sub) { c.globalAlpha = 0.8; fitted(c, sub, w / 2, h * 0.78, h * 0.2, w * 0.9, (px) => F(px, 600)); c.globalAlpha = 1; }
 }
 export function drawText(c, w, h, { title = '', lines = [], bg = '#fbf8f1', fg = INK, accent = NAVY, size = 0.05, mono = false } = {}) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);

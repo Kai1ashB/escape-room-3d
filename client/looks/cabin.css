@@ -91,7 +91,7 @@ body[data-look='cabin'] .keys button[data-key='enter'] { background: var(--cb-re
 
 /* ---------- HUD ---------- */
 body[data-look='cabin'] .chip { background: #fff; border: 2px solid var(--cb-navy); border-radius: 10px; box-shadow: 0 3px 0 rgba(24, 32, 44, 0.6); color: var(--cb-navy); backdrop-filter: none; -webkit-backdrop-filter: none; }
-body[data-look='cabin'] #room-label { position: relative; padding: 4px 14px 4px 34px; font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+body[data-look='cabin'] #room-label { padding: 4px 14px 4px 34px; font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
 body[data-look='cabin'] #room-label::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; display: grid; place-items: center; background: var(--cb-red); color: #fff; font: 700 20px 'Barlow Condensed', sans-serif; border-radius: 8px 0 0 8px; }
 body[data-look='cabin'] #players { font-size: 14px; }
 body[data-look='cabin'] #players small { color: var(--muted); }
@@ -99,7 +99,7 @@ body[data-look='cabin'] #crosshair, body[data-look='cabin'] #crosshair.target { 
   linear-gradient(var(--cb-red), var(--cb-red)) center / 14px 4px no-repeat, linear-gradient(var(--cb-red), var(--cb-red)) center / 4px 14px no-repeat; opacity: 0.85; transition: transform 0.1s; }
 body[data-look='cabin'] #crosshair.target { transform: scale(1.4); opacity: 1; }
 body[data-look='cabin'] #prompt { top: calc(50% + 26px); padding: 3px 14px; font: 500 15px 'Barlow Condensed', sans-serif; color: var(--cb-navy); border-radius: 999px; }
-body[data-look='cabin'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 'Barlow Condensed', sans-serif; color: var(--cb-deep); background: #fff; border: 3px solid var(--cb-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cb-navy); position: relative; }
+body[data-look='cabin'] #toast { padding: 8px 22px 8px 52px; font: 400 19px/1.35 'Barlow Condensed', sans-serif; color: var(--cb-deep); background: #fff; border: 3px solid var(--cb-navy); border-radius: 999px; box-shadow: 0 4px 0 var(--cb-navy); }
 body[data-look='cabin'] #toast::before { content: '+'; position: absolute; left: 0; top: 0; bottom: 0; width: 38px; display: grid; place-items: center; background: var(--cb-red); color: #fff; font: 700 24px 'Barlow Condensed', sans-serif; border-radius: 999px 0 0 999px; }
 body[data-look='cabin'] #map-status { padding: 6px 18px; font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: 2px; color: #fff; background: var(--cb-deep); border: 2px solid var(--cb-navy); border-radius: 999px; box-shadow: 0 3px 0 var(--cb-navy); }
 body[data-look='cabin'] #holding { padding: 4px 14px; font-size: 14px; }

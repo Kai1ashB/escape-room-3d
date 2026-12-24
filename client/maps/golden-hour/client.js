@@ -311,7 +311,7 @@ export function createMap(ctx) {
       const target = interactables.find((o) => o.userData.target === holding || (holding === 'roof-hatch' && o.userData.id === 'roof-hatch'));
       if (target && at(target).distanceTo(camera.position) > HAND + 0.5) release();
       const [a, b] = [p?.holds['duet-left'], p?.holds['duet-right']];
-      if (holding.startsWith('duet') && a && b && a.id !== b.id && ctx.hostNow() - Math.max(a.since, b.since) >= DUET_SECONDS * 1000 && t - duetAsked > 0.5) {
+      if (holding?.startsWith('duet') && a && b && a.id !== b.id && ctx.hostNow() - Math.max(a.since, b.since) >= DUET_SECONDS * 1000 && t - duetAsked > 0.5) {
         duetAsked = t;
         ctx.request('duet-check');
       }

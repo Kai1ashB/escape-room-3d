@@ -152,6 +152,9 @@ import { createHeldViews } from './held-view.js';
 import { createFlashlights } from './flashlights.js';
 import './voice.js';
 import { setupOnline } from './online-ui.js';
+import { watchHud } from './hud-layout.js';
+
+watchHud();
 
 const $ = (id) => document.getElementById(id);
 const world = buildScene($('game'));

@@ -202,7 +202,7 @@ export function drawCard(c, w, h, { n = null, rank = null, suit = null, back = f
   drawSuit(c, suit, w * 0.16, h * 0.25, h * 0.08);
   drawSuit(c, suit, w / 2, h / 2, h * 0.26);
   c.save(); c.translate(w, h); c.rotate(Math.PI); c.fillText(rank, w * 0.16, h * 0.12); drawSuit(c, suit, w * 0.16, h * 0.25, h * 0.08); c.restore();
-  if (n != null) { c.fillStyle = '#6b6b6b'; c.font = `${h * 0.09}px "${HAND}"`; c.fillText(`#${n}`, w * 0.8, h * 0.9); }
+  if (n != null) { c.fillStyle = '#6b6b6b'; c.font = `${h * 0.09}px "${HAND}"`; c.fillText(`#${n}`, w * 0.2, h * 0.92); }
 }
 export function drawSuit(c, suit, x, y, s) {
   c.save(); c.translate(x, y); c.beginPath();

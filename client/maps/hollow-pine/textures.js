@@ -286,7 +286,7 @@ export function marks(g, pattern, x, y, unit, color = PAL.ink) {
 }
 export function drawCodeCard(g, w, h) {
   parchment(g, w, h, { seed: 11 });
-  write(g, 'HOLLOW PINE · STATION CODE', w / 2, h * 0.08, { size: h * 0.045, font: SERIF, weight: 700, color: PAL.oxblood, align: 'center' });
+  write(g, 'HOLLOW PINE · STATION CODE', w / 2, h * 0.08, { size: Math.min(h * 0.045, w * 0.052), font: SERIF, weight: 700, color: PAL.oxblood, align: 'center', max: w * 0.84 });
   write(g, 'our own, not the company\'s · A.T.', w / 2, h * 0.125, { size: h * 0.028, style: 'italic', color: PAL.faint, align: 'center' });
   const letters = Object.keys(CODE);
   const cols = 2, rows = Math.ceil(letters.length / cols);
@@ -394,12 +394,12 @@ export function drawTrailMap(g, w, h) {
   road([[0.5, 0.08], [0.35, 0.3], [0.45, 0.45]]); // high road down to the fork
   road([[0.45, 0.45], [0.8, 0.4], [0.85, 0.2], [0.55, 0.1]], [10, 8]); // low road round the drop
   road([[0.45, 0.45], [0.3, 0.65], [0.4, 0.82], [0.25, 0.98]]); // down to the bridge and the valley
-  const mark = (x, y, label, color = PAL.oxblood) => { g.fillStyle = color; g.beginPath(); g.arc(X(x), Y(y), 7, 0, Math.PI * 2); g.fill(); write(g, label, X(x) + 12, Y(y) + 6, { size: h * 0.035, font: SERIF, weight: 700, color, max: w * 0.2 }); };
+  const mark = (x, y, label, color = PAL.oxblood, drop = 0) => { g.fillStyle = color; g.beginPath(); g.arc(X(x), Y(y), 7, 0, Math.PI * 2); g.fill(); write(g, label, X(x) + 12, Y(y + drop) + 6, { size: h * 0.035, font: SERIF, weight: 700, color, max: w * 0.2 }); };
   mark(0.5, 0.08, 'Hollow Pine');
-  mark(0.45, 0.45, 'the Fork');
+  mark(0.45, 0.45, 'the Fork', PAL.oxblood, 0.055);
   mark(0.4, 0.82, 'the Bridge');
   g.fillStyle = 'rgba(20,14,8,0.6)'; g.beginPath(); g.ellipse(X(0.88), Y(0.32), w * 0.03, h * 0.08, 0.3, 0, Math.PI * 2); g.fill();
-  write(g, 'the Drop', X(0.72), Y(0.33), { size: h * 0.035, font: SERIF, weight: 700, color: '#1a120a', max: w * 0.12 });
+  write(g, 'the Drop', X(0.6), Y(0.33), { size: h * 0.035, font: SERIF, weight: 700, color: '#1a120a', max: w * 0.12 });
   write(g, 'high road', X(0.18), Y(0.3), { size: h * 0.03, style: 'italic', max: w * 0.12 });
   write(g, 'low road', X(0.66), Y(0.47), { size: h * 0.03, style: 'italic', max: w * 0.12 });
   // the legend on the right
