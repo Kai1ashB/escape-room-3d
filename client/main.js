@@ -137,6 +137,7 @@ import { MAPS, MAP_IDS, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, nextCode, prepareRoom, codeText, normalizeCode } from './net.js';
+import { codeFromLink, fitsCrew, readingTime } from './convenience.js';
 import { emit, on } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor, plainColor } from './characters.js';
@@ -243,6 +244,27 @@ const LISTED = ['practice', ...MAP_IDS.filter((id) => id !== 'practice').reverse
 $('map-list').append(...LISTED.map(mapRow));
 let online = { showBest() {}, listed: () => LISTED }; // best times and accounts, once the page is set up
 const mapRows = () => [...$('map-list').children];
+// How many of you there are (0: any number): the list only shows maps for that many players
+let crew = Math.min(10, Math.max(0, Math.floor(Number(localStorage.getItem('room.crew'))) || 0));
+$('crew').append(...Array.from({ length: 11 }, (_, n) => new Option(n === 0 ? 'Any group' : n === 1 ? 'Just me' : `${n} players`, n)));
+const mapsToPick = () => online.listed().filter((id) => fitsCrew(MAPS[id].info, crew));
+function filterCrew() {
+  $('crew').value = String(crew);
+  for (const row of mapRows()) row.classList.toggle('wrong-crew', !fitsCrew(MAPS[row.dataset.id].info, crew));
+}
+filterCrew();
+$('crew').addEventListener('change', (e) => {
+  crew = Number(e.target.value);
+  try { localStorage.setItem('room.crew', String(crew)); } catch {}
+  filterCrew();
+  const list = mapsToPick();
+  if (list.length && !list.includes(lobbyMap)) chooseMap(list.find((id) => id !== 'practice') ?? list[0]);
+  $('map-list').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+});
+$('surprise').addEventListener('click', () => {
+  const list = mapsToPick().filter((id) => id !== 'practice' && id !== lobbyMap);
+  if (list.length) chooseMap(list[Math.floor(Math.random() * list.length)], { scroll: true });
+});
 // A long map name in a wide font shrinks to fit its row (each look sets its own size; this only
 // steps it down, to no less than 70%). Run again when the look or its fonts change.
 let fitQueued = false;
@@ -301,7 +323,7 @@ $('map-list').addEventListener('click', (e) => {
   if (row && row.dataset.id !== lobbyMap) chooseMap(row.dataset.id);
 });
 $('map-list').addEventListener('keydown', (e) => {
-  const list = online.listed(), at = list.indexOf(lobbyMap);
+  const list = mapsToPick(), at = list.indexOf(lobbyMap);
   const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();
@@ -486,6 +508,13 @@ function errorText(err, code) {
 $('create').addEventListener('click', () => start('host'));
 $('join').addEventListener('click', () => start('join', $('code').value));
 $('join-invited').addEventListener('click', () => start('join', invitedCode));
+// Pasting a whole invite link works too
+$('code').addEventListener('paste', (e) => {
+  const code = codeFromLink(e.clipboardData?.getData('text'));
+  if (!code) return;
+  e.preventDefault();
+  e.target.value = code;
+});
 $('code').addEventListener('input', (e) => { e.target.value = normalizeCode(e.target.value); });
 
 // ---------- Messages from the room ----------
@@ -534,6 +563,7 @@ function onMessage(msg) {
 }
 
 async function enterGame({ you, state, characterFallback }) {
+  recent.length = 0;
   inbox = [];
   setStatus('Loading the room…');
   const current = session;
@@ -583,6 +613,7 @@ const labelRoom = (state) => { $('room-label').textContent = `Room ${codeText(se
 // The host started the level over, or took the room to another map. Everyone stays connected
 // (voice too): the new game is built, and you're put at its start.
 async function restartGame({ state }) {
+  recent.length = 0;
   inbox = [];
   const current = session;
   const same = state.map === roomState?.map;
@@ -973,6 +1004,7 @@ function openPause(starting = false) {
   $('sens-value').textContent = `${Number(settings.sensitivity).toFixed(1)}×`;
   $('invert-y').checked = settings.invertY;
   resetRestart();
+  showRecent();
   setMode('pause');
 }
 
@@ -1187,7 +1219,14 @@ function escapeHtml(s) {
 
 let toastTimer;
 on('toast', ({ text, ms }) => toast(text, ms));
+const recent = []; // the last messages, to read again in the pause menu
+function showRecent() {
+  $('recent').hidden = !recent.length;
+  $('recent-list').replaceChildren(...recent.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+}
 function toast(text, ms = 2500) {
+  if (ms) ms = Math.max(ms, readingTime(text));
+  if (ms && String(text).length > 25 && recent[0] !== text) { recent.unshift(text); recent.length = Math.min(recent.length, 8); }
   $('toast').textContent = text;
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => { $('toast').textContent = ''; }, ms);

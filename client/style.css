@@ -220,3 +220,16 @@ body:is([data-look='cabin'], [data-look='crew'], [data-look='market']) #new-map 
 #account-maps { max-height: min(400px, calc(100vh - 330px)); min-height: 120px; overflow-y: auto; scrollbar-width: thin; }
 .account-group h3 { margin: 6px 0; font: 400 18px/1.3 var(--title); color: inherit; }
 .account-group .check { padding: 4px 2px; cursor: pointer; }
+
+/* How many of you are playing, and a map at random (above the lobby's map list) */
+.map-tools { flex: none; display: flex; gap: 8px; padding: 0 4px; }
+.map-tools select { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffaf2; color: #241d2e; font: inherit; font-size: 14px; cursor: pointer; }
+.map-tools select option { background: #fffaf2; color: #241d2e; }
+.map-tools button { flex: none; width: auto; margin: 0; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+.map-row.wrong-crew { display: none; }
+
+/* The pause menu's list of the last messages */
+#recent { text-align: left; font-size: 14px; }
+#recent summary { cursor: pointer; padding: 4px 2px; }
+#recent ol { margin: 6px 0 0; padding: 0 4px 0 20px; max-height: 190px; overflow-y: auto; }
+#recent li { margin: 0 0 7px; line-height: 1.4; user-select: text; }

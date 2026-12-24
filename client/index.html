@@ -45,6 +45,10 @@
       <div id="map-picker" class="panel maps-card">
         <h3 class="maps-card-title">Choose a map</h3>
         <div class="seg map-filter" role="radiogroup" aria-label="Which maps to list" hidden></div>
+        <div class="map-tools">
+          <select id="crew" aria-label="How many of you are playing"></select>
+          <button id="surprise" type="button" title="Pick a map at random from this list">Random</button>
+        </div>
         <div id="map-list" class="map-list" role="listbox" tabindex="0" aria-label="Maps"></div>
         <div class="map-detail">
           <b id="map-title"></b>
@@ -113,6 +117,11 @@
           <button id="change-map" type="button">Change map</button>
         </div>
         <p class="note guest-only">The host can restart the level or pick a new map from this menu.</p>
+        <!-- What the last messages said, for anyone who missed one -->
+        <details id="recent" hidden>
+          <summary>Recent messages</summary>
+          <ol id="recent-list"></ol>
+        </details>
         <!-- Feature sections (filled in by their modules) -->
         <div id="pause-character"></div>
         <div id="pause-audio"></div>

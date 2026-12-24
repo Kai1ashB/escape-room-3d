@@ -6,7 +6,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character, choose a map from the list (click one to see it: the page takes its look at once), and click **Create a room**.
+1. Enter your name, pick a character, choose a map from the list (click one to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass. The clock (and the sun) waits until a second player arrives.
@@ -190,7 +190,7 @@ Picking a map shows its best time and the team that set it. An account is option
 | 1 to 8 | Emote: wave, dance, cheer, laugh, love, shrug, thumbs up, snooze (everyone else sees your blob act it out, with a bubble over its head) |
 | G | Show or hide the emote bar |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu: resume (or press Enter), invite link, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
+| Esc | Pause menu: resume (or press Enter), invite link, recent messages, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
 
 Crouch is **C**, not Ctrl: in a normal browser window Ctrl+W closes the tab and websites can't stop it. In **Fullscreen** (pause menu) Chrome and Edge give the game every key, so Ctrl crouches there too. While you're in a room the game also blocks other browser shortcuts (find, zoom, the Alt menu), keeps the back button or swipe from leaving the room, and asks before the tab closes.
 
@@ -228,6 +228,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 
 | Path | What it is |
 | --- | --- |
+| `client/convenience.js` | Small helpers: which maps fit how many players, room codes from pasted links, how long a message stays up |
 | `client/main.js` | Game loop, lobby (the scrollable map list, with a picture of the chosen map behind it), HUD, keypad and panels, chat, pause menu, end card |
 | `client/public/lobby/` | The lobby's pictures of each map (`<map>.webp`), taken by `scripts/lobby-pictures.cjs`: run it again after changing how a map looks |
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
