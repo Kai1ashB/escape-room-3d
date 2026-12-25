@@ -683,6 +683,42 @@ const STYLES = {
     mouth.visible = false;
     return { eyes, mouth, sway: (t, m) => { tag.rotation.z = Math.sin(m.phase) * 0.5 * m.move + Math.sin(t * 1.6) * 0.06; tag.rotation.x = FRONT * (0.05 + Math.abs(Math.sin(m.phase * 0.5)) * 0.3 * m.move + m.air * 0.8); hat.position.y = EYE_Y + 0.165 + m.air * 0.05; } };
   },
+  // Survey Sheet: field crew on Storr Island (design/maps/30-not-my-fault.md). A shiny yellow oilskin coat, a sou'wester and rubber boots in the
+  // player's color, big round goggles, and a rock hammer on the belt
+  survey(rig, color) {
+    const base = new THREE.Color(color), tone = (c, k) => `#${base.clone().lerp(new THREE.Color(c), k).getHexString()}`;
+    const skin = mat(tone('#ffe9cf', 0.5), { roughness: 0.6 }), oil = new THREE.MeshStandardMaterial({ color: '#f0b92c', roughness: 0.42, side: THREE.DoubleSide }), seam = mat('#c78f17', { roughness: 0.5 }), hatM = new THREE.MeshStandardMaterial({ color, roughness: 0.45, side: THREE.DoubleSide }), boot = mat(color, { roughness: 0.4 }), sole = mat(tone('#1d2523', 0.7), { roughness: 0.9 });
+    const dark = mat('#2c3a3a', { roughness: 0.6 }), rubber = mat('#3b4644', { roughness: 0.6 }), steel = mat('#c4ccca', { roughness: 0.35, metalness: 0.5 }), wood = mat('#b07d44', { roughness: 0.8 }), glass = new THREE.MeshStandardMaterial({ color: '#d9f1ee', roughness: 0.2, transparent: true, opacity: 0.3 }), ink = mat('#18201f', { roughness: 0.35 });
+    const turn = (pts, m, parent = rig) => mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 44), m, parent);
+    mesh(new THREE.CapsuleGeometry(RADIUS, BODY, 10, 36), skin, rig, [0, CENTER, 0]);
+    // the coat: straight down, a storm flap in front, clasps, a turned-up collar and a belt
+    turn([[0.41, 0.2], [0.4, 0.24], [0.378, 0.5], [0.36, 0.74], [0.338, 0.92], [0.312, 0.99]], oil); turn([[0.413, 0.2], [0.416, 0.215], [0.41, 0.235]], seam); turn([[0.3, 0.97], [0.335, 0.975], [0.342, 1.04], [0.326, 1.045]], oil); turn([[0.378, 0.52], [0.388, 0.53], [0.386, 0.575], [0.374, 0.58]], dark);
+    const flap = mesh(new THREE.BoxGeometry(0.085, 0.7, 0.02), seam, rig, [0, 0.6, FRONT * 0.383], [FRONT * -0.085, 0, 0]); flap.castShadow = false;
+    for (const y of [0.36, 0.68, 0.84]) mesh(new THREE.BoxGeometry(0.12, 0.028, 0.03), steel, rig, [0, y, FRONT * (0.404 - (y - 0.36) * 0.09)]);
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(s * 0.34, 0.87, 0); arm.rotation.z = s * 0.34; rig.add(arm);
+      mesh(new THREE.CapsuleGeometry(0.073, 0.2, 6, 14), oil, arm, [0, -0.12, 0]); mesh(new THREE.CylinderGeometry(0.086, 0.09, 0.045, 18), seam, arm, [0, -0.24, 0]); mesh(sphere(0.062, 14, 10), skin, arm, [0, -0.31, 0]);
+      mesh(sphere(0.112, 18, 12), boot, rig, [s * 0.14, 0.075, FRONT * 0.09], null, [0.92, 0.72, 1.4]); mesh(sphere(0.115, 18, 8), sole, rig, [s * 0.14, 0.03, FRONT * 0.09], null, [0.95, 0.3, 1.43]); mesh(new THREE.CylinderGeometry(0.1, 0.092, 0.16, 18), boot, rig, [s * 0.14, 0.16, 0]);
+    }
+    // the hammer swings on its loop
+    const hammer = new THREE.Group(); hammer.position.set(-0.39, 0.53, FRONT * 0.1); rig.add(hammer);
+    mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.26, 8), wood, hammer, [0, -0.1, 0]); mesh(new THREE.BoxGeometry(0.03, 0.04, 0.09), steel, hammer, [0, 0.03, FRONT * 0.012]); mesh(new THREE.ConeGeometry(0.019, 0.08, 6), steel, hammer, [0, 0.03, FRONT * -0.07], [FRONT * -Math.PI / 2, 0, 0]);
+    // the sou'wester: a short brim in front, a long one behind that keeps the rain out of your collar
+    const hat = new THREE.Group(); hat.position.set(0, EYE_Y + 0.13, 0); rig.add(hat);
+    mesh(new THREE.LatheGeometry([[0.325, 0], [0.322, 0.09], [0.29, 0.19], [0.21, 0.26], [0.1, 0.295], [0.001, 0.3]].map(([r, y]) => new THREE.Vector2(r, y)), 40), hatM, hat);
+    const g = new THREE.LatheGeometry([[0.318, 0.022], [0.36, 0.008], [0.42, -0.012]].map(([r, y]) => new THREE.Vector2(r, y)), 48), p = g.attributes.position; // the brim gets longer and lower toward the back
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), back = (1 - (z * FRONT) / r) / 2, k = (r - 0.318) / 0.102; p.setXYZ(i, x * (1 + k * (0.2 * back * back)), p.getY(i) - k * (0.015 + 0.13 * back * back), z * (1 + k * (0.42 * back * back))); } g.computeVertexNormals(); mesh(g, hatM, hat);
+    mesh(new THREE.TorusGeometry(0.327, 0.011, 6, 44), seam, hat, [0, 0.032, 0], [Math.PI / 2, 0, 0]);
+    // goggles
+    const eyes = [-1, 1].map((sx) => mesh(sphere(0.033, 14, 10), ink, rig, [sx * 0.1, EYE_Y - 0.02, FRONT * 0.283], null, [0.9, 1.3, 0.6]));
+    for (const e of eyes) e.castShadow = false;
+    for (const s of [-1, 1]) { mesh(new THREE.TorusGeometry(0.078, 0.014, 8, 26), rubber, rig, [s * 0.1, EYE_Y - 0.015, FRONT * 0.312], [0, s * FRONT * 0.2, 0]); mesh(new THREE.CircleGeometry(0.074, 24), glass, rig, [s * 0.1, EYE_Y - 0.015, FRONT * 0.316], [0, (FRONT < 0 ? Math.PI : 0) + s * FRONT * 0.2, 0]).castShadow = false; }
+    mesh(new THREE.TorusGeometry(0.303, 0.013, 6, 44), rubber, rig, [0, EYE_Y - 0.005, 0], [Math.PI / 2, 0, 0]).scale.set(1, 1, 1.7);
+    for (const s of [-1, 1]) mesh(sphere(0.036, 12, 8), mat(tone('#ff6a5a', 0.5), { roughness: 1 }), rig, [s * 0.172, EYE_Y - 0.125, FRONT * 0.245], null, [1, 0.6, 0.4]).castShadow = false;
+    const mouth = mesh(sphere(0.036, 12, 8), mat('#7a1f2b'), rig, [0, EYE_Y - 0.14, FRONT * 0.284], null, [1.3, 0.45, 0.3]);
+    mouth.visible = false;
+    return { eyes, mouth, sway: (t, m) => { hammer.rotation.x = Math.sin(m.phase) * 0.5 * m.move + Math.sin(t * 1.5) * 0.05; hat.position.y = EYE_Y + 0.13 + m.air * 0.06; } };
+  },
   // Clay: a little sculpted figure in polished modeling clay. A gumdrop body turned on a
   // lathe (with a thumbprint pressed into its back), stubby arms and feet, a rolled-clay belt
   // in a second color with bead buttons, shiny bead eyes with a highlight, and rosy cheeks

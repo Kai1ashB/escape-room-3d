@@ -300,7 +300,7 @@ export function lastHint(p, k, now = Date.now()) {
     case 'shaker': return `The strips have ${g.shake.map((i) => K.waves(i).toFixed(0)).join(', ')} waves. One wave takes ${g.shake.map((i) => K.T[i]).join(', then ')} seconds: ${g.shake.map((i) => `number ${i + 1}`).join(', ')} counting from the shortest.`;
     case 'rocks': return `${g.rocks.isles.find((i) => i.age === 1).n} is the youngest. The floor is going ${COMPASS[g.rocks.dir]}.`;
     case 'sea': { const s = P.solve(p.sea.pos, g.tank.burners); return s ? `Get on a plate, then: ${s.slice(0, 4).map((x) => `${x.heat ? 'red' : 'blue'} ${x.b + 1}`).join(', ')}${s.length > 4 ? ', and ask again from there' : ''}.` : 'From here it\'s hard. Pull the plug (the black knob), and the plates float back to where they were.'; }
-    case 'model': { const w = L.plan(h, g.quakes.vent); return `It opens at ${'ABCDEF'[g.quakes.vent]}. Walls at ${w.map((i) => `${'ABCDEFGHIJKLMN'[L.col(i)]}${L.row(i) + 1}`).join(', ')}.`; }
+    case 'model': { const w = L.plan(h, g.quakes.vent); return `It opens at ${'ABCDEF'[g.quakes.vent]}. Walls at ${w.map((i) => `${L.col(i) + 1} across and ${L.row(i) + 1} down`).join(', ')}.`; }
     case 'lava': { const f = nextFlag(p); if (!f) return 'It\'s going the right way. Let it.'; const n = SPOTS.nozzles.map((_x, i) => i).filter((i) => inReach(i, f.cell)).map((i) => ['the top', 'the middle', 'the bottom'][i]); return `The next flag: from ${n.join(' or ')} nozzle.`; }
     default: return 'Ida\'s half is on the wall in the northeast corner of the yellow side, Bram\'s in the northeast corner of the blue side. Out to the pier, onto the boat\'s table, then ring the bell with everybody aboard.';
   }
