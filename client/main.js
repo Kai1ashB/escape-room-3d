@@ -172,6 +172,7 @@ import './voice.js';
 import { setupOnline } from './online-ui.js';
 import { watchHud } from './hud-layout.js';
 import { createDrafts } from './shared-drafts.js';
+import { createIntro } from './intro.js';
 
 watchHud();
 
@@ -183,7 +184,7 @@ const { renderer, scene, camera } = world;
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
 // ---------- State ----------
-let mode = 'lobby'; // lobby | ready | play | pause | keypad | chat | panel | end | new-map
+let mode = 'lobby'; // lobby | waiting | clip | ready | play | pause | keypad | chat | panel | end | new-map
 let session = null;
 let roomState = null;
 const others = new Map(); // id -> { model, mesh (= model.group, origin at the feet), target: Vector3, yaw }
@@ -196,6 +197,10 @@ let hostOffset = 0; // host clock minus ours, from the last state
 let inbox = null; // messages that arrive while a map is still loading
 
 const IN_GAME = ['play', 'chat', 'keypad'];
+const INTROS = !DEBUG || new URLSearchParams(location.search).has('intro');
+const intro = createIntro(camera);
+// Where closing the chat leaves you: playing, or still before the game
+const home = () => ({ waiting: 'waiting', clip: 'clip' })[roomState?.intro?.phase] ?? 'play';
 const controls = new LookControls(camera, renderer.domElement, {
   onLock: () => { if (mode === 'pause' || mode === 'ready') setMode('play'); },
   // Esc, alt-tab, or anything else that frees the mouse opens the pause menu
@@ -213,6 +218,9 @@ function setMode(next) {
   $('panel').hidden = next !== 'panel';
   $('end-card').hidden = next !== 'end';
   $('new-map').hidden = next !== 'new-map';
+  $('waiting').hidden = !(next === 'waiting' || (next === 'chat' && home() === 'waiting'));
+  document.body.classList.toggle('waiting', !$('waiting').hidden);
+  if (next !== 'ready') $('click-start').hidden = true;
   if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = panelLook = panelTried = null; emptyHands(); close?.(); }
   $('chat').classList.toggle('open', next === 'chat');
   $('chat-input').hidden = next !== 'chat';
@@ -489,7 +497,7 @@ async function start(kind, code) {
         code = nextCode();
         setStatus('Creating room…');
         try {
-          session = await hostRoom(code, { map: lobbyMap, debug: DEBUG, hard: hardMode });
+          session = await hostRoom(code, { map: lobbyMap, debug: DEBUG, hard: hardMode, intro: INTROS });
           break;
         } catch (err) {
           if (err.type !== 'unavailable-id' || attempt >= 3) throw err;
@@ -626,15 +634,19 @@ async function enterGame({ you, state, characterFallback, drafts: waitingDrafts 
   hands.clear();
   endShown = Boolean(state.escapedAt); // joining after the escape: no card
   state.players.forEach(addOther);
-  applyState(state);
   setMode('ready');
+  applyState(state);
+  const waits = home() !== 'play';
   // The Join/Create click usually still counts as permission to capture the mouse;
   // if the browser says no, the pause menu offers a button to start.
-  controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
+  if (!waits) {
+    controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
+    if (state.intro && !state.escapedAt) watchIntro(); // joined later: the clip is yours alone, the others are playing
+  }
   const fallback = characterFallback?.reason === 'taken'
     ? ` · ${characterById(characterFallback.requested).name} was taken, you're ${characterById(you.character).name}`
     : '';
-  toast((session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${codeText(session.code)}`) + fallback, fallback ? 5000 : 4000);
+  if (!waits || fallback) toast((waits ? 'You are in' : session.isHost ? 'Room created · press Esc to copy the invite link' : `Joined room ${codeText(session.code)}`) + fallback, fallback ? 5000 : 4000);
   emit('game-enter', { session, you, state, world, camera, others, map });
   for (const msg of waiting) onMessage(msg);
 }
@@ -677,14 +689,18 @@ async function restartGame({ state }) {
   for (const p of state.players) { addOther(p); placeOther(p, true); }
   emit('game-restart', { you, state, map });
   applyState(state);
-  toast(same ? 'The level starts over. Good luck!' : `${MAPS[state.map].info.title}. Good luck!`, 4000);
-  if (controls.locked) setMode('play');
+  if (home() !== 'play') toast('', 1);
+  else toast(same ? 'The level starts over. Good luck!' : `${MAPS[state.map].info.title}. Good luck!`, 4000);
+  if (home() !== 'play') controls.unlock();
+  else if (controls.locked) setMode('play');
   else controls.lock().then((ok) => { if (!ok && mode === 'ready') openPause(true); });
   for (const msg of waiting) onMessage(msg);
 }
 
 function leaveGame(status) {
   emit('game-leave');
+  intro.stop();
+  intro.wait(null);
   setMode('lobby');
   controls.unlock();
   session?.close();
@@ -803,6 +819,7 @@ function applyState(state) {
   try { map?.apply(state, prev); } catch (err) { console.error('map.apply failed', err); } // a map bug must not freeze the game
   panelLook?.();
   emit('state', { state, prev });
+  syncIntro(state, prev);
 
   // Characters and accessories can change mid-game: swap the other players' models to match
   for (const p of state.players) {
@@ -829,7 +846,7 @@ function applyState(state) {
     const { game } = state;
     const show = () => {
       if (roomState?.game !== game || inbox) return; // a new game has begun since
-      if (mode === 'chat') return setTimeout(show, 500); // let them finish typing first
+      if (mode === 'chat' || mode === 'clip') return setTimeout(show, 500); // let them finish typing (or watching) first
       if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready', 'new-map'].includes(mode)) { setMode('end'); controls.unlock(); }
     };
     setTimeout(show, card.delay ?? 2500);
@@ -837,6 +854,100 @@ function applyState(state) {
 }
 let endShown = false;
 const hostNow = () => Date.now() + hostOffset;
+
+// ---------- The intro (intro.js) ----------
+// Maps that have one keep everyone in a waiting room until all are ready, show the clip to everybody
+// at once, and only then begin. ?debug=1 rooms go straight in, unless the address also says intro.
+// (`intro` and INTROS are set up at the top: setMode asks where home is)
+function syncIntro(state, prev) {
+  const now = state.intro?.phase ?? 'done', was = prev && prev.game === state.game ? prev.intro?.phase ?? 'done' : null;
+  if (now === 'waiting') {
+    showWaiting(state);
+    if (was !== now) { intro.stop(); intro.wait(map?.intro?.waiting); setMode('waiting'); }
+    return;
+  }
+  intro.wait(null);
+  if (was !== now && (now === 'clip' || (was && was !== 'done'))) takeSeats(state);
+  if (now === 'clip') {
+    if (was !== now) {
+      playClip(() => (hostNow() - state.intro.at) / 1000);
+      controls.lock(); // works for whoever pressed Ready just now; the others get a button at the end
+    }
+    const votes = state.intro.skip.length, mine = state.intro.skip.includes(session.selfId), all = state.players.length;
+    intro.skipText(all < 2 ? 'Skip (Space)' : mine ? `Waiting for the others to skip · ${votes}/${all}` : `Skip (Space) · ${votes}/${all}`);
+  } else if (was && was !== 'done') {
+    intro.stop();
+    startPlaying();
+  }
+}
+// The host seats everybody afresh as the clip starts and as it ends
+function takeSeats(state) {
+  const me = state.players.find((p) => p.id === session.selfId);
+  if (me) {
+    camera.position.fromArray(me.position);
+    teleport([me.position[0], me.position[1] - STAND_EYE, me.position[2]]);
+    controls.yaw = me.rotationY ?? 0;
+    controls.pitch = 0;
+    controls.update();
+  }
+  for (const p of state.players) placeOther(p, true);
+}
+let clipAlone = false; // only you are watching: the game is already on
+function playClip(seconds, alone = false) {
+  clipAlone = alone;
+  if (!map?.intro) return;
+  setMode('clip');
+  intro.play(map.intro, { seconds, player: roomState.players.find((p) => p.id === session.selfId), onEnd: () => { if (alone) startPlaying(); } });
+}
+function watchIntro() {
+  if (!map?.intro) return;
+  const start = performance.now();
+  intro.skipText('Skip (Space)');
+  playClip(() => (performance.now() - start) / 1000, true);
+}
+function skipIntro() {
+  if (mode !== 'clip') return;
+  if (!clipAlone) return session.send({ t: 'skip-intro' });
+  intro.stop();
+  startPlaying();
+}
+function startPlaying() {
+  setMode('ready');
+  if (map?.intro?.first && !roomState.escapedAt) toast(map.intro.first(roomState.players.find((p) => p.id === session.selfId)), 9000);
+  if (controls.locked) return setMode('play');
+  controls.lock().then((ok) => { if (!ok && mode === 'ready') $('click-start').hidden = false; });
+}
+function showWaiting(state) {
+  const { info } = MAPS[state.map], ready = new Set(state.intro.ready), me = ready.has(session.selfId);
+  const missing = Math.max(0, info.minPlayers - state.players.length);
+  $('waiting-title').textContent = info.title;
+  $('waiting-blurb').textContent = info.blurb;
+  $('waiting-code').textContent = `Room ${codeText(session.code)}`;
+  $('waiting-players').replaceChildren(...state.players.map((p) => {
+    const li = document.createElement('li'), on = ready.has(p.id);
+    li.dataset.playerId = p.id; // (voice chat lights up whoever is speaking)
+    li.classList.toggle('ready', on);
+    li.innerHTML = '<span class="dot"></span><span class="name"></span><span class="state"></span>';
+    li.children[0].style.background = playerColor(p);
+    li.children[1].textContent = `${p.name}${p.id === session.selfId ? ' (you)' : ''}`;
+    li.children[2].textContent = on ? '✓ Ready' : 'Not ready yet';
+    return li;
+  }), ...Array.from({ length: missing }, () => Object.assign(document.createElement('li'), { className: 'empty', textContent: 'Waiting for a player…' })));
+  const others = state.players.filter((p) => !ready.has(p.id) && p.id !== session.selfId).map((p) => p.name);
+  $('waiting-note').textContent = missing ? `This one needs at least ${info.minPlayers} players. Send your friends the invite link.`
+    : !me ? 'A short intro plays for everyone once all of you are ready.'
+      : `Waiting for ${others.length > 2 ? `${others.length} more` : others.join(' and ')} to get ready.`;
+  $('ready-up').textContent = me ? 'Ready ✓ (click to undo)' : "I'm ready";
+  $('ready-up').setAttribute('aria-pressed', String(me));
+  $('start-intro').hidden = Boolean(missing) || !me || !others.length;
+}
+$('ready-up').addEventListener('click', () => session?.send({ t: 'ready', ready: !roomState.intro?.ready.includes(session.selfId) }));
+$('start-intro').addEventListener('click', () => session?.send({ t: 'start-intro' }));
+$('waiting-leave').addEventListener('click', () => leaveGame(''));
+$('intro-skip').addEventListener('click', (e) => { e.stopPropagation(); skipIntro(); });
+$('intro').addEventListener('click', () => controls.lock());
+$('click-start').addEventListener('click', () => resume());
+$('story-watch').addEventListener('click', () => { controls.lock(); watchIntro(); });
 
 // ---------- Interaction ----------
 const raycaster = new THREE.Raycaster();
@@ -1104,7 +1215,7 @@ function sendChat() {
   const text = input.value.trim();
   input.value = '';
   if (text) session.send({ t: 'chat', text });
-  setMode('play');
+  setMode(home());
 }
 
 // ---------- Pause menu ----------
@@ -1118,6 +1229,9 @@ function openPause(starting = false) {
   $('sens-value').textContent = `${Number(settings.sensitivity).toFixed(1)}×`;
   $('invert-y').checked = settings.invertY;
   resetRestart();
+  $('story').hidden = !map?.intro?.story;
+  $('story-text').replaceChildren(...(map?.intro?.story ?? []).map((text) => Object.assign(document.createElement('p'), { textContent: text })));
+  $('story-watch').hidden = starting;
   showRecent();
   setMode('pause');
 }
@@ -1199,14 +1313,14 @@ $('new-map-go').addEventListener('click', async () => {
 on('state', () => { if (mode === 'new-map') showNewMap(); }); // people come and go
 $('end-stay').addEventListener('click', backToPlay);
 $('end-leave').addEventListener('click', () => leaveGame(''));
-$('copy-link').addEventListener('click', async () => {
+for (const id of ['copy-link', 'waiting-copy']) $(id).addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(location.href);
-    $('copy-link').textContent = 'Link copied!';
+    $(id).textContent = 'Link copied!';
   } catch {
-    $('copy-link').textContent = location.href;
+    $(id).textContent = location.href;
   }
-  setTimeout(() => { $('copy-link').textContent = 'Copy invite link'; }, 2500);
+  setTimeout(() => { $(id).textContent = 'Copy invite link'; }, 2500);
 });
 $('sensitivity').addEventListener('input', (e) => {
   settings.sensitivity = Number(e.target.value);
@@ -1277,7 +1391,19 @@ addEventListener('keydown', (e) => {
 
     case 'chat':
       if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
-      else if (e.key === 'Escape') { e.preventDefault(); $('chat-input').value = ''; openPause(); }
+      else if (e.key === 'Escape') { e.preventDefault(); $('chat-input').value = ''; if (home() === 'play') openPause(); else setMode(home()); }
+      return;
+
+    case 'waiting':
+      if ((e.key === 'Enter' && e.target?.tagName !== 'BUTTON') || e.code === 'KeyT') { e.preventDefault(); setMode('chat'); }
+      return;
+
+    case 'clip':
+      if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) skipIntro(); }
+      return;
+
+    case 'ready':
+      if (!$('click-start').hidden && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); resume(); }
       return;
 
     case 'keypad':
@@ -1455,7 +1581,7 @@ renderer.setAnimationLoop(() => {
   }
 
   sendTimer += dt;
-  if (session && roomState && !inbox && sendTimer > 0.05) { // (not while the next map loads)
+  if (session && roomState && !inbox && home() === 'play' && sendTimer > 0.05) { // (not while the next map loads)
     sendTimer = 0;
     const msg = { t: 'move', game: roomState.game, position: camera.position.toArray().map((v) => +v.toFixed(3)), rotationY: +controls.yaw.toFixed(3), crouching: isCrouching() };
     if (flashlights) Object.assign(msg, { pitch: +controls.pitch.toFixed(2), flashlight: flashlightOn });
@@ -1474,7 +1600,9 @@ renderer.setAnimationLoop(() => {
   updateHeld(dt);
   if (myself) thirdPerson.begin();
   map?.view?.(camera); // (the last word on where it's seen from: Back by Noon's four years)
+  intro.begin(); // (the clip's camera, or the picture behind the waiting room)
   if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
+  intro.end();
   thirdPerson.end();
   updateFps(performance.now());
 });

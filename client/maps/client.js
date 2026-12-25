@@ -26,6 +26,7 @@
 //   drafted(key)              somebody changed a shared draft: for things in the room that show one (ctx.peek)
 //   help                     the help-bar line, if the map has extra keys
 //   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon', 'rookie', 'postcard', 'worldfinal', 'homeroom', 'returns' or 'survey'
+//   intro                     the clip shown before the game begins (intro.js and intro-clip.js; the rules' info.intro is its length)
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad({ id, length, submit }), emit, on, selfId(), state(), others, teleport([x, y, z] feet), turn(by),

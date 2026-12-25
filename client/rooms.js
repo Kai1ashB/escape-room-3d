@@ -15,7 +15,9 @@ export const rulesOf = (room) => mapById(room.map);
 
 // mapId: a key of MAPS (maps/index.js). The practice room starts its clock straight away;
 // other maps start it from their onJoin (e.g. once enough players are in).
-export function createRoom(code, mapId = 'practice', now = Date.now()) {
+// intro: maps that have an intro clip (info.intro, its length in seconds) wait for everyone to be
+// ready, then show it, and only then does the game begin (see "The intro" below).
+export function createRoom(code, mapId = 'practice', now = Date.now(), { intro = false } = {}) {
   const rules = mapById(mapId) ?? mapById('practice');
   return {
     code,
@@ -24,6 +26,8 @@ export function createRoom(code, mapId = 'practice', now = Date.now()) {
     puzzle: rules.createPuzzle(),
     startedAt: rules.info.id === 'practice' ? now : null,
     escapedAt: null,
+    intros: Boolean(intro),
+    intro: intro && rules.info.intro ? { phase: 'waiting', ready: [], skip: [], at: null } : null,
     game: 1, // which game this is: goes up when the same room starts over or moves to another map
   };
 }
@@ -34,15 +38,55 @@ export function newGame(room, mapId = room.map, now = Date.now()) {
   const rules = mapById(mapId);
   if (!rules) return { ok: false, reason: 'unknown-map' };
   if (room.players.size > Math.min(MAX_PLAYERS, rules.info.maxPlayers)) return { ok: false, reason: 'too-many-players' };
-  const players = [...room.players.values()];
-  Object.assign(room, createRoom(room.code, mapId, now), { game: (room.game ?? 1) + 1 });
+  const seen = room.map === rules.info.id && introOver(room); // starting over: they know the story
+  Object.assign(room, createRoom(room.code, mapId, now, { intro: room.intros }), { game: (room.game ?? 1) + 1, players: room.players });
+  if (room.intro && seen) room.intro.phase = 'done';
+  seatEveryone(room, now);
+  return { ok: true };
+}
+
+// Everyone at the map's start, as if they had just come in, in the order they came
+function seatEveryone(room, now) {
+  const rules = rulesOf(room), players = [...room.players.values()];
+  room.players = new Map();
   for (const { id, slot, name, character, color, accessory } of players) {
     const player = { id, slot, name, character, color, accessory, position: [0, 1.6, 0], rotationY: 0 };
     player.position = rules.spawn(room, player);
     room.players.set(id, player);
-    rules.onJoin(room, player, now);
+    if (introOver(room)) rules.onJoin(room, player, now);
   }
-  return { ok: true };
+}
+
+// ---------- The intro ----------
+// room.intro (null: this map has none, or the room doesn't show them) goes 'waiting' (who's ready?) ->
+// 'clip' (everyone watches the same clip, from the host's clock) -> 'done' (the game is on). Until it's
+// done the map's rules hear of nobody: they meet all the players at once when the game begins.
+export const INTRO_LEAD = 700; // ms before the clip runs, so it starts together on every screen
+export const introOver = (room) => !room.intro || room.intro.phase === 'done';
+export const introLength = (room) => rulesOf(room).info.intro * 1000; // ms
+export const enoughPlayers = (room) => room.players.size >= rulesOf(room).info.minPlayers;
+export const everyoneReady = (room) => enoughPlayers(room) && [...room.players.keys()].every((id) => room.intro.ready.includes(id));
+
+// list: 'ready' (while waiting) or 'skip' (while the clip runs). Returns whether anything changed.
+export function markIntro(room, id, list, on = true) {
+  const { intro } = room;
+  if (intro?.phase !== { ready: 'waiting', skip: 'clip' }[list] || !room.players.has(id) || intro[list].includes(id) === on) return false;
+  intro[list] = on ? [...intro[list], id] : intro[list].filter((o) => o !== id);
+  return true;
+}
+
+export function startClip(room, now = Date.now()) {
+  if (room.intro?.phase !== 'waiting' || !enoughPlayers(room)) return false;
+  Object.assign(room.intro, { phase: 'clip', at: now + INTRO_LEAD, skip: [] });
+  seatEveryone(room, now); // (somebody may have left since: the sides are shared out again)
+  return true;
+}
+
+export function endIntro(room, now = Date.now()) {
+  if (introOver(room)) return false;
+  Object.assign(room.intro, { phase: 'done', ready: [], skip: [] });
+  seatEveryone(room, now);
+  return true;
 }
 
 export const roomFull = (room) => room.players.size >= Math.min(MAX_PLAYERS, rulesOf(room).info.maxPlayers);
@@ -69,7 +113,7 @@ export function addPlayer(room, id, name, character, accessory, now = Date.now()
   };
   player.position = rulesOf(room).spawn(room, player);
   room.players.set(id, player);
-  rulesOf(room).onJoin(room, player, now);
+  if (introOver(room)) rulesOf(room).onJoin(room, player, now);
   return player;
 }
 
@@ -96,7 +140,8 @@ export function chooseAccessory(room, id, accessory) {
 export function removePlayer(room, id) {
   const player = room.players.get(id);
   room.players.delete(id);
-  rulesOf(room).onLeave(room, id, player); // the player as they were (some maps drop what they carried where they stood)
+  if (!introOver(room)) for (const list of ['ready', 'skip']) room.intro[list] = room.intro[list].filter((o) => o !== id);
+  else rulesOf(room).onLeave(room, id, player); // the player as they were (some maps drop what they carried where they stood)
 }
 
 // `crouching` is optional (older clients leave it out); anything but a boolean is rejected.
@@ -118,6 +163,7 @@ export function movePlayer(room, id, position, rotationY, crouching, { pitch, fl
 // and changes room.puzzle on success.
 export function interact(room, id, action, payload = {}, now = Date.now()) {
   if (!room.players.has(id)) return { ok: false, reason: 'not-in-room' };
+  if (!introOver(room)) return { ok: false, reason: 'not-started' };
   const details = payload && typeof payload === 'object' ? payload : {};
   // names every object has ('constructor', '__proto__') would pass for a map's own things
   if (Object.values(details).some((v) => (typeof v === 'string' || Array.isArray(v)) && v.toString() in Object.prototype)) return { ok: false, reason: 'no-such-thing' };
@@ -139,6 +185,7 @@ export function snapshot(room) {
     startedAt: room.startedAt,
     escapedAt: room.escapedAt,
     hard: Boolean(room.hard),
+    intro: room.intro && { ...room.intro },
     game: room.game ?? 1,
   };
 }

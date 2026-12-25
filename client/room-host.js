@@ -1,6 +1,6 @@
 // The authoritative game for one room. It runs in the host player's browser and
 // knows nothing about networking: `send` and `broadcast` are supplied by the transport.
-import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf, newGame } from './rooms.js';
+import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf, newGame, markIntro, startClip, endIntro, introOver, introLength, everyoneReady, INTRO_LEAD } from './rooms.js';
 import { characterById } from './characters.js';
 import { emoteById, EMOTE_GAP } from './emotes-data.js';
 import { takeDraft } from './shared-drafts.js';
@@ -12,8 +12,10 @@ const cleanId = (v) => (typeof v === 'string' ? v.slice(0, 32) : null);
 export class RoomHost {
   // map: which map to play (maps/index.js). debug: allow test-only messages ('debug-skip').
   // hard: hard mode (nothing tells you what you can use: no lit crosshair, no prompts)
-  constructor(code, { send, broadcast, map = 'practice', debug = false, hard = false, hostId = 'host' }) {
-    this.room = createRoom(code, map);
+  // intro: show the maps' intro clips (everyone gets ready first). later(fn, ms): a timer, for the tests
+  constructor(code, { send, broadcast, map = 'practice', debug = false, hard = false, intro = false, hostId = 'host', later }) {
+    this.room = createRoom(code, map, Date.now(), { intro });
+    this.later = later ?? ((fn, ms) => setTimeout(fn, ms).unref?.());
     this.room.hard = Boolean(hard);
     this.debug = debug;
     this.hostId = hostId; // the player who may restart the game or change the map
@@ -47,7 +49,23 @@ export class RoomHost {
         this.broadcast({ t: 'state', state: snapshot(room) }, id);
         return;
       }
+      case 'ready': {
+        // In the waiting room before a map with an intro: the clip starts once everyone is ready
+        if (!markIntro(room, id, 'ready', msg.ready !== false)) return;
+        return this.checkIntro();
+      }
+      case 'start-intro': {
+        // The host doesn't wait for the last few (somebody's away from the keyboard)
+        if (id === this.hostId) this.playIntro();
+        return;
+      }
+      case 'skip-intro': {
+        // Once everybody wants to get on with it, the game begins
+        if (!markIntro(room, id, 'skip')) return;
+        return this.checkIntro();
+      }
       case 'move': {
+        if (!introOver(room)) return; // everyone's still in their seats
         const player = movePlayer(room, id, msg.position, msg.rotationY, msg.crouching, { pitch: msg.pitch, flashlight: msg.flashlight });
         if (player) this.broadcast({ t: 'moved', player }, id);
         return;
@@ -93,6 +111,7 @@ export class RoomHost {
       }
       case 'debug-skip': {
         if (!this.debug || typeof rulesOf(room).skipTo !== 'function') return;
+        endIntro(room);
         rulesOf(room).skipTo(room, String(msg.stage));
         this.broadcast({ t: 'state', state: snapshot(room) });
         return;
@@ -127,7 +146,7 @@ export class RoomHost {
         this.lastEmote.set(id, now);
         this.broadcast({ t: 'emote', id, emote: emote.id });
         // On a map that watches for them (a judge asking for a wave), an emote can change the room too
-        if (rulesOf(room).onEmote?.(room, id, emote.id, now)) this.broadcast({ t: 'state', state: snapshot(room) });
+        if (introOver(room) && rulesOf(room).onEmote?.(room, id, emote.id, now)) this.broadcast({ t: 'state', state: snapshot(room) });
         return;
       }
       case 'voice': {
@@ -138,11 +157,30 @@ export class RoomHost {
     }
   }
 
+  // Is everyone ready (or done watching)? Tells everybody how it stands.
+  checkIntro() {
+    const { room } = this;
+    if (room.intro?.phase === 'waiting' && everyoneReady(room)) return this.playIntro();
+    if (room.intro?.phase === 'clip' && room.players.size && [...room.players.keys()].every((id) => room.intro.skip.includes(id))) endIntro(room);
+    this.broadcast({ t: 'state', state: snapshot(room) });
+  }
+
+  playIntro() {
+    const { room } = this;
+    if (!startClip(room, this.now())) return;
+    const { game } = room;
+    this.broadcast({ t: 'state', state: snapshot(room) });
+    this.later(() => {
+      if (room.game === game && endIntro(room, this.now())) this.broadcast({ t: 'state', state: snapshot(room) });
+    }, INTRO_LEAD + introLength(room));
+  }
+
   leave(id) {
     if (!this.room.players.has(id)) return;
     this.lastEmote.delete(id);
     removePlayer(this.room, id);
     this.broadcast({ t: 'left', id });
-    this.broadcast({ t: 'state', state: snapshot(this.room) });
+    if (introOver(this.room)) this.broadcast({ t: 'state', state: snapshot(this.room) });
+    else this.checkIntro();
   }
 }

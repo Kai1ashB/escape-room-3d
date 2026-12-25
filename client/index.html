@@ -104,6 +104,27 @@
       <div id="help" class="chip">WASD move · Shift sprint · Space jump · C crouch · mouse look · E interact · Enter chat · Esc menu</div>
     </div>
 
+    <!-- Before a map with an intro: everyone gets ready here, then the clip plays for all (intro.js) -->
+    <div id="waiting" class="screen" hidden>
+      <div class="panel">
+        <h2 id="waiting-title"></h2>
+        <p id="waiting-blurb"></p>
+        <div class="invite"><b id="waiting-code"></b><button id="waiting-copy" type="button">Copy invite link</button></div>
+        <ul id="waiting-players" aria-label="Players"></ul>
+        <p id="waiting-note" class="note" aria-live="polite"></p>
+        <button id="ready-up" class="primary" type="button"></button>
+        <button id="start-intro" class="host-only" type="button" hidden>Start without waiting</button>
+        <button id="waiting-leave" class="danger" type="button">Leave room</button>
+      </div>
+    </div>
+    <div id="intro" hidden>
+      <div id="intro-dark"></div>
+      <div id="intro-card"><div id="intro-title"></div><div id="intro-sub"></div></div>
+      <div id="intro-line" aria-live="polite" hidden><div id="intro-who"></div><div id="intro-text"></div><div id="intro-chips"></div></div>
+      <button id="intro-skip" type="button"></button>
+    </div>
+    <div id="click-start" hidden><button class="primary" type="button">Click to start playing</button></div>
+
     <!-- Pause menu -->
     <div id="pause" class="screen" hidden>
       <div class="panel">
@@ -117,6 +138,12 @@
           <button id="change-map" type="button">Change map</button>
         </div>
         <p class="note guest-only">The host can restart the level or pick a new map from this menu.</p>
+        <!-- Maps with an intro: what it said, in short, and the clip again -->
+        <details id="story" hidden>
+          <summary>What's going on here?</summary>
+          <div id="story-text"></div>
+          <button id="story-watch" type="button">Watch the intro again</button>
+        </details>
         <!-- What the last messages said, for anyone who missed one -->
         <details id="recent" hidden>
           <summary>Recent messages</summary>

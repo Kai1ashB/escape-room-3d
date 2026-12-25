@@ -85,13 +85,14 @@ What's planned next, in rough order. Check items off as they land.
 
 ## Next
 
+- [ ] **Intro clip before every level.** On trial in Golden Hour: a waiting room with a **Ready** button, then a clip (a flight through the map with captions: where you are, what happened, what to do) on every screen at once, and a first thing to do when it ends. Once it's been playtested and settled, every other map gets its own.
 - [ ] **To discuss: keep the source private.** The game stays free to play, but the code isn't browsable. Plan on the table: a private source repo plus a public repo that only holds the built game (GitHub Pages stays free for public repos, so no Pro needed after graduation).
 - [ ] **Settings panel before playing**, optional: name, character, mouse sensitivity and invert, audio volumes, voice chat, controls, fullscreen. The same settings stay reachable from the pause menu.
 - [ ] **Lobby flow**
   - [ ] Choose: create a room, join with a code, or open a shared link.
   - [ ] The creator gets the room code and a **Copy invite link** button in the lobby.
-  - [ ] A waiting room before the game: who's in, their characters, and a **Ready** toggle for each player.
-  - [ ] The game only starts when enough players have joined **and** everyone is ready.
+  - [ ] A waiting room before the game: who's in, and a **Ready** toggle for each player. (Golden Hour has it, with its intro; the other maps get it with theirs.)
+  - [ ] The game only starts when enough players have joined **and** everyone is ready. (Golden Hour does.)
 - [ ] **Map selection**
   - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act, Many Hands, Songlight, Vital Signs, Kapow!, Red-Eye, Tray Tables Up, Cleanup on Aisle Nine, Guest Star, Sixteen Sunrises, Slug Crossing, Worst in Show, Wing It, Take With Tea, Afterimage, The Long Time-Out, Back by Noon, The Sealed Move, One Credit Short, Put It Back, Not My Fault and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.

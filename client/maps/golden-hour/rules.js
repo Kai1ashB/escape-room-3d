@@ -15,6 +15,7 @@ import {
   FREQUENCY, LIGHTHOUSE_BEARING, ANTENNA_STEP, ANTENNA_TOLERANCE, DISCS, PARTS, SPEEDS, ITEMS,
   HINT_PUZZLES, recordById,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'golden-hour',
@@ -24,6 +25,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 45,
+  intro: INTRO.seconds,
   blurb: "Finish June's last track and put Dusk FM on air before the sun touches the sea.",
 });
 

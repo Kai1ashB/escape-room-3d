@@ -1,0 +1,49 @@
+/* The waiting room before a map with an intro, and the clip itself (intro.js) */
+#waiting { justify-content: flex-start; padding-left: clamp(16px, 7vw, 110px); background: linear-gradient(90deg, rgba(20, 12, 34, 0.55), rgba(20, 12, 34, 0) 70%); }
+body.waiting #crosshair, body.waiting #prompt, body.waiting #map-status, body.waiting #holding, body.waiting #help, body.waiting #players, body.waiting #room-label { display: none; }
+body.waiting #chat { left: auto; right: 16px; }
+body.waiting #chat-log { align-items: flex-end; }
+#waiting-blurb { margin: 0; line-height: 1.45; }
+#waiting .invite { display: flex; align-items: center; gap: 10px; }
+#waiting .invite b { flex: 1; font-size: 20px; letter-spacing: 1px; overflow-wrap: anywhere; user-select: text; }
+#waiting .invite button { flex: none; }
+#waiting-players { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+#waiting-players li { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-weight: 700; }
+#waiting-players .dot { flex: none; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+#waiting-players .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#waiting-players .state { flex: none; font-size: 13px; opacity: 0.7; }
+#waiting-players .ready .state { opacity: 1; }
+#waiting-players .empty { border-style: dashed; opacity: 0.65; font-weight: 500; }
+
+#intro { position: fixed; inset: 0; z-index: 12; overflow: hidden; color: #fff; font: 600 clamp(17px, 2.5vh, 26px)/1.4 'Quicksand', system-ui, sans-serif; }
+#intro::before, #intro::after { content: ''; position: absolute; left: 0; right: 0; height: 9vh; background: #000; }
+#intro::before { top: 0; animation: bar-top 0.8s ease-out both; }
+#intro::after { bottom: 0; animation: bar-bottom 0.8s ease-out both; }
+@keyframes bar-top { from { transform: translateY(-100%); } }
+@keyframes bar-bottom { from { transform: translateY(100%); } }
+#intro-dark { position: absolute; inset: 0; background: #000; }
+#intro-card { position: absolute; top: 29%; left: 50%; width: 90vw; transform: translate(-50%, -50%); text-align: center; opacity: 0; transition: opacity 0.9s; text-shadow: 0 3px 26px rgba(0, 0, 0, 0.75); }
+#intro-card.on { opacity: 1; }
+#intro-title { font: 400 clamp(44px, 11vh, 120px)/1.05 var(--title); }
+#intro-sub { margin-top: 10px; font-size: 1.15em; }
+#intro-line { position: absolute; bottom: calc(9vh + 26px); left: 50%; width: max-content; max-width: min(88vw, 34em); padding: 12px 24px; border-radius: 14px; background: rgba(10, 6, 18, 0.72); transform: translateX(-50%); text-align: center; text-wrap: balance; animation: line-in 0.45s ease-out both; }
+#intro-who { font-size: 0.8em; letter-spacing: 1px; color: #ffe08a; }
+#intro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#intro-chips:not(:empty) { margin-top: 10px; }
+#intro-chips span { padding: 3px 16px; border-radius: 999px; background: var(--c); color: #2a1d45; font-weight: 700; animation: chip-in 0.4s ease-out both; }
+@keyframes line-in { from { opacity: 0; } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(8px); } }
+#intro-skip { position: absolute; right: 18px; bottom: calc(4.5vh - 17px); z-index: 1; height: 34px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 999px; background: transparent; box-shadow: none; color: #fff; font: 600 14px 'Quicksand', system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+#intro [hidden] { display: none; }
+body.in-clip #hud, body.in-clip #toast { display: none; }
+@media (prefers-reduced-motion: reduce) { #intro *, #intro::before, #intro::after { animation-duration: 0.01s !important; animation-delay: 0s !important; } }
+
+/* The mouse wasn't free to capture when the game began: one click and you're in */
+#click-start { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; }
+#click-start[hidden] { display: none; }
+#click-start button { padding: 16px 34px; font-size: 20px; }
+
+#story { text-align: left; font-size: 14px; }
+#story summary { cursor: pointer; padding: 4px 2px; }
+#story p { margin: 0 0 8px; line-height: 1.45; }
+#story button { width: 100%; }

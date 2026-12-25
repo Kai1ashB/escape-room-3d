@@ -102,8 +102,8 @@ function watchConnection(conn, onGone) {
 // host's welcome. The host's session also has peerIdOf(playerId) (voice.js calls guests
 // with it); a guest's has hostPeerId, the only PeerJS id it ever needs.
 
-// options: { map, debug, hard } for the RoomHost
-export async function hostRoom(code, { map, debug = false, hard = false } = {}) {
+// options: { map, debug, hard, intro } for the RoomHost
+export async function hostRoom(code, { map, debug = false, hard = false, intro = false } = {}) {
   const { address, key } = await roomSecrets(code);
   const peer = await openPeer(ID_PREFIX + address, key);
   const conns = new Map(); // player id -> data connection
@@ -118,6 +118,7 @@ export async function hostRoom(code, { map, debug = false, hard = false } = {}) 
     map,
     debug,
     hard,
+    intro,
     // (a guest's welcome says positions can go on their own channel)
     send: (id, msg) => (id === self ? deliver(msg) : conns.get(id)?.send(msg?.t === 'welcome' ? { ...msg, moveChannel: MOVE_CHANNEL } : msg)),
     broadcast: (msg, except) => {

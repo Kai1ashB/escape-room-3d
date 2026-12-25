@@ -12,6 +12,7 @@ import {
   DISCS, PARTS, SPEEDS, ITEMS, RECORDS, NOTES, STORY, CROSSWORD, MUSIC_BOX, DUET_SECONDS,
   recordById, itemName, hintPuzzle,
 } from './data.js';
+import { INTRO } from './intro.js';
 import { heldBy, hatchContents, roofOpen, signalStrength, availableHints, createPuzzle } from './rules.js';
 
 const SUN_MINUTES = 60; // the sun takes this long to reach the sea; then it waits
@@ -240,6 +241,24 @@ export function createMap(ctx) {
     for (const e of sounds.stems.values()) e.stop();
     sounds.stems.clear();
     sounds.stemKey = sounds.recordKey = '';
+  }
+
+  // ---------- The intro (intro.js has the words and the shots) ----------
+  // A record from June's collection plays under it, and the town has its lights on
+  let introMusic = null;
+  function introStart() {
+    introMusic = audio.emitter('gh-record-lantern-street', { bus: 'music', volume: 0 });
+    m.townLights.visible = true;
+  }
+  function introUpdate(t) { introMusic?.setVolume(0.5 * Math.min(1, t / 2, Math.max(0, (INTRO.seconds - t) / 3))); }
+  function introCue(name) {
+    if (name === 'beep') audio.play('gh-beep', { volume: 0.25 });
+    else if (name === 'parts') PARTS.forEach((_, i) => audio.play('gh-clunk', { volume: 0.35, delay: 0.5 + i * 0.55 }));
+  }
+  function introStop() {
+    introMusic?.stop();
+    introMusic = null;
+    m.townLights.visible = ended > 0;
   }
 
   function startEnding(live) {
@@ -771,6 +790,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.door, hatch: m.hatchDrawer, piano: m.pianoLid },
     lobbyView: { position: [-1.5, 1.7, 2.8], lookAt: [-3.8, 1.8, 0] },
+    intro: { ...INTRO, start: introStart, cue: introCue, update: introUpdate, stop: introStop },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold on some) · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,
