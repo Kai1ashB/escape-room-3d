@@ -2,7 +2,7 @@
 // picture files.
 import { WORDS } from './tongue.js';
 
-export const C = { ink: '#2b1d12', paper: '#f6ebd3', cream: '#fff3da', red: '#a8281e', ochre: '#b4552b', gold: '#eeb23c', stone: '#dba56d', dark: '#5c3118', deep: '#3c1e0e', teal: '#2f7f83', blue: '#345f86', green: '#6b8a46', chalk: '#fffdf4', sand: '#efcf96' };
+export const C = { ink: '#2b1d12', paper: '#f6ebd3', cream: '#fff3da', red: '#a8281e', ocher: '#b4552b', gold: '#eeb23c', stone: '#dba56d', dark: '#5c3118', deep: '#3c1e0e', teal: '#2f7f83', blue: '#345f86', green: '#6b8a46', chalk: '#fffdf4', sand: '#efcf96' };
 export const STENCIL = "'Stardos Stencil', 'Zilla Slab', serif", SLAB = "'Zilla Slab', Georgia, serif";
 export const R = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const TAU = Math.PI * 2;

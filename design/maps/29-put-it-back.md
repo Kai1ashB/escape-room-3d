@@ -7,7 +7,7 @@
 | **Difficulty** | **9 / 10** |
 | **Time** | about 80 minutes; no countdown until the last ride, which leaves without asking |
 | **Size** | a canyon camp, a hall, three trap rooms, a gap, a treasury, a dining room, and three hundred meters of rails |
-| **Status** | In progress. |
+| **Status** | Built, live. |
 
 > In 1911 a famous adventurer stole a golden spoon out of a vault full of traps, and wrote a best seller about it. You work for the
 > museum's Department of Returns. Put it back, set every trap he sprang, and be polite about it.
