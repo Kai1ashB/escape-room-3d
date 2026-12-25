@@ -151,6 +151,9 @@ export function createMap(ctx) {
     m.slabs.forEach((o) => { let k = 0; if (o.on && !p.done.gap) for (const s of p.sand) if (Math.hypot(s.at[0] - o.at[0], s.at[1] - o.at[1]) < 2.2) k = Math.max(k, clamp((s.t + SAND_SHOWS - now) / 1500, 0, 1) * clamp((now - s.t) / 250, 0, 1)); o.g.visible = o.on && (p.done.gap || k > 0.01); o.body.visible = p.done.gap; o.top.material.opacity = p.done.gap ? 1 : k; });
   }
 
+  // A quarter of a meter of mercy at the edge of a safe tile, so corners can be cut from one to the next
+  function onLoaded(p, x, z) { const on = new Set(loadedCells(p)); return [0, -0.25, 0.25].every((a) => [0, -0.25, 0.25].every((b) => { const q = V.tileUnder(x + a, z + b); return q && on.has(cell(q.row, q.col)); })); }
+
   // ---------- Every frame ----------
   function update(dt, s) {
     t += dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow(), cam = eye(), here = V.placeOf(cam.x, cam.z);
@@ -168,7 +171,7 @@ export function createMap(ctx) {
     { const cave = cam.x > 60; if (cave !== inCave) { inCave = cave; m.sun.intensity = cave ? 0 : 3.1; m.hemi.intensity = cave ? 1.9 : 1.45; m.sky.visible = !cave; } if (cave) { m.lights.rail.position.set(cam.x, cam.y + 4, cam.z - 5); m.lights.rail.intensity = 30; } else if (m.lights.rail.position.z !== -76) { m.lights.rail.position.set(0, 2.8, -76); m.lights.rail.intensity = 16; } }
     if (s.startedAt && !p.won) {
       if (s.players?.[0]?.id === me() && performance.now() - sentTick > (p.ride ? 140 : 420)) { sentTick = performance.now(); ctx.request('tick', {}); }
-      if (here === 'gallery' && armed(p) && performance.now() > featherWait) { const q = V.tileUnder(cam.x, cam.z); if (q && loadedCells(p).includes(cell(q.row, q.col))) { featherWait = performance.now() + 700; const far = p.done.gallery && !dIn; act('feathers', { ...q, from: far ? 'far' : 'near' }); } }
+      if (here === 'gallery' && armed(p) && performance.now() > featherWait) { const q = V.tileUnder(cam.x, cam.z); if (q && onLoaded(p, cam.x, cam.z)) { featherWait = performance.now() + 700; const far = p.done.gallery && !dIn; act('feathers', { ...q, from: far ? 'far' : 'near' }); } }
       if (here === 'gallery') { if (cam.x > V.LANDING) dIn = 0; else if (cam.x < V.TILES.x0) dIn = 1; }
     }
     // down among the cushions
@@ -185,7 +188,7 @@ export function createMap(ctx) {
     const back = mine === undefined ? 0 : R.seatOffset(mine).back; darkness.style.opacity = rolling && mine !== undefined ? R.darkAt(leg, Math.max(0, d - (leg === 'out' ? back : 0))).toFixed(3) : 0;
     if (mine === undefined) { headingWas = null; return; }
     // your view goes around the bends with the cart
-    const at = R.trainAt(leg, d - back, turn), sit = leg + (r?.n ?? ''); if (headingWas === null) face(at.h); else { let by = at.h - headingWas; by = Math.atan2(Math.sin(by), Math.cos(by)); if (by) ctx.turn?.(by); } headingWas = at.h;
+    const at = R.trainAt(leg, d - back, turn), sit = leg + (r?.n ?? ''); if (headingWas === null) { face(at.h); ctx.level?.(); } else { let by = at.h - headingWas; by = Math.atan2(Math.sin(by), Math.cos(by)); if (by) ctx.turn?.(by); } headingWas = at.h;
     if (sit !== beamAt?.sit) { beamAt = { sit, n: 0 }; wasD = 0; }
     if (rolling && leg === 'fork' && beamAt.n < R.BEAMS.length && d - back >= R.BEAMS[beamAt.n] - 0.25) { beamAt.n++; act('bonk', { ducked }); }
     void dt; wasD = d;
