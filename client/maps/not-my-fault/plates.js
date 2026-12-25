@@ -55,7 +55,7 @@ export function walk(pos, on) {
 }
 // The fewest turns that bring somebody up to the north dock; null when it can't be done. riderless: only the mountain has to stand
 export function solve(pos, burners, { on = [-1], limit = 60000 } = {}) {
-  const g0 = walk(pos, on[0]), start = { pos, on: g0, by: null, n: 0 }, seen = new Set([key(pos, g0)]); let edge = [start], count = 0;
+  const g0 = reach(pos, on), start = { pos, on: g0, by: null, n: 0 }, seen = new Set([key(pos, g0)]); let edge = [start], count = 0;
   while (edge.length) {
     const next = [];
     for (const s of edge) for (let b = 0; b < burners.length; b++) for (const heat of [true, false]) {
@@ -70,6 +70,17 @@ export function solve(pos, burners, { on = [-1], limit = 60000 } = {}) {
 }
 // After the plates have moved, everything a rider who was free to be on any of `on` can get to
 function reach(pos, on) { const out = new Set(); for (const o of on) if (!out.has(o)) for (const i of walk(pos, o)) out.add(i); return [...out].sort((a, b) => a - b); }
+
+// The same with somebody on it: which plate to be on for every turn, [{ on, b, heat }], changing as seldom as possible. `on`: where people are now
+export function guide(pos, burners, on = [-1]) {
+  const turns = solve(pos, burners, { on }); if (!turns) return null; const at = [pos]; for (const t of turns) at.push(turn(at.at(-1), burners[t.b], t.heat).pos); const ram = turn(at.at(-2), burners[turns.at(-1).b], turns.at(-1).heat).ram.filter(([i, j]) => atDock(at.at(-1), i, j)).flat();
+  let costs = new Map(on.map((o) => [o, { cost: 0, by: null }])); const steps = [];
+  for (const [k, t] of turns.entries()) {
+    const next = new Map(); for (const [o, c] of costs) for (const to of walk(at[k], o)) { const cost = c.cost + (to === o ? 0 : 1); if (!(next.get(to)?.cost <= cost)) next.set(to, { cost, by: o }); }
+    steps.push({ next, t }); costs = new Map([...next].map(([o, c]) => [o, { cost: c.cost }]));
+  }
+  const far = (o) => (ram.includes(o) ? 0 : walk(at.at(-1), o).some((q) => ram.includes(q)) ? 1 : 99); let end = [...costs].map(([o, c]) => [o, c.cost + far(o)]).filter(([, c]) => c < 99).sort((a, b) => a[1] - b[1])[0]?.[0]; if (end === undefined) return null; const out = []; for (const { next, t } of steps.reverse()) { out.unshift({ on: end, b: t.b, heat: t.heat }); end = next.get(end).by; } return Object.assign(out, { from: end });
+}
 
 // A tank that takes at least `least` turns
 export function makeTank(rand, least = 9, most = 14) {

@@ -8,7 +8,7 @@ import * as L from './lava.js';
 
 export const C = { ink: '#1d2523', paper: '#fbf6e6', cream: '#fffdf4', mustard: '#e3a928', salmon: '#e8836b', green: '#6fb3a2', lilac: '#a996c9', deep: '#1f5a56', soot: '#23211f', yellow: '#efc04a', blue: '#4f86a8', sand: '#3a3d3e', red: '#b5402f', slate: '#2c4648' };
 export const QUAKE = ['#f08d73', '#f2bd3f', '#c3aeea'], QUAKE_NAME = ['salmon', 'mustard', 'lilac'];
-export const TITLE = "'Bitter', Georgia, serif", BODY = "'Overpass', 'Helvetica Neue', sans-serif";
+export const TITLE = "'Bitter', Georgia, serif", BODY = "'Survey Dot', 'Overpass', 'Helvetica Neue', sans-serif";
 export const R = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const TAU = Math.PI * 2;
 
@@ -66,12 +66,12 @@ export function strip(c, w, h, { i, n = 0 } = {}) { // ten seconds of an old ear
 
 // The sea floor on one side of the crack. Ida's (west) starts at the right edge, Bram's (east) at the left
 export function chart(c, w, h, { west = true, speed } = {}) {
-  sheetOf(c, w, h); if (!speed) return; const u = w / 1100, x0 = 50 * u, wide = w - 100 * u, X = (km) => (west ? x0 + wide - (km / LONG) * wide : x0 + (km / LONG) * wide), top = 74 * u, low = h - 84 * u;
+  sheetOf(c, w, h); if (!speed) return; const u = w / 1100, x0 = 50 * u, wide = w - 100 * u, X = (km) => (west ? x0 + wide - (km / LONG) * wide : x0 + (km / LONG) * wide), top = 74 * u, low = h - 104 * u;
   line(c, west ? 'THE SEA FLOOR, WEST SIDE (I. S.)' : 'THE SEA FLOOR, EAST SIDE (B. S.)', w / 2, 40 * u, 36 * u, wide, { font: TITLE, weight: 800 }); const dark = west ? '#8a5f0c' : '#24506b', light = west ? '#f6dc97' : '#c4dfe8';
   c.fillStyle = light; c.fillRect(x0, top, wide, low - top); c.fillStyle = dark; for (let k = 0; k < LONG * 20; k++) { const km = k / 20; if (darkAt(speed, km)) { const a = X(km), b = X(km + 0.05); c.fillRect(Math.min(a, b) - 0.6, top, Math.abs(a - b) + 1.2, low - top); } }
   // the ruler
-  const step = west ? 1 : MILE, n = Math.floor(LONG / step + 1e-6); c.strokeStyle = C.ink; for (let k = 0; k <= n; k++) { const x = X(k * step), big = west ? k % 5 === 0 : k % 4 === 0; c.lineWidth = (big ? 3 : 1.6) * u; c.beginPath(); c.moveTo(x, low); c.lineTo(x, low + (big ? 22 : 12) * u); c.stroke(); if (big) line(c, String(k), x, low + 38 * u, 26 * u, 60 * u); }
-  line(c, west ? 'kilometers from the crack' : 'MILES from the crack', w / 2, h - 18 * u, 24 * u, wide * 0.6, { weight: 700, color: C.deep });
+  const step = west ? 1 : MILE, n = Math.floor(LONG / step + 1e-6); c.strokeStyle = C.ink; for (let k = 0; k <= n; k++) { const x = X(k * step), big = west ? k % 5 === 0 : k % 4 === 0; c.lineWidth = (big ? 3 : 1.6) * u; c.beginPath(); c.moveTo(x, low); c.lineTo(x, low + (big ? 22 : 12) * u); c.stroke(); if (big) line(c, String(k), x, low + 37 * u, 26 * u, 60 * u); }
+  line(c, west ? 'kilometers from the crack' : 'MILES from the crack', w / 2, h - 36 * u, 24 * u, wide * 0.6, { weight: 700, color: C.deep });
   // the torn part
   c.fillStyle = '#c9c3ae'; const at = X(TORN), edge = west ? w : 0, dir = west ? 1 : -1; c.beginPath(); c.moveTo(edge, 0); c.lineTo(at, 0); for (let k = 0; k <= 14; k++) c.lineTo(at + dir * (k % 2 ? 13 : 0) * u, (k / 14) * h); c.lineTo(edge, h); c.closePath(); c.fill(); para(c, 'torn off', west ? at + 22 * u : 8 * u, h * 0.42, Math.abs(edge - at) - 30 * u, 60 * u, 28 * u, { font: TITLE, weight: 700, color: '#5d5a4b', align: 'center' });
 }

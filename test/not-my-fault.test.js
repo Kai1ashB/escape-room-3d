@@ -137,8 +137,30 @@ test('leaving lets everything go, and nothing gets lost', () => {
   for (const [x, z] of [[0, -15], [0, 0], [30, -20], [-3, -9]]) { const [a, y, b] = R.rest(x, z); assert.ok(Math.abs(groundAt(a, b) - y) < 0.01 && y >= 0, `${a},${y},${b}`); }
 });
 
+test('one thing in your hands at a time', () => {
+  const g = game(3, 6), p = g.p(); p.done.jump = true; const a = R.pinAt(p, 0), b = R.pinAt(p, 1);
+  g.at('Ann', a); ok(g.do('Ann', 'hold-start', { target: 'reel', i: 0 })); g.at('Ben', b); ok(g.do('Ben', 'hold-start', { target: 'reel', i: 1 })); assert.equal(p.reels[1].by, 'Ben');
+  g.at('Ann', b); ok(g.do('Ann', 'string', { i: 1 })); assert.equal(p.reels[0].by, null); assert.deepEqual(p.walk, { Ann: 1 });
+  g.at('Ann', SPOTS.flags); ok(g.do('Ann', 'take', { what: 'f0' })); assert.deepEqual(p.walk, {}); g.at('Ben', SPOTS.flags); ok(g.do('Ben', 'take', { what: 'f1' })); assert.equal(p.reels[1].by, null);
+});
+
+test('the string stays in the yellow half', () => {
+  const g = game(2, 6), p = g.p(); p.done.jump = true; const pin = R.pinAt(p, 0); g.at('Ann', pin); g.at('Ben', pin); ok(g.do('Ann', 'hold-start', { target: 'reel', i: 0 })); ok(g.do('Ben', 'string', { i: 0 }));
+  g.at('Ben', [pin[0] + 0.5, pin[1]]); g.do('Ann', 'tick'); assert.deepEqual(p.walk, { Ben: 0 });
+  g.at('Ben', SPOTS.halfE); g.do('Ann', 'tick'); assert.deepEqual(p.walk, {}); assert.equal(p.reels[0].by, 'Ann');
+});
+
+test('the last hint for the plates says where to stand, and you can get there', () => {
+  for (const [burners, start, best] of TANKS) {
+    const steps = P.guide(start, burners); assert.equal(steps.length, best); let pos = start, on = steps.from, last;
+    for (const t of steps) { assert.ok(P.walk(pos, on).includes(t.on), `${on} to ${t.on}`); on = t.on; last = P.turn(pos, burners[t.b], t.heat); pos = last.pos; }
+    assert.ok(last.ram.some(([i, j]) => P.atDock(pos, i, j) && P.walk(pos, on).some((q) => q === i || q === j)));
+  }
+  const p = game(2, 4).p(); p.done.jump = p.done.map = p.done.shaker = p.done.hall = true; for (const on of [[-1], [0, -1], [1, 2, -1], [3, -1]]) { const t = R.lastHint(p, 'sea', on); assert.ok(/^(From the south dock: |Whoever is on |Somebody goes from the south dock to |From here it's hard)/.test(t), t); assert.ok(t.length < 330, t); }
+});
+
 test('skipping works for every stage, and there are hints for all of it', () => {
-  for (const st of ['jump', 'station', 'sea', 'model', 'ready', 'lava', 'boat', 'end']) { const g = game(2, 8); R.skipTo(g.room, st, g.now()); for (const k of R.availableHints(g.p())) { const t = R.lastHint(g.p(), k, g.now()); assert.ok(t && !/undefined|NaN|null/.test(t), `${st} ${k}: ${t}`); } g.do('Ann', 'tick'); assert.ok(JSON.stringify(g.p()).length < 9000); }
+  for (const st of ['jump', 'station', 'sea', 'model', 'ready', 'lava', 'boat', 'end']) { const g = game(2, 8); R.skipTo(g.room, st, g.now()); for (const k of R.availableHints(g.p())) { const t = R.lastHint(g.p(), k); assert.ok(t && !/undefined|NaN|null/.test(t), `${st} ${k}: ${t}`); } g.do('Ann', 'tick'); assert.ok(JSON.stringify(g.p()).length < 9000); }
 });
 
 test('nothing breaks on nonsense', () => {

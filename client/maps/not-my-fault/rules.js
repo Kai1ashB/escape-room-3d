@@ -106,6 +106,7 @@ export function settle(room, now) {
   return hit;
 }
 const stopPump = (p, id, now) => { if (p.lava) { p.lava.water = waterAt(p, now); p.lava.wt = now; } delete p.pumps[id]; };
+const offReels = (p, id) => p.reels.forEach((r, i) => { if (r.by === id) dropReel(p, i); });
 function dropReel(p, s) { p.reels[s].by = null; for (const id of Object.keys(p.walk)) if (p.walk[id] === s) delete p.walk[id]; }
 // The lava. n cells are full since t; hot: the flagged cell the front is in, until it's cold or has waited WAIT_MS
 function run(p, now) {
@@ -163,7 +164,7 @@ function doAct(room, id, action, payload, now) {
       const s = whole(payload.i, 3); if (payload.target !== 'reel' || s < 0) return fail('bad');
       if (p.done.map) return fail('already-done'); if (held) return fail('hands-full');
       const r = p.reels[s]; if (r.by && r.by !== id) return fail('taken'); if (!near(pos, pinAt(p, s), 2.6)) return fail('too-far');
-      p.reels.forEach((q, i) => { if (q.by === id) dropReel(p, i); }); delete p.walk[id]; r.by = id; return { ok: true, target: 'reel', s };
+      offReels(p, id); delete p.walk[id]; r.by = id; return { ok: true, target: 'reel', s };
     }
     case 'hold-end': {
       if (p.pumps[id]) { stopPump(p, id, now); return { ok: true }; }
@@ -179,7 +180,7 @@ function doAct(room, id, action, payload, now) {
       if (p.walk[id] !== undefined) { delete p.walk[id]; return { ok: true, off: true }; }
       const s = whole(payload.i, 3); if (s < 0) return fail('bad'); if (held) return fail('hands-full'); if (p.done.map) return fail('already-done');
       if (!p.reels[s].by) return fail('nobody-holds'); if (p.reels[s].by === id) return fail('own-reel'); if (Object.values(p.walk).includes(s)) return fail('taken'); if (!near(pos, pinAt(p, s), 2.9)) return fail('too-far');
-      p.walk[id] = s; stat(p, id, 'walked'); return { ok: true, s };
+      offReels(p, id); p.walk[id] = s; stat(p, id, 'walked'); return { ok: true, s };
     }
     case 'chalk': {
       const s = p.walk[id]; if (s === undefined) return fail('bad'); const r = p.reels[s], pin = pinAt(p, s), d = Math.hypot(pos[0] - pin[0], pos[2] - pin[1]), k = whole(payload.k, Q.SECTORS);
@@ -277,7 +278,7 @@ function doAct(room, id, action, payload, now) {
       if (/^f[0-2]$/.test(k)) { if (p.flags[Number(k[1])]) return fail('already-done'); if (!near(pos, SPOTS.flags)) return fail('too-far'); }
       else if (/^r[0-4]$/.test(k)) { if (p.counter === Number(k[1])) return fail('in-counter'); if (!near(pos, SPOTS.jars(g.rocks.shelf.indexOf(Number(k[1]))))) return fail('too-far'); }
       else if (k in p.things) { const at = p.things[k]; if (at === 'home' ? !near(pos, HOME[k]) : Array.isArray(at) ? !near(pos, [at[0], at[2]]) : true) return fail('too-far'); p.things[k] = 'hand'; } else return fail('bad');
-      delete p.walk[id]; p.hands[id] = k; return { ok: true, what: k };
+      offReels(p, id); delete p.walk[id]; p.hands[id] = k; return { ok: true, what: k }; // one thing at a time
     }
     case 'drop': { if (!held) return fail('empty-handed'); letGo(p, id, pos); return { ok: true, what: held }; }
     case 'hint': { const k = String(payload.puzzle); if (!availableHints(p).includes(k) || (p.hints[k] ?? 0) >= 3) return fail('no-hint'); p.hints[k] = (p.hints[k] ?? 0) + 1; p.hintCount += 1; return { ok: true, puzzle: k, level: p.hints[k] }; }
@@ -304,7 +305,9 @@ export function rest(x, z) {
 }
 
 // ---------- Hints ----------
-export function lastHint(p, k, now = Date.now()) {
+export const PLATE = ['the wide land', 'the long land', 'the wide sea plate', 'the small sea plate'];
+// on: the plates somebody stands on now (-1: the south dock)
+export function lastHint(p, k, on = [-1]) {
   const g = p.game, h = hillOf(p);
   switch (k) {
     case 'jump': return `${g.card.map((v) => ['nobody', 'one', '', 'everybody'][v]).join(', ')}.`;
@@ -312,7 +315,12 @@ export function lastHint(p, k, now = Date.now()) {
     case 'stripes': return `Ida's side goes ${g.west} centimeters a year, Bram's side ${g.east}.`;
     case 'shaker': return `The strips have ${g.shake.map((i) => K.waves(i).toFixed(0)).join(', ')} waves. One wave takes ${g.shake.map((i) => K.T[i]).join(', then ')} seconds: ${g.shake.map((i) => `number ${i + 1}`).join(', ')} counting from the shortest.`;
     case 'rocks': return `${g.rocks.isles.find((i) => i.age === 1).n} is the youngest. The floor is going ${COMPASS[g.rocks.dir]}.`;
-    case 'sea': { const s = P.solve(p.sea.pos, g.tank.burners); return s ? `Get on a plate, then: ${s.slice(0, 4).map((x) => `${x.heat ? 'red' : 'blue'} ${x.b + 1}`).join(', ')}${s.length > 4 ? ', and ask again from there' : ''}.` : 'From here it\'s hard. Pull the plug (the black knob), and the plates float back to where they were.'; }
+    case 'sea': {
+      if (p.sea.ram && P.atDock(p.sea.pos, ...p.sea.ram)) return 'The mountain is where it has to be. Over it, and up to the lever.';
+      const s = P.guide(p.sea.pos, g.tank.burners, on); if (!s) return 'From here it\'s hard. Pull the plug (the black knob), and the plates float back to where they were.';
+      let at = s.from, text = at < 0 ? '' : `Whoever is on ${PLATE[at]}: `; for (const x of s.slice(0, 5)) { if (x.on !== at) { text += `${text.endsWith(': ') ? 'over' : text ? '. Then over' : 'Somebody goes from the south dock'} ${x.on < 0 ? 'to the south dock' : `to ${PLATE[x.on]}`}: `; at = x.on; } else if (!text.endsWith(': ')) text += text ? ', ' : 'From the south dock: '; text += `${x.heat ? 'red' : 'blue'} ${x.b + 1}`; }
+      return `${text}${s.length > 5 ? `. That's 5 of ${s.length}: ask again from there` : ', and there\'s your mountain. Over it, and up to the lever'}.`;
+    }
     case 'model': { const w = L.plan(h, g.quakes.vent); return `It opens at ${'ABCDEF'[g.quakes.vent]}. Walls at ${w.map((i) => `${L.col(i) + 1} across and ${L.row(i) + 1} down`).join(', ')}.`; }
     case 'lava': { const f = nextFlag(p); if (!f) return 'It\'s going the right way. Let it.'; const n = SPOTS.nozzles.map((_x, i) => i).filter((i) => inReach(i, f.cell)).map((i) => ['the top', 'the middle', 'the bottom'][i]); return `The next flag: from ${n.join(' or ')} nozzle.`; }
     default: return 'Ida\'s half is on the wall in the northeast corner of the yellow side, Bram\'s in the northeast corner of the blue side. Out to the pier, onto the boat\'s table, then ring the bell with everybody aboard.';
@@ -329,7 +337,7 @@ export function spawn(room, player) { const [x, z] = SPAWN[(player.slot ?? room.
 export function onJoin(room, _player, now = Date.now()) { const p = room.puzzle; if (p.started || room.players.size < info.minPlayers) return; p.started = true; room.startedAt = now; tell(p, 'start'); }
 export function onLeave(room, id) {
   const p = room.puzzle, now = Date.now(), pos = room.players.get(id)?.position ?? [0, 0, 8.5];
-  if (p.hands[id]) letGo(p, id, pos); p.reels.forEach((r, i) => { if (r.by === id) dropReel(p, i); }); delete p.walk[id]; delete p.aims[id]; if (p.pumps[id]) stopPump(p, id, now);
+  if (p.hands[id]) letGo(p, id, pos); offReels(p, id); delete p.walk[id]; delete p.aims[id]; if (p.pumps[id]) stopPump(p, id, now);
 }
 export function skipTo(room, stage, now = Date.now()) {
   const p = room.puzzle, g = p.game, order = ['jump', 'station', 'sea', 'model', 'ready', 'lava', 'boat', 'end'], n = order.indexOf(stage); if (n < 0) return;

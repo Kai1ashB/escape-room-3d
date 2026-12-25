@@ -56,7 +56,9 @@ export function createMap(ctx) {
   const chalks = QUAKE.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 })), rope = new THREE.MeshStandardMaterial({ color: '#f2e6c4', roughness: 0.9 }); for (const o of m.lines) o.line.material = rope;
   m.drift.home = m.drift.head.position.z;
   const myReel = (p = P()) => p?.reels.findIndex((r) => r.by === me()) ?? -1, walkerOf = (p, i) => Object.keys(p.walk).find((id) => p.walk[id] === i);
-  const { ui, openNote, openSheet, openStrip, openChart, openFloor, openBoard, openModel, openBook, openHints } = makePanels({ ctx, P, act, play, why, hostNow, aim: () => aimAt });
+  const { ui, openNote, openSheet, openStrip, openChart, openFloor, openBoard, openModel, openBook, openHints } = makePanels({ ctx, P, act, play, why, hostNow, aim: () => aimAt, riders });
+  // The plates somebody is standing on (-1: the south dock, that's always open)
+  function riders() { const on = new Set(); for (const f of [feetAt(), ...[...ctx.others.values()].map((o) => o.mesh.position.toArray())]) { const i = f && inTank(f[0], f[2]) ? m.tank.plateAt(f[0], f[2]) : -1; if (i >= 0) on.add(i); } return [...on, -1]; }
   // Seconds since the lava got to the bay (-1: not yet), and how much of the pier there is
   const since = (p) => (p.done.lava ? Math.max(0, hostNow() - p.when.lava) / 1000 : -1), pierNow = () => { const p = P(); return p ? step(0.8, 6, since(p)) : 0; };
 

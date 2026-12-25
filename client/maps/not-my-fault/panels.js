@@ -13,7 +13,7 @@ const ENDS = { station: 'It ends in the station.', beach: 'It ends on the beach.
 const CHART = { card: 'The card on the door', chartW: 'The sea floor, Ida\'s side', chartE: 'The sea floor, Bram\'s side', isles: 'The Storr Islands' };
 const ORDER = ['start', 'jump', 'map', 'shaker', 'hall', 'sea', 'model', 'start2', 'lava'];
 
-export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
+export function makePanels({ ctx, P, act, play, why, hostNow, aim, riders }) {
   const ui = panels(ctx, P);
   const read = (k) => act('read', { k });
   // Every picture there is, as big as the page allows
@@ -25,7 +25,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
 
   function openNote(k) {
     play('page', null, { volume: 0.5 }); read(k);
-    ui.open(W.READS[k].t, (b, p) => { if (k === 'photo') b.append(canvas(900, 617, X.photo, 40)); b.append(page(k)); if (k === 'jump') b.append(h('div', { style: 'margin-top:10px' }, chart(p, 'card', 34))); });
+    ui.open(W.READS[k].t, (b, p) => { if (k === 'photo') b.append(canvas(900, 617, X.photo, 40)); b.append(page(k)); if (k === 'jump') b.append(h('div', { style: 'margin-top:10px' }, chart(p, 'card', 34))); }, { wide: k === 'jump' });
   }
   function openSheet(s) { play('page', null, { volume: 0.5 }); read(`sheet${s}`); ui.open(`Drum sheet of station ${s + 1}`, (b, p) => b.append(sheet(p, s), small('Three quakes, each in the color of its flag and its chalk. P is when the quick wave came in, S is when the slow one did.')), { wide: true }); }
   function openStrip(n) { play('page', null, { volume: 0.5 }); read(`old${n}`); ui.open(`The big one of ${X.YEARS[n]}`, (b, p) => b.append(strip(p, n), small('Ten seconds from side to side.')), { wide: true }); }
@@ -82,7 +82,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
   const FIRST = 'She has been listening to those two for thirty years, and she knows all of it by heart. Every tip comes in three parts: a nudge, a push, and nearly the whole answer.';
   function openHints() {
     let text = FIRST;
-    const show = (k, n) => { text = `${W.HINT_NAME[k]} · ${n} of 3\n\n${n === 3 ? lastHint(P(), k, hostNow()) : W.HINTS[k][n - 1]}`; ui.refresh(); };
+    const show = (k, n) => { text = `${W.HINT_NAME[k]} · ${n} of 3\n\n${n === 3 ? lastHint(P(), k, riders()) : W.HINTS[k][n - 1]}`; ui.refresh(); };
     ui.open('The boat\'s cook, by radio', (b, p) => {
       const ids = availableHints(p); b.append(h('div', { class: 'paper', textContent: text }));
       b.append(h('div', { class: 'list' }, ...ids.map((k) => { const used = p.hints[k] ?? 0; return h('button', { type: 'button', on: { click: () => (used >= 3 ? show(k, 3) : act('hint', { puzzle: k }).then((r) => { if (r?.ok) { play('page', null, { volume: 0.5 }); show(k, r.level); } })) } }, W.HINT_NAME[k], h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : k === 'sea' || k === 'lava' ? ' · press to ask again from here' : ''}` : 'not asked yet' })); })));
