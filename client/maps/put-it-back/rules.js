@@ -401,8 +401,9 @@ function doAct(room, id, action, payload, now) {
     }
     case 'unseat': {
       if (p.seats[id] === undefined) return fail('bad');
-      if (p.ride) return fail('rolling');
+      if (p.ride && !p.won) return fail('rolling');
       const i = p.seats[id]; delete p.seats[id];
+      if (p.won) return { ok: true, to: [-8.6 + R.seatOffset(i).back, 0, i % 2 ? 7 : 10.3] };
       return { ok: true, to: [-R.seatOffset(i).back + (i % 2 ? 0.5 : -0.5), 0, -76] };
     }
     case 'lever': {
