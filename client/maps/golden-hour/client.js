@@ -460,7 +460,7 @@ export function createMap(ctx) {
       case 'hatch':
         if (!p.hatchOpen) {
           if (u.side !== 'booth') return ctx.toast("It's locked from the booth side.");
-          return ctx.openKeypad({ submit: async (code) => (await ctx.request('hatch-code', { code })).ok });
+          return ctx.openKeypad({ id: 'hatch', submit: async (code) => (await ctx.request('hatch-code', { code })).ok });
         }
         if (held && !hatchContents(p)) return act('put', { place: 'hatch' });
         if (hatchContents(p) && !held) return act('take', { item: hatchContents(p) });
@@ -584,10 +584,10 @@ export function createMap(ctx) {
     }, { onKey: (e) => { const i = Number(e.key) - 1; if (i >= 0 && i < 8) { e.preventDefault(); localPress(keys[i][0]); } } });
   }
   function openTempo() {
-    let bpm = P().tempo;
-    const show = h('div', { class: 'big', textContent: `${bpm}` });
-    const nudge = (d) => { bpm = Math.max(40, Math.min(200, bpm + d)); show.textContent = `${bpm}`; play('ui-click', m.drum, { volume: 0.4, rate: 1.6 }); };
-    const set = () => act('set-tempo', { bpm }).then((r) => { if (r.ok && r.ejected) { ctx.toast('Click! The drum machine ejects a tape'); ctx.closePanel(); } else if (r.ok) ctx.toast(`Tempo set to ${bpm}. Nothing happens.`); });
+    const dial = ctx.draft('tempo', () => ({ bpm: P().tempo }), () => { show.textContent = `${dial.v.bpm}`; });
+    const show = h('div', { class: 'big', textContent: `${dial.v.bpm}` });
+    const nudge = (d) => { dial.set({ bpm: Math.max(40, Math.min(200, dial.v.bpm + d)) }); play('ui-click', m.drum, { volume: 0.4, rate: 1.6 }); };
+    const set = () => act('set-tempo', { bpm: dial.v.bpm }).then((r) => { if (r.ok && r.ejected) { ctx.toast('Click! The drum machine ejects a tape'); ctx.closePanel(); } else if (r.ok) ctx.toast(`Tempo set to ${dial.v.bpm}. Nothing happens.`); });
     open('Drum machine · tempo', (b) => {
       b.append(show, h('div', { class: 'row-buttons' },
         h('button', { textContent: '−10', on: { click: () => nudge(-10) } }), h('button', { textContent: '−1', on: { click: () => nudge(-1) } }),
@@ -642,24 +642,27 @@ export function createMap(ctx) {
     open('Mixing desk', (b) => {
       b.append(h('div', { class: 'paper', textContent: NOTES['mix-note'].text }));
       const row = h('div', { class: 'faders' });
+      // where a fader is while somebody drags it (-1: where it was let go)
+      const drag = ctx.draft('faders', PARTS.map(() => -1), () => panelRefresh?.());
+      const at = (i) => (drag.v[i] >= 0 ? drag.v[i] : P().faders[i]);
       PARTS.forEach((part, i) => {
-        const value = h('b', { textContent: `${P().faders[i]}` });
-        const input = h('input', { type: 'range', min: 0, max: 10, step: 1, value: P().faders[i], on: {
-          input: (e) => { value.textContent = e.target.value; },
-          change: (e) => act('set-fader', { ch: i, value: Number(e.target.value) }),
+        const value = h('b', { textContent: `${at(i)}` });
+        const input = h('input', { type: 'range', min: 0, max: 10, step: 1, value: at(i), on: {
+          input: (e) => { value.textContent = e.target.value; drag.set({ [i]: Number(e.target.value) }); },
+          change: (e) => act('set-fader', { ch: i, value: Number(e.target.value) }).then(() => drag.set({ [i]: -1 })),
         } });
         const loaded = P().items[`tape-${part.id}`] === `deck-${part.id}`;
         row.append(h('div', { class: 'fader' }, h('span', { textContent: part.symbol, style: `color:${part.color};font-size:22px` }), input, value, h('small', { textContent: loaded ? part.name : 'empty' })));
       });
       b.append(row);
       panelRefresh = () => {
-        row.querySelectorAll('input').forEach((inp, i) => { if (document.activeElement !== inp) { inp.value = P().faders[i]; inp.nextSibling.textContent = `${P().faders[i]}`; } });
+        row.querySelectorAll('input').forEach((inp, i) => { inp.value = at(i); inp.nextSibling.textContent = `${at(i)}`; });
         if (P().mix) ctx.toast('The mix is right · Golden Hour plays through the apartment', 4000);
       };
     });
   }
   function openTransmitter() {
-    let digits = P().freq.replace('.', '').split('').map(Number);
+    const dial = ctx.draft('transmitter', () => P().freq.replace('.', '').split('').map(Number), () => panelRefresh?.());
     open('Transmitter · Dusk FM', (b) => {
       const freq = h('div', { class: 'big' });
       const meter = h('div');
@@ -668,14 +671,15 @@ export function createMap(ctx) {
       bar.style.cssText = 'height:100%;background:linear-gradient(90deg,#ff7eb6,#ffe08a,#7cf2d6);width:0';
       meter.append(bar);
       const draw = () => {
+        const digits = dial.v;
         freq.textContent = `${digits[0]}${digits[1]}.${digits[2]}${digits[3]}`;
         bar.style.width = `${Math.round(signalStrength(P()) * 100)}%`;
       };
-      const wheels = h('div', { class: 'row-buttons' }, digits.map((_, i) => h('div', { class: 'fader' },
-        h('button', { textContent: '▲', on: { click: () => { digits[i] = (digits[i] + 1) % 10; draw(); } } }),
-        h('button', { textContent: '▼', on: { click: () => { digits[i] = (digits[i] + 9) % 10; draw(); } } }),
+      const wheels = h('div', { class: 'row-buttons' }, dial.v.map((_, i) => h('div', { class: 'fader' },
+        h('button', { textContent: '▲', on: { click: () => dial.set({ [i]: (dial.v[i] + 1) % 10 }) } }),
+        h('button', { textContent: '▼', on: { click: () => dial.set({ [i]: (dial.v[i] + 9) % 10 }) } }),
       )));
-      const tune = () => act('set-freq', { value: `${digits[0]}${digits[1]}.${digits[2]}${digits[3]}` });
+      const tune = () => { const digits = dial.v; return act('set-freq', { value: `${digits[0]}${digits[1]}.${digits[2]}${digits[3]}` }); };
       draw();
       b.append(freq, wheels, h('button', { textContent: 'Tune', on: { click: tune } }), h('p', { class: 'note', textContent: 'Signal' }), meter,
         h('button', { class: 'primary', textContent: 'BROADCAST', on: { click: () => act('broadcast').then((r) => { if (r.ok) ctx.closePanel(); }) } }));
@@ -698,10 +702,12 @@ export function createMap(ctx) {
       b.append(h('p', { textContent: CROSSWORD.subtitle }));
       const grid = h('div');
       grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,40px);gap:4px;justify-content:center';
-      CROSSWORD.rows.forEach((row) => {
+      const filled = ctx.draft('crossword', CROSSWORD.rows.flatMap(() => ['', '', '', '', '']));
+      CROSSWORD.rows.forEach((row, r) => {
         for (let k = 0; k < 5; k++) {
           const cell = h('input', { maxLength: 1, type: 'text' });
           cell.style.cssText = `width:40px;height:40px;padding:0;text-align:center;border-radius:6px;font-weight:700;text-transform:uppercase;background:${k === row.shade ? '#8f7bb8' : '#fdf6ea'};color:#3b2a5c`;
+          filled.bind(cell, r * 5 + k);
           cell.addEventListener('input', () => { const next = cell.nextSibling; if (cell.value && next) next.focus(); });
           grid.append(cell);
         }
@@ -713,14 +719,15 @@ export function createMap(ctx) {
     play('gh-beep', m.answering, { volume: 0.4, rate: 0.8 });
     open("June's answering service", (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'paper', textContent: '“You\'ve reached June. Stuck? Pick what you\'re stuck on.” (Hints are free. The end card counts them.)' });
+      const said = ctx.draft('phone', { text: '“You\'ve reached June. Stuck? Pick what you\'re stuck on.” (Hints are free. The end card counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'paper', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3: ${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3: ${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints heard` : 'No hints yet' }));
         }));
       };

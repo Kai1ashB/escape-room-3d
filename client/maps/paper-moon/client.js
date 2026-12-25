@@ -557,9 +557,9 @@ export function createMap(ctx) {
     for (const kid of kids.flat()) if (kid != null) el.append(kid);
     return el;
   };
-  const open = (title, build, { onKey, wide = false, onClose } = {}) => {
+  const open = (title, build, { onKey, wide = false, onClose, watch } = {}) => {
     panelRefresh = null;
-    ctx.openPanel({ title, build, onKey, wide, onClose: () => { panelRefresh = null; onClose?.(); } });
+    ctx.openPanel({ title, build, onKey, wide, watch, onClose: () => { panelRefresh = null; onClose?.(); } });
   };
   // A drawing on a canvas, shown full width
   const canvas = (w, hh, draw, style = '') => {
@@ -603,15 +603,15 @@ export function createMap(ctx) {
 
   // The basket's three dials (buttons, or type the digits)
   function openDials() {
-    const code = [0, 0, 0];
     let typed = 0, draw = () => {};
-    const go = () => act('basket', { code: code.join('') }).then((r) => { if (r.ok) ctx.closePanel(); });
+    const code = ctx.draft('basket', [0, 0, 0], () => draw());
+    const go = () => act('basket', { code: code.v.join('') }).then((r) => { if (r.ok) ctx.closePanel(); });
     play('pm-click', m.basketLid);
     open('The picnic basket', (b) => {
       b.append(h('div', { class: 'paper', textContent: `A wicker picnic basket with a three-dial lock. A paper tag on the handle says:\n"${STORY.basketTag}"` }));
       const row = h('div', { style: 'display:flex;justify-content:center;gap:18px;margin:10px 0' });
-      const turn = (i, by) => { code[i] = (code[i] + by + 10) % 10; play('pm-click', null, { volume: 0.4 }); draw(); };
-      draw = () => row.replaceChildren(...code.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
+      const turn = (i, by) => { code.set({ [i]: (code.v[i] + by + 10) % 10 }); play('pm-click', null, { volume: 0.4 }); };
+      draw = () => row.replaceChildren(...code.v.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
         h('button', { type: 'button', style: 'min-width:56px;margin:0', textContent: '▲', 'aria-label': `dial ${i + 1} up`, on: { click: () => turn(i, 1) } }),
         h('div', { class: 'dial', textContent: String(d), style: 'font-size:40px;min-width:56px;text-align:center;font-weight:800' }),
         h('button', { type: 'button', style: 'min-width:56px;margin:0', textContent: '▼', 'aria-label': `dial ${i + 1} down`, on: { click: () => turn(i, -1) } }))));
@@ -621,7 +621,7 @@ export function createMap(ctx) {
       panelRefresh = () => { if (P().basket) ctx.closePanel(); };
     }, { onKey: (e) => {
       const n = /^(Digit|Numpad)(\d)$/.exec(e.code);
-      if (n) { code[typed % 3] = Number(n[2]); typed++; play('pm-click', null, { volume: 0.4 }); draw(); }
+      if (n) { code.set({ [typed % 3]: Number(n[2]) }); typed++; play('pm-click', null, { volume: 0.4 }); }
       else if (e.code === 'Enter') go();
     } });
   }
@@ -644,7 +644,7 @@ export function createMap(ctx) {
       }
       b.append(h('p', { textContent: 'Which key will you cut out? (Paper keys only work once: a wrong one crumples in the lock.)' }),
         h('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, [1, 2, 3, 4].map((n) => h('button', { type: 'button', class: 'primary', style: 'min-width:110px', disabled: P().cutKeys.includes(n), textContent: P().cutKeys.includes(n) ? `Key ${n} · cut out` : `Cut out key ${n}`, on: { click: () => act('cut', { key: n }).then((r) => { if (r.ok) { play('pm-snip', m.card); ctx.closePanel(); } }) } }))));
-    }, { wide: true });
+    }, { wide: true, watch: () => [P().cutKeys, P().gate] });
   }
 
   function openKeyhole() {
@@ -657,27 +657,31 @@ export function createMap(ctx) {
 
   // The tower clock: set the hour and the minutes, then let it strike
   function openClock() {
-    const set = { ...P().clock };
+    let draw = () => {};
+    const hands = ctx.draft('clock', () => ({ hour: P().clock.hour, minute: P().clock.minute }), () => draw());
     play('pm-click', m.clock);
     open('The tower clock', (b) => {
-      const c = canvas(520, 520, (g, w, hh) => drawClock(g, w, hh, set), 'max-width:240px;box-shadow:none');
+      const c = canvas(520, 520, (g, w, hh) => drawClock(g, w, hh, hands.v), 'max-width:240px;box-shadow:none');
       b.append(c, h('p', { textContent: 'A clock of paper wheels, like a volvelle. Set the hands to moonrise and it will strike.' }));
       const hours = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0' });
       const mins = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0' });
-      const draw = () => {
+      draw = () => {
+        const set = hands.v;
         c.redraw();
-        hours.replaceChildren(h('b', { textContent: 'Hour', style: 'min-width:60px;align-self:center' }), ...Array.from({ length: 12 }, (_, i) => i + 1).map((n) => h('button', { type: 'button', class: set.hour === n ? 'primary' : '', style: 'min-width:44px;padding:6px;margin:0', textContent: String(n), on: { click: () => { set.hour = n; play('pm-click', null, { volume: 0.4 }); draw(); } } })));
-        mins.replaceChildren(h('b', { textContent: 'Minutes', style: 'min-width:60px;align-self:center' }), ...Array.from({ length: 12 }, (_, i) => i * 5).map((n) => h('button', { type: 'button', class: set.minute === n ? 'primary' : '', style: 'min-width:44px;padding:6px;margin:0', textContent: String(n).padStart(2, '0'), on: { click: () => { set.minute = n; play('pm-click', null, { volume: 0.4, rate: 1.2 }); draw(); } } })));
+        hours.replaceChildren(h('b', { textContent: 'Hour', style: 'min-width:60px;align-self:center' }), ...Array.from({ length: 12 }, (_, i) => i + 1).map((n) => h('button', { type: 'button', class: set.hour === n ? 'primary' : '', style: 'min-width:44px;padding:6px;margin:0', textContent: String(n), on: { click: () => { hands.set({ hour: n }); play('pm-click', null, { volume: 0.4 }); } } })));
+        mins.replaceChildren(h('b', { textContent: 'Minutes', style: 'min-width:60px;align-self:center' }), ...Array.from({ length: 12 }, (_, i) => i * 5).map((n) => h('button', { type: 'button', class: set.minute === n ? 'primary' : '', style: 'min-width:44px;padding:6px;margin:0', textContent: String(n).padStart(2, '0'), on: { click: () => { hands.set({ minute: n }); play('pm-click', null, { volume: 0.4, rate: 1.2 }); } } })));
       };
       draw();
-      b.append(hours, mins, h('button', { type: 'button', class: 'primary', textContent: 'Let it strike', on: { click: () => act('clock', set).then((r) => { if (r.ok) ctx.closePanel(); else { Object.assign(set, P().clock); setTimeout(draw, 300); } }) } }));
+      b.append(hours, mins, h('button', { type: 'button', class: 'primary', textContent: 'Let it strike', on: { click: () => act('clock', hands.v).then((r) => { if (r.ok) ctx.closePanel(); }) } }));
       panelRefresh = () => { if (P().tower) ctx.closePanel(); };
     }, { wide: true });
   }
 
   // The folding table: four folds, each a line and a direction
   function openFold() {
-    const steps = [0, 1, 2, 3].map(() => ({ line: null, type: 'valley' }));
+    let draw = () => {};
+    const folds = ctx.draft('folds', { line0: '', line1: '', line2: '', line3: '', up0: false, up1: false, up2: false, up3: false }, () => draw()); // up: a mountain fold
+    const steps = () => { const v = folds.v; return [0, 1, 2, 3].map((i) => ({ line: v[`line${i}`] || null, type: v[`up${i}`] ? 'mountain' : 'valley' })); };
     play('pm-paper', m.foldTable, { volume: 0.5 });
     open('The folding table', (b) => {
       const top = h('div', { style: 'display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:flex-start' });
@@ -686,12 +690,12 @@ export function createMap(ctx) {
       b.append(top);
       if (carrying() !== 'diagram') b.append(h('p', { class: 'note', textContent: 'The silver square has six faint lines, A to F. The fold diagram would help: carry it here and it shows beside the paper.' }));
       const rows = h('div');
-      const draw = () => rows.replaceChildren(...steps.map((s, i) => h('div', { style: 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;justify-content:center' },
+      draw = () => rows.replaceChildren(...steps().map((s, i) => h('div', { style: 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;justify-content:center' },
         h('b', { textContent: `Fold ${i + 1}`, style: 'min-width:62px' }),
-        FOLD_LINES.map((L) => h('button', { type: 'button', class: s.line === L ? 'primary' : '', style: 'min-width:40px;padding:6px;margin:0', textContent: L, on: { click: () => { s.line = s.line === L ? null : L; play('pm-paper', null, { volume: 0.2, rate: 1.8 }); draw(); } } })),
-        h('button', { type: 'button', style: 'min-width:150px;padding:6px;margin:0 0 0 8px', textContent: s.type === 'valley' ? '– – –  valley fold' : '–·–·  mountain fold', on: { click: () => { s.type = s.type === 'valley' ? 'mountain' : 'valley'; play('pm-paper', null, { volume: 0.2, rate: 1.5 }); draw(); } } }))));
+        FOLD_LINES.map((L) => h('button', { type: 'button', class: s.line === L ? 'primary' : '', style: 'min-width:40px;padding:6px;margin:0', textContent: L, on: { click: () => { folds.set({ [`line${i}`]: s.line === L ? '' : L }); play('pm-paper', null, { volume: 0.2, rate: 1.8 }); } } })),
+        h('button', { type: 'button', style: 'min-width:150px;padding:6px;margin:0 0 0 8px', textContent: s.type === 'valley' ? '– – –  valley fold' : '–·–·  mountain fold', on: { click: () => { folds.set({ [`up${i}`]: s.type === 'valley' }); play('pm-paper', null, { volume: 0.2, rate: 1.5 }); } } }))));
       draw();
-      b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Fold it', on: { click: () => act('fold', { steps }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
+      b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Fold it', on: { click: () => act('fold', { steps: steps() }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
         h('p', { class: 'note', textContent: 'A valley fold (dashes) comes toward you; a mountain fold (dash-dot) goes away. Fold lines are never cut.' }));
       panelRefresh = () => { if (P().folded) ctx.closePanel(); };
     }, { wide: true });
@@ -699,35 +703,37 @@ export function createMap(ctx) {
 
   function openLastPage() {
     play('pm-paper', null, { volume: 0.4 });
+    const done = P().won;
     open('The last page', (b) => {
       const c = canvas(900, 660, (g, w, hh) => { const p = P(); drawLastPage(g, w, hh, { lit: p.risen, word: p.won ? 'HOME' : '', closed: p.won }); }, 'max-width:560px');
       b.append(c);
       const p = P();
-      if (p.won) { b.append(h('p', { textContent: 'The End.' })); return; }
+      if (p.won) { b.append(h('p', { textContent: 'The End.' })); if (!done) setTimeout(() => { if (c.isConnected) ctx.closePanel(); }, 1200); return; }
       const found = stampsFound(p).map((f, i) => (f ? `${STAMPS[i].letter} (p.${STAMPS[i].page})` : null)).filter(Boolean);
       b.append(h('p', { class: 'note', textContent: found.length ? `Gold stamps you've found: ${found.join(' · ')}` : 'No gold stamps found yet.' }));
       if (!p.risen) { b.append(h('p', { class: 'note', textContent: 'The last line is unfinished: four empty spaces, the ink too faint to write in. It needs moonlight.' })); return; }
       const input = h('input', { type: 'text', maxLength: 8, placeholder: '_ _ _ _', autocomplete: 'off', spellcheck: false, style: 'text-align:center;letter-spacing:10px;font-size:28px;text-transform:uppercase' });
-      const go = () => act('last', { word: input.value }).then((r) => { if (r.ok) { c.redraw(); setTimeout(() => ctx.closePanel(), 1200); } else input.select(); });
+      const go = () => act('last', { word: input.value }).then((r) => { if (!r.ok) input.select(); });
+      ctx.draft('last-word', { word: '' }).bind(input, 'word');
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       b.append(h('p', { textContent: 'Write the last word:' }), input, h('button', { type: 'button', class: 'primary', textContent: 'Write it', on: { click: go } }));
       setTimeout(() => input.focus(), 30);
-      panelRefresh = () => c.redraw();
-    }, { wide: true });
+    }, { wide: true, watch: () => [P().risen, P().won, stampsFound(P())] });
   }
 
   function openHints() {
     play('pm-hint', null, { volume: 0.4 });
     open('Ask the bookworm', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'A bookworm in little round glasses pokes out of a book. "Stuck? Tell me where, and I\'ll give you a nudge, then a clue, then the answer. Everyone hears it."\n(Hints are free. The end page counts them.)' });
+      const said = ctx.draft('hints', { text: 'A bookworm in little round glasses pokes out of a book. "Stuck? Tell me where, and I\'ll give you a nudge, then a clue, then the answer. Everyone hears it."\n(Hints are free. The end page counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };

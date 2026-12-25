@@ -298,6 +298,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |
 | `client/net.js` | Peer-to-peer rooms (hosting and joining) |
 | `client/room-host.js` | The authoritative game a host runs (no networking, unit tested) |
+| `client/shared-drafts.js` | What players have dialed, typed or picked on something but haven't tried yet: everybody at the same panel sees it live and can go on with it (unit tested) |
 | `client/rooms.js` | Rooms: players, characters, and handing actions to the map's rules (unit tested) |
 | `client/audio.js` | 3D audio engine for effects, music and voice; how puzzles can use sound is in its header |
 | `client/game-audio.js` | Which game events play which sounds (`audio-synth.js` makes the sounds, `audio-rules.js` and `audio-math.js` unit tested) |

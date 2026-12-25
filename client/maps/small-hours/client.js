@@ -881,9 +881,11 @@ export function createMap(ctx) {
   // The zoetrope: put the eight frames in the drum, then spin it
   function openZoetrope() {
     play('sh-whirr', m.zoetrope, { volume: 0.4 });
-    let pick = null;
+    let draw = () => {}, view = null;
+    const pick = ctx.hand('zoetrope', () => draw());
+    openDrum = (order) => { if (view?.isConnected) spin(order, view); };
     open('The zoetrope', (b) => {
-      const draw = () => {
+      draw = () => {
         const p = P();
         const order = [...p.zoetrope];
         const loose = FRAME_IDS.filter((f) => !order.includes(f));
@@ -891,25 +893,36 @@ export function createMap(ctx) {
         const send = (next) => act('zoetrope', { order: next });
         const slots = h('div', { style: 'display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:8px;margin:8px 0' }, order.map((f, i) => h('button', {
           type: 'button', style: 'margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;min-width:116px', 'aria-label': `slot ${i + 1}`,
-          on: { click: () => { const next = [...order]; if (pick) { const from = next.indexOf(pick); if (from >= 0) next[from] = null; next[i] = pick; pick = null; send(next); } else if (f) { next[i] = null; send(next); } } },
+          on: { click: () => { const next = [...order]; if (pick.v) { const from = next.indexOf(pick.v); if (from >= 0) next[from] = null; next[i] = pick.v; pick.set(null); send(next); } else if (f) { next[i] = null; send(next); } } },
         }, f ? frameCanvas(f) : h('div', { textContent: 'empty', style: 'height:90px;display:flex;align-items:center;opacity:.6' }), h('small', { textContent: `slot ${i + 1}` }))));
-        const tray = h('div', { style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0' }, loose.map((f) => h('button', {
-          type: 'button', style: `margin:0;padding:4px;${pick === f ? 'outline:4px solid #7f70ff' : ''}`, 'aria-label': `frame ${f}`,
-          on: { click: () => { pick = pick === f ? null : f; draw(); } },
-        }, frameCanvas(f))));
+        const tray = h('div', { style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0' }, loose.map((f) => pick.mark(h('button', {
+          type: 'button', style: `margin:0;padding:4px;${pick.v === f ? 'outline:4px solid #7f70ff' : ''}`, 'aria-label': `frame ${f}`,
+          on: { click: () => pick.set(pick.v === f ? null : f) },
+        }, frameCanvas(f)), f)));
         const full = order.every(Boolean);
-        const view = h('div', { style: 'display:flex;justify-content:center;margin:6px 0' });
+        if (!view || JSON.stringify(order) !== view.dataset.order) view = h('div', { style: 'display:flex;justify-content:center;margin:6px 0', 'data-order': JSON.stringify(order) });
         b.replaceChildren(h('div', { class: 'paper', textContent: 'The zoetrope\'s strip has come out of its drum: eight frames of Gran, in clay, at the Freight Elevator\'s buttons. Click a loose frame, then a slot to put it there (click a full slot to take it out). Then spin the drum and watch through the slits.' }),
           ...[slots, loose.length ? h('div', { textContent: 'On the desk:', style: 'text-align:center;font-weight:600' }) : null, tray,
-            h('button', { type: 'button', class: 'primary', disabled: !full, textContent: full ? 'Spin the drum' : 'Fill every slot to spin it', on: { click: () => spin(order, view) } }), view].filter(Boolean));
+            h('button', { type: 'button', class: 'primary', disabled: !full, textContent: full ? 'Spin the drum' : 'Fill every slot to spin it', on: { click: () => ctx.show('spin', { order }) } }), view].filter(Boolean));
       };
       draw();
       panelRefresh = draw;
     }, { wide: true });
   }
+  let openDrum = null; // shows the frames go round in the open panel
+  function show(name, { order }) {
+    if (name === 'spin' && Array.isArray(order) && order.length && order.every((id) => FRAME_IDS.includes(id))) {
+      play('sh-whirr', m.zoetrope, { volume: 0.7 });
+      spinUntil = ctx.hostNow() + 6000;
+      openDrum?.(order);
+    }
+    if (name === 'music-box') {
+      play('sh-musicbox', m.musicBox, { volume: 0.8 });
+      m.musicLid.rotation.x = -1.9;
+      setTimeout(() => { m.musicLid.rotation.x = -1.2; }, 10500);
+    }
+  }
   function spin(order, view) {
-    play('sh-whirr', m.zoetrope, { volume: 0.7 });
-    spinUntil = ctx.hostNow() + 6000;
     const c = canvas(480, 400, (g, w, hh, i = 0) => drawFrame(g, w, hh, frameById(order[i % order.length])), 'max-height:34vh');
     view.replaceChildren(c);
     let i = 0;
@@ -921,15 +934,19 @@ export function createMap(ctx) {
 
   // The elevator's buttons: press four
   function openLift() {
-    const pressed = [];
+    let draw = () => {};
+    const buttons = ctx.draft('lift', { pressed: [] }, () => draw());
     play('sh-button', null, { volume: 0.4 });
     open('The Freight Elevator', (b) => {
-      const draw = () => {
+      draw = () => {
+        const { pressed } = buttons.v;
         const row = h('div', { style: 'display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0' }, LIFT_BUTTONS.map((btn) => h('button', {
           type: 'button', style: 'margin:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px', 'aria-label': BUTTON_NAMES[btn],
           on: { click: () => {
-            pressed.push(btn); play('sh-button', null, { volume: 0.6 }); draw();
-            if (pressed.length === 4) act('lift-code', { buttons: [...pressed] }).then((r) => { if (r.ok) ctx.closePanel(); else { pressed.length = 0; draw(); } });
+            const next = [...buttons.v.pressed, btn];
+            if (next.length > 4) return; // the four of them are being tried
+            buttons.set({ pressed: next }); play('sh-button', null, { volume: 0.6 });
+            if (next.length === 4) act('lift-code', { buttons: next }).then((r) => { if (r.ok) ctx.closePanel(); else buttons.reset(); });
           } },
         }, canvas(120, 120, (g, w, hh) => { g.clearRect(0, 0, w, hh); drawButton(g, w / 2, hh / 2, w * 0.36, btn, pressed.includes(btn)); }, 'max-height:none;width:86px;box-shadow:none'), h('small', { textContent: BUTTON_NAMES[btn] }))));
         b.replaceChildren(h('div', { class: 'paper', textContent: `Four big buttons on a post, and a tag tied to it: "${STORY.liftTag}"` }), row,
@@ -967,9 +984,7 @@ export function createMap(ctx) {
     }, { wide: true });
   }
   function openMusicBox() {
-    play('sh-musicbox', m.musicBox, { volume: 0.8 });
-    m.musicLid.rotation.x = -1.9;
-    setTimeout(() => { m.musicLid.rotation.x = -1.2; }, 10500);
+    ctx.show('music-box');
     open('The music box', (b) => b.append(h('div', { class: 'paper', style: 'font-family:"Patrick Hand",cursive;font-size:1.35em;text-align:center', textContent: STORY.musicBox.join('\n') }),
       h('p', { class: 'note', textContent: 'A tiny brass drum turns and plucks the tune.' })));
   }
@@ -979,7 +994,8 @@ export function createMap(ctx) {
     open('Ask Pip', (b) => {
       const body = h('div', { class: 'list' });
       const about = h('p', { class: 'note' });
-      const out = h('div', { class: 'screen-text', textContent: 'Pip knew all of Gran\'s toys. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' });
+      const said = ctx.draft('hints', { text: 'Pip knew all of Gran\'s toys. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const left = Object.keys(p.dropped).filter((id) => ['desk', 'floor', 'bed', 'set'].includes(p.items[id]));
@@ -988,7 +1004,7 @@ export function createMap(ctx) {
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };
@@ -1017,6 +1033,7 @@ export function createMap(ctx) {
     lobbyView: { position: [1.5, 9.5, 7.5], lookAt: [-8, 4.5, -8] },
     help: 'WASD move · Shift sprint · Space jump (bounce on the pillow!) · C crouch · E use · R look at what you carry · Q set it down · H ask Pip · Enter chat · Esc menu',
     apply,
+    show,
     prompt,
     interact,
     release() {},

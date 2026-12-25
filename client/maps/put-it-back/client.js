@@ -48,13 +48,13 @@ export function createMap(ctx) {
   const darkness = h('div', { id: 'pb-dark' }); document.body.append(darkness);
   const air = K.hit([-0.3, -0.3, -0.3], [0.3, 0.3, 0.3], 'air'); air.visible = false; // what you aim at when you're sitting, or throwing sand
   const far = K.hit([-0.2, -0.2, -0.2], [0.2, 0.2, 0.2], 'sign'), aimable = [], ray = new THREE.Raycaster(); far.visible = false; ray.far = 16; root.traverse((o) => { if (o.isMesh && (o.userData.blocksAim || o.userData.id) && o !== far && o !== air) aimable.push(o); });
-  const { ui, openSign, openBook, openLoader, openWriter, openHints, openPapers, draft, rowsOf } = makePanels({ ctx, P, act, play, why, hostNow });
+  const { ui, openSign, openBook, openLoader, openWriter, openHints, openPapers, rowsOf } = makePanels({ ctx, P, act, play, why, hostNow });
   for (const s of m.slabSolids) { s.userData.collider = s.visible = false; s.userData.want = false; }
 
   // ---------- Drawing the state ----------
   function apply(next) {
     const p = next.puzzle, q = last; fresh = !q || q.game.seed !== p.game.seed || !state; state = next; last = JSON.parse(JSON.stringify(p));
-    if (fresh) { heard = p.news.at(-1)?.n ?? 0; draft.clerk = []; draft.guest = []; headingWas = null; sayUntil = 0; for (const k of Object.keys(told)) if (k !== 'start') delete told[k]; }
+    if (fresh) { heard = p.news.at(-1)?.n ?? 0; headingWas = null; sayUntil = 0; for (const k of Object.keys(told)) if (k !== 'start') delete told[k]; }
     if (holding === 'push' && q?.push[me()] && !p.push[me()]) holding = null;
     if (holding === 'brake' && q?.ride?.brake?.by === me() && p.ride?.brake?.by !== me()) holding = null;
     draw(p); if (q && !fresh) changes(q, p); fresh = false;
@@ -64,6 +64,8 @@ export function createMap(ctx) {
   }
 
   const chalk = (p) => Object.fromEntries(Object.entries(p.guess).map(([s, w]) => [s, WORDS[w]]));
+  // the slate at his window shows an answer while it's being chalked, to everybody around
+  function drawSlate(p) { const signs = p.done.clerk ? [] : ctx.peek('write:clerk', { signs: [] }).signs; once('slate', signs, () => paint(m.slate, signs)); }
   function draw(p) {
     const g = p.game, d = p.done, words = chalk(p), has = (k) => { const rows = rowsOf(p, k), mine = {}; for (const s of rows.flat()) if (words[s]) mine[s] = words[s]; return { rows, words: mine }; };
     m.pics.forEach((o, slot) => { const i = g.hang[slot], x = has(`p${i}`); once(`pic${slot}`, [g.seed, i, x], () => paint(o, { x: g.pics[i], ...x })); });
@@ -92,7 +94,7 @@ export function createMap(ctx) {
     m.spoonSet.visible = d.swap; m.peaches.visible = !d.swap;
     // the face
     glide('lids', d.traps ? 1 : 0, (k) => { for (const o of m.lids) { o.position.y = 0.02 + 0.17 * k; o.position.z = 0.012 - 0.09 * k; } }, 2.2); glide('smile', d.clerk ? 1 : 0, (k) => { m.mouth.scale.x = 1.3 + 0.6 * k; }, 3);
-    once('slate', [draft.clerk, d.clerk], () => paint(m.slate, d.clerk ? [] : draft.clerk));
+    drawSlate(p);
     // the bridge
     once('bridge', g.seed, () => { m.slabs.forEach((o, i) => { const c = g.bridge[i], [x, z] = c ? V.slabSpot(...c) : [0, -40]; o.on = Boolean(c); o.at = [x, z]; o.g.position.set(x, 0, z); o.g.visible = false; const s = m.slabSolids[i]; s.position.set(x, -0.12, z); s.updateMatrixWorld(true); s.userData.want = null; setSolid(s, o.on); }); solidChanged(); });
     glide('rope', d.gap ? 1 : 0, (k) => { m.pullRope.position.y = 1.1 - 0.35 * k; }, 5);
@@ -318,6 +320,7 @@ export function createMap(ctx) {
       far.visible = Boolean(farSign); if (farSign) { camera.getWorldDirection(dir); far.position.copy(camera.position).addScaledVector(dir, 0.6); }
       aimedRing = null; if (p && !p.done.front && camera.position.z < 4 && camera.position.z > 0) { camera.getWorldDirection(dir); const k = (0.15 - camera.position.z) / dir.z, x = camera.position.x + dir.x * k, y = camera.position.y + dir.y * k; if (k > 0 && k < 3.2) { const i = V.RING_X.findIndex((r) => Math.abs(r - x) < 0.44 && y > 0.88 && y < 2.54); if (i >= 0) aimedRing = { i }; } }
     },
+    drafted(key) { if (key === 'write:clerk' && P()) drawSlate(P()); },
     movers() { const p = P(); if (!p) return []; const o = m.rock.position; return [{ x: o.x, z: o.z, r: B.R * 0.94, y0: o.y - B.R, y1: o.y + B.R }]; },
     heldBy(s, id) { const p = s.puzzle, k = handOf(p, id); return !k ? null : k[0] === 'w' ? m.wedges[Number(k[1])].g : k[0] === 'j' ? m.jars[Number(k[1])].g : m.items[k]; },
     playerTag: (pl) => { const p = state?.puzzle; if (!p) return ''; const k = handOf(p, pl.id), i = p.seats[pl.id]; return i === R.LEVER ? ' · at the lever' : i === R.BRAKE ? ' · at the brake' : i !== undefined ? ' · in a cart' : p.push[pl.id] ? ' · pushing' : k ? ` · ${thing(p, k).replace(/^the /, '')}` : ''; },

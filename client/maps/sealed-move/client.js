@@ -33,7 +33,7 @@ export function createMap(ctx) {
   const { root, interactables, m, bounds, SKY, K } = buildWorld();
 
   // ---------- State ----------
-  let state = null, last = null, t = 0, wonAt = null, page = 0, sel = null, picked = null, turned = null, safe = { sq: -1, key: '' }, warned = null, lastSent = 0, caughtAt = -9, told = {}, crowd = 0, crowdWant = 0, bumped = { w: 0, b: 0 }, rung = { w: -9, b: -9 }, beamUntil = 0, sand = null;
+  let state = null, last = null, t = 0, wonAt = null, page = 0, picked = null, turned = null, safe = { sq: -1, key: '' }, warned = null, lastSent = 0, caughtAt = -9, told = {}, crowd = 0, crowdWant = 0, bumped = { w: 0, b: 0 }, rung = { w: -9, b: -9 }, beamUntil = 0;
   const shown = {}, loops = {}, seen = { sheet: {}, sampler: {}, glass: false }, P = () => state?.puzzle, me = () => ctx.selfId(), hostNow = () => ctx.hostNow?.() ?? Date.now(), eye = () => ctx.camera.position;
   const V = (x, y, z) => new THREE.Vector3(x, y, z), at3 = (w) => (Array.isArray(w) ? w : w.getWorldPosition(V()).toArray());
   const play = (id, where, opts = {}) => audio.play(`sm-${id}`, { position: where ? at3(where) : undefined, ...opts });
@@ -69,8 +69,12 @@ export function createMap(ctx) {
     for (const s of [1, -1]) { const c = s > 0 ? 'b' : 'w', on = p.done.cross && !p.done.flag && p.flag.at !== null && flagTurn(p) === c, n = c === 'w' ? Math.ceil(p.flag.n / 2) : Math.floor(p.flag.n / 2); m.dials[s].color = c; m.dials[s].run = on; once(`dial${s}`, [on ? g.marks[p.flag.n] : null, n, p.done.flag], () => paint(m.dials[s], { mark: on ? g.marks[p.flag.n] : null, wide: D.FLAG.wide, label: `${SIDE[c].toUpperCase()}'S HAND`, on, flags: p.done.flag ? 3 : n })); }
     crowdWant = p.done.cards ? 1 : 0; if (snap) crowd = crowdWant;
     if (snap && p.won && wonAt === null) wonAt = performance.now() - 90000; if (!p.won) wonAt = null;
-    if (sel !== null && (st !== 'cross' && st !== 'draw' || p.floor.turn !== mine(p) || p.floor.at[sel] === null)) sel = null;
   }
+
+  // The piece on the big floor that's about to move: both of you see which one, and where it could go
+  const lift = ctx.draft('lift', { man: -1 }), drop = () => lift.set({ man: -1 });
+  const lifted = (p) => { const i = lift.v.man; return i >= 0 && ['cross', 'draw'].includes(stageOf(p)) && p.floor.at[i] !== null && p.floor.at[i] !== undefined && p.game.men[i][0] === p.floor.turn ? i : null; };
+  const chosen = (p) => (p.floor.turn === mine(p) ? lifted(p) : null); // yours
 
   // The big pieces: on the floor, parked beside the wall board, or not in the hall
   function bigMen(p, st, snap) {
@@ -113,7 +117,7 @@ export function createMap(ctx) {
   }
   function minis(p) {
     const b = blindBoard(p); for (const s of [1, -1]) once(`mini${s}`, [b, p.done.blind], () => { const g = m.minis[s]; for (const o of [...g.children]) if (o.mini) g.remove(o); b.forEach((man, q) => { if (!man || (man[0] !== (s > 0 ? 'w' : 'b') && !p.done.blind)) return; const o = m.mini(man, 0.105); o.mini = true; o.position.set(((q & 7) - 3.5) * 0.12 * s, -0.006, (3.5 - (q >> 3)) * 0.12 * s); if (s < 0) o.rotation.y += Math.PI; g.add(o); }); });
-    once('child', p.game.cards.start, () => { for (const o of [...m.child.children]) if (o.mini) m.child.remove(o); unpack(p.game.cards.start).forEach((man, q) => { if (!man) return; const o = m.mini(man, 0.085); o.mini = true; o.position.set(((q & 7) - 3.5) * 0.0975, 0.009, (3.5 - (q >> 3)) * 0.0975); m.child.add(o); }); sand = null; });
+    once('child', p.game.cards.start, () => { for (const o of [...m.child.children]) if (o.mini) m.child.remove(o); unpack(p.game.cards.start).forEach((man, q) => { if (!man) return; const o = m.mini(man, 0.085); o.mini = true; o.position.set(((q & 7) - 3.5) * 0.0975, 0.009, (3.5 - (q >> 3)) * 0.0975); m.child.add(o); }); });
   }
   function cards(p) {
     const g = p.game; m.cards.forEach((o, i) => { once(`card${i}`, [g.cards.start, g.cards.moves], () => paint(o, { game: g, i })); const k = p.pegs.indexOf(i); o.visible = !cardHeld(p, i); if (k >= 0) { o.position.set(...D.pegAt(k)); o.rotation.set(0, 0, 0); } else { o.position.set(...D.shelfAt(g.cards.deal.indexOf(i))); o.rotation.set(-0.12, Math.PI, 0, 'YXZ'); } });
@@ -153,7 +157,7 @@ export function createMap(ctx) {
     const u = m.proxy.userData, c = eye(); picked = null;
     if (st === 'shake') { const o = others()[0], close = o && Math.hypot(o.mesh.position.x - c.x, o.mesh.position.z - c.z) < 2.4; m.proxy.visible = Boolean(close); u.id = 'shake'; if (close) { ctx.camera.getWorldDirection(dir); m.proxy.position.copy(c).addScaledVector(dir, 1.1); } }
     else { u.id = 'floor'; picked = pick(p, st); m.proxy.visible = Boolean(picked); if (picked) m.proxy.position.copy(c).addScaledVector(dir, Math.min(2.2, Math.max(0.3, picked.d))); }
-    const can = sel !== null && p.floor.at[sel] !== null ? floorCan(p, p.floor.at[sel]) : [];
+    const sel = lifted(p), can = sel !== null ? floorCan(p, p.floor.at[sel]) : [];
     m.rings.count = can.length; can.forEach((s, i) => { const [x, , z] = D.squareAt(s); const big = p.floor.at.includes(s) ? 1.45 : 0.8; m.rings.setMatrixAt(i, mm.makeScale(big, 1, big).setPosition(x, 0.021, z)); }); if (can.length) m.rings.instanceMatrix.needsUpdate = true;
     const show = picked && st !== 'apart' ? picked.s : sel !== null ? p.floor.at[sel] : null; m.aim.visible = show !== null && show !== undefined; if (m.aim.visible) { const [x, , z] = D.squareAt(show); m.aim.position.set(x, 0.024, z); m.aim.scale.set(1.55, 1, 1.55); m.aim.material.color.set(can.includes(show) || sel === null ? '#ffd25e' : '#ffffff'); }
   }
@@ -228,7 +232,7 @@ export function createMap(ctx) {
     return '';
   }
   function floorPrompt(p, st, c) {
-    if (!picked) return ''; const { s, man } = picked, on = man !== undefined ? p.game.men[man] : null, nm = name(s), whose = on ? (on[0] === c ? 'your' : `${SIDE[on[0]]}'s`) : '';
+    if (!picked) return ''; const { s, man } = picked, sel = chosen(p), on = man !== undefined ? p.game.men[man] : null, nm = name(s), whose = on ? (on[0] === c ? 'your' : `${SIDE[on[0]]}'s`) : '';
     if (st === 'apart') return on ? `${cap(whose)} ${manName(on)} on ${nm}. The brakes are on.` : `${nm}`;
     const turn = p.floor.turn === c;
     if (sel !== null) { const from = p.floor.at[sel], w = manName(p.game.men[sel]); if (from === s) return `${nm} · E · Put the ${w} down again`; if (floorCan(p, from).includes(s)) return on ? `E · ${cap(w)} takes the ${manName(on)} on ${nm}` : `E · ${cap(w)} to ${nm}`; if (on && on[0] === c) return `${nm} · E · Move your ${manName(on)} instead`; return `${nm} · The ${w} can't go there`; }
@@ -263,10 +267,10 @@ export function createMap(ctx) {
   }
   function floorPress(p, st, c) {
     if (!picked) return; if (st === 'apart') return say(REASONS.brakes, 5000);
-    const { s, man } = picked, on = man !== undefined ? p.game.men[man] : null;
-    if (sel !== null) { const from = p.floor.at[sel]; if (from === s) { sel = null; return play('tap', null, { volume: 0.4 }); } if (floorCan(p, from).includes(s)) { sel = null; return act('floor-move', { from, to: s }); } if (!on || on[0] !== c) return react('floor-move', {}, { ok: false, reason: st === 'draw' && reach(floorBoard(p), from).includes(s) ? 'king-looked-at' : 'cannot-go' }, null); }
+    const { s, man } = picked, sel = chosen(p), on = man !== undefined ? p.game.men[man] : null;
+    if (sel !== null) { const from = p.floor.at[sel]; if (from === s) { drop(); return play('tap', null, { volume: 0.4 }); } if (floorCan(p, from).includes(s)) { drop(); return act('floor-move', { from, to: s }); } if (!on || on[0] !== c) return react('floor-move', {}, { ok: false, reason: st === 'draw' && reach(floorBoard(p), from).includes(s) ? 'king-looked-at' : 'cannot-go' }, null); }
     if (!on) return; if (on[0] !== c) return react('floor-move', {}, { ok: false, reason: 'not-yours' }, null); if (p.floor.turn !== c) return say(`${SIDE[p.floor.turn]} moves next.`, 3000);
-    sel = man; play('peg', null, { volume: 0.5 });
+    lift.set({ man }); play('peg', null, { volume: 0.5 });
   }
 
   // What both of you see and hear when someone does something. by: who did it (null: I did)
@@ -302,6 +306,7 @@ export function createMap(ctx) {
     for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const s = flip ? 7 - f + r * 8 : f + (7 - r) * 8, man = at[s], full = man ? `${SIDE[man[0]]}'s ${manName(man)}, ` : ''; const el = h('button', { type: 'button', class: [isLight(s) ? '' : 'dark', s === from ? 'from' : '', lastMove?.includes(s) ? 'last' : '', list.includes(s) ? `can${man ? ' full' : ''}` : ''].join(' ').trim(), 'aria-label': `${full}${name(s)}`, on: { click: () => pressed(s) } }, h('span', { class: 'coord', textContent: name(s) })); el.dataset.sq = name(s); if (man) el.append(h('img', { src: pieceURL(man), alt: '', draggable: false })); b.append(el); }
     return b;
   }
+  const theirs = (b, held) => { for (const el of b.children) held.mark(el, (s) => name(s) === el.dataset.sq); return b; }; // the piece the other one has picked
   const flipped = () => turned ?? false, flipBtn = (redo) => btn('Turn the board', () => { turned = !flipped(); redo(); });
   const spell = (b, t) => { const [x, y] = unpackMove(t); return `${manName(b[x] || 'wP')} ${name(x)} → ${name(y)}`; };
   const moveList = (start, line) => { let b = unpack(start); const box = h('div', { class: 'moves' }); line.forEach((w, i) => { const [x] = unpackMove(w), c = b[x]?.[0] ?? 'w'; box.append(h('b', { textContent: `${i + 1}. ${SIDE[c]}` }), h('span', { textContent: spell(b, w) })); b = after(b, unpackMove(w)); }); return box; };
@@ -313,21 +318,22 @@ export function createMap(ctx) {
 
   // The stand in the hall: last night's moves first, later the floor seen from above
   function openStand() {
-    let from = null, note = '';
+    let note = '', redo = () => {};
+    const pickedUp = ctx.hand('stand', () => redo()), put = (s) => pickedUp.set(s); // the square your piece is on
     ui.open('The wall board', (b, p) => {
-      const c = mine(p), st = stageOf(p), out = h('p', { class: 'note', textContent: note }), redo = () => { b.replaceChildren(); build(); };
+      const c = mine(p), out = h('p', { class: 'note', textContent: note }); redo = () => { b.replaceChildren(); build(); };
       const build = () => {
-        const q = P(), s2 = stageOf(q), floor = s2 === 'cross' || s2 === 'draw', open = s2 === 'apart' && !q.done.wall, at = floor ? floorBoard(q) : wallBoard(q), turn = floor ? q.floor.turn : wallTurn(q), list = floor ? q.floor.line : q.wall; void st;
+        const q = P(), s2 = stageOf(q), floor = s2 === 'cross' || s2 === 'draw', open = s2 === 'apart' && !q.done.wall, at = floor ? floorBoard(q) : wallBoard(q), turn = floor ? q.floor.turn : wallTurn(q), list = floor ? q.floor.line : q.wall, from = pickedUp.v;
         const can = (s) => (floor ? floorCan(q, s) : reach(at, s).filter((x) => legal(at, [s, x], c)));
-        const pressed = (s) => { if (!floor && !open) return; if (from !== null && can(from).includes(s)) { const m1 = [from, s]; from = null; note = ''; (floor ? act('floor-move', { from: m1[0], to: m1[1] }) : act('wall-move', { from: m1[0], to: m1[1] })).then((r) => { if (r && !r.ok) { answer(out)(r); note = out.textContent; } }); redo(); return; } if (at[s]?.[0] === c && s !== from) { if (turn !== c) { note = `${SIDE[turn]} moves next.`; from = null; } else { from = s; note = ''; } } else { note = at[s] && at[s][0] !== c && from === null ? REASONS['not-yours'] : from !== null && s !== from ? REASONS['cannot-go'] : ''; from = null; } redo(); };
+        const pressed = (s) => { if (!floor && !open) return; if (from !== null && can(from).includes(s)) { const m1 = [from, s]; note = ''; put(null); (floor ? act('floor-move', { from: m1[0], to: m1[1] }) : act('wall-move', { from: m1[0], to: m1[1] })).then((r) => { if (r && !r.ok) { answer(out)(r); note = out.textContent; } }); redo(); return; } if (at[s]?.[0] === c && s !== from) { if (turn !== c) { note = `${SIDE[turn]} moves next.`; put(null); } else { note = ''; put(s); } } else { note = at[s] && at[s][0] !== c && from === null ? REASONS['not-yours'] : from !== null && s !== from ? REASONS['cannot-go'] : ''; put(null); } redo(); };
         out.textContent = note; const side = h('div', {}, h('p', { class: 'wf-says', textContent: floor ? (s2 === 'draw' ? `Three moves each, and nobody loses. Move ${q.floor.moves + 1} of 6: ${SIDE[turn]}.` : `The big floor, from above. ${SIDE[turn]} moves next.`) : q.done.wall ? 'Last night\'s position, all there.' : `Before the last ten moves. ${q.wall.length} of 10 played. ${q.wall.length < 10 ? `${SIDE[turn]} moves next.` : ''}` }));
         if (!floor) side.append(moveList(q.game.sheet.start, list)); else if (s2 === 'draw' && list.length) side.append(moveList(q.game.end.at, list)); side.append(out);
         const row = h('div', { class: 'wf-row' }); if (open) row.append(btn('Take one back', () => act('wall-back').then(answer(out)), '', { disabled: !q.wall.length }), btn('Take all back', () => act('wall-back', { all: true }).then(answer(out)), '', { disabled: !q.wall.length })); if (floor && q.floor.moves) row.append(btn('Begin again', () => act('floor-again').then(answer(out)))); row.append(flipBtn(redo)); side.append(row);
         if (open && seen.sheet[c]) side.append(sheetCanvas(q, c, 40)); else if (open) side.append(small('Your own side\'s score sheet is on the lectern in your salon.'));
-        b.append(h('div', { class: 'boardside' }, board({ at, from, can, pressed, lastMove: list.length ? unpackMove(list.at(-1)) : null, flip: flipped() }), side));
+        b.append(h('div', { class: 'boardside' }, theirs(board({ at, from, can, pressed, lastMove: list.length ? unpackMove(list.at(-1)) : null, flip: flipped() }), pickedUp), side));
       };
       build();
-    }, { wide: true, watch: (p) => { const k = [p.wall, p.floor.at, p.floor.moves, stageOf(p), p.done.wall]; if (told.key !== JSON.stringify(k)) { told.key = JSON.stringify(k); from = null; } return k; } });
+    }, { wide: true, watch: (p) => { const k = [p.wall, p.floor.at, p.floor.moves, stageOf(p), p.done.wall]; if (told.key !== JSON.stringify(k)) { told.key = JSON.stringify(k); put(null); } return k; } });
   }
   function openBlind() {
     let from = null, note = '';
@@ -345,13 +351,14 @@ export function createMap(ctx) {
   }
   // The board in the playroom: anybody may push the pieces around on it, to try things. It's only a board.
   function openChild() {
-    let from = null;
+    let redo = () => {};
+    const sand = ctx.draft('sand', () => ({ at: unpack(P().game.cards.start), last: null }), () => redo()), held = ctx.hand('child', () => redo());
     ui.open('The little board', (b) => {
-      const redo = () => { b.replaceChildren(); build(); };
+      redo = () => { b.replaceChildren(); build(); };
       const build = () => {
-        const p = P(); sand ??= { at: unpack(p.game.cards.start), last: null }; const pressed = (s) => { if (from !== null && s !== from) { sand = { at: after(sand.at, [from, s]), last: [from, s] }; from = null; play('tap', null, { volume: 0.5 }); } else from = from === s ? null : sand.at[s] ? s : null; redo(); };
+        const p = P(), { at, last: moved } = sand.v, from = held.v; const pressed = (s) => { if (from !== null && s !== from) { sand.set({ at: after(at, [from, s]), last: [from, s] }); held.set(null); play('tap', null, { volume: 0.5 }); } else held.set(from === s || !at[s] ? null : s); };
         const row = (i) => { const q = p.pegs[i]; return [h('b', { textContent: `${i + 1}. ${i % 2 ? 'Mildred' : 'Horace'}` }), h('span', { textContent: q === null ? '…' : X.moveWords(p.game, q) })]; };
-        b.append(h('div', { class: 'boardside' }, board({ at: sand.at, from, can: () => [], pressed, lastMove: sand.last, flip: flipped() }), h('div', {}, h('p', { class: 'wf-says', textContent: 'This is how it stood when these ten cards began. Horace (Black) goes first.' }), small('You can push the pieces about to try things. It\'s only a board, so nobody minds and nothing happens.'), h('div', { class: 'wf-row' }, btn('Put it back', () => { sand = null; from = null; redo(); }), flipBtn(redo)), h('div', { class: 'divider', textContent: 'On the line so far' }), h('div', { class: 'moves' }, ...[...Array(10).keys()].flatMap(row)))));
+        b.append(h('div', { class: 'boardside' }, theirs(board({ at, from, can: () => [], pressed, lastMove: moved, flip: flipped() }), held), h('div', {}, h('p', { class: 'wf-says', textContent: 'This is how it stood when these ten cards began. Horace (Black) goes first.' }), small('You can push the pieces about to try things. It\'s only a board, so nobody minds and nothing happens.'), h('div', { class: 'wf-row' }, btn('Put it back', () => { sand.reset(); held.set(null); }), flipBtn(redo)), h('div', { class: 'divider', textContent: 'On the line so far' }), h('div', { class: 'moves' }, ...[...Array(10).keys()].flatMap(row)))));
       };
       build();
     }, { wide: true, watch: (p) => p.pegs });
@@ -379,9 +386,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'I\'m fifteen, I run the wall board, and I\'ve watched every game in this hall. I\'ll tell you a little, then a lot, then nearly everything. Ask me three times.'; told.wave = t + 3; play('talk', m.pim, { volume: 0.8 });
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     ui.open('Pim', (b, p) => {
       const ids = availableHints(p), out = h('div', { class: 'screen-text', textContent: text }), nm = (id) => D.HINTS.find((x) => x.id === id).name, show = (id, n) => { text = `${nm(id)} · ${n}/3\n"${D.hintText(P(), id, n)}"`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { volume: 0.4 }); show(id, r.level); } }); } } }, nm(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { volume: 0.4 }); said.set({ text: `${nm(id)} · ${r.level}/3\n"${D.hintText(P(), id, r.level)}"` }); } }); } } }, nm(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'wf-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${nm(id)} ${i + 1}`, () => show(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }
@@ -408,12 +417,12 @@ export function createMap(ctx) {
     key(e) {
       const p = P(); if (!p) return false;
       if (e.code === 'KeyH') { openHints(); return true; } if (e.code === 'KeyB') { openBook(); return true; }
-      if (e.code === 'KeyQ') { if (hand(p)) { act('put-back'); return true; } if (sel !== null) { sel = null; return true; } }
+      if (e.code === 'KeyQ') { if (hand(p)) { act('put-back'); return true; } if (chosen(p) !== null) { drop(); return true; } }
       return false;
     },
     hud(s) {
       const p = s.puzzle, got = hand(p), k = clockNow(p, hostNow()), turn = p.clock.turn, run = p.clock.since !== null ? `${SIDE[turn]}'s clock ${clockText(k[turn])} · ` : '';
-      return { status: status(s), holding: `${got ? `Holding ${carrying(got)} · <kbd>Q</kbd> put back · ` : sel !== null && p.floor.at[sel] !== null ? `Moving your ${manName(p.game.men[sel])} from ${name(p.floor.at[sel])} · <kbd>Q</kbd> never mind · ` : ''}${run}${placeName()} · <kbd>B</kbd> notebook · <kbd>H</kbd> hints` };
+      return { status: status(s), holding: `${got ? `Holding ${carrying(got)} · <kbd>Q</kbd> put back · ` : chosen(p) !== null ? `Moving your ${manName(p.game.men[chosen(p)])} from ${name(p.floor.at[chosen(p)])} · <kbd>Q</kbd> never mind · ` : ''}${run}${placeName()} · <kbd>B</kbd> notebook · <kbd>H</kbd> hints` };
     },
     heldBy(s, id) { const q = s.puzzle.hands[id]; return !q ? null : q.man ? m.glassMen[q.man] : m.cards[q.card]; },
     playerTag: (pl) => { const p = state?.puzzle, q = p?.hands[pl.id]; return p?.sides[pl.id] ? ` · ${SIDE[p.sides[pl.id]]}${q ? `, ${q.man ? manName(q.man) : 'a card'}` : ''}` : ''; },

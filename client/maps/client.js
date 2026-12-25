@@ -13,6 +13,7 @@
 //   release()                E let go (for hold-to-use things)
 //   key(e)                   a key press while playing; return true if the map used it
 //   event(msg)               another player did something ('acted' message)
+//   show(name, data)         something to see or hear, from you or another player (ctx.show)
 //   update(dt, state)        every frame
 //   hud(state, hostNow)      status text for the HUD (timer etc.) or ''
 //   playerTag(p)             extra text after a name in the player list
@@ -22,11 +23,19 @@
 //   heldBy(s, id, inView)    the model of what that player's carrying, or null: it's drawn in their hands (held-view.js).
 //                             inView: it's you, looking out of your own eyes
 //   movers()                  things that move on their own, [{ x, z, r, y0?, y1? }]: they push you aside (movement.js)
+//   drafted(key)              somebody changed a shared draft: for things in the room that show one (ctx.peek)
 //   help                     the help-bar line, if the map has extra keys
 //   look                     the theme (from the rules' info.look unless set): 'lofi', 'pixel', 'blueprint', 'paper', 'rustic', 'woodblock', 'clay', 'glass', 'noir', 'deco', 'ruins', 'abyss', 'clinic', 'comic', 'cabin', 'crew', 'market', 'startile', 'orbit', 'forest', 'sweater', 'fieldguide', 'gaslight', 'neon', 'rookie', 'postcard', 'worldfinal', 'homeroom', 'returns' or 'survey'
 //   dispose()
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
-//        openKeypad, emit, on, selfId(), state(), others, teleport([x, y, z] feet), turn(by) }
+//        openKeypad({ id, length, submit }), emit, on, selfId(), state(), others, teleport([x, y, z] feet), turn(by),
+//        draft(key, start, onChange), peek(key, start), hand(key, onChange), show(name, data),
+//        tried(text) }
+// Whatever players set on something before they try it (digits, letters, choices, an order) belongs in
+// ctx.draft (shared-drafts.js), never in a variable of the panel: everyone who has it open must see it live.
+// Something picked up in a panel to be put down next is one player's (ctx.hand, main.js), marked for the others.
+// When something's tried and doesn't work, a toast says why to everyone at the panel; text in the panel goes through ctx.tried.
+// Something to see or hear that changes nothing (a music box) goes through ctx.show, to the map's show(name, data).
 import { sanitizeMap, mapById } from './index.js';
 
 const LOADERS = {

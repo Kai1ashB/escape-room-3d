@@ -333,7 +333,7 @@ export function createMap(ctx) {
     const cells = [], jots = []; let press = null, dirty = null;
     const paintCell = (i, v) => { cells[i].className = `ws-cell${v === 1 ? ' knit' : v === 2 ? ' gap' : ''}${i % 9 % 3 === 2 && i % 9 < 8 ? ' r' : ''}${Math.floor(i / 9) % 3 === 2 && i < 72 ? ' b' : ''}`; cells[i].dataset.v = v; };
     const set = (i, v) => { if (Number(cells[i].dataset.v) === v) return; paintCell(i, v); play('click', null, { volume: 0.2 }); ctx.request('stitch', { cell: i, v }).then((r) => { if (r && !r.ok) { paintCell(i, P().grid[i]); react('stitch', {}, r, null); } }); };
-    const jot = (k) => { const col = k >= 9, el = h('input', { type: 'text', class: `ws-jot${col ? ' col' : ''}`, maxLength: 9, value: P().jots[k], placeholder: col ? `${k - 8}` : `row ${k + 1}`, 'aria-label': col ? `Column ${k - 8} counts` : `Row ${k + 1} counts`, on: { input: () => { clearTimeout(dirty); dirty = setTimeout(save, 500); }, blur: () => save(), keydown: (e) => e.stopPropagation() } }); const save = () => { if (el.value !== P()?.jots[k]) ctx.request('jot', { line: k, text: el.value }); }; jots[k] = el; return el; };
+    const jot = (k) => { const col = k >= 9, el = h('input', { type: 'text', class: `ws-jot${col ? ' col' : ''}`, maxLength: 9, value: P().jots[k], placeholder: col ? `${k - 8}` : `row ${k + 1}`, 'aria-label': col ? `Column ${k - 8} counts` : `Row ${k + 1} counts`, on: { input: () => { clearTimeout(dirty); dirty = setTimeout(save, 200); }, blur: () => save(), keydown: (e) => e.stopPropagation() } }); const save = () => { if (el.value !== P()?.jots[k]) ctx.request('jot', { line: k, text: el.value }); }; jots[k] = el; return el; };
     const stop = () => { press = null; }; window.addEventListener('pointerup', stop);
     open('The Clacker', (b) => {
       const p = P(), on = clackerOn(p), done = p.done.front, out = small(done ? 'Perfect. Perfectly awful.' : on ? 'Click to knit, right-click to mark a gap. Write the counts along the edges: everybody at the machine sees them.' : 'Still asleep, until the four jobs are done. You can already write down counts along the edges, though.');
@@ -352,9 +352,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'Bev: "Hello? Hold it up to your ear, dear, not your mouth." She\'ll tell you a little, then a lot, then the answer. Ask three times.';
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     open('The tin-can telephone', (b) => {
       const p = P(), ids = availableHints(p), out = h('div', { class: 'screen-text', textContent: text }), name = (id) => D.HINTS.find((x) => x.id === id).name, show = (id, n) => { text = `${name(id)} · ${n}/3\n${D.hintText(P(), id, n)}`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('can', null, { volume: 0.4 }); show(id, r.level); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('can', null, { volume: 0.4 }); said.set({ text: `${name(id)} · ${r.level}/3\n${D.hintText(P(), id, r.level)}` }); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'ws-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => show(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }

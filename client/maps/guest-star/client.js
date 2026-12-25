@@ -28,7 +28,6 @@ export function createMap(ctx) {
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, held = false, lastTick = 0, wonAt = null, bookPage = 0, balls = D.CANDLE_BALLS, litSince = 0;
   const shown = {}, loops = {};
-  const drafts = { pegs: [], years: Object.fromEntries(D.YEAR_DIALS.map((d) => [d.id, { color: null, animal: null }])) };
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
   const hostNow = () => ctx.hostNow?.() ?? Date.now();
@@ -284,18 +283,22 @@ export function createMap(ctx) {
   const openMoves = () => open('Whom each piece bothers', (b) => b.append(note(Object.values(D.MOVES).join('\n\n')), h('p', { class: 'note', textContent: 'Seat all eight on the ten cushions so that nobody bothers anybody.' })), { wide: true });
   const openNote = (k) => { const n = D.NOTES[k], pic = { scrawl: [420, 420, X.drawScrawl], hazel: [420, 620, X.drawHanging], birthdays: [848, 770, X.drawBirthdays], animals: [840, 1100, X.drawAnimals], goat: [640, 440, X.drawChalk] }[k]; open(n.title, (b) => b.append(canvas(pic[0], pic[1], pic[2], k === 'animals' ? 60 : 38), h('div', { class: 'paper', style: 'margin-top:10px', textContent: n.text })), { wide: true }); };
   function openScribe() {
+    let paint = () => {};
+    const board = ctx.draft('pegs', { pegs: [] }, () => paint());
     open('The brass scribe', (b) => {
-      const pic = h('div'), grid = h('div', { class: 'gs-pegs' }), pegs = drafts.pegs;
-      const paint = () => { pic.replaceChildren(canvas(1000, 740, (c, w, ht) => X.drawSlice(c, w, ht, pegs), 46)); grid.replaceChildren(...D.STROKES.map((_, i) => btn(String(i + 1), () => { const k = pegs.indexOf(i); if (k < 0) pegs.push(i); else pegs.splice(k, 1); play('gs-click', null, { volume: 0.3 }); paint(); }, pegs.includes(i) ? 'on' : ''))); };
+      const pic = h('div'), grid = h('div', { class: 'gs-pegs' });
+      paint = () => { const { pegs } = board.v; pic.replaceChildren(canvas(1000, 740, (c, w, ht) => X.drawSlice(c, w, ht, pegs), 46)); grid.replaceChildren(...D.STROKES.map((_, i) => btn(String(i + 1), () => { board.set({ pegs: pegs.includes(i) ? pegs.filter((k) => k !== i) : [...pegs, i] }); play('gs-click', null, { volume: 0.3 }); }, pegs.includes(i) ? 'on' : ''))); };
       paint();
-      b.append(pic, grid, btn('Draw it', () => act('draw', { strokes: [...pegs] }).then((r) => { if (r?.ok) ctx.closePanel(); }), 'primary'), h('p', { class: 'note', textContent: 'One slice of the star. He repeats it ten times, turned and flipped. Watch the slate.' }));
+      b.append(pic, grid, btn('Draw it', () => act('draw', { strokes: board.v.pegs }).then((r) => { if (r?.ok) ctx.closePanel(); }), 'primary'), h('p', { class: 'note', textContent: 'One slice of the star. He repeats it ten times, turned and flipped. Watch the slate.' }));
     }, { wide: true, shut: (p) => p.done.scribe });
   }
   function openYears() {
+    const wheels = ctx.draft('years', Object.fromEntries(D.YEAR_DIALS.flatMap((x) => [[`${x.id}-color`, ''], [`${x.id}-animal`, '']])));
+    const dials = () => { const v = wheels.v, n = (s) => (s === '' ? null : Number(s)); return Object.fromEntries(D.YEAR_DIALS.map((x) => [x.id, { color: n(v[`${x.id}-color`]), animal: n(v[`${x.id}-animal`]) }])); };
     open('The year wheels', (b) => {
-      const d = drafts.years, bad = h('p', { class: 'note', textContent: 'Tonight, June 20, 1456, is in the year of the red mouse.' });
-      b.append(h('div', { class: 'gs-years' }, ...D.YEAR_DIALS.map((x) => h('div', {}, h('span', { textContent: x.text }), pickOne(D.YEAR_COLORS.map(([n], i) => [i, n]), d[x.id].color, (v) => { d[x.id].color = v; }, 'color'), pickOne(D.ANIMALS.map((n, i) => [i, n]), d[x.id].animal, (v) => { d[x.id].animal = v; }, 'animal')))),
-        btn('Turn the wheels', () => { if (Object.values(d).some((v) => v.color === null || v.animal === null)) { bad.textContent = 'Every line needs a color and an animal.'; return; } act('years', { dials: JSON.parse(JSON.stringify(d)) }); }, 'primary'), bad);
+      const bad = h('p', { class: 'note', textContent: 'Tonight, June 20, 1456, is in the year of the red mouse.' });
+      b.append(h('div', { class: 'gs-years' }, ...D.YEAR_DIALS.map((x) => h('div', {}, h('span', { textContent: x.text }), wheels.bind(pickOne(D.YEAR_COLORS.map(([n], i) => [i, n]), null, () => {}, 'color'), `${x.id}-color`), wheels.bind(pickOne(D.ANIMALS.map((n, i) => [i, n]), null, () => {}, 'animal'), `${x.id}-animal`)))),
+        btn('Turn the wheels', () => { const d = dials(); if (Object.values(d).some((v) => v.color === null || v.animal === null)) { bad.textContent = 'Every line needs a color and an animal.'; return; } act('years', { dials: d }); }, 'primary'), bad);
     }, { wide: true, shut: (p) => p.done.years });
   }
   function openBook() {
@@ -307,9 +310,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'Posy knows every corner of this house. She\'ll tell you a little, then a lot, then the answer. Ask three times.';
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     open('Ask Posy', (b) => {
       const p = P(), ids = availableHints(p), out = note(text), name = (id) => D.HINTS.find((x) => x.id === id).name;
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) { text = `${name(id)} · 3/3\n${D.hintText(id, 3)}`; out.textContent = text; return; } act('hint', { puzzle: id }).then((r) => { if (r?.ok) { text = `${name(id)} · ${r.level}/3\n${D.hintText(id, r.level)}`; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; } }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) { text = `${name(id)} · 3/3\n${D.hintText(id, 3)}`; out.textContent = text; return; } act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${name(id)} · ${r.level}/3\n${D.hintText(id, r.level)}` }); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'gs-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => { text = `${name(id)} · ${i + 1}/3\n${D.hintText(id, i + 1)}`; out.textContent = text; })))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }

@@ -64,13 +64,12 @@ export function createMap(ctx) {
   let screenMode = '';
   let doorsMoving = false;
   let finaleAt = null;
-  let myCard = Array.from({ length: CARD_COLS }, () => []);
+  const cardDraft = (onChange) => ctx.draft('punch-card', Array.from({ length: CARD_COLS }, () => []), onChange); // the card everybody punches
   let pulse = null; // { bed, from } while counting a pulse
   let nextTap = 0;
   let mannyLine = 0, mannyT = 0, mannyNear = false;
   const mannySolid = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.6, 0.54), new THREE.MeshBasicMaterial({ visible: false }));
   mannySolid.position.y = 0.8; mannySolid.raycast = () => {}; m.npcs.manny.add(mannySolid);
-  let pikeLine = 0;
   let guidePage = 0;
   const loops = [];
   const P = () => state?.puzzle;
@@ -462,9 +461,10 @@ export function createMap(ctx) {
       case 'keypunch': return openKeypunch();
       case 'reader': {
         if (p.delivery) return;
-        if (!myCard.some((c) => c.length)) return ctx.toast('The reader wants a punched card. The keypunch is in the nurses\' station.', 5000);
+        const card = cardDraft().v;
+        if (!card.some((c) => c.length)) return ctx.toast('The reader wants a punched card. The keypunch is in the nurses\' station.', 5000);
         play('vs-reader', m.readerLamp, { volume: 0.6 });
-        return act('feed', { card: myCard });
+        return act('feed', { card });
       }
       case 'chart': {
         const pt = PATIENTS[u.bed];
@@ -565,12 +565,13 @@ export function createMap(ctx) {
       const body = h('div');
       const drawIt = () => {
         const p = P();
+        const typed = ctx.draft('round', Object.fromEntries(ROUND_BEDS.flatMap((bed) => ['pulse', 'sys', 'dia'].map((k) => [`${bed}-${k}`, '']))));
         const kids = [h('div', { class: 'screen-text', textContent: !p.card ? TELETYPE.lockout : !p.ward ? TELETYPE.round : TELETYPE.ward })];
         if (p.card && !p.ward) {
           const grid = h('div', { class: 'vs-round' }, h('b', { textContent: 'Bed' }), h('b', { textContent: 'Pulse' }), h('b', { textContent: 'B.P. top' }), h('b', { textContent: 'B.P. bottom' }));
           for (const bed of ROUND_BEDS) {
             if (p.round[bed]) { grid.append(h('span', { textContent: `${bed} · ${PATIENTS[bed].short}` }), h('span', { class: 'ok', textContent: 'RECORDED' }), h('span'), h('span')); continue; }
-            const ins = ['pulse', 'sys', 'dia'].map((k) => h('input', { type: 'number', min: 0, max: 300, placeholder: k === 'pulse' ? '/min' : 'mm', 'data-k': k }));
+            const ins = ['pulse', 'sys', 'dia'].map((k) => typed.bind(h('input', { type: 'number', min: 0, max: 300, placeholder: k === 'pulse' ? '/min' : 'mm', 'data-k': k }), `${bed}-${k}`, { read: (el) => el.value }));
             const go = btn('Enter', () => {
               const [pulse2, sys, dia] = ins.map((i) => Number(i.value || NaN));
               act('round', { bed, pulse: pulse2, sys, dia });
@@ -592,9 +593,12 @@ export function createMap(ctx) {
   // A patient: say hello, take a pulse
   function openPatient(bed) {
     const pt = PATIENTS[bed];
-    const line = bed === 1 ? PIKE_LINES[pikeLine++ % PIKE_LINES.length] : bed === 3 ? LUCY_LINES.hello : BERTIE_LINES.hello;
+    // what the patient says is heard by everyone at the bed
+    const out = h('div', { class: 'paper' }), said = ctx.draft(`says:${bed}`, { n: -1 }, () => tell());
+    const tell = () => { const { n } = said.v; out.textContent = bed === 1 ? PIKE_LINES[Math.max(0, n) % PIKE_LINES.length] : bed === 3 ? [LUCY_LINES.hello, ...(n > 0 ? [LUCY_LINES.key] : [])].join('\n\n') : [BERTIE_LINES.hello, ...(n > 0 ? [BERTIE_LINES.tin] : [])].join('\n\n'); };
+    if (bed === 1) said.set({ n: said.v.n + 1 });
+    tell();
     open(pt.name, (b) => {
-      const out = h('div', { class: 'paper', textContent: line });
       const count = h('div', { style: 'text-align:center;font:600 42px Oswald, sans-serif;margin:10px 0' });
       const heart = h('div', { style: 'text-align:center;font-size:44px;height:52px;transition:transform 0.08s' }, '♥');
       const startBtn = btn('Hold the wrist and count (15 seconds)', () => {
@@ -602,8 +606,8 @@ export function createMap(ctx) {
         startBtn.disabled = true;
       }, 'primary');
       const asks = [];
-      if (bed === 3) asks.push(btn('Ask about the pharmacy key', () => { out.textContent = LUCY_LINES.key; }));
-      if (bed === 4) asks.push(btn('Ask about the robot\'s book', () => { out.textContent = BERTIE_LINES.tin; }));
+      if (bed === 3) asks.push(btn('Ask about the pharmacy key', () => { said.set({ n: 1 }); tell(); }));
+      if (bed === 4) asks.push(btn('Ask about the robot\'s book', () => { said.set({ n: 1 }); tell(); }));
       livePanel = () => {
         if (pulse?.bed === bed) {
           const left = Math.max(0, PULSE_SECONDS - (performance.now() - pulse.from) / 1000);
@@ -713,25 +717,28 @@ export function createMap(ctx) {
   // The keypunch: twelve rows, ten columns, click to punch
   function openKeypunch() {
     play('vs-punch', null, { volume: 0.4 });
+    let drawIt = () => {};
+    const punched = cardDraft(() => drawIt());
     open('The keypunch', (b) => {
       const card = h('div', { class: 'vs-card', style: `grid-template-columns: 34px repeat(${CARD_COLS}, 30px)` });
-      const drawIt = () => {
+      drawIt = () => {
+        const holes = punched.v;
         card.replaceChildren(h('span'), ...Array.from({ length: CARD_COLS }, (_, i) => h('span', { class: 'rowlabel', style: 'text-align:center;padding:0', textContent: String(i + 1) })));
         for (const row of CARD_ROWS) {
           card.append(h('span', { class: 'rowlabel', textContent: row }));
           for (let col = 0; col < CARD_COLS; col++) {
-            const on = myCard[col].includes(row);
+            const on = holes[col].includes(row);
             card.append(h('button', { type: 'button', class: on ? 'on' : '', textContent: row, on: { click: () => {
-              myCard[col] = on ? myCard[col].filter((r) => r !== row) : [...myCard[col], row];
+              const now = punched.v[col];
+              punched.set({ [col]: on ? now.filter((r) => r !== row) : [...now, row] });
               play('vs-punch', null, { volume: 0.5, rate: 0.9 + Math.random() * 0.2 });
-              drawIt();
             } } }));
           }
         }
       };
       drawIt();
-      b.append(h('p', { class: 'note', textContent: 'A blank card: columns 1 to 10 across, rows 12, 11, 0 to 9 down. Click to punch a hole (click again to patch it). Carry it to the card reader by the delivery-room doors (it stays with you).' }),
-        card, h('div', { style: 'margin-top:8px' }, btn('New blank card', () => { myCard = Array.from({ length: CARD_COLS }, () => []); drawIt(); })));
+      b.append(h('p', { class: 'note', textContent: 'A blank card: columns 1 to 10 across, rows 12, 11, 0 to 9 down. Click to punch a hole (click again to patch it). You all punch the same card. Then any of you can feed it to the card reader by the delivery-room doors.' }),
+        card, h('div', { style: 'margin-top:8px' }, btn('New blank card', () => punched.reset())));
     }, { wide: true });
   }
 
@@ -760,13 +767,14 @@ export function createMap(ctx) {
     play('vs-buzz', null, { volume: 0.3 });
     open('Opal\'s tips', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Opal, over the intercom between contractions: "Stuck, honey? Pick one: a nudge, then a clue, then I\'ll just tell you." Everybody hears it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Opal, over the intercom between contractions: "Stuck, honey? Pick one: a nudge, then a clue, then I\'ll just tell you." Everybody hears it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 tips heard` : 'No tips yet' }));
         }));
       };

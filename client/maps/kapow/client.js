@@ -66,7 +66,6 @@ export function createMap(ctx) {
   let bounceAt = 0;
   let toldDamp = false;
   let toldZep = false;
-  let dial = ['A', 'A', 'A', 'A', 'A', 'A'];
   let dialAt = 0;
   const nextSound = {};
   let shownDial = '';
@@ -565,30 +564,34 @@ export function createMap(ctx) {
 
   // The elevator's dial: six letter wheels
   function openDial() {
+    let drawIt = () => {};
+    const word = ctx.draft('dial', ['A', 'A', 'A', 'A', 'A', 'A'], () => drawIt());
+    const turn = (i, by) => { dialAt = i; word.set({ [i]: String.fromCharCode(((word.v[i].charCodeAt(0) - 65 + by + 26) % 26) + 65) }); };
+    const enter = () => act('password', { word: word.v.join('') }).then((r) => { if (r?.ok) ctx.closePanel(); else if (r?.reason === 'wrong-word') { dialAt = 0; word.reset(); } });
     play('kp-lever', DIAL, { volume: 0.3, rate: 1.5 });
     open('The elevator\'s password', (b) => {
       const wheels = h('div', { class: 'kp-dial' });
-      const drawIt = () => {
-        wheels.replaceChildren(...dial.map((ch, i) => h('div', { class: `kp-wheel${i === dialAt ? ' on' : ''}` },
-          btn('▲', () => { dial[i] = String.fromCharCode(((ch.charCodeAt(0) - 64) % 26) + 65); dialAt = i; drawIt(); }),
+      drawIt = () => {
+        wheels.replaceChildren(...word.v.map((ch, i) => h('div', { class: `kp-wheel${i === dialAt ? ' on' : ''}` },
+          btn('▲', () => { turn(i, 1); drawIt(); }),
           h('div', { class: 'kp-letter', textContent: ch, on: { click: () => { dialAt = i; drawIt(); } } }),
-          btn('▼', () => { dial[i] = String.fromCharCode(((ch.charCodeAt(0) - 66 + 26) % 26) + 65); dialAt = i; drawIt(); }))));
+          btn('▼', () => { turn(i, -1); drawIt(); }))));
       };
       drawIt();
       b.append(
         h('div', { class: 'paper', textContent: 'Six letter wheels under a sign: PASSWORD, PLEASE. Click the arrows, or just type.' }),
         wheels,
-        h('div', { style: 'display:flex;justify-content:center;margin-top:10px' }, btn('Enter', () => act('password', { word: dial.join('') }).then((r) => { if (r?.ok) ctx.closePanel(); else if (r?.reason === 'wrong-word') { dial = ['A', 'A', 'A', 'A', 'A', 'A']; dialAt = 0; drawIt(); } }), 'primary')),
+        h('div', { style: 'display:flex;justify-content:center;margin-top:10px' }, btn('Enter', enter, 'primary')),
       );
-      panelRefresh = drawIt;
+      panelRefresh = () => { if (P().elevator) ctx.closePanel(); else drawIt(); };
     }, {
       onKey: (e) => {
-        if (/^Key[A-Z]$/.test(e.code)) { dial[dialAt] = e.code.slice(3); dialAt = Math.min(5, dialAt + 1); panelRefresh?.(); return true; }
+        if (/^Key[A-Z]$/.test(e.code)) { word.set({ [dialAt]: e.code.slice(3) }); dialAt = Math.min(5, dialAt + 1); panelRefresh?.(); return true; }
         if (e.code === 'Backspace') { dialAt = Math.max(0, dialAt - 1); panelRefresh?.(); return true; }
         if (e.code === 'ArrowLeft') { dialAt = Math.max(0, dialAt - 1); panelRefresh?.(); return true; }
         if (e.code === 'ArrowRight') { dialAt = Math.min(5, dialAt + 1); panelRefresh?.(); return true; }
-        if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { const c = dial[dialAt].charCodeAt(0) - 65; dial[dialAt] = String.fromCharCode(((c + (e.code === 'ArrowUp' ? 1 : 25)) % 26) + 65); panelRefresh?.(); return true; }
-        if (e.code === 'Enter') { act('password', { word: dial.join('') }).then((r) => { if (r?.ok) ctx.closePanel(); }); return true; }
+        if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { turn(dialAt, e.code === 'ArrowUp' ? 1 : -1); return true; }
+        if (e.code === 'Enter') { enter(); return true; }
         return false;
       },
     });
@@ -634,13 +637,14 @@ export function createMap(ctx) {
     play('kp-page', null, { volume: 0.3 });
     open('Letty\'s tips', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Letty, leaning on her counter: "Stuck, sugar? Pick one: a nudge, then a clue, then I\'ll just tell you." Everybody hears it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Letty, leaning on her counter: "Stuck, sugar? Pick one: a nudge, then a clue, then I\'ll just tell you." Everybody hears it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 tips heard` : 'No tips yet' }));
         }));
       };

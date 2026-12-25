@@ -549,23 +549,25 @@ export function createMap(ctx) {
   function readLines(title, lines) { open(title, (b) => b.append(h('div', { class: 'paper', textContent: lines.join('\n\n') }))); }
 
   // A number to write on a tag: the door widths and the stair's risers
-  function numberPanel(title, intro, placeholder, send) {
+  function numberPanel(title, intro, placeholder, send, done) {
     open(title, (b) => {
       const input = h('input', { type: 'text', inputMode: 'numeric', maxLength: 6, placeholder, autocomplete: 'off', spellcheck: false, style: 'text-align:center;letter-spacing:6px;font-size:26px' });
+      ctx.draft(`number:${title}`, { text: '' }).bind(input, 'text');
       const go = () => send(input.value).then((r) => { if (r.ok) ctx.closePanel(); else input.select(); });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       b.append(h('div', { class: 'paper', textContent: intro }), input, h('button', { type: 'button', class: 'primary', textContent: 'Ink it in', on: { click: go } }));
       setTimeout(() => input.focus(), 30);
+      panelRefresh = () => { if (done()) ctx.closePanel(); };
     });
   }
   function openDoorTag(door) {
     const name = door === 'a' ? 'Door A · Studio to Hall' : 'Door B · Workshop to Hall';
     play('bp-pencil', null, { volume: 0.3 });
-    numberPanel(name, `A dashed door with a tag: DOOR ${door.toUpperCase()} · WIDTH ______ mm.\nWrite its full-size width in millimeters and it will be inked in.`, 'mm', (v) => act('door', { door, mm: v }));
+    numberPanel(name, `A dashed door with a tag: DOOR ${door.toUpperCase()} · WIDTH ______ mm.\nWrite its full-size width in millimeters and it will be inked in.`, 'mm', (v) => act('door', { door, mm: v }), () => P().doors[door]);
   }
   function openStairTag() {
     play('bp-pencil', null, { volume: 0.3 });
-    numberPanel('The stair', 'A dashed stair up to the gallery with a tag: STAIR · RISERS ____.\nHow many risers does it take to climb to the gallery?', 'risers', (v) => act('stair', { risers: v }));
+    numberPanel('The stair', 'A dashed stair up to the gallery with a tag: STAIR · RISERS ____.\nHow many risers does it take to climb to the gallery?', 'risers', (v) => act('stair', { risers: v }), () => P().stair);
   }
 
   // The plan and the model, with whatever you can measure them with
@@ -576,21 +578,25 @@ export function createMap(ctx) {
     play('bp-paper', null, { volume: 0.4 });
     open(plan ? 'The plan · Sheet 03' : 'The 1:20 model', (b) => {
       b.append(canvas(1100, 760, (g, w, hh) => drawPlan(g, w, hh, { model: !plan })));
+      // what whoever holds the tool reads off, for everyone looking on
+      const read = ctx.draft(`measure:${which}`, { text: '' }, () => say());
+      const out = h('div', { class: 'screen-text' });
+      const say = () => { out.textContent = read.v.text || (plan ? 'SCALE RULE · on the 1:50 side. Pick something to measure.' : 'CALIPERS · Pick something to measure on the 1:20 model.'); out.hidden = held !== tool && !read.v.text; };
+      say();
       if (held !== tool) {
         const why = held === (plan ? 'calipers' : 'scale-rule')
           ? (plan ? 'Calipers are for solid things, and this is a flat drawing.' : 'A scale rule is for lines on paper, and the model is solid.')
           : (plan ? 'To measure lines on paper you need a scale rule. Wren\'s is engraved STUDIO.' : 'To measure a solid model you need calipers. Wren\'s are engraved WORKSHOP.');
-        b.append(h('p', { class: 'note', textContent: why }));
+        b.append(h('p', { class: 'note', textContent: why }), out);
         return;
       }
-      const out = h('div', { class: 'screen-text', textContent: plan ? 'SCALE RULE · on the 1:50 side. Pick something to measure.' : 'CALIPERS · Pick something to measure on the 1:20 model.' });
       const list = h('div', { class: 'list' }, FEATURES.map((f) => h('button', { type: 'button', on: { click: () => {
         play('bp-pencil', null, { volume: 0.3, rate: 1.3 });
         const shown = plan ? f.plan : f.model;
         const reading = plan ? f.mm / PLAN_SCALE : f.mm / MODEL_SCALE;
-        out.textContent = shown
+        read.set({ text: shown
           ? `${f.name}\n${plan ? 'The scale rule' : 'The calipers'} read ${reading} mm on the ${plan ? 'plan (1:50)' : 'model (1:20)'}.`
-          : `${f.name}\nYou can't measure it here: ${plan ? f.planNote : f.modelNote}.`;
+          : `${f.name}\nYou can't measure it here: ${plan ? f.planNote : f.modelNote}.` });
       } } }, f.name)));
       b.append(out, list);
     }, { wide: true });
@@ -605,32 +611,34 @@ export function createMap(ctx) {
       if (p.approved) { b.append(h('p', { textContent: 'APPROVED. Now the front door.' })); return; }
       if (!p.lit) { b.append(h('p', { class: 'note', textContent: 'The DATE box is blank. Wren never wrote the date on this sheet; you\'ll have to find it somewhere in the house.' })); return; }
       const input = h('input', { type: 'text', inputMode: 'numeric', maxLength: 10, placeholder: 'DD MM YY', autocomplete: 'off', spellcheck: false, style: 'text-align:center;letter-spacing:6px;font-size:26px' });
-      const go = () => act('title', { date: input.value }).then((r) => { if (r.ok) { c.redraw(); setTimeout(() => ctx.closePanel(), 900); } else input.select(); });
+      ctx.draft('title-date', { text: '' }).bind(input, 'text');
+      const go = () => act('title', { date: input.value }).then((r) => { if (!r.ok) input.select(); });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       b.append(h('p', { textContent: 'The date the house was first drawn, six digits:' }), input, h('button', { type: 'button', class: 'primary', textContent: 'Date and approve', on: { click: go } }));
+      panelRefresh = () => { if (P().approved) { c.redraw(); setTimeout(() => { if (c.isConnected) ctx.closePanel(); }, 900); } };
       setTimeout(() => input.focus(), 30);
     }, { wide: true });
   }
 
   function openGears() {
-    let sel = [...P().gears];
+    let draw = () => {};
+    const pegs = ctx.draft('gears', () => P().gears.map((d) => d ?? 0), () => draw()); // 0: nothing on it
     play('bp-gear', m.gearBoard, { volume: 0.3 });
     open('The gear wall', (b) => {
       b.append(h('p', { textContent: 'Four empty pegs, P1 to P4, and a rack of six brass gears, each stamped with its diameter (Ø). Fit one on each peg and turn the crank.' }));
       if (!overlaid(P())) b.append(h('p', { class: 'note', textContent: 'The crank is only a dashed outline. Nobody has drawn this gear train yet, so it won\'t turn.' }));
       const rows = h('div');
-      const draw = () => rows.replaceChildren(...PEGS.map((_, i) => h('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0' },
+      draw = () => { const sel = pegs.v; rows.replaceChildren(...PEGS.map((_, i) => h('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0' },
         h('b', { textContent: `P${i + 1}`, style: 'min-width:34px' }),
         GEAR_RACK.map((d) => {
           const used = sel.indexOf(d);
           return h('button', { type: 'button', class: sel[i] === d ? 'primary' : '', disabled: used >= 0 && used !== i, style: 'min-width:64px;padding:8px 6px;margin:0', on: { click: () => {
-            sel[i] = sel[i] === d ? null : d;
+            pegs.set({ [i]: pegs.v[i] === d ? 0 : d });
             play('bp-gear', null, { volume: 0.25, rate: 1.2 + d / 100 });
-            draw();
           } } }, `Ø${d}`);
-        }))));
+        })))); };
       draw();
-      b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Turn the crank', on: { click: () => act('gears', { set: sel }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
+      b.append(rows, h('button', { type: 'button', class: 'primary', textContent: 'Turn the crank', on: { click: () => act('gears', { set: pegs.v.map((d) => d || null) }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
         h('p', { class: 'note', textContent: 'Click a size to fit it on a peg; click it again to take it off.' }));
       panelRefresh = () => { if (P().clockwork) ctx.closePanel(); };
     }, { wide: true });
@@ -673,14 +681,15 @@ export function createMap(ctx) {
     play('bp-hint', null, { volume: 0.4 });
     open('Ask the margin', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'A pencil pot. Pick what you\'re stuck on and the margin answers in Wren\'s hand: a nudge, then a clue, then the answer. Everyone sees it.\n(Hints are free. The end card counts them.)' });
+      const said = ctx.draft('hints', { text: 'A pencil pot. Pick what you\'re stuck on and the margin answers in Wren\'s hand: a nudge, then a clue, then the answer. Everyone sees it.\n(Hints are free. The end card counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };

@@ -72,11 +72,7 @@ export function createMap(ctx) {
   let needle = 90;
   let lastMorse = -1;
   let checkResult = null;
-  let chartLines = {};
   let chartMode = 'plot';
-  let plot = [];
-  let wheels = ['0', '0', '0'];
-  let adfInput = '', vhfInput = '';
   const loops = {};
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
@@ -668,7 +664,8 @@ export function createMap(ctx) {
       const c = h('canvas', { width: 360, height: 360, style: 'width:min(300px,60vw);height:auto;display:block;margin:6px auto' });
       const g = c.getContext('2d');
       const win = h('span', { class: 're-win' });
-      const input = h('input', { type: 'text', placeholder: 'kHz', value: adfInput, maxLength: 3, on: { input: (e) => { adfInput = e.target.value; }, keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); set(Number(adfInput)); } } } });
+      const input = h('input', { type: 'text', placeholder: 'kHz', maxLength: 3, on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); set(Number(input.value)); } } } });
+      ctx.draft('adf', { khz: '' }).bind(input, 'khz');
       const set = (khz) => { if (Number.isFinite(khz)) act('adf', { khz }); };
       const drawIt = () => {
         const p = P();
@@ -676,7 +673,7 @@ export function createMap(ctx) {
       };
       const step = (d) => btn(`${d > 0 ? '+' : ''}${d}`, () => set(P().adf + d));
       body.append(
-        h('div', { class: 're-row' }, h('span', { class: 're-label', textContent: 'ADF kHz' }), win, step(-10), step(-1), step(1), step(10), input, btn('Tune', () => set(Number(adfInput)), 'primary')),
+        h('div', { class: 're-row' }, h('span', { class: 're-label', textContent: 'ADF kHz' }), win, step(-10), step(-1), step(1), step(10), input, btn('Tune', () => set(Number(input.value)), 'primary')),
         c,
         h('div', { class: 're-label', textContent: `Tunes ${ADF_MIN} to ${ADF_MAX} kHz. When a beacon comes in, its call letters play in Morse (and blink the IDENT lamp), and the needle points at it.` }),
       );
@@ -698,7 +695,8 @@ export function createMap(ctx) {
       const body = h('div', { class: 're-panel' });
       const win = h('span', { class: 're-win' });
       const heard = h('div', { class: 're-eicas', style: 'color:#cfe6ff' });
-      const input = h('input', { type: 'text', placeholder: 'MHz', value: vhfInput, maxLength: 7, on: { input: (e) => { vhfInput = e.target.value; }, keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); set(Number(vhfInput)); } } } });
+      const input = h('input', { type: 'text', placeholder: 'MHz', maxLength: 7, on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); set(Number(input.value)); } } } });
+      ctx.draft('vhf', { mhz: '' }).bind(input, 'mhz');
       const set = (mhz) => { if (Number.isFinite(mhz)) act('vhf', { mhz }); };
       const drawIt = () => {
         const p = P();
@@ -706,7 +704,7 @@ export function createMap(ctx) {
         heard.textContent = Math.abs(p.vhf - APPROACH.atis) < 0.01 ? `A flat, automatic voice, crackly and far away:\n\n"${ATIS}"` : `You hear: ${VHF_OTHER[Math.floor(p.vhf * 40) % VHF_OTHER.length]}`;
       };
       const step = (d, l) => btn(l, () => set(+(P().vhf + d).toFixed(3)));
-      body.append(h('div', { class: 're-row' }, h('span', { class: 're-label', textContent: 'VHF MHz' }), win, step(-1, '-1'), step(-0.025, '-.025'), step(0.025, '+.025'), step(1, '+1'), input, btn('Tune', () => set(Number(vhfInput)), 'primary')), heard);
+      body.append(h('div', { class: 're-row' }, h('span', { class: 're-label', textContent: 'VHF MHz' }), win, step(-1, '-1'), step(-0.025, '-.025'), step(0.025, '+.025'), step(1, '+1'), input, btn('Tune', () => set(Number(input.value)), 'primary')), heard);
       b.append(body);
       drawIt(); panelRefresh = drawIt;
     });
@@ -717,16 +715,18 @@ export function createMap(ctx) {
     open('Autopilot panel · flaps · autobrake', (b) => {
       const body = h('div', { class: 're-panel' });
       const inputs = {};
+      const typed = ctx.draft('mcp', { nav: '', crs: '', hdg: '', alt: '', baro: '' });
+      const enter = (k) => { act('mcp', { field: k, value: Number(typed.v[k]) }); typed.set({ [k]: '' }); inputs[k].value = ''; };
       const drawIt = () => {
         const p = P();
         const on = powered(p, 'apB');
         const field = (k, label, steps) => {
-          const inp = inputs[k] ?? (inputs[k] = h('input', { type: 'text', maxLength: 6, placeholder: label, on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); act('mcp', { field: k, value: Number(e.target.value) }); e.target.value = ''; } } } }));
+          const inp = inputs[k] ?? (inputs[k] = typed.bind(h('input', { type: 'text', maxLength: 6, placeholder: label, on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); enter(k); } } } }), k));
           return h('div', { class: 're-row' },
             h('span', { class: 're-label', textContent: label }),
             h('span', { class: 're-win', textContent: on ? (k === 'nav' ? p.mcp.nav.toFixed(2) : k === 'crs' || k === 'hdg' ? String(p.mcp[k]).padStart(3, '0') : String(p.mcp[k])) : '---' }),
             ...steps.map((d) => btn(`${d > 0 ? '+' : ''}${d}`, () => act('mcp', { field: k, value: +(p.mcp[k] + d).toFixed(2) }))),
-            inp, btn('Set', () => { act('mcp', { field: k, value: Number(inp.value) }); inp.value = ''; }));
+            inp, btn('Set', () => enter(k)));
         };
         fill(body,
           on ? null : h('div', { class: 're-eicas', textContent: 'MCP DARK · AUTOPILOT B: NO POWER' }),
@@ -748,40 +748,44 @@ export function createMap(ctx) {
   // Winnie's chart: bearing lines, the plotter, mark our square
   function openChart() {
     play('re-paper', null, { volume: 0.5 });
-    plot = [];
+    let paint = () => {};
+    const marks = ctx.draft('chart', { FAR: null, GNB: null, CRV: null, plot: [] }, () => paint()); // the pencil lines, and the plotter's two points
+    const degrees = ctx.draft('chart-degrees', { FAR: '', GNB: '', CRV: '' });
     open('Winnie\'s chart', (b) => {
       const W = 600;
       const c = h('canvas', { width: W, height: W });
       const g = c.getContext('2d');
       let hover = null;
       const read = h('div', { class: 're-eicas', style: 'color:#18202c;background:#fbf3df' });
-      const paint = () => drawChart(g, W, W, { lines: chartLines, mark: P().fix ? FIX : null, plot, hover: chartMode === 'mark' ? hover : null });
+      paint = () => {
+        const { plot, ...lines } = marks.v;
+        drawChart(g, W, W, { lines: Object.fromEntries(Object.entries(lines).filter(([, d]) => Number.isFinite(d))), mark: P().fix ? FIX : null, plot, hover: chartMode === 'mark' ? hover : null });
+        if (chartMode === 'mark') { read.textContent = 'Click the square where we are.'; return; }
+        if (plot.length < 2) { read.textContent = plot.length ? 'PLOTTER: click a second point.' : ''; return; }
+        const nm = Math.round(Math.hypot(plot[1][0] - plot[0][0], plot[1][1] - plot[0][1]) * 60);
+        read.textContent = `PLOTTER: from ${square(plot[0])} to ${square(plot[1])}\nBEARING ${String(bearing(plot[0], plot[1])).padStart(3, '0')}° · ${nm} NM (about ${Math.round(nm / 8)} min)`;
+      };
       const at = (e) => { const r = c.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 10, ((e.clientY - r.top) / r.height) * 10]; };
       c.addEventListener('mousemove', (e) => { hover = at(e); if (chartMode === 'mark') paint(); });
       c.addEventListener('click', (e) => {
         const pt = at(e);
         if (chartMode === 'mark') { act('fix', { square: square(pt) }).then(() => paint()); return; }
-        plot = plot.length >= 2 ? [pt] : [...plot, pt];
-        if (plot.length === 2) {
-          const d = bearing(plot[0], plot[1]);
-          const nm = Math.round(Math.hypot(plot[1][0] - plot[0][0], plot[1][1] - plot[0][1]) * 60);
-          read.textContent = `PLOTTER: from ${square(plot[0])} to ${square(plot[1])}\nBEARING ${String(d).padStart(3, '0')}° · ${nm} NM (about ${Math.round(nm / 8)} min)`;
-        } else read.textContent = 'PLOTTER: click a second point.';
-        paint();
+        const { plot } = marks.v;
+        marks.set({ plot: plot.length >= 2 ? [pt] : [...plot, pt] });
       });
       const lineRow = (id) => {
-        const inp = h('input', { type: 'text', maxLength: 3, placeholder: 'deg', value: chartLines[id] ?? '' });
-        const go = () => { const d = Number(inp.value); if (inp.value === '') delete chartLines[id]; else if (Number.isFinite(d)) chartLines[id] = ((Math.round(d) % 360) + 360) % 360; paint(); };
+        const inp = degrees.bind(h('input', { type: 'text', maxLength: 3, placeholder: 'deg' }), id);
+        const go = () => { const d = Number(inp.value); if (inp.value === '') marks.set({ [id]: null }); else if (Number.isFinite(d)) marks.set({ [id]: ((Math.round(d) % 360) + 360) % 360 }); };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
         return h('div', { class: 're-row' }, h('span', { class: 're-label', textContent: `${id} ${BEACONS[id].name}` }), inp, btn('Draw', go));
       };
       const modeBtns = h('div', { class: 're-row' });
       const drawModes = () => modeBtns.replaceChildren(
         btn('Plotter', () => { chartMode = 'plot'; drawModes(); paint(); }, chartMode === 'plot' ? 'primary' : ''),
-        btn('Mark our square', () => { chartMode = 'mark'; drawModes(); paint(); read.textContent = 'Click the square where we are.'; }, chartMode === 'mark' ? 'primary' : ''));
+        btn('Mark our square', () => { chartMode = 'mark'; drawModes(); paint(); }, chartMode === 'mark' ? 'primary' : ''));
       drawModes();
       b.append(h('div', { class: 're-chart' }, c, h('div', { class: 're-side' },
-        h('div', { class: 'paper', textContent: 'Draw each beacon\'s bearing line (from the radio compass\'s needle) through it. Your lines are your own pencil marks.' }),
+        h('div', { class: 'paper', textContent: 'Draw each beacon\'s bearing line (from the radio compass\'s needle) through it. Everybody at the table draws on the same chart.' }),
         lineRow('FAR'), lineRow('GNB'), lineRow('CRV'),
         modeBtns, read,
         h('div', { class: 're-row' }, btn('Morse card', openMorse), btn('Winnie\'s notes', () => readPage(GUIDE_BEARINGS.title, GUIDE_BEARINGS.lines)), P().items.chartcase === 'table' && !carrying() ? btn('Take the chart case', () => act('take', { item: 'chartcase' }).then((r) => { if (r?.ok) ctx.closePanel(); })) : null))));
@@ -805,17 +809,19 @@ export function createMap(ctx) {
   }
   function openFlightBag() {
     play('re-click', null, { volume: 0.4 });
+    let drawIt = () => {};
+    const wheels = ctx.draft('flight-bag', ['0', '0', '0'], () => drawIt());
     open('The captain\'s flight bag', (b) => {
       const row = h('div', { class: 're-row', style: 'justify-content:center' });
-      const drawIt = () => row.replaceChildren(...wheels.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
-        btn('▲', () => { wheels[i] = String((Number(d) + 1) % 10); drawIt(); }),
+      drawIt = () => row.replaceChildren(...wheels.v.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
+        btn('▲', () => wheels.set({ [i]: String((Number(d) + 1) % 10) })),
         h('span', { class: 're-win', textContent: d, style: 'min-width:54px' }),
-        btn('▼', () => { wheels[i] = String((Number(d) + 9) % 10); drawIt(); }))));
+        btn('▼', () => wheels.set({ [i]: String((Number(d) + 9) % 10) })))));
       drawIt();
       b.append(h('div', { class: 'paper', textContent: 'A black flight bag, monogrammed A.O. Three brass number wheels. A luggage tag: "IF FOUND, RETURN TO CAPT. OKAFOR. CONTENTS: CHARTS, SNACKS."' }), row,
-        h('div', { class: 're-row', style: 'justify-content:center' }, btn('Try it', () => act('bagcode', { code: wheels.join('') }), 'primary')));
+        h('div', { class: 're-row', style: 'justify-content:center' }, btn('Try it', () => act('bagcode', { code: wheels.v.join('') }), 'primary')));
       panelRefresh = drawIt;
-    }, { onKey: (e) => { if (/^Digit[0-9]$/.test(e.code)) { wheels = [...wheels.slice(1), e.code.slice(5)]; panelRefresh?.(); return true; } if (e.code === 'Enter') { act('bagcode', { code: wheels.join('') }); return true; } return false; } });
+    }, { onKey: (e) => { if (/^Digit[0-9]$/.test(e.code)) { wheels.set([...wheels.v.slice(1), e.code.slice(5)]); return true; } if (e.code === 'Enter') { act('bagcode', { code: wheels.v.join('') }); return true; } return false; } });
   }
 
   // The view out of a window: the storm, the wing, the lightning
@@ -858,13 +864,14 @@ export function createMap(ctx) {
     play('re-chime', null, { volume: 0.3, rate: 1.4 });
     open('Interphone · Mags', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Ding-ding. Mags picks up: "Galley. Talk to me. I can nudge you, give you a clue, or just tell you." Everybody hears it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Ding-ding. Mags picks up: "Galley. Talk to me. I can nudge you, give you a clue, or just tell you." Everybody hears it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 tips heard` : 'No tips yet' }));
         }));
       };

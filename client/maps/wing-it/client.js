@@ -333,24 +333,29 @@ export function createMap(ctx) {
   // ---------- Panels ----------
   const answer = (out) => (r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Let them settle first: ${r.left} s.` : REASONS[r.reason] ?? ''; };
   const openNote = (k) => ui.open(D.NOTES[k].title, (b) => b.append(paper(D.NOTES[k].text)), { wide: true });
+  let heard = () => {}; // the open carrier's notes run along
   function openCarrier(i) {
     let out = null, cv = null, from = null, raf = 0; const songOf = () => D.SONGS[P().game.songs[i]], strip = (at) => X.drawSong(cv.getContext('2d'), cv.width, cv.height, { notes: songOf().notes, at });
     const go = () => { if (!cv?.isConnected) { from = null; return; } const el = (performance.now() - from) / 1000; if (el > D.songLength(songOf()) + 0.2) { from = null; strip(null); return; } strip(el); raf = requestAnimationFrame(go); };
-    const listen = () => { cancelAnimationFrame(raf); play(`song${P().game.songs[i]}`, D.carrierAt(i), { volume: 1 }); sing = { c: i, from: t, len: D.songLength(songOf()) }; from = performance.now(); go(); };
+    const listen = () => ctx.show('song', { i });
+    heard = (c) => { if (c !== i) return; cancelAnimationFrame(raf); from = performance.now(); go(); };
     ui.open(`Carrier ${i + 1}`, (b, p) => {
       const old = out?.textContent; out = small(old || (p.done.songs ? `It's the ${songOf().name.toLowerCase()}: "${songOf().words}"` : 'High notes sit high, long ones are long, loud ones are dark. The words to every song are in the field guide (B).')); cv = canvas(1000, 360, () => {}, 30); strip(null);
       b.append(cv, h('div', { class: 'wi-row' }, btn('▶ Listen', listen, 'primary'), btn('◀ Carrier ' + (i || D.CARRIERS), () => openCarrier((i + D.CARRIERS - 1) % D.CARRIERS)), btn(`Carrier ${((i + 1) % D.CARRIERS) + 1} ▶`, () => openCarrier((i + 1) % D.CARRIERS))));
       if (!p.done.songs) b.append(h('div', { class: 'wi-names' }, ...D.SONGS.map((s, k) => { const c = p.tags.indexOf(k), el = btn(s.name, () => act('tag', { carrier: i, song: c === i ? null : k }).then(answer(out)), c === i ? 'on' : c >= 0 ? 'used' : ''); el.append(h('small', { textContent: c === i ? 'this one' : c >= 0 ? `on carrier ${c + 1}` : 'not hung' })); return el; })), h('div', { class: 'wi-row' }, btn('Roll call! (all five names)', () => act('roll-call').then(answer(out)), p.tags.includes(null) ? '' : 'primary', { disabled: p.tags.includes(null) })));
       b.append(out);
-    }, { wide: true, watch: (p) => [p.tags, p.done.songs], onClose: () => cancelAnimationFrame(raf) });
+    }, { wide: true, watch: (p) => [p.tags, p.done.songs], onClose: () => { cancelAnimationFrame(raf); heard = () => {}; } });
   }
   let drawer = 0;
   function openDrawers() {
-    let out = null;
+    let out = null, marks = () => {};
+    const looking = ctx.hand('drawers', () => marks()); // whoever's at the same drawers sees which one you're at
     ui.open('Loose feathers', (b, p) => {
       const old = out?.textContent; out = small(old || 'Length in inches, bands from the quill end (every quarter inch is marked), narrow edge left or right. Somebody at the chart can tell you what\'s missing.'); const taken = !drawerFull(p, drawer);
-      b.append(h('div', { class: 'wi-drawers' }, ...p.game.wing.drawers.map((_, k) => btn(`${k + 1}`, () => { drawer = k; openDrawers(); }, k === drawer ? 'on' : drawerFull(p, k) ? '' : 'used'))), h('div', { class: 'wi-row' }, btn(taken ? 'This one is out' : `Take the feather from drawer ${drawer + 1}`, () => act('take-feather', { drawer }).then((r) => { if (r?.ok) ctx.closePanel(); else answer(out)(r); }), 'primary', { disabled: taken })), canvas(430, 940, (c, w, ht) => X.drawDrawer(c, w, ht, { f: p.game.wing.drawers[drawer], taken }), 50), out);
+      const row = h('div', { class: 'wi-drawers' }, ...p.game.wing.drawers.map((_, k) => btn(`${k + 1}`, () => { drawer = k; openDrawers(); }, k === drawer ? 'on' : drawerFull(p, k) ? '' : 'used'))); marks = () => [...row.children].forEach((el, k) => looking.mark(el, k)); marks();
+      b.append(row, h('div', { class: 'wi-row' }, btn(taken ? 'This one is out' : `Take the feather from drawer ${drawer + 1}`, () => act('take-feather', { drawer }).then((r) => { if (r?.ok) ctx.closePanel(); else answer(out)(r); }), 'primary', { disabled: taken })), canvas(430, 940, (c, w, ht) => X.drawDrawer(c, w, ht, { f: p.game.wing.drawers[drawer], taken }), 50), out);
     }, { watch: (p) => p.game.wing.drawers.map((_, k) => drawerFull(p, k)), shut: (p) => p.done.wing, onKey: (e) => { if (e.code !== 'ArrowRight' && e.code !== 'ArrowLeft') return false; drawer = (drawer + (e.code === 'ArrowRight' ? 1 : 11)) % 12; openDrawers(); return true; } });
+    looking.set(drawer);
   }
   function openChart() {
     let out = null;
@@ -368,9 +373,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'The Professor has listened to June explain everything in this barn for twenty years. He\'ll repeat a little of it, then a lot of it, then the answer. Ask three times.'; play('talk', m.professor, { volume: 0.7 });
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     ui.open('The Professor', (b, p) => {
       const ids = availableHints(p), out = h('div', { class: 'screen-text', textContent: text }), name = (id) => D.HINTS.find((x) => x.id === id).name, show = (id, n) => { text = `${name(id)} · ${n}/3\n"${D.hintText(P(), id, n)}"`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { volume: 0.4 }); show(id, r.level); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { volume: 0.4 }); said.set({ text: `${name(id)} · ${r.level}/3\n"${D.hintText(P(), id, r.level)}"` }); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'wi-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => show(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }
@@ -399,6 +406,7 @@ export function createMap(ctx) {
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put back · F whistle for the hawk · B field guide · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {},
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },
+    show(name, { i }) { if (name !== 'song' || !P() || !D.carrierAt(i)) return; play(`song${P().game.songs[i]}`, D.carrierAt(i), { volume: 1 }); sing = { c: i, from: t, len: D.songLength(D.SONGS[P().game.songs[i]]) }; heard(i); },
     update,
     key(e) {
       const p = P();

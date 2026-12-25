@@ -163,6 +163,7 @@ import { preferredCharacter, preferredAccessory } from './character-picker.js';
 import { EMOTES, emoteById, emoteByKey } from './emotes-data.js';
 import { createEmoteBubble } from './emote-bubble.js';
 import './game-audio.js';
+import { audio } from './audio.js';
 import { isCrouching, teleport, shift, launch, velocity, grounded, poseOther } from './movement-browser.js';
 import { view, createThirdPerson } from './third-person.js';
 import { createHeldViews } from './held-view.js';
@@ -170,6 +171,7 @@ import { createFlashlights } from './flashlights.js';
 import './voice.js';
 import { setupOnline } from './online-ui.js';
 import { watchHud } from './hud-layout.js';
+import { createDrafts } from './shared-drafts.js';
 
 watchHud();
 
@@ -211,7 +213,7 @@ function setMode(next) {
   $('panel').hidden = next !== 'panel';
   $('end-card').hidden = next !== 'end';
   $('new-map').hidden = next !== 'new-map';
-  if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = null; close?.(); }
+  if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = panelLook = panelTried = null; emptyHands(); close?.(); }
   $('chat').classList.toggle('open', next === 'chat');
   $('chat-input').hidden = next !== 'chat';
   if (next === 'chat') $('chat-input').focus();
@@ -562,6 +564,13 @@ function onMessage(msg) {
       return;
     }
     case 'state': return applyState(msg.state);
+    case 'draft': return drafts.receive(msg, session?.selfId);
+    case 'show': {
+      const { name, data } = msg;
+      if (name !== 'sound') return map?.show?.(String(name), data ?? {});
+      if (Array.isArray(data?.position)) audio.play(String(data.name), { position: data.position, volume: Math.min(1, data.volume) || 0, rate: data.rate, delay: data.delay });
+      return;
+    }
     case 'chat':
       emit('chat', msg);
       return addChat(msg);
@@ -582,7 +591,7 @@ function onMessage(msg) {
   }
 }
 
-async function enterGame({ you, state, characterFallback }) {
+async function enterGame({ you, state, characterFallback, drafts: waitingDrafts }) {
   recent.length = 0;
   inbox = [];
   setStatus('Loading the room…');
@@ -613,6 +622,8 @@ async function enterGame({ you, state, characterFallback }) {
   camera.position.fromArray(you.position);
   controls.yaw = you.rotationY ?? 0;
   controls.pitch = 0;
+  drafts.load(waitingDrafts);
+  hands.clear();
   endShown = Boolean(state.escapedAt); // joining after the escape: no card
   state.players.forEach(addOther);
   applyState(state);
@@ -652,6 +663,8 @@ async function restartGame({ state }) {
   if (session !== current) return; // left while loading
   const waiting = inbox;
   inbox = null;
+  drafts.load();
+  hands.clear();
   const you = state.players.find((p) => p.id === session.selfId);
   if (you) { camera.position.fromArray(you.position); controls.yaw = you.rotationY ?? 0; }
   controls.pitch = 0;
@@ -788,6 +801,7 @@ function applyState(state) {
   roomState = state;
   if (Number.isFinite(state.now)) hostOffset = state.now - Date.now();
   try { map?.apply(state, prev); } catch (err) { console.error('map.apply failed', err); } // a map bug must not freeze the game
+  panelLook?.();
   emit('state', { state, prev });
 
   // Characters and accessories can change mid-game: swap the other players' models to match
@@ -862,8 +876,16 @@ let letGos = 0;
 function letGo() { letGos++; map?.release?.(); }
 function tryInteract() {
   const target = currentTarget();
-  if (target) map.interact(target);
+  if (!target) return;
+  // What only makes a sound where it is (a locked door, an old radio) is heard by the others, too.
+  // Whatever goes to the host already is: the map plays that for everybody.
+  const heard = [];
+  toldOthers = false;
+  audio.overheard = (sound) => { if (sound.position) heard.push(sound); };
+  try { map.interact(target); } finally { audio.overheard = null; }
+  if (!toldOthers) for (const sound of heard.slice(0, 4)) session?.send({ t: 'show', name: 'sound', data: sound, game: roomState?.game });
 }
+let toldOthers = false;
 
 // Everyone's flashlights: yours from the camera, the others' from where they stand and look.
 // The map colors each one (a filter on the flashlight) with flashlightColor(state, id) -> { color, filter }
@@ -883,17 +905,56 @@ function updateFlashlights() {
   flashlights.update(performance.now() / 1000, { id: selfId, on: flashlightOn, origin: eyeAt.clone(), dir: lookAt.clone(), ...tint(selfId) }, list);
 }
 
+// What's dialed or typed but not tried yet, shared with everyone (shared-drafts.js)
+const drafts = createDrafts({ send: (msg) => session?.send({ t: 'draft', ...msg, game: roomState?.game }), changed: (key) => { panelLook?.(); map?.drafted?.(key); } });
+
+// What each player has picked up in a panel, to put somewhere next: yours is yours, but everybody sees whose is what.
+//   .v is yours, .set(v), .rest: what the others have [{ name, v }], .others(v): the names of those who've picked v,
+//   .mark(el, v): shows that on a button
+// Closing the panel lets go of it.
+const hands = new Map();
+function hand(key, onChange) {
+  const mine = () => roomState?.players.find((p) => p.id === session?.selfId)?.slot ?? 0;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const d = drafts.open(`hand:${key}`, Array(MAX_PLAYERS).fill(null), onChange);
+  const it = {
+    get v() { return d.v[mine()]; },
+    set(v) { d.set({ [mine()]: v ?? null }); },
+    get rest() { const v = d.v; return (roomState?.players ?? []).filter((p) => p.id !== session?.selfId && v[p.slot] !== null).map((p) => ({ name: p.name, v: v[p.slot] })); },
+    // match: what they picked, or a function that knows it when it sees it
+    others: (match) => it.rest.filter(({ v }) => (typeof match === 'function' ? match(v) : same(v, match))).map((p) => p.name),
+    mark(el, match) {
+      const names = it.others(match);
+      el.classList.toggle('picked-too', names.length > 0);
+      if (names.length) el.title = `${names.join(', ')} picked this`;
+      return el;
+    },
+  };
+  it.set(null); // (whoever had your place in the room before you may have left something)
+  hands.set(key, it);
+  return it;
+}
+const emptyHands = () => { for (const it of hands.values()) it.set(null); };
+
 // What a map can use (see maps/client.js)
 const mapContext = {
   renderer, scene, camera, others, emit, on,
   request: (action, payload) => {
     if (!session) return Promise.resolve({ ok: false, reason: 'not-in-room' });
+    toldOthers = true;
     const res = request(action, payload);
+    res.then((r) => { if (r && !r.ok) failedAt = performance.now(); });
     // let go of E before the host had answered: let go again now that the map knows it was holding
     if (action === 'hold-start') { const n = letGos; res.then((r) => { if (r?.ok && n !== letGos) setTimeout(() => map?.release?.()); }).catch(() => {}); }
     return res;
   },
-  toast: (text, ms) => toast(text, ms),
+  toast: (text, ms) => {
+    toast(text, ms);
+    if (performance.now() - failedAt < 60) mapContext.tried(text);
+  },
+  // Why something you tried in a panel didn't work, when the panel itself says so: the others there hear it too
+  // (a toast right after a request that failed gets passed on by itself)
+  tried: (text) => { if (panelTried && text) panelTried.set({ text: String(text).slice(0, 300), by: session?.selfId ?? '', n: Math.random() }); },
   selfId: () => session?.selfId ?? null,
   state: () => roomState,
   hostNow: () => hostNow(),
@@ -913,6 +974,10 @@ const mapContext = {
     get on() { return flashlightOn; },
     set on(v) { if (flashlights) flashlightOn = Boolean(v); },
   },
+  draft: (key, start, onChange) => drafts.open(key, start, onChange),
+  hand: (key, onChange) => hand(key, onChange),
+  peek: (key, start) => drafts.peek(key, start),
+  show: (name, data = {}) => { toldOthers = true; map?.show?.(name, data); session?.send({ t: 'show', name, data, game: roomState?.game }); },
   openKeypad: (opts) => openKeypad(opts),
   openPanel: (opts) => openPanel(opts),
   closePanel: () => closePanel(),
@@ -922,15 +987,31 @@ const mapContext = {
 // ---------- Panels: close-up views a map fills in (dials, notes, lists, ...) ----------
 let panelClose = null;
 let panelKey = null;
-function openPanel({ title, build, onKey, onClose, wide = false }) {
+// Somebody tried something in a panel and it didn't work: whoever has the same panel open reads why, too
+let panelTried = null;
+let failedAt = -Infinity;
+let panelLook = null; // builds the open panel again when what it shows (watch) changed
+// watch(): what the panel shows, as data: when that changes (the room's state, a shared draft), it's built again
+function openPanel({ title, build, onKey, onClose, watch, wide = false }) {
   if (!IN_GAME.includes(mode) && mode !== 'panel') return;
   if (mode === 'panel') setMode('ready'); // the previous panel closes first
   $('panel-title').textContent = title ?? '';
   document.querySelector('.map-panel').classList.toggle('wide', wide);
   const body = $('panel-body');
-  body.replaceChildren();
-  build?.(body);
+  let seen;
+  const fill = () => { seen = watch && JSON.stringify(watch()); body.replaceChildren(); build?.(body); };
+  fill();
+  panelLook = watch ? () => {
+    if (JSON.stringify(watch()) === seen) return;
+    const scroller = document.querySelector('.map-panel'), y = scroller.scrollTop;
+    fill();
+    scroller.scrollTop = y;
+  } : null;
   panelKey = onKey ?? null;
+  const tried = panelTried = drafts.open(`tried:${title ?? ''}`.slice(0, 80), { text: '', by: '', n: 0 }, () => {
+    const { text, by } = tried.v, who = roomState?.players.find((p) => p.id === by);
+    if (panelTried === tried && who && by !== session?.selfId) toast(`${who.name}: ${text}`);
+  });
   setMode('panel');
   panelClose = onClose ?? null;
   controls.unlock(); // the mouse is free to use the panel
@@ -946,50 +1027,61 @@ function backToPlay() {
 }
 
 // ---------- Keypad ----------
-let entry = '';
-let keypadBusy = false;
+// Everyone at the same keypad (id) sees the same digits, and whether they worked
 let keypadSubmit = null;
 let keypadLength = 4;
+let keypad = null; // the shared draft: { entry, shown: '' | 'wait' | 'OPEN' | 'ERR' }
+let keypadShown = '';
+let keypadTimer = 0;
 
-function openKeypad({ submit, length = 4 } = {}) {
-  entry = '';
+function openKeypad({ submit, length = 4, id = 'keypad' } = {}) {
   keypadSubmit = submit;
   keypadLength = length;
+  keypadShown = '';
+  keypad = drafts.open(`keypad:${id}`, { entry: '', shown: '' }, renderKeypad);
+  if (keypad.v.shown) keypad.reset(); // (somebody left in the middle of trying it)
   renderKeypad();
   setMode('keypad');
 }
 
-function renderKeypad(text, isError = false) {
+function renderKeypad() {
+  const { entry, shown } = keypad.v;
   const display = $('keypad-display');
-  display.textContent = text ?? (entry + '_'.repeat(keypadLength)).slice(0, keypadLength);
-  display.classList.toggle('error', isError);
+  const word = shown === 'OPEN' || shown === 'ERR';
+  display.textContent = word ? shown : (entry.slice(0, keypadLength) + '_'.repeat(keypadLength)).slice(0, keypadLength);
+  display.classList.toggle('error', shown === 'ERR');
+  if (shown === keypadShown) return;
+  keypadShown = shown;
+  if (mode !== 'keypad' && word) return;
+  clearTimeout(keypadTimer);
+  const mine = keypad;
+  if (shown === 'OPEN') keypadTimer = setTimeout(() => { if (mode === 'keypad' && keypad === mine) setMode('play'); }, 800);
+  // (whoever sees it clears it: the one who tried it may be gone)
+  else if (shown) keypadTimer = setTimeout(() => { if (keypad === mine && mine.v.shown === shown) mine.reset(); }, shown === 'ERR' ? 700 : 5000);
 }
 
-async function keypadPress(k) {
-  if (keypadBusy) return;
+function keypadPress(k) {
+  if (keypad.v.shown) return;
   const btn = document.querySelector(`.keys button[data-key="${k}"]`);
   btn?.classList.add('pressed');
   setTimeout(() => btn?.classList.remove('pressed'), 100);
   emit('keypad-key', { key: k });
 
-  if (k === 'clear') entry = '';
-  else if (k === 'enter') return submitCode();
-  else if (entry.length < keypadLength) entry += k;
-  renderKeypad();
+  const { entry } = keypad.v;
+  if (k === 'clear') keypad.set({ entry: '' });
+  else if (k === 'back') keypad.set({ entry: entry.slice(0, -1) });
+  else if (k === 'enter') submitCode();
+  else if (entry.length < keypadLength) keypad.set({ entry: entry + k });
 }
 
 async function submitCode() {
+  const { entry } = keypad.v;
   if (entry.length < keypadLength || !keypadSubmit) return;
-  keypadBusy = true;
-  const ok = await keypadSubmit(entry);
+  const mine = keypad;
+  mine.set({ shown: 'wait' });
+  const ok = await keypadSubmit(entry.slice(0, keypadLength));
   emit('keypad-result', { ok });
-  if (ok) {
-    renderKeypad('OPEN');
-    setTimeout(() => { keypadBusy = false; if (mode === 'keypad') setMode('play'); }, 800);
-  } else {
-    renderKeypad('ERR', true);
-    setTimeout(() => { keypadBusy = false; entry = ''; renderKeypad(); }, 700);
-  }
+  mine.set({ shown: ok ? 'OPEN' : 'ERR' });
 }
 
 document.querySelectorAll('.keys button').forEach((b) =>
@@ -1191,7 +1283,7 @@ addEventListener('keydown', (e) => {
     case 'keypad':
       e.preventDefault();
       if (/^[0-9]$/.test(e.key)) keypadPress(e.key);
-      else if (e.key === 'Backspace' && !keypadBusy) { entry = entry.slice(0, -1); renderKeypad(); }
+      else if (e.key === 'Backspace') keypadPress('back');
       else if (e.key === 'Enter') keypadPress('enter');
       else if (e.code === 'KeyE') setMode('play');
       else if (e.key === 'Escape') openPause();

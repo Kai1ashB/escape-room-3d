@@ -522,13 +522,14 @@ export function createMap(ctx) {
     play('sl-click', null, { volume: 0.3 });
     open('Ines\'s notes', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Ines left a stack of index cards for the night crew: "Stuck? Pick one: a nudge, then a clue, then the answer. You both see it, and the log counts them."' });
+      const said = ctx.draft('hints', { text: 'Ines left a stack of index cards for the night crew: "Stuck? Pick one: a nudge, then a clue, then the answer. You both see it, and the log counts them."' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 cards read` : 'No cards read yet' }));
         }));
       };

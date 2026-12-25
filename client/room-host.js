@@ -3,6 +3,7 @@
 import { createRoom, addPlayer, removePlayer, movePlayer, interact, snapshot, chooseCharacter, chooseAccessory, rulesOf, newGame } from './rooms.js';
 import { characterById } from './characters.js';
 import { emoteById, EMOTE_GAP } from './emotes-data.js';
+import { takeDraft } from './shared-drafts.js';
 
 const MAX_CHAT = 200;
 
@@ -19,6 +20,7 @@ export class RoomHost {
     this.send = send; // (playerId, msg)
     this.broadcast = broadcast; // (msg, exceptPlayerId?)
     this.lastEmote = new Map(); // player id -> when they last emoted (ms)
+    this.drafts = new Map(); // what's dialed or typed somewhere but not tried yet (shared-drafts.js)
     this.now = () => Date.now();
   }
 
@@ -35,7 +37,7 @@ export class RoomHost {
         if (room.players.has(id)) return;
         const player = addPlayer(room, id, msg.name, msg.character, msg.accessory);
         if (!player) return this.send(id, { t: 'rejected', reason: 'room-full', max: rulesOf(room).info.maxPlayers });
-        const welcome = { t: 'welcome', you: player, state: snapshot(room) };
+        const welcome = { t: 'welcome', you: player, state: snapshot(room), drafts: Object.fromEntries(this.drafts) };
         // Tell the player when they didn't get the character they asked for
         if (msg.character != null && msg.character !== player.character) {
           welcome.characterFallback = { requested: cleanId(msg.character), reason: characterById(msg.character) ? 'taken' : 'unknown' };
@@ -61,12 +63,26 @@ export class RoomHost {
         }
         return;
       }
+      case 'draft': {
+        // Somebody's dialing or typing: everybody sees it (the sender too, so that all agree on who was last)
+        const change = takeDraft(this.drafts, msg);
+        if (change) this.broadcast({ t: 'draft', id, n: Number(msg.n) || 0, ...change });
+        return;
+      }
+      case 'show': {
+        // Something to see or hear that changes nothing in the room (a music box, a drum spun round): the others get it too
+        const name = cleanId(msg.name), data = msg.data ?? {};
+        if (!name || typeof data !== 'object' || JSON.stringify(data).length > 1000) return;
+        this.broadcast({ t: 'show', id, name, data }, id);
+        return;
+      }
       case 'new-game': {
         // The host starts this map over, or takes the whole room to another one
         if (id !== this.hostId) return;
         const result = newGame(room, msg.map ?? room.map);
         if (!result.ok) return this.send(id, { t: 'new-game-refused', ...result });
         if (typeof msg.hard === 'boolean') room.hard = msg.hard;
+        this.drafts.clear();
         this.broadcast({ t: 'new-game', state: snapshot(room) });
         return;
       }

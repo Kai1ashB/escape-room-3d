@@ -7,6 +7,7 @@ What's planned next, in rough order. Check items off as they land.
 - **Friendly, never creepy or scary.** No horror, jump scares, gore, dark threatening spaces or unsettling audio. Puzzles should feel clever and cozy, not tense.
 - **At least 60 fps for every player.** The game draws once per screen refresh, so faster screens (120, 144 Hz) get smoother play. Graphics **Auto** lowers quality (a little resolution, then bloom, more resolution, shadows) on computers that can't keep 60. Each new map is checked against this on a real mid-range laptop. Audio only needs position updates at 30 Hz or more (sound itself runs on the browser's audio thread).
 - **No two maps alike, in any aspect (must check before building).** Every new map design is checked against every existing map for layout (shape, split or shared start, how areas open up), puzzle types and mechanics, story and goal, timer, setting, era, weather, props and set pieces, and player count and difficulty. If any of these is too close to an earlier map, change it before building. Each design doc in `design/maps/` ends with a **Uniqueness check** table, one row per existing map, saying what could look alike and why it isn't.
+- **What one player does, everybody sees.** Two players at the same lock, board or keypad are at the same lock, board or keypad: every digit, letter, choice and slider shows up on the other screens as it changes, and anybody can go on where somebody else left off. So a panel never keeps what players set in a variable of its own: that goes in `ctx.draft`; what somebody has picked up to put down next goes in `ctx.hand` (the others see it with a dashed outline); and anything that's only seen or heard goes through `ctx.show`. The pages of your own booklet are yours to turn.
 - One main theme across all menus and the HUD: **Sunset Lo-fi** (frosted glass, sunset gradients, soft glow). Each map can have its own look for its 3D room; the explored looks are in `design/styles/`, sorted into `used/` and `unused/`.
 
 ## Now
@@ -80,6 +81,7 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] **Waiting on the owner's playtests** (parked for now, coming back to them later): Ink & Tide, Small Hours and The Vanishing Act.
 - [x] Fix text spilling out of its boxes on the main page (the lobby) when Songlight is selected and the page takes the Abyssal Bioluminescence look (`client/looks/abyss.css`: the wide Syne headings and the pill-shaped chips and buttons).
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
+- [x] **Solving together, live**: in every map, whatever players dial, type, pick or drag at a puzzle shows up for everyone who's at it, before anybody tries it (`client/shared-drafts.js`).
 
 ## Next
 

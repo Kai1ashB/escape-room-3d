@@ -700,21 +700,23 @@ export function createMap(ctx) {
   // Rings of numbers or letters: arrows to turn them, or type
   function openRings({ title, intro, tag, slots, letters, button, submit, done }) {
     const ALPHA = letters ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '0123456789';
-    const code = Array(slots).fill(0);
     let typed = 0, draw = () => {};
-    const go = () => submit(code.map((i) => ALPHA[i]).join('')).then((r) => { if (r.ok) ctx.closePanel(); else { typed = 0; if (input) input.select(); } });
+    const code = ctx.draft(`rings:${title}`, Array(slots).fill(0), () => draw());
+    const go = () => submit(code.v.map((i) => ALPHA[i]).join('')).then((r) => { if (r.ok) ctx.closePanel(); else { typed = 0; if (input) input.select(); } });
     let input = null;
     play('hp-chain', null, { volume: 0.35, rate: 1.3 });
     open(title, (b) => {
       b.append(h('div', { class: 'paper', textContent: `${intro}\nA tag tied to it says: "${tag}"` }));
       const row = h('div', { style: 'display:flex;justify-content:center;gap:12px;margin:10px 0;flex-wrap:wrap' });
-      const turn = (i, by) => { code[i] = (code[i] + by + ALPHA.length) % ALPHA.length; play('hp-notch', null, { volume: 0.5 }); draw(); };
+      const turn = (i, by) => { code.set({ [i]: (code.v[i] + by + ALPHA.length) % ALPHA.length }); play('hp-notch', null, { volume: 0.5 }); };
       draw = () => {
-        row.replaceChildren(...code.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
+        row.replaceChildren(...code.v.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
           h('button', { type: 'button', style: 'min-width:52px;margin:0', textContent: '▲', 'aria-label': `ring ${i + 1} up`, on: { click: () => turn(i, 1) } }),
           h('div', { class: 'dial', textContent: ALPHA[d], style: 'font-size:38px;min-width:52px;text-align:center' }),
           h('button', { type: 'button', style: 'min-width:52px;margin:0', textContent: '▼', 'aria-label': `ring ${i + 1} down`, on: { click: () => turn(i, -1) } }))));
-        if (input && document.activeElement !== input) input.value = code.map((i) => ALPHA[i]).join('');
+        // (while you're typing it keeps what you typed, unless somebody else turned one of those rings)
+        const word = code.v.map((i) => ALPHA[i]).join('');
+        if (input && (document.activeElement !== input || !word.startsWith(input.value.toUpperCase()))) input.value = word;
       };
       draw();
       b.append(row);
@@ -723,9 +725,8 @@ export function createMap(ctx) {
         input = h('input', { type: 'text', maxLength: slots, placeholder: 'or type it here', autocomplete: 'off', spellcheck: false, style: 'text-align:center;letter-spacing:8px;font-size:24px;text-transform:uppercase;max-width:260px;display:block;margin:6px auto' });
         input.addEventListener('input', () => {
           const v = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, slots);
-          [...v].forEach((c, i) => { code[i] = ALPHA.indexOf(c); });
+          code.set(Object.fromEntries([...v].map((c, i) => [i, ALPHA.indexOf(c)])));
           play('hp-notch', null, { volume: 0.3 });
-          draw();
         });
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
         b.append(input);
@@ -735,7 +736,7 @@ export function createMap(ctx) {
       panelRefresh = () => { if (done()) ctx.closePanel(); };
     }, {
       onKey: letters ? undefined : (e) => {
-        if (/^[0-9]$/.test(e.key)) { code[typed % slots] = Number(e.key); typed++; play('hp-notch', null, { volume: 0.4 }); draw(); }
+        if (/^[0-9]$/.test(e.key)) { code.set({ [typed % slots]: Number(e.key) }); typed++; play('hp-notch', null, { volume: 0.4 }); }
         else if (e.key === 'Backspace') { typed = Math.max(0, typed - 1); }
         else if (e.key === 'Enter') go();
       },
@@ -768,23 +769,24 @@ export function createMap(ctx) {
 
   // The beacon's shutter: two or three flashes, each short or long
   function openSignal() {
-    const slots = ['', '', ''];
+    let draw = () => {};
+    const slots = ctx.draft('shutter', ['', '', ''], () => draw());
     play('hp-shutter', m.shutter, { volume: 0.5 });
     open('The beacon\'s shutter', (b) => {
       b.append(h('div', { class: 'paper', textContent: 'The great lamp roars behind its iron shutter. Pull the lever and the slats open for a flash: a short one, or a long one. Down the pass, two coach lamps wait at the Fork.' }));
       const row = h('div', { style: 'display:flex;justify-content:center;gap:12px;margin:12px 0;flex-wrap:wrap' });
-      const preview = canvas(420, 60, (g, w, hh) => { g.fillStyle = '#1b140e'; g.fillRect(0, 0, w, hh); flashes(g, slots.join(''), 20, hh / 2, 9, '#ffcf7a'); }, 'max-height:none;max-width:420px;box-shadow:none');
-      const draw = () => {
-        row.replaceChildren(...slots.map((s, i) => h('button', {
+      const preview = canvas(420, 60, (g, w, hh) => { g.fillStyle = '#1b140e'; g.fillRect(0, 0, w, hh); flashes(g, slots.v.join(''), 20, hh / 2, 9, '#ffcf7a'); }, 'max-height:none;max-width:420px;box-shadow:none');
+      draw = () => {
+        row.replaceChildren(...slots.v.map((s, i) => h('button', {
           type: 'button', class: s ? 'primary' : '', style: 'min-width:110px;margin:0',
           textContent: `Flash ${i + 1}: ${s === 'S' ? 'short' : s === 'L' ? 'long' : '—'}`,
-          on: { click: () => { slots[i] = s === '' ? 'S' : s === 'S' ? 'L' : ''; play('hp-shutter', null, { volume: 0.3 }); draw(); } },
+          on: { click: () => { slots.set({ [i]: s === '' ? 'S' : s === 'S' ? 'L' : '' }); play('hp-shutter', null, { volume: 0.3 }); } },
         })));
         preview.redraw();
       };
       draw();
       b.append(row, preview, h('button', { type: 'button', class: 'primary', textContent: 'Send the signal', on: { click: () => {
-        const pattern = slots.join('');
+        const pattern = slots.v.join('');
         act('signal', { pattern }).then((r) => { if (r.ok || r.reason === 'wrong-signal') ctx.closePanel(); });
       } } }), h('p', { class: 'note', textContent: 'Click a flash to cycle it: short, long, none. The trail map in the Trading Post has Agnes\'s signals.' }));
       panelRefresh = () => { if (P().won) ctx.closePanel(); };
@@ -795,14 +797,15 @@ export function createMap(ctx) {
     play('hp-page', null, { volume: 0.5 });
     open('Agnes\'s almanac', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'A fat old almanac, its margins full of Agnes\'s pencil. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' });
+      const said = ctx.draft('hints', { text: 'A fat old almanac, its margins full of Agnes\'s pencil. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };

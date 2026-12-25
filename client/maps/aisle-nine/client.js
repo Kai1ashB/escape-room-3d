@@ -43,7 +43,6 @@ export function createMap(ctx) {
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, held = false, lastTick = 0, lastClock = '', nextMoment = 0, finaleAt = null, bookPage = 0;
   const shown = {}, loops = {};
-  const drafts = { signs: null, codes: {}, prices: {}, dials: null, labels: {} };
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
   const hostNow = () => ctx.hostNow?.() ?? Date.now();
@@ -329,32 +328,39 @@ export function createMap(ctx) {
   }
 
   function openSigns() {
-    drafts.signs ??= { ...P().signs };
+    let paint = () => {};
+    const board = ctx.draft('signs', () => ({ ...P().signs }), () => paint());
     open('The sign winch', (b) => {
-      const d = drafts.signs, grid = h('div', { class: 'an-signs' });
-      const paint = () => grid.replaceChildren(...Object.keys(D.SIGNS).map((a) => { const twice = Object.values(d).filter((c) => c === d[a]).length > 1; return h('label', { class: `an-sign${twice ? ' twice' : ''}` }, h('b', { textContent: a }), pickOne(Object.keys(D.CARDS).map((c) => [c, `${c} · ${D.CARDS[c].join(', ')}`]), d[a], (c) => { if (c) d[a] = c; paint(); })); }));
+      const grid = h('div', { class: 'an-signs' });
+      paint = () => { const d = board.v; grid.replaceChildren(...Object.keys(D.SIGNS).map((a) => { const twice = Object.values(d).filter((c) => c === d[a]).length > 1; return h('label', { class: `an-sign${twice ? ' twice' : ''}` }, h('b', { textContent: a }), pickOne(Object.keys(D.CARDS).map((c) => [c, `${c} · ${D.CARDS[c].join(', ')}`]), d[a], (c) => { if (c) board.set({ [a]: c }); else paint(); })); })); };
       paint();
-      b.append(note('Ten cards, eight aisles. All three things on a card must really be in that aisle.'), grid, btn('Raise the signs', () => act('signs', { cards: { ...d } }), 'primary'));
+      b.append(note('Ten cards, eight aisles. All three things on a card must really be in that aisle.'), grid, btn('Raise the signs', () => act('signs', { cards: board.v }), 'primary'));
     }, { wide: true, shut: (p) => p.done.signs });
   }
   function openFinder() {
+    let look = () => {};
+    const search = ctx.draft('finder', { q: '' }, () => look());
     open('Product finder', (b) => {
       const out = h('div', { class: 'an-list' });
       const paint = (q) => out.replaceChildren(...D.PRODUCTS.filter((x) => !q || `${x.full} ${x.cat} ${D.MAKERS[x.maker].name}`.toLowerCase().includes(q)).sort((x, y) => x.full.localeCompare(y.full)).map((x) => h('div', {}, h('span', { textContent: x.full }), h('small', { textContent: x.cat.toLowerCase() }), h('b', { textContent: `AISLE ${x.aisle}` }))));
-      b.append(field('', (q) => paint(q.trim().toLowerCase()), { placeholder: 'A product or a maker', style: 'width:100%;box-sizing:border-box;margin:4px 0' }), out); paint('');
+      look = () => paint(search.v.q.trim().toLowerCase());
+      b.append(search.bind(field('', () => {}, { placeholder: 'A product or a maker', style: 'width:100%;box-sizing:border-box;margin:4px 0' }), 'q'), out); look();
     }, { wide: true });
   }
   function openScanner() {
+    const typed = ctx.draft('codes', Object.fromEntries(D.SMUDGED_IDS.flatMap((id) => D.SMUDGED[id].map((_, k) => [`${id}:${k}`, '']))));
+    const answers = () => { const v = typed.v; return Object.fromEntries(D.SMUDGED_IDS.map((id) => [id, D.SMUDGED[id].map((_, k) => v[`${id}:${k}`])])); };
     open('Marge\'s scanning desk', (b) => {
       b.append(note('"FIVE ITEMS WITH SMUDGED BARCODES. READ THE TAG ON THE SHELF. KEY IN THE MISSING DIGITS, LEFT TO RIGHT."'), ...D.SMUDGED_IDS.map((id) => {
-        const it = D.PRODUCT[id], d = (drafts.codes[id] ??= D.SMUDGED[id].map(() => ''));
-        return h('div', { class: 'an-code' }, h('span', { textContent: it.full }), h('div', {}, ...[...it.code].map((c, i) => { const k = D.SMUDGED[id].indexOf(i); return k < 0 ? h('i', { textContent: '·' }) : field(d[k], (val) => { d[k] = val.replace(/\D/g, '').slice(-1); }, { maxLength: 1, inputMode: 'numeric', 'aria-label': `Digit ${i + 1}` }); })));
-      }), btn('Read them', () => act('codes', { answers: drafts.codes }), 'primary'));
+        const it = D.PRODUCT[id];
+        return h('div', { class: 'an-code' }, h('span', { textContent: it.full }), h('div', {}, ...[...it.code].map((c, i) => { const k = D.SMUDGED[id].indexOf(i); return k < 0 ? h('i', { textContent: '·' }) : typed.bind(field('', () => {}, { maxLength: 1, inputMode: 'numeric', 'aria-label': `Digit ${i + 1}` }), `${id}:${k}`, { read: (el) => el.value.replace(/\D/g, '').slice(-1) }); })));
+      }), btn('Read them', () => act('codes', { answers: answers() }), 'primary'));
     }, { wide: true, shut: (p) => p.done.codes });
   }
   const toCents = (text) => { const n = Number(String(text ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : 0; };
   function openPrices() {
-    open('Loose produce', (b) => b.append(note('Old shop prices, one of each. Marge has the old receipts, one at each lane.'), h('div', { class: 'an-prices' }, ...D.PRODUCE.map((k) => h('label', {}, h('span', { textContent: D.PRODUCE_NAMES[k] }), field(drafts.prices[k], (val) => { drafts.prices[k] = val; }, { placeholder: '0.00', inputMode: 'decimal' })))), btn('Print the labels', () => act('prices', { prices: Object.fromEntries(D.PRODUCE.map((k) => [k, toCents(drafts.prices[k])])) }), 'primary')), { shut: (p) => p.done.prices });
+    const typed = ctx.draft('prices', Object.fromEntries(D.PRODUCE.map((k) => [k, ''])));
+    open('Loose produce', (b) => b.append(note('Old shop prices, one of each. Marge has the old receipts, one at each lane.'), h('div', { class: 'an-prices' }, ...D.PRODUCE.map((k) => h('label', {}, h('span', { textContent: D.PRODUCE_NAMES[k] }), typed.bind(field('', () => {}, { placeholder: '0.00', inputMode: 'decimal' }), k)))), btn('Print the labels', () => act('prices', { prices: Object.fromEntries(D.PRODUCE.map((k) => [k, toCents(typed.v[k])])) }), 'primary')), { shut: (p) => p.done.prices });
   }
   function openReceipt(n) {
     const q = D.RECEIPTS[n - 1]; play('an-printer', null, { volume: 0.3 });
@@ -365,32 +371,34 @@ export function createMap(ctx) {
     open(it.full, (b) => b.append(canvas(840, 420, (c, w, ht) => X.drawTag(c, w, ht, it, { close: true })), h('p', { class: 'note', textContent: `${D.MAKERS[it.maker].name} · ${it.cat.toLowerCase()}${D.SMUDGED[id] ? ' · Something\'s smudged on the barcode.' : ''}` })), { wide: true });
   }
   function openDials() {
-    drafts.dials ??= { ...P().dials };
+    let paint = () => {};
+    const cold = ctx.draft('dials', () => ({ ...P().dials }), () => paint());
+    const turn = (k, by) => { cold.set({ [k]: Math.max(0, Math.min(20, cold.v[k] + by)) }); play('an-beep', null, { volume: 0.2 }); };
     open('The freezer dials', (b) => {
-      const d = drafts.dials, grid = h('div', { class: 'an-dials' });
-      const paint = () => grid.replaceChildren(...Object.keys(D.DIALS).map((k) => h('div', {}, h('b', { textContent: D.DIAL_NAMES[k] }), h('div', { class: 'dial', textContent: d[k] ? `-${d[k]}°` : '0°' }), h('div', { class: 'an-row' }, btn('colder', () => { d[k] = Math.min(20, d[k] + 1); play('an-beep', null, { volume: 0.2 }); paint(); }), btn('warmer', () => { d[k] = Math.max(0, d[k] - 1); play('an-beep', null, { volume: 0.2 }); paint(); })))));
-      paint(); b.append(note('Degrees below zero. Walt knows the numbers.'), grid, btn('Set the dials', () => act('dials', { dials: { ...d } }), 'primary'));
+      const grid = h('div', { class: 'an-dials' });
+      paint = () => { const d = cold.v; grid.replaceChildren(...Object.keys(D.DIALS).map((k) => h('div', {}, h('b', { textContent: D.DIAL_NAMES[k] }), h('div', { class: 'dial', textContent: d[k] ? `-${d[k]}°` : '0°' }), h('div', { class: 'an-row' }, btn('colder', () => turn(k, 1)), btn('warmer', () => turn(k, -1)))))); };
+      paint(); b.append(note('Degrees below zero. Walt knows the numbers.'), grid, btn('Set the dials', () => act('dials', { dials: cold.v }), 'primary'));
     }, { shut: (p) => p.done.frozen });
   }
   const openPlan = () => open('The display plan', (b) => b.append(canvas(900, 780, (c, w, ht) => X.drawPlan(c, w, ht)), h('p', { class: 'note', textContent: 'Tuttle\'s Law of Cans: on two alike, the same again; on two different, the third kind.' })), { wide: true });
   const openPhoto = () => open('A framed photograph', (b) => b.append(canvas(640, 474, X.drawPhoto), note(D.PHOTO_TEXT)));
   function openCheese() {
-    const p0 = P();
+    const p0 = P(), labels = ctx.draft('labels', Object.fromEntries(Object.keys(D.SAMPLES).map((s) => [s, ''])));
     open('Know your cheese', (b) => {
-      const mine = sensesOf(P(), me()).map((k) => D.SENSE_NAMES[k].toLowerCase()), d = drafts.labels;
+      const mine = sensesOf(P(), me()).map((k) => D.SENSE_NAMES[k].toLowerCase());
       b.append(canvas(1100, 652, (c, w, ht) => X.drawCheeseChart(c, w, ht)));
-      if (!P().done.cheese) b.append(h('p', { class: 'note', textContent: `No dots: none. One dot: a little. Two dots: a lot. Your tongue picks up: ${mine.join(', ') || 'everything'}.` }), h('div', { class: 'an-prices' }, ...Object.keys(D.SAMPLES).map((s) => h('label', {}, h('span', { textContent: `Sample ${s}` }), pickOne(D.CHEESE_NAMES.map((n) => [n, n]), d[s], (n) => { d[s] = n; }, 'which cheese?')))), btn('Set out the labels', () => act('labels', { labels: { ...d } }), 'primary'));
+      if (!P().done.cheese) b.append(h('p', { class: 'note', textContent: `No dots: none. One dot: a little. Two dots: a lot. Your tongue picks up: ${mine.join(', ') || 'everything'}.` }), h('div', { class: 'an-prices' }, ...Object.keys(D.SAMPLES).map((s) => h('label', {}, h('span', { textContent: `Sample ${s}` }), labels.bind(pickOne(D.CHEESE_NAMES.map((n) => [n, n]), '', () => {}, 'which cheese?'), s)))), btn('Set out the labels', () => act('labels', { labels: labels.v }), 'primary'));
     }, { wide: true, watch: (p) => p.order, shut: p0.done.cheese ? null : (p) => p.done.cheese });
   }
   function openTill(lane) {
-    let typed = '';
+    const tag = ctx.draft(`till:${lane}`, { typed: '' });
     open(`Lane ${lane}`, (b) => {
       const p = P(), l = p.rush?.lanes.find((q) => q.lane === lane), first = p.phase === 'first';
       if (!first && (!l || l.k >= l.items.length)) { b.append(note(p.rush ? 'This lane\'s done. Go help another!' : 'No price checks right now.')); return; }
       const got = hand(p)?.tin;
       if (first && !got) { b.append(note('"FIRST SALE OF THE DAY. PLEASE SCAN ITEM."\n\nBring a can of peaches from the hamper by the front doors.')); return; }
-      const go = () => { const cents = toCents(typed); if (!cents) return; typed = ''; (first ? act('first-sale', { cents }) : act('price', { lane, cents })).then(() => { input.value = ''; input.focus(); }); };
-      const input = field('', (val) => { typed = val; }, { placeholder: '0.00', inputMode: 'decimal', enter: go, style: 'font-size:28px;text-align:center' });
+      const go = () => { const cents = toCents(tag.v.typed); if (!cents) return; tag.reset(); (first ? act('first-sale', { cents }) : act('price', { lane, cents })).then(() => { input.value = ''; input.focus(); }); };
+      const input = tag.bind(field('', () => {}, { placeholder: '0.00', inputMode: 'decimal', enter: go, style: 'font-size:28px;text-align:center' }), 'typed');
       b.append(note(first ? `"PEACHES: ${TIN_TEXT(D.TINS.find((x) => x.id === got)).toUpperCase()}. PRICE?"` : `PRICE CHECK ${l.k + 1} OF ${l.items.length}`), first ? null : h('div', { class: 'big an-short', textContent: D.shorthand(D.PRODUCT[l.items[l.k]]) }), h('div', { class: 'an-row' }, input, btn(first ? 'Sell it' : 'Enter', go, 'primary')));
       setTimeout(() => input.focus(), 60);
     }, { watch: (p) => [p.phase, p.rush?.lanes.find((q) => q.lane === lane)?.k ?? null, p.hands[me()] ?? null, Boolean(p.rush)], shut: (p) => p.won || (!p.rush && p.phase === 'drill') });
@@ -404,9 +412,11 @@ export function createMap(ctx) {
   function openHints() {
     play('an-page', null, { volume: 0.3 });
     let text = 'Gus left three notes for each job, from a nudge to the answer. Everybody\'s count goes on the end card.';
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     open('Gus\'s sticky notes', (b) => {
       const p = P(), ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])], out = note(text);
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const hp = D.HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) { text = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; } }) } }, hp.name, h('small', { textContent: used ? `${used} of 3 read${used < 3 ? ' · press for the next' : ''}` : 'No notes read yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const hp = D.HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } }, hp.name, h('small', { textContent: used ? `${used} of 3 read${used < 3 ? ' · press for the next' : ''}` : 'No notes read yet' })); })));
       if (Object.values(p.hints).some(Boolean)) b.append(h('div', { class: 'an-tabs' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${D.HINTS.find((x) => x.id === id).name} ${i + 1}`, () => { const hp = D.HINTS.find((x) => x.id === id); text = `${hp.name} · ${i + 1}/3\n${hp.hints[i]}`; out.textContent = text; })))));
     }, { watch: (p) => [p.hints, availableHints(p)] });
   }

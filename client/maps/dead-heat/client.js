@@ -380,7 +380,9 @@ export function createMap(ctx) {
       let from = 0;
       const c = canvas(900, 140, (g, w, hh) => drawRibbon(g, w, hh, from, COUNT), 'max-height:none');
       const slider = h('input', { type: 'range', min: 0, max: RIBBON.length - COUNT, value: 0, style: 'width:100%' });
-      slider.addEventListener('input', () => { from = Number(slider.value); c.redraw(); });
+      const reel = ctx.draft('ribbon', { from: 0 }, () => { from = reel.v.from; c.redraw(); });
+      reel.bind(slider, 'from');
+      if ((from = reel.v.from)) c.redraw();
       b.append(paper(DOCS.ribbon.lines), c, slider, h('p', { class: 'note', textContent: 'Drag to wind the ribbon through. Every letter is there, in order: where do the words break?' }));
     }, { wide: true, onKey: (e) => { if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') return true; return false; } });
   }
@@ -389,15 +391,16 @@ export function createMap(ctx) {
     const p = P();
     if (!p.film) return ctx.toast(REASONS['no-film'], 5000);
     play('dh-slosh', m.trays[1], { volume: 0.4 });
-    const set = { dev: null, stop: null, fix: null };
+    let draw = () => {};
+    const trays = ctx.draft('trays', { dev: null, stop: null, fix: null }, () => draw());
     open('Developing the film', (b) => {
       b.append(h('p', { textContent: `The film from Whitaker's camera: ${FILM}. Three trays under the red safelight, left to right: the developer, the stop bath, the fixer. Set how long the film stays in each.` }));
       const rows = h('div');
       const status = h('p', { class: 'status' });
       const row = (key, label, choices) => h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:6px 0' },
         h('b', { textContent: label, style: 'min-width:110px' }),
-        choices.map((v) => btn(minutesText(v), () => { set[key] = v; play('dh-paper', null, { volume: 0.15, rate: 2 }); draw(); }, set[key] === v ? 'primary' : '')));
-      const draw = () => {
+        choices.map((v) => btn(minutesText(v), () => { trays.set({ [key]: v }); play('dh-paper', null, { volume: 0.15, rate: 2 }); }, trays.v[key] === v ? 'primary' : '')));
+      draw = () => {
         rows.replaceChildren(row('dev', 'Developer', DEV_CHOICES), row('stop', 'Stop bath', STOP_CHOICES), row('fix', 'Fixer', FIX_CHOICES));
         const left = P().reloadUntil - hostNow();
         status.textContent = left > 0 ? `Loading the spare roll: ${Math.ceil(left / 1000)} seconds.` : '';
@@ -405,12 +408,13 @@ export function createMap(ctx) {
       draw();
       const tick = setInterval(() => { if (!document.body.contains(status)) return clearInterval(tick); const left = P().reloadUntil - hostNow(); status.textContent = left > 0 ? `Loading the spare roll: ${Math.ceil(left / 1000)} seconds.` : ''; }, 500);
       b.append(rows, status, btn('Develop', () => {
+        const set = trays.v;
         if (set.dev == null || set.stop == null || set.fix == null) return ctx.toast(REASONS['bad-times']);
         play('dh-slosh', m.trays[1], { volume: 0.8 });
         act('develop', set).then((r) => { if (r?.ok) { ctx.closePanel(); setTimeout(openPhotos, 600); } });
       }, 'primary'));
       b.append(h('p', { class: 'note', textContent: 'The photographer\'s chart is on the wall to your left; the thermometer is clipped to the developer tray.' }));
-      panelRefresh = () => { if (P().developed) ctx.closePanel(); };
+      panelRefresh = () => { if (P().developed) { ctx.closePanel(); setTimeout(openPhotos, 600); } };
     }, { wide: true });
   }
 
@@ -429,19 +433,20 @@ export function createMap(ctx) {
   }
 
   function openReport() {
-    const pick = { suspect: null, weapon: null, time: null };
+    let draw = () => {};
+    const sheet = ctx.draft('report', { suspect: '', weapon: '', time: '' }, () => draw());
     play('dh-type', null, { volume: 0.4 });
     open('Report for Lt. Ruiz', (b) => {
       const body = h('div');
-      const draw = () => {
-        const p = P();
+      draw = () => {
+        const p = P(), pick = sheet.v;
         if (p.won) {
           body.replaceChildren(paper([`WHO: ${nameOf(SUSPECTS, p.report.suspect)}`, `WITH WHAT: ${nameOf(WEAPONS, p.report.weapon)}`, `WHEN: ${p.report.time}`, 'Ruiz read it twice and put his hat on.']));
           return;
         }
         const col = (label, items, key) => h('div', { style: 'flex:1;min-width:180px' },
           h('b', { textContent: label }),
-          h('div', { class: 'list', style: 'max-height:34vh' }, items.map(([id, text]) => btn(text, () => { pick[key] = id; play('dh-type', null, { volume: 0.15, rate: 1.6 }); draw(); }, pick[key] === id ? 'on' : ''))));
+          h('div', { class: 'list', style: 'max-height:34vh' }, items.map(([id, text]) => btn(text, () => { sheet.set({ [key]: id }); play('dh-type', null, { volume: 0.15, rate: 1.6 }); }, pick[key] === id ? 'on' : ''))));
         const left = p.tornUntil - hostNow();
         body.replaceChildren(
           h('p', { textContent: 'The house detective\'s typewriter. One sheet, one carbon. Ruiz needs all three.' }),
@@ -467,13 +472,14 @@ export function createMap(ctx) {
     play('dh-hint', null, { volume: 0.4 });
     open('The house detective\'s notebook', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Hunches, in a cramped pencil hand. Pick a puzzle: a nudge, then a clue, then the answer. Everybody hears it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Hunches, in a cramped pencil hand. Pick a puzzle: a nudge, then a clue, then the answer. Everybody hears it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hunches seen` : 'No hunches yet' }));
         }));
       };

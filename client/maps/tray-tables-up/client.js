@@ -89,8 +89,6 @@ export function createMap(ctx) {
   let nextMoment = 0;
   let paxLine = 0;
   let bookPage = 0;
-  let pick = null, rot = 0; // the bins panel: the bag in hand, its turn
-  const peeked = new Set();
   const openUntil = {}; // bins opened for a look (coats and sun hats), closed again after a while
   const talked = new Set();
   const loops = {};
@@ -554,54 +552,59 @@ export function createMap(ctx) {
     return el;
   }
   function openBins() {
+    let drawIt = () => {};
+    const hand = ctx.hand('bins', () => drawIt()); // [the bag, its turn]
+    const turn = () => { if (hand.v) hand.set([hand.v[0], (hand.v[1] + 1) % 4]); };
     play('tt-lid', null, { volume: 0.4 });
     open('The bins over rows 7 and 8', (b) => {
       const body = h('div', { style: 'display:flex;flex-direction:column;gap:12px' });
-      const drawIt = () => {
+      drawIt = () => {
         const p = P();
         if (p.binsShut) { fill(body, h('div', { class: 'paper', textContent: 'All three bins are packed and latched. The aisle\'s clear.' })); return; }
         const grids = binGrids(p);
         const loose = BAG_IDS.filter((x) => !p.bags[x]);
-        if (pick && p.bags[pick]) pick = null;
+        const [pick, rot] = hand.v && !p.bags[hand.v[0]] ? hand.v : [null, 0];
         fill(body,
           h('div', { class: 'screen-text', textContent: 'Three bins left, each 5 spaces long and 2 deep. Pick a bag, then click where its top-left goes. R (or the button) turns it. Click a packed bag to take it out again. The cake box can\'t go in a bin: it\'s fragile.' }),
           h('div', { class: 'tt-bins' }, ...PACK_BINS.map((bin) => h('div', { class: 'tt-bin' }, `Bin ${bin}`, h('div', { class: 'tt-grid' },
             ...grids[bin].flatMap((row, r) => row.map((cell, c) => h('button', {
               type: 'button', title: cell ? BAGS[cell].name : '', style: cell ? `background:${BAGS[cell].color}` : '',
               on: { click: () => {
-                if (cell) { pick = cell; rot = p.bags[cell].rot; act('unpack', { bag: cell }); return; }
+                if (cell) { const { rot: was } = p.bags[cell]; act('unpack', { bag: cell }).then((res) => { if (res?.ok) hand.set([cell, was]); }); return; }
                 if (!pick) return ctx.toast('Pick a bag first.', 3000);
-                act('pack', { bag: pick, bin, r, c, rot }).then((res) => { if (res?.ok) { pick = null; rot = 0; } });
+                act('pack', { bag: pick, bin, r, c, rot }).then((res) => { if (res?.ok) hand.set(null); });
               } },
             }))))))),
-          h('div', { class: 'tt-bags' }, ...loose.map((bag) => h('div', { class: `tt-bag${pick === bag ? ' on' : ''}`, on: { click: () => { pick = bag; drawIt(); } } },
-            shapeEl(bag, pick === bag ? rot : 0), h('small', { textContent: BAGS[bag].name.replace(/^(a|the) /, '') })))),
+          h('div', { class: 'tt-bags' }, ...loose.map((bag) => hand.mark(h('div', { class: `tt-bag${pick === bag ? ' on' : ''}`, on: { click: () => hand.set([bag, pick === bag ? rot : 0]) } },
+            shapeEl(bag, pick === bag ? rot : 0), h('small', { textContent: BAGS[bag].name.replace(/^(a|the) /, '') })), (v) => v[0] === bag))),
           h('div', { class: 'tt-row' },
-            btn('Turn (R)', () => { rot = (rot + 1) % 4; drawIt(); }),
+            btn('Turn (R)', turn),
             p.items.cake === 'pile' ? btn('Take the cake box', () => act('take', { item: 'cake' }).then((r) => { if (r?.ok) ctx.closePanel(); }), 'primary') : null,
             h('small', { textContent: `${loose.length} bag${loose.length === 1 ? '' : 's'} left` })),
         );
       };
       drawIt(); b.append(body); panelRefresh = drawIt;
-    }, { wide: true, onKey: (e) => { if (e.code === 'KeyR') { rot = (rot + 1) % 4; panelRefresh?.(); return true; } return false; } });
+    }, { wide: true, onKey: (e) => { if (e.code === 'KeyR') { turn(); return true; } return false; } });
   }
 
   // ----- The chiller -----
   function openChiller() {
     play('tt-latch', null, { volume: 0.4 });
+    let drawIt = () => {};
+    const lids = ctx.draft('lids', Array(7).fill(false), () => drawIt()); // peeked under, by number
     open('The chiller', (b) => {
       const body = h('div', { class: 'list', style: 'max-height:60vh' });
-      const drawIt = () => {
+      drawIt = () => {
         const p = P();
         const held = carrying(p);
-        const rows = [];
+        const rows = [], peeked = lids.v;
         rows.push(h('div', { class: 'screen-text', textContent: 'Six special meals, lids numbered 1 to 6. The caterer forgot the stickers. Peek under a lid to see what\'s on it.' }));
         for (const t of TRAYS) {
           if (p.items[t] !== 'chiller') continue;
           const n = +t.slice(4);
           rows.push(h('div', { class: 'tt-tray' },
-            h('div', {}, h('b', { textContent: `Lid ${n}` }), h('br'), h('small', { textContent: peeked.has(n) ? MEALS[n].join(', ') : '(lid on)' })),
-            h('div', {}, peeked.has(n) ? null : btn('Peek', () => { peeked.add(n); drawIt(); }), btn('Take', () => act('take', { item: t }).then((r) => { if (r?.ok) ctx.closePanel(); }), 'primary'))));
+            h('div', {}, h('b', { textContent: `Lid ${n}` }), h('br'), h('small', { textContent: peeked[n] ? MEALS[n].join(', ') : '(lid on)' })),
+            h('div', {}, peeked[n] ? null : btn('Peek', () => lids.set({ [n]: true })), btn('Take', () => act('take', { item: t }).then((r) => { if (r?.ok) ctx.closePanel(); }), 'primary'))));
         }
         const served = Object.keys(p.served).length;
         if (served) rows.push(h('small', { textContent: `${served} of 6 special meals served.` }));
@@ -620,13 +623,15 @@ export function createMap(ctx) {
   }
 
   // ----- The duty-free cart -----
-  let basket = new Set(), change = {};
   function openCart() {
+    let drawIt = () => {};
+    const sale = ctx.draft('sale', { ...Object.fromEntries(CATALOG.map((it) => [`bag-${it.id}`, false])), ...Object.fromEntries(Object.keys(TILL).map((k) => [`coin-${k}`, 0])) }, () => drawIt());
     play('tt-latch', null, { volume: 0.3 });
     open('The duty-free cart', (b) => {
       const body = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
-      const drawIt = () => {
-        const p = P();
+      drawIt = () => {
+        const p = P(), s = sale.v;
+        const inBag = (id) => s[`bag-${id}`], coins = (k) => s[`coin-${k}`];
         const stop = CART_STOPS[p.cart].id;
         const parts = [
           h('div', { class: 'screen-text', textContent: `The cart is ${stop === 'aft' ? 'parked in the back galley' : `beside row ${stop}`}. Brake: ${p.brake ? 'ON' : 'off'}. It rolls one stop at a time (back galley, rows 18, 15, 12, 9, 6, 3), and nobody gets past it. If it rolls toward you, you walk backward with it.` }),
@@ -636,19 +641,19 @@ export function createMap(ctx) {
             btn('Roll toward the tail ▼', () => act('cart', { dir: 'back' }))),
         ];
         if (p.cart === SALE_STOP && !p.sale && flying(p)) {
-          const crowns = Object.entries(change).reduce((s, [k, n]) => s + n * TILL_VALUE[k], 0);
+          const crowns = Object.keys(TILL).reduce((sum, k) => sum + coins(k) * TILL_VALUE[k], 0);
           parts.push(
             h('div', { class: 'paper', textContent: `Mr. Sato, 15D: "The blue perfume in the round bottle, and the little toy airplane for my niece." He hands you a $${PAID.usd} bill and ${PAID.crowns} Larkspur crowns. ($1 = ${RATE} crowns. Change is given in crowns.)` }),
             h('b', { textContent: 'Into the bag:' }),
-            h('div', { class: 'list', style: 'max-height:none' }, ...CATALOG.map((it) => h('button', { type: 'button', class: basket.has(it.id) ? 'on' : '', on: { click: () => { if (basket.has(it.id)) basket.delete(it.id); else basket.add(it.id); drawIt(); } } },
-              `${basket.has(it.id) ? '☑' : '☐'} ${it.name}`, h('small', { textContent: `$${it.usd}` })))),
+            h('div', { class: 'list', style: 'max-height:none' }, ...CATALOG.map((it) => h('button', { type: 'button', class: inBag(it.id) ? 'on' : '', on: { click: () => sale.set({ [`bag-${it.id}`]: !inBag(it.id) }) } },
+              `${inBag(it.id) ? '☑' : '☐'} ${it.name}`, h('small', { textContent: `$${it.usd}` })))),
             h('b', { textContent: 'Change from the till:' }),
             h('div', { class: 'tt-row' }, ...Object.keys(TILL).map((k) => h('span', { class: 'tt-coin' },
-              btn('−', () => { change[k] = Math.max(0, (change[k] ?? 0) - 1); drawIt(); }),
-              h('b', { textContent: String(change[k] ?? 0) }), `${TILL_NAMES[k]} (${TILL[k]} in the till)`,
-              btn('+', () => { change[k] = Math.min(TILL[k], (change[k] ?? 0) + 1); drawIt(); })))),
+              btn('−', () => sale.set({ [`coin-${k}`]: Math.max(0, coins(k) - 1) })),
+              h('b', { textContent: String(coins(k)) }), `${TILL_NAMES[k]} (${TILL[k]} in the till)`,
+              btn('+', () => sale.set({ [`coin-${k}`]: Math.min(TILL[k], coins(k) + 1) }))))),
             h('div', { class: 'tt-row' }, h('span', { class: 'tt-total', textContent: `Change: ${crowns} crowns` }),
-              btn('Hand it over', () => act('sell', { items: [...basket], change }).then((r) => { if (r?.ok) { basket = new Set(); change = {}; } }), 'primary')),
+              btn('Hand it over', () => act('sell', { items: CATALOG.map((it) => it.id).filter(inBag), change: Object.fromEntries(Object.keys(TILL).map((k) => [k, coins(k)])) }), 'primary')),
           );
         } else if (p.sale) parts.push(h('small', { textContent: 'Mr. Sato has his shopping.' }));
         else parts.push(h('small', { textContent: 'Mr. Sato in 15D wants to buy something. Push the cart up to his row.' }));
@@ -683,7 +688,7 @@ export function createMap(ctx) {
       fill(out,
         h('div', { class: 'screen-text', textContent: 'Everyone on board hears what you say. A birthday announcement: who\'s it for?' }),
         ...PA_CHOICES.map((c) => btn(`"Happy birthday to ${c.line}, in ${c.seat}!"`, () => act('pa', { seat: c.seat }))),
-        btn('"Welcome aboard, everyone! Sit back and enjoy the sunshine."', () => { ctx.closePanel(); play('tt-chime', null, { volume: 0.6 }); ctx.toast('DING. "Welcome aboard, everyone!" A few people wave. The Puffins cheer, because they cheer at everything.', 6000); }));
+        btn('"Welcome aboard, everyone! Sit back and enjoy the sunshine."', () => { ctx.closePanel(); ctx.show('welcome'); }));
       b.append(out);
       void p;
     });
@@ -721,10 +726,11 @@ export function createMap(ctx) {
   function openManifest() {
     play('tt-ping', null, { volume: 0.3 });
     open('Crew tablet · LK 214 manifest', (b) => {
-      const filter = h('input', { type: 'text', placeholder: 'Search a name or seat', style: 'width:100%;box-sizing:border-box;margin:4px 0' });
+      const search = ctx.draft('manifest', { q: '' }, () => drawIt());
+      const filter = search.bind(h('input', { type: 'text', placeholder: 'Search a name or seat', style: 'width:100%;box-sizing:border-box;margin:4px 0' }), 'q');
       const list = h('div', { class: 'tt-mono', style: 'max-width:100%;box-sizing:border-box;overflow-x:auto' });
-      const drawIt = () => { const q = filter.value.trim().toUpperCase(); list.textContent = manifest().filter((l) => !q || l.includes(q)).join('\n') || 'No match.'; };
-      filter.addEventListener('input', drawIt);
+      const drawIt = () => { const q = search.v.q.trim().toUpperCase(); list.textContent = manifest().filter((l) => !q || l.includes(q)).join('\n') || 'No match.'; };
+      filter.addEventListener('input', () => drawIt());
       filter.addEventListener('keydown', (e) => e.stopPropagation());
       b.append(h('div', { class: 'screen-text', textContent: 'Port Ellery → Larkspur Islands · Sat Jun 14 · 120 / 120 boarded. Special meal codes on the right.' }), filter, list);
       drawIt();
@@ -752,13 +758,14 @@ export function createMap(ctx) {
     play('tt-paper', null, { volume: 0.3 });
     open('Dot\'s sticky notes', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Tucked in the back of Dot\'s notebook: sticky notes, three per job, from a nudge to the answer. Everybody sees the ones you read, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Tucked in the back of Dot\'s notebook: sticky notes, three per job, from a nudge to the answer. Everybody sees the ones you read, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 notes read` : 'No notes read yet' }));
         }));
       };
@@ -800,6 +807,7 @@ export function createMap(ctx) {
     lobbyView: { position: [0.1, 1.72, 6.4], lookAt: [0, 1.05, -9] },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put down · B Dot\'s notebook · H sticky notes (hints) · Enter chat · Esc menu',
     apply,
+    show(name) { if (name === 'welcome') { play('tt-chime', null, { volume: 0.6 }); ctx.toast('DING. "Welcome aboard, everyone!" A few people wave. The Puffins cheer, because they cheer at everything.', 6000); } },
     prompt,
     interact,
     release,

@@ -28,7 +28,6 @@ export function createMap(ctx) {
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, toldLate = false, t = 0, lastTick = 0, wonAt = null, bookPage = 0, eaten = 0;
   const shown = {}, loops = {};
-  const drafts = { strips: [null, null, null, null], order: [], ends: [1925, 1965, 1978] };
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
   const hostNow = () => ctx.hostNow?.() ?? Date.now();
@@ -310,36 +309,40 @@ export function createMap(ctx) {
   const openMap = () => open('Fernhollow Grove, west side', (b) => b.append(mapPic(66), small('One line to the next is one meter up or down. Ticks point downhill. Every trail starts at its dot and ends at its arrow.')), { wide: true });
   const openNote = (k) => open(D.NOTES[k].title, (b) => b.append(h('div', { class: 'paper', textContent: D.NOTES[k].text })), { wide: true });
   function openStrips() {
-    const d = drafts.strips;
+    let paintRows = () => {};
+    const hung = ctx.draft('strips', [null, null, null, null], () => paintRows());
     open('Hang the trail strips', (b) => {
       const g = P().game, rows = h('div'), out = small('Five strips, four trails. Up is up, and every strip runs from the dot to the arrow.');
-      const paintRows = () => rows.replaceChildren(...D.TRAILS.map((tr, i) => h('div', { class: 'sc-trail' }, h('span', {}, h('i', { style: `background:${tr.color}` }), tr.name), h('div', { class: 'sc-pick' }, ...D.STRIP_LETTERS.map((l, s) => btn(l, () => { const was = d.indexOf(s); if (was >= 0) d[was] = null; d[i] = was === i ? null : s; play('sc-click', null, { volume: 0.3 }); paintRows(); }, d[i] === s ? 'on' : ''))))));
+      paintRows = () => { const d = hung.v; rows.replaceChildren(...D.TRAILS.map((tr, i) => h('div', { class: 'sc-trail' }, h('span', {}, h('i', { style: `background:${tr.color}` }), tr.name), h('div', { class: 'sc-pick' }, ...D.STRIP_LETTERS.map((l, s) => btn(l, () => { const was = d.indexOf(s); hung.set({ ...(was >= 0 ? { [was]: null } : {}), [i]: was === i ? null : s }); play('sc-click', null, { volume: 0.3 }); }, d[i] === s ? 'on' : '')))))); };
       paintRows();
-      b.append(h('div', { class: 'sc-two' }, mapPic(62), h('div', {}, ...g.strips.map((k, s) => { const c = canvas(640, 118, (q, w, ht) => X.drawStrip(q, w, ht, { k, letter: D.STRIP_LETTERS[s] }), 9.5); c.style.marginBottom = '6px'; return c; }), rows, h('div', { class: 'sc-row' }, btn('Hang them up', () => { if (d.includes(null)) { out.textContent = 'Every trail needs a strip.'; return; } act('strips', { set: [...d] }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : REASONS[r.reason] ?? ''; }); }, 'primary')), out)));
+      b.append(h('div', { class: 'sc-two' }, mapPic(62), h('div', {}, ...g.strips.map((k, s) => { const c = canvas(640, 118, (q, w, ht) => X.drawStrip(q, w, ht, { k, letter: D.STRIP_LETTERS[s] }), 9.5); c.style.marginBottom = '6px'; return c; }), rows, h('div', { class: 'sc-row' }, btn('Hang them up', () => { const d = hung.v; if (d.includes(null)) { out.textContent = 'Every trail needs a strip.'; return; } act('strips', { set: d }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : REASONS[r.reason] ?? ''; }); }, 'primary')), out)));
     }, { wide: true, shut: (p) => p.done.board });
   }
   const mudPic = (vh) => canvas(1440, 990, (c, w, ht) => X.drawMud(c, w, ht, { mud: P().game.mud }), vh);
   const openMud = () => open('The mud, from above', (b) => b.append(mudPic(64), small('Where two tracks cross, the later foot is on top.')), { wide: true });
   function openLog() {
-    const d = drafts.order;
+    let redo = () => {};
+    const log = ctx.draft('log', { order: [] }, () => redo());
     open('The mud log: who came first?', (b) => {
       const list = h('div', { class: 'sc-row' }), pick = h('div', { class: 'sc-row' }), out = small('Click the visitors in the order they came by. Click one in the list to take it out again.');
-      const redo = () => { list.replaceChildren(...Array.from({ length: 6 }, (_, i) => btn(d[i] ? `${i + 1}. ${D.ANIMAL[d[i]].name}` : `${i + 1}. ...`, () => { if (d[i]) { d.splice(i, 1); redo(); } }, d[i] ? 'on' : ''))); pick.replaceChildren(...D.ANIMALS.filter((a) => !d.includes(a.id)).map((a) => btn(a.name, () => { d.push(a.id); play('sc-click', null, { volume: 0.3 }); redo(); }))); };
+      redo = () => { const d = log.v.order; list.replaceChildren(...Array.from({ length: 6 }, (_, i) => btn(d[i] ? `${i + 1}. ${D.ANIMAL[d[i]].name}` : `${i + 1}. ...`, () => { if (d[i]) log.set({ order: d.filter((a) => a !== d[i]) }); }, d[i] ? 'on' : ''))); pick.replaceChildren(...D.ANIMALS.filter((a) => !d.includes(a.id)).map((a) => btn(a.name, () => { log.set({ order: [...d, a.id] }); play('sc-click', null, { volume: 0.3 }); }))); };
       redo();
-      b.append(h('div', { class: 'sc-two', style: 'grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)' }, mudPic(50), canvas(560, 560, X.drawTrackChart, 50)), list, pick, h('div', { class: 'sc-row' }, btn('Sign the log', () => { if (d.length < 6) { out.textContent = 'All six of them, please.'; return; } act('log', { order: [...d] }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : REASONS[r.reason] ?? ''; }); }, 'primary')), out);
+      b.append(h('div', { class: 'sc-two', style: 'grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)' }, mudPic(50), canvas(560, 560, X.drawTrackChart, 50)), list, pick, h('div', { class: 'sc-row' }, btn('Sign the log', () => { const d = log.v.order; if (d.length < 6) { out.textContent = 'All six of them, please.'; return; } act('log', { order: d }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : REASONS[r.reason] ?? ''; }); }, 'primary')), out);
     }, { wide: true, shut: (p) => p.done.tracks });
   }
   // The cores slide along under the giant's own rings; every column is a year
   function openCores() {
-    const d = drafts.ends, done = P().done.rings; if (done) P().years.forEach((y, i) => { d[i] = y; });
+    const done = P().done.rings; let paint = () => {};
+    const ends = ctx.draft('cores', [1925, 1965, 1978], () => paint()), years = () => (done ? P().years : ends.v);
     open('Which year is the last ring?', (b) => {
       const g = P().game, W = 1240, yw = W / (D.YEARS.to - D.YEARS.from + 6), x = (y) => (y - D.YEARS.from + 2.5) * yw, len = g.cores.map((c) => c[1] - c[0]), out = small('Every column is a year: tall for a wet one, short and dark for a dry one. The bark is on the right.');
       const pic = canvas(W, 560, () => {}, 44), rows = h('div');
-      const redo = () => { const c = pic.getContext('2d'); c.fillStyle = '#f6edd6'; c.fillRect(0, 0, W, 560); for (let y = 1880; y <= 1980; y += 10) { c.fillStyle = 'rgba(91,58,34,0.25)'; c.fillRect(x(y), 30, 1, 520); X.fit(c, String(y), x(y) + yw / 2, 16, 90, 20, { color: '#5b3a22' }); } const row = (label, i, a, b2, list) => { const Y = 42 + i * 128; X.fit(c, label, 12, Y + 14, 600, 21, { color: '#5b3a22', align: 'left' }); X.drawRings(c, x(a), Y + 28, yw, 82, list); void b2; }; row('The fallen giant, last ring 1950', 0, ...D.LOG_YEARS, ringsOf(g, ...D.LOG_YEARS)); g.cores.forEach((q, i) => row(`${CORE_NAME[i]}, last ring ${d[i]}`, i + 1, d[i] - len[i], d[i], ringsOf(g, ...q))); };
-      const set = (i, v) => { d[i] = Math.max(D.YEARS.from + len[i], Math.min(D.YEARS.to, v)); redo(); const r = rows.children[i]; r.querySelector('input').value = d[i]; r.querySelector('output').textContent = `last ring ${d[i]}`; };
-      g.cores.forEach((q, i) => rows.append(h('div', { class: 'sc-core' }, h('span', { textContent: CORE_NAME[i] }), btn('◀', () => set(i, d[i] - 1)), h('input', { type: 'range', min: D.YEARS.from + len[i], max: D.YEARS.to, step: 1, value: d[i], disabled: done, 'aria-label': CORE_NAME[i], on: { input: (e) => set(i, Number(e.target.value)) } }), btn('▶', () => set(i, d[i] + 1)), h('output', { textContent: `last ring ${d[i]}` }))));
+      const redo = () => { const c = pic.getContext('2d'), d = years(); c.fillStyle = '#f6edd6'; c.fillRect(0, 0, W, 560); for (let y = 1880; y <= 1980; y += 10) { c.fillStyle = 'rgba(91,58,34,0.25)'; c.fillRect(x(y), 30, 1, 520); X.fit(c, String(y), x(y) + yw / 2, 16, 90, 20, { color: '#5b3a22' }); } const row = (label, i, a, b2, list) => { const Y = 42 + i * 128; X.fit(c, label, 12, Y + 14, 600, 21, { color: '#5b3a22', align: 'left' }); X.drawRings(c, x(a), Y + 28, yw, 82, list); void b2; }; row('The fallen giant, last ring 1950', 0, ...D.LOG_YEARS, ringsOf(g, ...D.LOG_YEARS)); g.cores.forEach((q, i) => row(`${CORE_NAME[i]}, last ring ${d[i]}`, i + 1, d[i] - len[i], d[i], ringsOf(g, ...q))); };
+      const set = (i, v) => ends.set({ [i]: Math.max(D.YEARS.from + len[i], Math.min(D.YEARS.to, v)) }), d = years();
+      paint = () => { redo(); years().forEach((y, i) => { const r = rows.children[i]; r.querySelector('input').value = y; r.querySelector('output').textContent = `last ring ${y}`; }); };
+      g.cores.forEach((q, i) => rows.append(h('div', { class: 'sc-core' }, h('span', { textContent: CORE_NAME[i] }), btn('◀', () => set(i, years()[i] - 1)), h('input', { type: 'range', min: D.YEARS.from + len[i], max: D.YEARS.to, step: 1, value: d[i], disabled: done, 'aria-label': CORE_NAME[i], on: { input: (e) => set(i, Number(e.target.value)) } }), btn('▶', () => set(i, years()[i] + 1)), h('output', { textContent: `last ring ${d[i]}` }))));
       redo(); b.append(pic, rows); if (done) { b.querySelectorAll('button').forEach((q) => { q.disabled = true; }); return; }
-      b.append(h('div', { class: 'sc-row' }, btn('Write down these years', () => act('years', { years: [...d] }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : r.reason === 'not-yet' ? 'Not yet.' : REASONS[r.reason] ?? ''; }), 'primary')), out);
+      b.append(h('div', { class: 'sc-row' }, btn('Write down these years', () => act('years', { years: years() }).then((r) => { if (r && !r.ok) out.textContent = r.reason === 'jammed' ? `Take a breath first: ${r.left} s.` : r.reason === 'not-yet' ? 'Not yet.' : REASONS[r.reason] ?? ''; }), 'primary')), out);
     }, { wide: true, shut: (p) => p.done.rings && !done });
   }
   // One loop, flat and large: which strand is on top is easy to see here
@@ -360,9 +363,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'Juniper is driving a bus full of second graders, but she always has time for you. She\'ll tell you a little, then a lot, then the answer. Ask three times.';
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     open('Juniper\'s radio', (b) => {
       const p = P(), ids = availableHints(p), out = note(text), name = (id) => D.HINTS.find((x) => x.id === id).name, show = (id, n) => { text = `${name(id)} · ${n}/3\n${D.hintText(P(), id, n)}`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('sc-radio', null, { volume: 0.4 }); show(id, r.level); } }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return show(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('sc-radio', null, { volume: 0.4 }); said.set({ text: `${name(id)} · ${r.level}/3\n${D.hintText(P(), id, r.level)}` }); } }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'sc-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => show(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }

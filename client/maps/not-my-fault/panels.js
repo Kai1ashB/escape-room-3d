@@ -46,7 +46,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim, riders }) {
       const left = Math.ceil(((p.jam.model ?? 0) - hostNow()) / 1000), text = p.pour && n < p.pour.path.length ? 'It runs…' : left > 0 && p.pour ? `${ENDS[p.pour.end]} But that isn't where she opens. Wiping up: ${left} s` : p.pour ? `${ENDS[p.pour.end]}${p.pour.end === 'harbor' && !p.done.map ? ' But will she open there? The three flags on Ida\'s floor should say.' : ''}` : out;
       if (said && said.textContent !== text) said.textContent = text; requestAnimationFrame(show);
     };
-    const send = (a, pay, sound) => { if (P().done.model) return; out = ''; act(a, pay).then((r) => { if (r?.ok) { if (sound) play(sound, null, { volume: 0.7 }); } else if (r && !['which-vent', 'not-there', 'jammed'].includes(r.reason)) out = why(r); }); };
+    const send = (a, pay, sound) => { if (P().done.model) return; out = ''; act(a, pay).then((r) => { if (r?.ok) { if (sound) play(sound, null, { volume: 0.7 }); } else if (r && !['which-vent', 'not-there', 'jammed'].includes(r.reason)) { out = why(r); ctx.tried(out); } }); };
     read('model');
     ui.open('The model of the hill', (b, p) => {
       cv = h('canvas', { width: w, height: ht, class: 'nf-board' }); said = h('p', { class: 'nf-said' }); shown = '';
@@ -83,9 +83,11 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim, riders }) {
   function openHints() {
     let text = FIRST;
     const show = (k, n) => { text = `${W.HINT_NAME[k]} · ${n} of 3\n\n${n === 3 ? lastHint(P(), k, riders()) : W.HINTS[k][n - 1]}`; ui.refresh(); };
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text || text; ui.refresh(); });
+    if (said.v.text) text = said.v.text;
     ui.open('The boat\'s cook, by radio', (b, p) => {
       const ids = availableHints(p); b.append(h('div', { class: 'paper', textContent: text }));
-      b.append(h('div', { class: 'list' }, ...ids.map((k) => { const used = p.hints[k] ?? 0; return h('button', { type: 'button', on: { click: () => (used >= 3 ? show(k, 3) : act('hint', { puzzle: k }).then((r) => { if (r?.ok) { play('page', null, { volume: 0.5 }); show(k, r.level); } })) } }, W.HINT_NAME[k], h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : k === 'sea' || k === 'lava' ? ' · press to ask again from here' : ''}` : 'not asked yet' })); })));
+      b.append(h('div', { class: 'list' }, ...ids.map((k) => { const used = p.hints[k] ?? 0; return h('button', { type: 'button', on: { click: () => (used >= 3 ? show(k, 3) : act('hint', { puzzle: k }).then((r) => { if (r?.ok) { play('page', null, { volume: 0.5 }); said.set({ text: `${W.HINT_NAME[k]} · ${r.level} of 3\n\n${r.level === 3 ? lastHint(P(), k, riders()) : W.HINTS[k][r.level - 1]}` }); } })) } }, W.HINT_NAME[k], h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : k === 'sea' || k === 'lava' ? ' · press to ask again from here' : ''}` : 'not asked yet' })); })));
       const old = ids.flatMap((k) => Array.from({ length: p.hints[k] ?? 0 }, (_, i) => btn(`${W.HINT_NAME[k]} ${i + 1}`, () => show(k, i + 1)))); if (old.length) b.append(h('div', { class: 'nf-tabs', style: 'margin-top:8px' }, ...old));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p), text] });
   }

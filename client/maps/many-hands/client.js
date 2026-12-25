@@ -508,11 +508,14 @@ export function createMap(ctx) {
   // Pairs of hand dials (top counts fives, bottom ones), for the gate and the Gift Box
   function openDials(title, count, note, submit) {
     play('mh-clack', null, { volume: 0.3 });
-    const dials = Array.from({ length: count }, () => [0, 0]);
+    let drawIt = () => {};
+    const stones = ctx.draft(`hands:${title}`, Array(count * 2).fill(0), () => drawIt()); // top, bottom, top, bottom...
+    const dials = () => Array.from({ length: count }, (_, i) => stones.v.slice(i * 2, i * 2 + 2));
+    const turn = (at, by) => { stones.set({ [at]: (stones.v[at] + by) % 5 }); play('mh-clack', null, { volume: 0.2, rate: 1.5 }); };
     open(title, (b) => {
       const row = h('div', { style: 'display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px 0' });
-      const drawIt = () => {
-        row.replaceChildren(...dials.map((d, i) => {
+      drawIt = () => {
+        row.replaceChildren(...dials().map((d, i) => {
           const pic = canvas(120, 230, (g, w, hh) => {
             drawStone(g, w, hh, '#d9bd8e', 120 + i);
             g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, hh - 8);
@@ -520,15 +523,15 @@ export function createMap(ctx) {
             drawHand(g, w / 2, hh * 0.27, 80, d[0]); drawHand(g, w / 2, hh * 0.75, 80, d[1]);
           }, 'max-width:100px;max-height:30vh;width:auto;box-shadow:none'); // (short screens: the pairs shrink to fit)
           const ctl = (k, label) => h('div', { style: 'display:flex;gap:4px;justify-content:center;align-items:center' },
-            btn('−', () => { d[k] = (d[k] + 4) % 5; play('mh-clack', null, { volume: 0.2, rate: 1.5 }); drawIt(); }),
+            btn('−', () => turn(i * 2 + k, 4)),
             h('small', { textContent: label }),
-            btn('+', () => { d[k] = (d[k] + 1) % 5; play('mh-clack', null, { volume: 0.2, rate: 1.5 }); drawIt(); }));
+            btn('+', () => turn(i * 2 + k, 1)));
           return h('div', { style: 'text-align:center' }, ctl(0, 'top'), pic, ctl(1, 'bottom'));
         }));
       };
       drawIt();
       b.append(h('p', { class: 'note', textContent: note }), row,
-        btn('Push the stones home', () => submit(dials.map((d) => [...d])).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 600); }), 'primary'));
+        btn('Push the stones home', () => submit(dials()).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 600); }), 'primary'));
     }, { wide: count >= 3 }); // all the pairs in one row, so the button stays on screen
   }
   function openTable() {
@@ -586,13 +589,14 @@ export function createMap(ctx) {
     play('mh-clack', null, { volume: 0.3, rate: 2 });
     open('Win, on the walkie-talkie', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: '"Win here, over! Stuck? I\'ll tell you what I remember." Pick a puzzle: a nudge, then a clue, then the answer. Everybody hears it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: '"Win here, over! Stuck? I\'ll tell you what I remember." Pick a puzzle: a nudge, then a clue, then the answer. Everybody hears it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 tips heard` : 'No tips yet' }));
         }));
       };

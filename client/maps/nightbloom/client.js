@@ -675,7 +675,7 @@ export function createMap(ctx) {
   function keypad(length, action, intro) {
     if (intro) ctx.toast(intro, 4000);
     play('nb-click', null, { volume: 0.4 });
-    ctx.openKeypad({ length, submit: async (code) => (await act(action, { code })).ok });
+    ctx.openKeypad({ id: action, length, submit: async (code) => (await act(action, { code })).ok });
   }
 
   // Q: set down what you carry at your feet (or take the glass off your flashlight)
@@ -764,14 +764,16 @@ export function createMap(ctx) {
   // The stair gate: four moth dials, each turned to light or dark, for four of the Queen's parts
   function openStair() {
     const p = P();
-    const set = p.stair.parts.map(() => null);
+    let draw = () => {};
+    const dials = ctx.draft('stair', p.stair.parts.map(() => ''), () => draw());
     play('nb-click', null, { volume: 0.4 });
     open('The stair gate', (b) => {
-      const draw = () => {
+      draw = () => {
+        const set = dials.v;
         const row = h('div', { style: 'display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0' }, p.stair.parts.map((part, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:6px' },
           h('div', { textContent: `Her ${QUEEN_PARTS[part].name}`, style: 'font-weight:600' }),
           h('button', { type: 'button', style: `min-width:110px;margin:0;${set[i] === 'dark' ? 'background:#14121c;color:#efe3c4' : set[i] === 'light' ? 'background:#efe3c4;color:#14121c' : ''}`, textContent: set[i] ? cap(set[i]) : '· · ·', 'aria-label': `dial ${i + 1}`,
-            on: { click: () => { set[i] = set[i] === 'light' ? 'dark' : 'light'; play('nb-click', null, { volume: 0.4 }); draw(); } } }))));
+            on: { click: () => { dials.set({ [i]: set[i] === 'light' ? 'dark' : 'light' }); play('nb-click', null, { volume: 0.4 }); } } }))));
         b.replaceChildren(h('div', { class: 'paper', textContent: `Four moth-shaped dials, each turning between LIGHT and DARK, a part of the Queen engraved over each. A note tied to the bars, in Anselm's hand: "${STAIR_NOTE}"` }), row,
           h('button', { type: 'button', class: 'primary', disabled: set.some((s) => !s), textContent: set.some((s) => !s) ? 'Turn every dial' : 'Try the gate', on: { click: () => act('stair', { shades: set }).then((r) => { if (r.ok) ctx.closePanel(); }) } }));
       };
@@ -783,14 +785,15 @@ export function createMap(ctx) {
     play('nb-page', null, { volume: 0.5 });
     open('The moth book', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: `${MOTH_BOOK}\nPick what you're stuck on: a nudge, then a clue, then the answer, for everyone.` });
+      const said = ctx.draft('hints', { text: `${MOTH_BOOK}\nPick what you're stuck on: a nudge, then a clue, then the answer, for everyone.` }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints read` : 'No hints yet' }));
         }));
       };

@@ -627,22 +627,23 @@ export function createMap(ctx) {
 
   // The crest lock: four wheels of eight crests
   function openCrests() {
-    const code = [0, 0, 0, 0];
+    let draw = () => {};
+    const code = ctx.draft('crests', [0, 0, 0, 0], () => draw());
     play('it-notch', null, { volume: 0.4 });
     open('The Carving Room\'s crest lock', (b) => {
       b.append(h('div', { class: 'paper', textContent: `Four wooden wheels set in the door, each carved with eight crests. A tag tied to the handle says: "${STORY.crestTag}"` }));
       const row = h('div', { style: 'display:flex;justify-content:center;gap:14px;margin:12px 0;flex-wrap:wrap' });
-      const draw = () => {
-        row.replaceChildren(...code.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
+      draw = () => {
+        row.replaceChildren(...code.v.map((d, i) => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px' },
           h('small', { textContent: ['Spring', 'Summer', 'Autumn', 'Winter'][i] }),
           h('button', { type: 'button', style: 'min-width:64px;margin:0', textContent: '▲', 'aria-label': `wheel ${i + 1} up`, on: { click: () => turnWheel(i, -1) } }),
           canvas(110, 110, (g, w, hh) => { g.fillStyle = PAL.paper; g.fillRect(0, 0, w, hh); drawCrest(g, w / 2, hh / 2, w * 0.86, CRESTS[d]); }, 'max-height:none;width:84px;box-shadow:none;border:3px solid #23201c;border-radius:50%'),
           h('div', { textContent: CREST_NAMES[CRESTS[d]], style: 'font-weight:700' }),
           h('button', { type: 'button', style: 'min-width:64px;margin:0', textContent: '▼', 'aria-label': `wheel ${i + 1} down`, on: { click: () => turnWheel(i, 1) } }))));
       };
-      const turnWheel = (i, by) => { code[i] = (code[i] + by + CRESTS.length) % CRESTS.length; play('it-notch', null, { volume: 0.5 }); draw(); };
+      const turnWheel = (i, by) => { code.set({ [i]: (code.v[i] + by + CRESTS.length) % CRESTS.length }); play('it-notch', null, { volume: 0.5 }); };
       draw();
-      b.append(row, h('button', { type: 'button', class: 'primary', textContent: 'Slide the door', on: { click: () => act('crests', { crests: code.map((i) => CRESTS[i]) }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
+      b.append(row, h('button', { type: 'button', class: 'primary', textContent: 'Slide the door', on: { click: () => act('crests', { crests: code.v.map((i) => CRESTS[i]) }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
         h('p', { class: 'note', textContent: 'Click the arrows to turn each wheel. The Seven Views hang on the drying line along the west wall.' }));
       panelRefresh = () => { if (P().doors.carving) ctx.closePanel(); };
     });
@@ -707,19 +708,26 @@ export function createMap(ctx) {
 
   // Kaede's box: slide the four sides in order
   function openBox() {
-    const order = [];
+    let draw = () => {};
+    const slid = ctx.draft('box', { order: [] }, () => draw());
+    const slide = (bell) => {
+      const order = [...slid.v.order, bell];
+      slid.set({ order });
+      play('it-box-slide', null, { volume: 0.5 });
+      if (order.length === BELLS.length) act('box', { order }).then((r) => { if (r.ok) ctx.closePanel(); else slid.reset(); });
+    };
     play('it-box-slide', m.box, { volume: 0.4 });
     open('Kaede\'s box', (b) => {
-      const draw = () => {
-        const p = P();
+      draw = () => {
+        const p = P(), { order } = slid.v;
         const sides = h('div', { style: 'display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0' }, BELLS.map((bell) => {
           const n = order.indexOf(bell);
-          return h('button', { type: 'button', disabled: n >= 0, style: 'margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px', on: { click: () => { order.push(bell); play('it-box-slide', null, { volume: 0.5 }); draw(); if (order.length === BELLS.length) act('box', { order: [...order] }).then((r) => { if (r.ok) ctx.closePanel(); else { order.length = 0; draw(); } }); } } },
+          return h('button', { type: 'button', disabled: n >= 0, style: 'margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px', on: { click: () => slide(bell) } },
             canvas(150, 150, (g, w, hh) => { g.fillStyle = n >= 0 ? '#c99a3e' : PAL.paper; g.fillRect(0, 0, w, hh); drawBellTower(g, w / 2, hh * 0.85, hh * 0.72, bell); if (n >= 0) { g.fillStyle = PAL.red; g.beginPath(); g.arc(w - 24, 24, 18, 0, Math.PI * 2); g.fill(); g.fillStyle = PAL.paper; g.font = '800 22px "Shippori Mincho", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n + 1), w - 24, 25); } }, 'max-height:none;width:min(110px, 14vh);box-shadow:none;border:3px solid #23201c'),
             h('small', { textContent: cap(BELL_NAMES[bell]) }));
         }));
         b.replaceChildren(h('div', { class: 'paper', textContent: `A box of dark wood with four sliding sides, each painted with one of the bay's bell towers. On the lid: "${STORY.boxLid}"${p.rings ? '' : '\n(The hand bell hangs on its post by the deck rail.)'}` }),
-          sides, h('button', { type: 'button', textContent: 'Push the sides back', on: { click: () => { order.length = 0; draw(); } } }),
+          sides, h('button', { type: 'button', textContent: 'Push the sides back', on: { click: () => slid.reset() } }),
           h('p', { class: 'note', textContent: 'Click the sides in the order the bells answered. The box opens on the fourth if it\'s right.' }));
       };
       draw();
@@ -731,14 +739,15 @@ export function createMap(ctx) {
     play('it-page', null, { volume: 0.5 });
     open('Kaede\'s sketchbook', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Forty years of Kaede\'s sketches, notes crammed in the margins. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' });
+      const said = ctx.draft('hints', { text: 'Forty years of Kaede\'s sketches, notes crammed in the margins. Pick what you\'re stuck on: a nudge, then a clue, then the answer, for everyone.\n(Hints are free. The end card counts them.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };

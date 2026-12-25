@@ -321,6 +321,7 @@ export class AudioEngine {
 
   #play(name, { position, volume = 1, rate = 1, bus = 'sfx', delay = 0, ...spatial }) {
     const pos = toXYZ(position);
+    this.overheard?.({ name, position: pos, volume, rate, delay });
     const ctx = this.#ensure();
     const sound = this.#sounds.get(name);
     const played = Boolean(ctx && sound && ctx.state === 'running');

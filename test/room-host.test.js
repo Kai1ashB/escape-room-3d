@@ -204,6 +204,20 @@ test('emotes are relayed to everyone, only known ones, and not too fast', () => 
   assert.equal(count(), 2);
 });
 
+test('what is only seen or heard goes to the others, and no further than that', () => {
+  const { host, inbox, last } = setup();
+  host.handle('a', { t: 'join', name: 'Ann' });
+  host.handle('b', { t: 'join', name: 'Bo' });
+  const state = JSON.stringify(host.room.puzzle);
+  host.handle('a', { t: 'show', name: 'sound', data: { name: 'door-rattle', position: [1, 1, 1], volume: 0.5 } });
+  assert.deepEqual(last('b', 'show'), { t: 'show', id: 'a', name: 'sound', data: { name: 'door-rattle', position: [1, 1, 1], volume: 0.5 } });
+  assert.equal(last('a', 'show'), undefined);
+  assert.equal(JSON.stringify(host.room.puzzle), state);
+  const before = inbox.get('b').length;
+  for (const junk of [{ name: '' }, { name: 'x', data: 'text' }, { name: 'x', data: { long: 'x'.repeat(2000) } }]) host.handle('a', { t: 'show', ...junk });
+  assert.equal(inbox.get('b').length, before);
+});
+
 test('hard mode is a room setting every player sees in the state', async () => {
   const { RoomHost } = await import('../client/room-host.js');
   const sent = [];

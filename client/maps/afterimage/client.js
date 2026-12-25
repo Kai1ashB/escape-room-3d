@@ -45,7 +45,7 @@ export function createMap(ctx) {
   const { root, interactables, m, S, bounds, SKY } = buildWorld(), ghost = ghosts(root);
 
   // ---------- State ----------
-  let state = null, last = null, t = 0, lastTick = 0, wonAt = null, bookPage = 0, told = {}, looks = { k: -1, n: 0, at: 0 }, rec = null, shownZone = null, loopNo = null, boothOf = null, typed = '', eyeReads = -99, pulled = -99, pressed = -99, pending = null, trailAt = 0, saidHot = 0;
+  let state = null, last = null, t = 0, lastTick = 0, wonAt = null, bookPage = 0, told = {}, looks = { k: -1, n: 0, at: 0 }, rec = null, shownZone = null, loopNo = null, eyeReads = -99, pulled = -99, pressed = -99, pending = null, trailAt = 0, saidHot = 0;
   const shown = {}, loops = {}, P = () => state?.puzzle, me = () => ctx.selfId(), hostNow = () => ctx.hostNow?.() ?? Date.now(), eye = () => ctx.camera.position;
   const V = (x, y, z) => new THREE.Vector3(x, y, z), at3 = (w) => (Array.isArray(w) ? w : w.getWorldPosition(V()).toArray());
   const play = (name, where, opts = {}) => audio.play(`af-${name}`, { position: where ? at3(where) : undefined, ...opts });
@@ -442,15 +442,16 @@ export function createMap(ctx) {
     }, { wide: true, watch: (p) => [p.off, p.done.signs] });
   }
   function openBooth(i) {
-    if (boothOf !== i) typed = ''; boothOf = i; play('click', null, { volume: 0.4 });
+    const mine = ctx.draft(`booth:${i}`, { typed: '' }); play('click', null, { volume: 0.4 });
     ui.open(`Booth ${i + 1}`, (b, p) => {
       const r = p.robot, s = r.steps[i]; if (!s) return void b.append(small('This booth is switched off.'));
-      const go = () => { const v = Number.parseInt(typed.replace(/[^\d-]/g, ''), 10); if (Number.isFinite(v)) act('answer', { i, v }).then((q) => { if (q?.ok || q?.reason === 'sum-wrong') typed = ''; }); }, ready = i === 0 || (r.given[i - 1] !== null && r.given[i - 1] !== undefined), said = r.given[i] !== null && r.given[i] !== undefined;
-      const field = h('input', { type: 'text', inputMode: 'numeric', maxLength: 6, value: typed, autocomplete: 'off', ariaLabel: 'Your number', disabled: said || !r.until, on: { input: (e) => { typed = e.target.value; }, keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } } } });
+      const go = () => { const v = Number.parseInt(mine.v.typed.replace(/[^\d-]/g, ''), 10); if (Number.isFinite(v)) act('answer', { i, v }).then((q) => { if (q?.ok || q?.reason === 'sum-wrong') mine.reset(); }); }, ready = i === 0 || (r.given[i - 1] !== null && r.given[i - 1] !== undefined), said = r.given[i] !== null && r.given[i] !== undefined;
+      const field = h('input', { type: 'text', inputMode: 'numeric', maxLength: 6, autocomplete: 'off', ariaLabel: 'Your number', disabled: said || !r.until, on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } } } });
+      mine.bind(field, 'typed');
       b.append(h('div', { class: 'af-booth' }, small(`Round ${r.round + 1} of ${D.ROUNDS}`), h('div', { class: 'clock', textContent: r.until ? String(Math.max(0, left(r.until))) : `${D.roundMs(r.steps.length, r.round) / 1000} s` }), h('div', { class: 'op', textContent: i === 0 ? `START WITH ${r.start}` : `TAKE BOOTH ${i}'S NUMBER` }), h('div', { class: 'op', textContent: D.OPS[s.op].text(s.a) }),
         said ? small(`You said ${r.given[i]}. ${i === r.steps.length - 1 ? '' : `Shout it to booth ${i + 2}!`}`) : r.until ? h('div', {}, field, ' ', btn('Say it', go, 'primary')) : i === 0 ? btn('Start the clock', () => act('begin'), 'primary') : small('Read yours out loud to the others. Then somebody presses START at booth 1.'),
         small(said ? 'Robots don\'t change their minds.' : !r.until ? '' : ready ? 'Type what YOU get, and press Enter.' : `Booth ${i} hasn't said a number yet. LISTEN for it.`)));
-      if (r.until && !said) setTimeout(() => { field.focus(); field.setSelectionRange?.(typed.length, typed.length); }, 30);
+      if (r.until && !said) setTimeout(() => { field.focus(); field.setSelectionRange?.(field.value.length, field.value.length); }, 30);
     }, { watch: (p) => [p.robot.round, p.robot.go, p.robot.given, Boolean(p.robot.until)], shut: (p) => p.done.robot, onClose: () => {} });
   }
   function openBook() {
@@ -469,9 +470,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'Nana, in your ear: "Stuck? Ask. Once for a nudge, twice for a shove, three times and I\'ll just tell you."'; nana(0.4);
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     ui.open('Ask Nana', (b, p) => {
       const ids = availableHints(p), out = h('div', { class: 'screen-text', textContent: text }), name = (id) => D.HINTS.find((x) => x.id === id).name, put = (id, n) => { text = `${name(id)} · ${n}/3\n"${D.hintText(P(), id, n, crewSize())}"`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return put(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { nana(0.4); put(id, r.level); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return put(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { nana(0.4); said.set({ text: `${name(id)} · ${r.level}/3\n"${D.hintText(P(), id, r.level, crewSize())}"` }); } else react('hint', {}, r, null); }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { class: 'af-tabs', style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => put(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }

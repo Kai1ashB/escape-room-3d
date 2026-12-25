@@ -329,12 +329,12 @@ export function createMap(ctx) {
     switch (u.id) {
       case 'trap': return ctx.toast('The trap you dropped through. It\'s shut tight, and far too high to reach.');
       case 'mattress': return ctx.toast('A big striped mattress, still dented where you all landed. Under it, a forgotten rubber chicken.');
-      case 'drawer': if (p.drawer) return ctx.toast('Henri\'s drawer, open. Pencils, a bottle of hiccup drops, and nothing else.'); return ctx.openKeypad({ length: 3, submit: async (code) => (await act('drawer', { code }))?.ok ?? false });
+      case 'drawer': if (p.drawer) return ctx.toast('Henri\'s drawer, open. Pencils, a bottle of hiccup drops, and nothing else.'); return ctx.openKeypad({ id: 'drawer', length: 3, submit: async (code) => (await act('drawer', { code }))?.ok ?? false });
       case 'notepad': return openNotepad();
       case 'chalkboard': return openChalkboard();
       case 'gear': return ctx.toast(`The revolve's gearwheel. The pointer at the top reads ${p.revolve}°. The crank turns it 15° at a time.`);
       case 'crank': if (!p.brake) return ctx.toast(REASONS['brake-on'], 5000); return act('crank', { dir: 1 });
-      case 'brake': if (p.brake) return ctx.toast('The brake is off. The crank will turn the revolve now.'); return ctx.openKeypad({ length: 4, submit: async (code) => (await act('brake', { code }))?.ok ?? false });
+      case 'brake': if (p.brake) return ctx.toast('The brake is off. The crank will turn the revolve now.'); return ctx.openKeypad({ id: 'brake', length: 4, submit: async (code) => (await act('brake', { code }))?.ok ?? false });
       case 'comp-door': if (!p.compartment) return openCardLock(); return;
       case 'cord': play('va-paper', null, { volume: 0.2 }); return act('cord');
       case 'props': return ctx.toast('Gold linking rings, top hats with false bottoms, swords that bend if you look at them. Lovely, and no help at all.');
@@ -443,16 +443,18 @@ export function createMap(ctx) {
   // The compartment's card lock: a rank and a suit
   function openCardLock() {
     play('va-lock', null, { volume: 0.3 });
-    let rank = 'A', suit = 'clubs';
+    let drawIt = () => {};
+    const lock = ctx.draft('card-lock', { rank: 'A', suit: 'clubs' }, () => drawIt());
     open('The card lock', (b) => {
-      const set = btn('Set it', () => act('card', { rank, suit }).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 700); }), 'primary');
-      const face = canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, { rank, suit }), 'max-width:150px');
+      const set = btn('Set it', () => act('card', lock.v).then((r) => { if (r?.ok) setTimeout(() => ctx.closePanel(), 700); }), 'primary');
+      const face = canvas(250, 350, (g, w, hh) => drawCard(g, w, hh, lock.v), 'max-width:150px');
       const ranks = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center' });
       const suits = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0' });
-      const drawIt = () => {
+      drawIt = () => {
+        const { rank, suit } = lock.v;
         face.redraw();
-        ranks.replaceChildren(...RANKS.map((r) => btn(r, () => { rank = r; drawIt(); }, r === rank ? 'primary' : '')));
-        suits.replaceChildren(...SUITS.map((s2) => btn(SUIT_NAMES[s2], () => { suit = s2; drawIt(); }, s2 === suit ? 'primary' : '')));
+        ranks.replaceChildren(...RANKS.map((r) => btn(r, () => lock.set({ rank: r }), r === rank ? 'primary' : '')));
+        suits.replaceChildren(...SUITS.map((s2) => btn(SUIT_NAMES[s2], () => lock.set({ suit: s2 }), s2 === suit ? 'primary' : '')));
       };
       drawIt();
       b.append(h('p', { class: 'note', textContent: 'A gold lock shaped like a playing card. "Set the volunteer\'s card," it says.' }), face, ranks, suits, set);
@@ -472,13 +474,14 @@ export function createMap(ctx) {
     play('va-hiccup', null, { volume: 0.4 });
     open('Henri\'s notes', (b) => {
       const list = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'Henri, back with his water and still hiccupping, slides notes under the door. Pick a puzzle: a nudge, then a clue, then the answer. Everybody sees it, and the end card counts them.' });
+      const said = ctx.draft('hints', { text: 'Henri, back with his water and still hiccupping, slides notes under the door. Pick a puzzle: a nudge, then a clue, then the answer. Everybody sees it, and the end card counts them.' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const drawIt = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p, state, hostNow()), ...Object.keys(p.hints)])];
         list.replaceChildren(...ids.map((id) => {
           const hp = HINTS.find((x) => x.id === id), used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r?.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 notes seen` : 'No notes yet' }));
         }));
       };

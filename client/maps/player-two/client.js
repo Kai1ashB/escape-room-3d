@@ -555,24 +555,27 @@ export function createMap(ctx) {
 
   // MAXINE: the sprite editor (Act 1)
   function openSprite() {
-    let bits = [...(P().sprite ?? BLANK_SPRITE)];
+    let paint = () => {};
+    const bits = ctx.draft('sprite', () => [...(P().sprite ?? BLANK_SPRITE)], () => paint());
+    const said = ctx.draft('sprite-note', { text: 'Click squares to fill them in.' }, () => paint());
     open('MAXINE · DRAW PLAYER TWO', (b) => {
       b.append(h('div', { class: 'screen-text', textContent: 'LOCKDOWN. INSERT PLAYER TWO.\nDRAW PLAYER TWO\'S SHIP, THEN SEND IT.' }));
       const grid = h('div', { style: `display:grid;grid-template-columns:repeat(${SPRITE_SIZE},34px);gap:3px;justify-content:center;background:#0b1a16;padding:10px` });
-      const cells = bits.map((v, i) => {
-        const cell = h('button', { type: 'button', title: `row ${Math.floor(i / SPRITE_SIZE) + 1}, column ${(i % SPRITE_SIZE) + 1}`, style: 'width:34px;height:34px;padding:0;margin:0;box-shadow:none;border-radius:0', on: { click: () => { bits[i] = bits[i] === '1' ? '0' : '1'; paint(); play('p2-blip', null, { volume: 0.25, rate: bits[i] === '1' ? 1.2 : 0.8 }); } } });
+      const cells = bits.v.map((v, i) => {
+        const cell = h('button', { type: 'button', title: `row ${Math.floor(i / SPRITE_SIZE) + 1}, column ${(i % SPRITE_SIZE) + 1}`, style: 'width:34px;height:34px;padding:0;margin:0;box-shadow:none;border-radius:0', on: { click: () => { bits.set({ [i]: bits.v[i] === '1' ? '0' : '1' }); play('p2-blip', null, { volume: 0.25, rate: bits.v[i] === '1' ? 1.2 : 0.8 }); } } });
         grid.append(cell);
         return cell;
       });
-      const paint = () => cells.forEach((c, i) => { c.style.background = bits[i] === '1' ? '#7dffb0' : '#0f2a20'; });
+      const result = h('p', { class: 'note' });
+      paint = () => { const on = bits.v; cells.forEach((c, i) => { c.style.background = on[i] === '1' ? '#7dffb0' : '#0f2a20'; }); result.textContent = said.v.text; };
       paint();
-      const result = h('p', { class: 'note', textContent: 'Click squares to fill them in.' });
+      panelRefresh = () => { if (P().tube) ctx.closePanel(); };
       b.append(grid, h('div', { class: 'row-buttons' },
-        h('button', { type: 'button', textContent: 'Clear', on: { click: () => { bits = [...BLANK_SPRITE]; paint(); } } }),
+        h('button', { type: 'button', textContent: 'Clear', on: { click: () => bits.set([...BLANK_SPRITE]) } }),
         h('button', { type: 'button', class: 'primary', textContent: 'Send to MAXINE', on: { click: async () => {
-          const res = await act('sprite', { bits: bits.join('') });
+          const res = await act('sprite', { bits: bits.v.join('') });
           if (res.ok) ctx.closePanel();
-          else if (res.reason === 'wrong-sprite') { play('p2-error', m.maxine, { volume: 0.7 }); result.textContent = `MAXINE: THAT IS NOT PLAYER TWO. (${res.wrong} square${res.wrong === 1 ? '' : 's'} off)`; }
+          else if (res.reason === 'wrong-sprite') { play('p2-error', m.maxine, { volume: 0.7 }); said.set({ text: `MAXINE: THAT IS NOT PLAYER TWO. (${res.wrong} square${res.wrong === 1 ? '' : 's'} off)` }); }
         } } })), result);
     });
   }
@@ -586,27 +589,24 @@ export function createMap(ctx) {
   const drawMaxineSafe = (g, w, hh) => { m.maxineTex.userData.redraw(P(), clock.getElapsedTime()); g.drawImage(m.maxineTex.userData.canvas, 0, 0, w, hh); };
 
   function openSwitches() {
-    let bits = [...P().switches];
+    let draw = () => {};
+    const bits = ctx.draft('switches', () => [...P().switches], () => draw());
+    const flip = (i) => { bits.set({ [i]: bits.v[i] === '1' ? '0' : '1' }); play('p2-blip', null, { volume: 0.3 }); };
+    const send = () => act('set-switches', { bits: bits.v.join('') }).then((r) => { if (r.ok) ctx.closePanel(); });
     open('MAXINE · SWITCH PANEL', (b) => {
       b.append(h('p', { textContent: 'Eight toggle switches, numbered 1 to 8 from the left.' }));
       const row = h('div', { class: 'row-buttons' });
-      const draw = () => row.replaceChildren(...bits.map((v, i) => h('button', { type: 'button', class: v === '1' ? 'primary' : '', style: 'min-width:58px', on: { click: () => { bits[i] = bits[i] === '1' ? '0' : '1'; play('p2-blip', null, { volume: 0.3 }); draw(); } } },
+      draw = () => row.replaceChildren(...bits.v.map((v, i) => h('button', { type: 'button', class: v === '1' ? 'primary' : '', style: 'min-width:58px', on: { click: () => flip(i) } },
         `${i + 1}`, h('br'), v === '1' ? 'UP' : 'down')));
       draw();
-      b.append(row, h('button', { type: 'button', class: 'primary', textContent: 'ENTER', on: { click: () => act('set-switches', { bits: bits.join('') }).then((r) => { if (r.ok) ctx.closePanel(); }) } }),
+      b.append(row, h('button', { type: 'button', class: 'primary', textContent: 'ENTER', on: { click: send } }),
         h('p', { class: 'note', textContent: 'Keys 1 to 8 flip the switches · Enter sends them' }));
       panelRefresh = () => { if (!P().lockdown) ctx.closePanel(); };
     }, { onKey: (e) => {
       const i = Number(e.key) - 1;
-      if (i >= 0 && i < 8) { e.preventDefault(); bits[i] = bits[i] === '1' ? '0' : '1'; play('p2-blip', null, { volume: 0.3 }); openSwitchesRedraw(); }
-      if (e.key === 'Enter') { e.preventDefault(); act('set-switches', { bits: bits.join('') }).then((r) => { if (r.ok) ctx.closePanel(); }); }
+      if (i >= 0 && i < 8) { e.preventDefault(); flip(i); }
+      if (e.key === 'Enter') { e.preventDefault(); send(); }
     } });
-    // Redraw after a key press (the row's buttons are rebuilt from bits)
-    function openSwitchesRedraw() {
-      const row = document.querySelector('#panel-body .row-buttons');
-      if (!row) return;
-      [...row.children].forEach((btn, i) => { btn.className = bits[i] === '1' ? 'primary' : ''; btn.lastChild.textContent = bits[i] === '1' ? 'UP' : 'down'; });
-    }
   }
 
   function openDevkit() {
@@ -615,11 +615,13 @@ export function createMap(ctx) {
       if (p.lockdown) { b.append(h('div', { class: 'screen-text', textContent: 'LOCKDOWN.\nDEV KIT OFFLINE.' })); return; }
       if (p.stars) { b.append(h('div', { class: 'screen-text', textContent: '★ UNLOCKED.\nSTARS DISK EJECTED.' })); return; }
       const input = h('input', { type: 'text', maxLength: 8, placeholder: '_____', autocomplete: 'off', spellcheck: false, style: 'text-transform:uppercase;text-align:center;letter-spacing:8px' });
+      ctx.draft('devkit', { word: '' }).bind(input, 'word');
       const send = () => act('password', { word: input.value }).then((r) => { if (r.ok) ctx.closePanel(); else input.select(); });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
       b.append(h('div', { class: 'screen-text', textContent: `SECTOR 8 · STARS DISK\n${DEVKIT_PROMPT}\nPASSWORD:` }), input,
         h('button', { type: 'button', class: 'primary', textContent: 'ENTER', on: { click: send } }));
       setTimeout(() => input.focus(), 30);
+      panelRefresh = () => { if (P().stars) ctx.closePanel(); };
     });
   }
 
@@ -724,14 +726,15 @@ export function createMap(ctx) {
     play('p2-blip', null, { volume: 0.4 });
     open('HELP.EXE', (b) => {
       const body = h('div', { class: 'list' });
-      const out = h('div', { class: 'screen-text', textContent: 'MAXINE HELP SYSTEM. PICK WHAT YOU ARE STUCK ON.\n(HINTS ARE FREE. THE END CARD COUNTS THEM.)' });
+      const said = ctx.draft('help', { text: 'MAXINE HELP SYSTEM. PICK WHAT YOU ARE STUCK ON.\n(HINTS ARE FREE. THE END CARD COUNTS THEM.)' }, () => { out.textContent = said.v.text; });
+      const out = h('div', { class: 'screen-text', textContent: said.v.text });
       const draw = () => {
         const p = P();
         const ids = [...new Set([...availableHints(p), ...Object.keys(p.hints)])];
         body.replaceChildren(...ids.map((id) => {
           const hp = hintPuzzle(id);
           const used = p.hints[id] ?? 0;
-          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) out.textContent = `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}`; }) } },
+          return h('button', { type: 'button', on: { click: () => act('hint', { puzzle: id }).then((r) => { if (r.ok) said.set({ text: `${hp.name} · ${r.level}/3\n${hp.hints[r.level - 1]}` }); }) } },
             hp.name, h('small', { textContent: used ? `${used} of 3 hints seen` : 'No hints yet' }));
         }));
       };

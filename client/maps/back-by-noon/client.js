@@ -250,9 +250,11 @@ export function createMap(ctx) {
   }
   function openHints() {
     let text = 'June, on the phone: "Historical Society, this is the whole Society speaking. What are you stuck on? I\'ll start small."'; play('talk', null, { rate: 1.1 });
+    const said = ctx.draft('hints', { text: '' }, () => { text = said.v.text; const el = document.querySelector('#panel-body .screen-text'); if (el) el.textContent = text; });
+    if (said.v.text) text = said.v.text;
     ui.open('Ask the Society', (b, p) => {
       const ids = availableHints(p), out = h('div', { class: 'screen-text', textContent: text }), name = (id) => T.HINTS.find((q) => q.id === id).name, put = (id, n) => { text = `${name(id)} · ${n}/3\n${T.hintText(P(), id, n, state.players)}`; const el = document.querySelector('#panel-body .screen-text') ?? out; el.textContent = text; };
-      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return put(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { rate: 1.1 }); put(id, r.level); } }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
+      b.append(out, h('div', { class: 'list' }, ...ids.map((id) => { const used = p.hints[id] ?? 0; return h('button', { type: 'button', on: { click: () => { if (used >= 3) return put(id, 3); act('hint', { puzzle: id }).then((r) => { if (r?.ok) { play('talk', null, { rate: 1.1 }); said.set({ text: `${name(id)} · ${r.level}/3\n${T.hintText(P(), id, r.level, state.players)}` }); } }); } } }, name(id), h('small', { textContent: used ? `${used} of 3 asked${used < 3 ? ' · press for the next' : ''}` : 'Not asked yet' })); })));
       if (ids.some((id) => p.hints[id])) b.append(h('div', { style: 'margin-top:10px' }, ...ids.flatMap((id) => Array.from({ length: p.hints[id] ?? 0 }, (_, i) => btn(`${name(id)} ${i + 1}`, () => put(id, i + 1))))));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p)] });
   }
