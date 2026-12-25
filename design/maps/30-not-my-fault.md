@@ -7,7 +7,7 @@
 | **Difficulty** | **8 / 10** |
 | **Time** | about 70 minutes; no countdown, and the volcano waits until you say go |
 | **Size** | a beach, a station in two halves, a hall with a sea of syrup in it, and a hillside about 30 × 40 m that changes shape |
-| **Status** | In progress. |
+| **Status** | Live. |
 
 > A brother and a sister who don't talk run a station on an island that wasn't there two years ago. It sits exactly where the ground is pulling apart.
 > This afternoon the volcano will wake up, there's no pier, and both of them say it isn't their fault.
@@ -35,7 +35,7 @@ What you find in the drawers on the way: for thirty years each of them has been 
 - **Bram's half** (east, blue): the shaker, the counter for hot rocks, the other half of the sea floor.
 - **The crack** between them, warm and full of steam, with a gangplank.
 - **The Syrup Sea** (north): a tank as big as a hall, full of golden syrup, with floor plates floating on it. Bram built it to prove that they don't move.
-- **The hill**: the model of it on a table, two pumps' worth of sea water, three nozzles, and the real thing.
+- **The hill**: the model of it on a table, a pump for sea water, three nozzles, and the real thing.
 - **Drift**, a tortoise. She's twice as fast as a continent.
 
 ## The puzzles
@@ -118,4 +118,5 @@ things can be done at once, so seven people have something to do; the wheels, th
 
 - Look: `survey` (`client/looks/survey.css`, the `survey` character style).
 - Pure modules in `client/maps/not-my-fault/`: `quakes.js` (waves, circles), `shaker.js` (driven pendulums), `plates.js` (the Syrup Sea), `lava.js` (the hill).
-- New in the engine: `map.carry(feet, dt)`, how far the ground under you moved.
+- The plates carry whoever stands on them with the engine's own `ctx.shift`; the drum console is west of the tank.
+- `tried.js` holds the hills and seas found ahead of time; the tests prove each one can be done with the walls and wheels there are.

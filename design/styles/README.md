@@ -76,6 +76,7 @@ When a map is built in a style, move its picture from `unused/` to `used/` and u
 <tr>
 <td width="33%" valign="top"><a href="used/homeroom.png"><img src="used/homeroom.png" width="260" alt="Homeroom"></a><br><b>Homeroom</b><br>One Credit Short</td>
 <td width="33%" valign="top"><a href="used/returns.png"><img src="used/returns.png" width="260" alt="Return to Sender"></a><br><b>Return to Sender</b><br>Put It Back</td>
+<td width="33%" valign="top"><a href="used/survey.png"><img src="used/survey.png" width="260" alt="Survey Sheet"></a><br><b>Survey Sheet</b><br>Not My Fault</td>
 </tr>
 </table>
 

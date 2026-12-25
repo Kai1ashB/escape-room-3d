@@ -51,5 +51,7 @@ map's own lobby picture.)
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="homeroom.png"><img src="homeroom.png" width="260" alt="Homeroom"></a><br><b>Homeroom</b><br>One Credit Short<br><sub>a June evening at school: notebook paper, a red margin line, locker green and pencil yellow</sub></td>
+<td width="33%" valign="top"><a href="returns.png"><img src="returns.png" width="260" alt="Return to Sender"></a><br><b>Return to Sender</b><br>Put It Back<br><sub>a red canyon in 1926: packing paper, string, rubber stamps and turquoise tiles</sub></td>
+<td width="33%" valign="top"><a href="survey.png"><img src="survey.png" width="260" alt="Survey Sheet"></a><br><b>Survey Sheet</b><br>Not My Fault<br><sub>a brand-new black island: a geological map's mustard, salmon, sea green and lilac, and a white needle trace</sub></td>
 </tr>
 </table>

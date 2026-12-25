@@ -21,8 +21,8 @@ export function buildWorld() {
   const K = builder(root), { interactables, tag, deaf, keep, M, W, bake, boxGeo, bb, cyl, orb, rod, pipe, lathe, solid, block, hit, mesh, ball, group, pic, tex, tile, painted, mid, add, points } = K;
   const m = { notes: {}, strips: [], reels: [], flags: [], jars: [], pend: [], doors: {}, gates: {}, wheels: [], nozzles: [], vents: [], flaps: [], dials: [], hillFlags: [], lights: {}, puffins: [], spin: [] };
 
-  // A flag: the same picture on its back, so it's the right way around from there too
-  const both = K.both = (o) => { const back = new THREE.Mesh(o.geometry, o.material); back.position.copy(o.position); back.rotation.set(0, o.rotation.y + Math.PI, 0); o.parent.add(back); return o; };
+  // A flag: the same picture on its back, so it's the right way around from there too (a little apart: each has a blank back of its own)
+  const both = K.both = (o) => { const back = new THREE.Mesh(o.geometry, o.material), a = o.rotation.y, d = [Math.sin(a) * 0.004, Math.cos(a) * 0.004]; back.position.set(o.position.x - d[0], o.position.y, o.position.z - d[1]); o.position.x += d[0]; o.position.z += d[1]; back.rotation.set(0, a + Math.PI, 0); back.castShadow = back.receiveShadow = o.receiveShadow = false; o.parent.add(back); return o; };
 
   // ---------- Materials ----------
   const quiet = (mat) => { mat.userData.noCast = true; return mat; };
@@ -114,7 +114,7 @@ export function buildWorld() {
     wall('x', -16, -8.4, -4.3, -4, -0.3, h, tinY, inY); wall('x', -8.4, 0, -4.3, -4, -0.3, h, cream, inY, [[-0.5, 0.5, 0, 2.5]]); wall('x', 0, 8.4, -4.3, -4, -0.3, h, cream, inB, [[0.5, 0.5, 0, 2.5]]); wall('x', 8.4, 16, -4.3, -4, -0.3, h, tinB, inB, [[14.2, 0.8, 1.0, 2.2]]); frame('x', 14.2, 0.8, 1.0, 2.2, -4.3, -4, trim, true); frame('x', 0, 1.0, 0, 2.5, -4.3, -4, trim); door('hall', [0, 0, -4.15], 1.0, 2.5, true, [doorY, doorB]);
     wall('x', -16, 0, 6.85, 7.15, -0.3, h, inY, cream, [[-3.2, 0.9, 0, 2.3], [-0.4, 0.4, 1.0, 2.2]]); wall('x', 0, 16, 6.85, 7.15, -0.3, h, inB, cream, [[0.4, 0.4, 1.0, 2.2], [3.2, 0.9, 0, 2.3]]); frame('x', -3.2, 0.9, 0, 2.3, 6.85, 7.15, doorY); frame('x', 3.2, 0.9, 0, 2.3, 6.85, 7.15, doorB); frame('x', 0, 0.8, 1.0, 2.2, 6.85, 7.15, trim, true);
     wall('z', 7.15, 10, -7.3, -7, -0.3, h, cream, cream); wall('z', 7.15, 10, 7, 7.3, -0.3, h, cream, cream);
-    wb([-16, -0.3, -4], [-1, 0, 7], linoY, 2.4); wb([1, -0.3, -4], [16, 0, 7], linoB, 2.4); wb([-7.3, -0.3, 7], [7.3, 0, 10.3], wood, 2); wb([-1, -0.3, 6.85], [1, 0, 7], wood, 2); wb([-8, -0.25, -4.3], [-1, 0, -4], plank, 2); wb([1, -0.25, -4.3], [8, 0, -4], plank, 2);
+    wb([-16, -0.3, -4], [-1, 0, 7], linoY, 2.4); wb([1, -0.3, -4], [16, 0, 7], linoB, 2.4); wb([-7.3, -0.3, 7], [7.3, 0, 10.3], wood, 2); wb([-1, -0.3, 6.84], [1, 0, 7], wood, 2); wb([-8, -0.25, -4.3], [-1, 0, -4], plank, 2); wb([1, -0.25, -4.3], [8, 0, -4], plank, 2);
     wb([-16, h, -4], [-0.9, h + 0.08, 6.85], ceil, 2); wb([0.9, h, -4], [16, h + 0.08, 6.85], ceil, 2); wb([-7.3, h, 6.85], [7.3, h + 0.08, 10], ceil, 2);
     // the roofs, a stride apart since last winter
     const a = 0.245, ca = Math.cos(a), slab = (x0, x1, z0, z1, mat) => { const south = z0 >= 3, L = (z1 - z0) / ca, yy = (z) => 5.25 - Math.abs(z - 3) * Math.tan(a), g = boxGeo(x1 - x0, 0.07, L, 1.6); bake(g, mat, [(x0 + x1) / 2, (yy(z0) + yy(z1)) / 2 + 0.05, (z0 + z1) / 2], [south ? a : -a, 0, 0]); };

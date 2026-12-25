@@ -87,7 +87,7 @@ export function buildWorld() {
     for (const x of [3.4]) { bx(s, [x, 0.36, 9.95], [x + 1.9, 0.5, 10.45], k.cloth); bx(s, [x + 0.03, 0, 9.98], [x + 1.87, 0.36, 10.42], k.wood); so(s, [x, 0, 9.95], [x + 1.9, 0.5, 10.45]); }
     palm(s, -5.7, 10.0); palm(s, 8.85, 10.05);
     // pilasters between the wall's panels, for a hall that means it
-    for (const x of [-11.9, -8.2, -4.6, -1.2, 2.8, 6.4]) { bx(s, [x - 0.16, 2.45, hz - 0.09], [x + 0.16, hh - 0.16, hz], k.trim, 1); bx(s, [x - 0.2, hh - 0.34, hz - 0.13], [x + 0.2, hh - 0.16, hz], gold); bx(s, [x - 0.2, 2.45, hz - 0.12], [x + 0.2, 2.57, hz], gold); }
+    for (const x of [-11.9, -8.2, -4.6, -1.2, 2.8, 6.4]) { bx(s, [x - 0.16, 2.5, hz - 0.09], [x + 0.16, hh - 0.2, hz], k.trim, 1); bx(s, [x - 0.2, hh - 0.34, hz - 0.13], [x + 0.2, hh - 0.16, hz], gold); bx(s, [x - 0.2, 2.45, hz - 0.12], [x + 0.2, 2.57, hz], gold); }
     void z1;
   }
   function palm(s, x, z) { lathe([[0.2, 0], [0.27, 0.42], [0.3, 0.46], [0.25, 0.46], [0, 0.44]], brass, at(s, [x, 0, z])); so(s, [x - 0.24, 0, z - 0.24], [x + 0.24, 1.5, z + 0.24]); const leaf = M('#4c8a4e', { roughness: 0.8, side: THREE.DoubleSide }); rod(at(s, [x, 0.4, z]), at(s, [x, 1.05, z]), 0.035, M('#7a5a34')); for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.2, len = 0.55 + (i % 3) * 0.1, g = new THREE.PlaneGeometry(0.15, len, 1, 5), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const v = p.getY(j) / len + 0.5; p.setXYZ(j, p.getX(j) * Math.sin(Math.min(1, v * 1.3 + 0.15) * 2.6), v * len * 0.85, v * v * 0.42); } g.computeVertexNormals(); bake(g, leaf, at(s, [x, 1.02 + (i % 2) * 0.08, z]), [0.2 + (i % 3) * 0.14, a, 0]); } }
