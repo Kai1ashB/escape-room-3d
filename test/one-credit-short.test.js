@@ -215,6 +215,11 @@ test('the car can be parked from everywhere it can stand, by two people', () => 
     const G = game(2, s); assert.equal(C.inTheWay(G.p.car), null); park(G); assert.ok(G.p.done.car, `from ${c}`); assert.equal(G.p.bumps, 0);
     ok(G.do('p0', 'unseat')); ok(G.do('p1', 'unseat')); assert.equal(G.p.done.crowd, false); G.tick(R.BUS_MS + 300); assert.ok(G.p.done.crowd);
   }
+  { // touching something with the pedal still down, but in the space all the same: parked, once the foot comes off
+    const G = game(2); for (const [id, k] of [['p0', 'wheel'], ['p1', 'pedals']]) { G.at(id, R.seatSpot(G.p, k, G.now)); ok(G.do(id, 'seat', { k })); }
+    let z = 29.15; while (!C.inTheWay({ x: 30.65, z: z + 0.01, h: 0 })) z += 0.01; G.p.car = { x: 30.65, z, h: 0.05, w: 2, g: 0, t0: G.now, s: 0, hit: { k: 'curb' } }; if (C.isParked(G.p.car)) { ok(G.do('p1', 'pedal', { g: 0 })); assert.ok(G.p.done.car); }
+    assert.ok(C.isParked({ x: 30.65, z, h: 0 }), 'against the curb is in the space');
+  }
   const G = game(2); G.at('p0', R.seatSpot(G.p, 'wheel', G.now)); ok(G.do('p0', 'seat', { k: 'wheel' })); G.at('p1', R.seatSpot(G.p, 'wheel', G.now)); no(G.do('p1', 'seat', { k: 'wheel' }), 'taken'); no(G.do('p0', 'pedal', { g: 1 }), 'not-yours');
   ok(G.do('p1', 'seat', { k: 'pedals' })); ok(G.do('p1', 'pedal', { g: 1 })); G.tick(60000); assert.equal(G.p.car.g, 0); assert.ok(G.p.bumps); assert.equal(C.inTheWay(G.p.car), null, 'it stops before it touches'); const r = ok(G.do('p1', 'unseat')); assert.equal(C.LOT.x0 < r.to[0] + 1, true);
 });

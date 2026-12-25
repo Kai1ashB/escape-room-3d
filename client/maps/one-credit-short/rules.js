@@ -596,7 +596,7 @@ function doAct(room, id, action, payload, now) {
       const v = [-1, 0, 1].includes(payload.g) ? payload.g : null;
       if (v === null) return fail('bad');
       if (p.seats.pedals !== id) return fail('not-yours');
-      if (p.done.car || v === p.car.g) return fail('already-done');
+      if (p.done.car || (v === p.car.g && (v || !isParked(p.car)))) return fail('already-done'); // (rolled up against the curb, and there it is: that counts too)
       p.car = drive(p.car, now, { g: v });
       if (v) return { ok: true };
       if (!isParked(p.car)) return { ok: true };
