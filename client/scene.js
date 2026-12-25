@@ -281,8 +281,9 @@ export function buildScene(container) {
     // The Noir look (design/maps/09-dead-heat.md): black and white after everything else
     noir.enabled = look === 'noir';
     // pale clay under bright light would cross the usual glow threshold and haze everything:
-    // in clay only lit things (lamps, fairy lights) glow
-    bloom.threshold = clay.on ? 1.05 : 0.9;
+    // in clay only lit things (lamps, fairy lights) glow. White paint in full sun does the same,
+    // so on Survey Sheet's island it's only lamps and lava
+    bloom.threshold = { clay: 1.05, survey: 1.45 }[look] ?? 0.9;
     const toneMapping = on || isFlat || print ? THREE.NoToneMapping : clay.on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
     if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;

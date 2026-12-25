@@ -96,7 +96,7 @@ export function drum(c, w, h, { got = null, beat = null, ok = null, n = 0 } = {}
 }
 
 // ---------- The floor of the yellow half ----------
-export function floorMap(c, w, h, { quakes, arcs } = {}) {
+export function floorMap(c, w, h, { quakes, arcs, flags } = {}) {
   const u = w / MAP[0]; c.fillStyle = C.slate; c.fillRect(0, 0, w, h); if (!quakes) return;
   c.fillStyle = '#365457'; c.beginPath(); c.moveTo(0, 1.05 * u); for (let i = 0; i <= 32; i++) c.lineTo((i / 32) * w, (1.02 + 0.1 * Math.sin(i * 1.3) + 0.05 * Math.sin(i * 3.1)) * u); c.lineTo(w, 0); c.lineTo(0, 0); c.fill();
   for (let i = 0; i <= MAP[0]; i++) { c.fillStyle = 'rgba(251,246,230,0.24)'; c.fillRect(i * u - 1.5, 0, 3, h); if (i <= MAP[1]) c.fillRect(0, i * u - 1.5, w, 3); }
@@ -105,6 +105,7 @@ export function floorMap(c, w, h, { quakes, arcs } = {}) {
   line(c, 'one square: 10 km', w - 0.15 * u, h - 0.17 * u, 0.21 * u, 3 * u, { color: C.cream, align: 'right' });
   quakes.pins.forEach(([x, y], s) => { c.fillStyle = C.cream; c.beginPath(); c.arc(x * u, y * u, 0.3 * u, 0, TAU); c.fill(); line(c, String(s + 1), (x + (x > 4 ? -0.48 : 0.48)) * u, y * u, 0.36 * u, u, { font: TITLE, weight: 800, color: C.cream }); });
   arcs?.forEach((list, s) => list.forEach((a, q) => { if (!a) return; const [x, y] = quakes.pins[s]; c.strokeStyle = QUAKE[q]; c.lineWidth = 0.055 * u; for (let k = 0; k < SECTORS; k++) if (a.mask & (1 << k)) { c.beginPath(); c.arc(x * u, y * u, (a.km / KM) * u, (k / SECTORS) * TAU, ((k + 1) / SECTORS) * TAU + 0.004); c.stroke(); } }));
+  flags?.forEach((at, q) => { if (!at) return; const x = at[0] * u, y = at[1] * u; c.fillStyle = C.cream; c.strokeStyle = C.ink; c.lineWidth = 0.03 * u; c.fillRect(x - 0.03 * u, y - 0.75 * u, 0.06 * u, 0.75 * u); c.fillStyle = QUAKE[q]; c.beginPath(); c.moveTo(x, y - 0.78 * u); c.lineTo(x + 0.55 * u, y - 0.6 * u); c.lineTo(x, y - 0.4 * u); c.closePath(); c.fill(); c.stroke(); c.fillStyle = C.cream; c.beginPath(); c.arc(x, y, 0.09 * u, 0, TAU); c.fill(); c.stroke(); });
 }
 
 // ---------- The Syrup Sea, small ----------
@@ -125,6 +126,9 @@ export const dial = (c, w, h, { label = '', value = '', bg = C.paper } = {}) => 
 export const clicksOf = (c, w, h, { n = null, name = '' } = {}) => { c.fillStyle = '#17211f'; c.fillRect(0, 0, w, h); line(c, n === null ? '--' : String(n), w / 2, h * 0.42, h * 0.6, w * 0.86, { font: TITLE, weight: 800, color: '#9ff0c8' }); line(c, name ? `${name} · clicks in 10 s` : 'clicks in 10 s', w / 2, h * 0.85, h * 0.15, w * 0.9, { color: '#d6ece2' }); };
 export const gauge = (c, w, h, { k = 0 } = {}) => { c.fillStyle = C.paper; c.fillRect(0, 0, w, h); c.fillStyle = '#4f9fc4'; c.fillRect(w * 0.18, h * (0.86 - 0.72 * k), w * 0.64, h * 0.72 * k); c.strokeStyle = C.ink; c.lineWidth = w / 26; c.strokeRect(w * 0.18, h * 0.14, w * 0.64, h * 0.72); line(c, 'WATER', w / 2, h * 0.07, h * 0.08, w * 0.9, { font: TITLE, weight: 800 }); };
 
+// Little stones of every size, most of them small
+const stones = (c, w, h, n, r, tones, big) => { for (let i = 0; i < n; i++) { const s = big * (0.2 + 0.8 * r() ** 4); c.fillStyle = tones[Math.floor(r() * tones.length)]; c.beginPath(); c.ellipse(r() * w, r() * h, s, s * (0.5 + r() * 0.5), r() * Math.PI, 0, TAU); c.fill(); } };
+
 // ---------- The hill, from above ----------
 const BANDS = ['#5c9f90', '#7fb79f', '#a8c795', '#d3cf85', '#e9c059', '#e8a258', '#e8836b', '#cf7f93', '#a996c9', '#c9bce0', '#eee6f3'], DARK = ['#3d4a48', '#434d49', '#4b514a', '#565546', '#5e5743', '#625343', '#654c44', '#5d4b51', '#544f61', '#5f5b6c', '#73707e'];
 export function heightAt(h, x, y) { const cx = Math.max(0, Math.min(L.W - 1, x - 0.5)), cy = Math.max(0, Math.min(L.H - 1, y - 0.5)), a = Math.min(L.W - 2, Math.floor(cx)), b = Math.min(L.H - 2, Math.floor(cy)), u = cx - a, v = cy - b; return (h[L.at(a, b)] * (1 - u) + h[L.at(a + 1, b)] * u) * (1 - v) + (h[L.at(a, b + 1)] * (1 - u) + h[L.at(a + 1, b + 1)] * u) * v; }
@@ -134,7 +138,7 @@ function relief(h, dark) { // colors by height with a dark line at every step, a
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const v = heightAt(h, (x + 0.5) / q, (y + 0.5) / q), e = 0.08, sx = heightAt(h, (x + 0.5) / q + e, (y + 0.5) / q) - v, sy = heightAt(h, (x + 0.5) / q, (y + 0.5) / q + e) - v, f = ((v - lo) / (hi - lo)) * (list.length - 0.01), i = Math.floor(f), l = 1 + Math.max(-0.28, Math.min(0.28, (sx + sy) * 1.7)), edge = Math.floor(f * 2) !== Math.floor((((v + Math.max(Math.abs(sx), Math.abs(sy)) * 0.55) - lo) / (hi - lo)) * (list.length - 0.01) * 2) ? 0.74 : 1; const p = (y * c.width + x) * 4; for (let n = 0; n < 3; n++) img.data[p + n] = Math.min(255, list[i][n] * l * edge); img.data[p + 3] = 255; }
   g.putImageData(img, 0, 0); if (reliefs.size > 6) reliefs.clear(); reliefs.set(k, c); return c;
 }
-export const slope = (c, w, h, { hill } = {}) => { if (!hill) { c.fillStyle = '#4b514a'; c.fillRect(0, 0, w, h); return; } c.imageSmoothingEnabled = true; c.drawImage(relief(hill, true), 0, 0, w, h); grain(c, w, h, 6000, R(12), ['rgba(15,18,18,0.22)', 'rgba(210,205,195,0.1)'], w / 256, w / 110); };
+export const slope = (c, w, h, { hill } = {}) => { if (!hill) { c.fillStyle = '#4b514a'; c.fillRect(0, 0, w, h); return; } c.imageSmoothingEnabled = true; c.drawImage(relief(hill, true), 0, 0, w, h); stones(c, w, h, 9000, R(12), ['rgba(15,18,18,0.3)', 'rgba(15,18,18,0.2)', 'rgba(210,205,195,0.14)'], w / 170); };
 // The model: `edge` cells of paper around it for the numbers
 export function model(c, w, h, { hill, clay = [], jug = 0, path = [], n = 0, edge = 0, sure = false } = {}) {
   c.fillStyle = C.paper; c.fillRect(0, 0, w, h); if (!hill) return; const q = w / (L.W + 2 * edge), x0 = edge * q, y0 = edge * q, X = (i) => x0 + (L.col(i) + 0.5) * q, Y = (i) => y0 + (L.row(i) + 0.5) * q; c.imageSmoothingEnabled = true; c.drawImage(relief(hill, false), x0, y0, L.W * q, L.H * q);

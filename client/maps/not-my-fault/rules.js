@@ -74,7 +74,11 @@ export const stageOf = (p) => (p.won ? 'won' : p.done.lava ? 'boat' : p.lava ? '
 export const swingsAt = (p, now) => (p.shake.t ? K.fade(p.shake.sw, Math.max(0, (now - p.shake.t) / 1000)) : p.shake.sw);
 export const waterAt = (p, now) => (p.lava ? Math.max(0, Math.min(1, p.lava.water + (Object.keys(p.pumps).length * PUMP * Math.max(0, now - p.lava.wt)) / 1000)) : 0);
 // The real lava's way: with the walls that are frozen so far
-export const lavaPath = (p) => L.flow(hillOf(p), p.game.quakes.vent, p.lava?.walls ?? []);
+const ways = new Map(); // (asked for several times a frame)
+export function lavaPath(p) {
+  const walls = p.lava?.walls ?? [], k = `${p.game.hill}|${p.game.quakes.vent}|${walls}`; let way = ways.get(k);
+  if (!way) { if (ways.size > 50) ways.clear(); way = L.flow(hillOf(p), p.game.quakes.vent, walls); ways.set(k, way); } return way;
+}
 export const nextFlag = (p) => { if (!p.lava) return null; const path = lavaPath(p); for (let i = 0; i < path.length; i++) if (p.plan.includes(path[i]) && !p.lava.walls.includes(path[i])) return { cell: path[i], n: i }; return null; };
 // Milliseconds for one cell. Once every flag is black there's nothing left to do up there, so it hurries
 export const paceOf = (p) => (p.lava.walls.length >= p.plan.length ? 520 : CELL_MS);
@@ -95,6 +99,7 @@ export function settle(room, now) {
     if (ok) { p.done.jump = true; p.when.jump = now; tell(p, 'jump'); } else { slip(p, 'jump'); p.jam.jump = now + 1500; tell(p, 'flat'); }
   }
   for (const r of p.reels) if (r.by && !(room.players.has(r.by) && near(room.players.get(r.by).position, pinAt(p, p.reels.indexOf(r)), 3.4))) { dropReel(p, p.reels.indexOf(r)); hit = true; }
+  for (const id of Object.keys(p.walk)) { const q = room.players.get(id)?.position; if (!q || placeOf(q[0], q[2]) !== 'west') { delete p.walk[id]; hit = true; } } // the string stays in the yellow half
   for (const id of Object.keys(p.pumps)) if (!near(room.players.get(id)?.position, SPOTS.pump, 3.4)) { stopPump(p, id, now); hit = true; }
   for (const id of Object.keys(p.aims)) if (!near(room.players.get(id)?.position, SPOTS.nozzles[p.aims[id]], 3.2)) { delete p.aims[id]; hit = true; }
   if (p.lava && !p.done.lava) hit = run(p, now) || hit;

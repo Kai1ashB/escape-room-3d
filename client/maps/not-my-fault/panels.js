@@ -20,6 +20,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
   const sheet = (p, s, vh = 58) => canvas(1400, 884, (c, w, ht) => X.sheet(c, w, ht, { s, quakes: p.game.quakes }), vh);
   const strip = (p, n, vh = 50) => canvas(1300, 520, (c, w, ht) => X.strip(c, w, ht, { i: p.game.shake[n], n }), vh);
   const chart = (p, k, vh = 58) => (k === 'card' ? canvas(1100, 579, (c, w, ht) => X.card(c, w, ht, { card: p.game.card }), vh) : k === 'isles' ? canvas(1100, 921, (c, w, ht) => X.isles(c, w, ht, { rocks: p.game.rocks }), vh) : canvas(1500, 600, (c, w, ht) => X.chart(c, w, ht, { west: k === 'chartW', speed: k === 'chartW' ? p.game.west : p.game.east }), vh));
+  const floor = (p, vh = 58) => canvas(1200, 1050, (c, w, ht) => X.floorMap(c, w, ht, { quakes: p.game.quakes, arcs: p.arcs, flags: p.flags }), vh);
   const page = (k) => paper(W.READS[k].b.join('\n\n'));
 
   function openNote(k) {
@@ -29,6 +30,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
   function openSheet(s) { play('page', null, { volume: 0.5 }); read(`sheet${s}`); ui.open(`Drum sheet of station ${s + 1}`, (b, p) => b.append(sheet(p, s), small('Three quakes, each in the color of its flag and its chalk. P is when the quick wave came in, S is when the slow one did.')), { wide: true }); }
   function openStrip(n) { play('page', null, { volume: 0.5 }); read(`old${n}`); ui.open(`The big one of ${X.YEARS[n]}`, (b, p) => b.append(strip(p, n), small('Ten seconds from side to side.')), { wide: true }); }
   function openChart(k) { play('page', null, { volume: 0.5 }); read(k); ui.open(CHART[k], (b, p) => b.append(chart(p, k)), { wide: true }); }
+  function openFloor() { play('page', null, { volume: 0.5 }); ui.open('Ida\'s floor map, from above', (b, p) => b.append(floor(p, 60), small('A square is ten kilometers, a meter on the floor. The numbers are the three stations, one on each reel. The letters are the places on the rim where she could open.')), { wide: true, watch: (p) => [p.arcs, p.flags] }); }
   function openBoard() {
     const draw = (c, w, ht, p) => X.tankMap(c, w, ht, { pos: p.sea.pos, burners: p.game.tank.burners, ram: p.sea.ram, aim: aim() });
     ui.open('The Syrup Sea, from above', (b, p) => b.append(canvas(780, 900, (c, w, ht) => draw(c, w, ht, p), 64), small('Black circles are the valves. Red ones push the nearest plate away on all four sides, blue ones pull it in, and two squares is as far as they reach.')), { watch: (p) => p.sea.pos.concat(p.sea.ram) });
@@ -62,7 +64,8 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
   const empty = (text) => small(text);
   function notes(b, p) { const ks = NOTES.filter((k) => p.read[k]); if (!ks.length) return void b.append(empty('Nothing yet. Whatever somebody reads turns up here, for everybody.')); b.append(h('div', { class: 'nf-notes' }, ...ks.map((k) => h('div', {}, h('p', { class: 'nf-h', textContent: W.READS[k].t }), page(k))))); }
   function sheets(b, p) { const a = SHEETS.map((k, i) => p.read[k] && h('div', {}, sheet(p, i, 90))).filter(Boolean), o = OLD.map((k, i) => p.read[k] && h('div', {}, strip(p, i, 90))).filter(Boolean); if (!a.length && !o.length) return void b.append(empty('Nothing yet. The sheets are on the reels in the yellow half, and on the wall in the blue half.')); b.append(h('div', { class: 'nf-sheets' }, ...a, ...o)); }
-  function charts(b, p) { const ks = ['card', 'chartW', 'chartE', 'isles'].filter((k) => p.read[k]); if (!ks.length) return void b.append(empty('Nothing yet. There\'s a chart on the north wall of each half.')); b.append(h('div', { class: 'nf-sheets' }, ...ks.map((k) => h('div', {}, chart(p, k, 90))))); if (p.read.dates) b.append(h('p', { class: 'nf-h', textContent: W.READS.dates.t }), page('dates')); }
+  const drawn = (p) => p.arcs.some((a) => a.some(Boolean)) || p.flags.some(Boolean);
+  function charts(b, p) { const ks = ['card', 'chartW', 'chartE', 'isles'].filter((k) => p.read[k]); if (!ks.length && !drawn(p)) return void b.append(empty('Nothing yet. There\'s a chart on the north wall of each half.')); b.append(h('div', { class: 'nf-sheets' }, ...(drawn(p) ? [h('div', {}, floor(p, 90))] : []), ...ks.map((k) => h('div', {}, chart(p, k, 90))))); if (p.read.dates) b.append(h('p', { class: 'nf-h', textContent: W.READS.dates.t }), page('dates')); }
   function counted(b, p) {
     b.append(small('Brand-new rock clicks 64 times in ten seconds. After every million years it\'s half as many.')); const rows = ISLES.map((n, i) => [n, p.counts[i] ? String(clicks(p.game.rocks.isles.find((q) => q.n === n).age)) : '?']);
     b.append(h('table', { class: 'nf-table' }, h('tr', {}, h('th', { textContent: 'Rock from' }), h('th', { textContent: 'Clicks in ten seconds' })), ...rows.map(([a, c]) => h('tr', {}, h('td', { textContent: a }), h('td', { textContent: c })))));
@@ -72,7 +75,7 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
   const TABS = [['Notes', notes], ['Drum sheets', sheets], ['Charts', charts], ['Clicks', counted], ['What they shout', shouts]];
   function openBook(at = tab) {
     tab = at; play('page', null, { volume: 0.4 });
-    ui.open('The notebook', (b, p) => { b.append(h('div', { class: 'nf-tabs' }, ...TABS.map(([t], i) => btn(t, () => { tab = i; ui.refresh(); }, i === tab ? 'on' : '')))); TABS[tab][1](b, p); }, { wide: true, watch: (p) => [tab, Object.keys(p.read).length, p.counts, p.done, Boolean(p.lava)] });
+    ui.open('The notebook', (b, p) => { b.append(h('div', { class: 'nf-tabs' }, ...TABS.map(([t], i) => btn(t, () => { tab = i; ui.refresh(); }, i === tab ? 'on' : '')))); TABS[tab][1](b, p); }, { wide: true, watch: (p) => [tab, Object.keys(p.read).length, p.counts, p.done, Boolean(p.lava), p.flags, tab === 2 && p.arcs] });
   }
 
   // ---------- Hints ----------
@@ -86,5 +89,5 @@ export function makePanels({ ctx, P, act, play, why, hostNow, aim }) {
       const old = ids.flatMap((k) => Array.from({ length: p.hints[k] ?? 0 }, (_, i) => btn(`${W.HINT_NAME[k]} ${i + 1}`, () => show(k, i + 1)))); if (old.length) b.append(h('div', { class: 'nf-tabs', style: 'margin-top:8px' }, ...old));
     }, { wide: true, watch: (p) => [p.hints, availableHints(p), text] });
   }
-  return { ui, openNote, openSheet, openStrip, openChart, openBoard, openModel, openBook, openHints };
+  return { ui, openNote, openSheet, openStrip, openChart, openFloor, openBoard, openModel, openBook, openHints };
 }

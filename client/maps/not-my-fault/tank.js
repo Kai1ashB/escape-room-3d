@@ -45,7 +45,7 @@ export function buildTank(K) {
   // ----- The burners: a numbered lid with a ring that glows -----
   const burners = Array.from({ length: 4 }, (_x, i) => {
     const g = group([0, SYRUP_Y + 0.02, 0], root); g.add(painted([[new THREE.CylinderGeometry(0.5, 0.54, 0.05, 32), '#2b3231', [0, 0.0, 0]], [new THREE.TorusGeometry(0.5, 0.035, 8, 36), '#d3a53c', [0, 0.02, 0], [Math.PI / 2, 0, 0]]]));
-    const face = pic(0.78, 0.78, X.lid(i + 1), [0, 0.032, 0], [-Math.PI / 2, 0, 0], 192, g, { transparent: true, alphaTest: 0.5 }), ring = mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: '#ff8a4a', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), [0, 0.05, 0], g, [-Math.PI / 2, 0, 0]); void face; deaf(g); return { g, ring, hot: 0, heat: true };
+    pic(0.78, 0.78, X.lid(i + 1), [0, 0.032, 0], [-Math.PI / 2, 0, 0], 192, g, { transparent: true, alphaTest: 0.5 }); const ring = mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: '#ff8a4a', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), [0, 0.05, 0], g, [-Math.PI / 2, 0, 0]); deaf(g); return { g, ring, hot: 0, heat: true };
   });
   const smoke = points(26, () => [0, -9, 0], 0.5, { vertexColors: true }); smoke.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(26 * 4), 4));
 
