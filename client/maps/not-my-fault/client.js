@@ -152,6 +152,7 @@ export function createMap(ctx) {
   function update(dt, s) {
     t += dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow();
     for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
+    for (const o of Object.values(m.gates)) for (const q of o.wings) setSolid(q.leaf, Math.abs(q.o.rotation.y) > 1.47); // an open wing is in the way too
     if (soft.length) { softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); }
     drawDrum(p, now); drawStrings(p, dt); drawShaker(p, now); drawCounter(p, dt); drawSea(p, now, dt, feetAt()); drawHut(p, now); drawHill(p, now, dt); drawBay(p, dt); drawRest(p, now, dt);
     if (s.startedAt && !p.won) { // the host only looks at the clock when somebody asks it to
