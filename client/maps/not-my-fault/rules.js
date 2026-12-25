@@ -298,9 +298,11 @@ function letGo(p, id, pos) { const k = p.hands[id]; delete p.hands[id]; if (p.th
 export function rest(x, z) {
   if (x > -6.2 && x < 6.2 && z < -7.8 && z > -22.6) return [2, 0, -6]; // never in the syrup
   if (Math.abs(x) < 1.4 && z < 7 && z > -2.3) return [x < 0 ? -1.8 : 1.8, 0, z]; // nor down the crack
-  if (x > 34 && z > SHORE.z1) { const q = z > 11 && z < 12.9 ? 12.9 : z; return [Math.max(38.6, Math.min(42.2, x)), q > 11.5 ? BOAT.y : pierY(x, q), q]; } // on the pier or on deck, not on the plank between them
+  if (x > 34 && z > SHORE.z1) { const table = Math.abs(x - SPOTS.table[0]) < 0.9 && Math.abs(z - SPOTS.table[1]) < 0.9, q = table ? SPOTS.table[1] - 1.1 : z > 11 && z < 12.9 ? 12.9 : z; return [Math.max(38.6, Math.min(42.2, x)), q > 11.5 ? BOAT.y : pierY(x, q), q]; } // on the pier or on deck, not on the plank between them
   if (x > 36 && z > SHORE.z0) return [x, pierY(x, z), z]; // where the lava came down
   if (x > 21.4 && z < -4) return [19.5, groundAt(19.5, z), z];
+  if (Math.hypot(x - SPOTS.northLever[0], z - SPOTS.northLever[1]) < 0.9) x = SPOTS.northLever[0] + 1; // by the lever, not on it
+  if (Math.abs(x - SPOTS.model[0]) < 1.2 && Math.abs(z - SPOTS.model[1]) < 1.5) z = SPOTS.model[1] + 1.65; // on the floor by the model, not on it
   return [x, groundAt(x, z), z];
 }
 

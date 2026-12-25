@@ -20,11 +20,11 @@
 //   news     the last few things that happened: { n, k, by, ... }
 //   jam      per job: nobody can guess again until then
 import {
-  PHONES, CLASSES, ROW, rowZ, Z13, LOOSE, LOOSE_MS, HIDES, insideHide, frontOf, SPOTS, HOME, FRONT, QUAD_DOOR, STAND_AT, CORDS, STAGE, BANNER_Z, spaceX, tileAt, SPAWN, LEG_MS,
+  PHONES, CLASSES, ROW, rowZ, Z13, LOOSE, LOOSE_MS, HIDES, insideHide, frontOf, SPOTS, HOME, FRONT, QUAD_DOOR, STAND_AT, CORDS, STAGE, PLACE_BOX, BANNER_Z, spaceX, tileAt, SPAWN, LEG_MS,
   placeOf, phoneAt, clockAt, wayTo, toHall, tidy, walkMeters,
 } from './school.js';
 import { roundOf, leonAt, planEnds, whenAt, noticed, clearHall, SPEED, HURRY, RANGE, HEARS, TIDY_FROM } from './leon.js';
-import { STARTS, drive, carAt, carStops, isParked, spotIn, SIDE } from './car.js';
+import { STARTS, LOT, drive, carAt, carStops, isParked, spotIn, SIDE } from './car.js';
 import { shuffleGame, seeded, CAPS, FLAVORS, NAMES, YEARS, TICKS, FILM, swing, turnOver, cakeKey, CAKE_DONE, LAYERS, ELEMENTS, cellOf, said, BANNER, LETTERS, readsAs, stencilsFor, inTune, soundsIn, makesIt, fits, BY_HALLS, ACROSS } from './data.js';
 import { FACTS, STORIES, ASK, BYE, CAUGHT, HINTS, NOTES, SHUTS } from './words.js';
 
@@ -75,6 +75,17 @@ export function createPuzzle(rand = Math.random) {
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
 const gap = (pos, at) => Math.hypot(pos[0] - at[0], pos[pos.length - 1] - at[at.length - 1]);
 const near = (pos, at, reach = 2.9) => Boolean(pos) && gap(pos, at) <= reach;
+// Where a thing lies once you let go of it: never where the cars go, and never within a spot
+// that's waiting for something (you'd aim at that spot, and not at the thing)
+export function layAt([x, , z], here) {
+  if (here === 'quad') for (const [a, b] of Object.values(PLACE_BOX)) if (x > a[0] - 0.2 && x < b[0] + 0.2 && z > a[2] - 0.2 && z < b[2] + 0.2) { z = b[2] + 0.3; break; }
+  if (here === 'lot' && x > LOT.x0 - 0.3 && z > LOT.z0 - 0.3 && z < LOT.z1 + 0.3 && x < LOT.x1 + 0.3) { // onto the nearest sidewalk
+    const west = x - LOT.x0, north = z - LOT.z0, south = LOT.z1 - z, least = Math.min(west, north, south);
+    if (least === west) x = LOT.x0 - 0.6; else z = least === north ? LOT.z0 - 0.7 : LOT.z1 + 0.8;
+  }
+  const up = here === 'quad' && x > STAGE.x0 && x < STAGE.x1 && z < STAGE.z1 ? STAGE.y : 0;
+  return [+x.toFixed(2), up, +z.toFixed(2)];
+}
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 const tell = (p, k, by = null, extra) => { p.news = [...p.news.slice(-5), { n: (p.news.at(-1)?.n ?? 0) + 1, k, by, ...extra }]; };
@@ -324,8 +335,8 @@ function doAct(room, id, action, payload, now) {
       if (p.sten[id]) { delete p.sten[id]; return { ok: true, what: 'stencil' }; }
       if (!held) return fail('empty-handed');
       if (held === 'card' && !p.done.walk) p.walk = { n: 0, at: 0, by: null };
-      const home = near(pos, HOMES[held], 2.4), up = here === 'quad' && pos[0] > STAGE.x0 && pos[0] < STAGE.x1 && pos[2] < STAGE.z1 ? STAGE.y : 0;
-      p.items[held] = { ...p.items[held], at: home ? 'home' : [+pos[0].toFixed(2), up, +pos[2].toFixed(2)], by: null };
+      const home = near(pos, HOMES[held], 2.4);
+      p.items[held] = { ...p.items[held], at: home ? 'home' : layAt(pos, here), by: null };
       return { ok: true, what: held, home };
     }
     case 'place': {

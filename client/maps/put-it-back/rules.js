@@ -432,7 +432,14 @@ function doAct(room, id, action, payload, now) {
 function letGo(p, id, pos) {
   const k = p.hands[id];
   delete p.hands[id];
-  if (p.things[k] !== undefined) p.things[k] = rest(pos[0], pos[2]).map((v) => +v.toFixed(2));
+  if (p.things[k] !== undefined) p.things[k] = lay(pos[0], pos[2]).map((v) => +v.toFixed(2));
+}
+// Never where the boulder rolls, nor on the pedestal (you'd aim at that, and not at the thing)
+export function lay(x, z) {
+  const side = z - B.ROCK_Z, [px, pz] = SPOTS.pedestal;
+  if (x < -12 && x > -30 && Math.abs(side) < 1.9) z = B.ROCK_Z + (side < 0 ? -2.2 : 2.2);
+  if (Math.abs(x - px) < 0.9 && Math.abs(z - pz) < 0.9) z = pz + 1.2;
+  return rest(x, z);
 }
 
 // ---------- Hints ----------

@@ -135,6 +135,8 @@ export const AISLE = [QUAD_DOOR, [-9, 0], FRONT];
 export const STAND_AT = [[-20.3, 17.3], [-18.3, 18.7], [-15.7, 18.7], [-13.7, 17.3]]; // flute, trumpet, horn, saxophone
 export const CORDS = Array.from({ length: 5 }, (_, i) => [-12 + i * 1.5, -7.35]);
 export const STAGE = { x0: -14, x1: -4, z0: -8, z1: -4.8, y: 0.34 };
+// Where each thing goes up there: the box you aim at
+export const PLACE_BOX = { diploma: [[-11.75, STAGE.y, -5.9], [-11.05, 1.75, -5.3]], cake: [[-7.0, STAGE.y, -6.0], [-6.2, 1.8, -5.2]], capgown: [[-9.35, STAGE.y, -6.5], [-8.65, 1.6, -5.9]], folder: [[-14.0, 0, -4.55], [-12.2, 1.5, -3.3]], banner: [[-4.75, STAGE.y, -5.6], [-3.95, 1.7, -4.8]] };
 // The banner: thirteen letters and three gaps along the art room's far wall
 export const SPACE_W = 0.72, BANNER_Z = -20.9, BANNER_Y = 1.6;
 export const spaceX = (cell) => 13 + (cell - 7.5) * SPACE_W; // cell from 0 to 15, gaps included

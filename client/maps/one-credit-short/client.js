@@ -2,7 +2,7 @@
 // flashlight is on you, and turns aiming and E into actions for the host (rules.js). The close-ups are in panels.js.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { softSolids } from '../../drop.js';
+import { settled, softSolids } from '../../drop.js';
 import { h } from '../panel-kit.js';
 import { buildWorld } from './world.js';
 import { CAKE, CELLS } from './rooms.js';
@@ -94,6 +94,7 @@ export function createMap(ctx) {
   }
 
   // Where everything that can be carried is
+  const LIFT = (k) => (k === 'antler' ? 0.1 : k === 'card' ? 0.012 : 0);
   function items(p) {
     let bin = 0;
     for (const [k, g] of Object.entries(m.items)) {
@@ -102,7 +103,7 @@ export function createMap(ctx) {
       if (it.at === 'home') { if (k === 'antler') { put(-4.655, 1.7, 15.6, -H); g.hit.visible = !p.done.all; } else if (k === 'card') put(-28.87, 1.03, 0.62, H, -0.1); else if (k === 'flavor') put(0.82, 1.1, -18.2, -H); else if (k === 'cake') put(CAKE.x, CAKE.y, CAKE.z); else if (k === 'diploma') put(-6.65, 0.94, 18.29, 0.12); else if (k === 'folder') put(-17, 1.17, 15.56, Math.PI, 0.5); }
       else if (it.at === 'lost') { put(-4.02 + (bin % 2) * 0.05, 0.34 + bin * 0.1, 15.2, H + (bin % 2) * 0.3); bin++; }
       else if (it.at === 'set') { const y = S.STAGE.y; if (k === 'diploma') put(-11.4, y + 1.075, -5.6, 0, 0.16, false); else if (k === 'cake') put(-6.6, y + 0.75, -5.6, 0, 0, false); else if (k === 'capgown') { put(-9, y + 0.49, -6.0, 0, 0, false); g.visible = !beats.has('gown'); } }
-      else if (Array.isArray(it.at)) put(it.at[0], it.at[1] + (k === 'antler' ? 0.1 : k === 'card' ? 0.012 : 0), it.at[2], it.at[0] * 7 + it.at[2], k === 'antler' || k === 'card' ? -H : 0);
+      else if (Array.isArray(it.at)) put(it.at[0], it.at[1] + LIFT(k), it.at[2], it.at[0] * 7 + it.at[2], k === 'antler' || k === 'card' ? -H : 0);
     }
     const cap = p.items.capgown; m.caps.forEach((o, i) => { o.visible = cap.at === 'none' || cap.at === 'home' || cap.size !== i; });
   }
@@ -161,6 +162,7 @@ export function createMap(ctx) {
   function update(dt, s) {
     t += dt; const p = s?.puzzle; if (!p) return; const now = hostNow(), cam = eye(), here = S.placeOf(cam.x, cam.z), pose = poseOf(p, now), st = stageOf(p);
     if (soft.length) softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
+    for (const [k, g] of Object.entries(m.items)) if (Array.isArray(p.items[k].at)) g.position.y = settled(p.items[k].at)[1] + LIFT(k); // put down by somebody on a desk or a bench: it lies on that, not in it
     doors(p, pose, st); for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     for (const o of Object.values(m.layers)) if (o.flip < 1) { o.flip = Math.min(1, o.flip + dt / 0.55); const k = o.flip * o.flip * (3 - 2 * o.flip), a = Math.sin(o.flip * Math.PI); o.position.set(a * 0.16, o.y0 + (o.y1 - o.y0) * k + a * 0.42, 0); o.rotation.x = o.r0 + (o.r1 - o.r0) * k; }
     for (const o of m.hides) if (o.k > 0) { o.k = Math.max(0, o.k - dt / 0.7); o.hinge.rotation.y = -Math.sin(Math.min(1, o.k * 1.4) * Math.PI) * 0.9; }

@@ -2,7 +2,7 @@
 // host (rules.js). What moves by itself (the pendulums, the plates, the lava, the boat) is worked out from the host's clock. The close-ups are in panels.js.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { softSolids } from '../../drop.js';
+import { settled, softSolids } from '../../drop.js';
 import { feetAt } from '../../movement-browser.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -154,6 +154,7 @@ export function createMap(ctx) {
     for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     for (const o of Object.values(m.gates)) for (const q of o.wings) setSolid(q.leaf, Math.abs(q.o.rotation.y) > 1.47); // an open wing is in the way too
     if (soft.length) { softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); }
+    for (const [k, o, up] of [['key', m.key, 0.015], ['west', m.halves.west, 0.022], ['east', m.halves.east, 0.022]]) if (Array.isArray(p.things[k])) o.position.y = settled(p.things[k])[1] + up; // put down by somebody on a desk or a bench: it lies on that, not in it
     drawDrum(p, now); drawStrings(p, dt); drawShaker(p, now); drawCounter(p, dt); drawSea(p, now, dt, feetAt()); drawHut(p, now); drawHill(p, now, dt); drawBay(p, dt); drawRest(p, now, dt);
     if (s.startedAt && !p.won) { // the host only looks at the clock when somebody asks it to
       const busy = s.players?.[0]?.id === me() && (p.reels.some((r) => r.by) || [p.walk, p.pumps, p.aims].some((o) => Object.keys(o).length)), wait = due(p, now) ? 260 : busy ? 500 : Infinity;

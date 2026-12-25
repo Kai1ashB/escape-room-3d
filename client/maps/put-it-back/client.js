@@ -2,7 +2,7 @@
 // (rules.js). Where the boulder and the carts are is worked out from the host's clock. The close-ups are in panels.js.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { softSolids } from '../../drop.js';
+import { settled, softSolids } from '../../drop.js';
 import { h } from '../panel-kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -159,6 +159,7 @@ export function createMap(ctx) {
     t += dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow(), cam = eye(), here = V.placeOf(cam.x, cam.z);
     for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     if (soft.length) { softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); }
+    for (const k of ['spoon', 'bag']) if (Array.isArray(p.things[k])) m.items[k].position.y = settled(p.things[k])[1]; // put down by somebody on a desk or a bench: it lies on that, not in it
     m.fire.scale.set(1 + Math.sin(t * 13) * 0.12, 1.5 + Math.sin(t * 9) * 0.25, 1);
     // the boulder
     { const k = B.sAt(p.rock, now), x = B.rockX(k), y = B.rockY(k), moving = m.rock.position.x !== x; m.rock.position.set(x, y, B.ROCK_Z); m.rock.rotation.z = -(x - B.rockX(0)) / B.R; m.rockHit.position.copy(m.rock.position); if (moving || loops.roll) { loops.roll ??= audio.emitter('pb-roll', { position: [x, y, B.ROCK_Z], volume: 0 }); loops.roll.setPosition?.([x, y, B.ROCK_Z]); loops.roll.setVolume(moving ? 0.9 : 0); } }
