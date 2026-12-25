@@ -20,7 +20,7 @@ export const HINTS = {
   jump: ['Read the card from left to right: a tall mark is everybody, a short one is one person, a dot is nobody. One tick for each.', 'Let one of you count out loud. Jump just before the tick, so that you land on it. The same person can do all the small ones; the others stand still.', null],
   map: ['Each reel stands where a station is, and has a sheet for every quake. Count the seconds between the two waves, times eight: that\'s how long the string has to be.', 'One holds the reel at the right length, the other takes the end of the string and walks around with it. Two circles cross in two places; the third one tells you which. Put the flag there.', null],
   stripes: ['Each chart starts some way out from the crack, so don\'t count stripes from the edge. Look for a pattern: the widest ones, or a thin pair.', 'Pick a stripe you\'re sure of and look up its date. Kilometers, divided by ten times the millions of years, is the speed. Bram\'s chart is in miles.', null],
-  shaker: ['The strips on the wall are ten seconds long. Count the waves on one, and you know how long one swing takes.', 'One of you at each end. Push left, right, left, right, two pushes for every wave. Look at the pendulums: if the right one is getting bigger, keep that rhythm, and push when it\'s farthest away from you.', null],
+  shaker: ['The strips on the wall are ten seconds long. Count the waves on one, and you know how long one swing takes.', 'One of you at each end. Push left, right, left, right, two pushes for every wave. Look at the pendulums: if the right one is getting bigger, keep that rhythm, and push just as it swings past the middle, away from you.', null],
   rocks: ['Carry the jars to the counter one at a time and write down the clicks. Half as many clicks is a million years older.', 'The youngest island after Storr is the one with the most clicks. Look on the chart: which way from Storr is it?', null],
   sea: ['Somebody has to be on the plates, and somebody at the valves. Look at the little map on the valve desk: it shows what each one reaches.', 'You\'re looking for this: both thick land plates right behind each other or next to each other, one of them against the north dock, and a valve that pushes them together. Stand on one of them when it happens.', null],
   model: ['The three flags on Ida\'s floor lie in a line. Follow it to the rim and you have the letter. Then pour, and watch.', 'A wall works best where the syrup is in a narrow place and has somewhere lower to go on the right. Move one at a time and pour again.', null],
@@ -39,4 +39,12 @@ export const SHOUTS = {
   model: ['IDA: "Three walls. That\'s tidy. That\'s very tidy work."'],
   start2: ['BRAM: "There she goes!"', 'IDA: "Isn\'t she lovely?"', 'BRAM: "...She is, rather."'],
   lava: ['BRAM: "They\'ve made us a PIER!"', 'IDA: "WE have a pier, Bram."'],
+};
+// Golden syrup, and you're in it
+export const SPLASHES = ['Golden syrup. It\'s warm, at least.', 'You float. Slowly. Like a continent.', 'You come up golden all over.', 'Down you go, about as fast as a sea floor.', 'Nobody saw that. Everybody saw that.', 'It says DO NOT LICK. Nobody could blame you.'];
+export const DRIFT = ['Drift looks at you for a while. She has seen faster.', 'Drift is on her way. She\'s been on her way since Tuesday.', 'Drift pulls her head in, thinks about it, and puts it out again.', 'Twice as fast as a continent, says the label on her shell. In pencil: BOTH continents.'];
+// The end card: what each of the crew was best at
+export const TITLES = {
+  read: 'read everything there was to read. Somebody had to', jumps: 'a small earthquake, on request', walked: 'knows the end of every string', flags: 'put the flags where it happened', pushes: 'keeps time better than a clock', counted: 'can hear how old a rock is', valves: 'moves continents before tea',
+  climbed: 'first up a mountain that nobody had seen before', splashes: 'has been in the Syrup Sea more than anybody', poured: 'poured until it went the right way', pumped: 'kept the water coming', cooled: 'talked to lava, and it listened', none: 'was there all along. It wasn\'t their fault either',
 };

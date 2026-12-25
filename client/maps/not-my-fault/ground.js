@@ -16,7 +16,7 @@ export const SLAB = { x: 0, z: 12.6, r: 1.9, y: 0.12 };
 export const SPAWN = [[0, 20], [-1.6, 20.8], [1.6, 20.8], [-3.2, 20], [3.2, 20], [-0.8, 22.4], [0.8, 22.4]];
 export const SPOTS = {
   reelRack: [-4.6, 5.9], flags: [-4.7, 2], pushW: [3.5, 1], pushE: [9.5, 1], counter: [15.2, -1.7], jars: (i) => [15.3, 0.4 + i * 0.75], dials: [2.1, -3.7], halfW: [-3.4, -3], halfE: [12.6, -3.3],
-  key: [6.5, 2.4], console: [-6.9, -8.9], northLever: [-6.8, -24.6], model: [12.9, -23.3], start: [18, -19.2], pump: [18.3, -16.6], nozzles: [[20.9, -28.5], [20.9, -19], [20.9, -9.5]], table: [40.4, 16.4], bell: [40.4, 13.2],
+  key: [6.5, 2.4], console: [-6.9, -8.9], northLever: [-6.8, -24.6], model: [12.9, -23.3], start: [18, -19.2], pump: [18.3, -16.6], nozzles: [[20.9, -28.5], [20.9, -19], [20.9, -9.5]], table: [40.4, 16.4], bell: [41.1, 17.8],
 };
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 export const walkY = (z) => (z < -26 ? lerp(1.6, 3, (-26 - z) / 7) : z > -8 ? lerp(1.6, 0, (z + 8) / 8) : 1.6);
@@ -39,6 +39,8 @@ export function groundAt(x, z) {
   if (Math.abs(x) < 1 && z < CRACK.z1 && z > CRACK.plank) return -2.4;
   return 0;
 }
+// On the stand with the valves: not from a plate that happens to float past its railing
+export const atDesk = (x, z) => x < DESK.x1 + 0.1 && x > DESK.x0 - 0.3 && z < DESK.foot && z > DESK.z0 - 0.3;
 // Which part of the island that is
 export function placeOf(x, z) {
   if (x > 34 && z > 3) return z > 11.9 ? 'boat' : 'pier';

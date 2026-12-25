@@ -25,7 +25,7 @@ import * as Q from './quakes.js';
 import * as K from './shaker.js';
 import * as P from './plates.js';
 import * as L from './lava.js';
-import { SPOTS, SLAB, SPAWN, NORTH, BOAT, placeOf, groundAt, onFloor, cellAt } from './ground.js';
+import { SPOTS, SLAB, SPAWN, NORTH, BOAT, SHORE, atDesk, placeOf, groundAt, pierY, onFloor, cellAt } from './ground.js';
 import { HINTS, READS } from './words.js';
 
 export const info = Object.freeze({
@@ -76,8 +76,15 @@ export const waterAt = (p, now) => (p.lava ? Math.max(0, Math.min(1, p.lava.wate
 // The real lava's way: with the walls that are frozen so far
 export const lavaPath = (p) => L.flow(hillOf(p), p.game.quakes.vent, p.lava?.walls ?? []);
 export const nextFlag = (p) => { if (!p.lava) return null; const path = lavaPath(p); for (let i = 0; i < path.length; i++) if (p.plan.includes(path[i]) && !p.lava.walls.includes(path[i])) return { cell: path[i], n: i }; return null; };
+// Milliseconds for one cell. Once every flag is black there's nothing left to do up there, so it hurries
+export const paceOf = (p) => (p.lava.walls.length >= p.plan.length ? 520 : CELL_MS);
+// Would the host have something to do now? (Whoever sees that first gives it a nudge, so it doesn't matter whose page is asleep)
+export function due(p, now) {
+  if (!p.started || p.won) return false; if (p.beat) return now > p.beat.t0 + (BEATS - 1) * BEAT_MS + 780; const v = p.lava; if (!v || p.done.lava) return false;
+  return v.hot !== null ? v.cool >= COOL_S || now - v.t > WAIT_MS + 30 : filled(p, now) >= (nextFlag(p)?.n ?? lavaPath(p).length);
+}
 // How many cells are full: n when it last changed, and one more every CELL_MS while nothing holds it
-export const filled = (p, now) => { const v = p.lava; if (!v) return 0; const stop = nextFlag(p)?.n ?? lavaPath(p).length; return v.hot === null ? Math.min(stop, v.n + Math.floor(Math.max(0, now - v.t) / CELL_MS)) : v.n; };
+export const filled = (p, now) => { const v = p.lava; if (!v) return 0; const stop = nextFlag(p)?.n ?? lavaPath(p).length; return v.hot === null ? Math.min(stop, v.n + Math.floor(Math.max(0, now - v.t) / paceOf(p))) : v.n; };
 
 // ---------- Everything that happens by itself ----------
 export function settle(room, now) {
@@ -103,8 +110,8 @@ function run(p, now) {
     else if (now - v.t >= WAIT_MS) { v.n = Math.max(0, v.n - BACK); v.hot = null; v.cool = 0; v.t = now; v.spills += 1; slip(p, 'spill'); tell(p, 'spill'); hit = true; }
     return hit;
   }
-  const path = lavaPath(p), flag = nextFlag(p), stop = flag?.n ?? path.length, steps = Math.floor((now - v.t) / CELL_MS); if (v.n + steps < stop) return hit;
-  v.t += (stop - v.n) * CELL_MS; v.n = stop;
+  const path = lavaPath(p), flag = nextFlag(p), stop = flag?.n ?? path.length, pace = paceOf(p), steps = Math.floor((now - v.t) / pace); if (v.n + steps < stop) return hit;
+  v.t += (stop - v.n) * pace; v.n = stop;
   if (flag) { v.hot = flag.cell; v.cool = 0; v.t = now; tell(p, 'front', null, { cell: flag.cell }); } else { p.done.lava = true; p.when.lava = now; p.pumps = {}; p.aims = {}; tell(p, 'lava'); }
   return true;
 }
@@ -207,23 +214,23 @@ function doAct(room, id, action, payload, now) {
     }
 
     // ----- The door to the Syrup Sea -----
-    case 'dial': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.done.hall) return fail('already-done'); const n = i < 2 ? SPEEDS.length : COMPASS.length; p.dials[i] = (p.dials[i] + (payload.by < 0 ? n - 1 : 1)) % n; return { ok: true, i }; }
+    case 'dial': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.done.hall) return fail('already-done'); if (!near(pos, SPOTS.dials, 3.6)) return fail('too-far'); const n = i < 2 ? SPEEDS.length : COMPASS.length; p.dials[i] = (p.dials[i] + (payload.by < 0 ? n - 1 : 1)) % n; return { ok: true, i }; }
     case 'door': {
       if (p.done.hall) return fail('already-done'); const j = jammed('hall'); if (j) return j; if (!near(pos, SPOTS.dials, 3.6)) return fail('too-far');
       if (SPEEDS[p.dials[0]] !== g.west || SPEEDS[p.dials[1]] !== g.east || p.dials[2] !== g.rocks.dir) return wrong('hall', 'door-shut'); return finish('hall');
     }
 
     // ----- The Syrup Sea -----
-    case 'key': { if (held !== 'key') return fail('no-key'); if (!near(pos, SPOTS.console, 3)) return fail('too-far'); delete p.hands[id]; p.things.key = 'set'; tell(p, 'valves', id); return { ok: true }; }
+    case 'key': { if (held !== 'key') return fail('no-key'); if (!atDesk(pos[0], pos[2])) return fail('too-far'); delete p.hands[id]; p.things.key = 'set'; tell(p, 'valves', id); return { ok: true }; }
     case 'valve': {
-      const b = whole(payload.b, g.tank.burners.length); if (b < 0) return fail('bad'); if (p.things.key !== 'set') return fail('locked'); if (!near(pos, SPOTS.console, 3.2)) return fail('too-far');
+      const b = whole(payload.b, g.tank.burners.length); if (b < 0) return fail('bad'); if (!atDesk(pos[0], pos[2])) return fail('too-far'); if (p.things.key !== 'set') return fail('locked');
       if (p.sea.t && now - p.sea.t < TURN_MS) return fail('settling'); const heat = Boolean(payload.heat), t = P.turn(p.sea.pos, g.tank.burners[b], heat);
       const r = t.ram[0] ?? (p.sea.ram && P.seam(t.pos, ...p.sea.ram).length && !t.moved.some((i) => p.sea.ram.includes(i)) ? p.sea.ram : null);
       if (!t.moved.length && !t.ram.length) return { ok: true, b, heat, still: true, warm: P.topAt(p.sea.pos, ...g.tank.burners[b]) >= 0 };
       p.sea = { pos: t.pos, from: p.sea.pos, t: now, ram: r, turns: p.sea.turns + 1, dived: t.moved.filter((i) => P.PLATES[i].k === 'o' && P.PLATES.some((q, k) => q.k === 'c' && P.touching(i, t.pos[i], k, t.pos[k]) && P.topAt(t.pos, ...t.pos[i]) !== i)) };
       stat(p, id, 'valves'); if (t.ram.length) tell(p, 'mountain', id, { ram: r, dock: P.atDock(t.pos, ...r) }); return { ok: true, b, heat };
     }
-    case 'stir': { if (p.done.sea || p.things.key !== 'set') return fail('not-yet'); if (!near(pos, SPOTS.console, 3.2)) return fail('too-far'); if (p.sea.t && now - p.sea.t < TURN_MS) return fail('settling'); p.sea = { pos: g.tank.pos, from: p.sea.pos, t: now, ram: null, turns: p.sea.turns + 1, dived: [] }; return { ok: true }; }
+    case 'stir': { if (!atDesk(pos[0], pos[2])) return fail('too-far'); if (p.things.key !== 'set') return fail('locked'); if (p.sea.t && now - p.sea.t < TURN_MS) return fail('settling'); p.sea = { pos: g.tank.pos, from: p.sea.pos, t: now, ram: null, turns: p.sea.turns + 1, dived: [] }; return { ok: true }; }
     case 'lever': { if (p.done.sea) return fail('already-done'); if (!p.done.hall || pos[2] > NORTH.z1 + 0.2 || !near(pos, SPOTS.northLever, 3)) return fail('too-far'); stat(p, id, 'climbed'); return finish('sea'); }
     case 'splash': { slip(p, 'splash'); stat(p, id, 'splashes'); tell(p, 'splash', id); return { ok: true }; }
 
@@ -253,7 +260,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The boat -----
     case 'bell': {
-      if (!p.done.lava) return fail('not-yet'); if (p.things.west !== 'set' || p.things.east !== 'set') return fail('no-platter');
+      if (!p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.bell, 2.9)) return fail('too-far'); if (p.things.west !== 'set' || p.things.east !== 'set') return fail('no-platter');
       const away = [...room.players.values()].filter((q) => placeOf(q.position[0], q.position[2]) !== 'boat'); if (away.length) return fail('not-everybody', { names: away.map((q) => q.name) });
       p.won = true; p.done.boat = true; p.when.won = now; room.escapedAt = now; tell(p, 'won', id); return { ok: true, job: 'boat' };
     }
@@ -285,7 +292,8 @@ function letGo(p, id, pos) { const k = p.hands[id]; delete p.hands[id]; if (p.th
 export function rest(x, z) {
   if (x > -6.2 && x < 6.2 && z < -7.8 && z > -22.6) return [2, 0, -6]; // never in the syrup
   if (Math.abs(x) < 1.4 && z < 7 && z > -2.3) return [x < 0 ? -1.8 : 1.8, 0, z]; // nor down the crack
-  if (x > 34 && z > 3) return [Math.max(38, Math.min(42.6, x)), z > 11.5 ? BOAT.y : 0.5, z];
+  if (x > 34 && z > SHORE.z1) { const q = z > 11 && z < 12.9 ? 12.9 : z; return [Math.max(38.6, Math.min(42.2, x)), q > 11.5 ? BOAT.y : pierY(x, q), q]; } // on the pier or on deck, not on the plank between them
+  if (x > 36 && z > SHORE.z0) return [x, pierY(x, z), z]; // where the lava came down
   if (x > 21.4 && z < -4) return [19.5, groundAt(19.5, z), z];
   return [x, groundAt(x, z), z];
 }
