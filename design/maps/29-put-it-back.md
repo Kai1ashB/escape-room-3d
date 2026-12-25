@@ -6,7 +6,7 @@
 | **Players** | 2 to 6 |
 | **Difficulty** | **9 / 10** |
 | **Time** | about 80 minutes; no countdown until the last ride, which leaves without asking |
-| **Size** | about 75 × 80 m: a canyon camp, a hall, three trap rooms, a gap, a treasury, a dining room, and three hundred meters of rails |
+| **Size** | a canyon camp, a hall, three trap rooms, a gap, a treasury, a dining room, and three hundred meters of rails |
 | **Status** | In progress. |
 
 > In 1911 a famous adventurer stole a golden spoon out of a vault full of traps, and wrote a best seller about it. You work for the
@@ -57,7 +57,7 @@ Nothing asks whether you had a page stamped. You can work from a hunch. The trap
 2. **The feather gallery.** Six rows of tiles with animals on them and a line for every row that says which one to step on (*the left bird*). First load the
    wall: five racks of feather darts, odd shapes, that fit over every tile except the safe ones in just one way. Then walk across it, because the lever is
    on the other side.
-3. **The boulder.** It's cork, but it's a great deal of cork, and nobody can push for more than six seconds. Push in turns, and get the right
+3. **The boulder.** It's cork, but it's a great deal of cork, and nobody can push for more than seven seconds. Push in turns, and get the right
    wedge into the right side of the right notch before it rolls back. The notches say which.
 4. **The counting room.** Three jars, a spout of sand and a bag that has to weigh exactly what the spoon does. How much a jar holds is written on it, but
    Orrun writes *five take two* when he means three.
@@ -67,8 +67,8 @@ Nothing asks whether you had a page stamped. You can work from a hunch. The trap
 7. **The swap.** One lifts the peaches, one puts down the spoon, at the same moment, with the sandbag already on its hook. Everything behind you is armed now.
 8. **The letter.** The longest thing Orrun ever wrote. By now you can read it.
 9. **The guest book.** It asks you one thing. Answer in his language.
-10. **The ride home.** Everybody in the carts. Seven forks, a sign before every one, low beams, one lever and it's in the front. Two wrong turns and
-    the rails take you politely back to the start.
+10. **The ride home.** Everybody in the carts. Seven forks, a sign before every one, low beams, one lever and it's in the front. A wrong turn
+    is a detour that brings you politely back one fork.
 
 ## The answers are different every game
 
