@@ -87,10 +87,14 @@ function confirmLeave(e) {
   e.returnValue = ''; // older browsers need this to show the "Leave site?" prompt
 }
 
-// Boxes for every mesh marked solid with userData.collider = true
+// Boxes for every mesh marked solid with userData.collider = true. They're measured with the map
+// at rest: an airplane that sways for show (it moves its whole root) keeps its floors level and
+// where they were, instead of lifting them into your feet.
 function sceneColliders(scene) {
   const out = [];
   const b = new THREE.Box3();
+  const at = scene.position.clone(), turn = scene.quaternion.clone();
+  scene.position.set(0, 0, 0); scene.quaternion.identity();
   scene.updateMatrixWorld(true);
   scene.traverse((obj) => {
     if (!obj.isMesh || !obj.userData.collider) return;
@@ -98,6 +102,8 @@ function sceneColliders(scene) {
     b.setFromObject(obj);
     out.push({ min: b.min.toArray(), max: b.max.toArray() });
   });
+  scene.position.copy(at); scene.quaternion.copy(turn);
+  scene.updateMatrixWorld(true);
   return out;
 }
 

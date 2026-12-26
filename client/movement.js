@@ -145,6 +145,18 @@ function moveAxis(body, axis, d, colliders, canStep = false) {
   return hit;
 }
 
+// A floor that came up a little into your feet (it moved, or was measured again) lifts you back onto it.
+// Left inside it, the first step against anything else would throw you out at the floor's far edge.
+const SUNK = 0.12; // meters
+function unsink(body, colliders) {
+  const box = bodyBox(body.pos, body.height), y = body.pos[1];
+  let top = y;
+  for (const c of colliders) if (c.max[1] - y <= SUNK && c.max[1] > top && overlaps(box, c)) top = c.max[1];
+  if (top === y) return;
+  body.pos[1] = top;
+  if (blocked(body, colliders.filter((c) => !overlaps(box, c)))) body.pos[1] = y; // (no headroom up there)
+}
+
 const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 
 // input: { move: [x, z] world-space wish direction (length ≤ 1), sprint, crouch }
@@ -193,6 +205,7 @@ export function stepBody(body, input, dt, colliders) {
   body.vel[1] = vy1;
   const delta = [body.vel[0] * dt, ((vy0 + vy1) / 2) * dt, body.vel[2] * dt];
 
+  unsink(body, colliders);
   // Collide in small substeps, one axis at a time
   const start = [...body.pos];
   const steps = Math.min(20, Math.max(1, Math.ceil(Math.max(...delta.map(Math.abs)) / MAX_SUBSTEP)));
