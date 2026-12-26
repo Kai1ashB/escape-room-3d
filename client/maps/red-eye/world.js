@@ -16,6 +16,7 @@ import { SKY, skyMaterial } from './sky.js';
 import { partsBin, shiny } from './parts.js';
 import { cutBox, roundBox } from './shapes.js';
 import { buildRooms } from './rooms.js';
+import { luggage } from './luggage.js';
 import { buildCabin, buildSeats, buildPassengers, drawReflections } from './cabin.js';
 import {
   MAIN, UPPER, LOWER, WING_BOX, STAIR, NET, SEATS, BUSY, rowZ, MAGS, MANIFEST, HATCH_FWD, HATCH_AFT, WINNIE, THEO, PICKLE,
@@ -24,7 +25,7 @@ import {
 } from './data.js';
 import {
   drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawBreakerWall, drawBreakerChart, drawEicas, drawRmi, drawMcp,
-  drawFuelPanel, drawContainerDoor, drawTag, drawTartan, NAVY, TANGERINE, CREAM, INK, AMBER,
+  drawFuelPanel, drawContainerDoor, NAVY, TANGERINE, CREAM, INK, AMBER,
 } from './textures.js';
 import { drawChartFace, drawKeyCard, drawHoldFloor, drawHoldWall, drawPlanks, furnish } from './decor.js';
 
@@ -317,7 +318,7 @@ export function buildWorld() {
   for (const [k, at] of Object.entries(GEAR_VIEWERS)) {
     const g = add(new THREE.Group()); g.position.set(at[0], 0.008, at[2]);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 24), METAL); ring.rotation.x = -Math.PI / 2; g.add(ring);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: '#0a1420', emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), M('#0a1420', { emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
     lens.rotation.x = -Math.PI / 2; g.add(lens);
     m.viewers[k] = lens;
     tag(g, 'viewer', { which: k });
@@ -536,7 +537,7 @@ export function buildWorld() {
   {
     const g = add(new THREE.Group()); g.position.set(NOSE_VIEWER[0], L.floor + 0.008, NOSE_VIEWER[2]);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 24), METAL); ring.rotation.x = -Math.PI / 2; g.add(ring);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: '#0a1420', emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), M('#0a1420', { emissive: '#203a5a', emissiveIntensity: 0.6, roughness: 0.1 }));
     lens.rotation.x = -Math.PI / 2; g.add(lens);
     m.viewers.nose = lens;
     tag(g, 'viewer', { which: 'nose' });
@@ -544,34 +545,28 @@ export function buildWorld() {
   ladder([HATCH_FWD[0], HATCH_FWD[2] - 0.45], 'fwd');
 
   // ----- The forward hold: eight containers, Pickle -----
+  const pack = luggage({ M, tex, lit });
   for (const [id, c] of Object.entries(CONTAINERS)) {
     const [cx, , cz] = containerAt(id);
     const s = c.side, inner = cx - s * 0.77, outer = cx + s * 0.78;
     const xa = Math.min(inner, outer), xb = Math.max(inner, outer);
     solid([xa, L.floor, cz - 0.78], [xb, L.floor + 1.62, cz + 0.78]);
     // the door: a curtain with the container's number, that rolls up
-    const door = pic(1.5, 1.55, (cc, w, h) => drawContainerDoor(cc, w, h, { id }), [inner - s * 0.01, L.floor + 0.8, cz], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);
+    const door = pic(1.5, 1.55, (cc, w, h, o) => drawContainerDoor(cc, w, h, { id, ...o }), [inner - s * 0.01, L.floor + 0.8, cz], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);
     const hit = box([Math.min(inner, inner - s * 0.25), L.floor, cz - 0.75], [Math.max(inner, inner - s * 0.25), L.floor + 1.6, cz + 0.75], invisible, { collider: false });
     tag(hit, 'container', { container: id });
     tag(door, 'container', { container: id });
     // what's inside (seen when the door is up)
     const inside = add(new THREE.Group());
     inside.visible = false;
-    c.bags.forEach((b, i) => {
-      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42 + (i % 2) * 0.12, 0.38), b.includes('tartan') ? new THREE.MeshStandardMaterial({ map: tex(128, 128, drawTartan), roughness: 0.8 }) : M(['#3a6ad6', '#555555', '#c0392b', '#d6b23a', '#7a5a3a'][i % 5], { roughness: 0.6 }));
-      bag.position.set(cx + s * 0.15, L.floor + 0.25 + (i > 1 ? 0.55 : 0), cz - 0.4 + (i % 2) * 0.75);
+    const row = c.winnie ? [c.bags[0], null, c.bags[1]] : c.bags; // (null: Winnie's own suitcase, in the middle)
+    row.forEach((b, i) => {
+      const bag = pack(b ?? 'green tartan suitcase (tag: HALE)');
+      bag.position.set(cx - s * (0.36 - (i % 2) * 0.1), L.floor + 0.05, cz + (i - (row.length - 1) / 2) * (row.length > 2 ? 0.47 : 0.62));
+      bag.rotation.y += s * -Math.PI / 2 + [0.1, -0.06, 0.13][i];
       inside.add(bag);
-      tag(bag, 'bag', { container: id, bag: b });
+      if (b) tag(bag, 'bag', { container: id, bag: b }); else { tag(bag, 'winniebag'); m.winnieBag = bag; }
     });
-    if (c.winnie) {
-      const wb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.4), new THREE.MeshStandardMaterial({ map: tex(128, 128, drawTartan), roughness: 0.8 }));
-      wb.position.set(cx + s * 0.1, L.floor + 0.28, cz + 0.02);
-      inside.add(wb);
-      const t = pic(0.12, 0.06, (cc, w, h) => drawTag(cc, w, h, { text: 'HALE', color: TANGERINE }), [cx - s * 0.18, L.floor + 0.38, cz + 0.02], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 128, { parent: inside });
-      t.userData.keep = true;
-      tag(wb, 'winniebag');
-      m.winnieBag = wb;
-    }
     m.containers[id] = { door, inside, hit, home: door.position.y };
   }
   sign(1.2, 0.18, { text: 'ULD POSITIONS 11L-14R', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, -6.2], [0, Math.PI, 0]);
@@ -744,7 +739,7 @@ function underSeats(p, n, room) {
 export const ITEM_SPOTS = {
   toolkit: [TOOLKIT[0], TOOLKIT[1] + 0.25, TOOLKIT[2] - 0.02],
   aft: [HATCH_AFT[0], 0.2, HATCH_AFT[2]],
-  bag: (() => { const [x, y, z] = containerAt(WINNIE_BAG); return [x - 0.1, y + 0.56, z + 0.02]; })(),
+  bag: (() => { const [x, y, z] = containerAt(WINNIE_BAG); return [x - 0.26, y + 0.53, z]; })(),
   table: [2.1, UPPER.floor + 0.9, -25.6],
   flightbag: [FLIGHT_BAG[0], FLIGHT_BAG[1] + 0.4, FLIGHT_BAG[2]],
   yoke: [COCKPIT.yoke[0], UPPER.floor + 0.83, -26.97],

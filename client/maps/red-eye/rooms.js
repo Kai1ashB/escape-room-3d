@@ -249,7 +249,7 @@ export function buildRooms(kit) {
   const SHELL = M('#c3cad2', { roughness: 0.45, metalness: 0.35 }), EDGE = M('#8f99a6', { roughness: 0.5, metalness: 0.2 });
   for (const [id, c] of Object.entries(CONTAINERS)) {
     const [cx, , cz] = containerAt(id), s = c.side, inner = cx - s * 0.77, outer = cx + s * 0.78, xa = Math.min(inner, outer), xb = Math.max(inner, outer);
-    put(cutBox(0.03, 1.58, 1.52, 0.4), SHELL, [outer - s * 0.02, D + 0.8, cz]); put(cutBox(xb - xa, 0.03, 1.54, 0.4), SHELL, [cx, D + 1.6, cz]); put(cutBox(xb - xa, 0.03, 1.5, 0.4), DARK, [cx, D + 0.03, cz]);
+    put(cutBox(0.03, 1.58, 1.52, 0.4), SHELL, [outer - s * 0.02, D + 0.8, cz]); put(cutBox(xb - xa, 0.03, 1.54, 0.4), SHELL, [cx, D + 1.6, cz]); put(cutBox(xb - xa, 0.03, 1.5, 0.4), SHELL, [cx, D + 0.03, cz]);
     for (const e of [-1, 1]) { put(cutBox(xb - xa, 1.58, 0.03, 0.4), SHELL, [cx, D + 0.8, cz + e * 0.76]); put(roundBox(0.055, 1.62, 0.055, 0.012, 0.4), EDGE, [inner + s * 0.02, D + 0.81, cz + e * 0.755]); put(roundBox(xb - xa, 0.055, 0.055, 0.012, 0.4), EDGE, [cx, D + 1.6, cz + e * 0.755]); put(roundBox(xb - xa, 0.07, 0.05, 0.012, 0.4), EDGE, [cx, D + 0.036, cz + e * 0.757]); for (const x of [-0.25, 0.25]) put(roundBox(0.05, 1.5, 0.012, 0.004, 0.4), EDGE, [cx + x, D + 0.8, cz + e * 0.777]); }
     put(roundBox(0.055, 0.055, 1.5, 0.012, 0.4), EDGE, [inner + s * 0.02, D + 1.6, cz]); put(roundBox(0.06, 0.07, 1.5, 0.012, 0.4), EDGE, [inner + s * 0.025, D + 0.036, cz]);
   }

@@ -138,6 +138,7 @@ export function createMap(ctx) {
     for (const [id, c] of Object.entries(m.containers)) {
       const open = p.open.includes(id);
       c.door.scale.y = open ? 0.12 : 1;
+      once(`door${id}`, open, () => c.door.userData.tex.userData.redraw({ open }));
       c.door.position.y = open ? -2.4 + 1.48 : c.home;
       c.inside.visible = open;
       c.hit.visible = !open;

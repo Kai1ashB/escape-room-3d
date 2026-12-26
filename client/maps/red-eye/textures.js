@@ -300,7 +300,7 @@ export function drawWindowView(c, w, h, { side = 1, over = null, flash = 0, leak
 }
 // The wing as it really lies: its corners in meters (out from the cabin, back along it), seen from your window
 function drawWing(c, w, h, { side, over, f, leak, t, rgb, mix }) {
-  const eyeZ = -3.4 + over * 3.4, yaw = Math.atan2(5 - eyeZ, 11), cs = Math.cos(yaw), sn = Math.sin(yaw), F_ = w * 0.68, shake = Math.sin(t * 7) * 0.012;
+  const eyeZ = -3.4 + over * 2.4, yaw = Math.atan2(5 - eyeZ, 11), cs = Math.cos(yaw), sn = Math.sin(yaw), F_ = w * 0.68, shake = Math.sin(t * 7) * 0.012;
   const at = (o, z, up = 0) => { const dz = z - eyeZ, depth = Math.max(0.35, (o + 0.4) * cs + dz * sn), x = dz * cs - (o + 0.4) * sn, y = 3.1 - o * 0.105 - o * o * shake * 0.02 - up; return [w / 2 + side * x / depth * F_, h * 0.36 + y / depth * F_, depth]; };
   const front = (o) => -4.6 + o * 0.62, back = (o) => 4.8 + o * 0.34, TIP = 24.8;
   const shape = (pts, fill) => { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
@@ -345,8 +345,13 @@ function frame(c, w, h) {
 }
 
 // ---------- The holds ----------
-export function drawContainerDoor(c, w, h, { id = '0000' } = {}) {
-  c.fillStyle = '#b8bec6'; c.fillRect(0, 0, w, h);
+export function drawContainerDoor(c, w, h, { id = '0000', open = false } = {}) {
+  c.fillStyle = '#c9d2db'; c.fillRect(0, 0, w, h);
+  if (open) { // rolled up: what's left of the curtain, its number drawn so it reads right on a strip an eighth as tall
+    const k = 0.12; c.save(); c.scale(1, 1 / k); const H = h * k, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8d98a4'); g.addColorStop(0.35, '#e2e8ee'); g.addColorStop(1, '#98a3af'); c.fillStyle = g; c.fillRect(0, 0, w, H);
+    c.fillStyle = 'rgba(40,52,68,0.5)'; for (const y of [0.24, 0.78]) c.fillRect(0, H * y, w, 1.5); c.fillStyle = TANGERINE; c.fillRect(w * 0.1, H * 0.86, w * 0.8, H * 0.08);
+    c.fillStyle = INK; c.font = F(H * 0.46); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`AKE ${id} AU`, w / 2, H * 0.52); c.restore(); return;
+  }
   c.strokeStyle = '#7d848d'; c.lineWidth = 4;
   for (let y = h * 0.1; y < h; y += h * 0.15) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
   c.fillStyle = '#ffffff'; c.fillRect(w * 0.1, h * 0.08, w * 0.8, h * 0.2);
