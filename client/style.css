@@ -141,21 +141,21 @@ body.panel-open #toast { top: auto; bottom: 5%; }
   text-align: left; border-radius: 16px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.06); font-weight: 500;
 }
 .map-row:active { transform: none; }
-/* The floors the maps are on (main.js, maps/index.js FLOORS): a name that folds its twelve maps away. The name is set in each look's
+/* The seasons the maps are in (main.js, maps/index.js SEASONS): a name that folds its twelve maps away. The name is set in each look's
    own title font and color; (the id selectors keep every look's button from showing through) */
-.map-floor, .floor-rows { flex: none; display: flex; flex-direction: column; gap: 8px; }
-.map-floor[hidden], .floor-rows[hidden] { display: none; }
-#map-list .floor-head, #new-map-list .floor-head {
+.map-season, .season-rows { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.map-season[hidden], .season-rows[hidden] { display: none; }
+#map-list .season-head, #new-map-list .season-head {
   flex: none; display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; margin: 0; padding: 0 6px 0 4px; text-align: left; cursor: pointer;
   background: none; border: 0; border-radius: 8px; box-shadow: none; clip-path: none; transform: none; filter: none; text-shadow: none; color: inherit; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; animation: none;
 }
-#map-list .floor-head::before, #new-map-list .floor-head::before { content: none; }
-#map-list .floor-head::after, #new-map-list .floor-head::after { all: unset; content: ''; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; opacity: 0.75; transform: rotate(-45deg); transition: transform 0.15s; }
-#map-list .floor-head[aria-expanded='true']::after, #new-map-list .floor-head[aria-expanded='true']::after { transform: translateY(-2px) rotate(45deg); }
-#map-list .floor-head:hover, #new-map-list .floor-head:hover { background: rgba(128, 128, 128, 0.16); }
-#map-list .floor-head:focus-visible, #new-map-list .floor-head:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.maps-card .floor-name { flex: 1 1 auto; margin: 0; height: auto; font-size: 18px !important; line-height: 1.3 !important; }
-.floor-count { flex: none; opacity: 0.8; white-space: nowrap; }
+#map-list .season-head::before, #new-map-list .season-head::before { content: none; }
+#map-list .season-head::after, #new-map-list .season-head::after { all: unset; content: ''; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; opacity: 0.75; transform: rotate(-45deg); transition: transform 0.15s; }
+#map-list .season-head[aria-expanded='true']::after, #new-map-list .season-head[aria-expanded='true']::after { transform: translateY(-2px) rotate(45deg); }
+#map-list .season-head:hover, #new-map-list .season-head:hover { background: rgba(128, 128, 128, 0.16); }
+#map-list .season-head:focus-visible, #new-map-list .season-head:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.maps-card .season-name { flex: 1 1 auto; margin: 0; height: auto; font-size: 18px !important; line-height: 1.3 !important; }
+.season-count { flex: none; opacity: 0.8; white-space: nowrap; }
 .map-row-name { font: 400 18px/1.15 var(--title); color: var(--fog); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-row-look { align-self: center; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .map-row-meta { grid-column: 1 / -1; font-size: 12px; line-height: 1.2; color: var(--muted); white-space: nowrap; }

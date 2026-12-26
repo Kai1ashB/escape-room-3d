@@ -150,7 +150,7 @@ import './looks/returns.css';
 import './looks/survey.css';
 import { buildScene } from './scene.js';
 import { loadMap, fetchMap } from './maps/client.js';
-import { MAPS, MAP_IDS, FLOORS, FLOOR_SIZE, floorOf, sanitizeMap } from './maps/index.js';
+import { MAPS, MAP_IDS, SEASONS, SEASON_SIZE, seasonOf, sanitizeMap } from './maps/index.js';
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, nextCode, prepareRoom, codeText, normalizeCode } from './net.js';
@@ -272,36 +272,36 @@ function mapRow(id) {
 }
 // The Practice Room tops every list, then the newest map first (the maps' own order is the order they were made in)
 const LISTED = ['practice', ...MAP_IDS.filter((id) => id !== 'practice').reverse()];
-// Under the Practice Room the maps are on floors, the newest at the top. A floor folds away under its name, and the page
+// Under the Practice Room the maps are in seasons, the newest at the top. A season folds away under its name, and the page
 // remembers which ones you left open (at first: the newest)
-let openFloors = new Set([FLOORS.length - 1]);
-try { const kept = JSON.parse(localStorage.getItem('room.floors')); if (Array.isArray(kept)) openFloors = new Set(kept.filter((n) => FLOORS[n])); } catch {}
-function mapFloors(row) {
-  return FLOORS.map((ids, n) => {
-    const floor = document.createElement('div'); floor.className = 'map-floor'; floor.dataset.floor = n; floor.setAttribute('role', 'group'); floor.setAttribute('aria-label', `Floor ${n + 1}`);
-    const head = document.createElement('button'); head.type = 'button'; head.className = 'floor-head';
-    const name = document.createElement('span'); name.className = 'maps-card-title floor-name'; name.textContent = `Floor ${n + 1}`;
-    const count = document.createElement('span'); count.className = 'floor-count';
-    head.append(name, count); head.addEventListener('click', () => { openFloor(n, !openFloors.has(n)); if (openFloors.has(n)) floor.scrollIntoView({ block: 'nearest' }); });
-    const rows = document.createElement('div'); rows.className = 'floor-rows'; rows.append(...[...ids].reverse().map(row));
-    floor.append(head, rows); return floor;
+let openSeasons = new Set([SEASONS.length - 1]);
+try { const kept = JSON.parse(localStorage.getItem('room.seasons')); if (Array.isArray(kept)) openSeasons = new Set(kept.filter((n) => SEASONS[n])); } catch {}
+function mapSeasons(row) {
+  return SEASONS.map((ids, n) => {
+    const season = document.createElement('div'); season.className = 'map-season'; season.dataset.season = n; season.setAttribute('role', 'group'); season.setAttribute('aria-label', `Season ${n + 1}`);
+    const head = document.createElement('button'); head.type = 'button'; head.className = 'season-head';
+    const name = document.createElement('span'); name.className = 'maps-card-title season-name'; name.textContent = `Season ${n + 1}`;
+    const count = document.createElement('span'); count.className = 'season-count';
+    head.append(name, count); head.addEventListener('click', () => { openSeason(n, !openSeasons.has(n)); if (openSeasons.has(n)) season.scrollIntoView({ block: 'nearest' }); });
+    const rows = document.createElement('div'); rows.className = 'season-rows'; rows.append(...[...ids].reverse().map(row));
+    season.append(head, rows); return season;
   }).reverse();
 }
-function openFloor(n, open = true) {
-  if (n < 0 || openFloors.has(n) === open) return;
-  if (open) openFloors.add(n); else openFloors.delete(n);
-  try { localStorage.setItem('room.floors', JSON.stringify([...openFloors])); } catch {}
-  syncFloors(); if (open) fitRowNames();
+function openSeason(n, open = true) {
+  if (n < 0 || openSeasons.has(n) === open) return;
+  if (open) openSeasons.add(n); else openSeasons.delete(n);
+  try { localStorage.setItem('room.seasons', JSON.stringify([...openSeasons])); } catch {}
+  syncSeasons(); if (open) fitRowNames();
 }
-// Folds and unfolds, and says how many maps each floor has for you: a floor with none of them isn't shown
-function syncFloors() {
-  for (const floor of document.querySelectorAll('.map-floor')) {
-    const n = Number(floor.dataset.floor), open = openFloors.has(n), rows = [...floor.querySelectorAll('.map-row')], here = rows.filter((r) => !r.hidden && !r.classList.contains('wrong-crew')).length;
-    floor.hidden = !here; floor.querySelector('.floor-rows').hidden = !open; floor.querySelector('.floor-head').setAttribute('aria-expanded', String(open));
-    floor.querySelector('.floor-count').textContent = here < rows.length ? `${here} of ${rows.length}` : rows.length < FLOOR_SIZE ? `${rows.length} so far` : `${rows.length} maps`;
+// Folds and unfolds, and says how many maps each season has for you: a season with none of them isn't shown
+function syncSeasons() {
+  for (const season of document.querySelectorAll('.map-season')) {
+    const n = Number(season.dataset.season), open = openSeasons.has(n), rows = [...season.querySelectorAll('.map-row')], here = rows.filter((r) => !r.hidden && !r.classList.contains('wrong-crew')).length;
+    season.hidden = !here; season.querySelector('.season-rows').hidden = !open; season.querySelector('.season-head').setAttribute('aria-expanded', String(open));
+    season.querySelector('.season-count').textContent = here < rows.length ? `${here} of ${rows.length}` : rows.length < SEASON_SIZE ? `${rows.length} so far` : `${rows.length} maps`;
   }
 }
-$('map-list').append(mapRow('practice'), ...mapFloors(mapRow));
+$('map-list').append(mapRow('practice'), ...mapSeasons(mapRow));
 let online = { showBest() {}, listed: () => LISTED }; // best times and accounts, once the page is set up
 const mapRows = () => [...$('map-list').querySelectorAll('.map-row')];
 // How many of you there are (0: any number): the list only shows maps for that many players
@@ -311,7 +311,7 @@ const mapsToPick = () => online.listed().filter((id) => fitsCrew(MAPS[id].info, 
 function filterCrew() {
   $('crew').value = String(crew);
   for (const row of mapRows()) row.classList.toggle('wrong-crew', !fitsCrew(MAPS[row.dataset.id].info, crew));
-  syncFloors();
+  syncSeasons();
 }
 $('crew').addEventListener('change', (e) => {
   crew = Number(e.target.value);
@@ -343,7 +343,7 @@ function fitRowNames() {
 }
 document.fonts?.addEventListener?.('loadingdone', fitRowNames);
 addEventListener('resize', fitRowNames);
-openFloor(floorOf(lobbyMap)); // the map you picked last is always in sight
+openSeason(seasonOf(lobbyMap)); // the map you picked last is always in sight
 filterCrew();
 // Hard mode adds a point of difficulty (to 10 at most)
 const difficultyOf = (info) => (hardMode ? Math.min(10, info.difficulty + 1) : info.difficulty);
@@ -373,7 +373,7 @@ $('hard-mode').addEventListener('change', (e) => {
 function chooseMap(id, { scroll = false } = {}) {
   lobbyMap = id;
   try { localStorage.setItem('room.map', lobbyMap); } catch {}
-  openFloor(floorOf(id));
+  openSeason(seasonOf(id));
   showLobbyMap();
   if (scroll) $('map-list').querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
 }
@@ -1315,7 +1315,7 @@ $('restart-level').addEventListener('click', () => {
 });
 $('end-again').addEventListener('click', () => session?.send({ t: 'new-game' }));
 let nextMap = null, mapsFrom = 'pause'; // the map picked, and the screen Back returns to
-{ const row = (id) => { const o = mapRow(id); o.tabIndex = 0; o.removeAttribute('role'); return o; }; $('new-map-list').append(row('practice'), ...mapFloors(row)); syncFloors(); }
+{ const row = (id) => { const o = mapRow(id); o.tabIndex = 0; o.removeAttribute('role'); return o; }; $('new-map-list').append(row('practice'), ...mapSeasons(row)); syncSeasons(); }
 function showNewMap() {
   const count = roomState?.players.length ?? 1;
   const hard = $('new-map-hard').checked;
@@ -1339,7 +1339,7 @@ function openNewMap(from) {
   $('new-map-hard').checked = Boolean(roomState?.hard);
   $('new-map-go').textContent = '';
   setMode('new-map');
-  openFloor(floorOf(nextMap));
+  openSeason(seasonOf(nextMap));
   showNewMap();
   fitRowNames();
   $('new-map-list').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' });
@@ -1548,7 +1548,7 @@ function plainMarkup(html) {
   });
 }
 
-online = setupOnline({ maps: MAPS, listed: LISTED, onFilter: syncFloors, session: () => session, toast, debug: DEBUG });
+online = setupOnline({ maps: MAPS, listed: LISTED, onFilter: syncSeasons, session: () => session, toast, debug: DEBUG });
 showLobbyMap(); // the map behind the title screen
 // The list opens at its top, on the Practice Room and the newest maps, unless the link asked for one map
 if (new URLSearchParams(location.search).has('map')) $('map-list').querySelector(`[data-id="${lobbyMap}"]`)?.scrollIntoView({ block: 'nearest' });

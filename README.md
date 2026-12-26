@@ -6,7 +6,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character, choose a map from the list (the maps are on floors of twelve, newest on top: click a floor to fold or unfold it, and a map to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
+1. Enter your name, pick a character, choose a map from the list (the maps are in seasons of twelve, newest on top: click a season to fold or unfold it, and a map to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass.
