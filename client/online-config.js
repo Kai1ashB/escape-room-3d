@@ -3,6 +3,6 @@
 // may read or write is decided by online/firestore.rules, not by keeping these secret.
 // While they are empty, best times and accounts stay hidden and the game plays as before.
 export const ONLINE = {
-  projectId: '',
-  apiKey: '',
+  projectId: 'multiplayer-3d-escape-rooms',
+  apiKey: 'AIzaSyB3kr--LlOdhSpOwyUXOppAjxCofchudYQ',
 };
