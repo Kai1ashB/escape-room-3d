@@ -45,6 +45,12 @@ const REASONS = {
   'bad-number': 'That isn\'t a number.',
   finished: 'You\'re down. You did it.',
 };
+// The light on whoever walks about, room by room: from above, how strong, from behind, how strong
+const PEOPLE_LIGHT = {
+  galley: ['#ffe0b4', 1.9, '#ffd9a8', 0.6], aftgalley: ['#ffe0b4', 1.7, '#ffd9a8', 0.6], business: ['#e6c8ff', 0.8, '#a88aff', 0.9], stairs: ['#ffd6b0', 1.0, '#b49aff', 0.7], economy: ['#d8c4ff', 0.75, '#b88aff', 1.0],
+  lounge: ['#ffd8b0', 1.0, '#a8b0ff', 0.7], crewrest: ['#ffcf9c', 0.9, '#9fb4ff', 0.5], cockpit: ['#a8ccff', 0.7, '#8fd0ff', 0.7],
+  bay: ['#e8f1ff', 1.6, '#bcd4ff', 0.6], fwdhold: ['#e8f1ff', 1.3, '#bcd4ff', 0.6], afthold: ['#e8f1ff', 1.2, '#bcd4ff', 0.6],
+};
 const CABIN_MOMENTS = [
   'DING. The seat-belt sign flickers. The plane drops a few feet and the overhead bins rattle. Somebody laughs nervously.',
   'Lightning, close. For a second the whole cabin is daylight-white. A baby starts crying, then stops, fascinated.',
@@ -67,6 +73,7 @@ export function createMap(ctx) {
   let magsLine = -1, winnieLine = -1, theoLine = -1, pickleLine = 0;
   let shown = {};
   let finaleAt = null;
+  let roomLit = false; const tint = new THREE.Color();
   let mySeat = null;
   let lastFlashSlot = -1;
   let nextMoment = 0;
@@ -245,7 +252,7 @@ export function createMap(ctx) {
   function update(dt, s) {
     t += dt;
     const cam = ctx.camera.position;
-    for (const z of m.zz) { z.getWorldPosition(v3); z.rotation.y = Math.atan2(cam.x - v3.x, cam.z - v3.z); z.position.y += Math.sin(t * 1.3) * 0.0008; }
+    for (const z of m.zz) { z.getWorldPosition(v3); z.rotation.y = Math.atan2(cam.x - v3.x, cam.z - v3.z); z.position.y = (z.userData.home ??= z.position.y) + Math.sin(t * 1.3) * 0.03; }
     const p = s?.puzzle;
     // turbulence: the whole airplane sways a little (more in a turn, a lot on landing)
     const bank = performance.now() < bankUntil ? Math.sin(((bankUntil - performance.now()) / 12000) * Math.PI) * 0.02 : 0;
@@ -255,6 +262,10 @@ export function createMap(ctx) {
     const now = hostNow();
     const { f, slot } = flashNow(now);
     m.flash.intensity = f * 1.4;
+    { // whoever walks about is lit like the room you're looking from
+      const L = PEOPLE_LIGHT[roomAt(cam.toArray())], k = roomLit ? Math.min(1, dt * 5) : 1; roomLit = true;
+      m.key.color.lerp(tint.set(L[0]), k); m.key.intensity += (L[1] - m.key.intensity) * k; m.rim.color.lerp(tint.set(L[2]), k); m.rim.intensity += (L[3] - m.rim.intensity) * k;
+    }
     m.light.uFlash.value = f; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600; m.sky.uBank.value = bank * 6;
     if (slot >= 0) m.sky.uWhere.value = (hash(slot + 11) * 2 - 1) * Math.PI;
     if (slot >= 0 && slot !== lastFlashSlot) { lastFlashSlot = slot; const d = 500 + hash(slot + 7) * 1500; setTimeout(() => play('re-thunder', null, { volume: 0.35 + hash(slot + 3) * 0.3 }), d); }

@@ -147,19 +147,11 @@ export function buildWorld() {
 
   // ----- Light: night mode -----
   m.hemi = add(new THREE.HemisphereLight('#b8c8ff', '#2c2440', 1.25));
-  const moon = add(new THREE.DirectionalLight('#9fb4ff', 0.35));
-  moon.position.set(4, 10, 3);
+  // (these are for whoever walks about, and take on the light of the room you're in: client.js.
+  // What stays put has its light baked in: light.js)
+  m.key = add(new THREE.DirectionalLight('#ffffff', 0)); m.key.position.set(3, 10, 4);
+  m.rim = add(new THREE.DirectionalLight('#ffffff', 0)); m.rim.position.set(-6, 3, -5);
   m.flash = add(new THREE.AmbientLight('#dfe6ff', 0));
-  // (these are for whoever walks about; what stays put has its light baked in: light.js)
-  const glow = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.6)); l.position.set(...pos); return l; };
-  glow([0, 1.7, -25.5], '#ffd9a8', 3.6, 9); // the galley's work lights
-  glow([0, 4.5, -26], '#9fd0ff', 2.5, 6); // the cockpit's panel glow
-  glow([0, -1.1, -24.4], '#e8f0ff', 2.8, 8); // the avionics bay
-  glow([0, -1.1, -13], '#e8f0ff', 2.8, 12); // the forward hold
-  glow([0, -1.1, 12], '#e8f0ff', 2.8, 12); // the aft hold
-  glow([0, 4.2, -16], '#ffc89a', 2.5, 9); // the lounge
-  glow([0, 1.7, 26], '#ffd9a8', 2.8, 8); // the aft galley
-  for (const [z, c] of [[-4, '#6f8cff'], [6, '#9a7bff'], [16, '#e07ac8']]) glow([0, 2.2, z], c, 1.6, 9); // the mood light in economy
 
   // ===================================================================================
   // MAIN DECK
