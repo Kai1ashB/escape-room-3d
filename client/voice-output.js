@@ -83,6 +83,31 @@ function resumeContext(context) {
   return context && context.state === 'suspended' ? context.resume().catch(() => {}) : Promise.resolve();
 }
 
+// One player's volume: a gain, then a limiter, so a voice turned all the way up gets loud, not distorted.
+// Browsers add a compressor's makeup gain by themselves; the last gain takes it off again, so 100%
+// plays an ordinary voice as it came in.
+export const LIMITER = Object.freeze({ threshold: -6, knee: 0, ratio: 20, attack: 0.002, release: 0.12 });
+export const LIMITER_MAKEUP = 10 ** ((-LIMITER.threshold * (1 - 1 / LIMITER.ratio) * 0.6) / 20);
+export function createVoiceStrip(context) {
+  const gain = context.createGain(), nodes = [gain];
+  gain.channelCount = 1; // (as in directVoice)
+  gain.channelCountMode = 'explicit';
+  if (context.createDynamicsCompressor) {
+    const limiter = context.createDynamicsCompressor(), level = context.createGain();
+    for (const [k, v] of Object.entries(LIMITER)) limiter[k].value = v;
+    level.gain.value = 1 / LIMITER_MAKEUP;
+    gain.connect(limiter);
+    limiter.connect(level);
+    nodes.push(limiter, level);
+  }
+  return {
+    input: gain,
+    output: nodes.at(-1),
+    setVolume: (v) => gain.gain.setTargetAtTime(v, context.currentTime, 0.02),
+    disconnect: () => { for (const n of nodes) n.disconnect(); },
+  };
+}
+
 // A room-wide voice: no panner at all. (A panner sitting on the listener's own spot has no
 // direction, so the smallest lag between the two while you move threw the voice to one ear.)
 function directVoice(context, bus) {

@@ -49,7 +49,7 @@ import {
   micStatus, MIC_LABELS, VOICE_SLOTS, relaySlots, voiceLines, micOnSignal, micErrorMessage, volumeFor, effectiveGain,
   loadSettings, saveSettings, rmsLevel, createSpeakingDetector, applyVoiceMessage, MAX_VOLUME, tuneOpus,
 } from './voice-logic.js';
-import { createDefaultOutput, createEngineOutput } from './voice-output.js';
+import { createDefaultOutput, createEngineOutput, createVoiceStrip } from './voice-output.js';
 import { audio } from './audio.js';
 
 const PTT_CODE = 'KeyV';
@@ -331,6 +331,7 @@ function newPeer(id) {
     source: null,
     analyzer: null,
     buf: null,
+    strip: null, // their volume slider
     panner: null,
     pos: null, // last position given to the panner
     detector: createSpeakingDetector(),
@@ -524,19 +525,22 @@ function connectGraph(rec) {
   rec.buf = new Float32Array(rec.analyzer.fftSize);
   rec.panner = proximity ? out.createPanner({ position: positionOf(rec.id) }) : out.createDirect();
   rec.source.connect(rec.analyzer);
-  rec.analyzer.connect(rec.panner.input);
+  rec.strip = createVoiceStrip(context);
+  rec.analyzer.connect(rec.strip.input);
+  rec.strip.output.connect(rec.panner.input);
   applyVolume(rec);
 }
 
 function disconnectGraph(rec) {
   rec.source?.disconnect();
   rec.analyzer?.disconnect();
+  rec.strip?.disconnect();
   rec.panner?.disconnect();
-  rec.source = rec.analyzer = rec.buf = rec.panner = null;
+  rec.source = rec.analyzer = rec.buf = rec.strip = rec.panner = null;
 }
 
 function applyVolume(rec) {
-  rec.panner?.setVolume(effectiveGain({ volume: volumeFor(settings, nameOf(rec.id)), deafened: settings.deafened }));
+  rec.strip?.setVolume(effectiveGain({ volume: volumeFor(settings, nameOf(rec.id)), deafened: settings.deafened }));
 }
 
 let proximity = false; // the current map's proximityVoice

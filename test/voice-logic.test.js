@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isCaller, planCalls, diffPeers, relaySlots, voiceLines, VOICE_SLOTS, micStatus, micOnSignal, micErrorMessage, clampVolume, volumeFor,
-  effectiveGain, sanitizeSettings, loadSettings, saveSettings, SETTINGS_KEY, DEFAULT_SETTINGS,
+  effectiveGain, volumeGain, BOOST_DB, sanitizeSettings, loadSettings, saveSettings, SETTINGS_KEY, DEFAULT_SETTINGS,
   rmsLevel, createSpeakingDetector, applyVoiceMessage,
 } from '../client/voice-logic.js';
-import { readPosition, toPositionArg, listenerFromMatrix, createEngineOutput } from '../client/voice-output.js';
+import { readPosition, toPositionArg, listenerFromMatrix, createEngineOutput, createVoiceStrip, LIMITER } from '../client/voice-output.js';
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -72,8 +72,37 @@ test('volumes are clamped, default to 100% and deafen silences everyone', () => 
   assert.equal(clampVolume('abc'), 1);
   assert.equal(volumeFor({ volumes: { Ann: 0.5 } }, 'Ann'), 0.5);
   assert.equal(volumeFor({ volumes: {} }, 'Bo'), 1);
-  assert.equal(effectiveGain({ volume: 0.7 }), 0.7);
+  assert.equal(effectiveGain({ volume: 0.7 }), volumeGain(0.7));
   assert.equal(effectiveGain({ volume: 0.7, deafened: true }), 0);
+});
+
+test('a volume slider is clearly heard along its whole length', () => {
+  assert.equal(volumeGain(0), 0);
+  assert.equal(volumeGain(1), 1);
+  const db = (v) => 20 * Math.log10(volumeGain(v));
+  assert.ok(Math.abs(db(2) - BOOST_DB) < 1e-9 && BOOST_DB >= 12, 'the top is much louder than 100%');
+  for (let v = 0.1; v < 2; v += 0.1) assert.ok(db(v + 0.1) - db(v) > 0.5, `louder from ${v.toFixed(1)}`);
+});
+
+test('every voice goes through its own volume and a limiter', () => {
+  const links = [];
+  const node = (name, extra = {}) => ({ name, connect: (to) => links.push(`${name}>${to.name}`), disconnect: () => links.push(`${name} off`), ...extra });
+  const param = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } });
+  let gains = 0;
+  const strip = createVoiceStrip({
+    currentTime: 0,
+    createGain: () => node(`gain${++gains}`, { gain: param() }),
+    createDynamicsCompressor: () => node('limiter', Object.fromEntries(Object.keys(LIMITER).map((k) => [k, param()]))),
+  });
+  assert.deepEqual(links, ['gain1>limiter', 'limiter>gain2']);
+  assert.equal(strip.output.name, 'gain2');
+  assert.ok(strip.output.gain.value > 0.6 && strip.output.gain.value < 0.7, 'takes off the makeup gain');
+  strip.setVolume(3);
+  assert.equal(strip.input.gain.value, 3);
+  strip.disconnect();
+  assert.deepEqual(links.slice(2), ['gain1 off', 'limiter off', 'gain2 off']);
+  const plain = createVoiceStrip({ currentTime: 0, createGain: () => node('only', { gain: param() }) });
+  assert.equal(plain.input, plain.output);
 });
 
 test('settings default to push-to-talk with the mic off', () => {
