@@ -16,6 +16,7 @@ import {
   BLOCK_IDS, KEY_BLOCK_IDS, DAMP_SECONDS, RUB_SECONDS, PASSES, TIDE_MARKS, TIDE_MINUTES, tideLevel, tideText, hintPuzzle, itemName,
 } from './data.js';
 import { heldBy, itemAt, isDamp, availableHints, createPuzzle, info } from './rules.js';
+import { INTRO } from './intro.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const ACT = ['', 'LOOKING', 'THE CRAFTS', 'THE PRINT'];
@@ -784,6 +785,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.doors.carving.panel },
     lobbyView: { position: [-3.6, 1.9, -0.7], lookAt: [3.0, 1.1, -4.6] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold at the press) · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,

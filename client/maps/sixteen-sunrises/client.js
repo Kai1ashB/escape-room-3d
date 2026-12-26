@@ -9,6 +9,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, armNow, ballAt, createPuzzle, doneCount, floatsIn, gauges, lockOpen, powerLeft, powerMade, powerUsed } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'too-far': 'Get a little closer.', 'already-done': 'That one\'s already right.', bad: 'That won\'t work.', finished: 'She\'s here! Go and say hello.', 'not-yet': 'First roll call. The door is still shut.',
@@ -387,6 +388,7 @@ export function createMap(ctx) {
     interactables,
     named: {},
     lobbyView: { position: [4.6, 9.6, 4.9], lookAt: [-3.4, 6.6, -5.6] },
+    intro: INTRO,
     help: 'WASD swim where you look (or walk) · Space up · C down · Shift faster · E use · Q / R second and third use · B handbook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, floatAt,
     release() {},

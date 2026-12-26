@@ -24,6 +24,7 @@ import {
   BRICKS, PLINTH, brickAt, NORTH_SHADOW, EAST_SHADOW, shadowsOf, SHADOWS_ANSWER, SIGNS, THREAD_ANSWER, hookAt, lampHome, YEAR_DIALS, YEARS_ANSWER, YEAR_WHEELS, JAM_MS,
   DISC_IDS, DISCS_START, DRAGS, WHEELS, lineCheck, ROPES, pairOf, pairFree, PULL_MS, ROOF_JAM_MS, LINUS_BED, NOTES, HINTS, roomAt,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'guest-star',
@@ -33,6 +34,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 8,
   minutes: 90,
+  intro: INTRO.seconds,
   blurb: 'June 1456, a hill above a sleepy village. Old Linus tiled his house to open like a flower, once, for a star with long hair that he last saw when he was eight. Tonight it\'s back, he\'s asleep behind the last door, and the house has folded shut. Stand in for missing stars, line up three rings, settle a chess feud, follow threads through the walls and turn the floors until the light runs through. The Guest sets behind the hills when the candle clock runs out.',
 });
 

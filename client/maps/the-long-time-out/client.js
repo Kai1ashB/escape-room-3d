@@ -12,6 +12,7 @@ import * as D from './data.js';
 import * as T from './words.js';
 import * as X from './textures.js';
 import { availableHints, ballNow, casting, CHECKS, createPuzzle, DROP_MS, holderOf, secondsLeft, stageOf, testing } from './rules.js';
+import { INTRO } from './intro.js';
 
 const { C } = X, H = Math.PI / 2, TAU = Math.PI * 2, NAMES = D.PEOPLE.map((p) => p.short);
 const REASONS = {
@@ -416,7 +417,7 @@ export function createMap(ctx) {
   const PLACE = { court: 'The court', stands: 'The bleachers', tunnel: 'The tunnel', deck: 'The press deck', locker: 'The locker room', cage: 'The equipment cage', office: 'The coach\'s office', stairs: 'The back stairs' }, KEY = (k) => `<kbd>${k}</kbd>`;
   return {
     root, background: SKY, fog: new THREE.Fog(SKY, 60, 160), bounds, interactables,
-    named: { ref: m.ref, coach: m.coach }, lobbyView: { position: [-0.6, 2.35, 5.4], lookAt: [7.4, 2.75, -5.6] },
+    named: { ref: m.ref, coach: m.coach }, lobbyView: { position: [-0.6, 2.35, 5.4], lookAt: [7.4, 2.75, -5.6] }, intro: { ...INTRO, see: () => showZone(placeAt(feet())) },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Hold the mouse button (or F) to throw · Q put down · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {}, update,
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

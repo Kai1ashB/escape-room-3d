@@ -18,6 +18,7 @@ import {
   NODES, fillResult, GATES, WATER_WAIT, FINISH, inBox, SULK_SECONDS, PARROT_WALL, RIVER,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, monkeyHas, seatOf, giftsIn, elapsedMinutes, weather, info } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   incomplete: 'Set every hand first.',
@@ -632,6 +633,7 @@ export function createMap(ctx) {
     interactables,
     named: { win: m.win, gate: m.dials, table: m.table, spring: m.spring },
     lobbyView: { position: [-3.6, 2.4, 17.5], lookAt: [0.5, 2.2, 8] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put down or hand over · N Win\'s diary · H walkie-talkie · Enter chat · Esc menu',
     apply,
     prompt,

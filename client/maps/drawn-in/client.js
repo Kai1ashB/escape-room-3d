@@ -13,6 +13,7 @@ import {
   cellAt, cellCenter, clockText, itemName, hintPuzzle,
 } from './data.js';
 import { heldBy, itemAt, itemsAt, overlaid, availableHints, createPuzzle, doorOpen } from './rules.js';
+import { INTRO } from './intro.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const EYE = 1.6;
@@ -716,6 +717,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.frontBlock },
     lobbyView: { position: [-4.4, 2.3, 4.6], lookAt: [1.2, 2.0, 1.0] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold on some) · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,

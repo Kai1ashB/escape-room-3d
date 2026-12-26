@@ -14,6 +14,7 @@ import {
   shuffleGame, groundAt, SPAWN, KIOSK, POSTS, dirTo, REGISTER, CORES, YEARS, bedAt, rackAt, PLANK_PILE, PLANK_SIZES, WALK, laneLength, jointsOf, ropeAt, ROPE_RACK, LOOPS,
   SAUCERS, slugWalk, pathLength, SLUG_SPEED, TOP_LOCK, BANNER_ROPE, MARKS, NOTES, HINTS, GERALD, DECK_Y, CLEARING, plankAnswers, slugAnswers,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'slug-crossing',
@@ -23,6 +24,7 @@ export const info = Object.freeze({
   minPlayers: 1,
   maxPlayers: 5,
   minutes: 45,
+  intro: INTRO.seconds,
   blurb: 'April 1983, a redwood forest on the morning after a storm. The trail opens at noon, forty second graders are on the bus, and the wind has spun the signposts, floated off the boardwalk and scrambled every name in the fern glen. Read the hills, the mud, the tree rings and the ropes, buy a banana slug the right breakfast, and climb to the canopy walk to unroll the banner. Friendly, never scary, and fine to play on your own.',
 });
 

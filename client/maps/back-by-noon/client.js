@@ -14,6 +14,7 @@ import * as D from './data.js';
 import * as T from './words.js';
 import * as X from './textures.js';
 import { availableHints, chain, createPuzzle, crew, kept, past, pathOpen, pearAlive, ready, settling, SHOT_MS, stageOf, strokeAt } from './rules.js';
+import { INTRO } from './intro.js';
 
 const { C } = X, H = Math.PI / 2, TAU = Math.PI * 2, { YEARS, OFF } = D, cap = (s) => s[0].toUpperCase() + s.slice(1);
 const REASONS = {
@@ -307,6 +308,7 @@ export function createMap(ctx) {
   return {
     root, background: Y[1].fog.color.getStyle(), fog: Y[1].fog, bounds, interactables, named: { dot: m.dot, june: m.people[3] },
     lobbyView: { position: [OFF + 4.2, 2.1, 12.6], lookAt: [OFF - 5.4, 3.3, -9] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold for the bell rope) · Q put down · F looking glass · R its year · 1–8 poses · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release, update, view: (camera) => time.view(camera), movers: () => [],
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

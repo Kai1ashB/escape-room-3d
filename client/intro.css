@@ -25,7 +25,7 @@ body.waiting #chat-log { align-items: flex-end; }
 #intro-card { position: absolute; top: 29%; left: 50%; width: 90vw; transform: translate(-50%, -50%); text-align: center; opacity: 0; transition: opacity 0.9s; text-shadow: 0 3px 26px rgba(0, 0, 0, 0.75); }
 #intro-card.on { opacity: 1; }
 #intro-title { font: 400 clamp(44px, 11vh, 120px)/1.05 var(--title); }
-#intro-sub { margin-top: 10px; font-size: 1.15em; }
+#intro-sub { margin-top: 10px; font-size: 1.15em; text-wrap: balance; }
 #intro-line { position: absolute; bottom: calc(9vh + 26px); left: 50%; width: max-content; max-width: min(88vw, 34em); padding: 12px 24px; border-radius: 14px; background: rgba(10, 6, 18, 0.72); transform: translateX(-50%); text-align: center; text-wrap: balance; animation: line-in 0.45s ease-out both; }
 #intro-who { font-size: 0.8em; letter-spacing: 1px; color: #ffe08a; }
 #intro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

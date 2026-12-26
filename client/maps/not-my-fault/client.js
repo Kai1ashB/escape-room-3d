@@ -15,6 +15,7 @@ import * as W from './words.js';
 import { QUAKE, QUAKE_NAME } from './textures.js';
 import { BEATS, BEAT_MS, SPEEDS, COMPASS, ISLES, clicks } from './data.js';
 import { COOL_S, WAIT_MS, createPuzzle, due, filled, handOf, hillOf, inReach, isHeld, lavaPath, nextFlag, pinAt, stageOf, swingsAt, waterAt } from './rules.js';
+import { INTRO } from './intro.js';
 
 const { damp, clamp } = THREE.MathUtils, H = Math.PI / 2, { SPOTS, SLAB, TANK, BOAT, SHORE } = G, UP = new THREE.Vector3(0, 1, 0), ease = (k) => k * k * (3 - 2 * k), step = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1)), frac = (v) => v - Math.floor(v);
 const REACH = 2.5, JUMP_MS = 740; // how far away you can point at the floor; how long before a tick to jump, to land on it
@@ -397,6 +398,7 @@ export function createMap(ctx) {
   return {
     root, background: SKY, fog: new THREE.Fog(SKY, 90, 330), bounds, interactables, named: { drum: m.drum, boat: m.boat, tank: m.tank.root },
     lobbyView: { position: [3.4, 2.5, 22.5], lookAt: [0.4, 2.7, 6] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · C crouch · Space jump · E use · Q put down · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release, update, seat: () => null,
     groundAt(x, z) {

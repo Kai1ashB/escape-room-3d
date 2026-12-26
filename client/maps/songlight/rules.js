@@ -22,6 +22,7 @@ import {
   ITEMS, CREATURES, REEF, PUMPS, VALVE_STEPS, VALVE_START, VALVE_RIGHT, pressure, VALVE, MAST, BEDS, HYDRO,
   FIND_REACH, NEAR, FLOOR_Y, INSIDE_Y, MIRA_PASS, miraKm, HINTS, roomAt, in2, CLIMB_TO, JELLIES,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'songlight',
@@ -31,6 +32,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 2,
   minutes: 50,
+  intro: INTRO.seconds,
   blurb: 'December, 1997. Tethys Station sits on the sea floor of a calm bay, all its outside lights off for Dark Night, and Mira the humpback is singing her way past at 11:50. A grouper has knocked out the power. The two of you, one inside and one out on the reef, wake the glowing creatures, find the hydrophone and record her song.',
 });
 

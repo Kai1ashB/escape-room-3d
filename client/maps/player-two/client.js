@@ -14,6 +14,7 @@ import {
   KEYS_SECONDS, CLOCK_MINUTES, coreCell, clockText, diskById, itemName, hintPuzzle,
 } from './data.js';
 import { heldBy, itemAt, itemsAt, clawActive, availableHints, createPuzzle } from './rules.js';
+import { INTRO } from './intro.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const EYE = 1.6;
@@ -786,6 +787,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.stairDoor, hatch: m.coinDoor },
     lobbyView: { position: [3.2, 1.7, 2.6], lookAt: [-3.5, 1.3, -0.8] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold on some) · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,

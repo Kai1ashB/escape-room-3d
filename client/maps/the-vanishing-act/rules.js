@@ -20,6 +20,7 @@ import {
   MARK, CUE_COLOR, CUE_COLORS, CRANK_STEP, CUE_SECONDS, LAUGH_SECONDS, JAM_SECONDS, COMPARTMENT, TRUNKS, HINTS,
   inBox, roomAt,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'the-vanishing-act',
@@ -29,6 +30,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 6,
   minutes: TOTAL_MINUTES,
+  intro: INTRO.seconds,
   blurb: 'London, 1931. The Marvelous Mirabel made you vanish from her golden cage, and now you\'re under the stage of the Aurum Theater with the back way locked. Decode what she tells you through the floor, swap places through her trunks, and reappear before she runs out of tricks.',
 });
 

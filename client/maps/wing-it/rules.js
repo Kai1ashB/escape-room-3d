@@ -20,6 +20,7 @@ import {
   shuffleGame, SPAWN, PERCHES, boxAt, SONGS, CARRIERS, carrierAt, VIOLET, CRATE, violetNext, facing, cubbyAt, padAt, rungAt, CABINET, PERCH, CHART, HOOPS, HOOPS_WANTED, GLOVE, gloveOf, passes, upwind, deckInWay,
   PARTIES, SPOTS, partyAt, RUN, NOTES, HINTS, FLIGHT, LOFT,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'wing-it',
@@ -29,6 +30,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 2,
   minutes: 50,
+  intro: INTRO.seconds,
   blurb: 'April 2009, a white barn on the Kansas prairie. It\'s release day at the Soft Landing Bird Rehabilitation Center, the south wind won\'t last, and overnight a crow called Pockets has opened every latch in the place. The two of you have a glove and a crane puppet each. Tell six identical brown birds apart, herd a quail who won\'t move while you\'re looking, fly a hawk from glove to glove, and teach two young cranes that they\'re allowed to leave.',
 });
 

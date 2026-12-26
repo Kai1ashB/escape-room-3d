@@ -12,6 +12,7 @@
 //
 // Actions are { action, payload } from a player; act() returns { ok, reason?, ... }.
 import { DOOR_A, DOOR_B, KEY_CELL, GEAR_RACK, GEAR_ANSWER, RISERS, DATE, HOLD_SECONDS, ITEMS, HIDDEN_ITEMS, HINT_PUZZLES } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'drawn-in',
@@ -21,6 +22,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 40,
+  intro: INTRO.seconds,
   blurb: 'Pulled into an architect\'s unfinished blueprint. Measure, draw and ink the Lantern House until you can walk out of its front door.',
 });
 

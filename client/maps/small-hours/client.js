@@ -18,6 +18,7 @@ import {
   runPath, STRETCHES,
 } from './data.js';
 import { heldBy, itemAt, availableHints, createPuzzle, houseRooms, info, LIFT_SECONDS, TEST_SECONDS, TRAIN_TEST_SECONDS } from './rules.js';
+import { INTRO } from './intro.js';
 
 const ACT = ['', 'LAMP-LIGHT', "GRAN'S TOYS", 'GOOD NIGHT'];
 const EYE = 1.6;
@@ -1031,6 +1032,7 @@ export function createMap(ctx) {
     movers: () => (trainStill ? [] : [[m.engine, 0.52, 0.62, 2.5], [m.wagon, 0.36, 0.55, 1.22]].flatMap(([g, d, r, y1]) => [-d, d].map((k) => ({ x: g.position.x + Math.cos(g.rotation.y) * k, z: g.position.z - Math.sin(g.rotation.y) * k, r, y1 })))),
     named: { lamp: m.cordBead },
     lobbyView: { position: [1.5, 9.5, 7.5], lookAt: [-8, 4.5, -8] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump (bounce on the pillow!) · C crouch · E use · R look at what you carry · Q set it down · H ask Pip · Enter chat · Esc menu',
     apply,
     show,

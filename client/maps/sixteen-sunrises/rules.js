@@ -21,6 +21,7 @@
 //   arm      three joints, each { from, to, at }: moving from one setting to another since then
 //   lock     { side: 'in' | 'out', at }: which airlock door is open, and since when
 import * as D from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'sixteen-sunrises',
@@ -30,6 +31,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 10,
   minutes: 100,
+  intro: INTRO.seconds,
   blurb: 'Your first morning on Station Heron, and something bumped the big SLEEP button. In one orbit a capsule comes by with Odile aboard, who designed every bolt of this place and has never once been up to see it. Float through twelve modules on three decks, share out what little power there is, turn the whole station the right way up, go outside for a walk, and catch her with the robot arm.',
 });
 

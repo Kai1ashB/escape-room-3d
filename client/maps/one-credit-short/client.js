@@ -16,6 +16,7 @@ import * as D from './data.js';
 import * as X from './textures.js';
 import * as W from './words.js';
 import { BUS_MS, FAX_MS, TIGHT_MS, createPuzzle, holdOf, nextClass, legLeft, placed, poseOf, seatSpot, stageOf, unseen } from './rules.js';
+import { INTRO } from './intro.js';
 
 const { damp, clamp } = THREE.MathUtils, H = Math.PI / 2, LETTER = (i) => String.fromCharCode(65 + i), CLASS = (k) => S.CLASS_NAME[S.CLASSES[k]];
 const REASONS = {
@@ -366,6 +367,7 @@ export function createMap(ctx) {
   return {
     root, background: SKY, fog: new THREE.Fog(SKY, 70, 260), bounds, interactables, named: { leon: m.leon.g, car: m.car, banner: m.drop },
     lobbyView: { position: [-9, 2.35, 7.4], lookAt: [-9, 1.25, -6] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint (he hears it) · C crouch · E use · Q put down · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release, update,
     event(msg) { const by = msg.id ?? msg.from ?? msg.by; if (by !== me() && msg.result) react(msg.action, msg.payload ?? {}, msg.result, by); },

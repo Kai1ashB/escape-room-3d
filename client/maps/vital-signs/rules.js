@@ -25,6 +25,7 @@ import {
   LUNGS_AT, TIN_AT, NIGHTINGALE, STATION_REACH, SURNAME, cardFor, readCard, CARD_COLS, DELIVERY, DOORS,
   roomAt, chamberAt, apart, HINTS, isSteth, CARD_ROWS,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'vital-signs',
@@ -34,6 +35,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 55,
+  intro: INTRO.seconds,
   blurb: 'May, 1961. Fog has rolled over Juniper Hill General, the new Orbit Wing\'s electronic brain has locked every door, and Rosa Delgado\'s baby is coming fast. You\'re the volunteers on your first night shift: take the round\'s pulses and blood pressures, X-ray a teddy, decode the doctor\'s scrawl and walk through a giant heart to get the delivery room ready in time. No medical know-how needed.',
 });
 

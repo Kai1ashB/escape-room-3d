@@ -24,6 +24,7 @@ import { SPOTS, JAR_AT, RING_X, SPAWN, AFTER, GAP, LANDING, placeOf, tileUnder, 
 import * as B from './boulder.js';
 import * as R from './rails.js';
 import { HINTS } from './words.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'put-it-back',
@@ -33,6 +34,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 80,
+  intro: INTRO.seconds,
   blurb: 'Sorrel Canyon, 1926. A famous adventurer stole a golden spoon from a vault full of traps. You\'re the museum\'s Department of Returns: put it back, set every trap he sprang, and get out again. The traps are rude but harmless. The signs are in a language nobody has ever read, and it\'s a different one every game.',
 });
 export const HOLD_TARGETS = ['push', 'brake'];

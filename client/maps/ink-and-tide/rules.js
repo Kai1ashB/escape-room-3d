@@ -21,6 +21,7 @@ import {
   CRESTS, CREST_CODE, PANELS, FACES, RIGHT_FACE, SCREEN_START, RIGHT_KEY, PIGMENT_IDS, BELLS, DAMP_SECONDS, RUB_SECONDS,
   SEAL_PIGMENT, PASSES, ITEMS, HIDDEN_ITEMS, KEY_BLOCK_IDS, BLOCK_IDS, HINT_PUZZLES,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'ink-and-tide',
@@ -30,6 +31,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 8,
   minutes: 50,
+  intro: INTRO.seconds,
   blurb: 'A printmaker\'s last exam on Lantern Night. Read her prints, turn a screen you can\'t see, catch the bells across the bay and print the Eighth View before the tide turns. Takes at least three.',
 });
 

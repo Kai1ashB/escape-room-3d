@@ -19,6 +19,7 @@
 import {
   shuffleGame, SPAWN, sitting, CRISP, CORNERS, COOK_MS, DRUMS, POTIONS, EFFECT_MS, GALLERY, STUDY, LATCH, THINGS, PYM, NOTES, TRUTHS, HINTS, FOND, ESSENCES, ENGINES, jarAt, engineAt, urnAt, bottleAt, leverAt, turnsFor, upsetThings, walk,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'take-with-tea',
@@ -28,6 +29,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 65,
+  intro: INTRO.seconds,
   blurb: 'London, a foggy evening in 1886. Dr. Philippa Thistlewood has drunk her own potion and turned into a teapot. She\'s perfectly well, she\'s furious, and she\'s getting cold. You\'re her new assistants. Find the laboratory behind the books, learn what four peculiar engines make of a Yawn or a Storm, brew yourselves honest, weightless and thin as air, and bring her back. And do it before Lady Pym calls, who must find a parlor. Just a parlor.',
 });
 

@@ -9,6 +9,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, createPuzzle, doorOpen, doneCount, chamberOpen, standing, lightDone } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'too-far': 'Get a little closer.', 'already-done': 'That one\'s already right. Its star is lit.', bad: 'That won\'t work.', finished: 'The roof is open. Go and look up!',
@@ -340,6 +341,7 @@ export function createMap(ctx) {
     interactables,
     named: { posy: m.posy, goat: m.goat },
     lobbyView: { position: [4.9, 2.5, 5.2], lookAt: [-3.2, 1.5, -5.4] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q back / put down · R turn a tile · B house book · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release,
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, false); },

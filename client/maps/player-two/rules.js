@@ -15,6 +15,7 @@ import {
   TOKENS_PER_REFILL, PASSWORD, DISK_ORDER, KEYS_SECONDS, FIELD, FIELD_START, HEARTS, MOVES, ITEMS,
   HINT_PUZZLES, diskById,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'player-two',
@@ -24,6 +25,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 45,
+  intro: INTRO.seconds,
   blurb: 'Locked in the Pixel Palace on closing night. Rebuild the secret last level of STARFALL and play it together.',
 });
 

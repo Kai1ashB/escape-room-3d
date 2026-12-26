@@ -14,6 +14,7 @@ import {
   FIX_CHOICES, FILM, SAFE_BOX, ICE_MINUTES, hintPuzzle, minutesText, nameOf,
 } from './data.js';
 import { availableHints, statementsOf, iceLeft, createPuzzle } from './rules.js';
+import { INTRO } from './intro.js';
 
 const START_MINUTES = 2 * 60 + 50; // the hotel's clocks say ten to three when the ice starts melting
 
@@ -539,6 +540,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.darkLeaf },
     lobbyView: { position: [-5.4, 1.75, 13.1], lookAt: [3.5, 1.2, 5.5] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · B casebook · H hunches · Enter chat · Esc menu',
     apply,
     prompt,

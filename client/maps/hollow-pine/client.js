@@ -16,6 +16,7 @@ import {
   ITEMS, STORY, HINT_PUZZLES, ROOM_NAMES, TAPE_1, TAPE_2, COAL_STRIKES, HOIST_SECONDS, WEIGHTS, NUGGET_OZ, hintPuzzle, itemName, clockText, coachText, COACH_MINUTES,
 } from './data.js';
 import { heldBy, itemAt, itemsAt, ironHot, panWeight, scaleTilt, availableHints, createPuzzle, info, doorOpen } from './rules.js';
+import { INTRO } from './intro.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const ACT = ['', 'SNOWBOUND', 'THREE KEYS', 'THE BEACON'];
@@ -833,6 +834,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.doors.post.block },
     lobbyView: { position: [-3.4, 1.9, 2.6], lookAt: [1.0, 2.9, -5.5] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold on some) · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,

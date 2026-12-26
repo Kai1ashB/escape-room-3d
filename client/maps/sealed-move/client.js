@@ -14,6 +14,7 @@ import * as D from './data.js';
 import * as X from './textures.js';
 import { RULES, SAY, TEXTS, TITLES, WORDS } from './words.js';
 import { availableHints, blindBoard, blindTurn, brakesOff, cardHeld, clockNow, colorOf, createPuzzle, flagTurn, floorBoard, floorCan, glassBoard, JOB_IDS, stageOf, TACK, wallBoard, wallTurn } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'need-two': 'This takes two of you. Wait for the other second.', 'too-far': 'Get a little closer.', 'already-done': 'That one\'s already done.', bad: 'That won\'t work.', finished: 'It\'s over, and nobody lost.', 'not-now': 'Nothing to move just now.', 'not-yet': 'Not yet. One thing at a time.', 'hands-full': 'Your hands are full. Q puts that back.', 'empty-handed': 'You aren\'t carrying anything.', 'no-hint': 'Pim has nothing more to say about that one.',
@@ -411,6 +412,7 @@ export function createMap(ctx) {
   return {
     root, background: SKY, fog: new THREE.Fog(SKY, 60, 260), bounds, interactables, named: { pim: m.pim, clock: m.dials[1] },
     lobbyView: { position: [4.6, 2.9, 10.0], lookAt: [-2.2, 1.0, -3] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use, or move a big piece you point at · Q put back · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {}, update,
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

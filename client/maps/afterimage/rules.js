@@ -22,6 +22,7 @@ import {
   phaseOf, zoneOf, Y60, Y88, HALL, CAB1, CAB2, CONTROL, FREIGHT,
 } from './data.js';
 import { decodePath, echoAt, honestPath } from './echo.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'afterimage',
@@ -31,6 +32,7 @@ export const info = Object.freeze({
   minPlayers: 4,
   maxPlayers: 8,
   minutes: 75,
+  intro: INTRO.seconds,
   blurb: 'The city, a warm wet night in 2088. Amble, the robot who walked you all to school, has been impounded on the 88th floor for unlicensed kindness, and at midnight they wipe him clean. Your coats remember the last eight seconds and do them again, over and over. So there are twice as many of you as anybody thinks.',
 });
 

@@ -198,7 +198,8 @@ let inbox = null; // messages that arrive while a map is still loading
 
 const IN_GAME = ['play', 'chat', 'keypad'];
 const INTROS = !DEBUG || new URLSearchParams(location.search).has('intro');
-const intro = createIntro(camera);
+const intro = createIntro(camera, renderer);
+if (DEBUG) (window.__game ??= {}).intro = intro;
 // Where closing the chat leaves you: playing, or still before the game
 const home = () => ({ waiting: 'waiting', clip: 'clip' })[roomState?.intro?.phase] ?? 'play';
 const controls = new LookControls(camera, renderer.domElement, {
@@ -863,7 +864,7 @@ function syncIntro(state, prev) {
   const now = state.intro?.phase ?? 'done', was = prev && prev.game === state.game ? prev.intro?.phase ?? 'done' : null;
   if (now === 'waiting') {
     showWaiting(state);
-    if (was !== now) { intro.stop(); intro.wait(map?.intro?.waiting); setMode('waiting'); }
+    if (was !== now) { intro.stop(); intro.wait(map?.intro); setMode('waiting'); }
     return;
   }
   intro.wait(null);
@@ -913,9 +914,21 @@ function skipIntro() {
 }
 function startPlaying() {
   setMode('ready');
-  if (map?.intro?.first && !roomState.escapedAt) toast(map.intro.first(roomState.players.find((p) => p.id === session.selfId)), 9000);
+  if (map?.intro?.first && !roomState.escapedAt) sayFirst(map, map.intro.first(roomState.players.find((p) => p.id === session.selfId)));
   if (controls.locked) return setMode('play');
   controls.lock().then((ok) => { if (!ok && mode === 'ready') $('click-start').hidden = false; });
+}
+// The first thing to do, once whoever says hello on this map has finished (most do, in the first two seconds)
+let firstTimer = 0;
+function sayFirst(where, text) {
+  const until = performance.now() + 45000;
+  const say = () => {
+    if (map !== where || !roomState || roomState.escapedAt) return;
+    if (!$('toast').textContent) toast(text, 9000);
+    else if (performance.now() < until) firstTimer = setTimeout(say, 400);
+  };
+  clearTimeout(firstTimer);
+  firstTimer = setTimeout(say, 2200);
 }
 function showWaiting(state) {
   const { info } = MAPS[state.map], ready = new Set(state.intro.ready), me = ready.has(session.selfId);
@@ -1599,8 +1612,9 @@ renderer.setAnimationLoop(() => {
   syncSelf(dt);
   updateHeld(dt);
   if (myself) thirdPerson.begin();
-  map?.view?.(camera); // (the last word on where it's seen from: Back by Noon's four years)
   intro.begin(); // (the clip's camera, or the picture behind the waiting room)
+  map?.view?.(camera); // (the last word on where it's seen from: Back by Noon's four years)
+  if (flashlights && intro.showing && session && roomState) updateFlashlights(); // (your flashlight goes along)
   if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
   intro.end();
   thirdPerson.end();

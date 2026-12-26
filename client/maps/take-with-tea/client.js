@@ -11,6 +11,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, bottleOut, cooked, createPuzzle, effectOf, inStudy, potionsReady, seated, stageOf, wrongThings } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'need-two': 'This takes at least two of you. Wait for somebody else.', 'too-far': 'Get a little closer.', 'already-done': 'That\'s done already.', bad: 'That won\'t work.', finished: 'It\'s over. Have some tea.', thin: 'Your hand goes right through it. (Q: pull yourself together)', blank: 'There\'s nothing printed here. Not as far as you can see.',
@@ -354,6 +355,7 @@ export function createMap(ctx) {
     interactables,
     named: { crisp: m.crisp, teapot: m.teapot, pym: m.pym, doctor: m.doctor, marmalade: m.cat },
     lobbyView: { position: [2.5, 1.95, 9.0], lookAt: [-0.9, 1.25, 1.2] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · F drink your cup · Q put away, or pull yourself together · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {},
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

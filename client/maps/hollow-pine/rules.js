@@ -17,6 +17,7 @@ import {
   ROOMS, POST_CODE, SMITHY_WORD, OFFICE_TIME, COAL_STRIKES, HEAT_SECONDS, HOIST_SECONDS, NUGGET_OZ, WEIGHTS,
   TRUNK_WORD, RIGHT_SIGNAL, ITEMS, HIDDEN_ITEMS, KEY_LOCKS, PANS, HINT_PUZZLES,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'hollow-pine',
@@ -26,6 +27,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 8,
   minutes: 55,
+  intro: INTRO.seconds,
   blurb: 'Snowbound in an old mountain waystation, split three ways. Forge a key, weigh the gold, hoist a friend into the hayloft and light the beacon before the last coach misses the turning. Takes at least three.',
 });
 

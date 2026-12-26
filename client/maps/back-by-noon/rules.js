@@ -21,6 +21,7 @@ import {
   history, waysOf, openWay, shopPoint, keepsakes, allKept, keepWays, pears, tipKeys, SNIPS, canReach, perchAt, twigAt, castOf, pullers, isEdge, isTower, beside, cellMid, pathOK, census, SHOP, CELL,
 } from './data.js';
 import { HINTS, NOTES } from './words.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'back-by-noon',
@@ -30,6 +31,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 8,
   minutes: 75,
+  intro: INTRO.seconds,
   blurb: 'The town of Noon gets paved over today, at noon. You can\'t stop it in 2027, but there are three brass arches on the square, and through them you can see 1907, 1947 and 1987. Hang the right shop sign over the right door and watch a hundred and twenty years change their mind. There are three ways to save the town. Everybody has to be back by the twelfth stroke.',
 });
 

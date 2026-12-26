@@ -20,6 +20,7 @@ import {
   MIXES, PUMP_SECONDS, SHELLS, GLOW_LENGTH, QUEEN_PARTS, STAIR_DIALS, PANE_PAIRS, WINCH_SECONDS, HOLD_TARGETS as TARGETS,
   HINTS, SIGNS, CLOCK, BLOOM,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'nightbloom',
@@ -29,6 +30,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 8,
   minutes: 70,
+  intro: INTRO.seconds,
   flashlights: true,
   blurb: 'The power\'s out in an Art Nouveau glasshouse on the one night its old cactus flowers. By flashlight, find the eight glass wings of a lamp nobody has ever seen lit, and light it before the flower closes. The hardest map: it takes teamwork and a good eye for light.',
 });

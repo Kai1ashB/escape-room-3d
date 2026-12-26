@@ -23,6 +23,7 @@ import {
   POINTS, POINT_IDS, MAX_TURNS, trainRun, ROOMS, SPOTS, SPOT_IDS, PIECES, HOUSE_START, roomRight,
   machineSeconds, MACHINE_SECONDS, ITEMS, HIDDEN_ITEMS, HINT_PUZZLES, FRAMES, PHOTOS, RIGHT_YEAR,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'small-hours',
@@ -32,6 +33,7 @@ export const info = Object.freeze({
   minPlayers: 1,
   maxPlayers: 6,
   minutes: 40,
+  intro: INTRO.seconds,
   blurb: 'You\'re the clay figures a girl made on the night before moving day. Fix her gran\'s toys, set them all off at once and get into the one box that\'s coming along before dawn. Great alone, better with friends.',
 });
 

@@ -11,6 +11,7 @@ import * as D from './data.js';
 import * as X from './textures.js';
 import * as B from './birds.js';
 import { availableHints, brownFree, createPuzzle, doorsOpen, drawerFull, fanOf, flying, gateOpen, pigeonHome, pinsBack, stageOf } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'need-two': 'This takes two of you. Wait for your partner.', 'too-far': 'Get a little closer.', 'already-done': 'That one\'s already done.', bad: 'That won\'t work.', finished: 'They\'re gone. Look up!', 'not-yet': 'Not yet. One thing at a time.', 'hands-full': 'Your glove is taken. Q puts that back.', 'someone-else': 'Your partner has that one.', 'empty-handed': 'You aren\'t carrying anything.',
@@ -403,6 +404,7 @@ export function createMap(ctx) {
     interactables,
     named: { duchess: m.duchess, violet: m.violet, bill: m.bill, professor: m.professor, pockets: m.pockets },
     lobbyView: { position: [-1.4, 2.3, 13.2], lookAt: [1.6, 1.55, 2] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put back · F whistle for the hawk · B field guide · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {},
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

@@ -11,6 +11,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, createPuzzle, unlocked, doneCount, palletMove, canRests, canFree, sensesOf } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'too-far': 'Get a little closer.', 'already-done': 'That department\'s green already.', bad: 'That won\'t work.', finished: 'The store is open. Go say good morning!',
@@ -443,6 +444,7 @@ export function createMap(ctx) {
     interactables,
     named: { duke: m.duke, rocket: m.rocket },
     lobbyView: { position: [11.6, 2.9, 9.4], lookAt: [-5, 0.9, -6] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put back / pull · R look closely · B Gus\'s binder · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release,
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, false, nameOf(msg.id)); },

@@ -14,6 +14,7 @@ import {
   START_CLOCK, MIRA_PASS, miraKm, clockText, catchOf, INES_RADIO, COMPUTER_NOTE, DISKS, HINTS, GUS, roomAt, in2,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, lit, reefLit, elapsedMinutes, info } from './rules.js';
+import { INTRO, reefAwake } from './intro.js';
 
 const REASONS = {
   'too-far': 'Too far away. Get closer.',
@@ -150,6 +151,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   let t = 0, pingT = 0, screenT = 0;
+  let dreaming = false; // most of the intro shows the reef awake
   const v = new THREE.Vector3();
   function update(dt, s) {
     t += dt;
@@ -163,9 +165,9 @@ export function createMap(ctx) {
     m.gus.children[0].rotation.y = Math.sin(t * 3) * 0.06;
     const now = hostNow();
     // the creatures' glows: up when lit, fading out over their last few seconds (and, in the
-    // lobby's preview before anyone has dived, the whole reef glowing)
+    // lobby's preview and in the intro before anyone has dived, the whole reef glowing)
     const level = (k) => {
-      if (!p) return 1;
+      if (!p || dreaming || s.intro?.phase === 'waiting') return 1;
       if (!lit(p, k, now)) return 0;
       const end = p.glow[k];
       return end ? Math.min(1, (end - now) / 4000 + 0.25) : 1;
@@ -555,6 +557,7 @@ export function createMap(ctx) {
     interactables,
     named: { tank: m.combs[0], breaker: m.breaker, mast: m.creatures.stars.group, porthole: m.porthole },
     lobbyView: { position: [7.5, 2.2, 13.5], lookAt: [0, 2.6, 2] },
+    intro: { ...INTRO, update(at) { dreaming = reefAwake(at); }, stop() { dreaming = false; } },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold E on PRIME) · Q put down · H Ines\'s notes · Enter chat · Esc menu',
     apply,
     prompt,

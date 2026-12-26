@@ -15,6 +15,7 @@ import {
   BASKET_CODE, FLAPS, STAMPS, KEYS, GATE_KEY, LETTERS, LETTER_IDS, MOONRISE, FOLDS, FOLD_LINES, LAST_WORD,
   ITEMS, HIDDEN_ITEMS, HINT_PUZZLES,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'paper-moon',
@@ -24,6 +25,7 @@ export const info = Object.freeze({
   minPlayers: 1,
   maxPlayers: 4,
   minutes: 35,
+  intro: INTRO.seconds,
   blurb: 'Folded into a pop-up storybook. Lift the flaps, deliver the mail and fold a new moon so the story can end. Made for one player; friends welcome.',
 });
 

@@ -17,6 +17,7 @@ import {
   LUCY_LINES, BERTIE_LINES, MANNY_LINES, PIKE_LINES, OPAL_CONTRACTION, HINTS, KEY_TOY, roomAt, HEART,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, inTray, squeezing, doorOpen, elapsedMinutes, info } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'no-card': 'The Nightingale wants the supervisor card. Carry it here first.',
@@ -794,6 +795,7 @@ export function createMap(ctx) {
     movers: () => (finaleAt == null ? [] : [...[-0.65, 0, 0.65].map((k) => ({ x: m.gurney.position.x + Math.sin(m.gurney.rotation.y) * k, z: m.gurney.position.z + Math.cos(m.gurney.rotation.y) * k, r: 0.45, y1: 1.1 })), { x: m.npcs.opal.position.x, z: m.npcs.opal.position.z, r: 0.28 }]),
     named: { nightingale: m.screens.nightingale, heart: m.lungs, tray: m.trayFixture },
     lobbyView: { position: [-3.2, 2.1, 8.2], lookAt: [0.8, 1.4, 15] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold E on Harold\'s lever) · Q put down · B Pocket Guide · H Opal\'s tips · Enter chat · Esc menu',
     apply,
     prompt,

@@ -12,6 +12,7 @@ import { encodePath, echoAt } from './echo.js';
 import * as D from './data.js';
 import { C } from './textures.js';
 import { availableHints, cabMoving, cabReady, createPuzzle, HOLD_TARGETS, inCab, keepTrail, laneOpen, lifting, linkOn, needed, onPlate, onRing, paceOf, RIDE_MS, spotsOf, stageOf, worksDone } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'need-four': 'This job takes at least four of you. Wait for the others.', 'too-far': 'Get a little closer.', 'already-done': 'That\'s done already.', bad: 'That won\'t work.', finished: 'It\'s over. Go and have some soup.',
@@ -505,6 +506,7 @@ export function createMap(ctx) {
     interactables,
     named: { amble: m.amble, duck: m.duck, nana: m.nana },
     lobbyView: { position: [-5.6, 2.5, 7.4], lookAt: [12, 4.6, -5] },
+    intro: { ...INTRO, see: () => showZone(D.zoneOf(eye().toArray())) },
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (hold for levers) · F remember 8 seconds · Q let go · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact,
     release() { if (holding() || pending) ctx.request('hold-end', {}); },

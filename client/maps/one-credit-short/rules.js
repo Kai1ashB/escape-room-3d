@@ -27,6 +27,7 @@ import { roundOf, leonAt, planEnds, whenAt, noticed, clearHall, SPEED, HURRY, RA
 import { STARTS, LOT, drive, carAt, carStops, isParked, spotIn, SIDE } from './car.js';
 import { shuffleGame, seeded, CAPS, FLAVORS, NAMES, YEARS, TICKS, FILM, swing, turnOver, cakeKey, CAKE_DONE, LAYERS, ELEMENTS, cellOf, said, BANNER, LETTERS, readsAs, stencilsFor, inTune, soundsIn, makesIt, fits, BY_HALLS, ACROSS } from './data.js';
 import { FACTS, STORIES, ASK, BYE, CAUGHT, HINTS, NOTES, SHUTS } from './words.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'one-credit-short',
@@ -36,6 +37,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 5,
   minutes: 65,
+  intro: INTRO.seconds,
   blurb: 'Tamarack High, June 2012, the last evening of the school year. Leon the custodian left here one credit short in 1971 and never went home. Tonight the senior class is giving him a graduation, and he mustn\'t find out. He\'s still in the building, he answers every telephone, and he will walk you out with a cookie if he catches you in the halls.',
 });
 export const HOLD_TARGETS = CORDS.map((_, i) => `cord${i}`);

@@ -18,6 +18,7 @@ import {
 import {
   availableHints, createPuzzle, heldBy, wearing, isRight, doorOpen, ladderUp, powered, cleanDial, bouncy, catDown, pageNumber,
 } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'hands-full': 'Your hands are full. Stick it on something, or put it down (Q).',
@@ -664,6 +665,7 @@ export function createMap(ctx) {
     movers: () => (truckT >= 0 && truckT < 1 ? [-1.15, 0, 1.15].map((d) => ({ x: m.truck.position.x + Math.sin(m.truck.rotation.y) * d, z: m.truck.position.z + Math.cos(m.truck.rotation.y) * d, r: 0.9, y1: 1.9 })) : []),
     named: { door: m.door, phone: m.phone, dial: m.dial, tank: m.tank },
     lobbyView: { position: [0, 13, 19], lookAt: [0, 0, -2] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use (peel and stick sound effects) · Q put down · B handbook · H Letty\'s tips · Enter chat · Esc menu',
     apply,
     prompt,

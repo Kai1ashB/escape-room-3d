@@ -17,6 +17,7 @@ import {
   SCHEDULE_MIN, BIN_JUNK, ROOM_NAMES, roomAt, PILE_AT, rowZ,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, binGrids, cartZ, doorDone, cruiseLeft } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'hands-full': 'Your hands are full. Put it down first (Q).',
@@ -805,6 +806,7 @@ export function createMap(ctx) {
     interactables,
     named: { cart: m.cart, pile: m.pile },
     lobbyView: { position: [0.1, 1.72, 6.4], lookAt: [0, 1.05, -9] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put down · B Dot\'s notebook · H sticky notes (hints) · Enter chat · Esc menu',
     apply,
     show(name) { if (name === 'welcome') { play('tt-chime', null, { volume: 0.6 }); ctx.toast('DING. "Welcome aboard, everyone!" A few people wave. The Puffins cheer, because they cheer at everything.', 6000); } },

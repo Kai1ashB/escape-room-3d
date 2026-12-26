@@ -9,8 +9,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
 1. Enter your name, pick a character, choose a map from the list (click one to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
-     glass. Everyone gets ready in a waiting room, a short intro clip tells you who, where and why, and
-     then the clock (and the sun) starts.
+     glass.
    - **Player Two** (2 to 6 players, difficulty 7/10, about 45 minutes): locked in the Pixel
      Palace arcade on closing night, 1989. Rebuild the secret last level of STARFALL and fly it
      together, one stick each, before midnight. You start split between the arcade and the
@@ -192,6 +191,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
    - **Practice Room** (1 to 6 players, difficulty 1/10): a small room to learn the controls.
 2. Press **Esc**, click **Copy invite link**, and send it to your friends.
 3. They open the link and click **Join room**.
+4. Everyone clicks **Ready**, a short intro clip tells you all who, where and why, and then the clock starts.
 
 Picking a map shows its best time and the team that set it. An account is optional: it keeps track of which maps you've completed and which are still to do, and the map list can show just one or the other. (Both appear once the game's free database is set up: [`online/README.md`](online/README.md).)
 
@@ -210,7 +210,7 @@ Picking a map shows its best time and the team that set it. An account is option
 | 1 to 8 | Emote: wave, dance, cheer, laugh, love, shrug, thumbs up, snooze (everyone else sees your blob act it out, with a bubble over its head) |
 | G | Show or hide the emote bar |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu: resume (or press Enter), invite link, what's going on here (on maps with an intro: the story in short, and the clip again), recent messages, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
+| Esc | Pause menu: resume (or press Enter), invite link, what's going on here (the story in short, and the intro clip again), recent messages, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
 
 Crouch is **C**, not Ctrl: in a normal browser window Ctrl+W closes the tab and websites can't stop it. In **Fullscreen** (pause menu) Chrome and Edge give the game every key, so Ctrl crouches there too. While you're in a room the game also blocks other browser shortcuts (find, zoom, the Alt menu), keeps the back button or swipe from leaving the room, and asks before the tab closes.
 
@@ -254,7 +254,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `client/events.js` | Event hub that feature modules subscribe to (list of events in its header) |
 | `client/net.js`, `client/secrets.js` | Connecting the players' browsers, and the signing and scrambling that keep the outside services from learning anything |
 | `client/online.js`, `client/online-ui.js`, `online/` | Best times and the optional accounts: talking to the database, what players see, and the database's rules and setup guide |
-| `client/intro.js`, `client/intro-clip.js` | The waiting room and the intro clip before a map (so far Golden Hour, as a trial; its words and shots are in `client/maps/golden-hour/intro.js`). With `?debug=1` rooms go straight in; add `&intro=1` to see it |
+| `client/intro.js`, `client/intro-clip.js`, `client/intro-music.js` | The waiting room and the intro clip before every map but the Practice Room: at most 30 seconds, 35 on the hardest maps (9/10 and up). A map's words, shots and tune are in its `intro.js`; `client/intro-music.js` plays the tune. With `?debug=1` rooms go straight in; add `&intro=1` to see it |
 | `client/scene.js` | The renderer: bloom, tone mapping, graphics quality that adapts to keep 60 fps (`quality-levels.js` has the steps, `shadow-watch.js` draws shadows again only when something moved), and each map's look (the pixel look renders at a quarter resolution with hard outlines; the blueprint look draws flat and unlit, with no tone mapping, glow or shadows) |
 | `client/maps/` | The maps. `index.js` lists them; each has `rules.js` (the puzzles, run by the host, unit tested) and `client.js` (its 3D world, panels and sounds, loaded only when played). `maps/client.js` describes what a map provides; `kit.js` has shared building helpers |
 | `client/maps/golden-hour/` | Golden Hour: `data.js` (story, clues, answers), `world.js` (the apartment), `biscuit.js` (the cat), `sounds.js` (synthesized purr, piano, records, the track), `textures.js` |

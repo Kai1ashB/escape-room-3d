@@ -24,6 +24,7 @@ import {
   worldBits, flightOf, worthAt, lockerOpen, STUCK, KNOCK, THROW, panelAt, panelMid, SHOW_MS, SECOND, WAIT_NPC, TOWN_MS, castFor, placeOfTouch, laneShut, passMs, HOLD_OFF, STAR, FREE, CALLS, along, legal,
 } from './data.js';
 import { HINTS, NOTES } from './words.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'the-long-time-out',
@@ -33,6 +34,7 @@ export const info = Object.freeze({
   minPlayers: 1,
   maxPlayers: 4,
   minutes: 50,
+  intro: INTRO.seconds,
   blurb: 'Pickerel Falls, January 1993. In 1962 somebody called a time-out with four seconds left on the clock, the lights went out, and nobody has ever called time back in. The referee is still waiting. Put the five, the score, the ball and the play back exactly as they were, and then play the last four seconds yourselves.',
 });
 

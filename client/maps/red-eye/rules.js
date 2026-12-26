@@ -25,6 +25,7 @@ import {
   GEAR_WINDOW, MCP_START, MAGS, HATCH_FWD, HATCH_AFT, TOOLKIT, GEAR_HANDLES, NOSE_HANDLE, COCKPIT, FLIGHT_BAG, NEAR, BREAKER_WALL,
   HINTS, roomAt,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'red-eye',
@@ -34,6 +35,7 @@ export const info = Object.freeze({
   minPlayers: 4,
   maxPlayers: 10,
   minutes: 90,
+  intro: INTRO.seconds,
   blurb: 'Aurora Air 88, Halifax to Lisbon, 2:14 a.m., somewhere over the North Atlantic. Lightning hits the nose, fumes knock both pilots out cold (they\'re asleep on oxygen, and they\'ll be fine), and the fuel is leaking. You\'re the volunteers. Find what you need all over a double-deck airliner, from the cockpit to the cargo holds, and get the autopilot to land you on Kestrel Island. The hardest map in the game.',
 });
 

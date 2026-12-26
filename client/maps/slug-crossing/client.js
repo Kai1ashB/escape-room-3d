@@ -9,6 +9,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, bridgeOpen, createPuzzle, doorOpen, jobsDone, planksLeft, slugBusy, stageOf, stairsOpen } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'too-far': 'Get a little closer.', 'already-done': 'That one\'s already done.', bad: 'That won\'t work.', finished: 'The trail is open. Enjoy it!', 'not-yet': 'Not yet. One thing at a time.',
@@ -402,6 +403,7 @@ export function createMap(ctx) {
     movers: () => [-0.42, 0, 0.42].map((k) => ({ x: gerald.x + Math.sin(gerald.turn) * k, z: gerald.z + Math.cos(gerald.turn) * k, r: 0.2, y0: D.TERRACE, y1: D.TERRACE + 0.42 })),
     named: { gerald: m.gerald, beaver: m.beaver },
     lobbyView: { position: [-32.6, 4, 26.6], lookAt: [-41, 3.95, 19.9] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q back / put down · B field book · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {},
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, false); },

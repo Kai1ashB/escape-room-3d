@@ -82,17 +82,17 @@ What's planned next, in rough order. Check items off as they land.
 - [x] Fix text spilling out of its boxes on the main page (the lobby) when Songlight is selected and the page takes the Abyssal Bioluminescence look (`client/looks/abyss.css`: the wide Syne headings and the pill-shaped chips and buttons).
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 - [x] **Solving together, live**: in every map, whatever players dial, type, pick or drag at a puzzle shows up for everyone who's at it, before anybody tries it (`client/shared-drafts.js`).
+- [x] **An intro clip before every level** (the Practice Room aside): a waiting room with a **Ready** button, then a clip on every screen at once (a flight through the map with captions: where you are, what happened, what to do), and a first thing to do when it ends. At most 30 seconds, 35 on the hardest maps. **Every new map needs one** (`client/maps/<map>/intro.js`; `test/intro.test.js` checks its length, its reading speed and its tune).
 
 ## Next
 
-- [ ] **Intro clip before every level.** On trial in Golden Hour: a waiting room with a **Ready** button, then a clip (a flight through the map with captions: where you are, what happened, what to do) on every screen at once, and a first thing to do when it ends. Once it's been playtested and settled, every other map gets its own.
 - [ ] **To discuss: keep the source private.** The game stays free to play, but the code isn't browsable. Plan on the table: a private source repo plus a public repo that only holds the built game (GitHub Pages stays free for public repos, so no Pro needed after graduation).
 - [ ] **Settings panel before playing**, optional: name, character, mouse sensitivity and invert, audio volumes, voice chat, controls, fullscreen. The same settings stay reachable from the pause menu.
 - [ ] **Lobby flow**
   - [ ] Choose: create a room, join with a code, or open a shared link.
   - [ ] The creator gets the room code and a **Copy invite link** button in the lobby.
-  - [ ] A waiting room before the game: who's in, and a **Ready** toggle for each player. (Golden Hour has it, with its intro; the other maps get it with theirs.)
-  - [ ] The game only starts when enough players have joined **and** everyone is ready. (Golden Hour does.)
+  - [x] A waiting room before the game: who's in, and a **Ready** toggle for each player.
+  - [x] The game only starts when enough players have joined **and** everyone is ready (or the host starts it without the last ones).
 - [ ] **Map selection**
   - [x] A scrollable map list in the lobby (Golden Hour, Player Two, Drawn In, Paper Moon, Hollow Pine, Ink & Tide, Small Hours, Nightbloom, Dead Heat, The Vanishing Act, Many Hands, Songlight, Vital Signs, Kapow!, Red-Eye, Tray Tables Up, Cleanup on Aisle Nine, Guest Star, Sixteen Sunrises, Slug Crossing, Worst in Show, Wing It, Take With Tea, Afterimage, The Long Time-Out, Back by Noon, The Sealed Move, One Credit Short, Put It Back, Not My Fault and the Practice Room so far); clicking a map shows its look at once, with a picture of the map behind the lobby (no map is built until a game starts, so browsing is instant). More maps to come.
   - [x] Each map has its own minimum (and maximum) player count; some maps are playable solo.

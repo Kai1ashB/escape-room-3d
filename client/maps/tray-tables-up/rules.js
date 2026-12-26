@@ -26,6 +26,7 @@ import {
   CHANGE_USD, RATE, TILL, TILL_VALUE, SATO, MAE, PUFFIN_BIN, BIRTHDAY_SEAT, PA_CHOICES, SPILL_SEAT, BUMPS_MS,
   FAULTS, FAULT_IDS, faultAt, ITEMS, TRAYS, HINTS, AISLE,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'tray-tables-up',
@@ -35,6 +36,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 50,
+  intro: INTRO.seconds,
   blurb: 'Saturday morning, Larkspur Air 214 to the islands: fifty minutes over the sea, every seat full, an under-11 soccer team on board, and you\'re the cabin crew. Pack the bins, arm the doors, find the right meal for every diet, make change in two currencies, track down a lost toy puffin, and keep one big birthday secret until the moment comes. Nothing is wrong with the airplane. Everything is wrong with the service.',
 });
 

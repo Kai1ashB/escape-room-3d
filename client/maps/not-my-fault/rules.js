@@ -27,6 +27,7 @@ import * as P from './plates.js';
 import * as L from './lava.js';
 import { SPOTS, SLAB, SPAWN, NORTH, BOAT, SHORE, atDesk, placeOf, groundAt, pierY, onFloor, cellAt } from './ground.js';
 import { HINTS, READS } from './words.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'not-my-fault',
@@ -36,6 +37,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 7,
   minutes: 70,
+  intro: INTRO.seconds,
   blurb: 'Storr Island, 1968. A brother and a sister who haven\'t spoken for thirty years share a station on a brand-new volcano, right on the crack where the ground pulls apart. This afternoon it opens. Jump up an earthquake, ride the floor plates, build a mountain, and talk the lava into going somewhere useful.',
 });
 export const HOLD_TARGETS = ['reel', 'pump'];

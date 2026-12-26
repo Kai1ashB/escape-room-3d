@@ -18,6 +18,7 @@ import {
   SUSPECTS, WEAPONS, TIMES, ANSWER, TORN_UP_SECONDS, ICE_MINUTES, SURFACES, SURFACE_IDS, PRINT_CARDS, DEVELOP,
   RELOAD_SECONDS, MATCH_RETRY_SECONDS, SAFE_BOX, SAFE_BOXES, DOCS, HINTS, deal,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'dead-heat',
@@ -27,6 +28,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 4,
   minutes: ICE_MINUTES,
+  intro: INTRO.seconds,
   blurb: 'The hottest night of 1951, and a gossip columnist knocked out cold in Room 104. Every detective holds different statements: talk it through, dust for prints, develop his film, and type up who, with what and when.',
 });
 

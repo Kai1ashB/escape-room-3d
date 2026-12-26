@@ -49,7 +49,7 @@ The sun is sitting just above the sea. It's waiting for you.
 
 ### How players hear it: the intro
 
-Before the clock starts, everyone gets ready in a waiting room, and then a 47-second clip plays on every screen: the town from the water, the transmitter on the roof, June's piano, Biscuit, the answering machine, the mixing desk with the four parts, and last the studio glass, from which it glides into your own eyes on your side of it. When it ends, each side is told what to look at first. It never gives an answer away (no station number, no hiding places). The words and shots are in `client/maps/golden-hour/intro.js`.
+Before the clock starts, everyone gets ready in a waiting room, and then a 30-second clip plays on every screen: the town from the water, the transmitter on the roof, Biscuit, the answering machine, the mixing desk with the four parts, and last the studio glass, from which it glides into your own eyes on your side of it. When it ends, each side is told what to look at first. It never gives an answer away (no station number, no hiding places). The words and shots are in `client/maps/golden-hour/intro.js`.
 
 ### Why it's a two-player-minimum map
 

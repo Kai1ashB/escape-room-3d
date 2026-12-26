@@ -14,6 +14,7 @@ import * as W from './words.js';
 import { WORDS, PAGES } from './tongue.js';
 import { FORKS, cell } from './data.js';
 import { PICS, armed, createPuzzle, forkNow, handOf, isHeld, legNow, linesOf, loadedCells, signOf, stageOf, trapsSet, wordsIn, SAND_SHOWS } from './rules.js';
+import { INTRO } from './intro.js';
 
 const { damp, clamp } = THREE.MathUtils, H = Math.PI / 2, { GAP, SPOTS } = V, SIDES = ['LEFT', 'RIGHT'];
 const REASONS = {
@@ -294,6 +295,7 @@ export function createMap(ctx) {
   return {
     root, background: SKY, fog: new THREE.Fog(SKY, 80, 260), bounds, interactables, named: { rock: m.rock, face: m.face, carts: m.carts },
     lobbyView: { position: [3.4, 2.3, 13.4], lookAt: [-1.6, 3.5, 0] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · C crouch · E use · Q put down · B notebook · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release, update, groundAt: V.groundAt, seat: seatNow,
     event(msg) { const by = msg.id ?? msg.from ?? msg.by; if (by !== me() && msg.result) react(msg.action, msg.payload ?? {}, msg.result, by); },

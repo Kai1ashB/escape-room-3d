@@ -20,6 +20,7 @@ import {
   shuffleGame, SPAWN, ZIP, oddMittens, SKEIN, mittHook, DRUM, DRUM_HOLDS, HEATS, sleeveAt, washAnswers, BULBS, FUSE, SPARES, TESTS, FUSE_MS, bulbAt, live,
   THINGS, parcelAt, stockingAt, LIFT_MS, runSwaps, N, knitted, cellsOf, CLACKER, TRIMS, SWEATER, CURTAIN, RUNWAY, CALLS, CALL_MS, TOGETHER_MS, PAUSE_MS, onMark, NOTES, HINTS, COLLAR, portraitAt,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'worst-in-show',
@@ -29,6 +30,7 @@ export const info = Object.freeze({
   minPlayers: 3,
   maxPlayers: 7,
   minutes: 60,
+  intro: INTRO.seconds,
   blurb: 'December 1976, in a hall the whole town knitted, walls and all, in the shape of a sweater. It\'s the night of the Ugly Sweater Contest. Aunt Bev has come second nineteen times, she\'s in bed with a cold, and you\'re her team. Pair the mittens, wind the wool, shrink the sleeves, sort out the Great Swap, find out what the judges can\'t resist, and walk the runway in one sweater with a neck hole each. Meanwhile, somebody\'s snowplow has hold of a loose thread.',
 });
 

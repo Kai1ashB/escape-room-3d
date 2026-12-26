@@ -18,6 +18,7 @@ import {
   LIGHT_TABLE_CARD, GROTTO_CARD, PUMP_CARD, STAIR_NOTE, QUEEN_PLAQUE, WINCH_CARD_PAIRS, MOTH_BOOK, HINTS, END_LINES, INES_REPLY, SIGNS,
 } from './data.js';
 import { heldBy, filterOf, availableHints, createPuzzle, clockMinutes, bloomAt, pumped, pairKey, info } from './rules.js';
+import { INTRO } from './intro.js';
 
 const EYE = 1.6;
 const HAND = 3.2; // how far you can walk from something you hold before you let go
@@ -875,6 +876,7 @@ export function createMap(ctx) {
       },
     },
     lobbyView: { position: [0, 2.2, 10.5], lookAt: [0, 6.5, -4] },
+    intro: INTRO,
     flashlights: { color: FLASHLIGHT_COLOR, strength: 1 },
     flashlightColor(s, id) {
       const f = s?.puzzle ? filterOf(s.puzzle, id) : null;

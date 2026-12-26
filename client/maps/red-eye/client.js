@@ -21,6 +21,7 @@ import {
 import {
   availableHints, createPuzzle, heldBy, powered, allBreakers, leakFixed, fuelLeft, gearDown, headingOk, WAIT,
 } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'hands-full': 'Your hands are full. Put it down first (Q).',
@@ -889,6 +890,7 @@ export function createMap(ctx) {
     interactables,
     named: { hatch: m.hatchFwd, eicas: m.eicas },
     lobbyView: { position: [1.45, 1.7, 17], lookAt: [-0.3, 1.05, -6] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q put down · B Theo\'s guide · H call Mags (hints) · Enter chat · Esc menu',
     apply,
     prompt,

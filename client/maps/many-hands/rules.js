@@ -22,6 +22,7 @@ import {
   WATER_WAIT, fillResult, TRADES, HAND_SEATS, SITTERS, RULES, FINISH, AREAS, PARROT_WALL, WELL, TREE,
   RAIN_MINUTES, HINTS, inBox, areaAt, seatAt,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'many-hands',
@@ -31,6 +32,7 @@ export const info = Object.freeze({
   minPlayers: 4,
   maxPlayers: 10,
   minutes: RAIN_MINUTES,
+  intro: INTRO.seconds,
   blurb: 'June, 1972. Win Marlowe was seven when her family opened the Gift Box in the Hall of Many Hands. Sixty years on, her knee won\'t take the jungle, so she waits at the ford with lemonade while you count in hands, bargain with monkeys and share out the water. Back before the three o\'clock rain!',
 });
 

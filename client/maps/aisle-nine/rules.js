@@ -22,6 +22,7 @@ import {
   RUSH_MS, RUSH_ITEMS, RUSH_SLIP_MS, rushLanes, TINS, FIRST_TIN, FIRST_PRICE, HAMPER, SIGN_BOARD, SCANNER, PRICE_BOARD, BELL, DEPT_IDS, SPAWNS,
   HINTS,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'aisle-nine',
@@ -31,6 +32,7 @@ export const info = Object.freeze({
   minPlayers: 5,
   maxPlayers: 10,
   minutes: 90,
+  intro: INTRO.seconds,
   blurb: 'July 2004, a heat wave, and the grand opening of the biggest store in the county. The night crew dozed off, Marge the store computer has mixed up everything, and she won\'t unlock the doors until all nine departments are ready. Survey eight aisles, steer a floor scrubber by standing in its way, read messages in the freezer frost, roll pallets, stack a pyramid of cans and survive the rush drill. The line outside is getting longer. Opening time is 8:00.',
 });
 

@@ -9,6 +9,7 @@ import { registerSounds } from './sounds.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { availableHints, clackerOn, collarOpen, createPuzzle, hallOpen, jobsDone, parcelFree, sparesLeft, stageOf } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'need-three': 'This takes at least three of you. Wait for the rest of the team.', 'too-far': 'Get a little closer.', 'already-done': 'That one\'s already done.', bad: 'That won\'t work.', finished: 'You\'ve won. Enjoy it!', 'not-yet': 'Not yet. One thing at a time.',
@@ -387,6 +388,7 @@ export function createMap(ctx) {
     interactables,
     named: { noodle: m.noodle, chester: m.chester },
     lobbyView: { position: [-6.4, 2.6, 7.6], lookAt: [6.2, 1.7, 3.4] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q other / put down · 1–8 pose · B pattern book · H hints · Enter chat · Esc menu',
     apply, prompt, interact, release() {},
     event(msg) { react(msg.action, msg.payload ?? {}, msg.result, msg.from ?? msg.id ?? msg.by ?? ''); },

@@ -15,6 +15,7 @@ import {
   STAR, roomAt, cardAt,
 } from './data.js';
 import { availableHints, createPuzzle, trickNumber, trickName, linesHeard, jokesTold, jokeAt, info } from './rules.js';
+import { INTRO } from './intro.js';
 
 const REASONS = {
   'wrong-code': 'Click, clunk. It doesn\'t open.',
@@ -499,6 +500,7 @@ export function createMap(ctx) {
     interactables,
     named: { trunk: m.trunks.a, door: m.wingsDoor },
     lobbyView: { position: [-11.0, 1.9, -5.0], lookAt: [-4.0, 1.2, -10.0] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · N notepad · H Henri\'s notes · Enter chat · Esc menu',
     apply,
     prompt,

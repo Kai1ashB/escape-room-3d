@@ -18,6 +18,7 @@ import {
   ITEMS, TARGETS, START_SFX, NEAR, LADDER_TOP, TURNSTILE, DIAL, PASSWORD, ANSWER, LEVER_COLORS, LETTY, HUSH,
   STRIKER, DECK_Y, roomAt, HINTS, PAGE_MINUTES,
 } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'kapow',
@@ -27,6 +28,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 6,
   minutes: 45,
+  intro: INTRO.seconds,
   blurb: 'You answered the ad in The Mighty Marigold #50: SIDEKICKS WANTED. ZWOOP, you\'re in the comic. Professor Hush vacuumed every sound effect out of Bright City, Marigold\'s POW and WHOOSH too, and the leftovers landed on the wrong things. Peel them off, stick them back, read a silent comic strip and KAPOW the Hush-O-Matic before the issue runs out of pages.',
 });
 

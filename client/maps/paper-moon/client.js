@@ -15,6 +15,7 @@ import {
   ITEMS, STORY, NOTES, FLAPS, HOUSES, LETTERS, STAMPS, FOLD_LINES, hintPuzzle, itemName, timeText,
 } from './data.js';
 import { heldBy, itemAt, delivered, availableHints, createPuzzle, stampsFound, LETTERBOXES } from './rules.js';
+import { INTRO } from './intro.js';
 
 const HAND = 2.5; // how far you can reach (m)
 const TAKE_FROM = new Set(['basket', 'card', 'post-bag', 'letterbox-3', 'tower', 'fold-table']);
@@ -764,6 +765,7 @@ export function createMap(ctx) {
     interactables,
     named: { door: m.gateBlock },
     lobbyView: { position: [0, 3.0, 7.6], lookAt: [0, 1.6, -1] },
+    intro: INTRO,
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · R look at what you carry · Q put it back · Enter chat · Esc menu',
     apply,
     prompt,

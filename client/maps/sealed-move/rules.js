@@ -20,6 +20,7 @@
 //   jam      per puzzle: nobody can guess again until then
 import { inCheck, isMate, legal, name, other, pack, play, reach as reachOf, sq, unpack, unpackMove } from './chess.js';
 import { boardOf, COLORS, FLAG, GLASS_MEN, glassClues, glassCounts, glassSolution, HALF, HIDES, HINTS, hideAt, LOCK, missBy, angleOf, nobodyLoses, NOTES, PEGS, pegAt, PLUNGER, RACK, RING, shelfAt, shuffleGame, sideOf, SPAWN, squareOf, STAND, TABLE, CARD_BELL } from './data.js';
+import { INTRO } from './intro.js';
 
 export const info = Object.freeze({
   id: 'sealed-move',
@@ -29,6 +30,7 @@ export const info = Object.freeze({
   minPlayers: 2,
   maxPlayers: 2,
   minutes: 65,
+  intro: INTRO.seconds,
   blurb: 'October 1965, a grand hotel halfway up a mountain. The last game for the chess title is on hold, the next move is in a sealed envelope, and this morning the sheet inside is blank. One of you is White\'s second, the other one is Black\'s, and you\'ve never been allowed to speak. Read two score sheets in two languages, place pieces on a pane of glass by numbers only the other one can see, cross a floor of pieces taller than you, and find out what two rivals have been hiding for thirty-four years. No chess knowledge needed.',
 });
 
