@@ -211,7 +211,8 @@ export function buildWorld() {
   // ---------- The hall ----------
   {
     const t = tex(1400, 1400, (c, w, h, s) => X.drawStarFloor(c, w, h, s)); t.anisotropy = 16;
-    m.starFloor = mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 }), [0, 0.012, 0], root, [-H, 0, 0]); m.starFloor.userData.tex = t; m.starFloor.raycast = () => {};
+    // (it lights itself more than the lamps do: the one overhead made the middle stars glow, on High only, like a clue some couldn't see)
+    m.starFloor = mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshLambertMaterial({ map: t, color: '#7a7a7a', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.5 }), [0, 0.012, 0], root, [-H, 0, 0]); m.starFloor.userData.tex = t; m.starFloor.raycast = () => {};
     for (const side of [0, 2]) m.sayings.push(wallPic('hall', side, 3.3, 2.56, 3.6, 0.98, X.drawSaying, 1536));
     // the candle clock: a brass tower, a candle that sinks, a brass robin that lets a ball fall
     block([4.25, 0, -5.5], [5.35, 0.9, -4.45], WOOD, 1); bb([4.21, 0.9, -5.54], [5.39, 0.915, -4.41], CEDAR); solid([4.7, 0.9, -5.5], [5.35, 2.35, -4.9], { ground: false });
@@ -232,12 +233,20 @@ export function buildWorld() {
     // Linus, once he's up
     m.linusUp = person({ at: D.LINUS_HALL, yaw: -Math.PI * 0.75, size: 0.92, color: '#4b3f86', old: true }); m.linusUp.visible = false; tag(m.linusUp, 'linus-up'); m.linusSolid = solid([D.LINUS_HALL[0] - 0.26, 0, D.LINUS_HALL[2] - 0.26], [D.LINUS_HALL[0] + 0.26, 1.5, D.LINUS_HALL[2] + 0.26], { ground: false, parent: m.linusUp }); m.linusSolid.position.set(0, 0.75, 0); m.linusSolid.userData.collider = false; m.linusSolid.userData.blocksAim = false;
   }
+  // What hangs in the hall hangs from its walls: the ceiling folds away at the end
+  const bracket = (wall, tip, r) => {
+    const d = [tip[0] - wall[0], tip[2] - wall[2]], l = Math.hypot(...d), g = new THREE.Group(); g.position.set(...wall); g.rotation.y = Math.atan2(d[0], d[1]); add(g);
+    const rod = (y0, z0, y1, z1, q) => mesh(new THREE.CylinderGeometry(q, q, Math.hypot(y1 - y0, z1 - z0), 8), BRASS, [0, (y0 + y1) / 2, (z0 + z1) / 2], g, [Math.atan2(z1 - z0, y1 - y0), 0, 0]);
+    rod(0, -0.03, 0, l + r * 2, r); mesh(new THREE.SphereGeometry(r * 1.9, 12, 8), BRASS, [0, 0, l + r * 2], g);
+    if (l > 1.2) { rod(-0.42, 0, 0, l * 0.5, r * 0.8); mesh(new THREE.BoxGeometry(0.12, 0.56, 0.04), CEDAR, [0, -0.22, 0.01], g); }
+    g.traverse((o) => { o.raycast = () => {}; });
+  };
   // A star for every chamber, high in the hall: over its door, or in its corner
   for (const [k, r] of [...D.CHAMBERS.map(([k, , r]) => [k, r]), ['last', 'nw']]) {
     const [x, z] = ROOMS[r].at, side = Math.abs(x) < 1 || Math.abs(z) < 1, p = side ? [Math.sign(x) * 5.86, 3.65, Math.sign(z) * 5.86] : [Math.sign(x) * 5.25, 3.65, Math.sign(z) * 5.25];
     const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 + Math.PI / 2, q = i % 2 ? 0.24 : 0.43; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
     const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#767b92', emissive: '#ffb84a', emissiveIntensity: 0, roughness: 0.7 }), p); o.lookAt(0, 3.65, 0); m.stars[k] = o;
-    if (!side) cyl(0.012, 0.6, BRASS, [p[0], 4.3, p[2]], undefined, 6);
+    if (!side) { cyl(0.012, 0.46, BRASS, [p[0], 4.23, p[2]], undefined, 6); bracket([Math.sign(p[0]) * 5.97, 4.44, Math.sign(p[2]) * 5.97], [p[0], 4.44, p[2]], 0.02); }
   }
 
   // ---------- The flower roof ----------
@@ -262,13 +271,17 @@ export function buildWorld() {
       m.petals[i] = leaf; fuse(leaf);
       // its rope, down the wall under it
       const [rx, , rz] = D.ROPES[i], rg = new THREE.Group(); rg.position.set(rx, 0, rz); add(rg);
-      const cord = mesh(new THREE.CylinderGeometry(0.022, 0.022, 3.1, 8), M('#c9b083'), [0, 3.0, 0], rg), ring = mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 24), BRASS, [0, 1.36, 0], rg); void cord; void ring;
+      const cord = mesh(new THREE.CylinderGeometry(0.022, 0.022, 3.03, 8), M('#c9b083'), [0, 2.965, 0], rg), ring = mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 24), BRASS, [0, 1.36, 0], rg); void cord; void ring;
       cyl(0.09, 0.05, BRASS, [rx, 0.025, rz], undefined, 12); cyl(0.05, 0.9, CEDAR, [rx, 0.47, rz], undefined, 8, 0.04); ball(0.055, SAFF, [rx, 0.95, rz]);
       const tagm = mesh(new THREE.CircleGeometry(0.13, 20), num.material, [0, 1.68, 0], rg); tagm.rotation.y = [Math.PI, Math.PI, -H, -H, 0, 0, H, H][i]; if ([1, 2].includes(i)) tagm.rotation.y = -H; if ([5, 6].includes(i)) tagm.rotation.y = H; if ([3, 4].includes(i)) tagm.rotation.y = 0; if ([0, 7].includes(i)) tagm.rotation.y = Math.PI; const back = tagm.clone(); back.position.z = 0; void back;
       tagm.translateZ(0.03);
       solid([rx - 0.07, 0, rz - 0.07], [rx + 0.07, 3.0, rz + 0.07]).userData.blocksAim = false; tag(rg, 'rope', { rope: i }); hit([rx - 0.2, 0.9, rz - 0.2], [rx + 0.2, 1.9, rz + 0.2], 'rope', { rope: i }); m.ropes[i] = rg;
+      // it runs over a little wheel on the wall
+      const wx = Math.abs(rx) > Math.abs(rz), sx = wx ? Math.sign(rx) : 0, sz = wx ? 0 : Math.sign(rz);
+      bracket([wx ? sx * 5.97 : rx, 4.42, wx ? rz : sz * 5.97], [rx + sx * 0.1, 4.42, rz + sz * 0.1], 0.018);
+      const wheel = mesh(new THREE.TorusGeometry(0.062, 0.026, 8, 20), BRASS, [rx + sx * 0.05, 4.42, rz + sz * 0.05]); wheel.rotation.y = wx ? 0 : H; wheel.raycast = () => {};
     }
-    // Pet's rim
+    // The petals' rim
     for (const s of [-1, 1]) { bb([-6, ROOM_H - 0.12, s * 5.94 - 0.05], [6, ROOM_H - 0.02, s * 5.94 + 0.05], CEDAR); bb([s * 5.94 - 0.05, ROOM_H - 0.12, -5.89], [s * 5.94 + 0.05, ROOM_H - 0.02, 5.89], CEDAR); }
     // the night above
     const sky = mesh(new THREE.SphereGeometry(100, 40, 24), new THREE.MeshBasicMaterial({ map: tex(4096, 2048, X.drawSky), toneMapped: false, side: THREE.BackSide, depthWrite: false, fog: false })); sky.raycast = () => {}; sky.renderOrder = -10; sky.userData.keep = true; m.sky = sky;
@@ -431,7 +444,7 @@ export function buildWorld() {
     const SPLASH = new THREE.MeshBasicMaterial({ map: tex(512, 512, X.drawLightStars), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.32 });
     const GLOW = new THREE.MeshStandardMaterial({ color: '#f0d9a6', roughness: 0.6, emissive: '#ffffff', emissiveMap: tex(256, 128, (c, w, h) => { c.fillStyle = '#c98d3c'; c.fillRect(0, 0, w, h); for (let x = 0; x < 6; x++) for (let y = 0; y < 2; y++) X.star(c, (x + (y ? 0.75 : 0.25)) * (w / 6), h * (y ? 0.64 : 0.38), 11, '#5a3408'); }), emissiveIntensity: 0.9 });
     const L = [[4.6, 2.9, 0.9, 'hall'], [-4.6, 2.9, -0.9, 'hall'], [-3.9, 2.8, -10.0, 'n'], [4.2, 3.0, -9.9, 'n'], [8.0, 2.9, 3.6, 'e'], [13.6, 2.9, -3.6, 'e'], [3.9, 2.9, 10.9, 's'], [-3.9, 2.9, 9.0, 's'], [-13.4, 2.9, -3.2, 'w'], [-8.2, 2.9, 3.6, 'w'], [-8.2, 2.9, 13.6, 'sw'], [-13.2, 2.9, 8.2, 'sw'], [-13.4, 2.9, -8.4, 'nw'], [-8.0, 2.9, -13.8, 'nw']];
-    L.forEach(([x, y, z], i) => { const r = 0.24 + (i % 3) * 0.03, g = new THREE.Group(); g.position.set(x, ROOM_H - 0.05, z); add(g); const s = mesh(new THREE.SphereGeometry(r, 20, 14), GLOW, [0, y - ROOM_H, 0], g); mesh(new THREE.CylinderGeometry(r * 0.32, r * 0.4, r * 0.3, 20), BRASS, [0, y - ROOM_H + r * 1.05, 0], g); void s; mesh(new THREE.CylinderGeometry(0.01, 0.01, ROOM_H - y, 6), BRASS, [0, (y - ROOM_H) / 2, 0], g); g.traverse((o) => { o.raycast = () => {}; }); m.lanterns.push(g); const sp = mesh(new THREE.PlaneGeometry(2.7, 2.7), SPLASH, [x, 0.034, z], root, [-H, 0, 0]); sp.raycast = () => {}; sp.userData.keep = true; sp.renderOrder = 3; });
+    L.forEach(([x, high, z, k], i) => { const r = 0.24 + (i % 3) * 0.03, top = k === 'hall' ? 4.4 : ROOM_H - 0.05, y = high - 0.05, g = new THREE.Group(); g.position.set(x, top, z); add(g); mesh(new THREE.SphereGeometry(r, 20, 14), GLOW, [0, y - top, 0], g); mesh(new THREE.CylinderGeometry(r * 0.32, r * 0.4, r * 0.3, 20), BRASS, [0, y - top + r * 1.05, 0], g); mesh(new THREE.CylinderGeometry(0.01, 0.01, top - y, 6), BRASS, [0, (y - top) / 2, 0], g); if (k === 'hall') bracket([Math.sign(x) * 5.97, top, z], [x, top, z], 0.026); g.traverse((o) => { o.raycast = () => {}; }); m.lanterns.push(g); const sp = mesh(new THREE.PlaneGeometry(2.7, 2.7), SPLASH, [x, 0.034, z], root, [-H, 0, 0]); sp.raycast = () => {}; sp.userData.keep = true; sp.renderOrder = 3; });
   }
 
   // what I'm carrying, close to the camera
