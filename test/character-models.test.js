@@ -19,6 +19,16 @@ test('every character is a blob standing on its feet at player height', () => {
   }
 });
 
+test('players stand about 20 cm taller than the plain model, and crouch into a 1.2 m gap', () => {
+  const height = (m) => { const b = bounds(m.group); return b.max.y - Math.min(0, b.min.y); };
+  const m = modelForPlayer({ character: 'sky' });
+  const extra = height(m) - height(createCharacterModel('sky'));
+  assert.ok(extra > 0.17 && extra < 0.23, `${extra.toFixed(2)} m taller`);
+  m.setCrouch(1);
+  for (let i = 0; i < 60; i++) m.update(1 / 60);
+  assert.ok(height(m) < 1.22, `${height(m).toFixed(2)} m crouched`);
+});
+
 test('the Lo-fi blob: faceted body, line eyes and headphones on everyone', () => {
   const m = createCharacterModel('sky');
   const kinds = []; m.group.traverse((o) => { if (o.isMesh) kinds.push(o.geometry.type); });

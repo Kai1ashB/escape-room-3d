@@ -2,7 +2,7 @@
 // map being played (STYLES below; the Sunset Lo-fi blob is the main one), with one optional
 // accessory on top (a scarf, a monocle, ...).
 //
-// createCharacterModel(id, { accessory, style }) returns { group, character, accessory,
+// createCharacterModel(id, { accessory, style, player }) returns { group, character, accessory,
 // update(dt), setAccessory(id), setCrouch(0..1), setSpeaking(bool), emote(id), dispose() }. The group's
 // origin is between the feet and the blob faces -Z, the way the camera looks, so
 // rotation.y = the player's yaw. update() animates from how the group moved since the last
@@ -24,6 +24,9 @@ const TOP = CENTER + BODY / 2; // center of the top cap
 const EYE_Y = 1.2;
 const MOUTH_Y = 1.07;
 const NECK_Y = 0.93;
+// The blobs are modeled 1.6 m tall; players stand a little taller, so the eyes they see each other
+// through (the camera's, at 1.6 m) sit nearer their faces than the tops of their heads
+const PLAYER = { tall: 1.125, wide: 1.05 };
 const WALK_SPEED = 3; // m/s; faster than ~4 is a sprint (see movement.js)
 
 const materials = new Map();
@@ -937,12 +940,14 @@ const EMOTE_MOVES = {
   },
 };
 
-export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_STYLE } = {}) {
+export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_STYLE, player = false } = {}) {
   const character = characterById(id) ?? CHARACTERS[0];
   const group = new THREE.Group();
   group.name = `character:${character.id}`;
   const rig = new THREE.Group(); // everything that bobs, wobbles and squashes
   group.add(rig);
+  const { tall, wide } = player ? PLAYER : { tall: 1, wide: 1 }; // player: at the height players are
+  rig.scale.set(wide, tall, wide);
   const { eyes, mouth, sway } = (STYLES[style] ?? STYLES[DEFAULT_STYLE])(rig, character.color, character.id); // sway: what hangs loose on it (a tassel)
 
   let worn = new THREE.Group();
@@ -999,7 +1004,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
     const stretch = 1 + air * 0.08;
     const sy = (1 - 0.36 * crouch) * (1 - squash) * stretch * breathe;
     const sxz = (1 + 0.14 * crouch) * (1 + squash * 0.6) / Math.sqrt(stretch * breathe);
-    rig.scale.set(sxz, sy, sxz);
+    rig.scale.set(sxz * wide, sy * tall, sxz * wide);
 
     // Blink every few seconds (the line eyes squeeze shut)
     blinkIn -= dt;
@@ -1040,7 +1045,7 @@ export function createCharacterModel(id, { accessory = 'none', style = DEFAULT_S
 }
 
 // The model for a player object from the room state (their character and accessory)
-export const modelForPlayer = (player, style) => createCharacterModel(player?.character, { accessory: player?.accessory, style });
+export const modelForPlayer = (player, style) => createCharacterModel(player?.character, { accessory: player?.accessory, style, player: true });
 
 // Small portraits for the menus: { [id]: dataURL }, one per character in `ids`, each wearing
 // `accessory`. Uses one small renderer of its own, kept for the next call (the preview

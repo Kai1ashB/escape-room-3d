@@ -445,7 +445,7 @@ export function buildWorld() {
   {
     const g = add(new THREE.Group()); g.position.set(1.8, 0, 12.4); g.rotation.y = Math.PI * 0.85;
     // one of you in the house style: a trench coat, a hat and a mustache
-    const model = createCharacterModel('slate', { style: 'noir', accessory: 'mustache' });
+    const model = createCharacterModel('slate', { style: 'noir', accessory: 'mustache', player: true });
     g.add(model.group);
     m.ruizModel = model;
     const hit = at(new THREE.CylinderGeometry(0.36, 0.36, 1.75, 10), M.invisible, [0, 0.875, 0], null, g);

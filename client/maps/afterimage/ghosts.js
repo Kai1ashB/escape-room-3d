@@ -10,7 +10,7 @@ const shapes = new Map();
 function shapeOf(character, accessory) {
   const id = `${character}|${accessory}`;
   if (shapes.has(id)) return shapes.get(id);
-  const { group } = createCharacterModel(character, { accessory, style: 'neon' }), parts = [];
+  const { group } = createCharacterModel(character, { accessory, style: 'neon', player: true }), parts = [];
   group.updateMatrixWorld(true);
   group.traverse((o) => {
     if (!o.isMesh || !o.visible) return;

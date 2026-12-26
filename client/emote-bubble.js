@@ -41,7 +41,7 @@ export function createEmoteBubble(emote, look = 'lofi') {
   const material = new THREE.SpriteMaterial({ map: bubbleTexture(emote.icon, look), transparent: true, depthWrite: false });
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(0.42, 0.47, 1);
-  sprite.position.y = 2.0;
+  sprite.position.y = 2.2;
   sprite.renderOrder = 10;
   sprite.raycast = () => {}; // never in the way of the crosshair
   let k = 0;
@@ -51,7 +51,7 @@ export function createEmoteBubble(emote, look = 'lofi') {
       k += dt;
       const pop = Math.min(1, k * 6);
       sprite.scale.set(0.42 * pop, 0.47 * pop, 1);
-      sprite.position.y = 2.0 + Math.min(k, emote.seconds) * 0.05;
+      sprite.position.y = 2.2 + Math.min(k, emote.seconds) * 0.05;
       material.opacity = Math.min(1, (emote.seconds - k) / 0.4);
       return k < emote.seconds;
     },
