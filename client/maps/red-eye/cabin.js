@@ -118,8 +118,11 @@ export function buildCabin(kit) {
     const cuts = section === WALL && a < -17 && b > -17 ? [[a, -17], [-17, b]] : [[a, b]]; // (business's panels run in their own step)
     for (const [z0, z1] of cuts) {
       put(pulled(mirror(section, s), z0, z1, { room: [0, 1], from: z1 <= -17 ? BIZ.from : ECON.from, vy: [0, 1.9], step: 0.32 }), SIDE);
-      if (section === WALL && (z0 < -23.4 || z1 > 22 || (z0 >= -17.01 && z1 <= -9))) put(pulled(mirror([[3.16, 1.86], [3.25, 1.9], [3.25, 2.45]], s), z0, z1, { room: [0, 1], from: ECON.from, vy: [0, 9] }), PLASTIC);
+      // (above the wall, wherever there are no bins)
+      if (section === WALL) for (const [u, v] of [[MAIN.z0, BIZ.z0 + 0.02], [BIZ.z1 - 0.02, ECON.z0 + 0.55], [ECON.z1 - 0.02, MAIN.z1]]) { const p = Math.max(u, z0), q = Math.min(v, z1); if (q - p > 0.01) put(pulled(mirror([[3.16, 1.86], [3.25, 1.9], [3.25, 2.45]], s), p, q, { room: [0, 1], from: ECON.from, vy: [0, 9] }), PLASTIC); }
     }
+    // the molded wall's ends at each exit
+    if (section === FLAT) for (const [e, face] of [[a, 1], [b, -1]]) for (const end of [[[3.255, 0], [3.205, 0.015], [3.205, 0.31], [3.235, 0.35], [3.255, 0.41]], [[3.255, 1.56], [3.235, 1.7], [3.205, 1.79], [3.16, 1.86], [3.255, 1.905]]]) put(capAt(s > 0 ? end : mirror(end, -1).reverse(), e, face), PLASTIC);
   }
   // ----- The windows: frames, the storm behind the glass, shades at every height -----
   const windows = [];
@@ -165,7 +168,7 @@ export function buildCabin(kit) {
   put(pulled(WIDE_VAULT, BIZ.z0 - 0.4, BIZ.z1, { room: [0, 1], from: 0, step: 0.4 }), VAULT);
   // the frames between one ceiling and the next
   for (const hz of [-23.03, -17.03, -9.6, 23.0]) put(cutBox(6.5, 0.34, 0.07), PLASTIC, [0, 2.54, hz]);
-  put(cutBox(6.5, 0.02, 0.6), PLASTIC, [0, 2.4, -9.24]); put(pulled([[-3.25, 2.4], [-2.15, 2.4]], ECON.z1, 23.0, { room: [-2, 1] }), PLASTIC); put(pulled([[3.25, 2.4], [2.15, 2.4]], ECON.z1, 23.0, { room: [2, 1] }), PLASTIC); put(pulled([[-0.8, 2.4], [0.8, 2.4]], ECON.z1, 23.0, { room: [0, 1] }), PLASTIC);
+  put(cutBox(6.5, 0.02, 0.64), PLASTIC, [0, 2.4, -9.26]); put(pulled([[-3.25, 2.4], [-2.15, 2.4]], ECON.z1, 23.0, { room: [-2, 1] }), PLASTIC); put(pulled([[3.25, 2.4], [2.15, 2.4]], ECON.z1, 23.0, { room: [2, 1] }), PLASTIC); for (const q of [-1, 1]) put(pulled([[q * 3.25, 2.4], [q * 2.15, 2.4]], -23.0, BIZ.z0, { room: [q * 2, 1] }), PLASTIC); put(pulled([[-0.8, 2.4], [0.8, 2.4]], ECON.z1, 23.0, { room: [0, 1] }), PLASTIC);
 
   // ----- Over every row: air nozzles, reading lamps, the signs -----
   const nozzle = new THREE.CylinderGeometry(0.02, 0.026, 0.02, 10), lens = new THREE.CylinderGeometry(0.02, 0.02, 0.012, 10), UNLIT = M('#6e7280', { roughness: 0.3 });

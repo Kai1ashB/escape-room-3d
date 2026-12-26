@@ -14,6 +14,7 @@ import { giveBacks } from '../../two-sided.js';
 import { LIGHT, ROOMS, bakeLight, lamp, lit } from './light.js';
 import { SKY, skyMaterial } from './sky.js';
 import { partsBin, shiny } from './parts.js';
+import { hideDecks } from './decks.js';
 import { cutBox, roundBox } from './shapes.js';
 import { buildRooms } from './rooms.js';
 import { luggage } from './luggage.js';
@@ -717,6 +718,7 @@ export function buildWorld() {
   root.traverse((o) => { if (o.userData.keep) keep.push(o); });
   mergeStatic(root, keep);
   m.light = LIGHT; m.sky = SKY;
+  m.decks = hideDecks(root, Object.values(m.items), (hatch) => m[hatch].rotation.x < -0.001);
   return { root, interactables, m };
 }
 

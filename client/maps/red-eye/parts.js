@@ -1,9 +1,10 @@
 // The bin everything in Red-Eye that never moves goes into: a few thousand seats, latches, cushions
 // and cups, drawn as a few dozen meshes. Pieces in a plain color share one material per finish (the
-// color goes to their corners); every 10 m of the airplane is its own mesh, so only what's in front
-// of you is drawn.
+// color goes to their corners); every 10 m of a deck is its own mesh, so only what's in front of you
+// is drawn (and only the decks you can see: decks.js).
 import * as THREE from 'three';
 import { lit } from './light.js';
+import { deckOf } from './decks.js';
 
 const REACH = 10; // meters of airplane per mesh
 const FINISH = [0.15, 0.3, 0.45, 0.6, 0.75, 0.95], SHINE = [0, 0.35, 0.7];
@@ -11,7 +12,7 @@ const nearest = (list, v) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a
 
 export function partsBin(root, env) {
   const finishes = new Map(), bins = new Map();
-  const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), euler = new THREE.Euler();
+  const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), euler = new THREE.Euler(), box = new THREE.Box3();
 
   // A plain standard material: nothing but its color, how rough it is, and how much like metal
   const plain = (mat) => mat.userData.plain;
@@ -24,7 +25,9 @@ export function partsBin(root, env) {
   function put(geo, mat, pos = [0, 0, 0], rot = null, scale = null, matrix = null) {
     const m = matrix ?? new THREE.Matrix4().compose(at.set(...pos), rot ? turn.setFromEuler(euler.set(...rot)) : turn.identity(), scale ? size.set(...scale) : size.set(1, 1, 1));
     if (!geo.boundingSphere) geo.computeBoundingSphere();
-    const z = at.copy(geo.boundingSphere.center).applyMatrix4(m).z, look = plain(mat) ? finish(mat) : mat, key = `${look.uuid}|${geo.boundingSphere.radius > REACH ? 'long' : Math.floor((z + 28) / REACH)}`;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const { min, max } = box.copy(geo.boundingBox).applyMatrix4(m), deck = deckOf(min.y, max.y);
+    const z = at.copy(geo.boundingSphere.center).applyMatrix4(m).z, look = plain(mat) ? finish(mat) : mat, key = `${look.uuid}|${deck}|${geo.boundingSphere.radius > REACH ? 'long' : Math.floor((z + 28) / REACH)}`;
     let bin = bins.get(key);
     if (!bin) bins.set(key, (bin = { mat: look, list: [] }));
     bin.list.push({ geo, m, color: plain(mat) ? mat.color : null });

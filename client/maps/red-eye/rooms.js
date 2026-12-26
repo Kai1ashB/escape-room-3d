@@ -205,7 +205,7 @@ export function buildRooms(kit) {
     for (let i = 0; i < 5; i++) { on(tube, M('#dfe9f2', { roughness: 0.15 }), [-0.35 - i * 0.12, 1.15, 0.35], [0, 0, 0], [0.034, 0.12, 0.034]); on(tube, M('#dfe9f2', { roughness: 0.15 }), [-0.4 - i * 0.12, 1.402, 0.075], [0, 0, 0], [0.034, 0.12, 0.034]); } }
   for (const [x, z] of [[-0.55, -18.8], [0.55, -18.8], [-0.55, -16.6], [0.55, -16.6], [1.55, -14.2], [1.55, -11.6], [-1.7, -14.6], [-1.2, -10.6]]) downlight('lounge', x, U.ceil, z, { k: 1.25, r: 3.0, color: '#ffcf9a' });
   // the edge of the stair's opening, between the two decks, and the bar the sign hangs from
-  { const y0 = MAIN.ceil - 0.012, y1 = F, far = -9.98; for (const s of [-1, 1]) put(quad(...[[s * 0.95, y0, -15.6], [s * 0.95, y0, far], [s * 0.95, y1, far], [s * 0.95, y1, -15.6]].map((q, i, l) => (s < 0 ? l[[1, 0, 3, 2][i]] : q)), 14, 2), PLASTIC); put(quad([0.95, y0, far], [-0.95, y0, far], [-0.95, y1, far], [0.95, y1, far], 5, 2), PLASTIC); block([-0.95, MAIN.ceil - 0.05, -11.53], [0.95, MAIN.ceil + 0.005, -11.47], ALU, 0.01); for (const s of [-1, 1]) put(box1, STEEL, [s * 0.36, 2.375, -11.5], null, [0.012, 0.08, 0.012]); }
+  { const y0 = MAIN.ceil - 0.012, y1 = F, far = -10.002; for (const s of [-1, 1]) put(quad(...[[s * 0.95, y0, -15.6], [s * 0.95, y0, far], [s * 0.95, y1, far], [s * 0.95, y1, -15.6]].map((q, i, l) => (s < 0 ? l[[1, 0, 3, 2][i]] : q)), 14, 2), PLASTIC); put(quad([0.95, y0, far], [-0.95, y0, far], [-0.95, y1 + 0.004, far], [0.95, y1 + 0.004, far], 5, 2), PLASTIC); block([-0.95, MAIN.ceil - 0.05, -11.53], [0.95, MAIN.ceil + 0.005, -11.47], ALU, 0.01); for (const s of [-1, 1]) put(box1, STEEL, [s * 0.36, 2.375, -11.5], null, [0.012, 0.08, 0.012]); }
   // the stair's rail upstairs
   for (const s of [-1, 1]) { const x = s * 0.977; block([x - 0.027, F, -15.604], [x + 0.027, F + 0.98, U.z1], PLASTIC, 0.012, 0.3); put(roundBox(0.1, 0.05, 5.6, 0.022, 0.4), WOOD, [x, F + 1.005, -12.8]); put(roundBox(0.075, 0.02, 5.6, 0.006, 0.4), BRASS, [x, F + 0.972, -12.8]); glowLine('lounge', [s * 1.012, F + 0.93, -15.5], [s * 1.012, F + 0.93, -10.1], PATH, '#ff9a55', 0.4, 0.9, 0.01); }
 
@@ -243,7 +243,8 @@ export function buildRooms(kit) {
   for (const [z0, z1] of [[-25.6, -24.2], [-24.0, -22.2]]) { for (const z of [z0, z1]) block([1.545, D, z - 0.025], [1.6, D + 1.84, z + 0.025], ALU, 0.01); block([1.55, D + 1.78, z0], [L.x1, D + 1.84, z1], ALU, 0.012); for (let y = 0.3; y < 1.75; y += 0.32) put(roundBox(0.02, 0.014, z1 - z0 - 0.06, 0.005), ALU, [1.572, D + y + 0.013, (z0 + z1) / 2]); }
   [['#3a6ad6', 1.18], ['#e8e8e8', 1.25], ['#5a636e', 1.32], ['#e08a3a', 1.39], ['#58a868', 1.46], ['#d04a3a', 1.53]].forEach(([col, x], i) => { const pts = []; for (let k = 0; k <= 12; k++) pts.push(new THREE.Vector3(x + Math.sin(k * 1.3 + i) * 0.012, L.ceil - 0.05 - (i % 2) * 0.022 - (k % 2) * 0.012, -27.95 + k * 0.49)); put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.021, 7), M(col, { roughness: 0.6 })); });
   for (let z = -27.6; z < -22.2; z += 0.98) block([1.13, L.ceil - 0.1, z], [1.58, L.ceil - 0.088, z + 0.04], ALU, 0.004);
-  // round each hatch's ladder: a light in the opening
+  // round each hatch's ladder: the opening's sides, through the floor, and a light in it
+  for (const [[x, , z], r] of [[HATCH_FWD, 0.48], [HATCH_AFT, 0.38]]) for (let k = 0; k < 4; k++) facing(x, 0, z, k * H)(new THREE.PlaneGeometry(r * 2, -L.ceil, 3, 1), ALU, [0, L.ceil / 2, -r]);
   lamps.push(lamp('bay', [HATCH_FWD[0], L.ceil - 0.15, HATCH_FWD[2] + 0.2], '#ffdcae', 0.5, 1.4), lamp('afthold', [HATCH_AFT[0], L.ceil - 0.15, HATCH_AFT[2] + 0.2], '#ffdcae', 0.5, 1.4));
   // containers: an aluminum box with its edges, a sloped foot on the outside, straps
   const SHELL = M('#c3cad2', { roughness: 0.45, metalness: 0.35 }), EDGE = M('#8f99a6', { roughness: 0.5, metalness: 0.2 });
@@ -264,7 +265,7 @@ function cockpit({ put, M, tex, lamps, facing, bar, block, quad, rod, glowMat, P
   // the walls beside the seats, lined
   for (const s of [-1, 1]) {
     const curve = [[2.4, F], [2.4, F + 1.44], [2.37, F + 1.6], [2.28, F + 1.75], [2.12, F + 1.87], [1.9, F + 1.95], [1.66, F + 1.985], [1.5, F + 2.0]].map(([x, y]) => [s * x, y]);
-    put(pulled(curve, -26.35, -24.65, { room: [0, F + 1], from: 0, tile: 1.0, vy: [F, F + 1], step: 0.34 }), QUILT);
+    put(pulled(curve, -26.95, -24.65, { room: [0, F + 1], from: 0, tile: 1.0, vy: [F, F + 1], step: 0.34 }), QUILT);
   }
   // ----- The windscreen: four panes in heavy posts, leaning in at the top -----
   const foot = [[-2.4, -26.3], [-1.55, -27.42], [0, -27.62], [1.55, -27.42], [2.4, -26.3]], lean = (p, y) => { const t = (y - F - 1.0) / 0.85; return [p[0] * (1 - 0.07 * t), y, p[1] + 0.2 * t]; };

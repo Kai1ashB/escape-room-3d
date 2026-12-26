@@ -251,6 +251,7 @@ export function createMap(ctx) {
   let rmiAt = 0;
   function update(dt, s) {
     t += dt;
+    m.decks.attach();
     const cam = ctx.camera.position;
     for (const z of m.zz) { z.getWorldPosition(v3); z.rotation.y = Math.atan2(cam.x - v3.x, cam.z - v3.z); z.position.y = (z.userData.home ??= z.position.y) + Math.sin(t * 1.3) * 0.03; }
     const p = s?.puzzle;
@@ -960,6 +961,7 @@ export function createMap(ctx) {
     },
     dispose() {
       stopLoops();
+      m.decks.dispose();
       root.traverse((o) => { o.geometry?.dispose(); });
     },
   };
