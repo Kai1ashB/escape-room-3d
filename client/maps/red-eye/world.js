@@ -18,15 +18,15 @@ import { cutBox, roundBox } from './shapes.js';
 import { buildRooms } from './rooms.js';
 import { buildCabin, buildSeats, buildPassengers, drawReflections } from './cabin.js';
 import {
-  MAIN, UPPER, LOWER, WING_BOX, STAIR, NET, SEATS, BUSY, ECON_X, BIZ_X, rowZ, MAGS, MANIFEST, HATCH_FWD, HATCH_AFT, WINNIE, THEO, PICKLE,
+  MAIN, UPPER, LOWER, WING_BOX, STAIR, NET, SEATS, BUSY, rowZ, MAGS, MANIFEST, HATCH_FWD, HATCH_AFT, WINNIE, THEO, PICKLE,
   BREAKER_WALL, TOOLKIT, NOSE_HANDLE, NOSE_VIEWER, GEAR_HANDLES, GEAR_VIEWERS, COCKPIT, FLIGHT_BAG, JACKET, BUNKS, INTERPHONES,
   CONTAINERS, containerAt, WINNIE_BAG, REGISTRATION, MANIFEST_LINES,
 } from './data.js';
 import {
-  drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawPane, drawBreakerWall, drawBreakerChart, drawEicas, drawRmi, drawMcp,
-  drawFuelPanel, drawWindscreen, drawContainerDoor, drawTag, drawTartan, NAVY, TANGERINE, CREAM, SKYBLUE, INK, AMBER,
+  drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawBreakerWall, drawBreakerChart, drawEicas, drawRmi, drawMcp,
+  drawFuelPanel, drawContainerDoor, drawTag, drawTartan, NAVY, TANGERINE, CREAM, INK, AMBER,
 } from './textures.js';
-import { drawChartFace, drawKeyCard, drawExit, drawHoldFloor, drawHoldWall, drawLav, drawPlanks, furnish } from './decor.js';
+import { drawChartFace, drawKeyCard, drawHoldFloor, drawHoldWall, drawPlanks, furnish } from './decor.js';
 
 const ROWS = [1, 2, ...Array.from({ length: 31 }, (_, i) => i + 10)];
 
@@ -63,16 +63,12 @@ export function buildWorld() {
   const WALL = M('#ffffff', { map: panelTex, roughness: 0.6 });
   const CEIL = M('#e8e2d4', { roughness: 0.7 });
   const SEAT = M('#ffffff', { map: fabricTex, roughness: 0.9 });
-  const HEADREST = M('#efe6d6', { roughness: 0.8 });
-  const GRAYM = M('#8a929c', { roughness: 0.5, metalness: 0.3 });
+
   const DARK = M('#2a2f37', { roughness: 0.6 });
   const METAL = M('#aab1ba', { roughness: 0.62, metalness: 0.2 });
-  const BIN = M('#ece6d8', { roughness: 0.55 });
   const HOLDWALL = M('#ffffff', { map: repeatTex(768, 768, drawHoldWall), roughness: 0.8 });
   const HOLDFLOOR = M('#ffffff', { map: repeatTex(512, 512, drawHoldFloor), roughness: 0.85 });
-  const COCKPITM = M('#3a414d', { roughness: 0.6 });
   const TANGM = M(TANGERINE, { roughness: 0.6 });
-  const NAVYM = M(NAVY, { roughness: 0.7 });
   const PANE = skyMaterial();
   const lamps = [], bin = partsBin(root, reflections), { put } = bin;
 

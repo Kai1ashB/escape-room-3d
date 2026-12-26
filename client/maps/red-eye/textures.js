@@ -62,16 +62,6 @@ export function drawText(c, w, h, { title = '', lines = [], bg = '#fbf8f1', fg =
   c.fillStyle = fg; c.font = mono ? MONO(h * size) : F(h * size, 500); c.textBaseline = 'top';
   lines.forEach((l, i) => c.fillText(l, w * 0.05, h * 0.16 + i * h * size * 1.3, w * 0.9));
 }
-// A cabin window from inside: the night outside, rain streaks, a lightning flash
-export function drawPane(c, w, h, { flash = 0 } = {}) {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, flash ? '#cfd8ff' : '#0b1424'); g.addColorStop(1, flash ? '#8090c0' : '#16243c');
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-  c.strokeStyle = flash ? 'rgba(255,255,255,0.6)' : 'rgba(160,190,230,0.25)'; c.lineWidth = 2;
-  const r = rng(3);
-  for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - w * 0.15, y + h * 0.06); c.stroke(); }
-}
-
 // ---------- The avionics bay: the breaker wall ----------
 // `pushed`: codes of popped breakers pushed back in. Popped ones show a white collar.
 export function drawBreakerWall(c, w, h, { pushed = [] } = {}) {
@@ -194,15 +184,6 @@ export function drawFuelPanel(c, w, h, { fuel = {}, xfeed = false } = {}) {
   row(['x1', 'x2', 'x3', 'x4'], h * 0.7, (k) => `XFEED ${k[1]}`);
   if (!xfeed) { c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, h * 0.56, w, h * 0.3); }
 }
-export function drawWindscreen(c, w, h, { flash = 0, t = 0 } = {}) {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, flash ? '#d8deff' : '#0a1220'); g.addColorStop(1, flash ? '#7f8fc0' : '#1a2840');
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-  const r = rng(Math.floor(t * 8) + 1);
-  c.strokeStyle = flash ? 'rgba(255,255,255,0.7)' : 'rgba(170,200,240,0.35)'; c.lineWidth = 2;
-  for (let i = 0; i < 60; i++) { const x = r() * w, y = r() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * 0.02, y + h * 0.05); c.stroke(); }
-}
-
 // ---------- Winnie's chart ----------
 // lines: { FAR: 217, ... } bearings drawn through their beacons; mark: our square; plot: [[x, y], [x, y]]
 export function drawChart(c, w, h, { lines = {}, mark = null, plot = [], hover = null } = {}) {
@@ -284,84 +265,83 @@ export function drawMorseCard(c, w, h) {
 // ---------- The window view: the wing in the storm ----------
 // side: -1 left, 1 right; over: 0..1 how far along the wing this window sits (null: no wing);
 // flash 0..1; leak: mist on the right wing between engines 3 and 4
+// A soft puff of cloud, drawn once and stamped from then on
+let puffs = null;
+function puff(c, x, y, r, a, bright) {
+  if (!puffs) puffs = ['32,44,70', '196,206,240'].map((rgb) => { const o = document.createElement('canvas'); o.width = o.height = 128; const p = o.getContext('2d'), g = p.createRadialGradient(64, 64, 4, 64, 64, 64); for (const [at, k] of [[0, 1], [0.35, 0.72], [0.7, 0.2], [1, 0]]) g.addColorStop(at, `rgba(${rgb},${k})`); p.fillStyle = g; p.fillRect(0, 0, 128, 128); return o; });
+  c.globalAlpha = Math.min(1, a); c.drawImage(puffs[bright ? 1 : 0], x - r, y - r * 0.5, r * 2, r); c.globalAlpha = 1;
+}
 export function drawWindowView(c, w, h, { side = 1, over = null, flash = 0, leak = true, t = 0, landing = 0 } = {}) {
+  const f = Math.max(0, Math.min(1, flash)), mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), rgb = (v, a = 1) => `rgba(${v.join(',')},${a})`;
+  // ----- the storm -----
   const sky = c.createLinearGradient(0, 0, 0, h);
-  const f = flash;
-  sky.addColorStop(0, f ? `rgb(${120 + 120 * f},${130 + 110 * f},${170 + 80 * f})` : '#070d18');
-  sky.addColorStop(0.6, f ? `rgb(${70 + 120 * f},${80 + 100 * f},${120 + 90 * f})` : '#0f1a2c');
-  sky.addColorStop(1, f ? '#3a4460' : '#050910');
+  sky.addColorStop(0, rgb(mix([7, 12, 26], [150, 162, 214], f))); sky.addColorStop(0.55, rgb(mix([18, 30, 54], [198, 206, 240], f))); sky.addColorStop(1, rgb(mix([6, 10, 20], [70, 80, 116], f)));
   c.fillStyle = sky; c.fillRect(0, 0, w, h);
-  // cloud masses
-  const r = rng(77);
-  for (let i = 0; i < 18; i++) {
-    const x = ((r() * 1.4 - 0.2) * w + t * 60 * (1 + r()) * -side) % (w * 1.4), y = h * (0.45 + r() * 0.5);
-    c.fillStyle = f ? `rgba(210,215,240,${0.25 + 0.3 * f})` : 'rgba(40,52,74,0.5)';
-    c.beginPath(); c.ellipse((x + w * 1.4) % (w * 1.4) - w * 0.2, y, w * (0.12 + r() * 0.15), h * (0.05 + r() * 0.06), 0, 0, Math.PI * 2); c.fill();
+  const r = rng(77), wide = w * 1.7;
+  for (let i = 0; i < 44; i++) {
+    const far = i < 24, x = r() * wide + t * side * (far ? 26 : 120) * (0.7 + r() * 0.6), y = h * (far ? 0.3 + r() * 0.4 : 0.55 + r() * 0.6), size = w * (far ? 0.16 + r() * 0.2 : 0.26 + r() * 0.3), at = ((x % wide) + wide) % wide - w * 0.35;
+    puff(c, at, y, size, far ? 0.75 : 0.6, false); if (f > 0) puff(c, at - size * 0.1, y - size * 0.1, size * 0.8, f * 0.6, true);
   }
-  // a bolt in the distance
-  if (f > 0.5) {
-    const rb = rng(Math.floor(t * 3));
-    c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3; c.beginPath();
-    let x = w * (0.2 + rb() * 0.6), y = 0; c.moveTo(x, y);
-    while (y < h * 0.55) { x += (rb() - 0.5) * w * 0.08; y += h * 0.06; c.lineTo(x, y); }
-    c.stroke();
+  if (f > 0.5) { // a bolt in the distance, with its glow
+    const rb = rng(Math.floor(t * 3)), pts = []; let x = w * (0.2 + rb() * 0.6), y = 0; pts.push([x, y]);
+    while (y < h * 0.44) { x += (rb() - 0.5) * w * 0.07; y += h * 0.045; pts.push([x, y]); }
+    const line = (lw, style, q) => { c.strokeStyle = style; c.lineWidth = lw; c.beginPath(); q.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); };
+    c.lineJoin = c.lineCap = 'round'; line(14, 'rgba(210,220,255,0.25)', pts); line(3.5, '#ffffff', pts); const [bx, by] = pts[4]; line(1.8, 'rgba(255,255,255,0.8)', [[bx, by], [bx + w * 0.04, by + h * 0.06], [bx + w * 0.05, by + h * 0.13]]);
   }
-  if (landing > 0) {
-    // runway approach: lights rushing past below
-    c.fillStyle = `rgba(255,220,150,${Math.min(1, landing)})`;
-    for (let i = 0; i < 12; i++) { const x = ((i / 12 + t * 1.3) % 1) * w; c.beginPath(); c.arc(side > 0 ? w - x : x, h * 0.86, 3 + landing * 3, 0, Math.PI * 2); c.fill(); }
+  if (landing > 0) for (let i = 0; i < 16; i++) { // the runway's lights rushing past below
+    const x = ((i / 16 + t * 1.3) % 1) * w, at = side > 0 ? x : w - x, y = h * 0.88, s = 5 + landing * 9, g = c.createRadialGradient(at, y, 0, at, y, s * 2.4); g.addColorStop(0, `rgba(255,240,200,${Math.min(1, landing)})`); g.addColorStop(0.3, `rgba(255,214,140,${0.6 * Math.min(1, landing)})`); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(at - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
   }
-  if (over == null) return frame(c, w, h);
-  // the wing: from the body (near edge) out to the tip, swept back
-  const near = side > 0 ? 0 : w, dir = side > 0 ? 1 : -1;
-  const wing = (x) => near + dir * x * w;
-  const lit = (base, k = 1) => {
-    const b = parseInt(base.slice(1), 16), R = b >> 16, G = (b >> 8) & 255, B = b & 255;
-    const m = 0.35 + 0.65 * f * k;
-    return `rgb(${Math.round(R * m)},${Math.round(G * m)},${Math.round(B * m)})`;
-  };
-  const shift = (over - 0.5) * w * 0.6; // where along the wing this window looks
-  c.save(); c.translate(-dir * shift, 0);
-  c.fillStyle = lit('#b9c2cc');
-  c.beginPath();
-  c.moveTo(wing(-0.3), h * 0.62); c.lineTo(wing(1.3), h * 0.5); c.lineTo(wing(1.3), h * 0.54); c.lineTo(wing(-0.3), h * 0.82); c.closePath(); c.fill();
-  c.fillStyle = lit('#8b96a3'); c.beginPath(); c.moveTo(wing(-0.3), h * 0.8); c.lineTo(wing(1.3), h * 0.535); c.lineTo(wing(1.3), h * 0.545); c.lineTo(wing(-0.3), h * 0.84); c.fill();
-  // engines (inboard at 0.3, outboard at 0.75), numbered
-  const eng = side > 0 ? ['3', '4'] : ['2', '1'];
-  [0.3, 0.75].forEach((p, i) => {
-    const x = wing(p), y = h * (0.66 - p * 0.13);
-    c.fillStyle = lit('#d6dbe1'); c.beginPath(); c.ellipse(x, y + h * 0.07, w * 0.07, h * 0.06, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = lit('#2a3038'); c.beginPath(); c.ellipse(x - dir * w * 0.03, y + h * 0.07, w * 0.03, h * 0.045, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = lit(TANGERINE.replace('#', '#'), 1); c.font = F(h * 0.05); c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(eng[i], x + dir * w * 0.035, y + h * 0.07);
-  });
-  // the navigation light at the tip (red left, green right), blinking strobe
-  const tip = wing(1.15), tipY = h * 0.515;
-  c.fillStyle = side > 0 ? '#3dff7a' : '#ff4040'; c.beginPath(); c.arc(tip, tipY, 4, 0, Math.PI * 2); c.fill();
-  if (Math.floor(t * 1.2) % 2 === 0 && (t % 0.83) < 0.08) { c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(tip, tipY, 10, 0, Math.PI * 2); c.fill(); }
-  // wingtip vapor (normal): a pale curl off the tip
-  c.strokeStyle = `rgba(220,230,255,${0.12 + 0.4 * f})`; c.lineWidth = 6;
-  c.beginPath(); c.moveTo(tip, tipY); c.bezierCurveTo(tip - dir * w * 0.05, tipY + h * 0.08, tip - dir * w * 0.2, tipY + h * 0.1, tip - dir * w * 0.4, tipY + h * 0.06); c.stroke();
-  // the leak: a glittering fan of mist off the trailing edge between engines 3 and 4, only in a flash
-  if (leak && side > 0 && f > 0.25) {
-    const x0 = wing(0.42), x1 = wing(0.66);
-    const rr = rng(Math.floor(t * 20));
-    for (let i = 0; i < 160; i++) {
-      const k = rr(), x = x0 + (x1 - x0) * k, y0 = h * (0.79 - (0.42 + k * 0.24) * 0.3 * 0.9);
-      const d = rr();
-      c.fillStyle = `rgba(235,245,255,${(0.6 * f) * (1 - d)})`;
-      c.fillRect(x - dir * d * w * 0.25, y0 + d * h * 0.18 + rr() * 6, 2, 2);
-    }
-  }
-  c.restore();
+  if (over != null) drawWing(c, w, h, { side, over, f, leak, t, rgb, mix });
+  // ----- rain streaming back over the glass, beads that cling to it -----
+  const rr = rng(9); c.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const len = w * (0.03 + rr() * 0.09), speed = 260 + rr() * 420, x = ((rr() * w * 1.3 + t * speed) % (w * 1.3)) - w * 0.15, y = rr() * h, at = side > 0 ? x : w - x; c.strokeStyle = `rgba(190,210,245,${0.07 + rr() * 0.12 + f * 0.2})`; c.lineWidth = 1 + rr() * 1.6; c.beginPath(); c.moveTo(at, y); c.lineTo(at + side * len, y + len * 0.06); c.stroke(); }
+  for (let i = 0; i < 70; i++) { const x = rr() * w, y = rr() * h, s = 1.2 + rr() * 2.6; c.fillStyle = `rgba(150,175,220,${0.16 + f * 0.25})`; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); c.fillStyle = `rgba(235,242,255,${0.3 + f * 0.4})`; c.beginPath(); c.arc(x - s * 0.3, y - s * 0.35, s * 0.35, 0, 7); c.fill(); }
   frame(c, w, h);
 }
+// The wing as it really lies: its corners in meters (out from the cabin, back along it), seen from your window
+function drawWing(c, w, h, { side, over, f, leak, t, rgb, mix }) {
+  const eyeZ = -3.4 + over * 3.4, yaw = Math.atan2(5 - eyeZ, 11), cs = Math.cos(yaw), sn = Math.sin(yaw), F_ = w * 0.68, shake = Math.sin(t * 7) * 0.012;
+  const at = (o, z, up = 0) => { const dz = z - eyeZ, depth = Math.max(0.35, (o + 0.4) * cs + dz * sn), x = dz * cs - (o + 0.4) * sn, y = 3.1 - o * 0.105 - o * o * shake * 0.02 - up; return [w / 2 + side * x / depth * F_, h * 0.36 + y / depth * F_, depth]; };
+  const front = (o) => -4.6 + o * 0.62, back = (o) => 4.8 + o * 0.34, TIP = 24.8;
+  const shape = (pts, fill) => { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+  const strip = (za, zb, up0 = 0, up1 = 0) => { const a = [], b = []; for (let o = -0.1; o <= TIP; o += TIP / 14) { a.push(at(o, za(o), up0)); b.unshift(at(o, zb(o), up1)); } return [...a, ...b]; };
+  const lit = (v, k = 1) => rgb(mix(v.map((q) => q * 0.3), v, f * k));
+  // the engines hang ahead of it and below, their numbers on the side you see: 1 to 4, left to right across the airplane
+  const names = side > 0 ? ['3', '4'] : ['2', '1'];
+  [[17.4, 1], [9.2, 0]].forEach(([o, i]) => {
+    const R = 1.32, y = -0.7, zf = front(o) - 4.1, zb = front(o) + 1.6, a = at(o, zf, y), b = at(o, zb, y), ra = R / a[2] * F_, rb = R * 0.78 / b[2] * F_;
+    const hull = c.createLinearGradient(0, a[1] - ra, 0, a[1] + ra); hull.addColorStop(0, lit([232, 238, 246])); hull.addColorStop(0.45, lit([176, 186, 202])); hull.addColorStop(1, lit([70, 80, 100]));
+    shape([at(o, front(o) - 0.9, -0.1), at(o, front(o) + 1.8, 0), at(o, front(o) + 1.8, y), at(o, front(o) - 2.4, y + R * 0.8)], lit([150, 160, 176]));
+    c.fillStyle = hull; c.beginPath(); c.moveTo(a[0], a[1] - ra); c.bezierCurveTo(a[0] + (b[0] - a[0]) * 0.4, a[1] - ra * 1.12, b[0], b[1] - rb, b[0], b[1] - rb); c.lineTo(b[0], b[1] + rb); c.bezierCurveTo(b[0], b[1] + rb, a[0] + (b[0] - a[0]) * 0.4, a[1] + ra * 1.12, a[0], a[1] + ra); c.closePath(); c.fill();
+    // the bright lip and the dark mouth
+    c.fillStyle = lit([240, 244, 250]); c.beginPath(); c.ellipse(a[0], a[1], ra * 0.36, ra * 1.0, 0, 0, 7); c.fill(); c.fillStyle = lit([24, 28, 38]); c.beginPath(); c.ellipse(a[0] - side * ra * 0.05, a[1], ra * 0.25, ra * 0.84, 0, 0, 7); c.fill();
+    const mid = at(o, front(o) - 2.65, y + 0.3); c.fillStyle = rgb(mix([190, 92, 36], [255, 122, 47], f)); c.font = F(ra * 1.05); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(names[i], mid[0], mid[1] + ra * 0.06);
+  });
+  // the top of the wing: lighter along the front edge, panel lines, flaps and spoilers at the back, the painted walkway
+  const p0 = at(6, front(6)), p1 = at(6, back(6)), skin = c.createLinearGradient(p0[0], p0[1], p1[0], p1[1]); skin.addColorStop(0, lit([244, 247, 252])); skin.addColorStop(0.16, lit([196, 204, 218])); skin.addColorStop(1, lit([128, 138, 158]));
+  shape(strip((o) => front(o), (o) => back(o)), skin); shape(strip(front, (o) => front(o) + 0.5 - o * 0.008), lit([250, 252, 255]));
+  const seam = (za, zb, o0, o1, lw = 1.4, color = [60, 68, 84]) => { const a = at(o0, za(o0)), b = at(o1, zb(o1)); c.strokeStyle = rgb(mix(color.map((q) => q * 0.35), color, f), 0.75); c.lineWidth = lw; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+  const part = (k) => (o) => front(o) + (back(o) - front(o)) * k; seam(part(0.18), part(0.18), 0, TIP); seam(part(0.76), part(0.76), 0, TIP, 2); seam(part(0.62), part(0.62), 1, 15); for (let o = 2; o < TIP; o += 2.6) seam(part(0.18), part(0.76), o, o, 1); for (const o of [4.5, 9.2, 14, 19]) seam(part(0.76), part(1), o, o, 2);
+  seam(part(0.3), part(0.3), 0.6, 7, 2.5, [255, 150, 60]); seam(part(0.56), part(0.56), 0.6, 7, 2.5, [255, 150, 60]);
+  // the tip: turned up, tangerine, its lamp (red on the left, green on the right) and the strobe
+  shape([at(TIP - 0.3, front(TIP), 0), at(TIP, back(TIP), 0), at(TIP + 0.5, back(TIP) + 0.9, 1.9), at(TIP + 0.45, front(TIP) + 1.5, 1.9)], rgb(mix([110, 50, 20], [255, 122, 47], f)));
+  const tip = at(TIP + 0.5, front(TIP) + 1.6, 1.0), shine = (x, y, s, color, a) => { const g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.18, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2); };
+  shine(tip[0], tip[1], 20, side > 0 ? '61,255,122' : '255,64,64', 0.95); if ((t % 1.3) < 0.09) shine(tip[0], tip[1], 60, '235,242,255', 1);
+  // a pale curl of damp air off the tip: every wing does that
+  const curl = at(TIP, back(TIP) + 6, 1.2), curl2 = at(TIP - 1, back(TIP) + 16, 0.4); c.strokeStyle = `rgba(220,230,255,${0.08 + 0.3 * f})`; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(tip[0], tip[1]); c.quadraticCurveTo(curl[0], curl[1], curl2[0], curl2[1]); c.stroke();
+  // the leak: a glittering fan of mist off the back edge between engines 3 and 4, only in a flash
+  if (leak && side > 0 && f > 0.25) {
+    const rr = rng(Math.floor(t * 20)); c.lineCap = 'round';
+    for (let i = 0; i < 300; i++) { const o = 11.6 + rr() * 2.8, d = rr(), z = back(o) + d * d * 11, a = at(o + (rr() - 0.5) * d * 2.2, z, -d * 0.5 + (rr() - 0.5) * d * 1.3), b = at(o, z + 0.35, -d * 0.5); c.strokeStyle = `rgba(244,249,255,${0.75 * f * (1 - d * 0.85)})`; c.lineWidth = 1.2 + rr() * 2.2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[0] + (b[0] - a[0]) * 0.25 + side * 3, a[1] + 1); c.stroke(); }
+    const s = at(13, back(13) + 1.2, -0.1), g = c.createRadialGradient(s[0], s[1], 2, s[0], s[1], 90); g.addColorStop(0, `rgba(255,255,255,${0.75 * f})`); g.addColorStop(1, 'rgba(230,240,255,0)'); c.fillStyle = g; c.fillRect(s[0] - 90, s[1] - 90, 180, 180);
+  }
+}
 function frame(c, w, h) {
-  // the rounded window frame
+  // the rounded window: a soft shadow round the inside of the glass
   c.save();
-  c.globalCompositeOperation = 'destination-in';
-  c.beginPath(); c.roundRect(w * 0.06, h * 0.04, w * 0.88, h * 0.92, Math.min(w, h) * 0.22); c.fill();
-  c.restore();
+  const round = () => { c.beginPath(); c.roundRect(w * 0.04, h * 0.03, w * 0.92, h * 0.94, Math.min(w, h) * 0.24); };
+  round(); c.clip(); c.shadowColor = 'rgba(2,5,14,0.9)'; c.shadowBlur = 34; c.strokeStyle = 'rgba(8,14,30,0.95)'; c.lineWidth = 10; round(); c.stroke(); c.shadowBlur = 0;
+  c.restore(); c.save(); c.globalCompositeOperation = 'destination-in'; round(); c.fill(); c.restore();
 }
 
 // ---------- The holds ----------

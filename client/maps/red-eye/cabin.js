@@ -103,7 +103,7 @@ export const DOORS = [-23.9, -12.0, 22.6]; // the exits, both sides
 const FRAME = frame([[0.19, 0.262, 0.105, 0], [0.183, 0.255, 0.1, 0.024], [0.16, 0.232, 0.085, 0.03], [0.137, 0.205, 0.072, 0.008]]), GLASS = paneOf(0.137, 0.205, 0.072);
 
 export function buildCabin(kit) {
-  const { put, M, tex, repeatTex, glowMat, lamps } = kit;
+  const { put, M, tex, repeatTex, lamps } = kit;
   const PLASTIC = M('#e2dccf', { roughness: 0.5 }), DARK = M('#23272f', { roughness: 0.5 }), SKY = skyMaterial();
   const SIDE = M('#ffffff', { map: repeatTex(1024, 1024, drawSidewall), roughness: 0.55 }), BINS = M('#ffffff', { map: repeatTex(1024, 512, drawBins), roughness: 0.42 });
   kit.SIDE = SIDE;
@@ -191,7 +191,7 @@ export function buildCabin(kit) {
 // ---------- The seats ----------
 const LEAN = 0.12;
 export function buildSeats(kit) {
-  const { put, M, repeatTex, glowMat, lamps } = kit;
+  const { put, M, glowMat } = kit;
   const CLOTH = kit.SEAT, LEATHER = M('#e6ddcb', { roughness: 0.6 }), SHELL = M('#46536e', { roughness: 0.45 }), PIPING = M(TANGERINE, { roughness: 0.55 }), LEG = M('#8d95a1', { roughness: 0.4, metalness: 0.45 });
   const GLOSS = M('#07090d', { roughness: 0.12 }), TRAY = M('#77839a', { roughness: 0.5 }), NET = M('#27375c', { roughness: 0.9 }), ARM = M('#c9c3b5', { roughness: 0.5 }), BELT = M('#3f4f70', { roughness: 0.8 }), BUCKLE = M('#c4cad2', { roughness: 0.25, metalness: 0.7 });
   const PAPERS = ['#f4f0e6', '#ffb27a', '#bfe0ff'].map((c) => M(c, { roughness: 0.7 })), LED = glowMat('#ff8a3a', 1.6);
@@ -199,7 +199,7 @@ export function buildSeats(kit) {
   const bar = (x, y, z, w, h, d, mat, rot) => put(box1, mat, [x, y, z], rot, [w, h, d]);
 
   function coach(x, z, row, letter) {
-    const w = 0.5, back = (dy, dz) => [x, 0.86 + dy * Math.cos(LEAN) - dz * Math.sin(LEAN), z + 0.26 + dy * Math.sin(LEAN) + dz * Math.cos(LEAN)], tilt = [LEAN, 0, 0], busy = BUSY.includes(`${row}${letter}`), n = row * 7 + letter.charCodeAt(0);
+    const back = (dy, dz) => [x, 0.86 + dy * Math.cos(LEAN) - dz * Math.sin(LEAN), z + 0.26 + dy * Math.sin(LEAN) + dz * Math.cos(LEAN)], tilt = [LEAN, 0, 0], busy = BUSY.includes(`${row}${letter}`), n = row * 7 + letter.charCodeAt(0);
     put(roundBox(0.485, 0.15, 0.5, 0.05), CLOTH, [x, 0.43, z - 0.005], [0.05, 0, 0]);
     put(roundBox(0.48, 0.82, 0.105, 0.045), CLOTH, back(0, 0), tilt);
     put(roundBox(0.465, 0.76, 0.05, 0.022), SHELL, back(-0.02, 0.05), tilt);
@@ -217,7 +217,7 @@ export function buildSeats(kit) {
   }
   // Business: a pod with a curved shell, a side table with a lamp, a wide seat
   const shell = (() => { const o = new THREE.Shape(), a = 0.362, t = 0.045, f = -0.36, b = 0.43, r = 0.16; o.moveTo(-a, f); o.lineTo(-a, b - r); o.quadraticCurveTo(-a, b, -a + r, b); o.lineTo(a - r, b); o.quadraticCurveTo(a, b, a, b - r); o.lineTo(a, f); o.lineTo(a - t, f); o.lineTo(a - t, b - r); o.quadraticCurveTo(a - t, b - t, a - r, b - t); o.lineTo(-a + r, b - t); o.quadraticCurveTo(-a + t, b - t, -a + t, b - r); o.lineTo(-a + t, f); o.closePath();
-    const g = new THREE.ExtrudeGeometry(o, { depth: 1, steps: 3, bevelEnabled: false, curveSegments: 5 }); g.rotateX(H); g.translate(0, 1, 0); const n = g.toNonIndexed(); const idx = Array.from({ length: n.attributes.position.count }, (_, i) => i); n.setIndex(idx); return n; })();
+    const g = new THREE.ExtrudeGeometry(o, { depth: 1, steps: 3, bevelEnabled: false, curveSegments: 5 }); g.rotateX(H); g.translate(0, 1, 0); const n = g.index ? g.toNonIndexed() : g; const idx = Array.from({ length: n.attributes.position.count }, (_, i) => i); n.setIndex(idx); return n; })();
   function pod(x, z, row, letter) {
     const CREAMY = M('#ddd5c4', { roughness: 0.4 }), n = row * 7 + letter.charCodeAt(0);
     put(shell, CREAMY, [x, 0.0, z], [0, 0, 0], [1, 0.92, 1]);

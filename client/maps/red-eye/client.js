@@ -15,7 +15,7 @@ import {
   ITEMS, SEATS, BREAKER_ROWS, BREAKER_COLS, POPPED, NEEDED, FAULTS, BREAKER_NAMES, VALVES, containerAt, WINNIE_BAG,
   BEACONS, tuned, MORSE, bearing, PLANE, FIX, ADF_MIN, ADF_MAX, APPROACH, FLAP_STOPS, AUTOBRAKE_STOPS, HATCH_FWD_DOWN, HATCH_FWD_UP,
   HATCH_AFT_DOWN, HATCH_AFT_UP, NOSE_HANDLE, MANIFEST_LINES, PA_START, MAGS_HELLO, MAGS_LINES,
-  WINNIE_HELLO, WINNIE_LINES, THEO_HELLO, THEO_LINES, PILOTS, JACKET_NOTE, PICKLE_LINES, PASSENGER_LINES, ATIS, VHF_OTHER, APPROACH_CHART,
+  WINNIE_HELLO, WINNIE_LINES, THEO_HELLO, THEO_LINES, PILOTS, JACKET_NOTE, PICKLE_LINES, ATIS, VHF_OTHER, APPROACH_CHART,
   PLACARD, GUIDE, GUIDE_BEARINGS, HINTS, ROOM_NAMES, roomAt, square, TANKS,
 } from './data.js';
 import {
@@ -64,7 +64,7 @@ export function createMap(ctx) {
   let panelRefresh = null;
   let panelTick = null;
   let toldStart = false;
-  let magsLine = -1, winnieLine = -1, theoLine = -1, pickleLine = 0, paxLine = 0;
+  let magsLine = -1, winnieLine = -1, theoLine = -1, pickleLine = 0;
   let shown = {};
   let finaleAt = null;
   let mySeat = null;
@@ -84,7 +84,6 @@ export function createMap(ctx) {
   const whoName = (id) => state?.players?.find((pl) => pl.id === id)?.name;
   const carrying = (p = P()) => (p ? heldBy(p, me()) : null);
   const myRoom = () => roomAt(eye().toArray());
-  const inCockpit = () => myRoom() === 'cockpit';
   const word = (id) => ITEMS[id]?.short ?? id;
 
   // ---------- Drawing the state ----------

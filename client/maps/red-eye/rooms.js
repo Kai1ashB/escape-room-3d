@@ -49,7 +49,7 @@ export function drawKeys(c, w, h) {
 export function buildRooms(kit) {
   const { put, M, tex, repeatTex, glowMat, lamps, pic } = kit;
   const PLASTIC = M('#e2dccf', { roughness: 0.5 }), CREAMY = M('#ded7c8', { roughness: 0.45 }), DARK = M('#23272f', { roughness: 0.5 }), STEEL = M('#a8b0ba', { roughness: 0.3, metalness: 0.7 }), ALU = M('#b7bec8', { roughness: 0.45, metalness: 0.35 }), PALE = M('#d3d8de', { roughness: 0.45 });
-  const GLOSS = M('#07090d', { roughness: 0.15 }), RED = M('#d0402a', { roughness: 0.45 }), TANG = M(TANGERINE, { roughness: 0.55 }), YELLOW = M('#f2c230', { roughness: 0.5 }), WOOD = M('#6b4630', { roughness: 0.45 }), BRASS = M('#c9a24a', { roughness: 0.3, metalness: 0.7 }), RUBBER = M('#171b22', { roughness: 0.75 });
+  const GLOSS = M('#07090d', { roughness: 0.15 }), RED = M('#d0402a', { roughness: 0.45 }), TANG = M(TANGERINE, { roughness: 0.55 }), WOOD = M('#6b4630', { roughness: 0.45 }), BRASS = M('#c9a24a', { roughness: 0.3, metalness: 0.7 }), RUBBER = M('#171b22', { roughness: 0.75 });
   const WARM = glowMat('#ffdcae', 1.7), COOL = glowMat('#dce9ff', 1.7), LABEL = M('#ffffff', { map: tex(1024, 384, drawLabels), roughness: 0.6 }), DISPLAY = new THREE.MeshBasicMaterial({ map: tex(256, 256, drawDisplays), toneMapped: false });
   const SKY = skyMaterial(), BLUEGLOW = glowMat('#7f9cff', 1.5), PATH = glowMat(TANGERINE, 1.4);
   const box1 = new THREE.BoxGeometry(1, 1, 1), tube = new THREE.CylinderGeometry(1, 1, 1, 14), ball = new THREE.SphereGeometry(1, 16, 12), torus = new THREE.TorusGeometry(1, 0.1, 8, 28);
@@ -246,7 +246,7 @@ export function buildRooms(kit) {
   // round each hatch's ladder: a light in the opening
   lamps.push(lamp('bay', [HATCH_FWD[0], L.ceil - 0.15, HATCH_FWD[2] + 0.2], '#ffdcae', 0.5, 1.4), lamp('afthold', [HATCH_AFT[0], L.ceil - 0.15, HATCH_AFT[2] + 0.2], '#ffdcae', 0.5, 1.4));
   // containers: an aluminum box with its edges, a sloped foot on the outside, straps
-  const SHELL = M('#c3cad2', { roughness: 0.45, metalness: 0.35 }), EDGE = M('#98a1ac', { roughness: 0.4, metalness: 0.6 });
+  const SHELL = M('#c3cad2', { roughness: 0.45, metalness: 0.35 }), EDGE = M('#8f99a6', { roughness: 0.5, metalness: 0.2 });
   for (const [id, c] of Object.entries(CONTAINERS)) {
     const [cx, , cz] = containerAt(id), s = c.side, inner = cx - s * 0.77, outer = cx + s * 0.78, xa = Math.min(inner, outer), xb = Math.max(inner, outer);
     put(cutBox(0.03, 1.58, 1.52, 0.4), SHELL, [outer - s * 0.02, D + 0.8, cz]); put(cutBox(xb - xa, 0.03, 1.54, 0.4), SHELL, [cx, D + 1.6, cz]); put(cutBox(xb - xa, 0.03, 1.5, 0.4), DARK, [cx, D + 0.03, cz]);
@@ -260,7 +260,7 @@ function drawFinOn(c, w, h) { const t = document.createElement('canvas'); t.widt
 
 // The flight deck: a wraparound windscreen, a hooded panel, throttles, side consoles, everything softly lit
 function cockpit({ put, M, tex, lamps, facing, bar, block, quad, rod, glowMat, PANEL, QUILT, SKY, DARK, RUBBER, STEEL, RED, box1, tube, ball, torus }) {
-  const F = UPPER.floor, ceil = UPPER.ceil, HULL = M('#4a5362', { roughness: 0.6 }), HOOD = M('#1a1e26', { roughness: 0.85 }), KNOB = M('#dfe3e8', { roughness: 0.4 }), PALE = M('#6f7a8b', { roughness: 0.55 });
+  const F = UPPER.floor, ceil = UPPER.ceil, HULL = M('#4a5362', { roughness: 0.6 }), HOOD = M('#1a1e26', { roughness: 0.85 }), KNOB = M('#dfe3e8', { roughness: 0.4 });
   // the walls beside the seats, lined
   for (const s of [-1, 1]) {
     const curve = [[2.4, F], [2.4, F + 1.44], [2.37, F + 1.6], [2.28, F + 1.75], [2.12, F + 1.87], [1.9, F + 1.95], [1.66, F + 1.985], [1.5, F + 2.0]].map(([x, y]) => [s * x, y]);

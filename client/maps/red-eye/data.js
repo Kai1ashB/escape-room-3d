@@ -203,7 +203,7 @@ export const MAGS_LINES = [
 ];
 export const WINNIE_HELLO = [
   'Winifred "Winnie" Hale, 84, cardigan, reading glasses on a chain, wide awake.',
-  '"Navigator. Pan American, 1961 to 1974. Before satellites, before computers. Twelve hours over this very ocean with a sextant, a radio compass and a sharp pencil."',
+  '"Navigator. Gullwing Airways, 1961 to 1974. Before satellites, before computers. Twelve hours over this very ocean with a sextant, a radio compass and a sharp pencil."',
   '"No GPS? Then we do it the old way. Find three radio beacons with the radio compass, note the bearing to each, draw the lines on a chart. Where they cross, that\'s us."',
   '"My chart case is in my suitcase in the hold. Green tartan. I never fly without it, and my grandson laughs at me every time. Who\'s laughing now?"',
 ];
@@ -232,14 +232,6 @@ export const PILOTS = {
 };
 export const JACKET_NOTE = 'In the captain\'s jacket pocket, a sticky note in different handwriting: "Combo = the registration, backward. Stop asking me. D."';
 export const PICKLE_LINES = ['Pickle the corgi, in her travel crate: WOOF. Tail going like a propeller.', 'Pickle presses her nose to the crate door and sneezes.', 'Pickle sits very straight, as if to say: I would also like to help.'];
-export const PASSENGER_LINES = [
-  'A passenger in a sleep mask snores gently, neck pillow askew.',
-  'A woman knitting a very long scarf: "You\'re one of the volunteers? Good luck, dear."',
-  'A man clutching a paper bag: "I\'m fine. I\'m fine. Is it bumpy? It\'s bumpy."',
-  'Two kids under one blanket, playing cards by flashlight-app glow: "Go fish."',
-  'A businessman, laptop closed: "No Wi-Fi either, huh."',
-  'A grandpa, wide awake: "Lightning hits planes all the time. They\'re built for it." He nods to himself.',
-];
 export const ATIS = 'This is Kestrel Island information Echo, zero three five zero Zulu. Wind two four zero at two five, gusting four zero. Visibility three kilometers in heavy rain. Broken six hundred, overcast one thousand two hundred. Temperature one two, dew point one one. Q N H, nine nine seven. ILS approach runway two six in use. Runway wet. Advise on initial contact you have information Echo.';
 export const VHF_OTHER = ['Static.', 'Atlantic Radio: "...Aurora eight eight, Atlantic Radio, how do you read?... Aurora eight eight..." They can\'t hear you.', 'Static, and a far-off ship\'s radio playing fado.'];
 export const APPROACH_CHART = [
