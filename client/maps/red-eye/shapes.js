@@ -48,7 +48,9 @@ export function cutBox(w, h, d, cell = 0.5) {
 // uv: u goes round once every `tile` meters from `from`; v from 0 to 1 along the section, or by height (vy: [y0, y1]).
 export function pulled(points, z0, z1, { room, step = 0.5, tile = 1.9, from = 0, vy = null, smooth = 0.6 }) {
   const pos = [], nor = [], uv = [], index = [], nz = Math.max(1, Math.round((z1 - z0) / step));
-  const seg = points.slice(1).map((b, i) => { const a = points[i], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1; let n = [dy / len, -dx / len]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (n[0] * (room[0] - mx) + n[1] * (room[1] - my) < 0) n = [-n[0], -n[1]]; return { a, b, len, n }; });
+  const seg = points.slice(1).map((b, i) => { const a = points[i], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1; return { a, b, len, n: [dy / len, -dx / len] }; });
+  // the room is on the same side of the whole section, whichever way each bit of it leans
+  if (seg.reduce((s, q) => { const mx = room[0] - (q.a[0] + q.b[0]) / 2, my = room[1] - (q.a[1] + q.b[1]) / 2; return s + (q.len * (q.n[0] * mx + q.n[1] * my)) / (Math.hypot(mx, my) || 1); }, 0) < 0) for (const q of seg) q.n = [-q.n[0], -q.n[1]];
   const total = seg.reduce((s, q) => s + q.len, 0);
   let done = 0;
   seg.forEach((q, i) => {

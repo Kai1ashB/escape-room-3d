@@ -6,7 +6,7 @@ import { MAIN, UPPER, SEATS, BUSY, rowZ } from './data.js';
 import { roundBox, cutBox, pulled, capAt, frame, paneOf, curtain } from './shapes.js';
 import { lamp } from './light.js';
 import { skyMaterial } from './sky.js';
-import { NAVY, TANGERINE, CREAM, INK, rng } from './textures.js';
+import { NAVY, TANGERINE, INK, rng } from './textures.js';
 
 const H = Math.PI / 2;
 const font = (px, w = 700) => `${w} ${Math.round(px)}px 'Barlow Condensed', 'Oswald', sans-serif`;
@@ -62,6 +62,10 @@ function drawSeatSigns(c, w, h) {
   // and a cigarette, crossed out
   c.strokeStyle = '#ff5a4a'; c.beginPath(); c.arc(w * 0.74, h * 0.5, h * 0.32, 0, 7); c.stroke(); c.fillStyle = '#e8edf5'; c.fillRect(w * 0.64, h * 0.46, w * 0.2, h * 0.08); c.beginPath(); c.moveTo(w * 0.74 - h * 0.22, h * 0.28); c.lineTo(w * 0.74 + h * 0.22, h * 0.72); c.stroke();
 }
+// The rows' little plates, 10 to 40
+function drawNumbers(c, w, h) {
+  for (let i = 0; i < 32; i++) { const x = (i % 8) * w / 8, y = Math.floor(i / 8) * h / 4, a = w / 8, b = h / 4; c.fillStyle = NAVY; c.fillRect(x, y, a, b); c.fillStyle = TANGERINE; c.fillRect(x, y, a * 0.09, b); c.fillStyle = '#f4f0e6'; c.font = font(b * 0.78); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 10), x + a * 0.55, y + b * 0.55); }
+}
 // The airline's mark: a tail fin
 export function drawFin(c, w, h) {
   c.clearRect(0, 0, w, h);
@@ -102,6 +106,7 @@ export function buildCabin(kit) {
   const { put, M, tex, repeatTex, glowMat, lamps } = kit;
   const PLASTIC = M('#e2dccf', { roughness: 0.5 }), DARK = M('#23272f', { roughness: 0.5 }), SKY = skyMaterial();
   const SIDE = M('#ffffff', { map: repeatTex(1024, 1024, drawSidewall), roughness: 0.55 }), BINS = M('#ffffff', { map: repeatTex(1024, 512, drawBins), roughness: 0.42 });
+  kit.SIDE = SIDE;
   const VAULT = M('#ffffff', { map: repeatTex(512, 512, drawVault), roughness: 0.8, emissive: '#ffffff', emissiveMap: repeatTex(512, 512, drawStars), emissiveIntensity: 1.5 });
   const SIGNS = new THREE.MeshBasicMaterial({ map: tex(256, 96, drawSeatSigns), toneMapped: false });
 
@@ -170,6 +175,10 @@ export function buildCabin(kit) {
     seats.forEach((dx, i) => { put(nozzle, DARK, [x + dx, y - 0.017 + dx * lean, pz + 0.05]); put(lens, UNLIT, [x + dx, y - 0.014 + dx * lean, pz - 0.045]); if (!i) put(plate, SIGNS, [x + dx + (seats.length > 1 ? (seats[1] - dx) / 2 : 0.1), y - 0.0125 + dx * lean, pz - 0.0], [H, 0, 0]); });
   };
   for (let r = 10; r <= 39; r++) { const pz = rowZ(r) - 0.16; for (const s of [-1, 1]) overhead(s * 2.62, 1.888, pz, [-0.2, 0.2], -s * 0.05); overhead(0, 1.93, pz, [-0.22, 0, 0.22], 0); }
+
+  // ----- Row numbers along the bins, on both sides of each aisle -----
+  const NUMBERS = M('#ffffff', { map: tex(1024, 512, drawNumbers), roughness: 0.6, emissive: '#ffffff', emissiveMap: tex(1024, 512, drawNumbers), emissiveIntensity: 0.25 });
+  for (let r = 10; r <= 40; r++) { const i = r - 10, g = new THREE.PlaneGeometry(0.15, 0.078), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, ((i % 8) + uv.getX(k)) / 8, (3 - Math.floor(i / 8) + uv.getY(k)) / 4); for (const s of [-1, 1]) { put(g, NUMBERS, [s * 1.982, 2.115, rowZ(r) + 0.18], [0, -s * H, 0]); if (r < 40) put(g, NUMBERS, [s * 0.9685, 2.105, rowZ(r) + 0.18], [0, s * H, 0]); } }
 
   // ----- Exits: a real handle, a lamp in the floor's edge -----
   for (const d of DOORS) for (const s of [-1, 1]) lamps.push(lamp(d < -20 ? 'galley' : d < 0 ? 'stairs' : 'economy', [s * 3.05, 2.15, d], '#ffb27a', 0.5, 0.9));
@@ -259,4 +268,3 @@ export function buildPassengers(kit) {
   for (const id of READERS) { const [x] = SEATS[id].at; over('economy', x, rowZ(SEATS[id].row), Math.abs(x) < 1 ? 1.915 : 1.87); }
   over('business', SEATS['2A'].at[0], rowZ(2), 1.88); over('business', SEATS['1C'].at[0], rowZ(1), 2.64);
 }
-export { CREAM };

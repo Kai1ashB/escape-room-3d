@@ -27,9 +27,12 @@ export function lit(mat) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uFlash; uniform float uLamp; varying vec4 vBake; varying float vWin;\n#define ROOM 0.3')
       .replace('#include <lights_fragment_begin>', NO_LAMPS)
+      // (at the edge of a sliver far away, what's worked out between corners can shoot past them: one such dot would glow across the whole screen)
+      .replace('#include <opaque_fragment>', 'outgoingLight = clamp(outgoingLight, vec3(0.0), vec3(3.0));\n#include <opaque_fragment>')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * vBake.a * ROOM + (vBake.rgb * uLamp + vec3(0.72, 0.82, 1.15) * (uFlash * vWin)) * material.diffuseColor;
-        reflectedLight.indirectSpecular *= vBake.a * vBake.a * (0.35 + min(1.0, vBake.r + vBake.g + vBake.b));`);
+        vec4 lamps = clamp(vBake, 0.0, 6.0);
+        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * lamps.a * ROOM * (1.0 - 0.7 * uFlash) + (lamps.rgb * uLamp + vec3(0.72, 0.82, 1.15) * (uFlash * clamp(vWin, 0.0, 1.5))) * material.diffuseColor;
+        reflectedLight.indirectSpecular *= lamps.a * lamps.a * (0.35 + min(1.0, lamps.r + lamps.g + lamps.b));`);
   };
   mat.customProgramCacheKey = () => 'red-eye-lit';
   return mat;
@@ -72,7 +75,7 @@ function add(l, p, n, out) {
   if (d >= l.r) return;
   if (d > 1e-4) dir.divideScalar(d);
   let f = (1 - (d / l.r) ** 2) ** 2;
-  if (l.down != null) { const c = dir.y; f *= THREE.MathUtils.smoothstep(c, l.down, Math.min(1, l.down + 0.1)); } else f /= 0.6 + (2.2 * d * d) / (l.r * l.r);
+  if (l.down != null) { const c = dir.y; f *= THREE.MathUtils.smoothstep(c, l.down - 0.04, Math.min(1, l.down + 0.14)); } else f /= 0.6 + (2.2 * d * d) / (l.r * l.r);
   f *= Math.max(0, (n.dot(dir) + 0.25) / 1.25) * l.k; // (a little round the edge, as light bounces)
   if (f <= 0) return;
   tint.copy(l.color); if (l.color2) tint.lerp(l.color2, along);
@@ -101,8 +104,8 @@ function daylight(r, p, n) {
 function carried(o) { for (let p = o; p; p = p.parent) if (p.userData.carried) return true; return false; }
 
 // Bakes the lamps into every mesh with a lit() material under root. shade(p, n): more shadow, for what
-// only the map knows about (the floor under a seat). Things that can move keep the light of where they start.
-export function bakeLight(root, lamps, shade = null) {
+// only the map knows about (the floor under a seat). soft: a room's own faint light ([r, g, b] by room), a bit stronger from above. Things that can move keep the light of where they start.
+export function bakeLight(root, lamps, shade = null, soft = new Map()) {
   root.updateMatrixWorld(true);
   const p = new THREE.Vector3(), n = new THREE.Vector3(), turn = new THREE.Matrix3(), used = new Set(), sum = [0, 0, 0];
   // lamps by room and by the meter of the airplane they reach
@@ -126,6 +129,7 @@ export function bakeLight(root, lamps, shade = null) {
       sum[0] = sum[1] = sum[2] = moves ? 0.42 : 0;
       let ao = 1;
       if (r && !moves) {
+        const own = soft.get(r); if (own) for (let k = 0; k < 3; k++) sum[k] = own[k] * (0.85 + 0.15 * n.y);
         for (const l of byRoom.get(r).get(Math.floor(p.z)) ?? []) add(l, p, n, sum);
         ao = crease(r, p, n) * (shade?.(p, n, r) ?? 1);
         win[i] = daylight(r, p, n) * (0.4 + 0.6 * ao);

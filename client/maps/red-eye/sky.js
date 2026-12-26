@@ -52,11 +52,17 @@ vec3 storm(vec3 d) {
   return col;
 }
 // The wing out there, its lamps, and what drips off it
+vec3 beacons(vec3 col, vec3 eye, vec3 d, float side) {
+  vec3 lamp = normalize(vec3(side * 28.2, 1.75, 11.5) - eye); float off = distance(d, lamp), beat = fract(uTime * 0.72);
+  col += exp(-off * 60.0) * (side > 0.0 ? vec3(0.1, 1.3, 0.35) : vec3(1.5, 0.12, 0.08)) + exp(-off * 26.0) * smoothstep(0.05, 0.0, abs(beat - 0.5)) * vec3(1.6);
+  return col;
+}
 vec3 wing(vec3 col, vec3 eye, vec3 d) {
   float side = sign(d.x); if (abs(eye.z) > 45.0) return col;
-  float up = 0.1, k = (-0.75 + up * (side * eye.x - 3.3) - eye.y) / (d.y - up * side * d.x);
+  float up = 0.1, fall = d.y - up * side * d.x; if (fall > -0.0005) return beacons(col, eye, d, side);
+  float k = (-0.75 + up * (side * eye.x - 3.3) - eye.y) / fall;
   vec3 p = eye + d * k; float out_ = side * p.x - 3.3;
-  if (k > 0.0 && d.y - up * side * d.x < 0.0 && out_ > -0.1) {
+  if (k > 0.0 && out_ > -0.1) {
     float front = -4.6 + out_ * 0.62, back = 4.8 + out_ * 0.34, tip = smoothstep(25.0, 24.6, out_);
     float on = smoothstep(front - 0.05, front + 0.05, p.z) * smoothstep(back + 0.05, back - 0.05, p.z) * tip;
     float chord = (p.z - front) / max(0.1, back - front);
@@ -68,9 +74,7 @@ vec3 wing(vec3 col, vec3 eye, vec3 d) {
     float mist = step(0.0, side) * smoothstep(1.4, 0.0, abs(out_ - 12.6 - (p.z - back) * 0.06)) * smoothstep(back - 0.2, back + 0.4, p.z) * exp(-(p.z - back) * 0.16);
     col += uLeak * uFlash * mist * (0.4 + 0.9 * noise(vec2(p.x * 5.0, p.z * 1.3 - uTime * 30.0))) * vec3(0.75, 0.85, 1.0);
   }
-  vec3 lamp = normalize(vec3(side * 28.2, 1.75, 11.5) - eye); float off = distance(d, lamp), beat = fract(uTime * 0.72);
-  col += exp(-off * 60.0) * (side > 0.0 ? vec3(0.1, 1.3, 0.35) : vec3(1.5, 0.12, 0.08)) + exp(-off * 26.0) * smoothstep(0.05, 0.0, abs(beat - 0.5)) * vec3(1.6);
-  return col;
+  return beacons(col, eye, d, side);
 }
 // Down through the cloud, and Kestrel's runway out of the rain
 vec3 approach(vec3 col, vec3 d) {
@@ -106,8 +110,8 @@ void main() {
   float drop = step(0.80, b) * smoothstep(0.30 * b, 0.12 * b, length(fract(bead) - 0.5 + (vec2(hash(cell), hash(cell + 9.0)) - 0.5) * 0.4));
   col += drop * (vec3(0.035, 0.050, 0.085) + uFlash * 0.35);
   // the cabin, faintly, in the glass
-  col += pow(1.0 - abs(dot(d, normalize(vFace))), 3.0) * vec3(0.030, 0.036, 0.075);
-  gl_FragColor = vec4(col, 1.0);
+  col += pow(max(0.0, 1.0 - abs(dot(d, normalize(vFace)))), 3.0) * vec3(0.030, 0.036, 0.075);
+  gl_FragColor = vec4(clamp(col, 0.0, 6.0), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

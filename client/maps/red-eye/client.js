@@ -255,14 +255,21 @@ export function createMap(ctx) {
     const now = hostNow();
     const { f, slot } = flashNow(now);
     m.flash.intensity = f * 1.4;
-    m.light.uFlash.value = f; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600;
+    m.light.uFlash.value = f; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600; m.sky.uBank.value = bank * 6;
+    if (slot >= 0) m.sky.uWhere.value = (hash(slot + 11) * 2 - 1) * Math.PI;
     if (slot >= 0 && slot !== lastFlashSlot) { lastFlashSlot = slot; const d = 500 + hash(slot + 7) * 1500; setTimeout(() => play('re-thunder', null, { volume: 0.35 + hash(slot + 3) * 0.3 }), d); }
     if (!p) return;
+    m.sky.uLeak.value = leakFixed(p) ? 0 : 1;
+    { // the way down, seen from every window: the cloud, the runway's lights, rolling to a stop
+      const el = finaleAt != null ? (performance.now() - finaleAt) / 1000 : p.won ? 60 : 0, roll = Math.max(0, Math.min(4.5, el - 15));
+      m.sky.uLand.value = Math.min(60, el); m.sky.uGone.value = 70 * Math.min(15, el) + 70 * (roll - (roll * roll) / 9);
+    }
     // the hatches swing
     m.hatchFwd.rotation.x = damp(m.hatchFwd.rotation.x, p.hatchFwd ? -1.9 : 0, 4, dt);
     m.hatchAft.rotation.x = damp(m.hatchAft.rotation.x, p.hatchAft ? -1.9 : 0, 4, dt);
     // Pickle wags, the pilots snore
-    m.npcs.pickle.rotation.y = Math.PI / 2 + 0.3 + Math.sin(t * 9) * 0.05;
+    m.npcs.pickle.rotation.y = -Math.PI / 2 + 0.3 + Math.sin(t * 9) * 0.03; m.pickleTail.rotation.y = Math.sin(t * 13) * 0.7; m.pickleHead.rotation.x = Math.sin(t * 0.7) * 0.16;
+    m.quilts.forEach((q, i) => { q.scale.y = 1 + Math.sin(t * 1.1 + i * 1.7) * 0.02; });
     m.npcs.mags.rotation.y = Math.PI / 2 + 0.5 + Math.sin(t * 0.4) * 0.15;
     // the cockpit's screens (only redrawn when you're close)
     const here = myRoom();
