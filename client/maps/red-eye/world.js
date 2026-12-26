@@ -8,9 +8,14 @@
 // hundreds of seats and passengers are baked into a few meshes. Units are meters; -z is the
 // nose, +x the right side, y up.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { giveBacks } from '../../two-sided.js';
+import { LIGHT, ROOMS, bakeLight, lamp, lit } from './light.js';
+import { SKY, skyMaterial } from './sky.js';
+import { partsBin, shiny } from './parts.js';
+import { cutBox } from './shapes.js';
+import { buildCabin, buildSeats, buildPassengers, drawReflections } from './cabin.js';
 import {
   MAIN, UPPER, LOWER, WING_BOX, STAIR, NET, SEATS, BUSY, ECON_X, BIZ_X, rowZ, MAGS, MANIFEST, HATCH_FWD, HATCH_AFT, WINNIE, THEO, PICKLE,
   BREAKER_WALL, TOOLKIT, NOSE_HANDLE, NOSE_VIEWER, GEAR_HANDLES, GEAR_VIEWERS, COCKPIT, FLIGHT_BAG, JACKET, BUNKS, INTERPHONES,
@@ -40,11 +45,12 @@ export function buildWorld() {
 
   // ----- Materials -----
   const cache = new Map();
+  const reflections = canvasTexture(1024, 512, drawReflections); reflections.mapping = THREE.EquirectangularReflectionMapping;
   const M = (color, o = {}) => {
-    const key = `${color}|${JSON.stringify(o)}`;
-    if (!o.map && cache.has(key)) return cache.get(key);
-    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o });
-    if (!o.map) cache.set(key, mat);
+    const key = o.map || o.emissiveMap ? null : `${color}|${JSON.stringify(o)}`;
+    if (key && cache.has(key)) return cache.get(key);
+    const mat = shiny(lit(new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...o })), reflections);
+    if (key) { cache.set(key, mat); mat.userData.plain = Object.keys(o).every((k) => k === 'roughness' || k === 'metalness'); }
     return mat;
   };
   const glowMat = (color, k = 2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
@@ -66,14 +72,15 @@ export function buildWorld() {
   const COCKPITM = M('#3a414d', { roughness: 0.6 });
   const TANGM = M(TANGERINE, { roughness: 0.6 });
   const NAVYM = M(NAVY, { roughness: 0.7 });
-  const PANE = new THREE.MeshStandardMaterial({ color: '#0c1626', emissive: '#16243c', emissiveIntensity: 1, roughness: 0.2 });
-  m.pane = PANE;
+  const PANE = skyMaterial();
+  const lamps = [], bin = partsBin(root, reflections), { put } = bin;
 
-  // ----- Shapes -----
+  // ----- Shapes (big ones are cut up, so the baked light has corners to land on) -----
+  const cuts = (v, cell = 0.35) => Math.max(1, Math.min(200, Math.round(v / cell)));
   const tiled = (geo, sx, sy) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return geo; };
   const box = (min, max, mat, { collider = true, parent = root, shadow = false } = {}) => {
     const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
-    const o = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+    const o = new THREE.Mesh(mat.visible === false ? new THREE.BoxGeometry(...size) : cutBox(...size, 0.4), mat);
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     if (collider) o.userData.collider = true;
     o.receiveShadow = shadow;
@@ -85,13 +92,13 @@ export function buildWorld() {
   // a partition across the plane at z: both faces and its free end
   const partition = (z, a, b, y0, y1, mat, t) => box([a, y0, z - t / 2], [b, y1, z + t / 2], mat);
   const plane = (w, h, mat, pos, rot = [0, 0, 0], parent = root) => {
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, cuts(w), cuts(h)), mat);
     o.position.set(...pos); o.rotation.set(...rot);
     return add(o, parent);
   };
   // a floor (facing up) or a ceiling (facing down), tiled every `t` meters
   const floor = (x0, x1, z0, z1, y, mat, t = 2, down = false) => {
-    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = geo.attributes.uv, p = geo.attributes.position; // (the pattern follows the plane, so pieces of a floor line up)
+    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, cuts(x1 - x0, 0.24), cuts(z1 - z0, 0.36)), uv = geo.attributes.uv, p = geo.attributes.position; // (the pattern follows the plane, so pieces of a floor line up)
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + (x0 + x1) / 2) / t, (p.getY(i) - (z0 + z1) / 2) / t);
     const o = new THREE.Mesh(geo, mat);
     o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); o.rotation.x = down ? Math.PI / 2 : -Math.PI / 2;
@@ -106,18 +113,18 @@ export function buildWorld() {
   };
   // a wall along z at x (facing toward the middle), or along x at z (facing `face` = +1/-1)
   const wallZ = (x, z0, z1, y0, y1, mat, t = 2) => {
-    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(z1 - z0, y1 - y0), (z1 - z0) / t, 1), mat);
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(z1 - z0, y1 - y0, cuts(z1 - z0), cuts(y1 - y0)), (z1 - z0) / t, 1), mat);
     o.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2); o.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
     return add(o);
   };
   const wallX = (z, x0, x1, y0, y1, mat, face = 1, t = 2) => {
-    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, y1 - y0), (x1 - x0) / t, 1), mat);
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, y1 - y0, cuts(x1 - x0), cuts(y1 - y0)), (x1 - x0) / t, 1), mat);
     o.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); o.rotation.y = face > 0 ? 0 : Math.PI;
     return add(o);
   };
   const pic = (w, h, draw, pos, rot = [0, 0, 0], px = 512, { parent = root, glow = false } = {}) => {
     const t = tex(px, Math.max(2, Math.round((px * h) / w)), draw);
-    const mat = glow ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 });
+    const mat = glow ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : M('#ffffff', { map: t, roughness: 0.7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 });
     const o = plane(w, h, mat, pos, rot, parent);
     o.userData.tex = t;
     return o;
@@ -126,14 +133,7 @@ export function buildWorld() {
   const sign = (w, h, opts, pos, rot) => pic(w, h, (c, cw, ch) => drawSign(c, cw, ch, opts), pos, rot, 512, { glow: Boolean(opts.glow) });
 
   // ----- Baked meshes: seats, passengers, window panes (one mesh per material) -----
-  const baked = new Map();
-  const helper = new THREE.Object3D();
-  function bk(geo, mat, pos, rot = [0, 0, 0], scale = null) {
-    helper.position.set(...pos); helper.rotation.set(...rot); helper.scale.set(...(scale ?? [1, 1, 1])); helper.updateMatrix();
-    const g = geo.clone().applyMatrix4(helper.matrix);
-    if (!baked.has(mat)) baked.set(mat, []);
-    baked.get(mat).push(g.index ? g : g);
-  }
+  const bk = (geo, mat, pos, rot, scale) => put(geo, mat, pos, rot, scale);
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1),
     sphere: new THREE.SphereGeometry(1, 14, 10),
@@ -142,21 +142,26 @@ export function buildWorld() {
     torus: new THREE.TorusGeometry(1, 0.28, 8, 20, Math.PI * 1.55),
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
   };
-  const bbox = (min, max, mat) => bk(G.box, mat, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], [0, 0, 0], [max[0] - min[0], max[1] - min[1], max[2] - min[2]]);
+  const bbox = (min, max, mat) => {
+    const size = [0, 1, 2].map((k) => max[k] - min[k]), mid = [0, 1, 2].map((k) => (min[k] + max[k]) / 2);
+    if (Math.max(...size) > 0.6) put(cutBox(...size, 0.4), mat, mid); else put(G.box, mat, mid, null, size);
+  };
 
   // ----- Light: night mode -----
   m.hemi = add(new THREE.HemisphereLight('#b8c8ff', '#2c2440', 1.25));
   const moon = add(new THREE.DirectionalLight('#9fb4ff', 0.35));
   moon.position.set(4, 10, 3);
   m.flash = add(new THREE.AmbientLight('#dfe6ff', 0));
-  const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.6)); l.position.set(...pos); return l; };
-  lamp([0, 1.7, -25.5], '#ffd9a8', 3.6, 9); // the galley's work lights
-  lamp([0, 4.5, -26], '#9fd0ff', 2.5, 6); // the cockpit's panel glow
-  lamp([0, -1.1, -24.4], '#e8f0ff', 2.8, 8); // the avionics bay
-  lamp([0, -1.1, -13], '#e8f0ff', 2.8, 12); // the forward hold
-  lamp([0, -1.1, 12], '#e8f0ff', 2.8, 12); // the aft hold
-  lamp([0, 4.2, -16], '#ffc89a', 2.5, 9); // the lounge
-  lamp([0, 1.7, 26], '#ffd9a8', 2.8, 8); // the aft galley
+  // (these are for whoever walks about; what stays put has its light baked in: light.js)
+  const glow = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.6)); l.position.set(...pos); return l; };
+  glow([0, 1.7, -25.5], '#ffd9a8', 3.6, 9); // the galley's work lights
+  glow([0, 4.5, -26], '#9fd0ff', 2.5, 6); // the cockpit's panel glow
+  glow([0, -1.1, -24.4], '#e8f0ff', 2.8, 8); // the avionics bay
+  glow([0, -1.1, -13], '#e8f0ff', 2.8, 12); // the forward hold
+  glow([0, -1.1, 12], '#e8f0ff', 2.8, 12); // the aft hold
+  glow([0, 4.2, -16], '#ffc89a', 2.5, 9); // the lounge
+  glow([0, 1.7, 26], '#ffd9a8', 2.8, 8); // the aft galley
+  for (const [z, c] of [[-4, '#6f8cff'], [6, '#9a7bff'], [16, '#e07ac8']]) glow([0, 2.2, z], c, 1.6, 9); // the mood light in economy
 
   // ===================================================================================
   // MAIN DECK
@@ -167,7 +172,6 @@ export function buildWorld() {
   floorWithHatches(-LOWER.x1, LOWER.x1, LOWER.z0, LOWER.z1, -0.35, HOLDWALL, 2, true); // seen from the holds
   // walls, with the window band and panels
   for (const x of [x0, x1]) {
-    wallZ(x, MAIN.z0, MAIN.z1, 0, MAIN.ceil, WALL, 2.4);
     solid([x < 0 ? x - 0.3 : x, 0, MAIN.z0], [x < 0 ? x : x + 0.3, MAIN.ceil, MAIN.z1]);
   }
   wallX(MAIN.z0, x0, x1, 0, MAIN.ceil, WALL, 1);
@@ -177,30 +181,17 @@ export function buildWorld() {
   // the ceiling (with the stair's opening up to the upper deck)
   const op = { x0: STAIR.x0 - 0.05, x1: STAIR.x1 + 0.05, z0: STAIR.zTop, z1: UPPER.z1 };
   for (const [a, b, c, d] of [[x0, x1, MAIN.z0, op.z0], [x0, op.x0, op.z0, op.z1], [op.x1, x1, op.z0, op.z1], [x0, x1, op.z1, MAIN.z1]]) {
-    floor(a, b, c, d, MAIN.ceil, CEIL, 3, true);
     solid([a, MAIN.ceil, c], [b, UPPER.floor, d]);
   }
+  // (economy and business have their own, vaulted: cabin.js)
+  for (const [a, b, c, d] of [[x0, x1, MAIN.z0, -23.0], [x0, x1, -17.03, op.z0], [x0, op.x0, op.z0, op.z1], [op.x1, x1, op.z0, op.z1], [x0, x1, op.z1, -9.6], [x0, x1, 23.0, MAIN.z1]]) floor(a, b, c, d, MAIN.ceil, CEIL, 3, true);
   // mood lighting: blue strips along the ceiling, tangerine path lights along the floor
-  const blueStrip = glowMat('#5a7cff', 1.6), path = glowMat(TANGERINE, 1.4);
+  const path = glowMat(TANGERINE, 1.4);
   for (const s of [-1, 1]) {
-    bbox([s * 1.98 - 0.02, 2.4, -22.8], [s * 1.98 + 0.02, 2.43, 22], blueStrip);
     bbox([s * 0.95 - 0.015, 0.005, -9.3], [s * 0.95 + 0.015, 0.02, 21.5], path);
     bbox([s * 1.95 - 0.015, 0.005, -9.3], [s * 1.95 + 0.015, 0.02, 21.5], path);
   }
-  // overhead bins along both sides and over the middle block (economy and business)
-  for (const s of [-1, 1]) {
-    bbox([s > 0 ? 2.0 : -3.25, 1.92, -22.6], [s > 0 ? 3.25 : -2.0, 2.35, -17.3], BIN);
-    bbox([s > 0 ? 2.0 : -3.25, 1.92, -9.0], [s > 0 ? 3.25 : -2.0, 2.35, 21.2], BIN);
-    for (let z = -8.5; z < 21; z += 1.9) bbox([s > 0 ? 1.996 : -3.25, 1.916, z - 0.006], [s > 0 ? 3.25 : -1.996, 2.0, z + 0.006], DARK);
-  }
-  bbox([-0.95, 1.95, -9.0], [0.95, 2.35, 21.2], BIN);
-  // the windows (one per row each side), and the long strips you aim at to look out
-  const paneGeo = new THREE.PlaneGeometry(0.26, 0.38);
-  const winZs = [...ROWS.map((r) => rowZ(r) - 0.1), -11.2, -22.6];
-  for (const z of winZs) for (const s of [-1, 1]) {
-    bk(paneGeo, PANE, [s * 3.24, 1.22, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
-    bk(G.ring, M('#d8d2c4', { roughness: 0.5 }), [s * 3.235, 1.22, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], [0.16, 0.22, 0.12]);
-  }
+  // the long strips you aim at to look out of the windows (their frames and glass: cabin.js)
   for (const s of [-1, 1]) {
     const strip = box([s > 0 ? 3.02 : -3.24, 0.85, -23], [s > 0 ? 3.24 : -3.02, 1.65, 21.5], invisible, { collider: false });
     tag(strip, 'window', { side: s });
@@ -211,26 +202,19 @@ export function buildWorld() {
     sign(0.4, 0.14, { text: 'EXIT', bg: '#2a0d06', fg: '#ffd2b8', accent: null, glow: true }, [s * 3.2, 2.12, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
   }
 
+  // ----- The cabin: walls, windows, bins, ceilings -----
+  const STRIP = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const BEAM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const kit = { put, M, tex, repeatTex, glowMat, lamps, STRIP, BEAM, SEAT };
+  buildCabin(kit);
+  // the path along the floor
+  for (const s of [-1, 1]) for (const x of [0.95, 1.95]) lamps.push(lamp('economy', [s * x, 0.03, -9.3], TANGERINE, 0.5, 0.55, { b: [s * x, 0.03, 21.5] }));
+
   // ----- Seats -----
-  const seatMats = { biz: SEAT, econ: SEAT };
-  function seatAt(x, z, biz) {
-    const w = biz ? 0.68 : 0.5, d = biz ? 0.62 : 0.48;
-    bbox([x - w / 2, 0.36, z - d / 2], [x + w / 2, 0.5, z + d / 2], seatMats[biz ? 'biz' : 'econ']);
-    bk(G.box, SEAT, [x, 0.84, z + d / 2 + 0.02], [0.12, 0, 0], [w, 0.82, 0.12]);
-    bk(G.box, HEADREST, [x, 1.14, z + d / 2 - 0.03], [0.12, 0, 0], [w * 0.8, 0.2, 0.02]);
-    bbox([x - 0.03, 0, z - 0.1], [x + 0.03, 0.36, z + 0.1], GRAYM);
-    for (const s of [-1, 1]) bbox([x + s * (w / 2) - 0.025, 0.5, z - d / 2 + 0.05], [x + s * (w / 2) + 0.025, 0.64, z + d / 2], biz ? NAVYM : GRAYM);
-    // on its back: a dark screen and a folded tray (business: in the shell)
-    const back = (dy, dz, a, b, t, mat) => { const c = Math.cos(0.12), q = Math.sin(0.12); bk(G.box, mat, [x, 0.84 + dy * c - dz * q, z + d / 2 + 0.02 + dy * q + dz * c], [0.12, 0, 0], [a, b, t]); };
-    if (biz) { bbox([x - 0.16, 0.6, z + d / 2 + 0.12], [x + 0.16, 0.82, z + d / 2 + 0.132], DARK); bbox([x - w / 2 + 0.06, 0.46, z + d / 2 + 0.12], [x + w / 2 - 0.06, 0.475, z + d / 2 + 0.135], TANGM); bbox([x - 0.24, 0.14, z + d / 2 + 0.12], [x + 0.24, 0.38, z + d / 2 + 0.135], GRAYM); }
-    else { back(0.25, 0.064, w * 0.52, 0.17, 0.012, DARK); back(-0.04, 0.066, w * 0.78, 0.24, 0.016, GRAYM); back(0.055, 0.078, 0.06, 0.02, 0.014, TANGM); back(-0.29, 0.064, w * 0.7, 0.16, 0.014, NAVYM); }
-    if (biz) bbox([x - w / 2 - 0.02, 0, z + d / 2 - 0.2], [x + w / 2 + 0.02, 1.0, z + d / 2 + 0.12], M('#d7cfbf', { roughness: 0.6 }));
-  }
+  buildSeats(kit);
   for (const [id, s] of Object.entries(SEATS)) {
     if (s.pilot) continue;
-    const biz = s.row <= 2;
     const z = rowZ(s.row);
-    seatAt(s.at[0], z, biz);
     // the cushion you aim at to sit down
     const hit = box([s.at[0] - 0.24, 0.3, z - 0.26], [s.at[0] + 0.24, 0.56, z + 0.2], invisible, { collider: false });
     if (!BUSY.includes(id)) tag(hit, 'seat', { seat: id });
@@ -250,27 +234,9 @@ export function buildWorld() {
   for (let r = 10; r <= 40; r += 5) for (const s of [-1, 1]) sign(0.28, 0.12, { text: `${r}`, bg: NAVY, fg: CREAM, accent: TANGERINE }, [s * 1.985, 1.97, rowZ(r)], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]); // (facing the aisle)
   sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]);
 
-  // ----- Passengers (sleepy, friendly blobs) -----
-  const SHIRTS = ['#6b8fd6', '#d66b6b', '#6bd6a0', '#d6b86b', '#a06bd6', '#5aa6b8', '#e08a5a', '#8a8a96', '#c7728f', '#7aa35a'];
-  const PILLOWS = ['#ffc7a8', '#b8dcff', '#bfe8c9', '#f6d9ff', '#fff0a8'];
-  const EYE = M(INK, { roughness: 0.4 });
-  function blobSeated(x, z, i, { h = 0.78, r = 0.22, color, ry = 0, mask = false, pillow = false, blanket = false } = {}) {
-    const c = color ?? SHIRTS[i % SHIRTS.length];
-    const y0 = 0.5;
-    bk(G.cap, M(c, { roughness: 0.55 }), [x, y0 + h / 2, z], [0, ry, 0], [r, (h - 2 * r), r]);
-    const fz = z - Math.cos(ry) * r * 0.95, fx = x - Math.sin(ry) * r * 0.95;
-    if (mask) bk(G.box, NAVYM, [fx, y0 + h - 0.12, fz], [0, ry, 0], [0.24, 0.07, 0.05]);
-    else for (const s of [-1, 1]) bk(G.sphere, EYE, [fx + Math.cos(ry) * s * 0.07, y0 + h - 0.13, fz], [0, 0, 0], [0.025, mask ? 0.006 : 0.025, 0.012]);
-    if (pillow) bk(G.torus, M(PILLOWS[i % PILLOWS.length], { roughness: 0.95 }), [x, y0 + h - 0.3, z], [Math.PI / 2, 0, -0.275 * Math.PI], [r + 0.02, r + 0.02, 0.28]);
-    if (blanket) bk(G.box, M(['#3a5a8a', '#8a3a4a', '#3a7a5a'][i % 3], { roughness: 0.95 }), [x, y0 + 0.12, z - 0.18], [0, 0, 0], [0.46, 0.12, 0.42]);
-  }
+  // ----- Passengers (sleepy, friendly blobs; Winnie is her own: she talks) -----
+  buildPassengers(kit);
   for (const id of BUSY) { const [x] = SEATS[id].at, z = rowZ(SEATS[id].row); stop([x - 0.24, 0, z - 0.26], [x + 0.24, 1.3, z + 0.2]); }
-  BUSY.forEach((id, i) => {
-    if (id === '2A') return; // Winnie is her own (she talks)
-    const s = SEATS[id];
-    blobSeated(s.at[0], rowZ(s.row) - 0.02, i * 7 + 3, { mask: i % 4 === 0, pillow: i % 3 === 0, blanket: i % 5 === 1, h: 0.7 + ((i * 13) % 5) * 0.03 });
-  });
-
   // ----- The forward galley -----
   bbox([-3.25, 0, -28], [-2.3, 0.95, -24.6], METAL); solid([-3.25, 0, -28], [-2.3, 2.1, -24.6]);
   bbox([-3.25, 0.95, -28], [-2.3, 0.98, -24.6], M('#d9d4ca', { roughness: 0.4 }));
@@ -334,7 +300,7 @@ export function buildWorld() {
   m.cardHand.position.set(MAGS[0] - 0.3, 1.0, MAGS[2] + 0.15); add(m.cardHand);
   sign(0.9, 0.22, { text: 'FORWARD GALLEY', sub: 'AURORA AIR · A-900', bg: NAVY, fg: CREAM }, [0, 2.2, -27.98], [0, 0, 0]);
   // the galley curtain (open) and business sign
-  for (const s of [-1, 1]) { bbox([s * 2.4 - 0.3, 0.2, -23.05], [s * 2.4 + 0.3, 2.35, -22.98], M('#2a3f66', { roughness: 0.95 })); stop([s * 2.4 - 0.3, 0, -23.08], [s * 2.4 + 0.3, 2.35, -22.95]); }
+  for (const s of [-1, 1]) { stop([s * 2.4 - 0.3, 0, -23.08], [s * 2.4 + 0.3, 2.35, -22.95]); }
 
   // ----- Business: Winnie in 2A -----
   const win = add(new THREE.Group());
@@ -428,13 +394,7 @@ export function buildWorld() {
     box([s > 0 ? op.x1 : op.x0 - 0.05, U.floor, op.z0 - 0.004], [s > 0 ? op.x1 + 0.05 : op.x0, U.floor + 1.0, op.z1], M('#d9d4ca', { roughness: 0.4 }));
     bbox([s > 0 ? op.x1 : op.x0 - 0.06, U.floor + 1.0, op.z0 - 0.005], [s > 0 ? op.x1 + 0.06 : op.x0, U.floor + 1.04, op.z1], path);
   }
-  // upper deck windows
-  for (let z = -19.5; z < -10.5; z += 1.1) for (const s of [-1, 1]) {
-    const face = [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0];
-    bk(paneGeo, PANE, [s * 2.39, U.floor + 1.2, z], face);
-    bk(G.ring, M('#d8d2c4', { roughness: 0.5 }), [s * 2.385, U.floor + 1.2, z], face, [0.16, 0.22, 0.12]);
-  }
-  for (const s of [-1, 1]) bbox([s * 1.6 - 0.02, U.ceil - 0.05, -20.3], [s * 1.6 + 0.02, U.ceil - 0.02, -10.2], blueStrip);
+  for (const s of [-1, 1]) bbox([s * 1.6 - 0.02, U.ceil - 0.05, -20.3], [s * 1.6 + 0.02, U.ceil - 0.02, -10.2], glowMat('#5a7cff', 1.6));
 
   // ----- The lounge: Theo on the sofa, a little bar -----
   for (const s of [-1, 1]) {
@@ -504,7 +464,7 @@ export function buildWorld() {
     box([s > 0 ? 1.5 : U.x0, U.floor + 0.9, -28], [s > 0 ? U.x1 : -1.5, U.ceil, -27.2], COCKPITM);
   }
   // the windscreen: the storm, rain, lightning
-  m.windscreen = screen(3.0, 0.9, (c, w, h, o = {}) => drawWindscreen(c, w, h, o), [0, U.floor + 1.55, -27.6], [-0.35, 0, 0], 384);
+  plane(3.0, 0.9, PANE, [0, U.floor + 1.55, -27.6], [-0.35, 0, 0]);
   for (const x of [-0.5, 0.5]) bbox([x - 0.04, U.floor + 1.1, -27.65], [x + 0.04, U.floor + 2.0, -27.4], COCKPITM);
   // main instrument panel, glareshield (the MCP), displays
   box([-1.5, U.floor, -27.6], [1.5, U.floor + 0.95, -27.4], COCKPITM);
@@ -605,12 +565,12 @@ export function buildWorld() {
     for (let y = L.floor + 0.15; y < L.floor + 1.7; y += 0.3) bbox([1.58, y, z0 + 0.05], [1.6, y + 0.22, z1 - 0.05], M('#3d4450', { roughness: 0.5 }));
   }
   for (let i = 0; i < 6; i++) bbox([1.57, L.floor + 0.35 + i * 0.25, -23.4], [1.585, L.floor + 0.4 + i * 0.25, -23.38], glowMat(i % 2 ? '#4cff7a' : AMBER, 1.5));
-  const kit = add(new THREE.Group());
-  kit.position.set(...TOOLKIT);
-  const kitBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.32), M('#c4361a', { roughness: 0.5 })); kitBox.position.y = 0.11; kit.add(kitBox);
-  const kitLid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.02), M('#c4361a', { roughness: 0.5 })); kitLid.position.set(0, 0.36, 0.16); kitLid.rotation.x = -0.3; kit.add(kitLid);
-  for (const [x, c] of [[-0.15, '#8a929c'], [0.0, '#e0b030'], [0.15, '#8a929c']]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.22), M(c, { metalness: 0.5, roughness: 0.4 })); t.position.set(x, 0.23, -0.02); kit.add(t); }
-  tag(kit, 'toolkit');
+  const tools = add(new THREE.Group());
+  tools.position.set(...TOOLKIT);
+  const kitBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.32), M('#c4361a', { roughness: 0.5 })); kitBox.position.y = 0.11; tools.add(kitBox);
+  const kitLid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.02), M('#c4361a', { roughness: 0.5 })); kitLid.position.set(0, 0.36, 0.16); kitLid.rotation.x = -0.3; tools.add(kitLid);
+  for (const [x, c] of [[-0.15, '#8a929c'], [0.0, '#e0b030'], [0.15, '#8a929c']]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.22), M(c, { metalness: 0.5, roughness: 0.4 })); t.position.set(x, 0.23, -0.02); tools.add(t); }
+  tag(tools, 'toolkit');
   // the nose gear's handle on the front wall
   const nose = add(new THREE.Group());
   nose.position.set(...NOSE_HANDLE);
@@ -795,21 +755,23 @@ export function buildWorld() {
     for (const x of [0.2, 0.8]) { c.fillStyle = '#0c0f13'; c.beginPath(); c.arc(w * x, h * 0.86, h * 0.09, 0, Math.PI * 2); c.fill(); }
   }
 
-  // ----- Bake the seats, passengers and panes -----
-  for (const [mat, geos] of baked) {
-    const geo = mergeGeometries(geos, false);
-    for (const g of geos) g.dispose();
-    if (!geo) continue;
-    const one = new THREE.Mesh(geo, mat);
-    one.raycast = () => {};
-    one.userData.baked = geos.length;
-    root.add(one);
-  }
-
+  // ----- Everything that stays put, and the light on it -----
+  bin.build();
+  for (const o of Object.values(m.items)) o.userData.carried = true;
+  giveBacks(root); // (first, so the backs get their light too)
+  bakeLight(root, lamps, underSeats);
   const keep = [interactables, m];
   root.traverse((o) => { if (o.userData.keep) keep.push(o); });
   mergeStatic(root, keep);
+  m.light = LIGHT; m.sky = SKY;
   return { root, interactables, m };
+}
+
+// It's darker on the floor under the seats
+function underSeats(p, n, room) {
+  if (p.y > 0.4 || p.y < -0.02 || room !== ROOMS.economy && room !== ROOMS.business) return 1;
+  const a = Math.abs(p.x), out = Math.max(0, a < 1.5 ? a - 0.86 : 2.0 - a), under = 1 - Math.min(1, out / 0.16);
+  return 1 - 0.6 * under * (1 - p.y / 0.55);
 }
 
 // Where each carried thing rests in each of its places (the client puts the meshes there)

@@ -241,7 +241,7 @@ export function createMap(ctx) {
   let t = 0;
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   const v3 = new THREE.Vector3();
-  let rmiAt = 0, screenAt = 0;
+  let rmiAt = 0;
   function update(dt, s) {
     t += dt;
     const cam = ctx.camera.position;
@@ -255,8 +255,7 @@ export function createMap(ctx) {
     const now = hostNow();
     const { f, slot } = flashNow(now);
     m.flash.intensity = f * 1.4;
-    m.pane.emissive.set(f > 0 ? '#c8d4ff' : '#16243c');
-    m.pane.emissiveIntensity = 1 + f * 2;
+    m.light.uFlash.value = f; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600;
     if (slot >= 0 && slot !== lastFlashSlot) { lastFlashSlot = slot; const d = 500 + hash(slot + 7) * 1500; setTimeout(() => play('re-thunder', null, { volume: 0.35 + hash(slot + 3) * 0.3 }), d); }
     if (!p) return;
     // the hatches swing
@@ -277,7 +276,6 @@ export function createMap(ctx) {
         rmiAt = performance.now();
         m.rmi.userData.tex.userData.redraw({ deg: target == null ? null : needle, lamp: mo.on, khz: powered(p, 'adf') ? p.adf : null, dark: !powered(p, 'adf') });
       }
-      if (performance.now() - screenAt > 120) { screenAt = performance.now(); m.windscreen.userData.tex.userData.redraw({ flash: f, t }); }
       // Morse in your ears, if you're in the cockpit
       if (id && here === 'cockpit' && mo.on) {
         const key = `${mo.cycle}:${mo.idx}`;

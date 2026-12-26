@@ -13,16 +13,17 @@ const geometry = (pos, nor, uv, index) => {
 };
 const kept = new Map();
 
-// A box with its edges rounded over r meters: 96 corners, however round
-export function roundBox(w, h, d, r = 0.03) {
+// A box with its edges rounded over r meters (cell: long sides cut up, so baked light has corners to land on)
+export function roundBox(w, h, d, r = 0.03, cell = 0) {
   r = Math.min(r, w / 2, h / 2, d / 2);
-  const key = [w, h, d, r].map((v) => v.toFixed(4)).join('|');
+  const key = [w, h, d, r, cell].map((v) => v.toFixed(4)).join('|');
   if (kept.has(key)) return kept.get(key);
   const half = [w / 2, h / 2, d / 2], pos = [], nor = [], uv = [], index = [], p = [0, 0, 0], n = [0, 0, 0];
   for (let k = 0; k < 3; k++) for (const s of [-1, 1]) {
     const a = (k + 1) % 3, b = (k + 2) % 3, base = pos.length / 3;
-    const line = (i) => [-half[i], -half[i] + r, half[i] - r, half[i]];
-    for (const u of line(a)) for (const v of line(b)) {
+    const line = (i) => { const from = -half[i] + r, to = half[i] - r, cuts = cell ? Math.max(1, Math.round((to - from) / cell)) : 1; return [-half[i], ...Array.from({ length: cuts + 1 }, (_, q) => from + ((to - from) * q) / cuts), half[i]]; };
+    const us = line(a), vs = line(b), nv = vs.length;
+    for (const u of us) for (const v of vs) {
       p[k] = s * half[k]; p[a] = u; p[b] = v;
       let len = 0;
       for (let i = 0; i < 3; i++) { const inner = Math.max(-half[i] + r, Math.min(half[i] - r, p[i])); n[i] = p[i] - inner; len += n[i] * n[i]; }
@@ -30,7 +31,7 @@ export function roundBox(w, h, d, r = 0.03) {
       for (let i = 0; i < 3; i++) { const inner = Math.max(-half[i] + r, Math.min(half[i] - r, p[i])); n[i] /= len; pos.push(inner + n[i] * r); nor.push(n[i]); }
       const at = pos.slice(-3); uv.push(...(k === 0 ? [at[2], at[1]] : k === 1 ? [at[0], at[2]] : [at[0], at[1]]).map((x) => x / 0.5));
     }
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const q = base + i * 4 + j; if (s > 0) index.push(q, q + 4, q + 1, q + 4, q + 5, q + 1); else index.push(q, q + 1, q + 4, q + 4, q + 1, q + 5); }
+    for (let i = 0; i < us.length - 1; i++) for (let j = 0; j < nv - 1; j++) { const q = base + i * nv + j; if (s > 0) index.push(q, q + nv, q + 1, q + nv, q + nv + 1, q + 1); else index.push(q, q + 1, q + nv, q + nv, q + 1, q + nv + 1); }
   }
   const g = geometry(pos, nor, uv, index);
   kept.set(key, g);

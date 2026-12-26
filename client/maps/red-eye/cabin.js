@@ -146,7 +146,7 @@ export function buildCabin(kit) {
     for (const zone of [ECON, BIZ]) {
       const o = { room: [s * 1.5, 2.1], from: zone.from, step: 0.4 }, { z0, z1 } = zone, a = zone === ECON ? -8.95 : z0;
       put(pulled(mirror(BIN_UNDER, s), a, z1, { ...o, room: [s * 2.7, 1] }), PLASTIC); put(pulled(mirror(BIN_DOOR, s), a, z1, o), BINS);
-      for (const [end, face] of [[a, -1], [z1, 1]]) put(capAt([...mirror(BIN_UNDER, s), ...mirror(BIN_DOOR, s).slice(1), [s * 2.15, 2.66], [s * 3.25, 2.66]].sort(() => 0), end, face * (s > 0 ? 1 : 1)), PLASTIC);
+      for (const [end, face] of [[a, -1], [z1, 1]]) put(capAt([...mirror(BIN_UNDER, s), ...mirror(BIN_DOOR, s).slice(1), [s * 2.15, 2.66], [s * 3.25, 2.66]], end, face), PLASTIC);
       strip(s * 2.03, 2.418, a + 0.02, z1 - 0.02, zone === BIZ ? '#ff9a6a' : BLUE, zone === BIZ ? VIOLET : ROSE);
       lamps.push(lamp(zone === ECON ? 'economy' : 'business', [s * 2.0, 2.44, a], zone === BIZ ? '#ff9a6a' : BLUE, 0.62, 1.5, { b: [s * 2.0, 2.44, z1], color2: zone === BIZ ? VIOLET : ROSE }));
     }
@@ -226,7 +226,7 @@ export function buildSeats(kit) {
 // ---------- The people ----------
 const SHIRTS = ['#6b8fd6', '#d66b6b', '#5fcf98', '#e0bd62', '#a57be0', '#54acc2', '#ea8f58', '#9aa0b4', '#d47a9c', '#86b25e'];
 const FLEECE = ['#ffc7a8', '#b8dcff', '#bfe8c9', '#f6d9ff', '#fff0a8'];
-export const READERS = ['12E', '14C', '17C', '19F', '22A', '24E', '27C', '30D', '33B', '36G', '38C'].filter((id) => BUSY.includes(id));
+export const READERS = ['10G', '12B', '15B', '19C', '23D', '26A', '28F', '30C', '34D', '37G', '39A'].filter((id) => BUSY.includes(id));
 export function buildPassengers(kit) {
   const { put, M, glowMat, lamps } = kit;
   const EYE = M(INK, { roughness: 0.25 }), MASK = M('#1e3557', { roughness: 0.7 }), HAND = M('#e9b58c', { roughness: 0.6 }), PAPER = M('#f7f2e6', { roughness: 0.8 }), METAL = M('#2a2f37', { roughness: 0.3, metalness: 0.3 });

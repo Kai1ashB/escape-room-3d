@@ -10,6 +10,10 @@ import { MAIN, UPPER, LOWER, WING_BOX } from './data.js';
 // What changes while you play: the flash (0 to 1), and how bright the lamps are (they dip at a strike)
 export const LIGHT = { uFlash: { value: 0 }, uLamp: { value: 1 } };
 
+// The game's own lamps are for whoever walks about: these surfaces have theirs baked in, so working them
+// out again for every dot would only cost time
+const NO_LAMPS = THREE.ShaderChunk.lights_fragment_begin.replace(/NUM_(POINT|DIR|SPOT)_LIGHTS > 0/g, 'NUM_$1_LIGHTS > 99');
+
 // Makes a standard material use its baked light
 const ready = new WeakSet();
 export function lit(mat) {
@@ -21,11 +25,11 @@ export function lit(mat) {
       .replace('#include <common>', '#include <common>\nattribute vec4 bake; attribute float win; varying vec4 vBake; varying float vWin;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake; vWin = win;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uFlash; uniform float uLamp; varying vec4 vBake; varying float vWin;')
+      .replace('#include <common>', '#include <common>\nuniform float uFlash; uniform float uLamp; varying vec4 vBake; varying float vWin;\n#define ROOM 0.3')
+      .replace('#include <lights_fragment_begin>', NO_LAMPS)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * vBake.a + (vBake.rgb * uLamp + vec3(0.72, 0.82, 1.15) * (uFlash * vWin)) * material.diffuseColor;
-        reflectedLight.indirectSpecular *= vBake.a;
-        reflectedLight.directDiffuse *= mix(1.0, vBake.a, 0.5);`);
+        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * vBake.a * ROOM + (vBake.rgb * uLamp + vec3(0.72, 0.82, 1.15) * (uFlash * vWin)) * material.diffuseColor;
+        reflectedLight.indirectSpecular *= vBake.a * vBake.a * (0.35 + min(1.0, vBake.r + vBake.g + vBake.b));`);
   };
   mat.customProgramCacheKey = () => 'red-eye-lit';
   return mat;
@@ -93,6 +97,9 @@ function daylight(r, p, n) {
   return Math.min(1.4, sum * 1.15);
 }
 
+// Things you carry about (userData.carried) get the same soft light everywhere
+function carried(o) { for (let p = o; p; p = p.parent) if (p.userData.carried) return true; return false; }
+
 // Bakes the lamps into every mesh with a lit() material under root. shade(p, n): more shadow, for what
 // only the map knows about (the floor under a seat). Things that can move keep the light of where they start.
 export function bakeLight(root, lamps, shade = null) {
@@ -108,6 +115,7 @@ export function bakeLight(root, lamps, shade = null) {
     if (!o.isMesh || !o.material?.userData?.lit) return;
     if (used.has(o.geometry)) o.geometry = o.geometry.clone();
     used.add(o.geometry);
+    const moves = carried(o);
     if (!ready.has(o.material)) lit(o.material); // (a sheet's back is a copy of its front)
     const { position: at, normal } = o.geometry.attributes, bake = new Float32Array(at.count * 4), win = new Float32Array(at.count);
     turn.getNormalMatrix(o.matrixWorld);
@@ -115,9 +123,9 @@ export function bakeLight(root, lamps, shade = null) {
       p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
       n.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
       const r = roomOf(p, n);
-      sum[0] = sum[1] = sum[2] = 0;
+      sum[0] = sum[1] = sum[2] = moves ? 0.42 : 0;
       let ao = 1;
-      if (r) {
+      if (r && !moves) {
         for (const l of byRoom.get(r).get(Math.floor(p.z)) ?? []) add(l, p, n, sum);
         ao = crease(r, p, n) * (shade?.(p, n, r) ?? 1);
         win[i] = daylight(r, p, n) * (0.4 + 0.6 * ao);
