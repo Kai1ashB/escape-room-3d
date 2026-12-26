@@ -211,7 +211,8 @@ export function buildWorld() {
   // ---------- The hall ----------
   {
     const t = tex(1400, 1400, (c, w, h, s) => X.drawStarFloor(c, w, h, s)); t.anisotropy = 16;
-    m.starFloor = mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 }), [0, 0.012, 0], root, [-H, 0, 0]); m.starFloor.userData.tex = t; m.starFloor.raycast = () => {};
+    // (it lights itself more than the lamps do: the one overhead made the middle stars glow, on High only, like a clue some couldn't see)
+    m.starFloor = mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshLambertMaterial({ map: t, color: '#7a7a7a', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.5 }), [0, 0.012, 0], root, [-H, 0, 0]); m.starFloor.userData.tex = t; m.starFloor.raycast = () => {};
     for (const side of [0, 2]) m.sayings.push(wallPic('hall', side, 3.3, 2.56, 3.6, 0.98, X.drawSaying, 1536));
     // the candle clock: a brass tower, a candle that sinks, a brass robin that lets a ball fall
     block([4.25, 0, -5.5], [5.35, 0.9, -4.45], WOOD, 1); bb([4.21, 0.9, -5.54], [5.39, 0.915, -4.41], CEDAR); solid([4.7, 0.9, -5.5], [5.35, 2.35, -4.9], { ground: false });
