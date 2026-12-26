@@ -415,6 +415,7 @@ export function buildWorld() {
   }
   // main instrument panel, glareshield (the MCP), displays
   solid([-1.5, U.floor, -27.6], [1.5, U.floor + 0.95, -27.4]);
+  stop([-1.5, U.floor, -28], [1.5, U.ceil, -27.6]); // (nothing gets set down behind it)
   m.mcp = screen(1.6, 0.18, (c, w, h, o = {}) => drawMcp(c, w, h, o), [0, U.floor + 1.06, -27.15], [-0.5, 0, 0], 512);
   tag(m.mcp, 'mcp');
   m.eicas = screen(0.42, 0.36, (c, w, h, o = {}) => drawEicas(c, w, h, o), [0, U.floor + 0.66, -27.39], [0, 0, 0], 384);
