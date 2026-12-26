@@ -210,7 +210,7 @@ Picking a map shows its best time and the team that set it. An account is option
 | 1 to 8 | Emote: wave, dance, cheer, laugh, love, shrug, thumbs up, snooze (everyone else sees your blob act it out, with a bubble over its head) |
 | G | Show or hide the emote bar |
 | V (hold) | Talk (push-to-talk voice chat; turn your mic on in the Esc menu first) |
-| Esc | Pause menu: resume (or press Enter), invite link, what's going on here (the story in short, and the intro clip again), recent messages, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave |
+| Esc | Pause menu: resume (or press Enter), invite link, what's going on here (the story in short, and the intro clip again), recent messages, restart the level or change the map for the whole room (host only), character, volume, voice chat, mouse settings, graphics, view (first or third person), fullscreen, leave. In the waiting room it opens the same settings |
 
 Crouch is **C**, not Ctrl: in a normal browser window Ctrl+W closes the tab and websites can't stop it. In **Fullscreen** (pause menu) Chrome and Edge give the game every key, so Ctrl crouches there too. While you're in a room the game also blocks other browser shortcuts (find, zoom, the Alt menu), keeps the back button or swipe from leaving the room, and asks before the tab closes.
 

@@ -53,7 +53,7 @@ import { createDefaultOutput, createEngineOutput } from './voice-output.js';
 import { audio } from './audio.js';
 
 const PTT_CODE = 'KeyV';
-const PTT_MODES = ['play', 'keypad']; // where holding V talks (not while typing in chat)
+const PTT_MODES = ['play', 'keypad', 'waiting', 'pause']; // where holding V talks (not while typing in chat)
 const HEAD_OFFSET = 1.6; // other players' models stand on their feet; voices come from eye level
 const CALL_TIMEOUT_MS = 10000;
 const DISCONNECT_GRACE_MS = 5000;

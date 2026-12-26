@@ -203,7 +203,7 @@ if (DEBUG) (window.__game ??= {}).intro = intro;
 // Where closing the chat leaves you: playing, or still before the game
 const home = () => ({ waiting: 'waiting', clip: 'clip' })[roomState?.intro?.phase] ?? 'play';
 const controls = new LookControls(camera, renderer.domElement, {
-  onLock: () => { if (mode === 'pause' || mode === 'ready') setMode('play'); },
+  onLock: () => { if ((mode === 'pause' || mode === 'ready') && home() === 'play') setMode('play'); },
   // Esc, alt-tab, or anything else that frees the mouse opens the pause menu
   onUnlock: () => { if (IN_GAME.includes(mode)) openPause(); },
 });
@@ -220,7 +220,7 @@ function setMode(next) {
   $('end-card').hidden = next !== 'end';
   $('new-map').hidden = next !== 'new-map';
   $('waiting').hidden = !(next === 'waiting' || (next === 'chat' && home() === 'waiting'));
-  document.body.classList.toggle('waiting', !$('waiting').hidden);
+  document.body.classList.toggle('waiting', home() === 'waiting' && ['waiting', 'chat', 'pause', 'new-map'].includes(next)); // (nothing of the game shows yet)
   if (next !== 'ready') $('click-start').hidden = true;
   if (prev === 'panel' && next !== 'panel') { const close = panelClose; panelClose = panelLook = panelTried = null; emptyHands(); close?.(); }
   $('chat').classList.toggle('open', next === 'chat');
@@ -956,6 +956,7 @@ function showWaiting(state) {
 }
 $('ready-up').addEventListener('click', () => session?.send({ t: 'ready', ready: !roomState.intro?.ready.includes(session.selfId) }));
 $('start-intro').addEventListener('click', () => session?.send({ t: 'start-intro' }));
+$('waiting-settings').addEventListener('click', () => openPause());
 $('waiting-leave').addEventListener('click', () => leaveGame(''));
 $('intro-skip').addEventListener('click', (e) => { e.stopPropagation(); skipIntro(); });
 $('intro').addEventListener('click', () => controls.lock());
@@ -1232,17 +1233,21 @@ function sendChat() {
 }
 
 // ---------- Pause menu ----------
+// (from the waiting room it's the settings: there's no game to pause, start over or explain yet)
 function openPause(starting = false) {
   controls.unlock();
-  $('pause-title').textContent = starting ? 'Ready' : 'Paused';
-  $('resume').textContent = starting ? 'Start playing' : 'Resume';
-  $('pause-hint').textContent = 'Click Resume or press Enter to jump back in';
+  const early = home() === 'waiting';
+  $('pause-title').textContent = early ? 'Settings' : starting ? 'Ready' : 'Paused';
+  $('resume').textContent = early ? 'Back to the waiting room' : starting ? 'Start playing' : 'Resume';
+  $('pause-hint').textContent = early ? 'Or press Esc. The intro starts for you too if everyone is ready.' : 'Click Resume or press Enter to jump back in';
+  $('pause-room').textContent = early ? 'the others can get ready meanwhile' : 'the game keeps going for everyone else';
+  $('restart-level').hidden = $('pause-guest').hidden = early;
   $('pause-hint').classList.remove('error');
   $('sensitivity').value = settings.sensitivity;
   $('sens-value').textContent = `${Number(settings.sensitivity).toFixed(1)}×`;
   $('invert-y').checked = settings.invertY;
   resetRestart();
-  $('story').hidden = !map?.intro?.story;
+  $('story').hidden = early || !map?.intro?.story;
   $('story-text').replaceChildren(...(map?.intro?.story ?? []).map((text) => Object.assign(document.createElement('p'), { textContent: text })));
   $('story-watch').hidden = starting;
   showRecent();
@@ -1250,6 +1255,7 @@ function openPause(starting = false) {
 }
 
 async function resume() {
+  if (home() === 'waiting') return setMode('waiting');
   if (await controls.lock()) return;
   // Browsers briefly refuse to re-capture the mouse right after Esc
   $('pause-hint').textContent = "Couldn't capture the mouse yet. Click Resume again.";
@@ -1408,7 +1414,8 @@ addEventListener('keydown', (e) => {
       return;
 
     case 'waiting':
-      if ((e.key === 'Enter' && e.target?.tagName !== 'BUTTON') || e.code === 'KeyT') { e.preventDefault(); setMode('chat'); }
+      if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) openPause(); }
+      else if ((e.key === 'Enter' && e.target?.tagName !== 'BUTTON') || e.code === 'KeyT') { e.preventDefault(); setMode('chat'); }
       return;
 
     case 'clip':
@@ -1442,6 +1449,7 @@ addEventListener('keydown', (e) => {
     case 'pause':
       // Esc can't re-capture the mouse (browser rule), but Enter can
       if (e.key === 'Enter' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); resume(); }
+      else if (e.key === 'Escape' && !e.repeat && home() === 'waiting') { e.preventDefault(); resume(); } // (no mouse to capture there)
       return;
 
     case 'play':

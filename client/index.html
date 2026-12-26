@@ -114,6 +114,7 @@
         <p id="waiting-note" class="note" aria-live="polite"></p>
         <button id="ready-up" class="primary" type="button"></button>
         <button id="start-intro" class="host-only" type="button" hidden>Start without waiting</button>
+        <button id="waiting-settings" type="button">Mic and settings (Esc)</button>
         <button id="waiting-leave" class="danger" type="button">Leave room</button>
       </div>
     </div>
@@ -129,7 +130,7 @@
     <div id="pause" class="screen" hidden>
       <div class="panel">
         <h2 id="pause-title">Paused</h2>
-        <p class="note">Room <b id="pause-code"></b> · the game keeps going for everyone else</p>
+        <p class="note">Room <b id="pause-code"></b> · <span id="pause-room">the game keeps going for everyone else</span></p>
         <button id="resume" class="primary">Resume</button>
         <p id="pause-hint" class="note"></p>
         <button id="copy-link">Copy invite link</button>
@@ -137,7 +138,7 @@
           <button id="restart-level" type="button">Restart level</button>
           <button id="change-map" type="button">Change map</button>
         </div>
-        <p class="note guest-only">The host can restart the level or pick a new map from this menu.</p>
+        <p id="pause-guest" class="note guest-only">The host can restart the level or pick a new map from this menu.</p>
         <!-- Maps with an intro: what it said, in short, and the clip again -->
         <details id="story" hidden>
           <summary>What's going on here?</summary>
