@@ -331,3 +331,12 @@ test('weightless, you slide round a slim bar instead of stopping dead, but not t
   assert.ok(at[2] < -0.29 && Math.abs(at[0]) < 1e-6 && Math.abs(at[1]) < 1e-6);
   assert.ok(go([post, wall])[2] < 0);
 });
+
+test('a floor that came up a little into your feet lifts you onto it, never out at its far edge', () => {
+  const floor = { min: [-3, -1, -20], max: [3, 0.02, 20] }, box = { min: [0.31, 0, -5], max: [1, 1, 5] }; // 2 cm up, and a tall box at your side
+  const body = createBody([0.01, 0, 0]);
+  for (let i = 0; i < 60; i++) stepBody(body, { move: [0.6, -0.8] }, 1 / 60, [box, floor]);
+  assert.ok(Math.abs(body.pos[1] - 0.02) < 1e-3, `on the floor: ${body.pos}`);
+  assert.ok(body.pos[0] > -0.05 && body.pos[0] < 0.02, `still beside the box: ${body.pos}`);
+  assert.ok(body.pos[2] < -1.5, `walked on: ${body.pos}`);
+});
