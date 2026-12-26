@@ -290,8 +290,8 @@ sound of the sea."* See `data.js`.
   so the room reads as a miniature.
 - **Page theme:** puffy clay cards (cream, with a rolled-clay rim and a pressed-in shadow), candy
   buttons that look pressable, Fredoka for everything.
-- **Characters:** proper little clay figures (a bean-shaped body with a thumbprint, stubby arms
-  and feet, shiny bead eyes, rosy cheeks), each in its player's color.
+- **Characters:** proper little clay figures (a bean-shaped body with a thumbprint, two dabs
+  for hands, shiny bead eyes, rosy cheeks), each in its player's color.
 - **Sound:** a ticking alarm clock, the house's small creaks, Juno breathing in her sleep, marbles
   rolling on wood, bells, the train's clockwork, the elevator's crank, the music box playing Gran's
   Gull Song, and at dawn the first birds.

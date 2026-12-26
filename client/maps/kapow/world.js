@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { shell } from '../pill-people.js';
 import {
   PAGE, BORDER, BORDER_H, PANELS, ENTRANCES, ZEP, TARGETS, SFX, MARIGOLD_HQ, TREE, LADDER_TOP, TRUCK_HOME, TURNSTILE, TRAMPOLINE,
   STRIKER, DECK_Y, LETTY, MUFFS_AT, ELEVATOR, DIAL, SNOOZEBOT_AT, POWERBOX, HUSH, TANK, LEVERS_AT, LEVER_COLORS, LEVER_HEX, WALL, CATALOG,
@@ -647,18 +648,13 @@ export function buildWorld() {
   return { root, interactables, m };
 
   // ---------- Characters and props ----------
-  // A comic person: a rounded body, a big head, simple dot eyes
+  // A comic person: a pill of a body, a big head, simple dot eyes
   function person({ suit, cape, hair, skin, mask = false, apron = null, bun = false, glasses = false, scale = 1, fist = false, hit = true }) {
     const g = new THREE.Group();
     const body = add(new THREE.Group(), g);
-    at(new THREE.CapsuleGeometry(0.26, 0.55, 6, 14), toon(suit), [0, 0.85, 0], null, body);
-    for (const s of [-1, 1]) at(new THREE.CapsuleGeometry(0.1, 0.45, 4, 8), toon(suit), [s * 0.12, 0.32, 0], null, body);
-    for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.11, 10, 8), toon('#333333'), [s * 0.12, 0.06, 0.04], null, body, 0.01);
-    for (const s of [-1, 1]) {
-      const arm = at(new THREE.CapsuleGeometry(0.08, 0.42, 4, 8), toon(suit), [s * 0.36, 0.95, 0], [0, 0, s * 0.25], body);
-      void arm;
-      at(new THREE.SphereGeometry(fist && s > 0 ? 0.13 : 0.09, 10, 8), toon(skin), [s * 0.42, 0.68, 0.02], null, body, 0.012);
-    }
+    at(new THREE.CapsuleGeometry(0.265, 0.86, 8, 20), toon(suit), [0, 0.695, 0], null, body);
+    at(shell(0.275, 0, 0.13), toon('#333333'), [0, 0, 0], null, body, 0.01);
+    for (const s of [-1, 1]) at(new THREE.SphereGeometry(fist && s > 0 ? 0.085 : 0.06, 12, 10), toon(skin), [s * 0.268, 0.82, 0.05], null, body, 0.01).scale.set(0.7, 1.1, 0.95); // two tiny hands
     const head = at(new THREE.SphereGeometry(0.27, 18, 14), toon(skin), [0, 1.55, 0], null, body, 0.02);
     void head;
     at(new THREE.SphereGeometry(0.29, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), toon(hair), [0, 1.58, -0.02], [-0.25, 0, 0], body, 0.015);

@@ -67,8 +67,8 @@ const POSTERS = {
 };
 export const drawPoster = (k) => (c, w, h) => { POSTERS[k](c, w, h); c.strokeStyle = 'rgba(34,56,90,0.85)'; c.lineWidth = w * 0.02; c.strokeRect(w * 0.01, w * 0.01, w - w * 0.02, h - w * 0.02); };
 
-// ----- Clothes, arms, hair: what turns a round person into somebody -----
-export function dress(who, { body, H2, at, std, lying }) {
+// ----- Clothes, hands, hair: what turns a round person into somebody -----
+export function dress(who, { body, H2, at, std }) {
   const cloth = { pike: '#8fa4dc', lucy: '#f2cf6a', bertie: '#8ccfd6', manny: '#8a5f3c', opal: '#eef0ea', rosa: '#f0a9bf' }[who], skin = { pike: '#d8bfa4', lucy: '#e8a06a', bertie: '#f0c8a0', manny: '#c08a5c', opal: '#c98f68', rosa: '#c98a6a' }[who]; if (!cloth) return;
   const c2 = { pike: '#dfe6fb', lucy: '#ffffff', bertie: '#ffffff', manny: '#6d4828', opal: SEA, rosa: '#ffffff' }[who], fabric = std(cloth, { roughness: 0.95 }), trim = std(c2, { roughness: 0.9 }), flesh = std(skin, { roughness: 0.6 }), neck = H2 - 0.45;
   // the shirt or coat: a round shell over the body, with stripes or a hem
@@ -76,8 +76,8 @@ export function dress(who, { body, H2, at, std, lying }) {
   if (['pike', 'bertie'].includes(who)) for (let y = 0.28; y < neck - 0.1; y += 0.13) at(new THREE.TorusGeometry(0.291, 0.011, 6, 28), trim, [0, y, 0], [Math.PI / 2, 0, 0], body); else at(new THREE.TorusGeometry(0.293, 0.014, 6, 28), trim, [0, who === 'opal' ? 0.42 : 0.24, 0], [Math.PI / 2, 0, 0], body);
   at(new THREE.TorusGeometry(0.218, 0.036, 8, 24), who === 'manny' ? std(BUTTER, { roughness: 1 }) : trim, [0, neck, 0], [Math.PI / 2, 0, 0], body);
   for (let i = 0; i < 3; i++) at(new THREE.SphereGeometry(0.017, 8, 6), who === 'manny' ? std('#3a2a1a') : trim, [0, neck - 0.12 - i * 0.13, 0.283], null, body).visible = who !== 'manny';
-  // arms and hands
-  for (const s of [-1, 1]) { if (who === 'lucy' && s > 0) continue; const up = new THREE.Vector3(s * 0.27, neck - 0.08, 0.02), down = lying ? new THREE.Vector3(s * 0.35, neck - 0.5, 0.1) : new THREE.Vector3(s * 0.36, Math.max(0.16, neck - 0.46), 0.14), d = down.clone().sub(up), arm = at(new THREE.CapsuleGeometry(0.062, d.length() - 0.05, 5, 12), fabric, up.clone().add(down).multiplyScalar(0.5).toArray(), null, body); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); at(new THREE.SphereGeometry(0.062, 12, 10), flesh, [down.x, down.y - 0.05, down.z + 0.015], null, body); }
+  // two tiny hands, resting on the shirt
+  for (const s of [-1, 1]) { if (who === 'lucy' && s > 0) continue; const o = at(new THREE.SphereGeometry(0.052, 14, 10), flesh, [s * 0.292, Math.max(0.2, neck - 0.4), 0.06], [0, s * 1.37, 0], body); o.scale.set(0.95, 1.1, 0.62); }
   // a nose, cheeks, ears
   at(new THREE.SphereGeometry(0.034, 12, 9), flesh, [0, H2 - 0.275, 0.27], null, body); for (const s of [-1, 1]) { const ck = at(new THREE.CircleGeometry(0.036, 14), std('#e88a7c', { roughness: 1, transparent: true, opacity: 0.55, depthWrite: false }), [s * 0.155, H2 - 0.3, 0.232], [0, s * 0.62, 0], body); ck.renderOrder = 1; at(new THREE.SphereGeometry(0.045, 10, 8), flesh, [s * 0.262, H2 - 0.27, 0], null, body).scale.set(0.5, 1, 0.8); }
   const hair = (col, x, y, z, r, sc = [1, 1, 1]) => at(new THREE.SphereGeometry(r, 16, 12), std(col, { roughness: 0.95 }), [x, y, z], null, body).scale.set(...sc);

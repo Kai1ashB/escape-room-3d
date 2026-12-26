@@ -6,7 +6,7 @@ A 3D escape room you play together in the browser. Up to 10 players (depending o
 
 **https://kai1ashb.github.io/escape-room-3d/**
 
-1. Enter your name, pick a character, choose a map from the list (click one to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
+1. Enter your name, pick a character, choose a map from the list (the maps are on floors of twelve, newest on top: click a floor to fold or unfold it, and a map to see it: the page takes its look at once; say how many of you there are to see only the maps that fit, or press **Random**), and click **Create a room**.
    - **Golden Hour** (2 to 6 players, difficulty 8/10, about 45 minutes): finish June's last track
      and put Dusk FM on air before the sun touches the sea. You start split by a wall of studio
      glass.
@@ -295,6 +295,7 @@ Every push to `main` runs the tests, builds the site, and publishes it to GitHub
 | `design/styles/` | Every visual style with pictures, sorted into `used/` (has a map) and `unused/` (free for later) |
 | `client/controls.js` | FPS mouse look (pointer lock) |
 | `client/characters.js` | The 6 playable characters (name, color, personality) and the accessories a player can wear; `character-models.js` builds and animates the blob models (one look per map style) and menu portraits; `character-picker.js` is the lobby and pause-menu picker, drawn in the look of the map being browsed or played |
+| `client/maps/pill-people.js` | What the people on the maps are made of: a pill, the clothes painted on it, and two tiny hands that wave, shake hands or hold things (no arms, legs or feet) |
 | `client/emotes-data.js` | The emotes (keys, names, emoji, how long they last); `character-models.js` acts them out and `emote-bubble.js` draws the bubble over the player's head |
 | `client/movement.js` | Character controller: walk, sprint, crouch, jump, box collisions (unit tested) |
 | `client/movement-browser.js` | Keys, camera, other players' poses, fullscreen, and guards against browser shortcuts |

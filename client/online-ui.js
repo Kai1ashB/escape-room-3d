@@ -20,9 +20,9 @@ const PROBLEMS = {
 };
 const problem = (err) => PROBLEMS[err.reason] ?? (err.retry ? PROBLEMS.offline : "That didn't work. Try again in a moment.");
 
-// maps: MAPS; listed: the map ids in the lists' order; session(): the room being played, if any;
+// maps: MAPS; listed: the map ids in the lists' order; onFilter(): the lists show other maps now; session(): the room being played, if any;
 // debug: test rooms can jump to the end, so their games don't count
-export function setupOnline({ maps, listed, session, toast, debug }) {
+export function setupOnline({ maps, listed, onFilter, session, toast, debug }) {
   const config = __ONLINE_LOCAL__ ?? ONLINE; // (a test project on this machine)
   const online = createOnline({ config });
   if (!online.enabled) return { showBest() {}, listed: () => listed };
@@ -94,7 +94,8 @@ export function setupOnline({ maps, listed, session, toast, debug }) {
       row.title = done ? 'Completed' : '';
       row.hidden = !passes(row.dataset.id);
     }
-    for (const list of document.querySelectorAll('.map-list')) list.dataset.empty = [...list.children].some((r) => !r.hidden) ? '' : filter === 'done' ? 'Nothing completed yet' : 'All done!';
+    for (const list of document.querySelectorAll('.map-list')) list.dataset.empty = [...list.querySelectorAll('.map-row')].some((r) => !r.hidden) ? '' : filter === 'done' ? 'Nothing completed yet' : 'All done!';
+    onFilter?.();
   }
 
   // ---------- The account window ----------

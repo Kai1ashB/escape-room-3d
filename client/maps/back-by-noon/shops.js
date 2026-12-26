@@ -1,6 +1,7 @@
 // Back by Noon's shops and people. Eight lots, four years: the houses are always the same size, and what's in them is
 // put together per trade and per year, so that any shop can turn up on any lot. In here x runs to the right as you
 // look at the front, z toward the square; inside is negative (data.js shopPoint).
+import { hand, pill, shell } from '../pill-people.js';
 import * as THREE from 'three';
 import { LOTS, SHOP, DOORWAY, TRADES, PLACES, COUNTER, OFF, shopPoint } from './data.js';
 import * as X from './textures.js';
@@ -11,25 +12,22 @@ const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Cy = (r, h, r2 = r, n = 1
 // ---------- People ----------
 // who: { skin, hair, top, pants, long (a skirt), apron, hat, bun, bald, beard, glasses, cane, vest, size, arms: 'down' | 'hips' | 'wave' | 'book' }
 export function folk(K3, who) {
-  const g = new THREE.Group(), p = [], skin = who.skin, top = who.top, put = (geo, color, pos, rot, scale) => p.push([geo, color, pos, rot, scale]);
-  put(new THREE.LatheGeometry([[0.001, 0.36], [0.27, 0.36], [0.275, 0.5], [0.24, 0.8], [0.19, 1.0], [0.1, 1.07], [0.001, 1.08]].map((q) => new THREE.Vector2(...q)), 24), top, [0, 0, 0]);
-  if (who.long) put(new THREE.LatheGeometry([[0.001, 0.05], [0.34, 0.05], [0.27, 0.52], [0.001, 0.53]].map((q) => new THREE.Vector2(...q)), 24), who.pants, [0, 0, 0]);
-  else for (const s of [-1, 1]) { put(Cy(0.1, 0.36, 0.115), who.pants, [s * 0.12, 0.24, 0]); }
-  for (const s of [-1, 1]) put(S(0.1), who.shoes ?? '#4a3426', [s * 0.12, 0.05, 0.05], null, [0.9, 0.55, 1.4]);
-  if (who.apron) { put(new THREE.CylinderGeometry(0.262, 0.292, 0.42, 18, 1, true, -0.85, 1.7), who.apron, [0, 0.6, 0.004], null, [1, 1, 1.02]); put(T(0.262, 0.013, 24), who.apron, [0, 0.8, 0], [H, 0, 0]); }
-  if (who.vest) put(new THREE.CylinderGeometry(0.222, 0.272, 0.36, 18, 1, true, 0.35, 5.6), who.vest, [0, 0.79, 0]);
-  const arm = (s, hand, elbow) => { const a = new THREE.Vector3(s * 0.2, 0.96, 0), b = new THREE.Vector3(...elbow), c = new THREE.Vector3(...hand); for (const [u, v] of [[a, b], [b, c]]) { const d = v.clone().sub(u), geo = Cy(0.058, d.length(), 0.058, 10); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); put(geo, top, u.clone().add(v).multiplyScalar(0.5).toArray()); } put(S(0.06), top, elbow); put(S(0.066), skin, hand); };
-  const hands = { down: [[0.34, 0.5, 0.08], [0.32, 0.74, 0]], hips: [[0.25, 0.62, 0.1], [0.42, 0.76, -0.04]], wave: [[0.44, 1.36, 0.1], [0.4, 1.06, 0.02]], book: [[0.12, 0.8, 0.33], [0.32, 0.74, 0.1]], counter: [[0.2, 0.86, 0.34], [0.34, 0.76, 0.08]] }, k = who.arms ?? 'down';
-  for (const s of [-1, 1]) { const [q, e] = k === 'wave' && s < 0 ? hands.down : hands[k]; arm(s, [q[0] * s, q[1], q[2]], [e[0] * s, e[1], e[2]]); }
-  if (who.cane) { put(Cy(0.014, 0.72), '#6b4326', [0.36, 0.36, 0.14]); put(T(0.045, 0.014, 10, Math.PI), '#6b4326', [0.36, 0.72, 0.1], [0, H, 0]); }
+  const g = new THREE.Group(), p = [], skin = who.skin, top = who.top, R = 0.245, put = (geo, color, pos, rot, scale) => p.push([geo, color, pos, rot, scale]);
+  put(pill(0.224, 1.22), skin, [0, 0.61, 0]); put(shell(R, 0, 0.56), who.pants); if (who.long) put(T(R, 0.012, 36), top, [0, 0.2, 0], [H, 0, 0]); else put(shell(R + 0.004, 0, 0.09), who.shoes ?? '#4a3426'); put(shell(R + 0.005, who.long ? 0.5 : 0.42, 1.04), top); put(T(R - 0.008, 0.017, 36), top, [0, 1.04, 0], [H, 0, 0]);
+  if (who.apron) { put(new THREE.CylinderGeometry(R + 0.011, R + 0.011, 0.46, 18, 1, true, -0.85, 1.7), who.apron, [0, 0.55, 0]); put(T(R + 0.008, 0.011, 36), who.apron, [0, 0.78, 0], [H, 0, 0]); }
+  if (who.vest) put(new THREE.CylinderGeometry(R + 0.01, R + 0.01, 0.42, 28, 1, true, 0.3, 5.7), who.vest, [0, 0.8, 0]);
+  const at = { down: [0.3, 0.6, 0.06], hips: [0.26, 0.62, 0.14], wave: [0.3, 1.0, 0.1], book: [0.13, 0.76, 0.3], counter: [0.17, 0.86, 0.3] }, k = who.arms ?? 'down';
+  for (const s of [-1, 1]) { const [x, y, z] = k === 'wave' && s < 0 ? at.down : at[k]; put(...hand(skin, [s * x, y, z], R + 0.008)); }
+  if (who.cane) { put(Cy(0.014, 0.6), '#6b4326', [0.31, 0.3, 0.08]); put(T(0.04, 0.014, 10, Math.PI), '#6b4326', [0.31, 0.6, 0.04], [0, H, 0]); }
   const body = K3.painted(p); g.add(body); p.length = 0;
   // the head, on its own so that it can look at you
   put(S(0.2, 20), skin, [0, 0, 0], null, [0.94, 1.03, 0.94]); for (const s of [-1, 1]) { put(S(0.024, 8), '#26201c', [s * 0.068, 0.015, 0.176], null, [0.9, 1.25, 0.6]); put(S(0.032, 8), who.cheek ?? '#e59a83', [s * 0.112, -0.05, 0.146], null, [1, 0.6, 0.4]); put(S(0.036, 8), skin, [s * 0.188, -0.01, 0]); } put(S(0.026, 8), who.cheek ?? '#e59a83', [0, -0.025, 0.196]); put(T(0.045, 0.008, 10, Math.PI * 0.8), '#7a3a30', [0, -0.065, 0.172], [0.2, 0, Math.PI * 1.1]);
   if (!who.bald) { put(S(0.212, 18), who.hair, [0, 0.045, -0.025], null, [0.98, 0.95, 0.96]); put(S(0.21, 18), skin, [0, -0.03, 0.026], null, [0.88, 0.86, 0.86]); } else for (const s of [-1, 1]) put(S(0.075, 10), who.hair, [s * 0.165, 0.0, -0.05], null, [0.6, 0.9, 1.3]);
   if (who.bun) put(S(0.085, 12), who.hair, [0, 0.21, -0.07]); if (who.tails) for (const s of [-1, 1]) put(S(0.07, 10), who.hair, [s * 0.23, -0.02, -0.05], null, [0.8, 1.5, 0.8]); if (who.beard) put(S(0.15, 14), who.hair, [0, -0.115, 0.075], null, [0.95, 0.75, 0.75]);
   if (who.glasses) for (const s of [-1, 1]) put(T(0.046, 0.007, 14), '#3a2c22', [s * 0.07, 0.015, 0.192]);
-  if (who.hat === 'cap') { put(S(0.215, 18), who.hatc, [0, 0.085, -0.005], null, [1, 0.62, 1]); put(Cy(0.13, 0.016), who.hatc, [0, 0.09, 0.17], [0.12, 0, 0]); } else if (who.hat === 'hard') { put(S(0.225, 18), who.hatc, [0, 0.07, -0.005], null, [1, 0.85, 1.04]); put(Cy(0.26, 0.02), who.hatc, [0, 0.075, 0.02]); put(B(0.05, 0.03, 0.36), who.hatc, [0, 0.25, 0]); } else if (who.hat === 'straw') { put(Cy(0.34, 0.018), who.hatc, [0, 0.1, 0]); put(Cy(0.185, 0.13, 0.17), who.hatc, [0, 0.165, 0]); put(Cy(0.189, 0.035, 0.186), '#a03b32', [0, 0.125, 0]); } else if (who.hat === 'paper') { put(B(0.32, 0.12, 0.2), '#fbf6e8', [0, 0.2, 0], [0.12, 0, 0]); }
-  const head = new THREE.Group(); head.position.set(0, 1.25, 0.01); head.add(K3.painted(p)); g.add(head); g.userData.head = head; g.scale.setScalar(who.size ?? 1);
+  if (who.hat === 'cap') { put(S(0.215, 18), who.hatc, [0, 0.085, -0.005], null, [1, 0.62, 1]); put(Cy(0.13, 0.016), who.hatc, [0, 0.09, 0.17], [0.12, 0, 0]); } else if (who.hat === 'hard') { put(S(0.225, 18), who.hatc, [0, 0.07, -0.005], null, [1, 0.85, 1.04]); put(Cy(0.26, 0.02), who.hatc, [0, 0.075, 0.02]); put(B(0.05, 0.03, 0.36), who.hatc, [0, 0.25, 0]); } else if (who.hat === 'straw') { put(Cy(0.3, 0.018), who.hatc, [0, 0.1, 0]); put(Cy(0.185, 0.13, 0.17), who.hatc, [0, 0.165, 0]); put(Cy(0.189, 0.035, 0.186), '#a03b32', [0, 0.125, 0]); } else if (who.hat === 'paper') { put(B(0.32, 0.12, 0.2), '#fbf6e8', [0, 0.2, 0], [0.12, 0, 0]); }
+  for (const q of p) { q[0].scale(1.2, 1.2, 1.2); q[2] = q[2].map((v) => v * 1.2); } // as wide as the rest of them
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0); head.add(K3.painted(p)); g.add(head); g.userData.head = head; g.scale.setScalar(who.size ?? 1);
   g.traverse((o) => { o.raycast = () => {}; }); return g;
 }
 const SKINS = ['#f0c6a4', '#c98a60', '#8d5a3b', '#e5b08a', '#6f452e', '#f3d2b5'], HAIRS = ['#3a2618', '#8a5a2c', '#c9c4bb', '#1f1a18', '#b5652e', '#e2c27a'];

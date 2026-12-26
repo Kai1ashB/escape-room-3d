@@ -765,7 +765,7 @@ export function buildWorld() {
     at(new THREE.CapsuleGeometry(0.27, H2 - 0.54, 6, 16), skin, [0, H2 / 2, 0], null, body);
     const ink = new THREE.MeshBasicMaterial({ color: NAVY });
     for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.03, 10, 8), ink, [sx * 0.09, H2 - 0.22, 0.25], null, body);
-    at(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.25], [0, 0, Math.PI], body);
+    at(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.268], [0, 0, Math.PI], body);
     if (extra === 'pike') {
       const cap = at(new THREE.ConeGeometry(0.2, 0.4, 14), std('#7a8ad8', { roughness: 1 }), [0, H2 + 0.05, -0.05], [-0.6, 0, 0], body);
       void cap;
@@ -774,7 +774,7 @@ export function buildWorld() {
     }
     if (extra === 'lucy') {
       // a white cast on her left arm, pigtails
-      at(new THREE.CapsuleGeometry(0.075, 0.24, 6, 14), M.enamel, [0.3, 0.27, 0.14], [0.75, 0, -0.35], body); at(new THREE.SphereGeometry(0.055, 12, 10), std('#e8a06a'), [0.35, 0.15, 0.27], null, body);
+at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [0.35, 0, -0.1], body); at(new THREE.SphereGeometry(0.046, 12, 10), std('#e8a06a'), [0.31, 0.155, 0.1], null, body);
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.08, 10, 8), std('#6a3a1a'), [sx * 0.25, H2 - 0.08, -0.02], null, body);
     }
     if (extra === 'bertie') {
@@ -795,7 +795,7 @@ export function buildWorld() {
     if (extra === 'rosa') {
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.1, 10, 8), std('#2a1a12'), [sx * 0.18, H2 - 0.05, -0.08], null, body);
     }
-    dress(extra, { body, H2, at, std, lying });
+    dress(extra, { body, H2, at, std });
     if (lying) { body.rotation.x = -Math.PI / 2; body.position.y = 0.12; }
     // a hit box over the whole person
     const hit = at(lying ? new THREE.BoxGeometry(0.6, 0.5, 1.6) : new THREE.BoxGeometry(0.6, H2, 0.6), M.invisible, lying ? [0, 0.1, -0.75] : [0, H2 / 2, 0], null, g);

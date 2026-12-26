@@ -1,5 +1,6 @@
 // Everybody on Storr Island who isn't crew: the two professors and their mail boat, a tortoise, and some puffins who were here first.
 import * as THREE from 'three';
+import { pill, shell, tinyHands } from '../pill-people.js';
 import { BOAT } from './ground.js';
 import * as X from './textures.js';
 
@@ -7,24 +8,22 @@ const H = Math.PI / 2, V = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([
 
 // Looks toward +z. Two people in long coats, one like a lighthouse and one like a stove
 export function professor(K, who, parent) {
-  const g = K.group([0, 0, 0], parent), ida = who === 'ida', P = [], put = (...a) => P.push(a), coat = ida ? '#e9b02f' : '#3f7598', trim = ida ? '#c98d17' : '#2c5673', skin = ida ? '#e9bb9b' : '#dfa58a', w = ida ? 0.8 : 1.22, top = ida ? 1.36 : 1.2;
-  put(V([[0.3 * w, 0.16], [0.29 * w, 0.3], [0.235 * w, 0.72], [0.25 * w, top - 0.22], [0.2 * w, top - 0.07], [0.085, top]]), coat); put(V([[0.305 * w, 0.15], [0.312 * w, 0.2], [0.3 * w, 0.25]]), trim);
-  for (const s of [-1, 1]) { put(new THREE.CylinderGeometry(0.075, 0.085, 0.26, 14), '#2a3432', [s * 0.1 * w, 0.13, 0]); put(new THREE.SphereGeometry(0.1, 14, 10), '#2a3432', [s * 0.1 * w, 0.05, 0.07], [0, 0, 0], [0.85, 0.52, 1.5]); }
-  for (let i = 0; i < 4; i++) put(new THREE.SphereGeometry(0.02, 8, 6), '#fff6df', [0, 0.52 + i * 0.17, (0.262 - i * 0.004) * w + (i === 0 ? 0.012 : 0)]); put(new THREE.TorusGeometry(0.11, 0.042, 10, 24), ida ? '#d5563d' : '#f3ead2', [0, top - 0.01, 0.005], [H - 0.12, 0, 0]);
-  const y = top + 0.2; put(new THREE.SphereGeometry(0.165, 26, 18), skin, [0, y, 0], [0, 0, 0], ida ? [0.88, 1.12, 0.94] : [1.06, 1.04, 1]); put(new THREE.SphereGeometry(ida ? 0.026 : 0.038, 10, 8), ida ? '#dd9a80' : '#d9806a', [0, y - 0.015, 0.168], [0, 0, 0], [0.9, 1, 1.1]);
-  for (const s of [-1, 1]) { put(new THREE.SphereGeometry(0.02, 10, 8), '#22211f', [s * 0.056, y + 0.03, 0.146], [0, 0, 0], [0.9, 1.25, 0.6]); put(new THREE.SphereGeometry(0.032, 8, 6), skin, [s * (ida ? 0.147 : 0.176), y, 0], [0, 0, 0], [0.5, 1, 0.8]); put(new THREE.CapsuleGeometry(0.0115, 0.05, 4, 8), '#e7e4dc', [s * 0.058, y + 0.088, 0.146], [0, 0, H + s * (ida ? 0.16 : -0.2)]); }
+  const g = K.group([0, 0, 0], parent), ida = who === 'ida', P = [], put = (...a) => P.push(a), coat = ida ? '#e9b02f' : '#3f7598', trim = ida ? '#c98d17' : '#2c5673', skin = ida ? '#e9bb9b' : '#dfa58a', R = ida ? 0.212 : 0.282, tall = ida ? 1.74 : 1.56, F = ida ? 1.3 : 1.62, mid = tall - R - 0.02;
+  put(pill(R, tall), skin, [0, tall / 2, 0]); put(shell(R + 0.012, 0, 0.3), '#2a3432'); put(shell(R + 0.018, 0.2, mid - 0.22), coat); put(new THREE.TorusGeometry(R + 0.018, 0.014, 8, 36), trim, [0, 0.21, 0], [H, 0, 0]); put(new THREE.TorusGeometry(R + 0.004, 0.04, 10, 36), ida ? '#d5563d' : '#f3ead2', [0, mid - 0.215, 0], [H, 0, 0]);
+  for (let i = 0; i < 4; i++) put(new THREE.SphereGeometry(0.02, 8, 6), '#fff6df', [0, 0.36 + i * 0.16, R + 0.018]);
+  // the face, drawn at its own size around y and made as wide as the rest of them
+  const y = 0, face = (geo, color, [x, h, z], ...more) => put(geo.scale(F, F, F), color, [x * F, mid + h * F, z * F], ...more); face(new THREE.SphereGeometry(ida ? 0.024 : 0.034, 10, 8), ida ? '#dd9a80' : '#d9806a', [0, y - 0.015, 0.168], [0, 0, 0], [0.9, 1, 1.1]);
+  for (const s of [-1, 1]) { face(new THREE.SphereGeometry(0.02, 10, 8), '#22211f', [s * 0.056, y + 0.03, ida ? 0.154 : 0.166], [0, 0, 0], [0.9, 1.25, 0.6]); face(new THREE.SphereGeometry(0.032, 8, 6), skin, [s * (ida ? 0.163 : 0.176), y, 0], [0, 0, 0], [0.5, 1, 0.8]); face(new THREE.CapsuleGeometry(0.0115, 0.05, 4, 8), '#e7e4dc', [s * 0.058, y + 0.088, ida ? 0.142 : 0.154], [0, 0, H + s * (ida ? 0.16 : -0.2)]); }
   if (ida) { // white hair in a bun with a pencil through it, and round glasses
-    put(new THREE.SphereGeometry(0.176, 24, 12, 0, 6.3, 0, 1.32), '#f1efe8', [0, y + 0.035, -0.022], [-0.32, 0, 0], [0.92, 1.08, 1]); put(new THREE.SphereGeometry(0.085, 16, 12), '#f1efe8', [0, y + 0.225, -0.06]); put(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), '#d8452f', [0, y + 0.225, -0.06], [0, 0, 1.15]);
-    for (const s of [-1, 1]) put(new THREE.TorusGeometry(0.04, 0.0065, 6, 20), '#7a3d2c', [s * 0.056, y + 0.03, 0.163]); put(new THREE.BoxGeometry(0.036, 0.007, 0.007), '#7a3d2c', [0, y + 0.034, 0.168]); put(new THREE.TorusGeometry(0.045, 0.008, 6, 14, Math.PI * 0.7), '#a34a3e', [0, y - 0.07, 0.132], [0, 0, Math.PI * 1.15]);
+    face(new THREE.SphereGeometry(0.176, 24, 12, 0, 6.3, 0, 1.32), '#f1efe8', [0, y + 0.035, -0.022], [-0.32, 0, 0], [0.98, 1.08, 1]); face(new THREE.SphereGeometry(0.085, 16, 12), '#f1efe8', [0, y + 0.225, -0.06]); face(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), '#d8452f', [0, y + 0.225, -0.06], [0, 0, 1.15]);
+    for (const s of [-1, 1]) face(new THREE.TorusGeometry(0.04, 0.0065, 6, 20), '#7a3d2c', [s * 0.056, y + 0.03, 0.168]); face(new THREE.BoxGeometry(0.036, 0.007, 0.007), '#7a3d2c', [0, y + 0.034, 0.173]); face(new THREE.TorusGeometry(0.045, 0.008, 6, 14, Math.PI * 0.7), '#a34a3e', [0, y - 0.07, 0.164], [0, 0, Math.PI * 1.15]);
   } else { // a beard you could lose a pencil in, and a knitted cap
-    put(new THREE.SphereGeometry(0.155, 22, 14), '#efece3', [0, y - 0.12, 0.06], [0.25, 0, 0], [1.02, 1.02, 0.78]); put(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [0.045, y - 0.05, 0.158], [0, 0, 0.35], [1.35, 0.5, 0.6]); put(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [-0.045, y - 0.05, 0.158], [0, 0, -0.35], [1.35, 0.5, 0.6]);
-    put(new THREE.SphereGeometry(0.186, 24, 12, 0, 6.3, 0, 1.36), '#c9543d', [0, y + 0.045, -0.012], [-0.16, 0, 0]); put(new THREE.TorusGeometry(0.176, 0.026, 8, 30), '#f3ead2', [0, y + 0.078, -0.008], [H - 0.16, 0, 0]); put(new THREE.SphereGeometry(0.045, 12, 9), '#f3ead2', [0, y + 0.245, -0.045]);
+    face(new THREE.SphereGeometry(0.155, 22, 14), '#efece3', [0, y - 0.12, 0.06], [0.25, 0, 0], [1.02, 1.02, 0.78]); face(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [0.045, y - 0.05, 0.158], [0, 0, 0.35], [1.35, 0.5, 0.6]); face(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [-0.045, y - 0.05, 0.158], [0, 0, -0.35], [1.35, 0.5, 0.6]);
+    face(new THREE.SphereGeometry(0.186, 24, 12, 0, 6.3, 0, 1.36), '#c9543d', [0, y + 0.045, -0.012], [-0.16, 0, 0]); face(new THREE.TorusGeometry(0.176, 0.026, 8, 30), '#f3ead2', [0, y + 0.078, -0.008], [H - 0.16, 0, 0]); face(new THREE.SphereGeometry(0.045, 12, 9), '#f3ead2', [0, y + 0.245, -0.045]);
   }
-  g.body = K.painted(P); g.add(g.body);
-  g.arms = [-1, 1].map((s) => { const a = K.group([s * 0.215 * w, top - 0.12, 0], g), low = K.group([0, -0.27, 0], a); a.add(K.painted([[new THREE.CapsuleGeometry(0.058, 0.2, 4, 12), coat, [0, -0.13, 0]]])); low.add(K.painted([[new THREE.CapsuleGeometry(0.054, 0.18, 4, 12), coat, [0, -0.1, 0]], [new THREE.TorusGeometry(0.052, 0.012, 6, 16), trim, [0, -0.2, 0], [H, 0, 0]], [new THREE.SphereGeometry(0.052, 12, 10), skin, [0, -0.255, 0], [0, 0, 0], [0.85, 1.15, 0.75]]])); a.low = low; return a; });
-  g.lift = (i, fwd, out, bend) => { const a = g.arms[i], s = i ? 1 : -1; a.rotation.set(-fwd, 0, s * out); a.low.rotation.set(-bend, 0, 0); };
-  if (!ida) { const h = K.group([0, -0.29, 0.03], g.arms[1].low); h.add(K.painted([[new THREE.CylinderGeometry(0.115, 0.035, 0.3, 18, 1, true), '#f3ead2', [0, -0.02, 0.15], [H, 0, 0]], [new THREE.CylinderGeometry(0.105, 0.03, 0.29, 18, 1, true), '#5a5f5a', [0, -0.02, 0.152], [H, 0, 0]], [new THREE.TorusGeometry(0.115, 0.011, 6, 22), '#c9543d', [0, -0.02, 0.3]]], new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }))); h.rotation.x = 1.5; } // a megaphone, for whoever is four meters away
-  g.arms.forEach((_a, i) => g.lift(i, 0.1, 0.16, 0.3)); K.keep(g); K.deaf(g); return g;
+  g.body = K.group([0, 0, 0], g); g.body.add(K.painted(P)); const { hands, lift } = tinyHands(K, g.body, { skin, R: R + 0.018, shoulder: mid - 0.36, high: mid - 0.02 }); g.lift = lift;
+  if (!ida) { const h = K.group([0, 0, 0], hands[1].hold); h.add(K.painted([[new THREE.CylinderGeometry(0.115, 0.035, 0.3, 18, 1, true), '#f3ead2', [0, -0.02, 0.15], [H, 0, 0]], [new THREE.CylinderGeometry(0.105, 0.03, 0.29, 18, 1, true), '#5a5f5a', [0, -0.02, 0.152], [H, 0, 0]], [new THREE.TorusGeometry(0.115, 0.011, 6, 22), '#c9543d', [0, -0.02, 0.3]]], new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }))); h.rotation.set(0.5, 0.25, 0); } // a megaphone, for whoever is four meters away
+  for (const i of [0, 1]) g.lift(i, 0.1, 0.16, 0.3); K.keep(g); K.deaf(g); return g;
 }
 
 // The mail boat, stern to the north so that the plank goes over it; deck at BOAT.y. Local: x -2.1..2.1, z -4.5 (stern) .. 5 (bow)

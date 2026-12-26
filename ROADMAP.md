@@ -78,7 +78,27 @@ What's planned next, in rough order. Check items off as they land.
 - [ ] Playtest Not My Fault with 2, 4 and 7 players: the 8/10 rating, whether jumping to a beat is fun with voice lag, the time the Syrup Sea takes, whether aiming the nozzles feels good, something to do for seven people, and the 70 minutes.
 - [ ] Playtest Sixteen Sunrises with 3, 6 and 10 players: the 9.5/10 rating, whether floating feels good, the crossed gauges, the wire, and the 100 minutes.
 - [ ] Playtest Cleanup on Aisle Nine with 5, 7 and 10 players: check that everybody always has something to do, that steering Duke in 78 moves is fun rather than fiddly, the pallets, the 210-second rush drill, and the 9/10 rating.
-- [ ] **Waiting on the owner's playtests** (parked for now, coming back to them later): Ink & Tide, Small Hours and The Vanishing Act.
+- [ ] **Waiting on playtests by the owner and friends** (tick one off once it's been played through and what came up is fixed). 18 in all:
+  - [ ] Small Hours
+  - [ ] Vital Signs
+  - [ ] Kapow!
+  - [ ] Red-Eye
+  - [ ] Tray Tables Up
+  - [ ] Cleanup on Aisle Nine
+  - [ ] Sixteen Sunrises
+  - [ ] Slug Crossing
+  - [ ] Worst in Show
+  - [ ] Wing It
+  - [ ] Take With Tea
+  - [ ] Afterimage
+  - [ ] The Long Time-Out
+  - [ ] Back by Noon
+  - [ ] The Sealed Move
+  - [ ] One Credit Short
+  - [ ] Put It Back
+  - [ ] Not My Fault
+- [x] **Everybody is a pill**: the players' looks, and the people who live on the maps, keep the original rounded pill shape. **Rule for every new map:** dress a character by painting the pill, with a hat, a scarf or something small to carry; no arms, legs or feet, at most two tiny hands resting on the sides (`tinyHands` in `client/character-models.js`, `client/maps/pill-people.js`).
+- [x] **Floors in the map lists**: the maps are on floors of twelve in the order they were made, the newest floor on top, and each folds away under its name. The Practice Room stays above them. Floor 1 is Golden Hour to Songlight, floor 2 Vital Signs to Afterimage, floor 3 starts with The Long Time-Out and is half full; a new map lands on the last floor by itself (`FLOORS` in `client/maps/index.js`).
 - [x] Fix text spilling out of its boxes on the main page (the lobby) when Songlight is selected and the page takes the Abyssal Bioluminescence look (`client/looks/abyss.css`: the wide Syne headings and the pill-shaped chips and buttons).
 - [x] **Third-person view**: pause menu → View. First person stays the default; the camera sits over your shoulder and aims where the crosshair does, so play is the same.
 - [x] **Solving together, live**: in every map, whatever players dial, type, pick or drag at a puzzle shows up for everyone who's at it, before anybody tries it (`client/shared-drafts.js`).
