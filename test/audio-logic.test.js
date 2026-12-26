@@ -195,6 +195,14 @@ test('standing still is silent and sneaking counts as crouching, running as spri
   assert.ok(run.length > 2 && run.slice(1).every((s) => s.sprinting));
 });
 
+test('somebody put somewhere else glides there without a flurry of steps', () => {
+  const tracker = new StrideTracker(), dt = 1 / 60;
+  let x = 0, steps = 0;
+  tracker.update('a', [x, 0, 0], dt);
+  for (let i = 0; i < 40; i++) { x += (6 - x) * dt * 12; if (tracker.update('a', [x, 0, 0], dt)) steps++; } // (main.js eases avatars like this)
+  assert.ok(steps <= 1, `${steps} steps`);
+});
+
 test('teleports and time in the air make no footsteps', () => {
   const tracker = new StrideTracker();
   tracker.update('a', [0, 0.8, 0], 1 / 60);

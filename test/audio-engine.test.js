@@ -282,6 +282,18 @@ test('the play log exists only in debug mode', async () => {
   ]);
 });
 
+test('while the place is only being shown, nothing is heard from a spot in it', async () => {
+  const a = engine({ debug: true });
+  a.register('beep', beep);
+  await a.unlock();
+  a.quiet = true;
+  assert.equal(a.play('beep', { position: [1, 2, 3] }), null);
+  assert.ok(a.play('beep'), 'sounds for you (buttons, somebody joining) still play');
+  a.quiet = false;
+  assert.ok(a.play('beep', { position: [1, 2, 3] }));
+  assert.equal(a.log.length, 2);
+});
+
 // ---------- Synthesized starter sounds ----------
 
 test('every starter sound synthesizes to clean, audible samples', () => {

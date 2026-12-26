@@ -310,6 +310,10 @@ export class AudioEngine {
     }
   }
 
+  // While you're only being shown the place (the waiting room before a map, its intro clip), nothing is
+  // heard from any spot in it: no footsteps, nobody at work. Its hum, its weather and the music go on.
+  quiet = false;
+
   play(name, options = {}) {
     try {
       return this.#play(name, options ?? {});
@@ -321,6 +325,7 @@ export class AudioEngine {
 
   #play(name, { position, volume = 1, rate = 1, bus = 'sfx', delay = 0, ...spatial }) {
     const pos = toXYZ(position);
+    if (this.quiet && pos) return null;
     this.overheard?.({ name, position: pos, volume, rate, delay });
     const ctx = this.#ensure();
     const sound = this.#sounds.get(name);

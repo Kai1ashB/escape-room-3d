@@ -1582,6 +1582,7 @@ renderer.setAnimationLoop(() => {
   $('crosshair').classList.toggle('target', Boolean(target));
   $('prompt').textContent = promptFor(target);
 
+  audio.quiet = Boolean(session && roomState) && (home() !== 'play' || intro.playing);
   emit('tick', { dt, camera, others, keys });
   map?.update?.(dt, roomState);
   if (session && roomState && map?.hud) updateHud(performance.now());

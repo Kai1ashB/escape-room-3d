@@ -99,9 +99,11 @@ on('player-left', ({ id }) => {
 on('chat', () => audio.play('chat-blip', { volume: 0.6 }));
 
 // ---------- Our own movement (events from the movement controller) ----------
-on('step', (detail) => audio.play(nextStep(), stepSound(detail)));
-on('jump', () => audio.play('jump', { volume: 0.6 }));
+// (audio.quiet: in the waiting room and during the intro nobody's feet are heard, yours or theirs)
+on('step', (detail) => { if (!audio.quiet) audio.play(nextStep(), stepSound(detail)); });
+on('jump', () => { if (!audio.quiet) audio.play('jump', { volume: 0.6 }); });
 on('land', ({ speed } = {}) => {
+  if (audio.quiet) return;
   const sound = landSound(speed);
   if (sound) audio.play('land', sound);
 });
@@ -109,6 +111,7 @@ on('land', ({ speed } = {}) => {
 // Other players' footsteps, worked out from how their avatars move
 on('tick', ({ dt, others }) => {
   if (!world || !others) return;
+  if (audio.quiet) return strides.clear(); // (they start afresh when the game does)
   for (const [id, other] of others) {
     const p = other.mesh?.position; // the model's feet
     if (!p) continue;

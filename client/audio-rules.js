@@ -80,10 +80,10 @@ export function createOnceGuard(ms, now = () => Date.now()) {
 // time in the air (jumps), and calls very slow movement crouching and fast movement sprinting.
 export class StrideTracker {
   constructor({
-    stride = 1.0, sprintStride = 1.3, sprintSpeed = 4.2, crouchSpeed = 1.6, maxJump = 2,
+    stride = 1.0, sprintStride = 1.3, sprintSpeed = 4.2, crouchSpeed = 1.6, maxJump = 2, maxSpeed = 14,
     airborneVy = 1.2, airborneHeight = 0.2, groundRise = 0.8,
   } = {}) {
-    Object.assign(this, { stride, sprintStride, sprintSpeed, crouchSpeed, maxJump, airborneVy, airborneHeight, groundRise });
+    Object.assign(this, { stride, sprintStride, sprintSpeed, crouchSpeed, maxJump, maxSpeed, airborneVy, airborneHeight, groundRise });
     // id -> { x, y, z, ground, traveled, speed }. `ground` is the lowest recent height: it
     // follows the avatar down at once and creeps up slowly, so a jump stands out above it.
     this.players = new Map();
@@ -108,6 +108,8 @@ export class StrideTracker {
       p.ground = y;
       return null;
     }
+    // Nobody runs that fast: they climbed a ladder or were put somewhere, and the avatar is gliding there
+    if (d / dt > this.maxSpeed) return null;
     p.ground = Math.min(y, p.ground + this.groundRise * dt);
     // Smooth the speed: network updates arrive in bursts
     p.speed += (d / dt - p.speed) * Math.min(1, dt * 8);
