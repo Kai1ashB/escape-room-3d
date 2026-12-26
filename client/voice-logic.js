@@ -122,8 +122,17 @@ export function volumeFor(settings, name) {
   return clampVolume(settings?.volumes?.[name] ?? 1);
 }
 
+// How much a slider position turns a voice up or down. Hearing is roughly logarithmic: plain doubling at
+// the top (6 dB) is barely noticed on a quiet mic, so above 100% it climbs evenly to BOOST_DB (8 times).
+// voice-output.js keeps the boosted voice from distorting.
+export const BOOST_DB = 18;
+export function volumeGain(volume) {
+  const v = clampVolume(volume);
+  return v <= 1 ? v * v : 10 ** (((v - 1) / (MAX_VOLUME - 1)) * BOOST_DB / 20);
+}
+
 export function effectiveGain({ volume = 1, deafened = false } = {}) {
-  return deafened ? 0 : clampVolume(volume);
+  return deafened ? 0 : volumeGain(volume);
 }
 
 // ---------- Settings persistence ----------
