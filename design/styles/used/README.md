@@ -20,9 +20,9 @@ map's own lobby picture.)
 <td width="33%" valign="top"><a href="film-noir.png"><img src="film-noir.png" width="260" alt="Film Noir"></a><br><b>Film Noir</b><br>Dead Heat<br><sub>black and white, blinds, film grain</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="art-deco-gilt.png"><img src="art-deco-gilt.png" width="260" alt="Art Deco Gilt"></a><br><b>Art Deco Gilt</b><br>The Vanishing Act<br><sub>black lacquer and gold, marble chevrons</sub></td>
+<td width="33%" valign="top"><a href="art-deco-gilt.png"><img src="art-deco-gilt.png" width="260" alt="Art Deco Gilt"></a><br><b>Art Deco Gilt</b><br>The Vanishing Act, Next Stop, Sunrise<br><sub>black lacquer and gold, marble chevrons</sub></td>
 <td width="33%" valign="top"><a href="sunlit-ruins.png"><img src="sunlit-ruins.png" width="260" alt="Sunlit Ruins"></a><br><b>Sunlit Ruins</b><br>Many Hands<br><sub>sandstone, moss, one big shaft of sun</sub></td>
-<td width="33%" valign="top"><a href="abyssal-bioluminescence.png"><img src="abyssal-bioluminescence.png" width="260" alt="Abyssal Bioluminescence"></a><br><b>Abyssal Bioluminescence</b><br>Songlight<br><sub>deep water lit by glowing creatures</sub></td>
+<td width="33%" valign="top"><a href="abyssal-bioluminescence.png"><img src="abyssal-bioluminescence.png" width="260" alt="Abyssal Bioluminescence"></a><br><b>Abyssal Bioluminescence</b><br>Songlight, Olive Has the Keys<br><sub>deep water lit by glowing creatures</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="atomic-clinic.png"><img src="atomic-clinic.png" width="260" alt="Atomic Clinic"></a><br><b>Atomic Clinic</b><br>Vital Signs<br><sub>1961 space-age hospital, mint tile and chrome</sub></td>
@@ -42,7 +42,7 @@ map's own lobby picture.)
 <tr>
 <td width="33%" valign="top"><a href="soft-landing.png"><img src="soft-landing.png" width="260" alt="Soft Landing"></a><br><b>Soft Landing</b><br>Wing It<br><sub>a white barn full of birds, field guide pages, a big spring sky</sub></td>
 <td width="33%" valign="top"><a href="gaslight-alchemy.png"><img src="gaslight-alchemy.png" width="260" alt="Gaslight Alchemy"></a><br><b>Gaslight Alchemy</b><br>Take With Tea<br><sub>plum parlor in front, green-tiled potion lab behind the books</sub></td>
-<td width="33%" valign="top"><a href="neon-rain.png"><img src="neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>Afterimage<br><sub>a hot pink night over a wet city in 2088, acid yellow edges, afterimages</sub></td>
+<td width="33%" valign="top"><a href="neon-rain.png"><img src="neon-rain.png" width="260" alt="Neon Rain"></a><br><b>Neon Rain</b><br>Afterimage, Sign Here<br><sub>a hot pink night over a wet city in 2088, acid yellow edges, afterimages</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="rookie-card.png"><img src="rookie-card.png" width="260" alt="Rookie Card"></a><br><b>Rookie Card</b><br>The Long Time-Out<br><sub>a 1993 trading card: small-town gym, orange and teal, shirt numbers, a foil line</sub></td>

@@ -71,6 +71,9 @@ const LOADERS = {
   'one-credit-short': () => import('./one-credit-short/client.js'),
   'put-it-back': () => import('./put-it-back/client.js'),
   'not-my-fault': () => import('./not-my-fault/client.js'),
+  'sign-here': () => import('./sign-here/client.js'),
+  'olive-has-the-keys': () => import('./olive-has-the-keys/client.js'),
+  'next-stop-sunrise': () => import('./next-stop-sunrise/client.js'),
 };
 
 // Fetches a map's code without building it (rejects if it can't be had)

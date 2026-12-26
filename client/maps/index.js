@@ -32,6 +32,9 @@ import * as sealedMove from './sealed-move/rules.js';
 import * as oneCreditShort from './one-credit-short/rules.js';
 import * as putItBack from './put-it-back/rules.js';
 import * as notMyFault from './not-my-fault/rules.js';
+import * as signHere from './sign-here/rules.js';
+import * as oliveHasTheKeys from './olive-has-the-keys/rules.js';
+import * as nextStopSunrise from './next-stop-sunrise/rules.js';
 
 // In the order they were made; the lobby lists the Practice Room, then the rest newest first, in seasons of twelve (main.js).
 export const MAPS = Object.freeze({
@@ -66,6 +69,9 @@ export const MAPS = Object.freeze({
   'one-credit-short': oneCreditShort,
   'put-it-back': putItBack,
   'not-my-fault': notMyFault,
+  'sign-here': signHere,
+  'olive-has-the-keys': oliveHasTheKeys,
+  'next-stop-sunrise': nextStopSunrise,
 });
 export const MAP_IDS = Object.keys(MAPS);
 // The lobby keeps the maps in seasons of twelve, in the order they were made: season 1 is the first twelve, and the last season

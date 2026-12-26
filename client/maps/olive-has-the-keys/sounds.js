@@ -1,0 +1,26 @@
+// Olive Has the Keys' sounds, all synthesized: rain far off, bubbles, wet slaps, a small submarine, a happy octopus.
+import { synth } from '../../audio-synth.js';
+import { rng, buf, normalize, tone, noise, seamless, swell, pluck, bell, thock } from '../sound-kit.js';
+
+const bubble = (d, sr, f, start, amp) => tone(d, sr, { freq: (t) => f * (1 + t * 5), start, length: 0.09, amp, attack: 0.01, release: 0.03 });
+export const SOUNDS = {
+  tanks(sr) { const d = buf(sr, 8.4), r = rng(4); noise(d, sr, { length: 8.4, amp: 0.8, seed: 5, k: 0.02, env: (t) => 0.7 + 0.3 * Math.sin(t * 1.1) }); tone(d, sr, { freq: 74, length: 8.4, amp: 0.12, harmonics: [1, 0.4, 0.2], release: 0.001 }); for (let i = 0; i < 30; i++) bubble(d, sr, 380 + r() * 700, r() * 8, 0.1 + r() * 0.16); return normalize(seamless(d, sr), 0.17); },
+  rain(sr) { const d = buf(sr, 6.3), r = rng(8); noise(d, sr, { length: 6.3, amp: 0.7, seed: 6, k: 0.45, env: (t) => 0.8 + 0.2 * Math.sin(t * 1.7) }); for (let i = 0; i < 90; i++) thock(d, sr, 700 + r() * 900, r() * 6, 0.05 + r() * 0.08); return normalize(seamless(d, sr), 0.18); },
+  pad(sr) { const d = buf(sr, 14.6), chords = [[146.8, 220, 277.2, 370], [110, 220, 277.2, 329.6], [123.5, 185, 246.9, 293.7], [98, 196, 246.9, 293.7]]; chords.forEach((c, i) => c.forEach((f, k) => tone(d, sr, { freq: f, start: i * 3.6, length: 3.75, amp: 0.2 / (1 + k * 0.3), attack: 1.1, release: 1.2, harmonics: [1, 0.25, 0.08], vib: 0.003, rate: 4 }))); return normalize(seamless(d, sr, 0.2), 0.2); },
+  slap(sr) { const d = buf(sr, 0.9); for (const [s, a] of [[0, 1], [0.2, 0.8], [0.38, 0.7], [0.54, 0.5]]) { noise(d, sr, { start: s, length: 0.12, amp: a, decay: 34, seed: 9, k: 0.3 }); tone(d, sr, { freq: (t) => 170 - t * 500, start: s, length: 0.09, amp: a * 0.6, decay: 20 }); } return normalize(d, 0.42); },
+  pop(sr) { const d = buf(sr, 0.8); tone(d, sr, { freq: (t) => 260 + 900 * t, length: 0.18, amp: 0.8, attack: 0.01, release: 0.06, harmonics: [1, 0.3] }); [784, 988, 1175].forEach((f, i) => bell(d, sr, f, 0.16 + i * 0.08, 0.35, 0.5)); return normalize(d, 0.42); },
+  splash(sr) { const d = buf(sr, 1.5); noise(d, sr, { length: 1.2, amp: 1, seed: 18, k: 0.4, env: (t) => Math.min(1, t * 30) * Math.exp(-t * 4.5) }); for (let i = 0; i < 12; i++) bubble(d, sr, 300 + i * 70, 0.25 + i * 0.08, 0.5); return normalize(d, 0.42); },
+  chug(sr) { const d = buf(sr, 0.9); for (let i = 0; i < 6; i++) thock(d, sr, 150 + (i % 2) * 40, i * 0.13, 0.6); for (let i = 0; i < 5; i++) bubble(d, sr, 420 + i * 90, 0.08 + i * 0.15, 0.4); return normalize(d, 0.34); },
+  bump(sr) { const d = buf(sr, 0.4); thock(d, sr, 120, 0, 1); bell(d, sr, 420, 0.02, 0.25, 0.3); return normalize(d, 0.36); },
+  toot(sr) { const d = buf(sr, 1); for (const [s, l, f] of [[0, 0.16, 587], [0.22, 0.5, 784]]) tone(d, sr, { freq: f, start: s, length: l, amp: 0.6, attack: 0.02, release: 0.08, harmonics: [1, 0.5, 0.35, 0.15] }); return normalize(d, 0.32); },
+  click(sr) { const d = buf(sr, 0.22); thock(d, sr, 460, 0, 0.8); bubble(d, sr, 700, 0.04, 0.2); return normalize(d, 0.4); },
+  shutter(sr) { const d = buf(sr, 1.6); for (let i = 0; i < 18; i++) thock(d, sr, 200 + (i % 3) * 30, 0.05 + i * 0.07, 0.4); noise(d, sr, { length: 1.4, amp: 0.4, seed: 11, k: 0.2, env: swell(1.4) }); return normalize(d, 0.36); },
+  page(sr) { const d = buf(sr, 0.35); noise(d, sr, { length: 0.3, amp: 1, seed: 29, k: 0.7, env: swell(0.3) }); return normalize(d, 0.28); },
+  no(sr) { const d = buf(sr, 0.5); tone(d, sr, { freq: (t) => 330 - t * 200, length: 0.16, amp: 0.7, harmonics: [1, 0.3] }); tone(d, sr, { freq: (t) => 250 - t * 200, start: 0.19, length: 0.24, amp: 0.7, harmonics: [1, 0.3] }); return normalize(d, 0.3); },
+  good(sr) { const d = buf(sr, 2.2); [587, 740, 880, 1109, 1480].forEach((f, i) => bell(d, sr, f, i * 0.09, 0.5, 1.5)); return normalize(d, 0.4); },
+  talk(sr) { const d = buf(sr, 0.95), r = rng(3); for (let i = 0; i < 6; i++) tone(d, sr, { freq: (t) => 190 + r() * 4 + 46 * Math.sin(i * 2.3) + 34 * Math.sin(t * 34), start: i * 0.14, length: 0.12, amp: 0.6, attack: 0.012, release: 0.03, harmonics: [1, 0.8, 0.5, 0.3, 0.2] }); return normalize(d, 0.26); },
+  keys(sr) { const d = buf(sr, 1); const r = rng(19); for (let i = 0; i < 10; i++) bell(d, sr, 2100 + r() * 1700, i * 0.055 + r() * 0.03, 0.4, 0.3); return normalize(d, 0.32); },
+  doors(sr) { const d = buf(sr, 1.4); thock(d, sr, 300, 0, 1); thock(d, sr, 180, 0.12, 1); noise(d, sr, { start: 0.2, length: 1.1, amp: 0.5, seed: 14, k: 0.12, env: swell(1.1) }); return normalize(d, 0.42); },
+  finale(sr) { const d = buf(sr, 11.5), q = 0.34; [[0, 587], [1, 740], [2, 880], [4, 1109], [5, 988], [6, 880], [8, 740], [9, 880], [10, 988], [12, 1175], [13, 1109], [14, 988], [16, 880], [17, 740], [18, 880], [20, 1175], [21, 1318], [22, 1480], [25, 1318], [26, 1480], [28, 1760]].forEach(([b, f]) => { bell(d, sr, f, b * q, 0.4, 1.6); if (b % 4 === 0) { pluck(d, sr, f / 4, b * q, 0.5, 1.5); pluck(d, sr, f / 2, b * q, 0.3, 1.5); } }); for (let i = 0; i < 20; i++) bubble(d, sr, 400 + i * 40, 0.2 + i * 0.5, 0.12); return normalize(d, 0.42); },
+};
+export function registerSounds(audio) { for (const [name, make] of Object.entries(SOUNDS)) audio.register(`ol-${name}`, synth(make)); }
