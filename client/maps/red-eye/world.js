@@ -194,7 +194,12 @@ export function buildWorld() {
 
   // ----- The cabin: walls, windows, bins, ceilings -----
   const STRIP = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  const BEAM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  // (a reading lamp's beam: soft at its sides, and gone by the time you stand in it)
+  const BEAM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.23, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  BEAM.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vBeam;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vBeam = pow(abs(dot(normalize(normalMatrix * normal), normalize(mvPosition.xyz))), 1.3) * smoothstep(0.5, 2.4, length(mvPosition.xyz));');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vBeam;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.a *= vBeam;');
+  };
   const kit = { put, M, tex, repeatTex, glowMat, lamps, pic, STRIP, BEAM, SEAT, WALL };
   buildCabin(kit);
   // the path along the floor

@@ -76,6 +76,11 @@ Not frightening: there's no blood, no injury shown, nothing in the dark. The pil
 asleep in bunks with oxygen masks on, snoring a little. The ending is a landing in the rain and a
 cabin full of applause.
 
+How it looks: a real wide-body at night. Curved walls and framed windows, big bins under a vaulted
+ceiling with violet mood light and small stars, soft reading-lamp beams over whoever's awake, warm
+galleys, a dark cockpit lit by its own panels with cloud tops rushing at the windscreen, steel and
+bare bulbs below. Lamps are worked out once and painted onto the airplane, so it can have hundreds.
+
 ## The airplane (the map)
 
 Units are meters; +x is the right (starboard) side, +z toward the tail, y up. The nose is at z -28.
