@@ -181,6 +181,7 @@ watchHud();
 
 const $ = (id) => document.getElementById(id);
 fitPanel(document.querySelector('.map-panel'), $('panel-body'));
+fitPanel(document.querySelector('.end-panel'), $('end-body'));
 const world = buildScene($('game'));
 // Mouths move while someone talks on voice chat
 on('voice-speaking', ({ id, speaking }) => others.get(id)?.model.setSpeaking(speaking));
