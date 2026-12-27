@@ -86,7 +86,7 @@ export function createMap(ctx) {
     m.loose.forEach((o, n) => { const on = p.loose[n] !== undefined; glide(`loose${n}`, on ? 1 : 0, (k) => { o.hinge.rotation.y = -1.57 * k; }, 9); setSolid(o.leaf, on); once(`face${n}`, d.all, () => paint(o.face, { k: d.all ? PICTURE_AT[n] : undefined })); });
     // punch clocks, the key box, telephones
     const punched = new Set(d.walk ? g.order : g.order.slice(0, p.walk.n)); S.CLASSES.forEach((k, i) => { m.punches[k].lamp.material.emissiveIntensity = punched.has(i) ? 1.7 : 0; });
-    glide('box', d.keys ? 1 : 0, (k) => { m.keyDoor.rotation.y = -2.1 * k; }, 4); m.keys.visible = !d.keys; m.padlock.visible = !d.keys;
+    glide('box', d.keys ? 1 : 0, (k) => { m.keyDoor.rotation.y = -2.1 * k; }, 4); setSolid(m.keyLeaf, Boolean(d.keys)); m.keys.visible = !d.keys; m.padlock.visible = !d.keys;
     const c = p.call, talking = c && !c.end; for (const [k, q] of Object.entries(m.phones)) q.hs.visible = !(talking && (c.from === k || (c.to === k && c.got)));
     items(p); if (m.label) once('label', g.flavor, () => m.label.userData.redraw({ name: D.FLAVORS[g.flavor] })); once('card', [g.order, d.plan, d.walk, p.walk.n], () => paint(m.card, { order: d.plan ? g.order : null, n: d.walk ? 7 : p.walk.n })); once('size', p.items.capgown.size, () => paint(m.sizeTag, { size: p.items.capgown.size ?? 0 }));
     // the Quad

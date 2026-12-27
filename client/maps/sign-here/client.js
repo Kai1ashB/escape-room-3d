@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { h, btn, small } from '../panel-kit.js';
 import { clamp, damp, ease, guide } from '../guide-kit.js';
+import { movingSolids } from '../../drop.js';
 import { buildWorld, SKY } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -20,7 +21,7 @@ export function createMap(ctx) {
   const G = guide(ctx, { prefix: 'sh', root, open: availableHints, words: { notes: D.NOTES, text: D.noteText, hints: D.HINTS, hintText: D.hintText, reasons: D.REASONS, helper: D.HELPER, beacon: X.C.acid } });
   const { P, play, say, tell, once, paint, act } = G, hand = (p = P()) => p?.hands[G.me()];
   const loops = {}, roosterMat = D.GASES.map((g) => m.lit(g.color, 1.5));
-  let wonAt = null, wag = 0, pulled = 0, dotTalks = 0, blinkOn = true, frame = -1;
+  let wonAt = null, ajar = 0, wag = 0, pulled = 0, dotTalks = 0, blinkOn = true, frame = -1;
 
   // ---------- Drawing the state ----------
   function draw(p, snap) {
@@ -43,7 +44,7 @@ export function createMap(ctx) {
     // the gate
     once('board', [litCount(p), on, p.done.word], () => paint(m.board, { lit: litCount(p), on, word: g.word, done: p.done.word }));
     m.leverLamp.material = p.done.word ? m.lit('#a4ff4a', 1.6) : m.lit('#ff3b2f', 1.0);
-    G.setSolid(m.gate.s, !p.won);
+    if (!p.won) G.setSolid(m.gate.s, true); // (won: it stays shut until the leaves are most of the way open, see finale)
     if (snap && p.won && wonAt === null) wonAt = performance.now() - 60000;
   }
   const o2 = (o) => ({ userData: { tex: o.material.map } });
@@ -109,6 +110,7 @@ export function createMap(ctx) {
     at('gate', 3.2, (live) => { if (live) play('gate', [0, 2, -13], { volume: 1 }); }); at('tune', 3.6, (live) => { if (live) play('finale', null, { volume: 0.75 }); }); at('horns', 4.4, (live) => { if (live) play('horns', [0, 1, -22], { volume: 1 }); }); at('bark', 5.2, (live) => { if (live) { wag = 8; play('bark', m.dog, { volume: 0.8 }); } });
     at('end', 7.6, (live) => { if (live) say(D.SAY.end, 7000); });
     const k = ease(clamp((el - 3.2) / 2.4)); m.gate.leaves.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * k * 1.62; });
+    ajar = k >= 1 ? ajar + 1 : 0; G.setSolid(m.gate.s, k < 0.75); movingSolids(m.gate.solids, ajar > 2, G.solidChanged); // (not solid while they swing)
     m.visitors.forEach((v, i) => { const a = clamp((el - 5 - i * 0.35) / 1.2); v.visible = a > 0; v.scale.setScalar(Math.max(0.01, ease(a))); v.position.y = Math.abs(Math.sin(t * (4.6 + i * 0.4) + i)) * 0.14; v.wave(t + i, true); v.position.y = Math.abs(Math.sin(t * (4.6 + i * 0.4) + i)) * 0.14; });
     m.cars.forEach((c, i) => { c.position.y = i < 3 ? Math.abs(Math.sin(t * 7 + i)) * 0.012 : 0; });
   }
@@ -197,6 +199,7 @@ export function createMap(ctx) {
       return G.key(e);
     },
     hud(s) { const got = hand(s.puzzle); return { status: status(s), holding: `${got === undefined ? '' : `Carrying the letter ${s.puzzle.game.rack[got].c} · <kbd>Q</kbd> put it back · `}<kbd>H</kbd> hints · <kbd>B</kbd> notebook` }; },
+    movers: () => (P()?.won ? m.visitors.filter((v) => v.visible && v.scale.x > 0.5).map((v) => ({ x: v.position.x, z: v.position.z, r: 0.3 })) : []), // the visitors
     heldBy: (s, id) => { const i = s.puzzle.hands[id]; return i === undefined ? null : m.rack[i]; },
     playerTag: (pl) => { const i = G.state?.puzzle?.hands[pl.id]; return i === undefined ? '' : ` · the letter ${G.state.puzzle.game.rack[i].c}`; },
     ending: (s) => G.card(s, { title: 'You made it!', first: 'Every sign in the yard is lit, the gate is open, and somebody has already asked where the restrooms are.', clean: 'Not one wrong letter, not one wrong word.', helped: (n) => `Dot was asked ${n} time${n > 1 ? 's' : ''}. She enjoyed it.`, alone: 'Dot was never asked. She pretends not to mind.', extra: [s.puzzle.pats ? `Fuse was petted ${s.puzzle.pats} time${s.puzzle.pats > 1 ? 's' : ''}. He\'d like that to be more.` : 'Nobody petted Fuse. He\'s still hoping.'] }),
