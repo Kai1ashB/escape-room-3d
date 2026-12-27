@@ -22,3 +22,19 @@ export function stepFrom(levels, at, by, matters) {
   while (levels[to + by]) { to += by; if (matters(levels[to]) !== matters(levels[at])) return to; }
   return to;
 }
+
+// When to try the level above again: 15 seconds after stepping down, and twice as long after every try that
+// turns out too much, right away or within the next minute (a computer that can just about manage it in the
+// quiet corners of a map would hop up and down all game). A minute without trouble, and it's back to 15.
+const FIRST = 15, LONGEST = 240, TRUSTED = 60;
+export function createRetry() {
+  let probing = false, after = FIRST, wait = 0, trial = null; // trial: seconds since the last try went well
+  return {
+    get probing() { return probing; },
+    // seconds at a lower level went by: true when it's time to try the one above
+    due(dt) { if (probing || (wait += dt) <= after) return false; probing = true; wait = 0; return true; },
+    slow() { if (probing || trial !== null) after = Math.min(after * 2, LONGEST); probing = false; trial = null; wait = 0; },
+    fine(seconds) { if (probing) { probing = false; trial = 0; } else if (trial !== null && (trial += seconds) >= TRUSTED) { trial = null; after = FIRST; } },
+    reset() { probing = false; after = FIRST; wait = 0; trial = null; },
+  };
+}

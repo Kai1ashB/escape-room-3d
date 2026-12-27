@@ -10,7 +10,7 @@ import { RenderPixelatedPass } from 'three/examples/jsm/postprocessing/RenderPix
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { createShadowWatch } from './shadow-watch.js';
-import { stepFrom, qualityLevels } from './quality-levels.js';
+import { createRetry, stepFrom, qualityLevels } from './quality-levels.js';
 import { setClayDetail } from './clay-material.js';
 import './soft-lamps.js';
 import { addLight, curved } from './same-look.js';
@@ -91,7 +91,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
   let level = mode === 'low' ? LOW : 0;
   let last = 0, frames = 0, slow = 0, crawls = 0, hitches = 0, span = 0; // the current judging window
   let fps = 60, fpsFrames = 0, fpsTime = 0; // shown in the FPS counter
-  let probing = false, retryIn = 15, wait = 0; // trying a higher level, and when to next
+  const retry = createRetry(); // trying a higher level, and when to next
   let shadowAge = 0; // seconds since static shadows were last drawn
   let shadowDraws = 0;
   let plain = false; // clay without its thumbprints (see render)
@@ -122,15 +122,14 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
     span += Math.min(dt, 0.5);
     if (dt > HITCH) hitches++; // one is a hitch; several in a window means it's just slow
     else { frames++; if (dt > SLOW) slow++; if (dt > CRAWL) crawls++; }
-    if (span < (probing ? 3 : 2)) return;
+    if (span < (retry.probing ? 3 : 2)) return;
     const tooSlow = hitches >= 3 || (frames > 0 && slow / frames > 0.1);
     if (tooSlow && level < LOW) {
-      if (probing) retryIn = Math.min(retryIn * 2, 240); // that level was too much: wait longer
-      probing = false; wait = 0;
+      retry.slow();
       const next = stepFrom(LEVELS, level, 1, matters);
       apply(crawls > frames / 2 ? stepFrom(LEVELS, next, 1, matters) : next);
     } else {
-      if (probing) { probing = false; retryIn = 15; }
+      retry.fine(span);
       frames = slow = crawls = hitches = span = 0;
     }
   }
@@ -147,7 +146,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       mode = next;
       try { localStorage.setItem('graphics.mode', mode); } catch {}
       apply(mode === 'low' ? LOW : 0);
-      probing = false; retryIn = 15; wait = 0;
+      retry.reset();
     },
     render() {
       const t = performance.now() / 1000;
@@ -159,7 +158,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       else if (mode === 'auto') {
         judge(dt);
         // after a while at a lower level, see if the one above is fast enough now
-        if (level > 0 && !probing && (wait += Math.min(dt, 0.5)) > retryIn) { probing = true; wait = 0; apply(stepFrom(LEVELS, level, -1, matters)); }
+        if (level > 0 && retry.due(Math.min(dt, 0.5))) apply(stepFrom(LEVELS, level, -1, matters));
       }
       // Everything's place in the world is worked out here, once, for all the passes below
       scene.updateMatrixWorld();
