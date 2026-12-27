@@ -11,3 +11,6 @@ export function codeFromLink(text) {
 
 // How long a message has to stay up to be read, in milliseconds
 export const readingTime = (text) => Math.min(9000, 800 + String(text ?? '').length * 45);
+
+// "another 1 seconds": a countdown that got to one
+export const oneOf = (text) => String(text ?? '').replace(/(?<![\d.,:])1 (second|minute|hour)s\b/g, '1 $1');

@@ -102,6 +102,8 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #toast:empty { display: none; }
 /* with a panel or keypad open, the message shows under it instead of over its contents */
 body.panel-open #toast { top: auto; bottom: 5%; }
+/* and beside the end card */
+body.end-open #toast { top: 50%; left: 16px; transform: translateY(-50%); max-width: max(180px, calc(50vw - 290px)); }
 #fps { position: absolute; bottom: var(--fps-bottom, 14px); left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); }
 .seg button { flex: 1; padding: 6px 0; border: 0; border-radius: 999px; background: transparent; color: var(--fog); font-size: 13px; }

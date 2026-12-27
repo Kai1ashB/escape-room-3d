@@ -958,7 +958,7 @@ export function createMap(ctx) {
       return {
         title: 'Welcome to Kestrel Island',
         lines: [
-          p.wonFuel >= 0 ? `Aurora 88 is down, with ${p.wonFuel} minutes of fuel to spare.` : 'Aurora 88 is down, on the very last of its reserve fuel.',
+          p.wonFuel >= 0 ? `Aurora 88 is down, with ${p.wonFuel} minute${p.wonFuel === 1 ? '' : 's'} of fuel to spare.` : 'Aurora 88 is down, on the very last of its reserve fuel.',
           { text: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, stat: true },
           p.breakerTrips ? `The breaker bank tripped ${p.breakerTrips} time${p.breakerTrips === 1 ? '' : 's'}.` : 'Not one breaker tripped.',
           p.appTries ? `APP said no ${p.appTries} time${p.appTries === 1 ? '' : 's'} before it said yes.` : 'APP armed the first time.',

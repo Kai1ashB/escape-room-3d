@@ -155,7 +155,7 @@ import { MAPS, MAP_IDS, SEASONS, SEASON_SIZE, seasonOf, sanitizeMap } from './ma
 import { modelForPlayer } from './character-models.js';
 import { LookControls, settings } from './controls.js';
 import { hostRoom, joinRoom, nextCode, prepareRoom, codeText, normalizeCode } from './net.js';
-import { codeFromLink, fitsCrew, readingTime } from './convenience.js';
+import { codeFromLink, fitsCrew, oneOf, readingTime } from './convenience.js';
 import { emit, on } from './events.js';
 import { MAX_PLAYERS } from './rooms.js';
 import { characterById, playerColor, plainColor } from './characters.js';
@@ -219,6 +219,7 @@ function setMode(next) {
   controls.enabled = next === 'play';
   document.body.classList.toggle('playing', next === 'play');
   document.body.classList.toggle('panel-open', next === 'panel' || next === 'keypad');
+  document.body.classList.toggle('end-open', next === 'end');
   $('pause').hidden = next !== 'pause';
   $('keypad').hidden = next !== 'keypad';
   $('panel').hidden = next !== 'panel';
@@ -897,9 +898,10 @@ function applyState(state) {
     $('end-title').textContent = card.title;
     $('end-body').innerHTML = card.lines.map((l) => `<div class="${l.stat ? 'stat' : ''}">${escapeHtml(l.text ?? l)}</div>`).join('');
     const { game } = state;
+    let wait = 14; // half seconds the card waits, at most, for the last message to be read
     const show = () => {
       if (roomState?.game !== game || inbox) return; // a new game has begun since
-      if (mode === 'chat' || mode === 'clip') return setTimeout(show, 500); // let them finish typing (or watching) first
+      if (mode === 'chat' || mode === 'clip' || ($('toast').textContent && wait-- > 0)) return setTimeout(show, 500); // let them finish typing (or watching, or reading) first
       if (IN_GAME.includes(mode) || ['panel', 'pause', 'ready', 'new-map'].includes(mode)) { setMode('end'); controls.unlock(); }
     };
     setTimeout(show, card.delay ?? 2500);
@@ -1551,6 +1553,7 @@ function showRecent() {
   $('recent-list').replaceChildren(...recent.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
 }
 function toast(text, ms = 2500) {
+  text = oneOf(text);
   if (ms) ms = Math.max(ms, readingTime(text));
   if (ms && String(text).length > 25 && recent[0] !== text) { recent.unshift(text); recent.length = Math.min(recent.length, 8); }
   $('toast').textContent = text;

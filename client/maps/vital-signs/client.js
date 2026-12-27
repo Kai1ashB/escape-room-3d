@@ -240,7 +240,7 @@ export function createMap(ctx) {
       else if (n > lastContractions) {
         lastContractions = n;
         play('vs-buzz', [0, 1.4, -5.6], { volume: 0.35, rate: 0.7 });
-        ctx.toast(`${OPAL_CONTRACTION[n % OPAL_CONTRACTION.length]} (Contractions ${apart(mins)} minutes apart.)`, 6000);
+        ctx.toast(`${OPAL_CONTRACTION[n % OPAL_CONTRACTION.length]} (Contractions ${apart(mins)} ${apart(mins) === 1 ? 'minute' : 'minutes'} apart.)`, 6000);
       }
     }
     // Manny paces; the patients breathe
@@ -416,7 +416,7 @@ export function createMap(ctx) {
       case 'tray-add': play('vs-paper', TRAY_AT, { volume: 0.2, rate: 1.4 }); break;
       case 'seal': ctx.toast(mine ? 'You fold the cloth over the tray and pin it: NEWBORN · DELGADO. Now carry it to the delivery room.' : `${someone} sealed the newborn tray.`, 6000); break;
       case 'flap': if (mine) { ctx.teleport(res.to); play('vs-squeeze', null, { volume: 0.7, rate: 1.3 }); } break;
-      case 'breathe': if (mine && res.fresh) ctx.toast('You breathe in, deep. Fresh air! You turn bright RED all over. Now you can go down Harold\'s left side.', 6000); break;
+      case 'breathe': if (mine) ctx.toast(res.fresh ? 'You breathe in, deep. Fresh air! You turn bright RED all over. Now you can go down Harold\'s left side.' : 'You breathe in again. Lovely. You\'re as RED as can be already: on you go, down Harold\'s left side.', 6000); break;
       case 'tin': if (res.fresh) { play('vs-paper', null, { volume: 0.5 }); if (mine) { ctx.toast(BERTIE_LINES.done, 5000); readPage(MANUAL.title, MANUAL.lines); } else ctx.toast(`${someone} found Bertie's treasure tin in Harold: the Nightingale's manual! (It's in the Pocket Guide now: B.)`, 7000); } break;
       case 'feed': ctx.toast(mine ? 'The reader whirs, the lamp turns green: "ADMITTED · DELGADO, R." The delivery-room doors slide apart.' : `${someone} fed Rosa's card into the reader. The delivery room is open!`, 6000); break;
       case 'stand': ctx.toast('The tray sits on the stand, gleaming.', 3000); break;
@@ -844,7 +844,7 @@ export function createMap(ctx) {
       return {
         title: 'It\'s a girl!',
         lines: [
-          'At ' + clockText(START_CLOCK + p.wonMinutes) + ', with the contractions ' + p.apartAt + ' minutes apart, Stella Delgado arrives: 7 lb 2 oz, and very loud about it.',
+          'At ' + clockText(START_CLOCK + p.wonMinutes) + ', with the contractions ' + p.apartAt + (p.apartAt === 1 ? ' minute' : ' minutes') + ' apart, Stella Delgado arrives: 7 lb 2 oz, and very loud about it.',
           { text: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, stat: true },
           p.roundTries ? `${p.roundTries} round${p.roundTries === 1 ? '' : 's'} sent back by the Nightingale.` : 'The Nightingale took every reading first time.',
           p.surgeryWrong ? `Lucy had to stop ${p.surgeryWrong} operation${p.surgeryWrong === 1 ? '' : 's'}.` : 'Lucy says you\'re the best doctors she\'s ever met.',
