@@ -25,3 +25,8 @@ test('a long line about what you hold lifts the chat above it', () => {
   const r = hudLayout({ ...wide, holding: box(200, 640, 900, 28) });
   assert.equal(r.chatBottom, r.holdingBottom + 28 + 8);
 });
+test('messages come in under a status that has dropped down', () => {
+  assert.equal(hudLayout(wide).toastTop, null);
+  const r = hudLayout({ ...wide, height: 450, status: box(100, 14, 500, 34) });
+  assert.equal(r.toastTop, r.statusTop + 34 + 8);
+});
