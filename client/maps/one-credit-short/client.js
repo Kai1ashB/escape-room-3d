@@ -161,7 +161,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt, s) {
-    t += dt; const p = s?.puzzle; if (!p) return; const now = hostNow(), cam = eye(), here = S.placeOf(cam.x, cam.z), pose = poseOf(p, now), st = stageOf(p);
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p) return; const now = hostNow(), cam = eye(), here = S.placeOf(cam.x, cam.z), pose = poseOf(p, now), st = stageOf(p);
     if (soft.length) softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
     for (const [k, g] of Object.entries(m.items)) if (Array.isArray(p.items[k].at)) g.position.y = settled(p.items[k].at)[1] + LIFT(k); // put down by somebody on a desk or a bench: it lies on that, not in it
     doors(p, pose, st); for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }

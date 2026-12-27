@@ -6,7 +6,7 @@
 // come closer together as the night goes on. The design is design/maps/13-vital-signs.md.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { dropSpot, settled, softSolids, movingSolids, solidsIn } from '../../drop.js';
+import { dropSpot, settled, movingSolids, solidsIn } from '../../drop.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFilm, drawMercury, drawOrder, drawText, drawNightingale } from './textures.js';
@@ -68,9 +68,7 @@ export function createMap(ctx) {
   const cardDraft = (onChange) => ctx.draft('punch-card', Array.from({ length: CARD_COLS }, () => []), onChange); // the card everybody punches
   let pulse = null; // { bed, from } while counting a pulse
   let nextTap = 0;
-  let mannyLine = 0, mannyT = 0, mannyNear = false;
-  const mannySolid = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.6, 0.54), new THREE.MeshBasicMaterial({ visible: false }));
-  mannySolid.position.y = 0.8; mannySolid.raycast = () => {}; m.npcs.manny.add(mannySolid);
+  let mannyLine = 0;
   let guidePage = 0;
   const loops = [];
   const P = () => state?.puzzle;
@@ -203,7 +201,7 @@ export function createMap(ctx) {
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   let t = 0;
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle;
     if (!p) return;
     const now = hostNow();
@@ -246,13 +244,9 @@ export function createMap(ctx) {
       }
     }
     // Manny paces; the patients breathe
-// Manny paces, and stops for anyone who comes close (then he's solid: you can't walk through him)
-    const byManny = Math.hypot(ctx.camera.position.x - m.npcs.manny.position.x, ctx.camera.position.z - m.npcs.manny.position.z) < 1.1;
-    if (!byManny) mannyT += dt;
-    if (byManny !== mannyNear) { mannyNear = byManny; if (!byManny) { mannySolid.userData.collider = false; ctx.emit?.('colliders-changed'); } }
-    if (byManny) softSolids([mannySolid], () => ctx.emit?.('colliders-changed'));
-    m.npcs.manny.position.x = 12 + Math.sin(mannyT * 0.45) * 1.6;
-    m.npcs.manny.rotation.y = Math.cos(mannyT * 0.45) > 0 ? Math.PI / 2 : -Math.PI / 2;
+    // (movers: he shoulders past whoever's in his way, and nobody walks through him)
+    m.npcs.manny.position.x = 12 + Math.sin(t * 0.36) * 1.6;
+    m.npcs.manny.rotation.y = Math.cos(t * 0.36) > 0 ? Math.PI / 2 : -Math.PI / 2;
     m.npcs.pike.userData.body.scale.x = 1 + Math.sin(t * 0.9) * 0.03;
     m.npcs.lucy.userData.body.rotation.y = Math.sin(t * 0.6) * 0.2;
     m.npcs.bertie.userData.body.rotation.z = Math.sin(t * 1.1) * 0.05;
@@ -792,7 +786,10 @@ export function createMap(ctx) {
     bounds: [],
     interactables,
     // Opal and the gurney, coming through at the end
-    movers: () => (finaleAt == null ? [] : [...[-0.65, 0, 0.65].map((k) => ({ x: m.gurney.position.x + Math.sin(m.gurney.rotation.y) * k, z: m.gurney.position.z + Math.cos(m.gurney.rotation.y) * k, r: 0.45, y1: 1.1 })), { x: m.npcs.opal.position.x, z: m.npcs.opal.position.z, r: 0.28 }]),
+    movers: () => {
+      const g = m.gurney, on = (o, r) => ({ x: o.position.x, z: o.position.z, r, y1: 1.7 });
+      return [on(m.npcs.manny, 0.3), ...(finaleAt == null ? [] : [...[-0.65, 0, 0.65].map((k) => ({ x: g.position.x + Math.sin(g.rotation.y) * k, z: g.position.z + Math.cos(g.rotation.y) * k, r: 0.45, y1: 1.1 })), on(m.npcs.opal, 0.28)])];
+    },
     named: { nightingale: m.screens.nightingale, heart: m.lungs, tray: m.trayFixture },
     lobbyView: { position: [-3.2, 2.1, 8.2], lookAt: [0.8, 1.4, 15] },
     intro: INTRO,

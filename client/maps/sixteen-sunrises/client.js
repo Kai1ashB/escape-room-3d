@@ -121,7 +121,7 @@ export function createMap(ctx) {
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), DARK = new THREE.Color('#8fa6c8'), qt = new THREE.Quaternion();
   const link = (o, a, b) => { v1.set(...a); v2.set(...b); o.position.copy(v1).add(v2).multiplyScalar(0.5); v3.copy(v2).sub(v1); o.scale.y = v3.length(); o.quaternion.setFromUnitVectors(UP, v3.normalize()); };
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle;
     if (!p) return;
     const now = hostNow();
@@ -142,7 +142,7 @@ export function createMap(ctx) {
     // the sky turns, and keeps its distance
     m.sky.position.copy(eye());
     if (sky.to) { const k = Math.min(1, (t - sky.at) / (3.4 * (sky.slow ?? 1))), e = k * k * (3 - 2 * k); m.turn.quaternion.copy(sky.from).slerp(sky.to, e); }
-    m.earth.rotation.y += dt * 0.004;
+    m.earth.rotation.y = (m.earth.userData.home ??= m.earth.rotation.y) + t * 0.004;
     if (p.won) { const el = wonAt === null ? 30 : (performance.now() - wonAt) / 1000; sky.final = Math.min(1, Math.max(0, (el - 9) / 9)); m.turn.quaternion.premultiply(qt.setFromAxisAngle(v1.set(0, 0, 1), -(1 - sky.final) * 0.85)); }
     m.sun.position.copy(m.sunDir).applyQuaternion(m.turn.quaternion).multiplyScalar(50); m.sun.intensity = p.won ? 0.2 + 1.7 * sky.final : 1.05; if (p.won) { m.sun.color.set('#fff0da').lerp(v3c.set('#ffb765'), 0.8 * sky.final); m.hemi.intensity = 1.5 - 0.75 * Math.min(1, Math.max(0, (performance.now() - (wonAt ?? 0)) / 1000 - 5) / 4) + 0.35 * sky.final; }
     // the arm and the Pelican
@@ -156,7 +156,7 @@ export function createMap(ctx) {
     speak(p, now);
     // floating things
     m.floaty.forEach((f, i) => { const o = f.o; o.userData.home ??= o.position.clone(); const poke = Math.max(0, 1 - (t - (o.userData.poked ?? -9)) / 2.5); o.position.set(o.userData.home.x + Math.sin(t * 0.31 + i * 2) * 0.1 + Math.sin(t * 9) * 0.1 * poke, o.userData.home.y + Math.sin(t * 0.5 + i) * 0.08 + 0.2 * poke, o.userData.home.z + Math.cos(t * 0.27 + i * 3) * 0.1); if (f.wobble) o.scale.set(1 + Math.sin(t * 2.3) * 0.07, 1 + Math.sin(t * 2.9 + 1) * 0.07, 1 + Math.sin(t * 2.6 + 2) * 0.07); else o.rotation.set(t * 0.21 + i + poke * 9, t * 0.17 + i * 2, i); });
-    if (p.phase === 'wake') { m.model.rotation.y += dt * 0.2; }
+    m.model.rotation.y = t * 0.2;
     backPlates(s, p);
     // everybody nudges the host while there's something only time can settle
     const mine = Math.max(0, (s.players ?? []).findIndex((pl) => pl.id === me()));
@@ -192,7 +192,7 @@ export function createMap(ctx) {
     const el = (performance.now() - wonAt) / 1000, at = (k, sec, fn) => { if (el >= sec && !beats.has(k)) { beats.add(k); if (el < sec + 5) fn(); } };
     at('door', 0.1, () => { play('ss-lock', D.HATCH, { volume: 0.8 }); ctx.toast(D.BRAM.won, 7500); }); at('hello', 8, () => ctx.toast(D.BRAM.hello, 9500)); at('tune', 9, () => play('ss-sunrise', null, { volume: 0.8 })); at('sun', 18, () => ctx.toast(D.BRAM.sunrise, 9000));
     const k = Math.min(1, Math.max(0, (el - 1.6) / 6)), e = k * k * (3 - 2 * k), a = [19.4, 1.7, 0], b = [15.2, 1.75, 0.9]; m.odile.visible = el > 0.8; m.odile.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(t * 0.9) * 0.05, a[2] + (b[2] - a[2]) * e);
-    const face = Math.atan2(-(eye().x - m.odile.position.x), -(eye().z - m.odile.position.z)); m.odile.rotation.y = damp(m.odile.rotation.y, H1 + e * 0, 3, 0.016); if (k >= 1) m.odile.rotation.y = damp(m.odile.rotation.y, face, 0.8, 0.05);
+    const who = ctx.nearest?.(m.odile.position.x, m.odile.position.z) ?? eye(), face = Math.atan2(-(who.x - m.odile.position.x), -(who.z - m.odile.position.z)); m.odile.rotation.y = damp(m.odile.rotation.y, H1 + e * 0, 3, 0.016); if (k >= 1) m.odile.rotation.y = damp(m.odile.rotation.y, face, 0.8, 0.05);
     m.odileBody.rotation.z = Math.PI * (1 - Math.min(1, Math.max(0, (el - 5.5) / 3)));
   }
   const H1 = Math.PI / 2;

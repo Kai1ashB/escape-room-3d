@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { dropSpot, settled, softSolids } from '../../drop.js';
+import { moments } from '../moments.js';
 import { buildWorld, ITEM_SPOTS, servedSpot } from './world.js';
 import { registerSounds } from './sounds.js';
 import {
@@ -87,7 +88,7 @@ export function createMap(ctx) {
   let shown = {};
   let finaleAt = null;
   let lastTick = 0;
-  let nextMoment = 0;
+  const cabinMoment = moments(CABIN_MOMENTS, { first: 120, every: 180 });
   let paxLine = 0;
   let bookPage = 0;
   const openUntil = {}; // bins opened for a look (coats and sun hats), closed again after a while
@@ -254,7 +255,7 @@ export function createMap(ctx) {
   let t = 0, viewAt = 0;
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle;
     if (!p) return;
     // lids, the lavatory door, the cart
@@ -280,8 +281,7 @@ export function createMap(ctx) {
     if (p.bumps && !p.bumpsResult && hostNow() > p.bumps + 200 && performance.now() - lastTick > 1500) { lastTick = performance.now(); ctx.request('tick', {}); }
     // little things in the cabin
     if (s.startedAt && flying(p) && !p.won) {
-      if (!nextMoment) nextMoment = performance.now() + 120000;
-      if (performance.now() > nextMoment) { nextMoment = performance.now() + 150000 + Math.random() * 60000; ctx.toast(CABIN_MOMENTS[Math.floor(Math.random() * CABIN_MOMENTS.length)], 7000); }
+      const line = cabinMoment(t, s.startedAt); if (line) ctx.toast(line, 7000);
     }
     if (finaleAt != null) finale((performance.now() - finaleAt) / 1000);
   }

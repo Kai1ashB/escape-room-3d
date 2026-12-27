@@ -173,6 +173,7 @@ import { setupOnline } from './online-ui.js';
 import { watchHud } from './hud-layout.js';
 import { createDrafts } from './shared-drafts.js';
 import { createIntro } from './intro.js';
+import { createHostClock, createMapTime, askAfter } from './host-clock.js';
 
 watchHud();
 
@@ -193,7 +194,7 @@ let reqSeq = 0;
 const keys = new Set();
 let map = null; // the map being shown (maps/client.js describes what it offers)
 let flashlights = null, flashlightOn = false; // the dark maps' flashlights (flashlights.js) and whether yours is on
-let hostOffset = 0; // host clock minus ours, from the last state
+const hostClock = createHostClock(), mapTime = createMapTime(); // the host's clock, and what the maps' own movement runs on (host-clock.js)
 let inbox = null; // messages that arrive while a map is still loading
 
 const IN_GAME = ['play', 'chat', 'keypad'];
@@ -519,6 +520,15 @@ function playerName() {
   return name;
 }
 
+// A guest asks the host what time it is, a few times to begin with and then now and again (host-clock.js)
+function askTheTime(mine, n = 0) {
+  setTimeout(() => {
+    if (session !== mine) return;
+    mine.send({ t: 'clock', at: Date.now() });
+    askTheTime(mine, n + 1);
+  }, askAfter(n));
+}
+
 let busy = false;
 async function start(kind, code) {
   if (busy) return;
@@ -543,7 +553,14 @@ async function start(kind, code) {
       session = await joinRoom(code);
     }
     inbox = null;
-    session.onMessage(onMessage);
+    hostClock.reset();
+    // (the host's clock is read as a message comes in: it may have to wait for the map to load)
+    session.onMessage((msg) => {
+      if (msg.t === 'clock') return hostClock.answer(msg.at, msg.now);
+      hostClock.hear(msg.state?.now);
+      onMessage(msg);
+    });
+    if (!session.isHost) askTheTime(session);
     session.send({ t: 'join', name: playerName(), character: preferredCharacter(), accessory: preferredAccessory() });
   } catch (err) {
     session = null;
@@ -848,7 +865,6 @@ function removeOther(id) {
 function applyState(state) {
   const prev = roomState;
   roomState = state;
-  if (Number.isFinite(state.now)) hostOffset = state.now - Date.now();
   try { map?.apply(state, prev); } catch (err) { console.error('map.apply failed', err); } // a map bug must not freeze the game
   panelLook?.();
   emit('state', { state, prev });
@@ -886,7 +902,7 @@ function applyState(state) {
   }
 }
 let endShown = false;
-const hostNow = () => Date.now() + hostOffset;
+const hostNow = () => hostClock.now();
 
 // ---------- The intro (intro.js) ----------
 // Maps that have one keep everyone in a waiting room until all are ready, show the clip to everybody
@@ -1094,6 +1110,7 @@ function hand(key, onChange) {
 const emptyHands = () => { for (const it of hands.values()) it.set(null); };
 
 // What a map can use (see maps/client.js)
+let idleTime = 0; // (a map that's only looked at, with no room, has a clock of its own)
 const mapContext = {
   renderer, scene, camera, others, emit, on,
   request: (action, payload) => {
@@ -1115,6 +1132,16 @@ const mapContext = {
   selfId: () => session?.selfId ?? null,
   state: () => roomState,
   hostNow: () => hostNow(),
+  // the map's own movement (a fan, a cloud, a cat's tail) goes by this, in seconds: the same for everybody
+  time: (dt = 0) => (roomState ? mapTime.t : (idleTime += dt)),
+  // the eyes of whoever stands nearest to a spot: somebody who looks up at people looks at the same one on every screen
+  nearest: (x, z) => {
+    let best = null, d = Infinity;
+    const see = (at, y) => { const far = Math.hypot(at.x - x, at.z - z); if (far < d) { d = far; best = { x: at.x, y, z: at.z }; } };
+    see(camera.position, camera.position.y);
+    for (const o of others.values()) see(o.mesh.position, o.eyeY ?? o.mesh.position.y + STAND_EYE);
+    return best;
+  },
   isCrouching: () => isCrouching(),
   teleport: (feet) => teleport(feet),
   level: () => { controls.pitch = 0; }, // looks straight ahead
@@ -1607,6 +1634,11 @@ function updateHeld(dt) {
 }
 
 // ---------- Main loop ----------
+// A slip in one map's drawing mustn't leave everybody with a black screen: it's reported once and the rest goes on
+const slips = new Set();
+function safely(what, fn) {
+  try { return fn(); } catch (err) { const k = `${map?.id} ${what} ${err.message}`; if (!slips.has(k)) { slips.add(k); console.error(`map.${what} failed`, err); } }
+}
 const clock = new THREE.Clock();
 let sendTimer = 0;
 let lastSent = '', lastSentAt = 0;
@@ -1621,12 +1653,14 @@ renderer.setAnimationLoop(() => {
   // (in hard mode nothing gives away what's usable: you try E on things to find out)
   const target = mode === 'play' && !roomState?.hard ? currentTarget() : null;
   $('crosshair').classList.toggle('target', Boolean(target));
-  $('prompt').textContent = promptFor(target);
+  $('prompt').textContent = safely('prompt', () => promptFor(target)) ?? '';
 
   audio.quiet = Boolean(session && roomState) && (home() !== 'play' || intro.playing);
   emit('tick', { dt, camera, others, keys });
-  map?.update?.(dt, roomState);
-  if (session && roomState && map?.hud) updateHud(performance.now());
+  hostClock.tick(dt);
+  if (roomState) mapTime.tick(dt, (hostNow() - (roomState.at ?? roomState.startedAt)) / 1000);
+  safely('update', () => map?.update?.(dt, roomState));
+  if (session && roomState && map?.hud) safely('hud', () => updateHud(performance.now()));
 
   for (const o of others.values()) {
     o.mesh.position.lerp(o.target, Math.min(1, dt * 12));
@@ -1652,10 +1686,10 @@ renderer.setAnimationLoop(() => {
 
   if (thirdOn()) thirdPerson.update(dt, map.root);
   syncSelf(dt);
-  updateHeld(dt);
+  safely('heldBy', () => updateHeld(dt));
   if (myself) thirdPerson.begin();
   intro.begin(); // (the clip's camera, or the picture behind the waiting room)
-  map?.view?.(camera); // (the last word on where it's seen from: Back by Noon's four years)
+  safely('view', () => map?.view?.(camera)); // (the last word on where it's seen from: Back by Noon's four years)
   if (flashlights && intro.showing && session && roomState) updateFlashlights(); // (your flashlight goes along)
   if (map) world.render(); // (in the lobby there's only the backdrop picture to see)
   intro.end();

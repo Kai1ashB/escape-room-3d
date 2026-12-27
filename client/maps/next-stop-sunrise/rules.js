@@ -134,7 +134,7 @@ export function act(room, id, action, payload, now = Date.now()) {
       if (p.run && now < p.run.at + RUN) return fail('running');
       const r = ride(g.track, p.levers);
       p.run = { n: (p.run?.n ?? 0) + 1, at: now, cells: r.cells, stuck: r.stuck, end: r.stuck < 0 ? g.track.ends[r.cells.at(-1)] : -1 };
-      if (arrives(g.track, p.levers)) p.done.route = true; else slip(p, 'test lights that got lost');
+      if (arrives(g.track, p.levers)) { p.done.route = true; p.routeAt = now; } else slip(p, 'test lights that got lost');
       return { ok: true };
     }
     case 'whistle':
@@ -156,7 +156,7 @@ export function skipTo(room, stage, now = Date.now()) {
   if (n >= 2) { p.lifted.fill(true); p.picks = [...g.pick]; p.done.order = true; }
   if (n >= 3) { p.shoes = p.shoes.map((_, i) => g.seat.indexOf(i)); p.right = 5; p.done.shoes = true; }
   if (n >= 4) { p.turns.fill(0); p.done.heron = true; }
-  if (n >= 5) { p.levers = [...solutionOf(g.track)]; const r = ride(g.track, p.levers); p.run = { n: 1, at: now - RUN, cells: r.cells, stuck: -1, end: 0 }; p.done.route = true; }
+  if (n >= 5) { p.levers = [...solutionOf(g.track)]; const r = ride(g.track, p.levers); p.run = { n: 1, at: now - RUN, cells: r.cells, stuck: -1, end: 0 }; p.done.route = true; p.routeAt = now - RUN; }
   if (n >= 6) { p.won = true; room.escapedAt = now; }
   return true;
 }

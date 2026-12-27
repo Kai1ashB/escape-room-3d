@@ -179,7 +179,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt, s) {
-    t += dt; const p = s?.puzzle; if (!p) return; const st = stageOf(p), c = mine(p), now = hostNow(), cam = eye();
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p) return; const st = stageOf(p), c = mine(p), now = hostNow(), cam = eye();
     softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
     moveMen(); pointing(p, st); if (s.startedAt && !p.won) bell(p, st, c);
     m.beam.visible = t < beamUntil; m.beam.material.opacity = 0.55 + 0.35 * Math.sin(t * 22);

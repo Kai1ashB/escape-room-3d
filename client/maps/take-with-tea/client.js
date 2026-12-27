@@ -117,7 +117,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const fwd = V(), sparks = m.sparks.geometry.attributes.position, steam = m.steam.geometry.attributes.position, puff = m.puff.geometry.attributes.position, bub = m.bubbles.geometry.attributes.position, bubHome = bub.array.slice(), A = new THREE.Color(), B = new THREE.Color();
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle, cam = eye(), calm = t < 0.5;
     // the light: gas flames, coals, moon
     m.flames.forEach((f, i) => { f.scale.y = 1.7 + Math.sin(t * 11 + i * 2.7) * 0.14 + Math.sin(t * 5.3 + i) * 0.1; });

@@ -92,7 +92,7 @@ export function createMap(ctx) {
     m.knobs.forEach((o) => { o.k = damp(o.k ?? 0, 0, 9, dt); o.scale.y = 1 - o.k * 0.5; });
     m.lever.rotation.x = damp(m.lever.rotation.x, p.won ? 0.75 : -0.75, 5, dt);
     // Dot and Fuse
-    { const e = G.eye(), dx = e.x - m.dot.position.x, dz = e.z - m.dot.position.z, a = Math.atan2(dx, dz), near = Math.hypot(dx, dz) < 6; const want = near ? a : -0.7; let d = (want - m.dot.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; m.dot.rotation.y += d * (1 - Math.exp(-4 * dt)); dotTalks = Math.max(0, dotTalks - dt); m.dot.wave(t, dotTalks > 0 || p.won || !s.startedAt); }
+    { const e = G.nearest(m.dot.position), dx = e.x - m.dot.position.x, dz = e.z - m.dot.position.z, a = Math.atan2(dx, dz), near = Math.hypot(dx, dz) < 6; const want = near ? a : -0.7; let d = (want - m.dot.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; m.dot.rotation.y += d * (1 - Math.exp(-4 * dt)); dotTalks = Math.max(0, dotTalks - dt); m.dot.wave(t, dotTalks > 0 || p.won || !s.startedAt); }
     wag = Math.max(0, wag - dt); { const k = wag > 0 || p.won ? 1 : 0.3; m.dogTail.rotation.y = Math.sin(t * (k > 0.5 ? 22 : 7)) * 0.7 * k; m.dog.rotation.y = -2.1 + Math.sin(t * 22) * 0.05 * (k > 0.5 ? 1 : 0); m.dogHead.rotation.x = wag > 0 ? -0.35 : Math.sin(t * 0.9) * 0.08; m.dogHead.rotation.y = Math.sin(t * 0.5) * 0.3; }
     m.motes.position.y = Math.sin(t * 0.25) * 0.25; m.motes.rotation.y = t * 0.008;
     // the hum grows with every sign

@@ -234,7 +234,7 @@ export function createMap(ctx) {
     // Mr. Blevins
     const showing = p.show.at && now >= p.show.at && now < p.show.at + D.SHOW_MS && !all; let sig = 'rest', st = t;
     if (all) { walk(rideOf('ref', [[D.REF[0], 0, D.REF[1]], [-2.7, 0, -7.75], [4.0, 0, -7.7], [D.REF_FINAL[0], 0, D.REF_FINAL[1]]]), (el - 3) * 1.7, spotNow); ref.position.set(spotNow.x, spotNow.on ? Math.abs(Math.sin(t * 7)) * 0.03 : 0, spotNow.z); ref.rotation.y = turnTo(ref.rotation.y, spotNow.on ? spotNow.ry : 0.15, 7, dt); sig = p.old.at === 'ref' ? 'ball' : party ? 'jump' : f.phase === 'live' && now - f.at < 900 && f.leg === 0 ? 'whistle' : 'rest'; } else {
-      const c = eye(), d = Math.hypot(c.x - ref.position.x, c.z - ref.position.z), face = showing || d > 7 || c.z < ref.position.z ? 0 : clamp(Math.atan2(c.x - ref.position.x, c.z - ref.position.z), -0.8, 0.8); ref.rotation.y = turnTo(ref.rotation.y, face, 5, dt);
+      const c = ctx.nearest?.(ref.position.x, ref.position.z) ?? eye(), d = Math.hypot(c.x - ref.position.x, c.z - ref.position.z), face = showing || d > 7 || c.z < ref.position.z ? 0 : clamp(Math.atan2(c.x - ref.position.x, c.z - ref.position.z), -0.8, 0.8); ref.rotation.y = turnTo(ref.rotation.y, face, 5, dt);
       if (showing) { const q = now - p.show.at - 700, i = Math.floor(q / D.CALL_MS), inn = q - i * D.CALL_MS; sig = i >= 0 && i < 4 && inn < D.CALL_MS - 380 ? D.CALLS[g.calls[i]].id : 'rest'; st = Math.max(0, inn) / 1000; once('refcall', [p.show.at, sig === 'rest' ? -1 : i], () => { if (sig !== 'rest') play('cloth', ref, { volume: 0.8 }); }); } else sig = t < nodUntil ? 'nod' : p.old.at === 'ref' && !(refBounce && t < refBounce.until) ? 'ball' : 'rest';
     }
     ref.pose(signal(sig, st), k); ref.body.rotation.x = t < nodUntil ? Math.max(0, Math.sin(t * 7)) * 0.12 : damp(ref.body.rotation.x, 0, 8, dt); ref.body.rotation.y = t < noUntil ? Math.sin(t * 11) * 0.28 : damp(ref.body.rotation.y, 0, 8, dt); ref.body.scale.y = 1 + Math.sin(t * 1.7) * 0.006;
@@ -256,7 +256,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt, s) {
-    t += dt; const p = s?.puzzle; { const c = eye(), inside = shownZone === 'rooms'; m.key.target.position.set(c.x, inside ? 0 : c.y, c.z); if (inside) m.key.position.set(c.x + 0.35, 3.12, c.z - 0.25); else m.key.position.set(c.x + 4, c.y + 15, c.z - 7); }
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; { const c = eye(), inside = shownZone === 'rooms'; m.key.target.position.set(c.x, inside ? 0 : c.y, c.z); if (inside) m.key.position.set(c.x + 0.35, 3.12, c.z - 0.25); else m.key.position.set(c.x + 4, c.y + 15, c.z - 7); }
     if (!p) { lobby(dt); return; }
     const now = hostNow(), f = p.final, zone = placeAt(feet()); if (soft.size) { softSolids([...soft], solidChanged); for (const o of soft) if (o.userData.collider) soft.delete(o); }
     showZone(zone); slideRows(dt, false); dribble(p, s, now, dt); balls(p, now, dt); people(p, now, dt); town(p, now, dt); dots(); drips(dt);

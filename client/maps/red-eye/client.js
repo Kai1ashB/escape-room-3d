@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { dropSpot, settled, softSolids } from '../../drop.js';
+import { moments } from '../moments.js';
 import { buildWorld, ITEM_SPOTS } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawRmi, drawChart, drawMorseCard, drawWindowView, drawBreakerChart } from './textures.js';
@@ -76,7 +77,7 @@ export function createMap(ctx) {
   let roomLit = false; const tint = new THREE.Color();
   let mySeat = null;
   let lastFlashSlot = -1;
-  let nextMoment = 0;
+  const cabinMoment = moments(CABIN_MOMENTS, { first: 150, every: 200 });
   let needle = 90;
   let lastMorse = -1;
   let checkResult = null;
@@ -250,7 +251,7 @@ export function createMap(ctx) {
   const v3 = new THREE.Vector3();
   let rmiAt = 0;
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     m.decks.attach();
     const cam = ctx.camera.position;
     for (const z of m.zz) { z.getWorldPosition(v3); z.rotation.y = Math.atan2(cam.x - v3.x, cam.z - v3.z); z.position.y = (z.userData.home ??= z.position.y) + Math.sin(t * 1.3) * 0.03; }
@@ -312,8 +313,7 @@ export function createMap(ctx) {
     }
     // little things that happen in the cabin
     if (s.startedAt && !p.won) {
-      if (!nextMoment) nextMoment = performance.now() + 150000;
-      if (performance.now() > nextMoment) { nextMoment = performance.now() + 170000 + Math.random() * 60000; play('re-chime', null, { volume: 0.4 }); ctx.toast(CABIN_MOMENTS[Math.floor(Math.random() * CABIN_MOMENTS.length)], 8000); }
+      const line = cabinMoment(t, s.startedAt); if (line) { play('re-chime', null, { volume: 0.4 }); ctx.toast(line, 8000); }
       if (Math.random() < dt / 9 && (here === 'crewrest')) play('re-snore', [0, 3.4, -22.9], { volume: 0.5 });
       if (Math.random() < dt / 25 && (here === 'fwdhold' || here === 'bay')) play('re-woof', [1.7, -2.1, -21], { volume: 0.6 });
     }

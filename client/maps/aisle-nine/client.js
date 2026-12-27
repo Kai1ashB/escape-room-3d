@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids, solidsIn } from '../../drop.js';
+import { moments, scatter } from '../moments.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -42,8 +43,8 @@ export function createMap(ctx) {
   const crateSolid = solidsIn(m.crate); for (const o of crateSolid) o.userData.collider = false;
 
   // ---------- State ----------
-  let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, held = false, lastTick = 0, lastClock = '', nextMoment = 0, finaleAt = null, bookPage = 0;
-  const shown = {}, loops = {};
+  let state = null, last = null, refresh = null, toldStart = false, t = 0, holding = null, held = false, lastTick = 0, lastClock = '', finaleAt = null, bookPage = 0;
+  const shown = {}, loops = {}, storeMoment = moments(MOMENTS, { first: 200, every: 320 });
   const P = () => state?.puzzle;
   const me = () => ctx.selfId();
   const hostNow = () => ctx.hostNow?.() ?? Date.now();
@@ -138,9 +139,9 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
   const v = new THREE.Vector3(), mt = new THREE.Matrix4();
-  let mistAt = 0;
+  let lastPuff = -1;
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle;
     if (!p) return;
     const now = hostNow();
@@ -165,8 +166,8 @@ export function createMap(ctx) {
       f.material.opacity = Math.max(0, Math.min(1, f.material.opacity + (on ? dt * 1.1 : -dt * 0.3))); f.visible = f.material.opacity > 0.01;
     }
     const held = Object.keys(p.holds);
-    if (held.length && t > mistAt) { mistAt = t + 0.22; const id = held[Math.floor(Math.random() * held.length)], d = D.freezerDoor(id), sp = m.mist.find((q) => !q.visible); if (sp) { sp.visible = true; sp.userData.life = 0; sp.userData.dir = -d.side; sp.position.set(d.at[0] - d.side * 0.3, 0.32 + Math.random() * 0.2, d.at[2] + (Math.random() - 0.5) * 0.9); } }
-    for (const sp of m.mist) if (sp.visible) { const l = (sp.userData.life += dt / 3.6); sp.position.x += sp.userData.dir * dt * 2.35; sp.position.y += ((Math.abs(sp.position.x - 26.5) < 1.9 ? 1.25 : 0.4) - sp.position.y) * dt * 2.5; sp.material.opacity = Math.sin(Math.min(1, l) * Math.PI) * 0.5; if (l >= 1) sp.visible = false; }
+    { const puff = Math.floor(t / 0.22); if (held.length && puff !== lastPuff) { lastPuff = puff; const id = held.sort()[Math.floor(scatter(puff, 1) * held.length)], d = D.freezerDoor(id), sp = m.mist[puff % m.mist.length]; sp.visible = true; sp.userData.born = puff * 0.22; sp.userData.dir = -d.side; sp.userData.x = d.at[0] - d.side * 0.3; sp.position.set(sp.userData.x, 0.32 + scatter(puff, 2) * 0.2, d.at[2] + (scatter(puff, 3) - 0.5) * 0.9); } }
+    for (const sp of m.mist) if (sp.visible) { const e = t - sp.userData.born, l = e / 3.6; sp.position.x = sp.userData.x + sp.userData.dir * e * 2.35; sp.position.y += ((Math.abs(sp.position.x - 26.5) < 1.9 ? 1.25 : 0.4) - sp.position.y) * Math.min(1, dt * 2.5); sp.material.opacity = Math.sin(Math.min(1, Math.max(0, l)) * Math.PI) * 0.5; if (l >= 1 || l < 0) sp.visible = false; }
     // ovens
     for (const o of D.OVENS) { const st = p.ovens[o], q = m.ovens[o], sec = st?.in ? Math.max(0, Math.floor((now - st.in) / 1000)) : null; once(`oven${o}`, [sec, Boolean(st?.out)], () => q.clock.userData.tex.userData.redraw({ text: sec !== null ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : st?.out ? 'OUT' : '--' })); q.glow.material.emissiveIntensity = damp(q.glow.material.emissiveIntensity, st?.in ? 0.5 : 0, 3, dt); q.open = Math.max(0, (q.open ?? 0) - dt); q.door.rotation.x = damp(q.door.rotation.x, q.open > 0 ? 1.35 : 0, 7, dt); }
     // the lanes
@@ -181,7 +182,7 @@ export function createMap(ctx) {
     const clock = D.storeClock(minutes(now)); if (clock !== lastClock) { lastClock = clock; drawBoard(p); const n = D.lineAt(minutes(now)); m.line.forEach((o) => { o.count = n * (o.userData.per ?? 1); }); }
     m.margeLamps.forEach((o, i) => once(`ml${i}`, Math.floor(t * 1.5 + i * 7.3) % 5 < 2, () => o.material.color.set(Math.floor(t * 1.5 + i * 7.3) % 5 < 2 ? '#cfa648' : '#5a4a2a')));
     if (m.rocket.userData.until > t) { m.rocket.rotation.z = Math.sin(t * 5) * 0.12; m.rocket.position.y = 0.92 + Math.sin(t * 7) * 0.03; } else { m.rocket.rotation.z = damp(m.rocket.rotation.z, 0, 5, dt); m.rocket.position.y = damp(m.rocket.position.y, 0.92, 5, dt); }
-    if (s.startedAt && !p.won && !p.rush) { nextMoment ||= t + 200; if (t > nextMoment) { nextMoment = t + 260 + Math.random() * 120; ctx.toast(MOMENTS[Math.floor(Math.random() * MOMENTS.length)], 7000); } }
+    if (s.startedAt && !p.won && !p.rush) { const line = storeMoment(t, s.startedAt); if (line) ctx.toast(line, 7000); }
     if (p.won) finale(dt);
   }
   const split = (text) => { const w = text.split(' '), k = Math.ceil(w.length / 2); return w.length > 2 ? [w.slice(0, k).join(' '), w.slice(k).join(' ')] : [text]; };
@@ -194,7 +195,7 @@ export function createMap(ctx) {
     const el = (performance.now() - finaleAt) / 1000;
     const at = (k, sec, fn) => { if (el >= sec && !beats.has(k)) { beats.add(k); fn(); } };
     at('sold', 0, () => { play('an-beep', null, { volume: 0.8 }); ctx.toast(D.MARGE.won, 8000); });
-    at('open', 1.6, () => { play('an-slide', [11, 1.5, 20], { volume: 1 }); play('an-tada', null, { volume: 0.7 }); bits = Array.from({ length: m.confetti.count }, (_, i) => ({ x: 11 + (Math.random() - 0.5) * 4.4, y: 3 + Math.random() * 2.4, z: 18.2 + (Math.random() - 0.5) * 2.4, r: Math.random() * 6, s: 0.5 + Math.random() * 0.6, i })); m.confetti.visible = true; });
+    at('open', 1.6, () => { play('an-slide', [11, 1.5, 20], { volume: 1 }); play('an-tada', null, { volume: 0.7 }); bits = Array.from({ length: m.confetti.count }, (_, i) => ({ x: 11 + (scatter(i) - 0.5) * 4.4, y: 3 + scatter(i, 1) * 2.4, z: 18.2 + (scatter(i, 2) - 0.5) * 2.4, r: scatter(i, 3) * 6, s: 0.5 + scatter(i, 4) * 0.6, i })); m.confetti.visible = true; });
     at('cheer', 2.4, () => { play('an-cheer', [11, 1.5, 21], { volume: 0.9 }); });
     at('clear', 4.5, () => ctx.emit?.('colliders-changed')); // the doors stand open: you can walk through
     at('nell', 6.5, () => ctx.toast('The lady with the tea flask is first through the doors. "Forty years," says Nell Tuttle, "and he STILL gives me the wrong change." Gus, right behind her, is not crying. He says it\'s the melons.', 12000));

@@ -57,8 +57,8 @@ export function ghosts(root) {
       if (pool.length < 24) pool.push({ mesh: unseen(new THREE.Mesh(shapeOf(character, accessory), light('#ffffff', 0))), left: 0 });
       const p = pool[next++ % 24] ?? pool[pool.length - 1]; p.mesh.geometry = shapeOf(character, accessory); p.mesh.position.set(...at); p.mesh.rotation.y = yaw; p.left = 1; p.mesh.material.uniforms.color.value.set(TINTS[(slot + (next % 2) * 1) % 8]);
     },
-    update(dt, eye) {
-      time += dt;
+    update(dt, eye, t) {
+      time = t ?? time + dt;
       for (const e of echoes.values()) e.mesh.material.uniforms.time.value = time;
       for (const p of pool) { p.left = Math.max(0, p.left - dt / 0.55); const near = eye ? Math.hypot(eye.x - p.mesh.position.x, eye.z - p.mesh.position.z) : 9; p.mesh.visible = p.left > 0 && near > 0.8; p.mesh.material.uniforms.opacity.value = p.left * 0.6 * Math.min(1, (near - 0.8) / 1.2); p.mesh.material.uniforms.time.value = time; }
     },

@@ -31,7 +31,10 @@
 // ctx: { renderer, scene, camera, request(action, payload), toast, openPanel, closePanel,
 //        openKeypad({ id, length, submit }), emit, on, selfId(), state(), others, teleport([x, y, z] feet), turn(by),
 //        draft(key, start, onChange), peek(key, start), hand(key, onChange), show(name, data),
-//        tried(text) }
+//        tried(text), hostNow(), time(dt), nearest(x, z) }
+// What moves by itself has to stand the same on everybody's screen: it's worked out from ctx.time (the shared seconds
+// this game has been going), never added up frame by frame, and never from Math.random. Timers go by ctx.hostNow (the host's
+// clock, in ms). Now-and-then lines and noises come from moments.js. Whoever looks at people looks at ctx.nearest, not at "you".
 // Whatever players set on something before they try it (digits, letters, choices, an order) belongs in
 // ctx.draft (shared-drafts.js), never in a variable of the panel: everyone who has it open must see it live.
 // Something picked up in a panel to be put down next is one player's (ctx.hand, main.js), marked for the others.

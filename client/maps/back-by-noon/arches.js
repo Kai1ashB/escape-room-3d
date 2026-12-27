@@ -110,7 +110,7 @@ export function createTime({ ctx, root, years, sun, hemi }) {
     return null;
   }
   return {
-    on, glass, view, photograph, light, crossed, panes, get shown() { return shown; }, changed(e) { stale[e] = true; }, tick(dt) { t += dt; },
+    on, glass, view, photograph, light, crossed, panes, get shown() { return shown; }, changed(e) { stale[e] = true; }, tick(dt, at) { t = at ?? t + dt; },
     // somebody else went through: their figure goes with them instead of sliding across
     follow(others) { for (const o of others.values()) { const d = o.target.x - o.mesh.position.x; if (Math.abs(d) > OFF / 2) o.mesh.position.x += Math.round(d / OFF) * OFF; } },
     dispose() { for (const T of Object.values(targets)) T.dispose(); for (const s of shadows) s.dispose(); paneGeo.dispose(); lens.geometry.dispose(); for (const p of panes) p.o.material.dispose(); lens.material.dispose(); },

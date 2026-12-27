@@ -142,7 +142,7 @@ export function createMap(ctx) {
   }
 
   // ---------- Feathers and sand ----------
-  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S1 = vec(1, 1, 1), flock = Array.from({ length: 70 }, (_x, i) => ({ s: i % 2 ? 1 : -1, a: Math.random(), b: Math.random(), c: Math.random() })); let from = [0, 0];
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S1 = vec(1, 1, 1), flock = Array.from({ length: 70 }, (_x, i) => ({ s: i % 2 ? 1 : -1, a: (i * 0.618) % 1, b: (i * 0.755 + 0.3) % 1, c: (i * 0.414 + 0.7) % 1 })); let from = [0, 0];
   function burst(row, col) { from = V.tileSpot(row, col); featherAt = t; }
   function feathers() {
     const e = t - featherAt; m.feathers.visible = e < 3.4; if (!m.feathers.visible) return;
@@ -159,7 +159,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt, s) {
-    t += dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow(), cam = eye(), here = V.placeOf(cam.x, cam.z);
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow(), cam = eye(), here = V.placeOf(cam.x, cam.z);
     for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     if (soft.length) { softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); }
     for (const k of ['spoon', 'bag']) if (Array.isArray(p.things[k])) m.items[k].position.y = settled(p.things[k])[1]; // put down by somebody on a desk or a bench: it lies on that, not in it

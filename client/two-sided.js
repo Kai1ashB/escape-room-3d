@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 const DONE = Symbol('two-sided');
 const backs = new WeakMap(); // front material -> its back's material
-const size = new THREE.Vector3();
+const size = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
 const flipped = new WeakMap(); // geometry -> the same, facing the other way
 
 // The average color of a canvas or image texture (white when it can't be read)
@@ -47,8 +47,13 @@ function backMaterial(mat) {
   if (back) return back;
   back = mat.clone();
   back.map = mat.userData.paper ? silhouette(mat.map) : null; back.emissiveMap = null; back.alphaMap = null; back.normalMap = null; back.bumpMap = null;
-  back.color = mat.userData.paper ? mat.color.clone() : averageColor(mat.map).multiply(mat.color ?? new THREE.Color(1, 1, 1));
-  if (back.emissive) back.emissive.multiply(back.color);
+  const paint = () => {
+    back.color.copy(mat.userData.paper ? mat.color ?? white : averageColor(mat.map).multiply(mat.color ?? white));
+    if (back.emissive) back.emissive.copy(mat.emissive).multiply(back.color);
+  };
+  paint();
+  // (a picture with letters on it is painted again once its font is there: then so is its back. After the fronts, which wait for the same moment)
+  if (!mat.userData.paper) globalThis.document?.fonts?.ready.then(() => setTimeout(paint, 0)).catch(() => {});
   back.side = THREE.FrontSide;
   backs.set(mat, back);
   return back;

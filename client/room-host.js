@@ -70,6 +70,10 @@ export class RoomHost {
         if (player) this.broadcast({ t: 'moved', player }, id);
         return;
       }
+      case 'clock':
+        // What time is it at the host's? (host-clock.js)
+        if (Number.isFinite(msg.at)) this.send(id, { t: 'clock', at: msg.at, now: this.now() });
+        return;
       case 'interact': {
         const result = interact(room, id, msg.action, msg.payload);
         this.send(id, { t: 'result', reqId: msg.reqId, result });

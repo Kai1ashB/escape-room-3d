@@ -41,7 +41,7 @@ export function createMap(ctx) {
 
   // ---------- State ----------
   let state = null, last = null, t = 0, heard = 0, fresh = true, sentTick = 0, holding = null, letGo = false, sayUntil = 0, aimAt = null, spraying = false, sprayAt = 0, sunk = 0, tickAt = null, clickAt = 0, keysDown = null, keyAt = 0, walking = null, leash = 0;
-  let thumpAt = -9, thumpBig = 1, wokeAt = -99, woke = -1, trayAt = -9, traySide = 1, plugAt = -9, crankAt = -9, dryAt = -9, shyAt = -9, spin = 0; // when something last happened that takes a moment to look at
+  let thumpAt = -9, thumpBig = 1, wokeAt = -99, woke = -1, trayAt = -9, traySide = 1, plugAt = -9, crankAt = -9, dryAt = -9, shyAt = -9, spin = 0, spun = 0; // when something last happened that takes a moment to look at
   const shown = {}, loops = {}, told = {}, soft = [], glides = new Map(), asked = new Map(), wheelAt = new Map(), jets = [0, 1, 2].map(() => ({ t: -9, at: null, look: null, on: false })), P = () => state?.puzzle, me = () => ctx.selfId(), hostNow = () => ctx.hostNow?.() ?? Date.now(), eye = () => ctx.camera.position, vec = (x, y, z) => new THREE.Vector3(x, y, z);
   const at3 = (w) => (Array.isArray(w) ? w : w.getWorldPosition(vec()).toArray()), play = (id, where, opts = {}) => audio.play(`nf-${id}`, { position: where ? at3(where) : undefined, ...opts });
   const once = (key, value, fn) => { const k = JSON.stringify(value) ?? ''; if (shown[key] !== k) { shown[key] = k; fn(); } }, paint = (o, data) => o.userData.tex.userData.redraw(data), solidChanged = () => ctx.emit?.('colliders-changed');
@@ -151,7 +151,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt, s) {
-    t += dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow();
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p || !state) return; const now = hostNow();
     for (const g of glides.values()) if (g.k !== g.to) { g.k = damp(g.k, g.to, g.rate, dt); if (Math.abs(g.k - g.to) < 0.002) g.k = g.to; g.set(g.k); }
     for (const o of Object.values(m.gates)) for (const q of o.wings) setSolid(q.leaf, Math.abs(q.o.rotation.y) > 1.47); // an open wing is in the way too
     if (soft.length) { softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); }
@@ -279,7 +279,7 @@ export function createMap(ctx) {
   function drawRest(p, now, dt) {
     const q = driftAt(now), shy = t - shyAt < 2.6, here = placeOf(me()), out = ['beach', 'walk', 'shore', 'pier', 'boat'].includes(here); m.drift.g.position.set(q.x, 0.02, q.z); m.drift.g.rotation.y = q.ry; m.drift.head.position.z = damp(m.drift.head.position.z, m.drift.home + (shy ? -0.1 : Math.sin(t * 0.8) * 0.012), 5, dt); m.drift.legs.forEach((o, i) => { o.rotation.x = Math.sin(t * 2.4 + (i % 3) * 2.1) * 0.24; });
     m.seaMap.offset.set(t * 0.004, Math.sin(t * 0.12) * 0.04); m.glowMap.offset.y = -t * 0.018; m.lights.crack.intensity = 5 + Math.sin(t * 2.1) * 0.7 + Math.sin(t * 5.3) * 0.35;
-    m.spin[0].rotation.y = t * 2.3; m.sock.rotation.set(0, 0.5 + Math.sin(t * 0.4) * 0.3, -0.12 + Math.sin(t * 2.6) * 0.06); m.wash.forEach((o, i) => { o.rotation.x = Math.sin(t * 1.5 + i * 0.9) * 0.13 + 0.05; }); m.globe.children[0].rotation.y += dt * (0.05 + spin); spin = damp(spin, 0, 0.7, dt);
+    m.spin[0].rotation.y = t * 2.3; m.sock.rotation.set(0, 0.5 + Math.sin(t * 0.4) * 0.3, -0.12 + Math.sin(t * 2.6) * 0.06); m.wash.forEach((o, i) => { o.rotation.x = Math.sin(t * 1.5 + i * 0.9) * 0.13 + 0.05; }); spun += dt * spin; m.globe.children[0].rotation.y = t * 0.05 + spun; spin = damp(spin, 0, 0.7, dt);
     m.puffins.forEach((o) => { const k = frac(t * 0.11 + o.ph), hop = k < 0.06 ? Math.sin((k / 0.06) * Math.PI) : 0; o.g.position.y = o.y + hop * 0.09; o.g.rotation.y = o.ry + 0.45 * Math.sin(t * 0.31 + o.ph * 3) + hop * 0.2; });
     puffs(m.crackSteam, 0.8, 5, (k, a, b) => [(a - 0.5) * 1.5, -2 + k * 3.4, -1.4 + b * 7.6], (k) => cloud(k) * 0.45); puffs(m.crater, 1, 15, (k, a, b) => [32 + (a - 0.5) * 6 + k * 15, 19.5 + k * 17, -66 + (b - 0.5) * 6], (k) => cloud(k) * 0.9);
     loops.shore?.setVolume(out ? 0.5 : 0.07); loops.indoors?.setVolume(out ? 0 : 0.5); loops.syrup?.setVolume(p.done.hall && ['sea', 'north'].includes(here) ? 0.9 : 0);

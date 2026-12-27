@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import * as P from './plates.js';
 import { TANK } from './ground.js';
 import * as X from './textures.js';
+import { scatter } from '../moments.js';
 
 const S = TANK.cell, Q = 10, GAP = 0.03, { clamp } = THREE.MathUtils; // Q: pieces to a cell
 export const LAND = 0.3, PEAK = 1.6, SYRUP_Y = -0.45, TURN = 1300;
@@ -24,7 +25,7 @@ export function buildTank(K) {
   // ----- The syrup -----
   const skin = tile(512, 512, X.syrup), W0 = TANK.x1 - TANK.x0, D0 = TANK.z1 - TANK.z0, cx = (TANK.x0 + TANK.x1) / 2, cz = (TANK.z0 + TANK.z1) / 2; skin.repeat.set(W0 / 5, D0 / 5);
   const syrup = mesh(new THREE.PlaneGeometry(W0, D0), new THREE.MeshStandardMaterial({ map: skin, roughness: 0.34, emissive: '#7a4300', emissiveIntensity: 0.22 }), [cx, SYRUP_Y, cz], root, [-Math.PI / 2, 0, 0]); syrup.castShadow = false; deaf(syrup);
-  const bubbles = Array.from({ length: 14 }, (_x, i) => { const o = mesh(new THREE.SphereGeometry(0.12, 14, 7, 0, 6.3, 0, Math.PI / 2), M('#eeb23c', { roughness: 0.3 }), [0, SYRUP_Y, 0], root); o.castShadow = false; deaf(o); return { o, t: i * 0.37, n: 0 }; }), rand = X.R(1234);
+  const bubbles = Array.from({ length: 14 }, (_x, i) => { const o = mesh(new THREE.SphereGeometry(0.12, 14, 7, 0, 6.3, 0, Math.PI / 2), M('#eeb23c', { roughness: 0.3 }), [0, SYRUP_Y, 0], root); o.castShadow = false; deaf(o); return o; });
 
   // ----- The plates: land is a grid, so that it can fold -----
   const plates = P.PLATES.map((d, i) => {
@@ -60,7 +61,8 @@ export function buildTank(K) {
     if (at && grown !== to) { grown = to; change = true; } else if (grown !== to) { grown = to > grown ? Math.min(1, grown + dt / (TURN / 1000)) : Math.max(0, grown - dt * 2.6); change = true; }
     if (change) for (const o of plates) o.shape?.(mountain ? mountain[o.i] : [0, 0], lines, ease(grown));
     skin.offset.x = (now / 90000) % 1; skin.offset.y = Math.sin(now / 9000) * 0.03;
-    for (const b of bubbles) { b.t += dt; const e = b.t - b.n; if (e > 2.2) { b.n = b.t + rand() * 1.5; b.o.position.set(TANK.x0 + 0.4 + rand() * (W0 - 0.8), SYRUP_Y, TANK.z0 + 0.4 + rand() * (D0 - 0.8)); } const s = e < 0 ? 0 : e < 1.7 ? 0.25 + 0.75 * ease(e / 1.7) : Math.max(0, 1 - (e - 1.7) * 12); b.o.visible = s > 0.02 && at_(b.o.position.x, b.o.position.z) === null; b.o.scale.set(s * (1 + 0.1 * Math.sin(b.t * 5)), s, s); }
+    // bubbles: each spot has its own rhythm, worked out from the time, so everybody sees the same ones
+    bubbles.forEach((o, i) => { const every = 2.6 + scatter(i, 3) * 1.4, q = now / 1000 / every + scatter(i, 4), n = Math.floor(q) % 1e6, e = (q % 1) * every; o.position.set(TANK.x0 + 0.4 + scatter(i + n * 14, 1) * (W0 - 0.8), SYRUP_Y, TANK.z0 + 0.4 + scatter(i + n * 14, 2) * (D0 - 0.8)); const s = e < 1.7 ? 0.25 * Math.min(1, e * 8) + 0.75 * ease(e / 1.7) : Math.max(0, 1 - (e - 1.7) * 12); o.visible = s > 0.02 && at_(o.position.x, o.position.z) === null; o.scale.set(s * (1 + 0.1 * Math.sin(e * 5)), s, s); });
     const col = smoke.geometry.attributes.color, sp = smoke.geometry.attributes.position; let n = 0; burners.forEach((b) => { b.hot = Math.max(0, b.hot - dt / 1.8); const e = 1 - b.hot; b.ring.visible = b.hot > 0; b.ring.scale.setScalar(b.heat ? 0.6 + e * 3.4 : 4 - e * 3.4); b.ring.material.opacity = 0.75 * Math.sin(Math.min(1, b.hot * 1.2) * Math.PI * 0.5) * (b.hot > 0 ? 1 : 0); if (b.hot > 0) for (let q = 0; q < 13 && n < 26; q++, n++) { const f = (q / 13 + e * 1.4) % 1, w = q * 2.4; sp.setXYZ(n, b.g.position.x + Math.cos(w) * (0.3 + f * 0.5), SYRUP_Y + 0.1 + f * 1.3, b.g.position.z + Math.sin(w) * (0.3 + f * 0.5)); col.setXYZW(n, 1, 1, 1, 0.5 * (1 - f) * Math.min(1, b.hot * 2)); } }); for (; n < 26; n++) col.setXYZW(n, 1, 1, 1, 0); sp.needsUpdate = col.needsUpdate = true;
   }
   const over = (i, x, z) => { const u = (x - TANK.x0) / S, v = (z - TANK.z0) / S, q = pos[i], d = P.PLATES[i]; return u >= q[0] && u <= q[0] + d.w && v >= q[1] && v <= q[1] + d.d; };

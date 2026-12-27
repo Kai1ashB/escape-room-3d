@@ -267,7 +267,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   function update(dt) {
-    t += dt; time.tick(dt); const p = P(), now = hostNow();
+    t = ctx.time?.(dt) ?? t + dt; time.tick(dt, t); const p = P(), now = hostNow();
     if (!p) { time.view; for (const y of Y) if (y.runs) y.fly.rotation.x += dt * 5; return; }
     if (t - lastTick > 0.25) { lastTick = t; ctx.request('tick').catch?.(() => {}); }
     const went = time.crossed(eye()); if (went) { ctx.shift([went.dx, 0, 0]); play('cross'); if (time.glass.on && time.glass.year === went.to) glass(false); say(`May 15, ${YEARS[went.to]}`, 2200); if (pulling) release(); }
@@ -284,8 +284,8 @@ export function createMap(ctx) {
     if (p.won && wonAt === null) { wonAt = t; draw(p); }
     // small lives
     const ringing = p.noon.phase === 'strike' || (p.noon.rung.length && now - p.noon.rung.at(-1) < 4000); for (const y of Y) { y.bell.rotation.x = damp(y.bell.rotation.x, ringing ? Math.sin(t * 4.2) * 0.5 : 0, 6, dt); const tug = Object.values(p.pull).some((q) => q.e === y.e); y.rope.position.y = damp(y.rope.position.y, tug ? -0.28 + Math.sin(t * 5) * 0.12 : 0, 9, dt); if (y.runs && y.e === e) { y.fly.rotation.x += dt * 5; y.rolls.forEach((o, i) => { o.rotation.x += dt * (i % 2 ? -4 : 4); }); y.sheet.position.z = -1.35 + ((t * 0.7) % 1) * 0.5; } }
-    const face = (o, q = 0.9) => { const w = o.getWorldPosition(V()), head = o.userData.head; if (!head) return; const dx = eye().x - w.x, dz = eye().z - w.z, near = Math.hypot(dx, dz) < 5; let a = near ? Math.atan2(dx, dz) - (o.userData.ry ??= (() => { const v = o.getWorldDirection(V()); return Math.atan2(v.x, v.z); })()) : 0; a -= TAU * Math.round(a / TAU); head.rotation.y = damp(head.rotation.y, clamp(a, -q, q), 5, dt); head.rotation.x = Math.sin(t * 1.3 + w.x) * 0.03; };
-    face(m.people[e], 1.1); if (e === 3) face(m.dot, 1.1); for (const s of Y[e].kit.shops) if (s.who && s.trade >= 0) face(s.who); if (!e) m.signs[0].forEach((s, i) => { s.swing.rotation.x = Math.sin(t * 1.1 + i) * 0.035; }); if (e === 3) m.rackG.rotation.y += dt * 0.12;
+    const face = (o, q = 0.9) => { const w = o.getWorldPosition(V()), head = o.userData.head; if (!head) return; const who = ctx.nearest?.(w.x, w.z) ?? eye(), dx = who.x - w.x, dz = who.z - w.z, near = Math.hypot(dx, dz) < 5; let a = near ? Math.atan2(dx, dz) - (o.userData.ry ??= (() => { const v = o.getWorldDirection(V()); return Math.atan2(v.x, v.z); })()) : 0; a -= TAU * Math.round(a / TAU); head.rotation.y = damp(head.rotation.y, clamp(a, -q, q), 5, dt); head.rotation.x = Math.sin(t * 1.3 + w.x) * 0.03; };
+    face(m.people[e], 1.1); if (e === 3) face(m.dot, 1.1); for (const s of Y[e].kit.shops) if (s.who && s.trade >= 0) face(s.who); if (!e) m.signs[0].forEach((s, i) => { s.swing.rotation.x = Math.sin(t * 1.1 + i) * 0.035; }); if (e === 3) m.rackG.rotation.y = t * 0.12;
     if (flash > 0) { flash = Math.max(0, flash - dt * 2.4); ctx.renderer.toneMappingExposure = 1.05 + flash * 1.6; }
     loops.press ??= audio.emitter('bn-press', { position: [20, 1.4, 1.7], volume: 0 }); loops.press?.setPosition?.([20 + e * OFF, 1.4, 1.7]); loops.press?.setVolume?.(Y[e].runs ? 0.5 : 0); loops.day?.setVolume?.([0.5, 0.45, 0.35, 0.22][e]);
     ring.hidden = !time.glass.on || !['play', 'chat'].includes(ctx.mode); if (!ring.hidden) once('ring', time.glass.year, () => { ring.firstChild.textContent = YEARS[time.glass.year]; });

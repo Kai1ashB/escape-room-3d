@@ -142,7 +142,7 @@ export function createMap(ctx) {
   const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunDir = new THREE.Vector3(5.5, 9, 3.5).normalize();
   const motes = m.motes.geometry.attributes.position, home = motes.array.slice(), gerald = { x: D.GERALD[0], z: D.GERALD[1], turn: 0 };
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const cam = eye(); for (const q of m.patches) { const d = Math.hypot(q.x - cam.x, q.z - cam.z); q.o.visible = d >= q.from && d < q.reach; }
     const p = s?.puzzle;
     if (!p) return;

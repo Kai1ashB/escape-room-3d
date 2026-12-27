@@ -185,7 +185,7 @@ export function createMap(ctx) {
     for (const b of all) {
       if (b.echo) { const e = ghost.echo(b.id, lookOf(b.id), slotOf(b.id)), k = clamp(b.v / 3); e.hop += dt * (7 + b.v * 1.6) * (k > 0.05 ? 1 : 0); const near = Math.hypot(eye().x - b.x, eye().z - b.z); e.mesh.position.set(b.x, b.y + Math.abs(Math.sin(e.hop)) * 0.08 * k, b.z); e.mesh.rotation.set(0, b.yaw, Math.sin(e.hop) * 0.1 * clamp(b.v / 4 - 0.4), 'YXZ'); e.mesh.material.uniforms.opacity.value = 0.85 * clamp((near - 0.35) / 0.8, 0.08, 1); e.foot.position.set(b.x, b.y + 0.035, b.z); e.foot.visible = near > 0.5; } else if (b.v > 4.1) { const r = trails[b.id]; if (t - (r.ghostAt ?? -9) > 0.11) { r.ghostAt = t; const o = b.id === me() ? null : ctx.others.get(b.id); if (o || b.id === me()) ghost.trail(lookOf(b.id), slotOf(b.id), o ? [o.mesh.position.x, o.mesh.position.y, o.mesh.position.z] : [b.x, b.y, b.z], o ? o.yaw : ctx.camera.rotation.y); } }
     }
-    void s; ghost.update(dt, eye());
+    void s; ghost.update(dt, eye(), t);
   }
 
   // ---------- F: remember the next eight seconds ----------
@@ -220,16 +220,17 @@ export function createMap(ctx) {
     if (!SEEN[zone]?.includes('city')) return;
     const clock = hostNow() / 1000; let i = 0;
     for (const s of m.streams) { const [a, b] = m.spanOf(s.axis), L = b - a; for (let j = 0; j < s.n; j++) { const u = (((j * L) / s.n + ((j * 37) % 11) * 0.6 + clock * s.v) % L + L) % L, at = s.dir > 0 ? a + u : b - u, k = clamp(Math.min(u, L - u) / 8), y = s.y + Math.sin(clock * 0.7 + j * 2.1) * 0.25; if (s.axis === 'z') m.traffic.put(i++, s.at + ((j % 2) - 0.5) * 0.7, y, at, s.dir > 0 ? Math.PI : 0, k); else m.traffic.put(i++, at, y, s.at, s.dir > 0 ? -H : H, k); } }
-    m.traffic.set(); m.bands.forEach((o) => { o.rotation.y += o.userData.spin * dt * 3; });
+    m.traffic.set(); m.bands.forEach((o) => { o.rotation.y = (o.userData.home ??= o.rotation.y) + o.userData.spin * t * 3; });
     m.moth.wings.forEach((w) => { w.rotation.y = -w.side * (0.45 + Math.sin(t * 2.2) * 0.42); }); m.moth.rotation.x = 0.25; m.moth.position.y = 8.6 + Math.sin(t * 2.2 + 1) * 0.25; m.koi.position.z = ((t * 2.6 + 40) % 130) - 65; m.koi.position.y = 27 + Math.sin(t * 0.6) * 1.6; m.koi.rotation.y = Math.sin(t * 1.3) * 0.08;
   }
-  // The lanes' cars: they keep their distance, and they stop for him
-  const cars = m.laneRows.map((r) => Array.from({ length: r.n }, (_, j) => ({ s: 88 - j * 20 + ((j * 7) % 5), v: r.v })));
+  // The lanes' cars: they keep their distance, and they stop for him. Each has a place it would be in if nobody had ever
+  // crossed (worked out from the shared clock), and hurries back toward it: so it's the same car for everybody
+  const cars = m.laneRows.map((r) => Array.from({ length: r.n }, (_, j) => ({ s: null, v: r.v, home: 88 - j * 20 + ((j * 7) % 5) })));
   function lanes(p, now, dt, zone) {
     m.lanes.forEach((l, k) => { const open = p ? laneOpen(p, k, now) || p.won : false, left = p ? (p.walk.open[k] + D.WALK_MS - now) / 1000 : 0; if (open !== l.open) { l.open = open; l.solids.forEach((o) => setSolid(o, open)); l.waits.forEach((w) => setSolid(w.solid, !open)); } l.k = damp(l.k ?? 0, open ? 1 : 0, 8, dt); l.deck.visible = l.k > 0.02 && !(open && !p.won && left < 3 && (left * 4) % 1 < 0.3); l.deck.children[0].material.opacity = 0.92 * l.k; l.waits.forEach((w) => { w.g.visible = !open; w.g.children[0].material.opacity = 0.8 + Math.sin(t * 5) * 0.2; }); });
     if (zone !== 'sky' && zone !== 'impound') return;
     const STOP = -6.2; let i = 0; dt = Math.min(dt, 0.05);
-    m.laneRows.forEach((r, n) => { const row = cars[n], stop = m.lanes[r.k].open; row.forEach((c, j) => { const lead = row[(j + r.n - 1) % r.n], gap = (((lead.s - c.s) % 180) + 180) % 180 - 5.2; let want = Math.min(r.v, Math.max(0, gap - 0.8) * 1.7); if (stop && c.s < STOP + 0.4 && c.s + c.v * 0.28 < STOP + 1.6) want = Math.min(want, Math.max(0, STOP - c.s) * 1.9); c.v = Math.max(0, c.v + clamp(want - c.v, -34 * dt, 8 * dt)); }); row.forEach((c, j) => { c.s += c.v * dt; if (c.s > 90) c.s -= 180; const k = clamp((90 - Math.abs(c.s)) / 9); m.laneCars.put(i++, r.x, 0.62 + Math.sin(t * 1.7 + j + n) * 0.05, c.s * r.dir, r.dir > 0 ? Math.PI : 0, k, clamp((c.v - r.v) * 0.004, -0.06, 0.06)); }); });
+    m.laneRows.forEach((r, n) => { const row = cars[n], stop = m.lanes[r.k].open; const drove = r.v * t; for (const c of row) { c.at = ((((c.home + drove + 90) % 180) + 180) % 180) - 90; c.s ??= c.at; } row.forEach((c, j) => { let late = c.at - c.s; late -= 180 * Math.round(late / 180); const cruise = r.v * (1 + clamp(late * 0.06, -0.25, 0.25)); const lead = row[(j + r.n - 1) % r.n], gap = (((lead.s - c.s) % 180) + 180) % 180 - 5.2; let want = Math.min(cruise, Math.max(0, gap - 0.8) * 1.7); if (stop && c.s < STOP + 0.4 && c.s + c.v * 0.28 < STOP + 1.6) want = Math.min(want, Math.max(0, STOP - c.s) * 1.9); c.v = Math.max(0, c.v + clamp(want - c.v, -34 * dt, 8 * dt)); }); row.forEach((c, j) => { c.s += c.v * dt; if (c.s > 90) c.s -= 180; const k = clamp((90 - Math.abs(c.s)) / 9); m.laneCars.put(i++, r.x, 0.62 + Math.sin(t * 1.7 + j + n) * 0.05, c.s * r.dir, r.dir > 0 ? Math.PI : 0, k, clamp((c.v - r.v) * 0.004, -0.06, 0.06)); }); });
     m.laneCars.set();
   }
 
@@ -335,7 +336,7 @@ export function createMap(ctx) {
   }
 
   function update(dt, s) {
-    t += dt; const p = s?.puzzle;
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle;
     if (!p) { city(dt, 'roof', 0); weather(dt, 'roof', 0); splashes('roof'); lobbyGhosts(dt); return; }
     const now = hostNow(), st = stageOf(p), mins = minutes(now); if (soft.size) { softSolids([...soft], solidChanged); for (const o of soft) if (o.userData.collider) soft.delete(o); }
     const slide = elevators(p, now, dt), zone = D.zoneOf(eye().toArray()); showZone(zone); all = bodiesNow(p, now, s);

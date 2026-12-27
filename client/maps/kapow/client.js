@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { dropSpot, settled, movingSolids, softSolids, solidsIn } from '../../drop.js';
+import { scatter } from '../moments.js';
 import { buildWorld, STUCK_AT, LADDER_TILT } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawStrip } from './textures.js';
@@ -187,7 +188,7 @@ export function createMap(ctx) {
   let t = 0;
   const v = new THREE.Vector3();
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const cam = ctx.camera.position;
     // things that always turn to face you: the stuck-on sound effects, the thought bubble, KAPOW
     for (const g of [...Object.values(m.items).filter((x) => x.userData.billboard && x.visible), m.thought, m.zz, m.kapow]) {
@@ -231,9 +232,9 @@ export function createMap(ctx) {
     if (movers && !moving) { movers = false; ctx.emit?.('colliders-changed'); }
     if (moving) movers = true;
     // the windmill spins while it WHIRRs; the turnstile; the swirl in the tank; Kitbag's tail
-    m.blades.rotation.z += dt * (powered(p) ? 3.2 : 0.15);
+    m.blades.rotation.z = t * (powered(p) ? 3.2 : 0.15);
     m.turnArms.rotation.y = damp(m.turnArms.rotation.y, p.gate ? Math.PI * 2 / 3 : 0, 3, dt);
-    m.swirl.rotation.y += dt * 0.7;
+    m.swirl.rotation.y = t * 0.7;
     m.npcs.cat.userData.tail.rotation.z = Math.sin(t * 2.4) * 0.4;
     m.npcs.snoozebot.userData.arm.rotation.z = Math.sin(t * 3) * 0.3;
     m.npcs.marigold.userData.body.position.y = Math.abs(Math.sin(t * 1.6)) * 0.05;
@@ -302,8 +303,9 @@ export function createMap(ctx) {
       m.kapow.visible = true;
       conf.visible = true;
       for (let i = 0; i < pos.count; i++) {
-        pos.setXYZ(i, m.tank.position.x + (Math.random() - 0.5), 1.5 + Math.random(), m.tank.position.z + (Math.random() - 0.5));
-        vel.set([(Math.random() - 0.5) * 7, 3 + Math.random() * 5, (Math.random() - 0.5) * 7], i * 3);
+        const n = (k) => scatter(i, k); // (thrown the same way on every screen)
+        pos.setXYZ(i, m.tank.position.x + n(0) - 0.5, 1.5 + n(1), m.tank.position.z + n(2) - 0.5);
+        vel.set([(n(3) - 0.5) * 7, 3 + n(4) * 5, (n(5) - 0.5) * 7], i * 3);
       }
       ctx.toast('POW! goes Marigold\'s fist, and the Hush-O-Matic goes... KAPOW!!! Confetti everywhere. The Professor smiles in his sleep.', 9000);
     }

@@ -19,6 +19,7 @@ export function guide(ctx, { prefix, words, open: openIds, root }) {
   G.me = () => ctx.selfId();
   G.now = () => ctx.hostNow?.() ?? Date.now();
   G.eye = () => ctx.camera.position;
+  G.nearest = ({ x, z }) => ctx.nearest?.(x, z) ?? ctx.camera.position; // whoever's closest, the same for everybody
   G.names = () => (G.state?.players ?? []).map((pl) => pl.name).join(', ');
   G.nameOf = (id) => G.state?.players?.find((pl) => pl.id === id)?.name ?? 'Somebody';
   G.play = (name, where, opts = {}) => audio.play(`${prefix}-${name}`, { position: where ? (Array.isArray(where) ? where : where.getWorldPosition(new THREE.Vector3()).toArray()) : undefined, ...opts });
@@ -99,7 +100,7 @@ export function guide(ctx, { prefix, words, open: openIds, root }) {
   }
 
   // ----- Frame and keys -----
-  G.update = (dt, spots) => { G.t += dt; floats(spots, dt); };
+  G.update = (dt, spots) => { G.t = ctx.time?.(dt) ?? G.t + dt; floats(spots, dt); };
   G.key = (e) => {
     if (!P()) return false;
     if (e.code === 'KeyH') { G.openHints(); return true; }

@@ -22,6 +22,7 @@ export function createRoom(code, mapId = 'practice', now = Date.now(), { intro =
   return {
     code,
     map: rules.info.id,
+    at: now, // when this game was set up: what moves by itself on the map runs from here, for everybody
     players: new Map(),
     puzzle: rules.createPuzzle(),
     startedAt: rules.info.id === 'practice' ? now : null,
@@ -179,6 +180,7 @@ export function snapshot(room) {
   return {
     code: room.code,
     map: room.map,
+    at: room.at,
     now: Date.now(), // the host's clock, so players can line their timers up with it
     players: [...room.players.values()],
     puzzle: { ...room.puzzle },

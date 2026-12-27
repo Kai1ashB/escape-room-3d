@@ -154,7 +154,7 @@ export function createMap(ctx) {
     const o = ctx.others.get(id); if (!o) return null; const e = eyeOf(o), yaw = (o.yaw ?? 0) + Math.PI; return { pos: V(e.x + Math.sin(yaw) * 0.42 + Math.cos(yaw) * 0.32, e.y - 0.42, e.z + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.32), yaw, s: 1 };
   }
   function update(dt, s) {
-    t += dt;
+    t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle, cam = eye();
     if (!p) return;
     const now = hostNow(), mins = minutes(now), g = p.game;
