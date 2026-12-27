@@ -335,6 +335,20 @@ export function synth(generate) {
   };
 }
 
+// The samples such a source makes, one array per channel, without any sound engine: for making
+// sounds on another thread (sound-worker.js)
+export function samplesOf(source, sampleRate) {
+  let channels = [];
+  source({
+    sampleRate,
+    createBuffer: (count, length) => {
+      channels = Array.from({ length: count }, () => new Float32Array(length));
+      return { copyToChannel: (data, i) => channels[i].set(data), getChannelData: (i) => channels[i] };
+    },
+  });
+  return channels;
+}
+
 export function registerStarterSounds(audio) {
   for (const [name, generate] of Object.entries(STARTER_SOUNDS)) audio.register(name, synth(generate));
 }

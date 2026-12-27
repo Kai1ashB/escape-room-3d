@@ -19,6 +19,7 @@
 //       source: a URL (fetched and decoded the first time it's needed), an AudioBuffer, or a
 //       synth function (ctx) => AudioBuffer (run once, on first use). See audio-synth.js.
 //   audio.load(name)           Promise<AudioBuffer|null>, to preload a sound
+//   audio.fill(name, buffer)   hands over a synth sound that was made ahead (sound-maker.js)
 //   audio.has(name)
 //
 //   audio.play(name, { position, volume = 1, rate = 1, bus = 'sfx', delay = 0,
@@ -264,6 +265,14 @@ export class AudioEngine {
 
   has(name) {
     return this.#sounds.has(name);
+  }
+
+  // A synth sound's buffer, made ahead of time (sound-maker.js): used unless the sound's been needed already
+  fill(name, buffer) {
+    const sound = this.#sounds.get(name);
+    if (sound?.kind !== 'synth' || sound.buffer || sound.failed || !isAudioBuffer(buffer)) return false;
+    sound.buffer = buffer;
+    return true;
   }
 
   // The buffer if it can be had right now (already loaded, or a synth function)

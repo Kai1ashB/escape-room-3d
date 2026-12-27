@@ -136,12 +136,22 @@ function buildStyle(container, groupName, get, set) {
 }
 
 // When the look changes (another map picked in the lobby, or a game starts), redraw the portraits
-// and previews in the new map's style
 // and previews in the new map's style. Drawn ones swap straight away; a look not drawn yet waits
-// until the page has shown the new look, so picking a map never waits on the portraits.
+// until the page has shown the new look, so picking a map never waits on the portraits, and they're
+// drawn one a frame, so they never hold the picture up either.
+let redraws = 0;
 function redraw() {
-  for (const img of portraitImgs) { const src = portraitFor(img.dataset.character); if (src) img.src = src; }
-  for (const render of styleRenders) render();
+  const mine = ++redraws, look = currentLook(), list = [...portraitImgs];
+  const step = () => {
+    if (mine !== redraws) return; // the look changed again
+    while (list.length) {
+      const img = list.shift(), fresh = !(img.dataset.character in (portraits.get(look) ?? {})), src = portraitFor(img.dataset.character, look);
+      if (src) img.src = src;
+      if (fresh) return void requestAnimationFrame(step);
+    }
+    for (const render of styleRenders) render();
+  };
+  step();
 }
 const allDrawn = (look) => CHARACTERS.every((c) => c.id in (portraits.get(look) ?? {}));
 let redrawTimer = 0;
@@ -151,15 +161,17 @@ new MutationObserver(() => {
   redrawTimer = requestAnimationFrame(() => { redrawTimer = requestAnimationFrame(redraw); });
 }).observe(document.body, { attributes: true, attributeFilter: ['data-look'] });
 
-// With the lobby up and nothing else going on, draw the portraits in every look ahead of time,
-// one look at a time
+// With the lobby up and nothing else going on, draw the portraits in every look ahead of time, one
+// by one. Not during a game: drawing one holds the picture up for a moment.
 {
   const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 300));
+  const lobby = document.getElementById('lobby');
   const jobs = STYLE_IDS.flatMap((look) => [
     ...CHARACTERS.map((c) => () => portraitFor(c.id, look)),
     () => previewOf(preferredCharacter(), preferredAccessory(), look),
   ]);
   const next = () => {
+    if (lobby?.hidden) return void setTimeout(next, 3000);
     jobs.shift()?.();
     if (jobs.length) idle(next, { timeout: 4000 });
   };

@@ -439,17 +439,33 @@ function prefetchMap(id) {
   const look = MAPS[id].info.look ?? 'lofi';
   if (fetchedLooks.has(look)) return;
   fetchedLooks.add(look);
-  const families = new Set(LOOK_FONTS[look] ?? []);
-  for (const face of document.fonts) {
-    const latin = /U\+0+-0*FF\b/i.test(face.unicodeRange) || face.unicodeRange === 'U+0-10FFFF';
-    if (families.has(face.family.replace(/["']/g, '')) && latin && face.status === 'unloaded') face.load().catch(() => {});
-  }
+  for (const family of LOOK_FONTS[look] ?? []) for (const face of latinFaces().get(family) ?? []) if (face.status === 'unloaded') face.load().catch(() => {});
 }
-// Once the lobby is up, everything else is fetched quietly in the background, one map at a time
+// Every font family's faces with the Latin letters. There are a great many faces, so they're gone
+// through once, and again only when there are more of them.
+const latin = { faces: new Map(), of: -1 };
+function latinFaces() {
+  if (latin.of === document.fonts.size) return latin.faces;
+  latin.of = document.fonts.size;
+  latin.faces.clear();
+  for (const face of document.fonts) {
+    if (!/U\+0+-0*FF\b/i.test(face.unicodeRange) && face.unicodeRange !== 'U+0-10FFFF') continue;
+    const family = face.family.replace(/["']/g, '');
+    if (!latin.faces.has(family)) latin.faces.set(family, []);
+    latin.faces.get(family).push(face);
+  }
+  return latin.faces;
+}
+// Once the lobby is up, everything else is fetched quietly in the background, one map at a time (not
+// during a game)
 {
   const rest = [...MAP_IDS];
   const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 200));
-  const next = () => { const id = rest.shift(); if (id) { prefetchMap(id); picture(id).then(() => idle(next)); } };
+  const next = () => {
+    if (mode !== 'lobby') return void setTimeout(next, 3000);
+    const id = rest.shift();
+    if (id) { prefetchMap(id); picture(id).then(() => idle(next)); }
+  };
   setTimeout(() => idle(next), 1500);
 }
 // ?debug=1: __game.showMap(id) builds the map behind the lobby, as the lobby pictures are taken

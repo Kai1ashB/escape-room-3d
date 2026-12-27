@@ -115,12 +115,13 @@ export function createMap(ctx) {
   function photos(p) {
     const open = Boolean(state) && D.openWay(past(p).ways, 'promise');
     for (let e = 0; e < 3; e++) { const tr = m.tripods[e], up = open && !p.photos[e]; if (tr.g.visible !== up || shown[`tri${e}`] === undefined) { shown[`tri${e}`] = '1'; tr.set(up); } const n = up ? plan(e, p).map((q) => D.PHOTOS[e].spots.indexOf(q.spot)) : []; tr.xs.forEach((o, i) => { o.visible = n.includes(i); }); }
-    const key = open ? JSON.stringify([(state.players ?? []).map((q) => [q.id, q.character, q.accessory, q.name]), p.game.photos, p.photos, p.town]) : ''; if (key !== photoKey) { photoKey = key; photoDue = t + 0.4; }
+    const key = open ? JSON.stringify([(state.players ?? []).map((q) => [q.id, q.character, q.accessory, q.name]), p.game.photos, p.photos, p.town]) : ''; if (key !== photoKey) { photoKey = key; photoNext = 0; photoDue = t + 0.4; }
   }
-  let photoDue = 0;
+  let photoDue = 0, photoNext = 0; // one at a time, a moment apart: each takes a while
   function takePhotos() {
-    const p = P(); photoDue = 0; if (!p) return; const open = D.openWay(past(p).ways, 'promise');
-    for (let e = 0; e < 3; e++) { if (!open) { paint(m.plates[e], { image: null }); continue; }
+    const p = P(), e = photoNext; photoDue = 0; if (!p) return; const open = D.openWay(past(p).ways, 'promise');
+    photoNext = open ? (e + 1) % 3 : 0; if (!open) { for (const plate of m.plates) paint(plate, { image: null }); return; } if (photoNext) photoDue = t + 0.15;
+    {
       const cast = plan(e, p), W = 660, HH = 458, dolls = cast.map((q) => { const o = modelForPlayer(state.players.find((x) => x.id === q.id), 'postcard'), [x, z] = q.spot, [cx, cz] = D.PHOTOS[e].from; o.group.position.set(x + e * OFF, 0, z); o.group.rotation.y = Math.atan2(-(cx - x), -(cz - z)); ctx.scene.add(o.group); o.update(0.016); o.emote(q.pose); const secs = emoteById(q.pose)?.seconds ?? 2; for (let i = 0; i < 12; i++) o.update((secs * 0.45) / 12); return o; });
       const away = [...ctx.others.values()].filter((o) => o.mesh.visible); for (const o of away) o.mesh.visible = false; const tr = m.tripods[e], was = tr.g.visible, gx = tr.xs.map((o) => o.visible); tr.g.visible = false; for (const o of tr.xs) o.visible = false; const grid = m.grid.visible; m.grid.visible = false;
       const { px, camera } = time.photograph(e, D.PHOTOS[e], W, HH); tr.g.visible = was; tr.xs.forEach((o, i) => { o.visible = gx[i]; }); m.grid.visible = grid; for (const o of away) o.mesh.visible = true; for (const o of dolls) { o.group.removeFromParent(); o.dispose(); }

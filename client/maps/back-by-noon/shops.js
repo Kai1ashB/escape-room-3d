@@ -27,7 +27,7 @@ export function folk(K3, who) {
   if (who.glasses) for (const s of [-1, 1]) put(T(0.046, 0.007, 14), '#3a2c22', [s * 0.07, 0.015, 0.192]);
   if (who.hat === 'cap') { put(S(0.215, 18), who.hatc, [0, 0.085, -0.005], null, [1, 0.62, 1]); put(Cy(0.13, 0.016), who.hatc, [0, 0.09, 0.17], [0.12, 0, 0]); } else if (who.hat === 'hard') { put(S(0.225, 18), who.hatc, [0, 0.07, -0.005], null, [1, 0.85, 1.04]); put(Cy(0.26, 0.02), who.hatc, [0, 0.075, 0.02]); put(B(0.05, 0.03, 0.36), who.hatc, [0, 0.25, 0]); } else if (who.hat === 'straw') { put(Cy(0.3, 0.018), who.hatc, [0, 0.1, 0]); put(Cy(0.185, 0.13, 0.17), who.hatc, [0, 0.165, 0]); put(Cy(0.189, 0.035, 0.186), '#a03b32', [0, 0.125, 0]); } else if (who.hat === 'paper') { put(B(0.32, 0.12, 0.2), '#fbf6e8', [0, 0.2, 0], [0.12, 0, 0]); }
   for (const q of p) { q[0].scale(1.2, 1.2, 1.2); q[2] = q[2].map((v) => v * 1.2); } // as wide as the rest of them
-  const head = new THREE.Group(); head.position.set(0, 1.2, 0); head.add(K3.painted(p)); g.add(head); g.userData.head = head; g.scale.setScalar(who.size ?? 1);
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0); head.add(K3.painted(p)); g.add(head); Object.defineProperty(g.userData, 'head', { value: head, writable: true, configurable: true }); /* (not listed: a copy of somebody would write their whole head out as text) */ g.scale.setScalar(who.size ?? 1);
   g.traverse((o) => { o.raycast = () => {}; }); return g;
 }
 const SKINS = ['#f0c6a4', '#c98a60', '#8d5a3b', '#e5b08a', '#6f452e', '#f3d2b5'], HAIRS = ['#3a2618', '#8a5a2c', '#c9c4bb', '#1f1a18', '#b5652e', '#e2c27a'];

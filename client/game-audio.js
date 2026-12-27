@@ -6,6 +6,7 @@ import { on, emit } from './events.js';
 import { audio } from './audio.js';
 import { registerStarterSounds } from './audio-synth.js';
 import { mountAudioSettings } from './audio-ui.js';
+import './sound-maker.js';
 import {
   STEP_VARIANTS,
   StrideTracker,

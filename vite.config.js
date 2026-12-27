@@ -54,6 +54,7 @@ export default defineConfig(({ mode }) => ({
     __PEER_PORT__: JSON.stringify(Number(process.env.PEER_PORT) || 9000),
     __ONLINE_LOCAL__: JSON.stringify(ONLINE_LOCAL),
   },
+  worker: { format: 'es' }, // (sound-worker.js loads each map's sounds by itself)
   build: {
     outDir: '../dist',
     emptyOutDir: true,
