@@ -272,7 +272,7 @@ function doAct(room, id, action, payload, now) {
         if (far(LAV_DOOR)) return fail('too-far');
       } else if (at === 'bin') {
         if (!p.binOpen) return fail('cant-take');
-        if (far(binAt(PUFFIN_BIN))) return fail('too-far');
+        if (far(binAt(PUFFIN_BIN), 3.7)) return fail('too-far');
       } else if (at === 'aft') { if (far(NAPKINS)) return fail('too-far'); }
       else if (at === 'ground') { if (p.ground[item] && far(p.ground[item], 2.9)) return fail('too-far'); }
       else return fail('cant-take');
@@ -458,7 +458,7 @@ function doAct(room, id, action, payload, now) {
       const bin = String(payload.bin);
       const at = binAt(bin);
       if (!at) return fail('no-such-thing');
-      if (far(at)) return fail('too-far');
+      if (far(at, 3.7)) return fail('too-far');
       if (!flying) return fail('belts-on');
       if (PACK_BINS.includes(bin)) return fail('team-bags');
       if (bin === PUFFIN_BIN) {

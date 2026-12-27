@@ -79,7 +79,7 @@ export function turned(cells, rot = 0) {
 }
 
 // ---------- The cart: it stops at the back galley or beside a row ----------
-export const CART_STOPS = [{ id: 'aft', z: 7.7 }, ...[18, 15, 12, 9, 6, 3].map((r) => ({ id: r, z: rowZ(r) }))];
+export const CART_STOPS = [{ id: 'aft', z: 7.8 }, ...[18, 15, 12, 9, 6, 3].map((r) => ({ id: r, z: rowZ(r) }))];
 export const CART_HALF = { x: 0.26, z: 0.42 };
 export const SALE_STOP = CART_STOPS.findIndex((s) => s.id === 15);
 

@@ -204,6 +204,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
   const me = room.players.get(id);
   const pos = me?.position;
   const where = pos ? roomAt(pos) : null;
+  const away = pos && !(pos[1] > 3.6 && pos[2] < -23.6); // not in the cockpit, nor in its doorway
   // too far from a thing at `at` (eye heights compared by deck)
   const far = (at, reach = NEAR) => Boolean(pos) && (flat(pos, at) > reach || deckFloor(pos[1]) !== floorOf(at[1]));
   const carrying = heldBy(p, id);
@@ -214,17 +215,17 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!ITEMS[item]) return fail('no-such-item');
       if (carrying) return fail('hands-full', { carrying });
       const at = p.items[item];
-      if (at === 'mags') { if (far(MAGS, 3)) return fail('too-far'); }
-      else if (at === 'toolkit') { if (far(TOOLKIT, 2.6)) return fail('too-far'); }
+      if (at === 'mags') { if (far(MAGS, 3.4)) return fail('too-far'); }
+      else if (at === 'toolkit') { if (far(TOOLKIT, 3.2)) return fail('too-far'); }
       else if (at === 'bag') {
         if (!p.open.includes(WINNIE_BAG)) return fail('cant-take');
-        if (far(containerAt(WINNIE_BAG), 2.6)) return fail('too-far');
+        if (far(containerAt(WINNIE_BAG), 3.7)) return fail('too-far');
       } else if (at === 'flightbag') {
         if (!p.bagOpen) return fail('locked');
-        if (far(FLIGHT_BAG, 2.6)) return fail('too-far');
-      } else if (at === 'table') { if (far(COCKPIT.chartTable, 2.6)) return fail('too-far'); }
-      else if (at === 'yoke') { if (far(COCKPIT.yoke, 2.6)) return fail('too-far'); }
-      else if (at === 'ground') { if (pos && p.ground[item] && far(p.ground[item], 2.6)) return fail('too-far'); }
+        if (far(FLIGHT_BAG, 3.2)) return fail('too-far');
+      } else if (at === 'table') { if (far(COCKPIT.chartTable, 3.7)) return fail('too-far'); }
+      else if (at === 'yoke') { if (far(COCKPIT.yoke, 3.2)) return fail('too-far'); }
+      else if (at === 'ground') { if (pos && p.ground[item] && far(p.ground[item], 2.9)) return fail('too-far'); }
       else return fail('cant-take');
       p.items[item] = holder(id);
       delete p.ground[item];
@@ -242,7 +243,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const want = { table: 'chartcase', yoke: 'approach' }[spot];
       if (!want) return fail('no-such-thing');
       if (carrying !== want) return fail('not-that');
-      if (far(spot === 'table' ? COCKPIT.chartTable : COCKPIT.yoke, 2.6)) return fail('too-far');
+      if (far(spot === 'table' ? COCKPIT.chartTable : COCKPIT.yoke, 3.7)) return fail('too-far');
       p.items[want] = spot;
       return { ok: true, item: want, spot };
     }
@@ -253,14 +254,14 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (which === 'fwd') {
         if (p.hatchFwd) return { ok: true };
         if (carrying !== 'card') return fail('no-card');
-        if (far(HATCH_FWD, 2.2)) return fail('too-far');
+        if (far(HATCH_FWD, 3.4)) return fail('too-far');
         p.hatchFwd = true;
         p.items.card = 'reader';
         return { ok: true, which, fresh: true };
       }
       if (p.hatchAft) return { ok: true };
       if (carrying !== 'thandle') return fail('no-tool');
-      if (far(HATCH_AFT, 2.2)) return fail('too-far');
+      if (far(HATCH_AFT, 3.4)) return fail('too-far');
       p.hatchAft = true;
       p.items.thandle = 'aft';
       return { ok: true, which, fresh: true };
@@ -287,7 +288,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'fuel': {
       const sw = String(payload.switch);
       if (!PUMPS.includes(sw) && !VALVES.includes(sw)) return fail('no-such-thing');
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       if (VALVES.includes(sw) && !powered(p, 'xfeed')) return fail('no-xfeed');
       const was = leakFixed(p);
       settle(room, now);
@@ -297,7 +298,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, switch: sw, on: p.fuel[sw], fixed: !was && leakFixed(p) };
     }
     case 'fuelcheck': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       const status = fuelStatus(p.fuel);
       return { ok: true, status: status.length ? status : ['FUEL CONFIG OK'] };
     }
@@ -306,14 +307,14 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'container': {
       const c = String(payload.id);
       if (!CONTAINERS[c]) return fail('no-such-thing');
-      if (far(containerAt(c), 2.6)) return fail('too-far');
+      if (far(containerAt(c), 3.7)) return fail('too-far');
       if (p.open.includes(c)) p.open = p.open.filter((x) => x !== c); else p.open.push(c);
       return { ok: true, id: c, open: p.open.includes(c) };
     }
 
     // ----- The radios -----
     case 'adf': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       if (!powered(p, 'adf')) return fail('no-adf');
       const khz = Math.round(Number(payload.khz));
       if (!Number.isFinite(khz)) return fail('bad-number');
@@ -321,7 +322,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, khz: p.adf };
     }
     case 'vhf': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       const mhz = Math.round(Number(payload.mhz) * 40) / 40;
       if (!Number.isFinite(mhz)) return fail('bad-number');
       p.vhf = Math.max(118, Math.min(136.975, +mhz.toFixed(3)));
@@ -331,7 +332,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     // ----- Winnie's chart: mark our square -----
     case 'fix': {
       if (p.items.chartcase !== 'table') return fail('no-chart');
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       const sq = String(payload.square ?? '').toUpperCase();
       if (!/^[A-J]([1-9]|10)$/.test(sq)) return fail('no-such-thing');
       if (p.fix) return { ok: true, square: FIX };
@@ -344,7 +345,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     // ----- The captain's flight bag -----
     case 'bagcode': {
       if (p.bagOpen) return { ok: true };
-      if (far(FLIGHT_BAG, 2.6)) return fail('too-far');
+      if (far(FLIGHT_BAG, 3.2)) return fail('too-far');
       const code = String(payload.code ?? '').replace(/\D/g, '');
       if (now < p.waits.bag) return fail('bag-stuck', { left: p.waits.bag - now });
       if (code !== BAG_CODE) { p.bagTries++; p.waits.bag = now + WAIT.bag * 1000; return fail('wrong-code', { changed: true }); }
@@ -354,7 +355,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
 
     // ----- The autopilot panel, flaps, autobrake -----
     case 'mcp': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       if (!powered(p, 'apB')) return fail('no-ap');
       const field = String(payload.field);
       let v = Number(payload.value);
@@ -369,7 +370,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, field, value: p.mcp[field], turned, toKestrel: turned && p.fix };
     }
     case 'flaps': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       const v = Number(payload.value);
       if (!FLAP_STOPS.includes(v)) return fail('no-such-thing');
       if (!powered(p, 'flaps')) return fail('no-flaps');
@@ -377,7 +378,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, value: v };
     }
     case 'autobrake': {
-      if (pos && where !== 'cockpit') return fail('too-far');
+      if (away) return fail('too-far');
       const v = AUTOBRAKE_STOPS.find((s) => String(s) === String(payload.value));
       if (v === undefined) return fail('no-such-thing');
       p.autobrake = v;
@@ -389,7 +390,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const handle = String(payload.handle);
       const at = handle === 'nose' ? NOSE_HANDLE : GEAR_HANDLES[handle];
       if (!at) return fail('no-such-thing');
-      if (far(at, 1.6) || (pos && handle !== 'nose' && Math.sign(pos[0]) !== Math.sign(at[0]))) return fail('too-far');
+      if (far(at, 3.2) || (pos && handle !== 'nose' && Math.sign(pos[0]) !== Math.sign(at[0]))) return fail('too-far');
       if (!powered(p, 'gearAlt')) return fail('no-gear-power');
       if (handle === 'nose') {
         if (p.nose) return { ok: true };

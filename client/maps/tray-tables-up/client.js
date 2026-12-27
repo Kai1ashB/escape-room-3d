@@ -17,7 +17,7 @@ import {
   CATALOG, TILL, TILL_VALUE, TILL_NAMES, RATE, PAID, PA_CHOICES, CAKE_TAG, FAULTS, FAULT_IDS, DOOR_IDS, CART_STOPS, SALE_STOP,
   SCHEDULE_MIN, BIN_JUNK, ROOM_NAMES, roomAt, PILE_AT, rowZ,
 } from './data.js';
-import { availableHints, createPuzzle, heldBy, binGrids, cartZ, doorDone, cruiseLeft } from './rules.js';
+import { availableHints, createPuzzle, heldBy, bagCells, binGrids, cartZ, doorDone, cruiseLeft } from './rules.js';
 import { INTRO } from './intro.js';
 
 const REASONS = {
@@ -297,7 +297,11 @@ export function createMap(ctx) {
   }
 
   // ---------- What the crosshair says ----------
+  // the cabin check: a passenger's in the way of most things, so their seat stands in for what's wrong there
+  const faultHere = (p, seat) => (p.phase === 'descent' ? FAULT_IDS.find((f) => FAULTS[f].seat === seat && !p.faults.includes(f)) : null);
   function seatPrompt(p, seat) {
+    const wrong = faultHere(p, seat);
+    if (wrong) return `E · ${FAULT_ACTION[wrong]} (${seat})`;
     const held = carrying(p);
     const name = NAMED[seat];
     const label = `${seat}${name ? ` · ${name.split(',')[0]}` : ''}`;
@@ -356,7 +360,7 @@ export function createMap(ctx) {
     const u = obj.userData;
     const held = carrying(p);
     switch (u.id) {
-      case 'seat': if (held) return act('serve', { seat: u.seat }); return talk(u.seat);
+      case 'seat': if (faultHere(p, u.seat)) return act('fix', { fault: faultHere(p, u.seat) }); if (held) return act('serve', { seat: u.seat }); return talk(u.seat);
       case 'bin':
         if (PACK_BINS.includes(u.bin) && !p.binsShut) return openBins();
         return act('bin', { bin: u.bin });
@@ -571,7 +575,8 @@ export function createMap(ctx) {
             ...grids[bin].flatMap((row, r) => row.map((cell, c) => h('button', {
               type: 'button', title: cell ? BAGS[cell].name : '', style: cell ? `background:${BAGS[cell].color}` : '',
               on: { click: () => {
-                if (cell) { const { rot: was } = p.bags[cell]; act('unpack', { bag: cell }).then((res) => { if (res?.ok) hand.set([cell, was]); }); return; }
+                /* the picked bag may go where its empty corner lies over a packed one; otherwise a packed bag comes out */ const free = pick && bagCells(pick, r, c, rot)?.every(([a, b2]) => !grids[bin][a][b2]);
+                if (cell && !free) { const { rot: was } = p.bags[cell]; act('unpack', { bag: cell }).then((res) => { if (res?.ok) hand.set([cell, was]); }); return; }
                 if (!pick) return ctx.toast('Pick a bag first.', 3000);
                 act('pack', { bag: pick, bin, r, c, rot }).then((res) => { if (res?.ok) hand.set(null); });
               } },

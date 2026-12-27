@@ -57,7 +57,7 @@ export const FLIGHT_BAG = [-1.6, 2.9, -20.95];
 export const JACKET = [-0.95, 3.95, -20.62];
 export const BUNKS = { capt: [-1.75, 2.9, -22.6], fo: [1.75, 2.9, -22.6] };
 export const INTERPHONES = { fwd: [3.2, 1.45, -25.9], aft: [3.2, 1.45, 24.0] };
-export const NEAR = 2.4;
+export const NEAR = 3.2;
 
 // ----- Seats -----
 // Economy rows 10 to 40 (A B · C D E · F G), business rows 1 and 2 (A B · C D · E F), the two

@@ -246,7 +246,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- Duke -----
     case 'duke': {
-      if (!near(pos, DUKE_BUTTON, 3)) return fail('too-far');
+      if (!near(pos, DUKE_BUTTON, 3.2)) return fail('too-far');
       if (p.done.floor) return fail('already-done');
       const d = p.duke;
       if (d.run) { dukeReset(d); d.runs++; return { ok: true, stopped: true }; }
@@ -260,7 +260,7 @@ function doAct(room, id, action, payload, now) {
     case 'hold-start': {
       const door = payload.target;
       if (!FREEZER_DOORS.includes(door)) return fail('bad');
-      if (!near(pos, freezerDoor(door).at, 2.6)) return fail('too-far');
+      if (!near(pos, freezerDoor(door).at, 3.6)) return fail('too-far');
       if (p.holds[door] && p.holds[door] !== id) return fail('someone-else');
       for (const d of Object.keys(p.holds)) if (p.holds[d] === id) delete p.holds[d]; // one door at a time
       p.holds[door] = id;
@@ -272,7 +272,7 @@ function doAct(room, id, action, payload, now) {
       return any ? { ok: true } : fail('not-holding');
     }
     case 'dials': {
-      if (!near(pos, THERMOSTAT, 3)) return fail('too-far');
+      if (!near(pos, THERMOSTAT, 3.5)) return fail('too-far');
       if (p.done.frozen) return fail('already-done');
       for (const k of Object.keys(DIALS)) {
         const v = Number(payload.dials?.[k]);
@@ -309,7 +309,7 @@ function doAct(room, id, action, payload, now) {
       if (!unlocked(p, 'cans')) return fail('not-yet');
       if (p.done.cans) return fail('already-done');
       if (!CANS.includes(payload.can)) return fail('bad');
-      if (!near(pos, CRATE_AT, 3.4)) return fail('too-far');
+      if (!near(pos, CRATE_AT, 4.1)) return fail('too-far');
       if (hand?.tin) return fail('hands-full');
       p.hands[id] = { can: payload.can };
       return { ok: true, can: payload.can };
@@ -318,7 +318,7 @@ function doAct(room, id, action, payload, now) {
       const { r, i } = payload;
       if (p.done.cans) return fail('already-done');
       if (!Number.isInteger(r) || !Number.isInteger(i) || p.cans[r]?.[i] === undefined) return fail('bad');
-      if (!near(pos, canAt(r, i), 3)) return fail('too-far');
+      if (!near(pos, canAt(r, i), 3.2)) return fail('too-far');
       if (!hand?.can) { // take one off again
         if (!p.cans[r][i]) return fail('need-can');
         if (!canFree(p, r, i)) return fail('holding-up');
@@ -343,7 +343,7 @@ function doAct(room, id, action, payload, now) {
     case 'oven': {
       const o = payload.oven;
       if (!OVENS.includes(o)) return fail('bad');
-      if (!near(pos, OVEN_AT[o], 2.8)) return fail('too-far');
+      if (!near(pos, OVEN_AT[o], 3.7)) return fail('too-far');
       if (!unlocked(p, 'bakes')) return fail('not-yet-bakes');
       if (p.done.bakes) return fail('already-done');
       const st = p.ovens[o];
@@ -368,14 +368,14 @@ function doAct(room, id, action, payload, now) {
     case 'taste': {
       const s = payload.sample;
       if (typeof s !== 'string' || !Object.hasOwn(SAMPLES, s)) return fail('bad');
-      if (!near(pos, sampleAt(s), 2.6)) return fail('too-far');
+      if (!near(pos, sampleAt(s), 3.4)) return fail('too-far');
       if (!unlocked(p, 'cheese')) return fail('not-yet-cheese');
       if ((p.tongue[id] ?? 0) >= 2) return fail('need-bread');
       p.tongue[id] = (p.tongue[id] ?? 0) + 1;
       return { ok: true, sample: s, senses: sensesOf(p, id).map((k) => [k, CHEESES[SAMPLES[s]][SENSES.indexOf(k)]]) };
     }
     case 'bread': {
-      if (!near(pos, BREAD_AT, 2.8)) return fail('too-far');
+      if (!near(pos, BREAD_AT, 3.4)) return fail('too-far');
       if (!unlocked(p, 'cheese')) return fail('not-yet-cheese');
       p.tongue[id] = 0;
       return { ok: true };
@@ -394,7 +394,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The rush drill -----
     case 'bell': {
-      if (!near(pos, BELL, 3)) return fail('too-far');
+      if (!near(pos, BELL, 3.2)) return fail('too-far');
       if (p.phase !== 'drill') return fail(p.phase === 'work' ? 'not-ready' : 'already-done');
       if (p.rush) return fail('drill-on');
       const n = rushLanes(room.players.size);
@@ -407,7 +407,7 @@ function doAct(room, id, action, payload, now) {
       const lane = p.rush?.lanes.find((l) => l.lane === payload.lane);
       if (!p.rush) return fail('no-drill');
       if (!lane || lane.k >= lane.items.length) return fail('lane-done');
-      if (!near(pos, registerAt(lane.lane), 3)) return fail('too-far');
+      if (!near(pos, registerAt(lane.lane), 3.3)) return fail('too-far');
       const cents = Math.round(Number(payload.cents));
       if (!Number.isFinite(cents) || cents <= 0) return fail('bad');
       if (cents !== PRODUCT[lane.items[lane.k]].price) { p.rush.endsAt -= RUSH_SLIP_MS; slip(p, 'wrong price at the till'); return fail('wrong-price', { changed: true }); }
@@ -420,14 +420,14 @@ function doAct(room, id, action, payload, now) {
     case 'tin': {
       if (p.phase !== 'first') return fail('not-the-peaches');
       if (!TINS.some((t) => t.id === payload.tin)) return fail('bad');
-      if (!near(pos, HAMPER, 3)) return fail('too-far');
+      if (!near(pos, HAMPER, 3.6)) return fail('too-far');
       if (Object.values(p.hands).some((h) => h.tin === payload.tin)) return fail('someone-else');
       p.hands[id] = { tin: payload.tin };
       return { ok: true, tin: payload.tin };
     }
     case 'first-sale': {
       if (p.phase !== 'first') return fail('not-ready');
-      if (!LANES.some((n) => near(pos, registerAt(n), 3))) return fail('too-far');
+      if (!LANES.some((n) => near(pos, registerAt(n), 3.3))) return fail('too-far');
       if (!hand?.tin) return fail('no-tin');
       if (hand.tin !== FIRST_TIN) { slip(p, 'wrong peaches'); delete p.hands[id]; return fail('wrong-tin', { changed: true }); }
       if (Math.round(Number(payload.cents)) !== FIRST_PRICE) { slip(p, 'wrong price for the peaches'); return fail('wrong-first-price', { changed: true }); }
@@ -440,7 +440,7 @@ function doAct(room, id, action, payload, now) {
     case 'call': {
       const item = PRODUCTS.find((x) => x.id === payload.product);
       if (!item) return fail('bad');
-      if (!near(pos, item.at, 3)) return fail('too-far');
+      if (!near(pos, item.at, 4.4)) return fail('too-far');
       return { ok: true, call: item.id };
     }
     case 'fun': return ['gumball', 'rocket', 'radio'].includes(payload.what) ? { ok: true, fun: payload.what } : fail('bad');

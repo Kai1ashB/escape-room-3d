@@ -173,7 +173,7 @@ export function buildWorld() {
   // the ceiling (with the stair's opening up to the upper deck)
   const op = { x0: STAIR.x0 - 0.05, x1: STAIR.x1 + 0.05, z0: STAIR.zTop, z1: UPPER.z1 };
   for (const [a, b, c, d] of [[x0, x1, MAIN.z0, op.z0], [x0, op.x0, op.z0, op.z1], [op.x1, x1, op.z0, op.z1], [x0, x1, op.z1, MAIN.z1]]) {
-    solid([a, MAIN.ceil, c], [b, UPPER.floor, d]);
+    solid([a, MAIN.ceil, c], [b, UPPER.floor, d]).userData.blocksAim = true; // (business and economy draw their own ceilings: nothing upstairs can be used through them)
   }
   // (economy and business have their own, vaulted: cabin.js)
   for (const [a, b, c, d] of [[x0, x1, MAIN.z0, -23.0], [x0, x1, -17.03, op.z0], [x0, op.x0, op.z0, op.z1], [op.x1, x1, op.z0, op.z1], [x0, x1, op.z1, -9.6], [x0, x1, 23.0, MAIN.z1]]) floor(a, b, c, d, MAIN.ceil, CEIL, 3, true);
