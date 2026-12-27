@@ -66,7 +66,7 @@ export function act(room, id, action, payload, now = Date.now()) {
   switch (action) {
     case 'pull':
       if (p.done.power) return fail('already-done');
-      if (!near(pos, GENERATOR)) return fail('too-far');
+      if (!near(pos, GENERATOR, 3.9)) return fail('too-far');
       p.pulls++;
       if (p.pulls >= PULLS) p.done.power = true;
       return { ok: true, on: p.done.power };
@@ -89,7 +89,7 @@ export function act(room, id, action, payload, now = Date.now()) {
       if (s < 0) return fail('bad');
       if (p.fixed[s]) return fail('already-done');
       if (!p.done.power) return fail('no-power');
-      if (!near(pos, [SIGNS[s].at[0], 0, SIGNS[s].at[1]], 3.8)) return fail('too-far');
+      if (!near(pos, [SIGNS[s].at[0], 0, SIGNS[s].at[1]], 4.7)) return fail('too-far');
       if (hand === undefined) return fail('need-letter');
       if (g.rack[hand].c !== SIGNS[s].word[g.missing[s]]) { slip(p, 'letters that didn\'t fit'); return fail('wrong-letter', { changed: true }); }
       delete p.hands[id];

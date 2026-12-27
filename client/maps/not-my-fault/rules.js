@@ -60,7 +60,7 @@ export function createPuzzle(rand = Math.random) {
 }
 
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-const near = (pos, at, reach = 2.9) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[1]) <= reach;
+const near = (pos, at, reach = 3.5) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[1]) <= reach;
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 const tell = (p, k, by = null, extra) => { p.news = [...p.news.slice(-5), { n: (p.news.at(-1)?.n ?? 0) + 1, k, by, ...extra }]; };
@@ -102,8 +102,8 @@ export function settle(room, now) {
   }
   for (const r of p.reels) if (r.by && !(room.players.has(r.by) && near(room.players.get(r.by).position, pinAt(p, p.reels.indexOf(r)), 3.4))) { dropReel(p, p.reels.indexOf(r)); hit = true; }
   for (const id of Object.keys(p.walk)) { const q = room.players.get(id)?.position; if (!q || placeOf(q[0], q[2]) !== 'west') { delete p.walk[id]; hit = true; } } // the string stays in the yellow half
-  for (const id of Object.keys(p.pumps)) if (!near(room.players.get(id)?.position, SPOTS.pump, 3.4)) { stopPump(p, id, now); hit = true; }
-  for (const id of Object.keys(p.aims)) if (!near(room.players.get(id)?.position, SPOTS.nozzles[p.aims[id]], 3.2)) { delete p.aims[id]; hit = true; }
+  for (const id of Object.keys(p.pumps)) if (!near(room.players.get(id)?.position, SPOTS.pump, 4.2)) { stopPump(p, id, now); hit = true; }
+  for (const id of Object.keys(p.aims)) if (!near(room.players.get(id)?.position, SPOTS.nozzles[p.aims[id]], 3.8)) { delete p.aims[id]; hit = true; }
   if (p.lava && !p.done.lava) hit = run(p, now) || hit;
   return hit;
 }
@@ -162,7 +162,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- Where was it? -----
     case 'hold-start': {
-      if (payload.target === 'pump') { if (!p.lava || p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.pump, 3)) return fail('too-far'); p.lava.water = waterAt(p, now); p.lava.wt = now; p.pumps[id] = now; stat(p, id, 'pumped'); return { ok: true, target: 'pump' }; }
+      if (payload.target === 'pump') { if (!p.lava || p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.pump, 3.9)) return fail('too-far'); p.lava.water = waterAt(p, now); p.lava.wt = now; p.pumps[id] = now; stat(p, id, 'pumped'); return { ok: true, target: 'pump' }; }
       const s = whole(payload.i, 3); if (payload.target !== 'reel' || s < 0) return fail('bad');
       if (p.done.map) return fail('already-done'); if (held) return fail('hands-full');
       const r = p.reels[s]; if (r.by && r.by !== id) return fail('taken'); if (!near(pos, pinAt(p, s), 3.1)) return fail('too-far');
@@ -204,7 +204,7 @@ function doAct(room, id, action, payload, now) {
     // ----- The shaker -----
     case 'shake': {
       if (p.done.shaker) return fail('already-done'); const side = payload.side === 1 ? 1 : payload.side === -1 ? -1 : 0; if (!side) return fail('bad');
-      if (!near(pos, side < 0 ? SPOTS.pushW : SPOTS.pushE, 3.1)) return fail('too-far'); const j = jammed('shaker'); if (j) return j;
+      if (!near(pos, side < 0 ? SPOTS.pushW : SPOTS.pushE, 3.9)) return fail('too-far'); const j = jammed('shaker'); if (j) return j;
       const t = Number(payload.t), at = Math.max(p.shake.t, Number.isFinite(t) && Math.abs(t - now) < 700 ? t : now); if (at - p.shake.t < 180) return fail('too-soon');
       const sw = K.push(p.shake.t ? p.shake.sw : K.still(), p.shake.t ? (at - p.shake.t) / 1000 : 0, side), i = K.awake(sw); p.shake = { ...p.shake, sw, t: at }; stat(p, id, 'pushes');
       if (i < 0) return { ok: true, side };
@@ -216,7 +216,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- Hot rocks -----
     case 'count': {
-      const j = held?.[0] === 'r' ? Number(held[1]) : -1; if (!near(pos, SPOTS.counter, 2.9)) return fail('too-far');
+      const j = held?.[0] === 'r' ? Number(held[1]) : -1; if (!near(pos, SPOTS.counter)) return fail('too-far');
       if (j >= 0) { if (p.counter !== null) return fail('counter-full'); p.counter = j; delete p.hands[id]; p.counts[j] = true; stat(p, id, 'counted'); return { ok: true, j }; }
       if (p.counter === null) return fail('counter-empty'); if (held) return fail('hands-full'); p.hands[id] = `r${p.counter}`; p.counter = null; return { ok: true, what: held };
     }
@@ -224,7 +224,7 @@ function doAct(room, id, action, payload, now) {
     // ----- The door to the Syrup Sea -----
     case 'dial': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.done.hall) return fail('already-done'); if (!near(pos, SPOTS.dials, 3.6)) return fail('too-far'); const n = i < 2 ? SPEEDS.length : COMPASS.length; p.dials[i] = (p.dials[i] + (payload.by < 0 ? n - 1 : 1)) % n; return { ok: true, i }; }
     case 'door': {
-      if (p.done.hall) return fail('already-done'); const j = jammed('hall'); if (j) return j; if (!near(pos, SPOTS.dials, 3.6)) return fail('too-far');
+      if (p.done.hall) return fail('already-done'); const j = jammed('hall'); if (j) return j; if (!near(pos, SPOTS.dials, 3.6) && !near(pos, SPOTS.hallDoor, 3.9)) return fail('too-far');
       if (SPEEDS[p.dials[0]] !== g.west || SPEEDS[p.dials[1]] !== g.east || p.dials[2] !== g.rocks.dir) return wrong('hall', 'door-shut'); return finish('hall');
     }
 
@@ -239,7 +239,7 @@ function doAct(room, id, action, payload, now) {
       stat(p, id, 'valves'); if (t.ram.length) tell(p, 'mountain', id, { ram: r, dock: P.atDock(t.pos, ...r) }); return { ok: true, b, heat };
     }
     case 'stir': { if (!atDesk(pos[0], pos[2])) return fail('too-far'); if (p.things.key !== 'set') return fail('locked'); if (p.sea.t && now - p.sea.t < TURN_MS) return fail('settling'); p.sea = { pos: g.tank.pos, from: p.sea.pos, t: now, ram: null, turns: p.sea.turns + 1, dived: [] }; return { ok: true }; }
-    case 'lever': { if (p.done.sea) return fail('already-done'); if (!p.done.hall || pos[2] > NORTH.z1 + 0.2 || !near(pos, SPOTS.northLever, 3)) return fail('too-far'); stat(p, id, 'climbed'); return finish('sea'); }
+    case 'lever': { if (p.done.sea) return fail('already-done'); if (!p.done.hall || pos[2] > NORTH.z1 + 0.2 || !near(pos, SPOTS.northLever)) return fail('too-far'); stat(p, id, 'climbed'); return finish('sea'); }
     case 'splash': { slip(p, 'splash'); stat(p, id, 'splashes'); tell(p, 'splash', id); return { ok: true }; }
 
     // ----- The model -----
@@ -257,8 +257,8 @@ function doAct(room, id, action, payload, now) {
     }
 
     // ----- The real thing -----
-    case 'start': { if (!p.done.model) return fail('not-yet'); if (p.lava) return fail('already-done'); if (!near(pos, SPOTS.start, 3)) return fail('too-far'); p.lava = { walls: [], n: 0, t: now, hot: null, cool: 0, water: 0.5, wt: now, spills: 0 }; tell(p, 'start2', id); return { ok: true }; }
-    case 'nozzle': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.aims[id] === i) { delete p.aims[id]; return { ok: true, off: true }; } if (held) return fail('hands-full'); if (Object.values(p.aims).includes(i)) return fail('taken'); if (!near(pos, SPOTS.nozzles[i], 3.1)) return fail('too-far'); p.aims[id] = i; return { ok: true, i }; }
+    case 'start': { if (!p.done.model) return fail('not-yet'); if (p.lava) return fail('already-done'); if (!near(pos, SPOTS.start)) return fail('too-far'); p.lava = { walls: [], n: 0, t: now, hot: null, cool: 0, water: 0.5, wt: now, spills: 0 }; tell(p, 'start2', id); return { ok: true }; }
+    case 'nozzle': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.aims[id] === i) { delete p.aims[id]; return { ok: true, off: true }; } if (held) return fail('hands-full'); if (Object.values(p.aims).includes(i)) return fail('taken'); if (!near(pos, SPOTS.nozzles[i])) return fail('too-far'); p.aims[id] = i; return { ok: true, i }; }
     case 'spray': { // the water's on: cell is where it comes down; sent four times a second
       const i = p.aims[id]; if (i === undefined || !p.lava || p.done.lava) return fail('bad'); const v = p.lava, dt = Math.min(0.4, Math.max(0, (now - (v.sp?.[id] ?? now - 250)) / 1000)), w = waterAt(p, now);
       if (w <= 0.005) return fail('dry'); v.water = Math.max(0, w - SPRAY * dt); v.wt = now; v.sp = { ...v.sp, [id]: now };
@@ -268,11 +268,11 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The boat -----
     case 'bell': {
-      if (!p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.bell, 2.9)) return fail('too-far'); if (p.things.west !== 'set' || p.things.east !== 'set') return fail('no-platter');
+      if (!p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.bell)) return fail('too-far'); if (p.things.west !== 'set' || p.things.east !== 'set') return fail('no-platter');
       const away = [...room.players.values()].filter((q) => placeOf(q.position[0], q.position[2]) !== 'boat'); if (away.length) return fail('not-everybody', { names: away.map((q) => q.name) });
       p.won = true; p.done.boat = true; p.when.won = now; room.escapedAt = now; tell(p, 'won', id); return { ok: true, job: 'boat' };
     }
-    case 'plate': { if (held !== 'west' && held !== 'east') return fail('no-half'); if (!p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.table, 3.2)) return fail('too-far'); delete p.hands[id]; p.things[held] = 'set'; tell(p, 'half', id, { both: p.things.west === 'set' && p.things.east === 'set' }); return { ok: true, what: held }; }
+    case 'plate': { if (held !== 'west' && held !== 'east') return fail('no-half'); if (!p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.table, 4.1)) return fail('too-far'); delete p.hands[id]; p.things[held] = 'set'; tell(p, 'half', id, { both: p.things.west === 'set' && p.things.east === 'set' }); return { ok: true, what: held }; }
 
     // ----- Things to carry -----
     case 'take': {

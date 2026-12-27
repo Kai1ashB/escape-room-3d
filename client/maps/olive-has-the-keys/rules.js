@@ -130,7 +130,7 @@ export function act(room, id, action, payload, now = Date.now()) {
       p.done.keys = true;
       return { ok: true };
     case 'unlock':
-      if (!near(pos, FRONT)) return fail('too-far');
+      if (!near(pos, FRONT, 4.4)) return fail('too-far');
       if (!p.done.keys) return fail('need-keys');
       p.won = true; room.escapedAt = now;
       return { ok: true, won: true };

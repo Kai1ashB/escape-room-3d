@@ -15,7 +15,7 @@ export const SLAB = { x: 0, z: 12.6, r: 1.9, y: 0.12 };
 
 export const SPAWN = [[0, 20], [-1.6, 20.8], [1.6, 20.8], [-3.2, 20], [3.2, 20], [-0.8, 22.4], [0.8, 22.4]];
 export const SPOTS = {
-  reelRack: [-4.6, 5.9], flags: [-4.7, 2], pushW: [3.5, 1], pushE: [9.5, 1], counter: [15.2, -1.7], jars: (i) => [15.3, 0.4 + i * 0.75], dials: [2.1, -3.7], halfW: [-3.4, -3], halfE: [12.6, -3.3],
+  reelRack: [-4.6, 5.9], flags: [-4.7, 2], pushW: [3.5, 1], pushE: [9.5, 1], counter: [15.2, -1.7], jars: (i) => [15.3, 0.4 + i * 0.75], dials: [2.1, -3.7], hallDoor: [0, -4.15], halfW: [-3.4, -3], halfE: [12.6, -3.3],
   key: [6.5, 2.4], console: [-6.9, -8.9], northLever: [-6.8, -24.6], model: [12.9, -23.3], start: [18, -19.2], pump: [18.3, -16.6], nozzles: [[20.9, -28.5], [20.9, -19], [20.9, -9.5]], table: [40.4, 16.4], bell: [41.1, 17.8],
 };
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));

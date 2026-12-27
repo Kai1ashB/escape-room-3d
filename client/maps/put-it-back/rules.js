@@ -86,7 +86,7 @@ export function createPuzzle(rand = Math.random) {
 }
 
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-const near = (pos, at, reach = 2.9) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[1]) <= reach;
+const near = (pos, at, reach = 3.6) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[1]) <= reach;
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 const tell = (p, k, by = null, extra) => { p.news = [...p.news.slice(-5), { n: (p.news.at(-1)?.n ?? 0) + 1, k, by, ...extra }]; };
@@ -221,12 +221,12 @@ function doAct(room, id, action, payload, now) {
       const k = String(payload.what), i = whole(Number(k.slice(1)), 6);
       if (held) return fail('hands-full');
       if (isHeld(p, k)) return fail('gone');
-      let at;
+      let at, reach;
       if (k === 'spoon' || k === 'bag') { const it = p.things[k]; if (it === 'none' || it === 'set') return fail('bad'); at = it === 'home' ? (k === 'spoon' ? SPOTS.spoon : SPOTS.sack) : [it[0], it[2]]; }
-      else if (/^w[0-5]$/.test(k)) { if (p.done.boulder || p.set.includes(i)) return fail('bad'); at = SPOTS.crate; }
+      else if (/^w[0-5]$/.test(k)) { if (p.done.boulder || p.set.includes(i)) return fail('bad'); at = SPOTS.crate; reach = 4.1; }
       else if (/^j[0-2]$/.test(k)) { if (p.done.weigh) return fail('already-done'); at = JAR_AT(i); }
       else return fail('bad');
-      if (!near(pos, at)) return fail('too-far');
+      if (!near(pos, at, reach)) return fail('too-far');
       p.hands[id] = k; if (p.things[k] !== undefined) p.things[k] = 'hand';
       return { ok: true, what: k };
     }

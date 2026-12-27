@@ -1,6 +1,6 @@
 // The small rules the beginner maps share (Sign Here, Olive Has the Keys, Next Stop, Sunrise). Pure: no DOM, no Three.js.
 export const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-export const near = (pos, at, reach = 3.2) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
+export const near = (pos, at, reach = 3.6) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
 export const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 export const pickOf = (list, rand) => list[Math.floor(rand() * list.length)];
 export function shuffled(list, rand) {
@@ -20,7 +20,7 @@ export function common(p, pos, action, payload, { notes, open }) {
   if (action === 'read') {
     const k = typeof payload.note === 'string' && Object.hasOwn(notes, payload.note) ? payload.note : null;
     if (!k) return fail('bad');
-    if (!near(pos, notes[k].at, 3.4)) return fail('too-far');
+    if (!near(pos, notes[k].at)) return fail('too-far');
     if (p.read[k]) return { ok: true };
     p.read[k] = true;
     return { ok: true, fresh: true };

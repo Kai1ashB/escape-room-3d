@@ -115,7 +115,7 @@ export function act(room, id, action, payload, now = Date.now()) {
     case 'turn': {
       const i = whole(payload.tile, TILES * TILES); if (i < 0) return fail('bad');
       const no = inCar(3); if (no) return no;
-      if (!near(pos, MOSAIC)) return fail('too-far');
+      if (!near(pos, MOSAIC, 3.9)) return fail('too-far');
       p.turns[i] = (p.turns[i] + back + 4) % 4;
       if (p.turns.every((t) => t === 0)) p.done.heron = true;
       return { ok: true };
