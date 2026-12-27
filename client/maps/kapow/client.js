@@ -66,7 +66,8 @@ export function createMap(ctx) {
   let movers = false; // something solid is moving: tell the walking code when it stops
   let truckT = -1; // the truck's drive out to the park: -1 at home, 0..1 driving, 1 parked
   let finaleAt = null;
-  let bounceAt = 0;
+  let bounceAt = 0, matAt = 0; // your own last bounce; anybody's last bounce (the mat dips)
+  const flying = new Set(); // the other players in the air above the trampoline: their BOING has sounded
   let toldDamp = false;
   let toldZep = false;
   let dialAt = 0;
@@ -234,7 +235,12 @@ export function createMap(ctx) {
     m.npcs.marigold.userData.body.position.y = Math.abs(Math.sin(t * 1.6)) * 0.05;
     if (p.reversed) softSolids(marigoldSolid, solidChange);
     if (p.reversed) { m.npcs.marigoldZep.userData.body.position.y = 0.25 + Math.sin(t * 2) * 0.08; }
-    m.trampMat.position.y = 0.28 - Math.max(0, Math.sin((performance.now() - bounceAt) / 120)) * 0.15 * (performance.now() - bounceAt < 400 ? 1 : 0);
+    for (const [id, o] of ctx.others) { // somebody else bounces: you hear it, and the mat dips
+      const q = o.mesh.position, up = q.y > 1.25 && Math.hypot(q.x - TRAMPOLINE[0], q.z - TRAMPOLINE[2]) < 1.3;
+      if (up && !flying.has(id) && bouncy(p)) { matAt = performance.now(); play('kp-boing', TRAMPOLINE, { volume: 1 }); }
+      if (up) flying.add(id); else flying.delete(id);
+    }
+    m.trampMat.position.y = 0.28 - Math.max(0, Math.sin((performance.now() - matAt) / 120)) * 0.15 * (performance.now() - matAt < 400 ? 1 : 0);
     m.zz.position.y = 2.2 + Math.sin(t * 1.2) * 0.12;
     // the hydrant's jet
     if (performance.now() < jetUntil) {
@@ -282,7 +288,7 @@ export function createMap(ctx) {
   const ladderReady = () => m.basketFloor.position.y === m.basketFloor.userData.home;
   const inBasket = () => eye().y > LADDER_TOP[1] + 0.8 && Math.hypot(eye().x - LADDER_TOP[0], eye().z - LADDER_TOP[2]) < 0.9;
   function bounce() {
-    bounceAt = performance.now();
+    bounceAt = matAt = performance.now();
     play('kp-boing', TRAMPOLINE, { volume: 1 });
     ctx.launch?.(12);
     setTimeout(() => { ctx.teleport([DECK_AT[0], DECK_AT[1] + 0.5, DECK_AT[2]]); }, 520);

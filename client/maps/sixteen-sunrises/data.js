@@ -59,7 +59,7 @@ export const breakerIn = (id) => at(id, 2.05, 1.5, 0.05);
 export const POWER_BOARD = at('power', 0, 1.6, 11.6);
 
 // ---------- Roll call: the number on your own back ----------
-export const ROLL_PANEL = at('quarters', 2.95, 1.5, 0.05);
+export const ROLL_PANEL = at('quarters', 2.83, 1.5, 0.05);
 export function backNumber(id, taken = []) { // three digits, all different, no zero; the same for the same player
   let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   for (let k = 0; ; k++) { const a = 1 + (h + k * 7) % 9, b = 1 + (Math.floor(h / 9) + k * 5) % 9, c = 1 + (Math.floor(h / 81) + k) % 9, s = `${a}${b}${c}`; if (a !== b && b !== c && a !== c && !taken.includes(s)) return s; }

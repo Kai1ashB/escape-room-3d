@@ -15,7 +15,7 @@
 //   won          KAPOW!
 import { checkDrop } from '../../drop-rules.js';
 import {
-  ITEMS, TARGETS, START_SFX, NEAR, LADDER_TOP, TURNSTILE, DIAL, PASSWORD, ANSWER, LEVER_COLORS, LETTY, HUSH,
+  ITEMS, TARGETS, START_SFX, NEAR, LADDER_TOP, TURNSTILE, DIAL, PASSWORD, ANSWER, LEVER_COLORS, LETTY, HUSH, TANK,
   STRIKER, DECK_Y, roomAt, HINTS, PAGE_MINUTES,
 } from './data.js';
 import { INTRO } from './intro.js';
@@ -190,7 +190,8 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       const at = String(p.items[item]);
       if (!['striker', 'tank', 'park', 'ground'].includes(at)) return fail('cant-take');
       if (at === 'striker' && pos && (pos[1] < DECK_Y + 0.8 || flat(pos, STRIKER) > 3)) return fail('too-high');
-      if (at !== 'ground' && at !== 'striker' && far(at === 'tank' ? [3, 0, 29.6] : [-13.8, 0, 6.2], 3)) return fail('too-far');
+      if (at === 'park' && far([-13.8, 0, 6.2], 3)) return fail('too-far');
+      if (at === 'tank' && far(TANK, 4.1)) return fail('too-far'); // (from any side of the machine)
       p.items[item] = holder(id);
       delete p.ground[item];
       return { ok: true, item };
@@ -206,7 +207,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'gate': {
       if (p.gate) return { ok: true };
       if (carrying !== 'pass') return fail('no-pass');
-      if (far(TURNSTILE)) return fail('too-far');
+      if (far(TURNSTILE, 4.3)) return fail('too-far');
       p.gate = true;
       p.items.pass = null;
       return { ok: true, fresh: true };
@@ -224,7 +225,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     // ----- The elevator's letter dial -----
     case 'password': {
       if (p.elevator) return { ok: true };
-      if (far(DIAL)) return fail('too-far');
+      if (far(DIAL, 3.3)) return fail('too-far');
       if (!powered(p)) return fail('no-power');
       if (!cleanDial(p)) return fail('goo');
       const word = String(payload.word ?? '').toUpperCase().replace(/[^A-Z]/g, '');
@@ -271,7 +272,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'muffs': {
       if (p.muffs) return { ok: true };
       if (carrying !== 'earmuffs') return fail('no-muffs');
-      if (pos && (roomAt(pos) !== 'zeppelin' || flat(pos, HUSH) > NEAR)) return fail('too-far');
+      if (pos && (roomAt(pos) !== 'zeppelin' || flat(pos, HUSH) > 4.2)) return fail('too-far');
       p.muffs = true;
       p.items.earmuffs = 'hush';
       return { ok: true, fresh: true };

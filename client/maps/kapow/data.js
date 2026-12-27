@@ -49,16 +49,17 @@ export const SFX = {
   pow: { word: 'POW', color: '#ffd93b', for: 'Marigold\'s fist' },
 };
 // The things that wear a sound effect: where they are, and the one that's theirs
+// (reach: feet to `at` across the floor; a little more than the crosshair can manage from the far side)
 export const TARGETS = {
-  door: { right: 'creak', at: [-8, 1.2, -8.5], reach: 2.4, name: 'the clubhouse door' },
-  phone: { right: 'ring', at: [-15.5, 1.0, -11.6], reach: 2.4, name: 'the phone' },
-  bell: { right: 'clang', at: [0, 2.2, -12.3], reach: 3.0, name: 'the fire bell' },
-  windmill: { right: 'whirr', at: [-10, 1.2, 6.4], reach: 2.6, name: 'the windmill' },
+  door: { right: 'creak', at: [-8, 1.2, -8.5], reach: 3.6, name: 'the clubhouse door' },
+  phone: { right: 'ring', at: [-15.5, 1.0, -11.6], reach: 3.3, name: 'the phone' },
+  bell: { right: 'clang', at: [0, 2.2, -12.3], reach: 3.6, name: 'the fire bell' },
+  windmill: { right: 'whirr', at: [-10, 1.2, 6.4], reach: 4.5, name: 'the windmill' },
   cat: { right: 'meow', at: [-15, 3.4, 4.5], reach: 2.2, name: 'Kitbag' },
-  trampoline: { right: 'boing', at: [11, 0.5, -8], reach: 2.6, name: 'the trampoline' },
-  hydrant: { right: 'splash', at: [10.2, 0.6, 1.4], reach: 2.4, name: 'the fire hydrant' },
-  bubble: { right: 'ow', at: [12.5, 2.6, 6.2], reach: 3.2, name: 'Snoozebot\'s thought bubble' },
-  marigold: { right: 'pow', at: [2, 1.2, 28.8], reach: 2.6, name: 'Marigold' },
+  trampoline: { right: 'boing', at: [11, 0.5, -8], reach: 4.3, name: 'the trampoline' },
+  hydrant: { right: 'splash', at: [10.2, 0.6, 1.4], reach: 3.4, name: 'the fire hydrant' },
+  bubble: { right: 'ow', at: [12.5, 2.6, 6.2], reach: 3.8, name: 'Snoozebot\'s thought bubble' },
+  marigold: { right: 'pow', at: [2, 1.2, 28.8], reach: 3.3, name: 'Marigold' },
 };
 // Where the leaked sound effects landed (on the wrong things)
 export const START_SFX = { door: 'ring', phone: 'creak', bell: 'meow', windmill: 'clang', cat: 'whirr', trampoline: 'splash', hydrant: 'boing' };
