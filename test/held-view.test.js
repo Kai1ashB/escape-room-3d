@@ -47,3 +47,15 @@ test('it shows while carried, follows whoever carries it, and goes when set down
   views.clear();
   assert.equal(scene.children.length, 0);
 });
+
+test('yours is drawn in front of everything, so a wall never swallows it; somebody else\'s is not', () => {
+  const scene = new THREE.Scene(), views = createHeldViews(scene), camera = new THREE.PerspectiveCamera(), src = thing(), said = [];
+  const renderer = { getContext: () => ({ depthRange: (...a) => said.push(a) }) };
+  const draw = (g) => { said.length = 0; let o = null; g.traverse((q) => { if (q.isMesh) o ??= q; }); o.onBeforeRender(renderer); o.onAfterRender(renderer); return said.map((a) => a.join('-')).join(' '); };
+  const eye = new THREE.Vector3(0, 1.6, 0);
+  views.update(0.1, [{ id: 'me', src, camera }, { id: 'you', src: thing(), eye, yaw: 0 }]);
+  assert.equal(draw(scene.children[0]), '0-0.02 0-1');
+  assert.equal(draw(scene.children[1]), '0-1');
+  views.update(0.1, [{ id: 'me', src, eye, yaw: 0 }]); // seen from behind now
+  assert.equal(draw(scene.children[0]), '0-1');
+});

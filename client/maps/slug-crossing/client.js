@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids, movingSolids } from '../../drop.js';
 import { carryLight } from '../kit.js';
+import { inFront } from '../../held-view.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -25,7 +26,7 @@ const CORE_NAME = ['Core 1', 'Core 2', 'Core 3'];
 
 export function createMap(ctx) {
   registerSounds(audio);
-  const { root, interactables, m, bounds, MIST, MIST_END } = buildWorld();
+  const { root, interactables, m, bounds, MIST, MIST_END } = buildWorld(); inFront(m.held);
 
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, toldLate = false, t = 0, lastTick = 0, wonAt = null, bookPage = 0, eaten = 0;
@@ -173,7 +174,7 @@ export function createMap(ctx) {
     m.beaverHead.rotation.y = Math.sin(t * 0.6) * 0.5; m.beaverHead.rotation.x = Math.max(0, Math.sin(t * 9)) * 0.06 * (Math.sin(t * 0.4) > 0 ? 1 : 0);
     m.bell.rotation.x = (m.bell.userData.until ?? 0) > t ? Math.sin(t * 17) * 0.4 * (m.bell.userData.until - t) : 0;
     // what I'm carrying
-    const h = hand(p); m.held.visible = Boolean(h); if (h) { m.heldSign.visible = h.sign !== undefined; m.heldPlank.visible = Boolean(h.plank); if (h.sign !== undefined) once('held', h.sign, () => paint(m.heldSign, { text: D.NAMES[h.sign] })); const c = ctx.camera; c.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(c.quaternion); up.set(0, 1, 0).applyQuaternion(c.quaternion); m.held.position.copy(c.position).addScaledVector(fwd, 0.55).addScaledVector(rt, 0.26).addScaledVector(up, -0.2); m.held.quaternion.copy(c.quaternion); if (h.plank) m.heldPlank.scale.z = 0.5 + h.plank * 0.16; }
+    const h = hand(p); m.held.visible = Boolean(h) && !ctx.thirdPerson?.(); if (m.held.visible) { m.heldSign.visible = h.sign !== undefined; m.heldPlank.visible = Boolean(h.plank); if (h.sign !== undefined) once('held', h.sign, () => paint(m.heldSign, { text: D.NAMES[h.sign] })); const c = ctx.camera; c.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(c.quaternion); up.set(0, 1, 0).applyQuaternion(c.quaternion); m.held.position.copy(c.position).addScaledVector(fwd, 0.55).addScaledVector(rt, 0.26).addScaledVector(up, -0.2); m.held.quaternion.copy(c.quaternion); if (h.plank) m.heldPlank.scale.z = 0.5 + h.plank * 0.16; }
     if (p.won) finale(dt);
   }
   // Where Gerald is right now: along his path while he walks, else in the gap or outside the Inn

@@ -1144,6 +1144,7 @@ const mapContext = {
     return best;
   },
   isCrouching: () => isCrouching(),
+  thirdPerson: () => thirdOn(), // you see yourself from behind: nothing is drawn before your own eyes then
   teleport: (feet) => teleport(feet),
   level: () => { controls.pitch = 0; }, // looks straight ahead
   turn: (by) => { controls.yaw += by; }, // turns your view along (a car that takes a corner)

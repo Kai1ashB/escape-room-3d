@@ -4,7 +4,18 @@
 // copy that shares its shapes and materials; nothing here is solid, aimed at or dropped on.
 import * as THREE from 'three';
 
-const NEAR = 0.36; // yours is held close and small, so it never pokes into a wall you stand against
+const NEAR = 0.36; // yours is held close and small
+
+// What's in your own hands gets the very front of the picture's depth to itself: a wall you stand right up
+// against never swallows it, and its own parts still cover each other as they should.
+// on(): only while it's in your hands (for a thing that's also seen elsewhere)
+export function inFront(root, on = () => true) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.onBeforeRender = (renderer) => { if (on()) renderer.getContext().depthRange(0, 0.02); };
+    o.onAfterRender = (renderer) => { renderer.getContext().depthRange(0, 1); };
+  });
+}
 
 // Every drawn mesh of a model, copied into one group that's centered and sized for the hand.
 // sync() keeps up with the model: a part that appears or goes, a color that changes (fresh ink)
@@ -56,9 +67,10 @@ export function createHeldViews(scene) {
       for (const { id, src, eye, yaw, camera } of list) {
         if (!src) continue;
         let s = shown.get(id);
-        if (s?.src !== src) { drop(id); s = { src, view: copyModel(src), t: 0 }; if (s.view) scene.add(s.view.group); shown.set(id, s); }
+        if (s?.src !== src) { drop(id); const now = s = { src, view: copyModel(src), t: 0, mine: false }; if (s.view) { inFront(s.view.group, () => now.mine); scene.add(s.view.group); } shown.set(id, s); }
         if (!s.view) continue;
         const { group, big, tall } = s.view;
+        s.mine = Boolean(camera);
         s.view.sync();
         s.t = Math.min(1, s.t + dt * 5);
         const low = (1 - s.t) ** 2;

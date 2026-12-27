@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
 import { carryLight } from '../kit.js';
+import { inFront } from '../../held-view.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -27,7 +28,7 @@ const SHAKES = ['ticks', 'jingles', 'sloshes', 'squeaks', 'thuds', 'rattles'];
 
 export function createMap(ctx) {
   registerSounds(audio);
-  const { root, interactables, m, bounds, NIGHT } = buildWorld();
+  const { root, interactables, m, bounds, NIGHT } = buildWorld(); inFront(m.held);
 
   // ---------- State ----------
   let state = null, last = null, refresh = null, toldStart = false, toldLate = false, toldPlow = false, t = 0, lastTick = 0, wonAt = null, bookPage = 0, spin = 0, crankTurn = 0;
@@ -166,7 +167,7 @@ export function createMap(ctx) {
     if (c && performance.now() - lastTick > 1000) { const first = Math.min(...Object.values(p.show.posed), Infinity); if (now - p.show.from > D.CALL_MS + 100 || now - first > D.TOGETHER_MS + 100) { lastTick = performance.now(); ctx.request('tick', {}); } }
     if (s.startedAt && !p.won) { if (!toldPlow && mins > 6) { toldPlow = true; if (mins < 7) { play('can', null, { volume: 0.5 }); say(D.SAY.plow, 11000); } } if (!toldLate && mins > D.CLOCK.minutes) { toldLate = true; if (mins < D.CLOCK.minutes + 1) say(D.SAY.late, 10000); } }
     // what I'm carrying
-    const h = hand(p); m.held.visible = Boolean(h); if (h) { m.heldParcels.forEach((o, i) => { o.visible = h.parcel === i; }); m.heldBulb.visible = Boolean(h.bulb); const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); up.set(0, 1, 0).applyQuaternion(cm.quaternion); m.held.position.copy(cm.position).addScaledVector(fwd, 0.72).addScaledVector(rt, h.bulb ? 0.26 : 0.3).addScaledVector(up, h.bulb ? -0.22 : -0.46); m.held.quaternion.copy(cm.quaternion); }
+    const h = hand(p); m.held.visible = Boolean(h) && !ctx.thirdPerson?.(); if (m.held.visible) { m.heldParcels.forEach((o, i) => { o.visible = h.parcel === i; }); m.heldBulb.visible = Boolean(h.bulb); const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); up.set(0, 1, 0).applyQuaternion(cm.quaternion); m.held.position.copy(cm.position).addScaledVector(fwd, 0.72).addScaledVector(rt, h.bulb ? 0.26 : 0.3).addScaledVector(up, h.bulb ? -0.22 : -0.46); m.held.quaternion.copy(cm.quaternion); }
     if (p.won) finale(dt);
   }
   function wear(p) {

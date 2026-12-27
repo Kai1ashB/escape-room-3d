@@ -168,6 +168,12 @@ export function createMap(ctx) {
   const bounceBy = (g, b) => { const el = t - b.from, a = g.rotation.y, hgt = b.good ? 0.86 : 0.45, T1 = 0.42; let y = 0.12; if (el < 0.25) y = 0.98; else if (el < 0.25 + T1) y = 0.98 - 4.88 * (el - 0.25) ** 2; else { const u = Math.sqrt((2 * hgt) / 9.8), e = el - 0.25 - T1; y = 0.12 + Math.max(0, hgt - 4.9 * (e - u) ** 2); } return [g.position.x + Math.sin(a) * 0.5, Math.max(0.12, y), g.position.z + Math.cos(a) * 0.5]; };
 
   // ---------- Dribbling ----------
+  // Up against a wall (or the bleachers, or a table) the ball bounces between you and it, not in it: how much of its way out there is clear
+  function inTheWay(p, pos, dx, dz) {
+    const boxes = D.worldOf(p.game.stands.rows, D.worldBits(p), 'ball').boxes, hit = (x, z) => boxes.some((b) => b[1] < 0.9 && b[4] > 0.05 && x > b[0] - 0.12 && x < b[3] + 0.12 && z > b[2] - 0.12 && z < b[5] + 0.12);
+    let k = 1; while (k > 0.3 && hit(pos[0] + dx * k, pos[2] + dz * k)) k -= 0.1;
+    return k;
+  }
   function dribble(p, s, now, dt) {
     let n = 0; const mine = me(), seen = new Set();
     for (const q of s.players ?? []) {
@@ -177,7 +183,7 @@ export function createMap(ctx) {
       const can = (k === 'ball' || k === 'old') && pos[2] < 12.9 && pos[1] < 0.25 && pos[1] > -0.25 && !(self && (wind || ctx.isCrouching?.() || ctx.grounded?.() === false)); if (!can) { d.on = false; d.k = 0; d.stuck = 0; continue; }
       if (d.stuck) { if (now - d.stuck > 1500) d.stuck = 0; else { d.on = true; n = show(n, d.at, k); continue; } }
       if (d.v > 0.7) d.on = true; else if (d.on && (d.k % 1 > 0.42 && d.k % 1 < 0.62)) d.on = false; if (!d.on) { d.k = 0.5; continue; }
-      const yaw = self ? ctx.camera.rotation.y : o.yaw ?? 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw), F2 = self ? 0.8 : 0.5, R2 = self ? 0.26 : 0.3, x = pos[0] + fx * F2 - fz * R2, z = pos[2] + fz * F2 + fx * R2, before = d.k; d.k += dt * (1.75 + d.v * 0.16);
+      const yaw = self ? ctx.camera.rotation.y : o.yaw ?? 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw), F2 = self ? 0.8 : 0.5, R2 = self ? 0.26 : 0.3, clear = inTheWay(p, pos, fx * F2 - fz * R2, fz * F2 + fx * R2), x = pos[0] + (fx * F2 - fz * R2) * clear, z = pos[2] + (fz * F2 + fx * R2) * clear, before = d.k; d.k += dt * (1.75 + d.v * 0.16);
       const f = d.k % 1, y = 0.12 + 0.86 * 4 * f * (1 - f), i = D.panelAt(x, z), mid = i >= 0 ? D.panelMid(i) : null; d.at = [x, y, z];
       if (self && mid && p.game.dead.includes(i) && Math.abs(x - mid[0]) < D.PANEL[0] / 2 - 0.1 && Math.abs(z - mid[1]) < D.PANEL[1] / 2 - 0.1) { d.stuck = now; d.at = [x, 0.12, z]; act('dribble', { i }).then((r) => { if (!r?.ok) d.stuck = 0; }); continue; } // it stops, wherever in its bounce it was
       if (Math.floor(d.k) !== Math.floor(before)) play('bounce', self ? null : d.at, { volume: self ? 0.4 : 0.7, rate: 0.97 + ((Math.floor(d.k) * 7) % 5) * 0.015 }); n = show(n, d.at, k);

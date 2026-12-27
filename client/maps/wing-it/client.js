@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
+import { inFront } from '../../held-view.js';
 import { h, btn, small, paper, canvas, panels } from '../panel-kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -29,7 +30,7 @@ const PETS = { bill: ['Bill gives you his foot. It\'s a large foot.', 'Bill open
 
 export function createMap(ctx) {
   registerSounds(audio);
-  const { root, interactables, m, bounds, SKY } = buildWorld();
+  const { root, interactables, m, bounds, SKY } = buildWorld(); let gloveUp = false; inFront(m.glove); inFront(m.duchess, () => gloveUp);
 
   // ---------- State ----------
   let state = null, last = null, t = 0, lastTick = 0, wonAt = null, bookPage = 0, told = {}, jumpWait = 0, mySplash = 0, fetched = null, violetSeen = null;
@@ -150,8 +151,8 @@ export function createMap(ctx) {
   const fwd = V(), rt = V(), up = V(), sunDir = V(6.5, 11, 6).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V(), meadow = null;
   const wrap = (v, half) => ((v + half) % (half * 2) + half * 2) % (half * 2) - half;
   function hawkAt(p, id) { // where Duchess sits on somebody's glove, and which way she looks
-    if (id === me()) { const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); const yaw = Math.atan2(fwd.x, fwd.z); return { pos: V(cm.position.x, cm.position.y - 0.52, cm.position.z).addScaledVector(V(Math.sin(yaw), 0, Math.cos(yaw)), 0.72).addScaledVector(rt, -0.4), yaw: yaw + 0.55, s: 0.62 }; }
-    const o = ctx.others.get(id); if (!o) return null; const e = eyeOf(o), yaw = (o.yaw ?? 0) + Math.PI; return { pos: V(e.x + Math.sin(yaw) * 0.42 + Math.cos(yaw) * 0.32, e.y - 0.42, e.z + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.32), yaw, s: 1 };
+    const mine = id === me(); if (mine && !ctx.thirdPerson?.()) { const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); const yaw = Math.atan2(fwd.x, fwd.z); return { pos: V(cm.position.x, cm.position.y - 0.52, cm.position.z).addScaledVector(V(Math.sin(yaw), 0, Math.cos(yaw)), 0.72).addScaledVector(rt, -0.4), yaw: yaw + 0.55, s: 0.62 }; }
+    const o = mine ? { yaw: ctx.camera.rotation.y } : ctx.others.get(id); if (!o) return null; const e = mine ? eye() : eyeOf(o), yaw = (o.yaw ?? 0) + Math.PI; return { pos: V(e.x + Math.sin(yaw) * 0.42 + Math.cos(yaw) * 0.32, e.y - 0.42, e.z + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.32), yaw, s: 1 };
   }
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -204,7 +205,7 @@ export function createMap(ctx) {
   }
   const lineTo = V(), lineFrom = V();
   function hawk(p, now, dt) {
-    const b = m.duchess, u = b.userData, f = p.hawk.flight, air = flying(p, now), mineNow = p.hawk.on === me(), third = mineNow && !document.body.dataset.fp; void third;
+    const b = m.duchess, u = b.userData, f = p.hawk.flight, air = flying(p, now), mineNow = p.hawk.on === me();
     let glove = false;
     if (air) { const k = clamp((now - f.at) / f.ms), to = f.to, from = f.from; if (u.mode !== 'air') { u.mode = 'air'; B.fly(b, true); play('beat', from, { volume: 0.7 }); u.rang = false; } b.position.set(from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k); b.scale.setScalar(1); b.rotation.set(Math.atan2(from[1] - to[1], Math.hypot(to[0] - from[0], to[2] - from[2])), Math.atan2(to[0] - from[0], to[2] - from[2]), 0, 'YXZ'); u.hip.position.y = 0; B.flap(b, t * 11, k > 0.25 && k < 0.8 ? 0.16 : 0.55, 0.1); if (!u.rang && f.hoop !== null) { const at = D.HOOPS[p.game.hoops[f.hoop]].at, kk = D.passes({ at, n: [0, 1] }, from, to).t / Math.hypot(...to.map((v, i) => v - from[i])); if (k >= kk) { u.rang = true; play('ring', at, { volume: 1 }); } } }
     else if (p.hawk.on && !p.done.hoops) { const q = hawkAt(p, p.hawk.on); if (u.mode !== p.hawk.on) { u.mode = p.hawk.on; B.fly(b, false); u.hip.position.y = u.hipY; if (f) play('soft' in shown ? 'click' : 'flutter', b, { volume: 0.4 }); } if (q) { b.position.copy(q.pos); b.scale.setScalar(q.s); b.rotation.set(0, q.yaw, 0); glove = mineNow; } u.head.rotation.y = Math.sin(t * 0.8) * 0.5; }
@@ -215,7 +216,7 @@ export function createMap(ctx) {
     m.duchessHit.scale.setScalar(p.hawk.on && !p.done.hoops ? 0.0001 : 1);
     // (first person only: my own glove under her)
     const held = hand(p); const party5 = held?.party === 5; if (party5) { const q = hawkAt(p, me()); b.visible = true; b.position.copy(q.pos); b.scale.setScalar(q.s); b.rotation.set(0, q.yaw, 0); glove = true; u.mode = 'mine'; } else if (Object.values(p.hands).some((q) => q.party === 5)) { const id = Object.keys(p.hands).find((k) => p.hands[k].party === 5), q = hawkAt(p, id); if (q) { b.visible = true; b.position.copy(q.pos); b.scale.setScalar(1); b.rotation.set(0, q.yaw, 0); u.mode = 'theirs'; } }
-    m.glove.visible = glove && !ctx.thirdPerson?.(); if (m.glove.visible) { const q = hawkAt(p, me()); m.glove.position.copy(q.pos); m.glove.position.y -= 0.035; m.glove.rotation.set(0, q.yaw - 0.55 + Math.PI, 0); }
+    m.glove.visible = gloveUp = glove && !ctx.thirdPerson?.(); if (gloveUp) { const q = hawkAt(p, me()); m.glove.position.copy(q.pos); m.glove.position.y -= 0.035; m.glove.rotation.set(0, q.yaw - 0.55 + Math.PI, 0); }
     // the dotted line: from the glove she's on to the other one
     let on = false; if (p.done.wing && !p.done.hoops && p.hawk.on && !air) { const from = room(p.hawk.on), to = room(p.hawk.on === me() ? partner()?.id : me()); if (from && to) { lineFrom.set(...from); lineTo.set(...to); const d = lineFrom.distanceTo(lineTo); on = d > 1.5 && lineFrom.z < 0.2 && lineTo.z < 0.2; if (on) for (let i = 0; i < dots.count; i++) { const k = (((i + (t * 1.4) % 1) / dots.count)); A.copy(lineFrom).lerp(lineTo, 0.04 + k * 0.92); dots.setXYZ(i, A.x, A.y, A.z); } } }
     if (!on) for (let i = 0; i < dots.count; i++) dots.setXYZ(i, 0, -50, 0); dots.needsUpdate = true; void dt;
