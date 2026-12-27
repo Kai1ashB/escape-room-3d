@@ -278,7 +278,7 @@ function doAct(room, id, action, payload, now) {
       const t = payload.target;
       if (!HOLD_TARGETS.includes(t)) return fail('bad');
       const { at, y } = holdPlace(t), i = Number(t.slice(-1));
-      if (!near(pos, at, y)) return fail('too-far');
+      if (!near(pos, at, y, 3.4)) return fail('too-far');
       if (p.holds[t] && p.holds[t] !== id) return fail('taken');
       if (LEVER_IDS.includes(t) && (st !== 'bridge' || !p.bridge)) return fail(p.done.bridge ? 'already-done' : 'no-light');
       if (CONSOLE_IDS.includes(t)) {

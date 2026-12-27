@@ -285,7 +285,7 @@ function doAct(room, id, action, payload, now) {
     // ----- Company -----
     case 'seam':
       if (!p.done.cards) return fail('locked');
-      if (!near(pos, [0, 1, 0], 3.6)) return fail('too-far');
+      if (!near(pos, [Math.max(-2, Math.min(2, pos?.[0] ?? 0)), 1, 0], 3.6)) return fail('too-far'); // either case, shut or slid aside
       p.seam = !p.seam;
       return { ok: true, open: p.seam };
     case 'thing': {

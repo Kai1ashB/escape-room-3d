@@ -165,7 +165,7 @@ function doAct(room, id, action, payload, now) {
       if (payload.target === 'pump') { if (!p.lava || p.done.lava) return fail('not-yet'); if (!near(pos, SPOTS.pump, 3)) return fail('too-far'); p.lava.water = waterAt(p, now); p.lava.wt = now; p.pumps[id] = now; stat(p, id, 'pumped'); return { ok: true, target: 'pump' }; }
       const s = whole(payload.i, 3); if (payload.target !== 'reel' || s < 0) return fail('bad');
       if (p.done.map) return fail('already-done'); if (held) return fail('hands-full');
-      const r = p.reels[s]; if (r.by && r.by !== id) return fail('taken'); if (!near(pos, pinAt(p, s), 2.6)) return fail('too-far');
+      const r = p.reels[s]; if (r.by && r.by !== id) return fail('taken'); if (!near(pos, pinAt(p, s), 3.1)) return fail('too-far');
       offReels(p, id); delete p.walk[id]; r.by = id; return { ok: true, target: 'reel', s };
     }
     case 'hold-end': {
@@ -204,7 +204,7 @@ function doAct(room, id, action, payload, now) {
     // ----- The shaker -----
     case 'shake': {
       if (p.done.shaker) return fail('already-done'); const side = payload.side === 1 ? 1 : payload.side === -1 ? -1 : 0; if (!side) return fail('bad');
-      if (!near(pos, side < 0 ? SPOTS.pushW : SPOTS.pushE, 2.6)) return fail('too-far'); const j = jammed('shaker'); if (j) return j;
+      if (!near(pos, side < 0 ? SPOTS.pushW : SPOTS.pushE, 3.1)) return fail('too-far'); const j = jammed('shaker'); if (j) return j;
       const t = Number(payload.t), at = Math.max(p.shake.t, Number.isFinite(t) && Math.abs(t - now) < 700 ? t : now); if (at - p.shake.t < 180) return fail('too-soon');
       const sw = K.push(p.shake.t ? p.shake.sw : K.still(), p.shake.t ? (at - p.shake.t) / 1000 : 0, side), i = K.awake(sw); p.shake = { ...p.shake, sw, t: at }; stat(p, id, 'pushes');
       if (i < 0) return { ok: true, side };
@@ -258,7 +258,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The real thing -----
     case 'start': { if (!p.done.model) return fail('not-yet'); if (p.lava) return fail('already-done'); if (!near(pos, SPOTS.start, 3)) return fail('too-far'); p.lava = { walls: [], n: 0, t: now, hot: null, cool: 0, water: 0.5, wt: now, spills: 0 }; tell(p, 'start2', id); return { ok: true }; }
-    case 'nozzle': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.aims[id] === i) { delete p.aims[id]; return { ok: true, off: true }; } if (held) return fail('hands-full'); if (Object.values(p.aims).includes(i)) return fail('taken'); if (!near(pos, SPOTS.nozzles[i], 2.6)) return fail('too-far'); p.aims[id] = i; return { ok: true, i }; }
+    case 'nozzle': { const i = whole(payload.i, 3); if (i < 0) return fail('bad'); if (p.aims[id] === i) { delete p.aims[id]; return { ok: true, off: true }; } if (held) return fail('hands-full'); if (Object.values(p.aims).includes(i)) return fail('taken'); if (!near(pos, SPOTS.nozzles[i], 3.1)) return fail('too-far'); p.aims[id] = i; return { ok: true, i }; }
     case 'spray': { // the water's on: cell is where it comes down; sent four times a second
       const i = p.aims[id]; if (i === undefined || !p.lava || p.done.lava) return fail('bad'); const v = p.lava, dt = Math.min(0.4, Math.max(0, (now - (v.sp?.[id] ?? now - 250)) / 1000)), w = waterAt(p, now);
       if (w <= 0.005) return fail('dry'); v.water = Math.max(0, w - SPRAY * dt); v.wt = now; v.sp = { ...v.sp, [id]: now };

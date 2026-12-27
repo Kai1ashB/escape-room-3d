@@ -52,7 +52,7 @@ export function createPuzzle(rand = Math.random) {
 }
 
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-const near = (pos, at, reach = 3) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
+const near = (pos, at, reach = 3.6) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 
@@ -122,7 +122,7 @@ function doAct(room, id, action, payload, now) {
       const i = whole(payload.post, POSTS.length), a = whole(payload.arm, 3), d = payload.dir === -1 ? -1 : 1;
       if (i < 0 || a < 0) return fail('bad');
       if (p.done.posts) return fail('already-done');
-      if (!near(pos, POSTS[i].at)) return fail('too-far');
+      if (!near(pos, POSTS[i].at, 4.2)) return fail('too-far');
       p.posts[i][a] = (p.posts[i][a] + d + 8) % 8;
       return p.posts.every((arms, k) => arms.every((v, n) => v === dirTo(k, g.posts[k][n].spot).dir)) ? finish('posts') : { ok: true };
     }
@@ -141,7 +141,7 @@ function doAct(room, id, action, payload, now) {
     // ----- The tree years -----
     case 'years': {
       if (grove('rings')) return grove('rings');
-      if (!near(pos, CORES, 4)) return fail('too-far');
+      if (!near(pos, CORES, 6)) return fail('too-far');
       if (jammed('rings')) return jammed('rings');
       const set = Array.isArray(payload.years) ? payload.years.slice(0, 3) : [];
       if (set.length !== 3 || set.some((y) => !Number.isInteger(y) || y < YEARS.from || y > YEARS.to)) return fail('bad');
@@ -220,7 +220,7 @@ function doAct(room, id, action, payload, now) {
       const i = whole(payload.loop, 6);
       if (i < 0) return fail('bad');
       if (terrace('ropes')) return terrace('ropes');
-      if (!near(pos, ropeAt(i))) return fail('too-far');
+      if (!near(pos, ropeAt(i), 3.6)) return fail('too-far');
       if (p.marked.includes(i)) { p.marked = p.marked.filter((v) => v !== i); return { ok: true, off: true }; }
       if (p.marked.length >= 3) return fail('no-ribbons');
       p.marked.push(i);

@@ -555,6 +555,8 @@ export function buildWorld() {
     const s = c.side, inner = cx - s * 0.77, outer = cx + s * 0.78;
     const xa = Math.min(inner, outer), xb = Math.max(inner, outer);
     solid([xa, L.floor, cz - 0.78], [xb, L.floor + 1.62, cz + 0.78]);
+    // (the bags inside can be pointed at through the open front only, not through the sides or the top)
+    for (const [z0, z1, y0] of [[cz - 0.78, cz - 0.76, L.floor], [cz + 0.76, cz + 0.78, L.floor], [cz - 0.78, cz + 0.78, L.floor + 1.6]]) box([Math.min(inner + s * 0.03, outer), y0, z0], [Math.max(inner + s * 0.03, outer), L.floor + 1.62, z1], invisible, { collider: false }).userData.blocksAim = true;
     // the door: a curtain with the container's number, that rolls up
     const door = pic(1.5, 1.55, (cc, w, h, o) => drawContainerDoor(cc, w, h, { id, ...o }), [inner - s * 0.01, L.floor + 0.8, cz], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], 384);
     const hit = box([Math.min(inner, inner - s * 0.25), L.floor, cz - 0.75], [Math.max(inner, inner - s * 0.25), L.floor + 1.6, cz + 0.75], invisible, { collider: false });

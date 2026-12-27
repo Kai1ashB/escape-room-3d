@@ -285,7 +285,7 @@ function doAct(room, id, action, payload, now) {
     case 'pop': {
       const n = whole(payload.n, LOOSE.length);
       if (n < 0) return fail('bad');
-      if (!near(pos, frontOf(LOOSE[n], 0.3), 2.4)) return fail('too-far');
+      if (!near(pos, frontOf(LOOSE[n], 0.3))) return fail('too-far');
       if (p.done.quad) return fail('bad');
       if (p.loose[n] !== undefined) { if (p.leon.why === 'locker' && p.leon.n === n) return fail('his'); delete p.loose[n]; return { ok: true, open: false }; }
       if (now - (p.tight[n] ?? -Infinity) < TIGHT_MS) return fail('tight', { left: Math.ceil((p.tight[n] + TIGHT_MS - now) / 1000) });
@@ -302,7 +302,7 @@ function doAct(room, id, action, payload, now) {
     case 'hide': {
       const i = whole(payload.i, HIDES.length);
       if (i < 0) return fail('bad');
-      if (!near(pos, frontOf(HIDES[i], 0.4), 2.4)) return fail('too-far');
+      if (!near(pos, frontOf(HIDES[i], 0.4), 3.2)) return fail('too-far');
       if (held === 'antler') return fail('too-wide');
       if (Object.values(p.hid).includes(i)) return fail('taken');
       p.hid[id] = i; stat(p, id, 'hides');
@@ -374,7 +374,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The telephone -----
     case 'ring': {
-      const from = PHONES.find((k) => here === k && near(pos, phoneAt(k).stand, 2.4)), { to, as } = payload;
+      const from = PHONES.find((k) => here === k && near(pos, phoneAt(k).stand)), { to, as } = payload;
       if (!from) return fail('too-far');
       if (!PHONES.includes(to) || to === from || !(FACTS[as] || (STORIES[as] && as !== 'again'))) return fail('bad');
       if (p.done.all) return fail('no-line');
@@ -438,7 +438,7 @@ function doAct(room, id, action, payload, now) {
     case 'punch': {
       const k = whole(payload.k, 7);
       if (k < 0) return fail('bad');
-      if (!near(pos, clockAt(CLASSES[k]).at, 2.4)) return fail('too-far');
+      if (!near(pos, clockAt(CLASSES[k]).at)) return fail('too-far');
       if (held !== 'card') return fail('no-card');
       if (p.done.walk) return fail('already-done');
       const w = p.walk, want = g.order[w.n];
@@ -475,7 +475,7 @@ function doAct(room, id, action, payload, now) {
       const k = whole(payload.k, 13);
       if (k < 1) return fail('bad');
       if (p.done.row) return fail('already-done');
-      if (!near(pos, [ROW.x, rowZ(k - 1)], 2.4)) return fail('too-far');
+      if (!near(pos, [ROW.x, rowZ(k - 1)])) return fail('too-far');
       p.row = swing(p.row, k); stat(p, id, 'pushes');
       if (!p.row.every((on, i) => on === g.photo[i])) return { ok: true, k };
       make('capgown');

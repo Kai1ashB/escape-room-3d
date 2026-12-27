@@ -58,7 +58,7 @@ export function createPuzzle(rand = Math.random) {
 }
 
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-const near = (pos, at, reach = 3) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
+const near = (pos, at, reach = 3.6) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach;
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 

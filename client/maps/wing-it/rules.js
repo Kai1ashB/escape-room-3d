@@ -58,7 +58,7 @@ export function createPuzzle(rand = Math.random) {
 }
 
 const fail = (reason, extra) => ({ ok: false, reason, ...extra });
-const near = (pos, at, reach = 3) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach && Math.abs(pos[1] - 1.6 - at[1]) < 2.6;
+const near = (pos, at, reach = 3.6) => Boolean(pos) && Math.hypot(pos[0] - at[0], pos[2] - at[2]) <= reach && Math.abs(pos[1] - 1.6 - at[1]) < 2.6;
 const slip = (p, what) => { p.slips[what] = (p.slips[what] ?? 0) + 1; };
 const whole = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : -1);
 
@@ -174,7 +174,7 @@ function doAct(room, id, action, payload, now) {
       const c = whole(payload.carrier, CARRIERS), s = payload.song === null ? null : whole(payload.song, SONGS.length);
       if (c < 0 || s === -1) return fail('bad');
       if (p.done.songs) return fail('already-done');
-      if (!near(pos, carrierAt(c), 3.6)) return fail('too-far');
+      if (!near(pos, carrierAt(c), 4.4)) return fail('too-far');
       if (s !== null) p.tags = p.tags.map((v) => (v === s ? null : v)); // there's one of each name
       p.tags[c] = s;
       return { ok: true };
@@ -302,7 +302,7 @@ function doAct(room, id, action, payload, now) {
       if (p.done.leaving) return fail('already-done');
       if (busy()) return fail('hands-full');
       if (p.gone.includes(i) || held(p, 'party', i)) return fail('someone-else');
-      if (!near(pos, partyAt(i))) return fail('too-far');
+      if (!near(pos, partyAt(i), 4)) return fail('too-far');
       p.hands[id] = { party: i };
       return { ok: true };
     }
