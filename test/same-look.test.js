@@ -75,15 +75,26 @@ test('light added straight to the screen never goes past white', () => {
 });
 
 // The see-through sums again, as they are in the shader (its numbers are read from there)
-test('glass over a dark night and over a lit wall comes out as it would through the glow pass', () => {
-  const [, dark] = tone.match(/dark = SEEN\( vec3\( ([\d.]+) \) \)/).map(Number), [, light] = tone.match(/light = SEEN\( vec3\( ([\d.]+) \) \)/).map(Number), [, side] = tone.match(/onDark - kept \* dark, ([\d.]+) \)/).map(Number);
+test('see-through things over the night and over a lit wall come out as they would through the glow pass', () => {
+  const [, bright, dim] = tone.match(/float light = mix\( ([\d.]+), ([\d.]+), saturate\( 4\.0/).map(Number), shares = [...tone.matchAll(/back\d = SEEN\( vec3\( light \* ([\d.]+) \) \)/g)].map((m) => +m[1]); assert.equal(shares.length, 3);
   const seen = (r, g, b) => { const c = curved(new THREE.Color(r, g, b), THREE.ACESFilmicToneMapping, 1.05).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
-  const mixed = (c, a, back) => { const over = (v) => seen(...c.map((x) => x * a + v * (1 - a))), D = seen(dark, dark, dark), L = seen(light, light, light), onD = over(dark), onL = over(light);
-    const slope = onL.map((v, i) => Math.min(1, Math.max(0, (v - onD[i]) / (L[i] - D[i])))), kept = (Math.min(...slope) + Math.max(...slope)) / 2, added = onL.map((v, i) => Math.max(0, (v - kept * L[i]) * (1 - side) + (onD[i] - kept * D[i]) * side)), cover = Math.min(1, Math.max(1 - kept, ...added));
-    return seen(...back).map((v, i) => added[i] + v * (1 - cover)); };
-  const real = (c, a, back) => seen(...c.map((x, i) => x * a + back[i] * (1 - a)));
-  const off = (c, a, back) => Math.max(...mixed(c, a, back).map((v, i) => Math.abs(v - real(c, a, back)[i]))) * 255;
-  for (const [name, c, a] of [['clear', [0.75, 0.88, 0.92], 0.12], ['blue', [0.05, 0.11, 0.2], 0.35], ['smoky', [0.02, 0.02, 0.03], 0.5], ['green', [0.1, 0.4, 0.25], 0.3], ['frosted', [0.8, 0.85, 0.9], 0.7]]) {
-    for (const [back, most] of [[[0.004, 0.006, 0.012], 14], [[0.03, 0.03, 0.03], 10], [[0.5, 0.5, 0.5], 26]]) assert.ok(off(c, a, back) < most, `${name} glass over ${back}: ${off(c, a, back).toFixed(1)} of 255 off`);
+  const mean = (l) => [0, 1, 2].map((i) => l.reduce((n, v) => n + v[i], 0) / l.length), dot = (p, q) => p.reduce((n, v, i) => n + v * q[i], 0), less = (p, q) => p.map((v, i) => v - q[i]);
+  const mixed = (c, a, light, back) => {
+    const backs = shares.map((k) => seen(light * k, light * k, light * k)), sum = (l, m) => l.reduce((n, v, i) => n + dot(v, m[i]), 0), seens = shares.map((k) => seen(...c.map((x) => x * a + light * k * (1 - a)))), B = mean(backs), S = mean(seens);
+    const b = backs.map((v) => less(v, B)); let kept = sum(b, seens.map((v) => less(v, S))) / sum(b, b); if (dot(less(S, B.map((v) => v * kept)), [1, 1, 1]) < 0) kept = sum(backs, seens) / sum(backs, backs);
+    kept = Math.min(1, Math.max(0, kept)); const added = S.map((v, i) => Math.max(0, v - kept * B[i])), cover = Math.min(1, Math.max(1 - kept, ...added));
+    return seen(...back).map((v, i) => added[i] + v * (1 - cover));
+  };
+  const off = (c, a, light, back) => Math.max(...less(mixed(c, a, light, back), seen(...c.map((x, i) => x * a + back[i] * (1 - a)))).map(Math.abs)) * 255;
+  const night = [0.004, 0.006, 0.012], out = [];
+  // glass in the light of a dark, a normal and a sunny room: over the night outside, and over a dark, a middling and a pale wall in the same light
+  for (const light of [0.15, 0.6, 1.2]) for (const [name, c, a] of [['clear', [0.75, 0.88, 0.92], 0.12], ['blue', [0.05, 0.11, 0.2], 0.35], ['smoky', [0.02, 0.02, 0.03], 0.5], ['green', [0.1, 0.4, 0.25], 0.3], ['amber', [0.9, 0.65, 0.35], 0.28], ['frosted', [0.8, 0.85, 0.9], 0.7]]) {
+    for (const [where, back, most] of [['night', night, 22], ['dark wall', [0.05, 0.05, 0.05].map((v) => v * light), 17], ['wall', [0.25, 0.25, 0.25].map((v) => v * light), 17], ['pale wall', [0.7, 0.7, 0.7].map((v) => v * light), 17]]) { if (where === 'night' && light > 1) continue; // (sun in the room is never night outside)
+      const n = off(c.map((v) => v * light), a, light, back); out.push([n, where, name, light]); assert.ok(n < most, `${name} glass in light ${light} over a ${where}: ${n.toFixed(1)} of 255 off`); }
   }
+  // things that glow by themselves, in the dark
+  for (const [name, c, a] of [['a cyan sign', [0.05, 0.9, 1.1], 0.6], ['a pink one', [1.1, 0.3, 0.8], 0.6], ['a lantern', [1.4, 1, 0.5], 0.55], ['mist', [0.3, 0.35, 0.5], 0.15]]) for (const [where, back, most] of [['night', night, 16], ['dim wall', [0.05, 0.05, 0.05], 16]]) { const n = off(c, a, dim, back); out.push([n, where, name]); assert.ok(n < most, `${name} over a ${where}: ${n.toFixed(1)} of 255 off`); }
+  // painted shadows and ink, on floors and walls in the light
+  for (const a of [0.2, 0.45]) for (const v of [0.12, 0.35, 0.8]) { const n = off([0, 0, 0], a, bright, [v, v, v]); out.push([n, `shadow ${a}`, `floor ${v}`]); assert.ok(n < 23, `a shadow of ${a} on a floor of ${v}: ${n.toFixed(1)} of 255 off`); }
+  if (process.env.SHOW) console.log(out.sort((x, y) => y[0] - x[0]).slice(0, 20).map((r) => `${r[0].toFixed(1)} ${r.slice(1).join(' ')}`).join('\n'));
 });

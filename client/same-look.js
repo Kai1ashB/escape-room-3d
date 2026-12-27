@@ -10,22 +10,38 @@ import * as THREE from 'three';
 const chunks = THREE.ShaderChunk;
 const MIX = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
 // How a see-through thing should look is known for any background: what's behind it and what it adds are summed as light, and
-// the curve comes after. The closest that mixing screen colors can do is a straight line, so it goes past two backgrounds: right
-// by a dark one (a small slip in color shows there: night sky behind blue glass went gray) and near a light one. What only adds
-// light (ADDS) does less to a light background: see addLight() below as well.
-const DARK = 0.03, LIGHT = 0.5;
+// the curve comes after. The closest that mixing screen colors can do is a straight line, so it's the best line past three grays
+// (BEHIND), from nearly black to nearly white in the light there. For a thing that's lit, what's behind stands in much the same
+// light. Nothing says so for one with a color of its own: something that glows is mostly seen in the dark (DIM), a painted
+// shadow or ink only shows where it's bright (BRIGHT). What only darkens can't take anything off a color, so its line starts at
+// black. What only adds light (ADDS) does less to a light background: see addLight() below as well.
+const DARK = 0.03, DIM = 0.25, BRIGHT = 0.7, BEHIND = [0.05, 0.25, 0.8];
+const at = (i) => `vec3( light * ${BEHIND[i]} )`;
 const SEEN_THROUGH = `
 	#define SEEN( c ) linearToOutputTexel( vec4( toneMapping( c ), 1.0 ) ).rgb
 	{
 		float rest = 1.0 - saturate( gl_FragColor.a );
-		vec3 lit = gl_FragColor.rgb * gl_FragColor.a, dark = SEEN( vec3( ${DARK} ) );
+		vec3 lit = gl_FragColor.rgb * gl_FragColor.a;
 		#ifdef ADDS
+			vec3 dark = SEEN( vec3( ${DARK} ) );
 			gl_FragColor = vec4( saturate( ( SEEN( lit + ${DARK} ) - dark ) / ( 1.0 - dark ) ), 1.0 );
 		#else
-			vec3 light = SEEN( vec3( ${LIGHT} ) ), onDark = SEEN( lit + rest * ${DARK} ), onLight = SEEN( lit + rest * ${LIGHT} );
-			vec3 slope = saturate( ( onLight - onDark ) / ( light - dark ) );
-			float kept = 0.5 * ( min( slope.r, min( slope.g, slope.b ) ) + max( slope.r, max( slope.g, slope.b ) ) );
-			vec3 added = max( vec3( 0.0 ), mix( onLight - kept * light, onDark - kept * dark, 0.85 ) );
+			float light = mix( ${BRIGHT}, ${DIM}, saturate( 4.0 * max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ) ) );
+			#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG ) || defined( TOON )
+				vec3 came = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+				float got = came.r + came.g + came.b, own = totalEmissiveRadiance.r + totalEmissiveRadiance.g + totalEmissiveRadiance.b;
+				light = mix( light, clamp( got / max( 0.02, diffuseColor.r + diffuseColor.g + diffuseColor.b ), 0.09, 1.6 ), got / max( 0.0001, got + own ) );
+			#endif
+			vec3 back0 = SEEN( ${at(0)} ), back1 = SEEN( ${at(1)} ), back2 = SEEN( ${at(2)} );
+			vec3 seen0 = SEEN( lit + rest * ${at(0)} ), seen1 = SEEN( lit + rest * ${at(1)} ), seen2 = SEEN( lit + rest * ${at(2)} );
+			vec3 back = ( back0 + back1 + back2 ) / 3.0, seen = ( seen0 + seen1 + seen2 ) / 3.0, b0 = back0 - back, b1 = back1 - back, b2 = back2 - back;
+			float kept = saturate( ( dot( b0, seen0 - seen ) + dot( b1, seen1 - seen ) + dot( b2, seen2 - seen ) ) / max( 0.00001, dot( b0, b0 ) + dot( b1, b1 ) + dot( b2, b2 ) ) );
+			vec3 added = seen - kept * back;
+			if ( added.r + added.g + added.b < 0.0 ) {
+				kept = saturate( ( dot( back0, seen0 ) + dot( back1, seen1 ) + dot( back2, seen2 ) ) / max( 0.00001, dot( back0, back0 ) + dot( back1, back1 ) + dot( back2, back2 ) ) );
+				added = seen - kept * back;
+			}
+			added = max( vec3( 0.0 ), added );
 			float cover = saturate( max( 1.0 - kept, max( added.r, max( added.g, added.b ) ) ) );
 			gl_FragColor = vec4( added / max( cover, 0.001 ), cover );
 		#endif
