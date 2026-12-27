@@ -8,7 +8,7 @@ export const INTRO = storyboard({
   shots: [
     { seconds: 6.3, from: { at: [-9.4, 4.4, 6.6], look: [5, 2.0, -4], fov: 68 }, to: { at: [-6.4, 3.4, 6.0], look: [6, 2.2, -4.6], fov: 64 },
       say: 'January 1962, the town final. Four seconds left, time-out... and every light went out.' },
-    { seconds: 4.8, from: { at: [-13.0, 2.0, 0.6], look: [-17.0, 1.5, -2.2], fov: 60 }, to: { at: [-13.8, 1.9, 0.0], look: [-17.0, 1.5, -2.2], fov: 54 },
+    { seconds: 4.8, from: { at: [-13.9, 2.1, 1.3], look: [-17.0, 1.55, -1.9], fov: 62 }, to: { at: [-14.2, 1.95, 0.6], look: [-17.0, 1.5, -2.0], fov: 57 },
       say: 'Somebody had plugged in one coffee percolator too many.' },
     { seconds: 4.8, from: { at: [-1.2, 1.9, -4.6], look: [-3.4, 1.4, -8.3], fov: 58 }, to: { at: [-1.9, 1.8, -5.6], look: [-3.4, 1.4, -8.3], fov: 50 },
       say: 'Mr. Blevins never started the clock again. That was thirty-one years ago.' },

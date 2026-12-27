@@ -147,7 +147,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- Balls -----
     case 'rack': {
-      if (!near(pos, RACK, 0, 3.1)) return fail('too-far');
+      if (!near(pos, RACK, 0, 4.1)) return fail('too-far');
       if (p.done.all) return fail('not-now');
       if (held?.k === 'ball') { toRack(p.balls[held.i]); delete p.hold[id]; return { ok: true, back: true }; }
       if (held) return fail('hands-full');
@@ -213,7 +213,7 @@ function doAct(room, id, action, payload, now) {
       const k = whole(payload.k, 3);
       if (k < 0) return fail('bad');
       if (p.done.all) return fail('already-done');
-      if (!near(pos, LEVER_AT)) return fail('too-far');
+      if (!near(pos, LEVER_AT, 0, 3.5)) return fail('too-far');
       for (const q of room.players.values()) for (const i of [k, k + 3]) { const [x, y, z] = q.position ?? [0, 1.6, 0]; if (x > SECTION_X(i) - 0.35 && x < SECTION_X(i) + 3.35 && z > 8.4 && z < 13.05 && y - 1.6 < DECK.y - 0.2) return fail('in-the-way', { who: q.id }); }
       p.levers ^= 1 << k;
       for (const b of p.balls) if (b.at && b.at[2] > 8.3 && b.at[2] < 13.05 && b.at[0] > SECTION_X(0) - 0.4) toRack(b);
@@ -221,7 +221,7 @@ function doAct(room, id, action, payload, now) {
     }
     case 'stairs':
       if (p.done.stairs) return fail('already-done');
-      if (!pos || pos[2] < ROOM_Z[0] || !near(pos, [11.8, 16.2], 0, 2.4)) return fail('wrong-side');
+      if (!pos || pos[2] < ROOM_Z[0] || !near(pos, [11.8, 16.2], 0, 3.2)) return fail('wrong-side');
       return finish('stairs');
 
     // ----- Mr. Blevins, and the coach's door -----
