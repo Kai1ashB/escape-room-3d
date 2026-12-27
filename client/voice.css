@@ -47,6 +47,8 @@
 .vc-settings .note:empty { display: none; }
 #vc-volumes-box summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 #vc-volumes { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; max-height: 160px; overflow-y: auto; }
+.vc-vol > span { display: flex; gap: 6px; }
+.vc-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @keyframes vc-pulse { from { opacity: 0.3; } to { opacity: 1; } }
 

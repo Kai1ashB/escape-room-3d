@@ -678,7 +678,7 @@ function renderVolumes(force = false) {
   box.innerHTML = list.length
     ? list.map((p) => {
       const v = volumeFor(settings, p.name);
-      return `<label class="field vc-vol"><span>${escapeHtml(p.name)} <b>${Math.round(v * 100)}%</b></span>`
+      return `<label class="field vc-vol"><span><span class="vc-who">${escapeHtml(p.name)}</span> <b>${Math.round(v * 100)}%</b></span>`
         + `<input type="range" min="0" max="${MAX_VOLUME}" step="0.05" value="${v}" data-name="${escapeHtml(p.name)}" /></label>`;
     }).join('')
     : '<p class="note">Nobody else is here yet.</p>';
