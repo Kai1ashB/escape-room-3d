@@ -219,7 +219,7 @@ function setMode(next) {
   controls.enabled = next === 'play';
   document.body.classList.toggle('playing', next === 'play');
   document.body.classList.toggle('panel-open', next === 'panel' || next === 'keypad');
-  document.body.classList.toggle('end-open', next === 'end');
+  document.body.classList.toggle('card-open', ['end', 'pause', 'new-map'].includes(next));
   $('pause').hidden = next !== 'pause';
   $('keypad').hidden = next !== 'keypad';
   $('panel').hidden = next !== 'panel';
@@ -887,7 +887,7 @@ function applyState(state) {
       const tags = [p.id === session.selfId && 'you', p.id === hostId && 'host'].filter(Boolean);
       const extra = map?.playerTag?.(p) ?? '';
       // data-player-id lets voice chat highlight whoever is speaking
-      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> ${escapeHtml(p.name)}${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}<span class="where">${escapeHtml(extra)}</span></div>`;
+      return `<div data-player-id="${escapeHtml(p.id)}"><span style="color:${playerColor(p)}">●</span> <span class="who">${escapeHtml(p.name)}</span>${tags.length ? ` <small>(${tags.join(', ')})</small>` : ''}<span class="where">${escapeHtml(extra)}</span></div>`;
     })
     .join('');
 

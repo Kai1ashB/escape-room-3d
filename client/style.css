@@ -94,6 +94,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #players:empty { display: none; }
 #players span:first-child { text-shadow: 0 0 1.5px rgba(0, 0, 0, 0.75); } /* a white dot shows on a white card too */
 #players small { color: var(--muted); font-weight: 500; }
+#players .who { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 #crosshair { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255, 126, 182, 0.8), 0 0 12px var(--pink); transition: all 0.12s; }
 #crosshair.target { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: transparent; border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255, 224, 138, 0.8); }
 #prompt { position: absolute; top: calc(50% + 26px); left: 50%; transform: translateX(-50%); max-width: min(92vw, 760px); width: max-content; padding: 4px 14px; border-radius: 999px; font-weight: 700; text-align: center; }
@@ -102,8 +103,8 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--pink); }
 #toast:empty { display: none; }
 /* with a panel or keypad open, the message shows under it instead of over its contents */
 body.panel-open #toast { top: auto; bottom: 5%; }
-/* and beside the end card */
-body.end-open #toast { top: 50%; left: 16px; transform: translateY(-50%); max-width: max(180px, calc(50vw - 290px)); }
+/* and beside the end card and the menu */
+body.card-open #toast { top: 50%; left: auto; right: 16px; transform: translateY(-50%); max-width: max(180px, calc(50vw - 290px)) !important; } /* (whatever the look says) */
 #fps { position: absolute; bottom: var(--fps-bottom, 14px); left: 16px; padding: 5px 12px; border-radius: 999px; font: 700 12px 'Quicksand', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(20, 10, 40, 0.35); border: 1px solid var(--line); }
 .seg button { flex: 1; padding: 6px 0; border: 0; border-radius: 999px; background: transparent; color: var(--fog); font-size: 13px; }
@@ -204,7 +205,7 @@ body.end-open #toast { top: 50%; left: 16px; transform: translateY(-50%); max-wi
 #panel-body .fader b { font-size: 22px; }
 
 /* ---------- End card ---------- */
-.end-panel { text-align: center; }
+.end-panel { width: 500px; text-align: center; }
 .end-panel h2 { font-size: 44px; }
 #end-body { display: flex; flex-direction: column; gap: 6px; color: var(--fog); }
 #end-body .stat { font: 400 28px var(--title); color: var(--gold); }

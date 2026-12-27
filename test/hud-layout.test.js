@@ -30,3 +30,10 @@ test('messages come in under a status that has dropped down', () => {
   const r = hudLayout({ ...wide, height: 450, status: box(100, 14, 500, 34) });
   assert.equal(r.toastTop, r.statusTop + 34 + 8);
 });
+test('messages get narrower when the names of a big team reach down to them', () => {
+  const team = box(16, 54, 270, 250);
+  assert.equal(hudLayout({ ...wide, width: 1280 }).toastWide, null);
+  assert.equal(hudLayout({ ...wide, width: 1280, players: team }).toastWide, 1280 - 2 * 294);
+  assert.equal(hudLayout({ ...wide, width: 1920, players: team }).toastWide, null);
+  assert.equal(hudLayout({ ...wide, width: 800, players: team }).toastWide, 340);
+});
