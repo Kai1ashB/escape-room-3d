@@ -14,15 +14,17 @@ export function block(c, text, x, y, w, h, { size = 40, font = HEAD, color = NAV
 }
 
 const SMALL = ['PANEL A-04', 'AIR RETURN', 'SNACKS (SHARED)', 'NOTHING HERE', 'SPARE PANEL', 'THIS WAY UP*', 'PANEL C-12', 'HUM QUIETLY', 'STRING, SHORT', 'STRING, LONG', 'LEFT GLOVES', 'DO NOT TICKLE'];
-export function drawQuilt(c, w, h, { n = 0 } = {}) { // 4 by 2 cushions, 1 m each
+export function drawQuilt(c, w, h) { // 4 by 2 cushions, 1 m each
   c.fillStyle = '#cfd6d9'; c.fillRect(0, 0, w, h); const s = w / 4;
   for (let x = 0; x < 4; x++) for (let y = 0; y < 2; y++) {
     const g = c.createRadialGradient((x + 0.5) * s, (y + 0.45) * s, s * 0.08, (x + 0.5) * s, (y + 0.5) * s, s * 0.72); g.addColorStop(0, '#f1f4f4'); g.addColorStop(0.7, '#e4e9ea'); g.addColorStop(1, '#bcc5c9');
     c.fillStyle = g; c.beginPath(); c.roundRect(x * s + 4, y * s + 4, s - 8, s - 8, s * 0.1); c.fill(); c.strokeStyle = '#a5afb4'; c.lineWidth = 2.5; c.stroke();
     c.setLineDash([8, 7]); c.strokeStyle = '#c9d1d4'; c.lineWidth = 2; c.beginPath(); c.roundRect(x * s + 17, y * s + 17, s - 34, s - 34, s * 0.07); c.stroke(); c.setLineDash([]);
-    if ((x * 3 + y * 5 + n) % 4 === 0) { c.fillStyle = (x + y) % 2 ? ORANGE : NAVY; c.fillRect(x * s + 32, y * s + s - 58, 7, 22); fit(c, SMALL[(x + y * 3 + n) % 12], x * s + 47, y * s + s - 46, s - 90, 15, { font: MONO, align: 'left', color: '#3b4a57' }); }
   }
 }
+// The stowage labels sewn on some of the cushions, one to a row: the world puts them only where a whole one fits
+export const TAGS = SMALL.length, TAG = [0.7, 0.0875]; // how many, and how big one is (m)
+export function drawTags(c, w, h) { c.clearRect(0, 0, w, h); const s = h / TAGS; SMALL.forEach((t, i) => { c.fillStyle = i % 2 ? ORANGE : NAVY; c.fillRect(s * 0.06, (i + 0.08) * s, s * 0.3, s * 0.84); fit(c, t, s * 0.68, (i + 0.52) * s, w - s * 0.8, Math.round(s * 0.67), { font: MONO, align: 'left', color: '#3b4a57' }); }); }
 export function drawDeck(c, w, h) { c.fillStyle = '#bcc5c9'; c.fillRect(0, 0, w, h); const s = w / 2; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { c.fillStyle = (x + y) % 2 ? '#d6dcde' : '#ccd3d6'; c.beginPath(); c.roundRect(x * s + 3, y * s + 3, s - 6, s - 6, 10); c.fill(); for (const [a, b] of [[0.14, 0.14], [0.86, 0.14], [0.14, 0.86], [0.86, 0.86]]) { c.fillStyle = '#97a2a7'; c.beginPath(); c.arc((x + a) * s, (y + b) * s, 4, 0, 7); c.fill(); } } }
 export function drawHull(c, w, h) { c.fillStyle = '#d5dbdd'; c.fillRect(0, 0, w, h); const r = rnd(5), s = w / 4; c.strokeStyle = '#a7b1b6'; c.lineWidth = 3; for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) { c.fillStyle = `rgba(28,42,58,${r() * 0.07})`; c.fillRect(x * s, y * s, s, s); c.strokeRect(x * s, y * s, s, s); if (r() < 0.12) { c.fillStyle = ORANGE; c.fillRect(x * s + 14, y * s + 14, s * 0.3, 7); } } }
 

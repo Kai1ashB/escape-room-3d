@@ -48,7 +48,7 @@ export function buildWorld() {
   };
   const picMat = (zone, t, lit = 0.16) => reg(zone, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: lit }));
   const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
-  const QUILTS = [0, 1, 2, 3].map((n) => repeatTex(1024, 512, (c, w, h) => X.drawQuilt(c, w, h, { n }))), DECK = repeatTex(512, 512, X.drawDeck), HULLT = repeatTex(512, 512, X.drawHull);
+  const QUILT = repeatTex(1024, 512, X.drawQuilt), TAGS = tex(512, 768, X.drawTags), DECK = repeatTex(512, 512, X.drawDeck), HULLT = repeatTex(512, 512, X.drawHull);
   const HULL = M('out', '#ffffff', { map: HULLT, roughness: 0.7 }), GLASS = new THREE.MeshStandardMaterial({ color: '#bfe2ff', transparent: true, opacity: 0.07, roughness: 0.1, depthWrite: false });
   const mats = (z) => ({ white: M(z, '#dfe5e7'), orange: M(z, X.ORANGE, { roughness: 0.55 }), gray: M(z, '#8f999f', { roughness: 0.5 }), dark: M(z, X.NAVY, { roughness: 0.6 }), blue: M(z, X.BLUE), sage: M(z, X.SAGE), soil: M(z, '#5b4435'), red: M(z, '#d9412b'), lamp: M(z, '#f4fbff', { emissive: '#f4fbff', emissiveIntensity: 0.75 }), brass: M(z, X.BRASS, { roughness: 0.45, metalness: 0.3 }) });
 
@@ -66,9 +66,9 @@ export function buildWorld() {
     if (!baked.has(mat)) baked.set(mat, []);
     baked.get(mat).push(g);
   };
-  const boxGeo = (w, h, d, t = 0) => { // t: meters per texture repeat (0: the whole picture on each face)
+  const boxGeo = (w, h, d, t = 0) => { // t: meters per texture repeat, or [across, up] (0: the whole picture on each face)
     const g = new THREE.BoxGeometry(w, h, d);
-    if (t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [a, b] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * a / t, uv.getY(i) * b / t); } }
+    if (t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [a, b] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * a / (t[0] ?? t), uv.getY(i) * b / (t[1] ?? t)); } }
     return g;
   };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -84,8 +84,9 @@ export function buildWorld() {
   const hitB = (id, a, b, name, extra) => { const [p, q] = loc(a, b), o = mesh(new THREE.BoxGeometry(q[0] - p[0], q[1] - p[1], q[2] - p[2]), UNSEEN, mid(p, q), G[id]); return tag(o, name, extra); };
   const cyl = (id, r, h, mat, [u, v, w], rot, seg = 24, r2 = r) => bake(new THREE.CylinderGeometry(r2, r, h, seg), mat, [u, v, -w], rot, null, id ? G[id] : null);
   const orb = (id, r, mat, [u, v, w], scale, seg = 18) => bake(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7)), mat, [u, v, -w], undefined, scale, id ? G[id] : null);
-  // flat sheets of quilt, plate and so on: center, size, which way it faces (yaw, or 'up' / 'down')
-  const sheet = (mat, pos, w, h, face, per, frame = null) => { const g = new THREE.PlaneGeometry(w, h); if (per) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / per[0], uv.getY(i) * h / per[1]); } bake(g, mat, pos, face === 'up' ? [-H, 0, 0] : face === 'down' ? [H, 0, 0] : [0, face, 0], null, frame); };
+  // flat sheets of quilt, plate and so on: center, size, which way it faces (yaw, or 'up' / 'down'). from: where on the
+  // wall its lower left corner is, so a pattern runs on from piece to piece
+  const sheet = (mat, pos, w, h, face, per, frame = null, from = [0, 0]) => { const g = new THREE.PlaneGeometry(w, h); if (per) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (from[0] + uv.getX(i) * w) / per[0], (from[1] + uv.getY(i) * h) / per[1]); } bake(g, mat, pos, face === 'up' ? [-H, 0, 0] : face === 'down' ? [H, 0, 0] : [0, face, 0], null, frame); };
   const pic = (zone, w, h, draw, pos, rot, px, parent, lit) => { const t = tex(px, Math.max(2, Math.round((px * h) / w)), draw), o = mesh(new THREE.PlaneGeometry(w, h), picMat(zone, t, lit), pos, parent, rot); o.userData.tex = t; return o; };
   // on a module's wall, seen from inside. a: u on the end and door walls, w on the side walls
   const WY = { end: 0, door: Math.PI, left: H, right: -H, hub: 0 };
@@ -100,10 +101,11 @@ export function buildWorld() {
 
   // ---------- The Hub ----------
   const hub = mats('hub'), [Y0, Y1] = HUB_Y;
-  const Q = (zone, n) => M(zone, '#ffffff', { map: QUILTS[n % 4], roughness: 0.9 });
+  const quilts = []; // every sheet of cushions, for the labels sewn on them (see the end)
+  const quilt = (zone, n, pos, w, h, face, frame, from, mat = M(zone, '#ffffff', { map: QUILT, roughness: 0.9 })) => { sheet(mat, pos, w, h, face, [4, 2], frame, from); quilts.push({ zone, n, pos, w, h, face, frame, from }); };
   ['fore', 'starboard', 'aft', 'port'].forEach((side, n) => {
     const frame = G[D.MODULES.find((q) => q.side === side && q.deck === 0).id], wide = side === 'fore' || side === 'aft' ? HUB + WALL : HUB;
-    const put = (u0, u1, y0, y1) => { const [a, b] = loc([u0, y0, -WALL], [u1, y1, 0]); bb(a, b, HULL, 3, frame); solid(a, b, frame); sheet(Q('hub', n), [(Math.max(u0, -HUB) + Math.min(u1, HUB)) / 2, (y0 + y1) / 2, WALL + 0.015], Math.min(u1, HUB) - Math.max(u0, -HUB), y1 - y0, 0, [4, 2], frame); };
+    const put = (u0, u1, y0, y1) => { const [a, b] = loc([u0, y0, -WALL], [u1, y1, 0]); bb(a, b, HULL, 3, frame); solid(a, b, frame); quilt('hub', n * 5, [(Math.max(u0, -HUB) + Math.min(u1, HUB)) / 2, (y0 + y1) / 2, WALL + 0.015], Math.min(u1, HUB) - Math.max(u0, -HUB), y1 - y0, 0, frame, [Math.max(u0, -HUB) + HUB, y0]); };
     put(-wide, -DOOR.half, Y0, Y1); put(DOOR.half, wide, Y0, Y1);
     let from = Y0; for (const d of D.DECKS) { put(-DOOR.half, DOOR.half, from, d); from = d + DOOR.h; } put(-DOOR.half, DOOR.half, from, Y1);
     for (const y of [5.55, 11.95]) { const [a, b] = loc([-HUB + 0.02, y, -WALL - 0.03], [HUB - 0.02, y + 0.14, -WALL - 0.005]); bb(a, b, hub.orange, 0, frame); }
@@ -111,7 +113,7 @@ export function buildWorld() {
   // the floor window and the dome: a wide frame, eight ribs, and the sky
   for (const [y, sgn] of [[Y0, -1], [Y1, 1]]) {
     const a = sgn > 0 ? y : y - WALL, b = a + WALL, R = 4.6, face = sgn > 0 ? 'down' : 'up', yy = sgn > 0 ? y - 0.015 : y + 0.015;
-    for (const [x0, x1, z0, z1] of [[-HUB - WALL, HUB + WALL, -HUB - WALL, -R], [-HUB - WALL, HUB + WALL, R, HUB + WALL], [-HUB - WALL, -R, -R, R], [R, HUB + WALL, -R, R]]) { block([x0, a, z0], [x1, b, z1], HULL, 3); sheet(Q('hub', 1), [(x0 + x1) / 2, yy, (z0 + z1) / 2], x1 - x0, z1 - z0, face, [4, 2]); }
+    for (const [x0, x1, z0, z1] of [[-HUB - WALL, HUB + WALL, -HUB - WALL, -R], [-HUB - WALL, HUB + WALL, R, HUB + WALL], [-HUB - WALL, -R, -R, R], [R, HUB + WALL, -R, R]]) { block([x0, a, z0], [x1, b, z1], HULL, 3); quilt('hub', 1 + sgn, [(x0 + x1) / 2, yy, (z0 + z1) / 2], x1 - x0, z1 - z0, face, null, [x0, sgn > 0 ? z0 : -z1]); }
     solid([-R, a, -R], [R, b, R]); bb([-R, (a + b) / 2 - 0.02, -R], [R, (a + b) / 2 + 0.02, R], GLASS);
     for (const k of [-1, 0, 1]) { bb([k * 2.3 - 0.07, a + 0.06, -R], [k * 2.3 + 0.07, b - 0.06, R], hub.white); bb([-R, a + 0.075, k * 2.3 - 0.07], [R, b - 0.075, k * 2.3 + 0.07], hub.white); }
     for (const s of [-1, 1]) { bb([s * R - 0.05, a - 0.03, -R - 0.05], [s * R + 0.05, b + 0.03, R + 0.05], hub.orange); bb([-R + 0.05, a - 0.03, s * R - 0.05], [R - 0.05, b + 0.03, s * R + 0.05], hub.orange); }
@@ -132,7 +134,7 @@ export function buildWorld() {
   });
 
   // ---------- The twelve modules ----------
-  const quiltRun = (id, wall, a0, a1, v0, v1, n) => { const p = onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.015); sheet(Q(id, n), p, a1 - a0, v1 - v0, WY[wall], [4, 2], G[id]); if (wall === 'end' || wall === 'door') sheet(M(id, '#cfd6d9'), onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.006), a1 - a0 + 0.03, v1 - v0 + 0.03, WY[wall], null, G[id]); };
+  const quiltRun = (id, wall, a0, a1, v0, v1, n) => { quilt(id, n, onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.015), a1 - a0, v1 - v0, WY[wall], G[id], [{ end: a0 + HALF, door: HALF - a1, left: a0, right: LONG - a1 }[wall], v0]); if (wall === 'end' || wall === 'door') sheet(M(id, '#cfd6d9'), onWall(wall, (a0 + a1) / 2, (v0 + v1) / 2, 0.006), a1 - a0 + 0.03, v1 - v0 + 0.03, WY[wall], null, G[id]); };
   const pane = (id, u0, u1, v0, v1, bars = 3) => { // a window in the end wall
     const z = mats(id); S(id, [u0, v0, LONG], [u1, v1, LONG + WALL]); B(id, [u0 + 0.01, v0 + 0.01, LONG + 0.18], [u1 - 0.01, v1 - 0.01, LONG + 0.22], GLASS, { hard: false }); for (let i = 1; i < bars; i++) { const u = u0 + ((u1 - u0) * i) / bars; B(id, [u - 0.05, v0, LONG + 0.1], [u + 0.05, v1, LONG + 0.3], z.white, { hard: false }); }
     for (const [a, b] of [[[u0 - 0.12, v0 - 0.12, LONG - 0.06], [u1 + 0.12, v0, LONG + 0.02]], [[u0 - 0.12, v1, LONG - 0.06], [u1 + 0.12, v1 + 0.12, LONG + 0.02]], [[u0 - 0.12, v0, LONG - 0.06], [u0, v1, LONG + 0.02]], [[u1, v0, LONG - 0.06], [u1 + 0.12, v1, LONG + 0.02]]]) B(id, a, b, z.orange, { hard: false });
@@ -142,14 +144,14 @@ export function buildWorld() {
     // floor, ceiling and side walls
     B(id, [-HW, -WALL, 0], [HW, 0, E + WALL], HULL, { t: 3 }); B(id, [-HW, HIGH, 0], [HW, HIGH + WALL, E + WALL], HULL, { t: 3 });
     for (const s of [-1, 1]) B(id, [s * HALF, 0, 0], [s * HW, HIGH, E + WALL], HULL, { t: 3 });
-    sheet(M(id, '#ffffff', { map: DECK, roughness: 0.8 }), [0, 0.012, -E / 2], 12, E, 'up', [2, 2], G[id]); sheet(M(id, '#ffffff', { map: QUILTS[(n + 1) % 4], emissive: '#ffffff', emissiveMap: QUILTS[(n + 1) % 4], emissiveIntensity: 0.22, userData: { wall: true } }), [0, HIGH - 0.012, -E / 2], 12, E, 'down', [4, 2], G[id]);
+    sheet(M(id, '#ffffff', { map: DECK, roughness: 0.8 }), [0, 0.012, -E / 2], 12, E, 'up', [2, 2], G[id]); quilt(id, n + 1, [0, HIGH - 0.012, -E / 2], 12, E, 'down', G[id], [0, 0], M(id, '#ffffff', { map: QUILT, emissive: '#ffffff', emissiveMap: QUILT, emissiveIntensity: 0.22, userData: { wall: true } }));
     quiltRun(id, 'left', 0, E, 0, HIGH, n); quiltRun(id, 'right', 0, E, 0, HIGH, n + 2);
     quiltRun(id, 'door', -HALF, -DOOR.half, 0, HIGH, n + 1); quiltRun(id, 'door', DOOR.half, HALF, 0, HIGH, n + 3); quiltRun(id, 'door', -DOOR.half, DOOR.half, DOOR.h, HIGH, n);
     { // corners cut off at 45 degrees, with the lights' wiring behind them; bands, a runner, and rails to swim along
       const c = 0.8, tint = M(id, TINT[id], { roughness: 0.75 }), soft = M(id, new THREE.Color(TINT[id]).lerp(new THREE.Color('#dfe5e7'), 0.55).getStyle(), { map: DECK, roughness: 0.8 });
       for (const s of [-1, 1]) {
         const g = new THREE.PlaneGeometry(E, c * Math.SQRT2), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * E / 4, uv.getY(i) * 0.5); g.rotateX(H / 2); g.rotateY(-s * H);
-        bake(g, Q(id, n + 2), [s * (HALF - c / 2 - 0.02), HIGH - c / 2 - 0.02, -E / 2], undefined, null, G[id]); S(id, [s * (HALF - 0.45), HIGH - 0.45, 0], [s * HALF, HIGH, E], false);
+        bake(g, M(id, '#ffffff', { map: QUILT, roughness: 0.9 }), [s * (HALF - c / 2 - 0.02), HIGH - c / 2 - 0.02, -E / 2], undefined, null, G[id]); S(id, [s * (HALF - 0.45), HIGH - 0.45, 0], [s * HALF, HIGH, E], false);
         const p = onWall(s < 0 ? 'left' : 'right', E / 2, 0.44, 0.025); sheet(tint, p, E - 0.1, 0.56, WY[s < 0 ? 'left' : 'right'], null, G[id]);
         bake(new THREE.CylinderGeometry(0.028, 0.028, E - 1.6, 10), z.orange, [s * (HALF - 0.13), 3.18, -E / 2], [H, 0, 0], null, G[id]); for (let k = 0; k < 5; k++) B(id, [s * (HALF - 0.13), 3.165, 1 + k * 2.5 - 0.03], [s * HALF, 3.195, 1 + k * 2.5 + 0.03], z.gray, { hard: false });
       }
@@ -253,7 +255,7 @@ export function buildWorld() {
   // ---------- 6 · Airlock ----------
   {
     const id = 'airlock', z = mats(id), { from, half } = D.LOCK, F0 = from - 0.2, L = LOCK_DOOR;
-    const wall = (a, b) => { B(id, a, b, M(id, '#e6ebed', { map: QUILTS[2], roughness: 0.9 }), { t: 4 }); };
+    const wall = (a, b) => { B(id, a, b, M(id, '#e6ebed', { map: QUILT, roughness: 0.9 }), { t: [4, 2] }); };
     wall([-half - 0.2, 0, F0], [-L.half, HIGH, from]); wall([L.half, 0, F0], [3.4, HIGH, from]); wall([-L.half, L.h, F0], [L.half, HIGH, from]); for (const s of [-1, 1]) wall([s * half, 0, from], [s * (half + 0.2), HIGH, LONG]);
     const leaf = (name, w0) => { const g = add(new THREE.Group(), G[id]); g.position.set(0, 0, -(w0 + 0.1)); const parts = [-1, 1].map((s) => { const o = mesh(new THREE.BoxGeometry(L.half, L.h, 0.1), z.gray, [s * L.half / 2, L.h / 2, 0], g); for (const f of [-1, 1]) deaf(mesh(new THREE.BoxGeometry(0.16, L.h - 0.3, 0.02), z.orange, [-s * 0.4, 0, f * 0.056], o)); return o; }); const so = S(id, [-L.half, 0, w0 + 0.02], [L.half, L.h, w0 + 0.18]); m.doors[name] = { parts, solid: so, w: L.half, k: 0 }; };
     leaf('in', F0); leaf('out', LONG + 0.1);
@@ -377,11 +379,28 @@ export function buildWorld() {
     m.sunDisc = first(mesh(new THREE.PlaneGeometry(95, 95), new THREE.MeshBasicMaterial({ map: tex(512, 512, X.drawGlow), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), [0, 0, 0], m.turn), -8); flat(m.sunDisc, 'sun', 138); m.sunDir = dir('sun');
   }
 
+  // ---------- The stowage labels on the cushions: whole ones only, and never half behind something on the wall ----------
+  {
+    const things = [], b3 = new THREE.Box3(), unit = new THREE.Vector3(), [tw, th] = X.TAG; root.updateMatrixWorld(true);
+    for (const geos of baked.values()) for (const g of geos) { g.computeBoundingBox(); things.push(g.boundingBox.clone()); }
+    root.traverse((o) => { if (o.isMesh && o.material !== UNSEEN && o.frustumCulled) things.push(new THREE.Box3().setFromObject(o)); });
+    for (const { zone, n, pos, w, h, face, frame, from } of quilts) {
+      const place = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(face === 'up' ? -H : face === 'down' ? H : 0, typeof face === 'number' ? face : 0, 0)).setPosition(...pos); if (frame) place.premultiply(frame.matrixWorld);
+      const near = things.filter((t) => t.intersectsBox(b3.set(unit.set(-w / 2, -h / 2, 0.003), new THREE.Vector3(w / 2, h / 2, 0.3)).applyMatrix4(place)));
+      for (let i = Math.floor(from[0]); i < from[0] + w; i++) for (let j = Math.floor(from[1]); j < from[1] + h; j++) {
+        if ((((i * 3 + (j & 1) * 5 + n) % 4) + 4) % 4) continue; const x = i + 0.11 - from[0], y = j + 0.14 - from[1]; if (x < 0.02 || y < 0.02 || x + tw > w - 0.02 || y + th > h - 0.02) continue;
+        b3.set(unit.set(x - w / 2 - 0.03, y - h / 2 - 0.03, 0.003), new THREE.Vector3(x + tw - w / 2 + 0.03, y + th - h / 2 + 0.03, 0.3)).applyMatrix4(place); if (near.some((t) => t.intersectsBox(b3))) continue;
+        const k = (((i * 5 + j * 4 + n * 3) % X.TAGS) + X.TAGS) % X.TAGS, g = new THREE.PlaneGeometry(tw, th), uv = g.attributes.uv; for (let q = 0; q < 4; q++) uv.setY(q, 1 - (k + 1 - uv.getY(q)) / X.TAGS);
+        bake(g.translate(x + tw / 2 - w / 2, y + th / 2 - h / 2, 0.004).applyMatrix4(place), M(zone, '#ffffff', { map: TAGS, transparent: true, depthWrite: false, roughness: 0.9 }));
+      }
+    }
+  }
+
   // ---------- Bake ----------
   for (const [mat, geos] of baked) {
     const geo = mergeGeometries(geos, false); for (const g of geos) g.dispose();
     if (!geo) continue;
-    const o = new THREE.Mesh(geo, mat); o.raycast = () => {}; o.userData.keep = true; if (mat === GLASS) o.renderOrder = 5; root.add(o);
+    const o = new THREE.Mesh(geo, mat); o.raycast = () => {}; o.userData.keep = true; if (mat === GLASS) o.renderOrder = 5; else if (mat.map === TAGS) o.renderOrder = -1; root.add(o);
   }
   const keep = [interactables, Object.entries(m).filter(([k]) => k !== 'zones').map(([, v]) => v), m.handles.map((h) => h.g), m.clips.map((c) => c.g), m.doors.in.parts, m.doors.out.parts, m.doors.quarters.parts, m.arm.joints];
   root.traverse((o) => { if (o.userData.keep || o.userData.tex) keep.push(o); });

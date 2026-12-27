@@ -127,9 +127,9 @@ export function createMap(ctx) {
     m.hushMuffs.visible = p.muffs;
   }
   function draw(p, snap) {
-    placeItems(p);
-    // Kitbag: up the tree until her MEOW comes back, then down by the trunk
+    // Kitbag: up the tree until her MEOW comes back, then down by the trunk (before the things people carry about: one may be stuck to her)
     if (catDown(p)) { m.npcs.cat.position.set(-13.55, 0, 5.5); m.npcs.cat.rotation.y = 0.4; } else { m.npcs.cat.position.set(-14.75, 3.25, 4.1); m.npcs.cat.rotation.y = 0.9; }
+    placeItems(p);
     // the dial, the gate, the power, the thought bubble
     const d = `${cleanDial(p)}|${p.elevator}`;
     if (d !== shownDial) { shownDial = d; m.dial.userData.tex.userData.redraw({ goo: !cleanDial(p), lit: p.elevator }); }
