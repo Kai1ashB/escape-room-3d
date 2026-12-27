@@ -608,7 +608,7 @@ function onMessage(msg) {
     case 'rejected':
       session.close();
       session = null;
-      return showLobby('', msg.reason === 'room-full' ? `That room is full (${msg.max ?? MAX_PLAYERS} players max).` : msg.reason, true);
+      return showLobby('', msg.reason === 'room-full' ? `That room is full (${msg.max ?? MAX_PLAYERS} players max). If somebody just lost their connection, try again in a few seconds.` : msg.reason, true);
     case 'joined':
       addOther(msg.player);
       emit('player-joined', { player: msg.player });

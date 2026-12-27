@@ -239,8 +239,8 @@ export function createMap(ctx) {
   const lookAt = (ball, from, to, rate, dt) => { dir.set(to[0] - from[0], to[1] - from[1], to[2] - from[2]).normalize(); q4.setFromUnitVectors(down, dir); ball.quaternion.slerp(q4, 1 - Math.exp(-rate * dt)); };
   function eyes(p, st, now, dt, zone) {
     const n = crewSize(), cam = eye(), reading = t - eyeReads, shut = p.done.signs && reading > 3.4; m.lids.k = damp(m.lids.k, shut ? 0 : 1, 2.6, dt); for (const g of m.lids) g.rotation.z = -g.s * m.lids.k * (0.95 - 0.25 * Math.max(0, Math.sin(t * 0.9) ** 40 * 2.4));
-    if (zone === 'roof' || zone === 'ledge') { const r = clamp(reading / 3.2), at = reading < 3.4 ? [-7 + ((r * 4) % 1) * 20, 10.6 - Math.floor(r * 4) * 2.75, -16] : [cam.x, cam.y, cam.z]; lookAt(m.bigBall, [22.9, 17, 0], at, 6, dt); }
-    if (zone !== 'hall' && zone !== 'ledge') return;
+    if (zone === 'roof' || zone === 'ledge') { const r = clamp(reading / 3.2), at = reading < 3.4 ? [-7 + ((r * 4) % 1) * 20, 10.6 - Math.floor(r * 4) * 2.75, -16] : (() => { const w = ctx.nearest?.(4, 0) ?? cam; return [Math.min(w.x, 19), w.y, w.z]; })(); lookAt(m.bigBall, [22.9, 17, 0], at, 6, dt); }
+    if (!SEEN[zone].includes('hall')) return;
     const k = D.eyesFor(n), live = st === 'hall', spots = live ? spotsOf(all, n) : [];
     m.eyes.forEach((e, i) => {
       const awake = live && i < k, at = awake ? spots[i].at : D.EYES[i].console, q = (spotsNow[i] ??= [...at]); q[0] = damp(q[0], at[0], 9, dt); q[1] = damp(q[1], at[1], 9, dt); const [x, z] = D.EYES[i].at, y = D.EYE_Y;
@@ -253,7 +253,7 @@ export function createMap(ctx) {
     show('hallSign', m.hallSign, p.done.hall ? { lines: ['GOING UP'], color: C.lime } : live ? { lines: [p.allAt ? `HOLD STILL: ${left}` : `${held} OF ${k} CONSOLES HELD`], color: p.allAt ? C.acid : C.blue } : { lines: ['GOOD EVENING, NOBODY'], color: C.blue });
   }
   function plates(p, st, now, dt, zone) {
-    if (zone !== 'roof' && zone !== 'ledge') return;
+    if (!SEEN[zone].includes('street')) return;
     const n = D.platesFor(crewSize()), phase = D.phaseOf(now), live = st === 'bridge'; let lit = 0, want = 0;
     m.plates.forEach((o, i) => { const used = i < n, need = live && used && D.plateLit(i, phase), on = live && used && all.some((b) => onPlate(b, i)); if (need) { want++; if (on) lit++; } const look = p.done.bridge && used ? 'done' : !live || !used ? 'off' : `${need ? 1 : 0}${on ? 1 : 0}`; once(`plate${i}`, look, () => paint(o, { label: used && i < 2 ? (i ? 'BEATS 4-7' : 'BEATS 0-3') : '', color: look === 'done' ? C.lime : on ? C.lime : i < 2 ? C.acid : C.blue, on: on || look === 'done', need: need || look === 'done' })); });
     show('bridgeSign', m.bridgeSign, p.done.bridge ? { lines: ['BRIDGE', 'LOCKED ON'], color: C.lime, size: 0.27 } : !p.done.signs ? { lines: ['BRIDGE', 'OFF'], color: C.red, size: 0.32 } : p.bridge ? { lines: ['BRIDGE ON', 'HOLD THE LEVERS'], color: C.acid, size: 0.24 } : { lines: ['PLATES LIT', `${lit} OF ${want}`], color: C.blue, size: 0.3 }); shown.plates = [lit, want];

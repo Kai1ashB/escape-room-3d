@@ -35,7 +35,7 @@ export function buildWorld() {
     const box = (p, q, u, v) => { if (q - p < 0.005 || v - u < 0.005) return; const A = axis === 'x' ? [p, u, d0] : [d0, u, p], Z = axis === 'x' ? [q, v, d1] : [d1, v, q]; wb(A, Z, mat); if (hard) solid(A, Z); };
     let at = a; for (const [c, hw, lo, hi] of [...holes].sort((p, q) => p[0] - q[0])) { box(at, c - hw, y0, y1); box(c - hw, c + hw, y0, lo); box(c - hw, c + hw, hi, y1); at = c + hw; } box(at, b, y0, y1);
   };
-  const lid = (r, y, mat = ceil) => wb([r.x0 - 0.5, y, r.z0 - 0.5], [r.x1 + 0.5, y + 0.4, r.z1 + 0.5], mat);
+  const lid = (r, y, mat = ceil) => wb([r.x0 - 0.494, y, r.z0 - 0.494], [r.x1 + 0.494, y + 0.394, r.z1 + 0.494], mat);
   const ground = (a, b, mat, t = 3) => wb([a[0], a[1] - 0.3, a[2]], [b[0], a[1], b[2]], mat, t);
   // A painted border along a wall
   const strip = (len, h, pos, ry) => { const g = new THREE.PlaneGeometry(len, h); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len / (h * 4)); bake(g, band, pos, [0, ry, 0]); };
@@ -176,7 +176,7 @@ export function buildWorld() {
   // three carts, two seats in each
   for (let i = 0; i < R.CARTS; i++) {
     const g = group([-i * R.CART, 0, -78]), box = group([0, 0, 0], g), W2 = 0.62, L2 = 0.9; m.carts.push(g); g.rotation.order = 'YXZ';
-    box.add(painted([[new THREE.BoxGeometry(1.24, 0.08, 1.8), '#6b4526', [0, 0.4, 0]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.07, 0.42, 1.8), s > 0 ? '#a8281e' : '#a8281e', [s * W2, 0.64, 0]]), [new THREE.BoxGeometry(1.24, 0.62, 0.07), '#a8281e', [0, 0.72, -L2]], [new THREE.BoxGeometry(1.24, 0.78, 0.07), '#7c1d15', [0, 0.8, L2]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.09, 0.05, 1.84), '#e0b04a', [s * W2, 0.87, 0]]), [new THREE.BoxGeometry(1.3, 0.05, 0.1), '#e0b04a', [0, 1.05, -L2]], [new THREE.BoxGeometry(1.1, 0.1, 0.5), '#8a5527', [0, 0.6, 0.45]], ...[-1, 1].flatMap((s) => [-0.55, 0.55].map((z) => [new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), '#4b4440', [s * 0.45, 0.31, z], [0, 0, H]]))])); deaf(box); keep(g);
+    box.add(painted([[new THREE.BoxGeometry(1.226, 0.08, 1.8), '#6b4526', [0, 0.4, 0]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.07, 0.42, 1.8), s > 0 ? '#a8281e' : '#a8281e', [s * W2, 0.64, 0]]), [new THREE.BoxGeometry(1.24, 0.62, 0.07), '#a8281e', [0, 0.72, -L2]], [new THREE.BoxGeometry(1.24, 0.78, 0.07), '#7c1d15', [0, 0.8, L2]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.09, 0.05, 1.84), '#e0b04a', [s * W2, 0.87, 0]]), [new THREE.BoxGeometry(1.3, 0.05, 0.1), '#e0b04a', [0, 1.05, -L2]], [new THREE.BoxGeometry(1.1, 0.1, 0.5), '#8a5527', [0, 0.6, 0.45]], ...[-1, 1].flatMap((s) => [-0.55, 0.55].map((z) => [new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), '#4b4440', [s * 0.45, 0.31, z], [0, 0, H]]))])); deaf(box); keep(g);
     for (const s of [0, 1]) { const n = i * 2 + s; const o = hit([s ? 0.02 : -0.6, 0.3, -0.85], [s ? 0.6 : -0.02, 1.3, 0.85], 'seat', { i: n }, g); m.seats.push(o); }
     m.cartSolids ??= []; m.cartSolids.push(solid([-0.66, 0, -0.93], [0.66, 0.9, 0.93], g, false));
   }

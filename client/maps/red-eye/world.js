@@ -514,7 +514,7 @@ export function buildWorld() {
   bbox([L.x0, BREAKER_WALL.y0 - 0.1, BREAKER_WALL.z0 - 0.1], [L.x0 + 0.06, BREAKER_WALL.y1 + 0.1, BREAKER_WALL.z1 + 0.1], DARK);
   sign(0.9, 0.14, { text: 'P6 CIRCUIT BREAKERS', bg: '#2b3038', fg: AMBER, accent: null }, [L.x0 + 0.04, BREAKER_WALL.y1 + 0.2, -25.3], [0, Math.PI / 2, 0]);
   // avionics racks (one scorched), the toolkit, the nose gear handle, the ladder
-  for (const [z0, z1] of [[-25.6, -24.2], [-24.0, -22.2]]) {
+  for (const [z0, z1] of [[-25.59, -24.21], [-23.99, -22.21]]) {
     box([1.6, L.floor, z0], [L.x1, L.floor + 1.8, z1], DARK);
   }
   for (let i = 0; i < 6; i++) bbox([1.57, L.floor + 0.35 + i * 0.25, -23.4], [1.585, L.floor + 0.4 + i * 0.25, -23.38], glowMat(i % 2 ? '#4cff7a' : AMBER, 1.5));
