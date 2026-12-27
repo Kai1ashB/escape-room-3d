@@ -172,6 +172,7 @@ import { createFlashlights } from './flashlights.js';
 import './voice.js';
 import { setupOnline } from './online-ui.js';
 import { watchHud } from './hud-layout.js';
+import { fitPanel } from './panel-fit.js';
 import { createDrafts } from './shared-drafts.js';
 import { createIntro } from './intro.js';
 import { createHostClock, createMapTime, askAfter } from './host-clock.js';
@@ -179,6 +180,7 @@ import { createHostClock, createMapTime, askAfter } from './host-clock.js';
 watchHud();
 
 const $ = (id) => document.getElementById(id);
+fitPanel(document.querySelector('.map-panel'), $('panel-body'));
 const world = buildScene($('game'));
 // Mouths move while someone talks on voice chat
 on('voice-speaking', ({ id, speaking }) => others.get(id)?.model.setSpeaking(speaking));

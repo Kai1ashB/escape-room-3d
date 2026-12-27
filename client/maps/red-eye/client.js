@@ -858,7 +858,7 @@ export function createMap(ctx) {
     const row = Math.round((z + 8) / 0.95 + 10);
     const over = z > -1.5 && z < 9.5 ? Math.max(0, Math.min(1, (z + 1.5) / 11)) : null;
     open(`The view from row ${row <= 2 ? (z < -20.5 ? 1 : 2) : Math.max(10, Math.min(40, row))}, ${side > 0 ? 'right' : 'left'} side`, (b) => {
-      const c = h('canvas', { width: 720, height: 460, style: 'width:100%;height:auto' });
+      const c = h('canvas', { width: 720, height: 460, style: 'display:block;margin:0 auto;width:min(100%, 104vh);height:auto' });
       const g = c.getContext('2d');
       b.append(c, h('div', { class: 'paper', textContent: over == null ? 'Black cloud, rain streaming sideways, and every few seconds the lightning. No wing from here: it\'s further back, over rows 19 to 30.' : `The ${side > 0 ? 'right' : 'left'} wing, out in the dark, its engines thrumming. You can only really see it when the lightning flashes.` }));
       panelTick = () => {

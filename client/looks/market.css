@@ -140,6 +140,7 @@ body[data-look='market'] .an-code div { display: flex; align-items: center; }
 body[data-look='market'] .an-code i { width: 20px; text-align: center; font: 700 20px 'Courier Prime', monospace; color: rgba(29, 36, 48, 0.55); }
 body[data-look='market'] .an-code input { width: 34px; box-sizing: border-box; margin: 0 2px; padding: 5px 0; text-align: center; font-size: 19px; }
 body[data-look='market'] .an-prices { display: grid; gap: 6px; }
+body[data-look='market'] .an-cheese { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: center; }
 body[data-look='market'] .an-prices label { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-weight: 600; }
 body[data-look='market'] .an-prices input { width: 120px; margin: 0; text-align: right; }
 body[data-look='market'] .an-prices select { margin: 0; min-width: 190px; }
@@ -156,3 +157,4 @@ body[data-look='market'] .an-short { text-align: center; font: 700 34px 'Courier
 body[data-look='market'] .an-receipt { width: min(330px, 100%); box-sizing: border-box; margin: 0 auto; padding: 22px 26px 34px; background: #fffef6; color: #22282f; font: 700 17px/1.5 'Courier Prime', monospace; white-space: pre-wrap; box-shadow: none; border: none; filter: drop-shadow(0 2px 5px rgba(29, 36, 48, 0.4));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 95% 100%, 90% calc(100% - 10px), 85% 100%, 80% calc(100% - 10px), 75% 100%, 70% calc(100% - 10px), 65% 100%, 60% calc(100% - 10px), 55% 100%, 50% calc(100% - 10px), 45% 100%, 40% calc(100% - 10px), 35% 100%, 30% calc(100% - 10px), 25% 100%, 20% calc(100% - 10px), 15% 100%, 10% calc(100% - 10px), 5% 100%, 0 calc(100% - 10px)); background-color: #f3efdc; }
 @media (max-width: 720px) { body[data-look='market'] .an-signs { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { body[data-look='market'] .an-cheese { grid-template-columns: 1fr; } }

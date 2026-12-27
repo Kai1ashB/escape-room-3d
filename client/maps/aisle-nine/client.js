@@ -318,7 +318,7 @@ export function createMap(ctx) {
   const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, val] of Object.entries(props)) { if (k === 'on') for (const [ev, fn] of Object.entries(val)) el.addEventListener(ev, fn); else if (k === 'class') el.className = val; else if (k === 'style') el.style.cssText = val; else if (k in el) el[k] = val; else el.setAttribute(k, val); } for (const kid of kids.flat()) if (kid != null) el.append(kid); return el; };
   const btn = (label, onClick, cls = '') => h('button', { type: 'button', class: cls, textContent: label, on: { click: onClick } });
   const note = (text) => h('div', { class: 'screen-text', textContent: text });
-  const canvas = (w, ht, draw) => { const c = h('canvas', { width: w, height: ht, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }); draw(c.getContext('2d'), w, ht); return c; };
+  const canvas = (w, ht, draw, size = 'max-width:100%') => { const c = h('canvas', { width: w, height: ht, style: `${size};height:auto;display:block;margin:0 auto` }); draw(c.getContext('2d'), w, ht); return c; };
   const field = (value, onInput, props = {}) => h('input', { type: 'text', autocomplete: 'off', value: value ?? '', ...props, on: { input: (e) => onInput(e.target.value), keydown: (e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') props.enter?.(); } } });
   const pickOne = (options, value, onPick, empty = 'pick one') => { const s = h('select', { on: { change: (e) => onPick(e.target.value || null), keydown: (e) => { if (e.key !== 'Escape') e.stopPropagation(); } } }, h('option', { value: '', textContent: empty }), ...options.map(([k, text]) => h('option', { value: k, textContent: text }))); s.value = value ?? ''; return s; };
   // A panel redraws only when the part of the state it shows changes, so nothing you're typing is lost
@@ -382,14 +382,15 @@ export function createMap(ctx) {
       paint(); b.append(note('Degrees below zero. Walt knows the numbers.'), grid, btn('Set the dials', () => act('dials', { dials: cold.v }), 'primary'));
     }, { shut: (p) => p.done.frozen });
   }
-  const openPlan = () => open('The display plan', (b) => b.append(canvas(900, 780, (c, w, ht) => X.drawPlan(c, w, ht)), h('p', { class: 'note', textContent: 'Tuttle\'s Law of Cans: on two alike, the same again; on two different, the third kind.' })), { wide: true });
+  const openPlan = () => open('The display plan', (b) => b.append(canvas(900, 780, (c, w, ht) => X.drawPlan(c, w, ht), 'width:min(100%, 94vh, 900px)'), h('p', { class: 'note', textContent: 'Tuttle\'s Law of Cans: on two alike, the same again; on two different, the third kind.' })), { wide: true });
   const openPhoto = () => open('A framed photograph', (b) => b.append(canvas(640, 474, X.drawPhoto), note(D.PHOTO_TEXT)));
   function openCheese() {
     const p0 = P(), labels = ctx.draft('labels', Object.fromEntries(Object.keys(D.SAMPLES).map((s) => [s, ''])));
     open('Know your cheese', (b) => {
       const mine = sensesOf(P(), me()).map((k) => D.SENSE_NAMES[k].toLowerCase());
-      b.append(canvas(1100, 652, (c, w, ht) => X.drawCheeseChart(c, w, ht)));
-      if (!P().done.cheese) b.append(h('p', { class: 'note', textContent: `No dots: none. One dot: a little. Two dots: a lot. Your tongue picks up: ${mine.join(', ') || 'everything'}.` }), h('div', { class: 'an-prices' }, ...Object.keys(D.SAMPLES).map((s) => h('label', {}, h('span', { textContent: `Sample ${s}` }), labels.bind(pickOne(D.CHEESE_NAMES.map((n) => [n, n]), '', () => {}, 'which cheese?'), s)))), btn('Set out the labels', () => act('labels', { labels: labels.v }), 'primary'));
+      const chart = canvas(1100, 652, (c, w, ht) => X.drawCheeseChart(c, w, ht));
+      if (P().done.cheese) { b.append(chart); return; }
+      b.append(h('div', { class: 'an-cheese' }, chart, h('div', {}, h('p', { class: 'note', textContent: `No dots: none. One dot: a little. Two dots: a lot. Your tongue picks up: ${mine.join(', ') || 'everything'}.` }), h('div', { class: 'an-prices' }, ...Object.keys(D.SAMPLES).map((s) => h('label', {}, h('span', { textContent: `Sample ${s}` }), labels.bind(pickOne(D.CHEESE_NAMES.map((n) => [n, n]), '', () => {}, 'which cheese?'), s)))), btn('Set out the labels', () => act('labels', { labels: labels.v }), 'primary'))));
     }, { wide: true, watch: (p) => p.order, shut: p0.done.cheese ? null : (p) => p.done.cheese });
   }
   function openTill(lane) {

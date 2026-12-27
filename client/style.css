@@ -180,7 +180,8 @@ body.panel-open #toast { top: auto; bottom: 5%; }
 #holding kbd, #help kbd { font: 700 11px 'Quicksand', sans-serif; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.12); }
 
 /* ---------- Map panels ---------- */
-.map-panel { width: 520px; }
+/* (panel-fit.js sets --fit when it's a bit too tall for the window) */
+.map-panel { width: 520px; scale: var(--fit, 1); max-height: calc((100vh - 24px) / var(--fit, 1)); }
 .map-panel h2 { font-size: 30px; }
 .map-panel.wide { width: min(1100px, 96vw); }
 #panel-body { flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }

@@ -95,7 +95,7 @@ export const PRODUCE_PRICE = { corn: 35, peach: 45, lemon: 30, melon: 240, tomat
 export const RECEIPTS = [
   { no: 1, who: 'Mrs. Abernathy', lines: [['2 MELON'], ['3 LEMON']], total: 570 },
   { no: 2, who: 'The Little League', lines: [['6 CORN'], ['  3 FOR THE PRICE OF 2 ON CORN'], ['1 MELON']], total: 380 },
-  { no: 3, who: 'Pastor Lindqvist', lines: [['4 PEACH'], ['2 TOMATO']], total: 290 },
+  { no: 3, who: 'Coach Lindqvist', lines: [['4 PEACH'], ['2 TOMATO']], total: 290 },
   { no: 4, who: 'Doc Ramirez', lines: [['5 TOMATO'], ['4 CORN']], total: 415 },
   { no: 5, who: 'Walt (staff)', lines: [['3 PEACH'], ['3 LEMON'], ['  STAFF: LEMONS HALF PRICE'], ['1 TOMATO']], total: 235 },
 ];

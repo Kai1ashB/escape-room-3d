@@ -740,7 +740,7 @@ export function createMap(ctx) {
   // B: the Pocket Guide (and, once found, the Nightingale's manual)
   function openGuide() {
     play('vs-paper', null, { volume: 0.4 });
-    const pages = () => [...GUIDE, ...(P()?.manual ? [{ title: MANUAL.title, lines: MANUAL.lines }] : [])];
+    const pages = () => [...GUIDE, ...(P()?.manual ? [{ title: MANUAL.title, tab: 'Operator\'s manual', lines: MANUAL.lines }] : [])];
     open('The Pocket Guide', (b) => {
       const body = h('div');
       const drawIt = () => {
@@ -748,7 +748,7 @@ export function createMap(ctx) {
         guidePage = Math.max(0, Math.min(list.length - 1, guidePage));
         const pg = list[guidePage];
         body.replaceChildren(
-          h('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px' }, ...list.map((x, i) => btn(x.title.length > 22 ? `${x.title.slice(0, 20)}…` : x.title, () => { guidePage = i; drawIt(); }, i === guidePage ? 'primary' : ''))),
+          h('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px' }, ...list.map((x, i) => btn(x.tab ?? x.title, () => { guidePage = i; drawIt(); }, i === guidePage ? 'primary' : ''))),
           h('div', { class: 'paper', textContent: `${pg.title}\n\n${pg.lines.join('\n\n')}` }));
       };
       drawIt();
