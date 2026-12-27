@@ -4,8 +4,9 @@
 // Everything solid is a box made by solid() or block(), so what you see is what stops you.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR, shyPoints, solidShadows } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { soft } from '../../soft-lamps.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 
@@ -36,10 +37,10 @@ export function buildWorld() {
   const bake = (geo, mat, pos, rot, scale) => { if (!baked.has(mat)) baked.set(mat, []); baked.get(mat).push(shaped(geo, pos, rot, scale)); };
   const boxGeo = (w, h, d, t = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [a, b] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * a / t, uv.getY(i) * b / t); } } return g; };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const bb = (a, b, mat, t = 0.6) => bake(boxGeo(b[0] - a[0], b[1] - a[1], b[2] - a[2], mat.map ? t : 0), mat, mid(a, b));
+  const bb = (a, b, mat, t = 0.6) => bake(boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, mat.map ? t : 0), mat, mid(a, b));
   const solid = (a, b, parent = root, aim = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); o.userData.collider = true; o.userData.blocksAim = aim; return add(o, parent); };
   const block = (a, b, mat, t) => { bb(a, b, mat, t); return solid(a, b); };
-  const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(rot[0], rot[1], rot[2], 'YXZ'); o.castShadow = o.receiveShadow = !mat.transparent; return add(o, parent); };
+  const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(rot[0], rot[1], rot[2], 'YXZ'); o.castShadow = !mat.transparent; o.receiveShadow = true; return add(o, parent); };
   const deaf = (o) => { o.traverse((c) => { c.raycast = () => {}; }); return o; };
   const hit = (a, b, id, extra, parent = root) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); add(o, parent); return tag(o, id, extra); };
   const cyl = (r, h, mat, pos, rot, r2 = r, seg = 18) => bake(new THREE.CylinderGeometry(r2, r, h, seg), mat, pos, rot);
@@ -78,7 +79,7 @@ export function buildWorld() {
   // ---------- Light ----------
   add(new THREE.HemisphereLight('#dfe4ff', '#8a5560', 1.75));
   const sun = new THREE.DirectionalLight('#ffe2bd', 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 50 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; add(sun); add(sun.target); m.sun = sun;
-  for (const [x, y, z, c, i, d] of [[6.2, 4.6, 5.6, '#ffd08a', 9, 14], [-37.4, 4.4, -7, '#ffd9a8', 7, 13], [37.4, 4.4, -7, '#ffd9a8', 7, 13], [0, 8.4, -17.5, '#ffdfb0', 9, 15], [0, 4.4, 15.9, '#ffd9a8', 9, 15]]) { const l = new THREE.PointLight(c, i, d, 1.6); l.position.set(x, y, z); add(l); }
+  for (const [x, y, z, c, i, d] of [[6.2, 4.6, 5.6, '#ffd08a', 9, 14], [-37.4, 4.4, -7, '#ffd9a8', 7, 13], [37.4, 4.4, -7, '#ffd9a8', 7, 13], [0, 8.4, -17.5, '#ffdfb0', 9, 15], [0, 4.4, 15.9, '#ffd9a8', 9, 15]]) { const l = soft(new THREE.PointLight(c, i, d, 1.6)); l.position.set(x, y, z); add(l); }
   // big party bulbs on a wool wire, right round the hall and the cloakroom
   const partyM = D.BULB_COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.35 })); m.party = partyM; let pn = 0;
   const party = (a, b, y = 2.5) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(len / 0.95)), pts = []; for (let i = 0; i <= n; i++) { const f = i / n, sag = Math.abs(Math.sin(f * Math.PI * Math.max(1, Math.round(len / 4)))) * 0.24; pts.push([a[0] + (b[0] - a[0]) * f, y - sag, a[1] + (b[1] - a[1]) * f]); } pts.forEach((p, i) => { if (i) rod(pts[i - 1], p, 0.012, INK, 5); if (i && i < n) { orb(0.062, partyM[pn++ % 5], [p[0], p[1] - 0.09, p[2]], [1, 1.35, 1], 10); cyl(0.03, 0.05, INK, [p[0], p[1] - 0.01, p[2]], undefined, 0.03, 8); } }); };
@@ -193,7 +194,7 @@ export function buildWorld() {
 
   // ---------- Snow, stars, steam ----------
   const dot = canvasTexture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(0.4, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); });
-  const points = (n, at, size, opts) => { const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set(at(i), i * 3); const o = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: '#ffffff', size, map: dot, transparent: true, depthWrite: false, ...opts }))); o.frustumCulled = false; o.userData.keep = true; return deaf(o); };
+  const points = (n, at, size, opts) => { const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set(at(i), i * 3); const o = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), shyPoints(new THREE.PointsMaterial({ color: '#ffffff', size, map: dot, transparent: true, depthWrite: false, ...opts })))); o.frustumCulled = false; o.userData.keep = true; return deaf(o); };
   m.snow = points(520, () => [between(-16, 16), between(0, 13), between(-16, 16)], 0.075, { opacity: 0.9 });
   m.stars = points(420, () => { const a = R() * 6.283, y = between(0.12, 1), r = Math.sqrt(1 - y * y); return [Math.cos(a) * r * 170, y * 170, Math.sin(a) * r * 170]; }, 1.5, { fog: false, opacity: 0.85 });
   { const o = mesh(new THREE.SphereGeometry(8, 28, 20), new THREE.MeshBasicMaterial({ color: '#fff3d0', fog: false }), [-70, 78, -110]); o.castShadow = false; o.userData.keep = true; deaf(o); }
@@ -206,7 +207,7 @@ export function buildWorld() {
 
   // ---------- Bake ----------
   for (const [mat, geos] of baked) { const geo = mergeGeometries(geos, false); for (const g of geos) g.dispose(); if (!geo) continue; const o = new THREE.Mesh(geo, mat); o.castShadow = !mat.userData.noCast; o.receiveShadow = true; o.raycast = () => {}; o.userData.keep = true; root.add(o); }
-  const keep = [interactables, m]; root.traverse((o) => { if (o.userData.keep) keep.push(o); }); mergeStatic(root, keep);
+  const keep = [interactables, m]; root.traverse((o) => { if (o.userData.keep) keep.push(o); }); mergeStatic(root, keep); solidShadows(root);
   for (const o of [m.gate.g, m.worn, m.zip.slider, m.held, ...m.zip.leaves.map((l) => l.g), ...m.crowd]) o.userData.noCeiling = true; // (they move)
   return { root, interactables, m, bounds, NIGHT };
 }

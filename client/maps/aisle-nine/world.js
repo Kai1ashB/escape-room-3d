@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -57,7 +57,7 @@ export function buildWorld() {
     return g;
   };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const bb = (a, b, mat, t = 0) => bake(boxGeo(b[0] - a[0], b[1] - a[1], b[2] - a[2], t), mat, mid(a, b));
+  const bb = (a, b, mat, t = 0) => bake(boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, t), mat, mid(a, b));
   const shades = [];
   const shade = (x0, z0, x1, z1, k = 0.28) => shades.push([x0 - k, z0 - k, x1 + k, z1 + k]);
   const solid = (a, b, { parent = root, ground = true } = {}) => {

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
+import { carryLight } from '../kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -123,7 +124,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
   const ease = (k) => k * k * (3 - 2 * k);
-  const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunDir = new THREE.Vector3(-4, 11, 5).normalize(), A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunFrom = new THREE.Vector3(-4, 11, 5).setLength(28), A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const flakes = m.snow.geometry.attributes.position, home = flakes.array.slice(), puffs = m.puffs.geometry.attributes.position;
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -131,7 +132,7 @@ export function createMap(ctx) {
     if (!p) return;
     const now = hostNow(), mins = minutes(now);
     softSolids(soft, solidChanged);
-    const sx = Math.round(cam.x / 2) * 2, sz = Math.round(cam.z / 2) * 2; m.sun.target.position.set(sx, 0, sz); m.sun.position.set(sx, 0, sz).addScaledVector(sunDir, 28);
+    carryLight(m.sun, cam.x, 0, cam.z, sunFrom);
     // the walls come undone, one row at a time; the thread runs from the wall to the plow
     const row = 0.15, want = Math.ceil(D.wallHeight(mins) / row) * row; m.top.value = Math.abs(m.top.value - want) > 1 ? want : damp(m.top.value, want, 1.2, dt); m.rim.position.y = m.top.value + 0.03;
     const a = t * 0.075, px = Math.cos(a) * 52, pz = Math.sin(a) * 34 + 2; m.plow.position.set(px, -0.3, pz); m.plow.rotation.y = Math.atan2(-Math.sin(a) * 52, Math.cos(a) * 34); m.beacon.material.emissiveIntensity = Math.sin(t * 7) > 0 ? 2 : 0.3;

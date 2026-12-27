@@ -43,22 +43,37 @@ export function buildWorld() {
     closet: { low: surf(X.block('#a9aaa2', '#8f9189'), { roughness: 0.9 }), high: surf(X.block('#bdbdb3', '#9fa198'), { roughness: 0.9 }), h: 1.2, band: yellow, foot: dark, t: 0.8 },
   };
 
-  // ---------- Boxes whose pattern runs on from one to the next ----------
-  const wb = (a, b, mat, t = 1) => { const g = new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } bake(g, mat, c); };
+  // ---------- Boxes whose pattern runs on from one to the next (they overlap by a hair, so no cracks show between them) ----------
+  const wb = (a, b, mat, t = 1, faces = null) => { // faces: only these sides of the box (+x -x +y -y +z -z)
+     const o = 0.0008, g = new THREE.BoxGeometry(b[0] - a[0] + o, b[1] - a[1] + o, b[2] - a[2] + o), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } if (faces) g.setIndex(faces.flatMap((f) => [...g.index.array.slice(f * 6, f * 6 + 6)])); bake(g, mat, c);
+  };
   const span = (axis, a, b, y0, y1, d0, d1) => (axis === 'x' ? [[a, y0, Math.min(d0, d1)], [b, y1, Math.max(d0, d1)]] : [[Math.min(d0, d1), y0, a], [Math.max(d0, d1), y1, b]]);
   // Soft shadows where something stands on the floor, and along the foot of every wall
   const soft = { p: [], n: [], u: [], c: [] }, SOFT = new THREE.MeshBasicMaterial({ color: '#2a1c10', transparent: true, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, map: tex(64, 64, (c, w) => { const d = c.createImageData(w, w); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const f = (v) => { const q = Math.min(1, Math.min(v, w - 1 - v) / (w / 2 - 1)); return q * q * (3 - 2 * q); }, i = (y * w + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = 255 * f(x) * f(y); } c.putImageData(d, 0, 0); }) }); SOFT.userData.noCast = true;
   const flat = (x0, x1, z0, z1, u0, u1, v0, v1, k, y, down) => { const P = [[x0, z0, u0, v0], [x0, z1, u0, v1], [x1, z1, u1, v1], [x0, z0, u0, v0], [x1, z1, u1, v1], [x1, z0, u1, v0]]; if (down) P.reverse(); for (const [x, z, u, v] of P) { soft.p.push(x, y, z); soft.n.push(0, down ? -1 : 1, 0); soft.u.push(u, v); soft.c.push(1, 1, 1, k); } };
   const blob = (x0, z0, x1, z1, k = 1, y = 0.005, e = 0.16) => { const X_ = [x0 - e, Math.min(x0 + e, (x0 + x1) / 2), Math.max(x1 - e, (x0 + x1) / 2), x1 + e], Z_ = [z0 - e, Math.min(z0 + e, (z0 + z1) / 2), Math.max(z1 - e, (z0 + z1) / 2), z1 + e], U = [0, 0.5, 0.5, 1]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) flat(X_[i], X_[i + 1], Z_[j], Z_[j + 1], U[i], U[i + 1], U[j], U[j + 1], 0.42 * k, y); };
   const edge = (axis, a, b, at, side, k = 1, y = 0.004, wide = 0.42, down = false) => { const q = at + side * wide, lo = Math.min(at, q), hi = Math.max(at, q); if (axis === 'x') flat(a, b, lo, hi, 0.5, 0.5, side > 0 ? 0.5 : 1, side > 0 ? 1 : 0.5, 0.3 * k, y, down); else flat(lo, hi, a, b, side > 0 ? 0.5 : 1, side > 0 ? 1 : 0.5, 0.5, 0.5, 0.3 * k, y, down); };
-  const outerTops = [];
+  const outerTops = [], walls = [], caps = [];
+  // What the end of a wall looks like: like the walls of whatever it faces (it would show both of the wall's own sides, brick and all, otherwise)
+  const skinAt = (x, z) => (S.HALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? SKIN.hall : SKIN[Object.keys(ROOMS).find((k) => { const r = ROOMS[k]; return x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1; })] ?? SKIN.out);
   // A wall. Its near face is on `line`, the far one t further toward dir. holes: [from, to, y0, y1, 'door' | 'window' | 'open' | 'back' | null]
   function wall(axis, line, dir, from, to, near, far, holes = [], { t = T, top = CEIL } = {}) {
+    walls.push((x, z) => { const u = axis === 'x' ? x : z, d = ((axis === 'x' ? z : x) - line) * dir; return u > from && u < to && d > 0 && d < t; });
     const D = (d) => line + dir * d, P = (a, b, y0, y1, d0, d1) => span(axis, a, b, y0, y1, D(d0), D(d1));
+    const ends = { [-1]: axis === 'x' ? 1 : 5, 1: axis === 'x' ? 0 : 4 }; // the box's side at each end
+    // An end: one plain side over the wall's whole thickness, with the trim running round the corner
+    const cap = (u, s, y0, y1) => {
+      const at = u + s * 0.05, over = line + (dir * t) / 2, spot = axis === 'x' ? [at, over] : [over, at], k = skinAt(...spot), up = k.out && top === CEIL ? 3.95 : y1, cut = Math.min(Math.max(k.h, y0), y1), Q = (v, w, e0 = u, d0 = 0, d1 = t) => P(Math.min(u, e0), Math.max(u, e0), v, w, d0, d1), side = [ends[s]];
+      if (cut > y0) wb(...Q(y0, cut, u - s * 0.02), k.low, k.t, side); if (up > cut) wb(...Q(cut, up, u - s * 0.02), k.high, k.t, side);
+      if (walls.some((inside) => inside(...spot))) return; // it ends against another wall
+      const lo = Math.min(line, line + dir * t), hi = Math.max(line, line + dir * t), across = axis === 'x' ? 'z' : 'x'; if (y0 === 0) edge(across, lo, hi, u, s, k.out ? 1.2 : 1); if (y1 >= CEIL && !k.out) edge(across, lo, hi, u, s, 0.8, CEIL - 0.004, 0.5, true);
+      const strip = (v, w, d, mat) => { if (mat) bb(...P(Math.min(u - s * 0.004, u + s * d), Math.max(u - s * 0.004, u + s * d), v, w, near === k ? -d : -0.003, far === k ? t + d : t + 0.003), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
+      if (k.out && top === CEIL) outerTops.push([P(Math.min(u - s * 0.06, u + s * 0.06), Math.max(u - s * 0.06, u + s * 0.06), 3.95, 4.049, -0.05, t + 0.05)]);
+    };
     const bit = (a, b, y0, y1) => {
-      if (b - a < 0.004 || y1 - y0 < 0.004) return; solid(...P(a, b, y0, y1, 0, t));
+      if (b - a < 0.004 || y1 - y0 < 0.004) return; solid(...P(a, b, y0, y1, 0, t)); const faces = [0, 1, 2, 3, 4, 5].filter((f) => !(a === from && f === ends[-1]) && !(b === to && f === ends[1])); if (a === from) caps.push(() => cap(a, -1, y0, y1)); if (b === to) caps.push(() => cap(b, 1, y0, y1)); // (once all the walls are up)
       for (const [k, d0, d1, e] of [[near, 0, t / 2, 0], [far, t / 2, t, 1]]) {
-        const cut = Math.min(Math.max(k.h, y0), y1); if (cut > y0) wb(...P(a, b, y0, cut, d0, d1), k.low, k.t); if (y1 > cut) wb(...P(a, b, cut, y1, d0, d1), k.high, k.t);
+        const seen = faces.filter((f) => f !== (axis === 'x' ? 4 : 0) + ((dir > 0) === !e ? 0 : 1)), cut = Math.min(Math.max(k.h, y0), y1); if (cut > y0) wb(...P(a, b, y0, cut, d0, d1), k.low, k.t, seen); if (y1 > cut) wb(...P(a, b, cut, y1, d0, d1), k.high, k.t, seen); // (not the sides inside the wall)
         if (y0 === 0) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, k.out ? 1.2 : 1); if (y1 >= CEIL && !k.out) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, 0.8, CEIL - 0.004, 0.5, true);
         const strip = (u, v, d, mat) => { if (mat && u >= y0 - 0.001 && v <= y1 + 0.001) bb(...P(a === from ? a + 0.003 : a, b === to ? b - 0.003 : b, u, v, e ? t : -d, e ? t + d : 0), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
       }
@@ -66,7 +81,7 @@ export function buildWorld() {
     let c = from; for (const [a, b, y0, y1, kind] of [...holes].sort((p, q) => p[0] - q[0])) {
       bit(c, a, 0, top); bit(a, b, 0, y0); bit(a, b, y1, top); c = b; if (!kind) continue;
       if (kind === 'back') { // a locker in the wall: the room behind it only sees its wall
-        const k = far, d = [t - 0.03, t - 0.002], cut = Math.min(Math.max(k.h, y0), y1), e = 0.01; if (cut > y0) wb(...P(a - e, b + e, y0 - e, cut, ...d), k.low, k.t); if (y1 > cut) wb(...P(a - e, b + e, cut, y1 + e, ...d), k.high, k.t); // a little over the edge: no hairline cracks
+        const k = far, d = [t - 0.03, t], cut = Math.min(Math.max(k.h, y0), y1); if (cut > y0) wb(...P(a, b, y0, cut, ...d), k.low, k.t); if (y1 > cut) wb(...P(a, b, cut, y1, ...d), k.high, k.t); // flush with the wall around it
         if (!k.out) { bb(...P(a, b, 0, 0.11, t, t + 0.018), k.foot); if (k.band) bb(...P(a, b, k.h - 0.045, k.h + 0.045, t, t + 0.014), k.band); } solid(...P(a, b, 0, y1, t - 0.05, t)); continue;
       }
       const f = 0.075, mat = kind === 'window' ? white : trimG, jut = 0.03;
@@ -122,9 +137,10 @@ export function buildWorld() {
   wall('x', -12, -1, -24, -20.4, out, SKIN.homeec); wall('z', -24, -1, -21.3, -12, SKIN.homeec, out, [w3(-20.0, -17.6), w3(-16.4, -14.0)], o3); wall('x', -21, -1, -24, -9.4, SKIN.homeec, out, [w3(-19.4, -17.0, 1.3), w3(-14.6, -12.2, 1.3)], o3); wall('z', -9.6, 1, -21, -12.4, SKIN.homeec, SKIN.chem, [], p2);
   wall('x', -21, -1, -9.4, 1, SKIN.chem, out, [], o3); wall('z', 1, 1, -21.3, -12.4, SKIN.chem, out, [w3(-16.2, -13.8)], o3);
   wall('z', 6, -1, -21.3, -12.4, SKIN.art, out, [w3(-17.4, -15.2), w3(-14.6, -12.9)], o3); wall('x', -21, -1, 6, 20, SKIN.art, out, [], o3); wall('z', 20, 1, -21.3, -12.4, SKIN.art, out, [], o3);
-  wall('x', -10.5, -1, 20.4, 29, SKIN.math, out, [], o3); wall('z', 29, 1, -10.8, 3.8, SKIN.math, out, [w3(-9.6, -7.2), w3(-6.6, -4.6), w3(-1.4, 1.0)], o3); wall('x', 3.4, 1, 20.4, 25.3, SKIN.math, SKIN.closet, [], p2); wall('x', 3.5, 1, 25.3, 29, SKIN.math, out, [], o3);
+  wall('x', -10.5, -1, 20.4, 29, SKIN.math, out, [], o3); wall('z', 29, 1, -10.8, 3.8, SKIN.math, out, [w3(-9.6, -7.2), w3(-6.6, -4.6), w3(-1.4, 1.0)], o3); wall('x', 3.4, 1, 20.4, 25.3, SKIN.math, SKIN.closet, [], p2); wall('x', 3.4, 1, 25.3, 29, SKIN.math, out, [], { t: 0.4 });
   wall('z', 25, 1, 3.6, 8.3, SKIN.closet, out, [], o3); wall('x', 8, 1, 20.4, 25, SKIN.closet, out, [], o3);
   wall('z', -29, -1, -6.3, 6.3, SKIN.history, out, [], o3); wall('x', -6, -1, -29, -20.4, SKIN.history, out, [], o3); wall('x', 6, 1, -29, -20.4, SKIN.history, out, [w3(-28, -25.6), w3(-24.4, -22)], o3);
+  for (const add of caps) add();
   for (const [[a, b]] of outerTops) bb(a, b, stone);
 
   // ---------- Doors ----------

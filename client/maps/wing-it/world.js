@@ -218,7 +218,7 @@ export function buildWorld() {
 
   // ---------- Light ----------
   add(new THREE.HemisphereLight('#f4f7f2', '#d4c08c', 1.42));
-  m.sun = new THREE.DirectionalLight('#ffedc4', 2.6); m.sun.castShadow = true; m.sun.shadow.mapSize.set(2048, 2048); Object.assign(m.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 }); m.sun.shadow.bias = -0.0004; m.sun.shadow.normalBias = 0.035; add(m.sun); add(m.sun.target);
+  m.sun = new THREE.DirectionalLight('#ffedc4', 2.6); m.sun.castShadow = true; m.sun.shadow.mapSize.set(3072, 2560); Object.assign(m.sun.shadow.camera, { near: 1, far: 100 }); m.sun.shadow.bias = -0.0003; m.sun.shadow.normalBias = 0.035; add(m.sun); add(m.sun.target);
   for (const [x, y, z, i, d] of [[-9, 1.75, 5, 4.2, 9], [-8.6, 1.75, 12.5, 3, 8], [3, 4.4, 8, 8, 15]]) { const l = soft(new THREE.PointLight('#fff0d0', i, d, 1.7)); l.position.set(x, y, z); add(l); } for (const [x, z] of [[-9, 5], [-8.6, 12.5]]) { cyl(0.05, 0.12, white, [x, 2.78, z]); const o = ball(0.1, M('#fff6df', { emissive: '#ffe9b8', emissiveIntensity: 1.2 }), [x, 2.64, z]); o.castShadow = false; }
   { const [x, y, z] = [3, 4.75, 8]; rod([x, y + 0.2, z], [x, eaves + 0.3, z], 0.012, ink); bake(new THREE.ConeGeometry(0.34, 0.24, 30, 1, true), M(CORAL, { side: THREE.DoubleSide, roughness: 0.5 }), [x, y + 0.12, z]); const o = ball(0.1, M('#fff6df', { emissive: '#ffe9b8', emissiveIntensity: 0.7 }), [x, y, z]); o.castShadow = false; }
 

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { soft } from '../../soft-lamps.js';
 import {
   CEIL, LOBBY_CEIL, CORE, DOORS, NECK, BED_X, BED_HEAD_Z, unitAt, TABLE, SLOTS, BOOTH, LIGHTBOX, TOYS, EXAM_TABLE, BOTTLES, SHELF, TRAY_AT,
   HEART, HEART_CEIL, VALVES, PODIUM, LUNGS_AT, TIN_AT, DELIVERY, PATIENTS,
@@ -46,7 +47,7 @@ export function buildWorld() {
     plain: std(CREAM, { roughness: 0.8 }),
     // (mostly its own light: the lamps hang above it)
     ceiling: std('#8f8f8f', (() => { const map = repeat(canvasTexture(512, 512, big(drawCeiling, 128)), 30, 36); return { map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.4, roughness: 1 }; })()),
-    chrome: std('#d4dade', { metalness: 0.3, roughness: 0.28 }),
+    chrome: std('#d4dade', { metalness: 0.3, roughness: 0.46 }),
     enamel: std('#e6e3d8', { roughness: 0.42 }),
     mint: std(MINT, { roughness: 0.4 }),
     sea: std(SEA, { roughness: 0.4 }),
@@ -90,11 +91,20 @@ export function buildWorld() {
     }
     uv.needsUpdate = true;
   }
+  // a picture laid out by where the wall stands, so it carries on over a door and past a window
+  function placeUV(geo, min, max, wide, high) {
+    const { uv, normal: n, position: p } = geo.attributes, [mx, my, mz] = [0, 1, 2].map((k) => (min[k] + max[k]) / 2);
+    for (let i = 0; i < uv.count; i++) {
+      const x = p.getX(i) + mx, y = p.getY(i) + my, z = p.getZ(i) + mz, nx = n.getX(i), flat = Math.abs(n.getY(i)) > 0.5;
+      uv.setXY(i, (flat ? x : Math.abs(nx) > 0.5 ? -nx * z : n.getZ(i) * x) / wide, (flat ? z : y) / high);
+    }
+  }
   const box = (min, max, mat, { collider = true, shadow = false } = {}) => {
     const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     const geo = new THREE.BoxGeometry(...size);
-    if (mat === M.wall) { meterUV(geo, size); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (min[1] + uv.getY(i) * size[1]) / CEIL); } // (the rail's at one height everywhere)
-    else if ([M.heartBlue, M.heartRed].includes(mat)) { meterUV(geo, size); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (min[1] + uv.getY(i) * size[1]) / HEART_CEIL); }
+    if (mat === M.wall) placeUV(geo, min, max, 3, CEIL); // (the rail's at one height everywhere)
+    else if (mat === M.heartBlue || mat === M.heartRed) placeUV(geo, min, max, 3, HEART_CEIL);
+    else if (mat === M.heart) placeUV(geo, min, max, 12, HEART_CEIL); // (vessels keep one size on every face: squeezed onto a narrow edge they'd shimmer)
     else if ([M.cabinet, M.steelbox, M.casing, M.leadwall].includes(mat)) meterUV(geo, size.map((v) => Math.max(1, Math.round(v))), 1);
     const o = new THREE.Mesh(geo, mat);
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
@@ -191,7 +201,7 @@ export function buildWorld() {
     // a fluorescent panel in the ceiling, and its light from a bit above: under the panel it would burn a white
     // patch into the ceiling, and into the hair of whoever walks past
     at(new THREE.BoxGeometry(1.2, 0.04, 0.5), glowMat('#fffbef', 1.15), [x, y - 0.02, z]);
-    const l = add(new THREE.PointLight(color, 5.8 * power, 11, 1.6)); l.position.set(x, y + 0.7, z);
+    const l = add(soft(new THREE.PointLight(color, 5.8 * power, 11, 1.6), 2)); l.position.set(x, y + 0.7, z);
     m.lights.rooms.push(l);
     return l;
   };
@@ -307,7 +317,7 @@ export function buildWorld() {
   stop([3.14, 0.9, 1.14], [3.36, CEIL, 1.36]);
   at(new THREE.CylinderGeometry(0.09, 0.09, CEIL - 1.25, 16), M.chrome, [3.25, 1.25 + (CEIL - 1.25) / 2, 1.25]);
   const basket = at(new THREE.CylinderGeometry(0.2, 0.15, 0.16, 16, 1, true), M.chrome, [3.25, 0.98, 1.25]);
-  basket.material = std('#d4dade', { metalness: 0.3, roughness: 0.28, side: THREE.DoubleSide });
+  basket.material = std('#d4dade', { metalness: 0.3, roughness: 0.46, side: THREE.DoubleSide });
   tag(basket, 'tube');
   sign(0.42, 0.13, { text: 'TUBE · STATION 4', cross: false }, [3.0 - 0.012, 0.65, 1.25], -Math.PI / 2); // the side you walk past
   // the keypunch: a desk with a keyboard and a card hopper
@@ -632,12 +642,6 @@ export function buildWorld() {
   inner('x', 17, -6, -2, [[-4.6, -3.4]], M.heartBlue);
   inner('x', 17, 2, 6, [[3.4, 4.6]], M.heartRed);
   box([H.x0 - 0.1, HC, H.z0 - 0.1], [H.x1 + 0.1, HC + 0.15, H.z1 + 0.1], M.heart);
-  // the skin's vessels keep one size on every face: squeezed onto a narrow edge they turn into shimmering stripes
-  root.traverse((o) => {
-    if (o.material !== M.heart || o.geometry.type !== 'BoxGeometry') return;
-    const { width: bw, height: bh, depth: bd } = o.geometry.parameters, uv = o.geometry.attributes.uv;
-    [[bd, bh], [bd, bh], [bw, bd], [bw, bd], [bw, bh], [bw, bh]].forEach(([fw, fh], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, uv.getX(i) * fw / 12, uv.getY(i) * fh / HC); });
-  });
   const dome = at(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.heart, [0, HC + 0.1, 17]);
   dome.scale.set(6.0, 1.6, 4.0); // (inside the roof's edge: it must not hang over it)
   // the great vessels: the blue venae cavae on the west, the red aorta arching over, the
@@ -708,7 +712,7 @@ export function buildWorld() {
   m.tin = tin;
   tag(tin, 'tin');
   // lights inside Harold: soft pink, one each side
-  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(new THREE.PointLight(c, 5.2, 7, 1.6)); l.position.set(x, HC + 0.15, z); }
+  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(soft(new THREE.PointLight(c, 5.2, 7, 1.6))); l.position.set(x, HC + 0.15, z); }
   // the podium and the SQUEEZE lever
   const pod = add(new THREE.Group()); pod.position.set(...PODIUM);
   at(new THREE.BoxGeometry(1.0, 1.0, 0.6), M.red, [0, 0.5, 0], null, pod);

@@ -20,7 +20,7 @@ export function buildWorld() {
   const lits = new Map();
   const lit = (color, k = 1.35) => { const id = `${color}|${k}`; if (!lits.has(id)) { const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false }); o.userData.noCast = true; lits.set(id, o); } return lits.get(id); };
   const GLASS = M('#8d84ad', { roughness: 0.35, metalness: 0.1 }), DIM = M('#5c5480', { roughness: 0.4 });
-  const steel = M('#8d93b8', { metalness: 0.4, roughness: 0.4 }), dark = M('#241a3c', { roughness: 0.6 }), black = M('#150d26', { roughness: 0.6 }), pole = M('#544a76', { roughness: 0.55, metalness: 0.2 }), red = M('#c9302f', { roughness: 0.4 }), wood = M('#7a4a3e', { roughness: 0.85 }), cream = M('#efe6d0', { roughness: 0.6 }), rubber = M('#1d1730', { roughness: 0.95 });
+  const steel = M('#8d93b8', { metalness: 0.4, roughness: 0.4 }), ledge = M('#8d93b8', { metalness: 0.15, roughness: 0.7 }), dark = M('#241a3c', { roughness: 0.6 }), black = M('#150d26', { roughness: 0.6 }), pole = M('#544a76', { roughness: 0.55, metalness: 0.2 }), red = M('#c9302f', { roughness: 0.4 }), wood = M('#7a4a3e', { roughness: 0.85 }), cream = M('#efe6d0', { roughness: 0.6 }), rubber = M('#1d1730', { roughness: 0.95 });
   const dirt = W(512, 512, X.dirt), slab = W(512, 512, X.slab, { roughness: 0.55 }), tin = W(512, 256, X.tin, { roughness: 0.6, metalness: 0.15 }), rock = W(256, 256, X.rock);
 
   // Strokes [{ pts, closed, sharp }] made into one mesh of glass tube
@@ -94,11 +94,11 @@ export function buildWorld() {
 
   // ---------- The rack of loose letters ----------
   { const n = 6, x0 = D.RACK.x - 0.5, x1 = D.RACK.x + (n - 1) * D.RACK.step + 0.5, z = 12.3; block([x0, 0, z], [x1, 0.92, YZ - 0.05], wood); bb([x0 - 0.04, 0.92, z - 0.06], [x1 + 0.04, 0.98, YZ - 0.05], pole); bb([x0, 0.98, YZ - 0.18], [x1, 2.0, YZ - 0.06], dark); solid([x0, 0.92, z + 0.3], [x1, 2.0, YZ - 0.05]);
-    const t = pic(2.6, 0.36, (c, w, h) => X.tag(c, w, h, { t: 'LOOSE LETTERS' }), [(x0 + x1) / 2, 2.22, YZ - 0.1], [0, Math.PI, 0], 512); keep(t);
+    const t = pic(2.6, 0.36, (c, w, h) => X.tag(c, w, h, { t: 'LOOSE LETTERS' }), [(x0 + x1) / 2, 2.22, YZ - 0.1], [0, Math.PI, 0], 512); keep(t); bb([(x0 + x1) / 2 - 1.32, 2, YZ - 0.094], [(x0 + x1) / 2 + 1.32, 2.42, YZ - 0.06], dark);
     for (let i = 0; i < n; i++) { const g = group([D.RACK.x + i * D.RACK.step, D.RACK.y, z + 0.27], root, Math.PI); g.add(K.painted([[new THREE.BoxGeometry(0.62, 0.78, 0.05), '#8f83b8', [0, 0, -0.03]]])); const f = mesh(new THREE.PlaneGeometry(0.6, 0.76), new THREE.MeshStandardMaterial({ map: K.tex(192, 240, (c, a, b, v) => X.plate(c, a, b, v ?? { ch: '' })), roughness: 0.6, emissive: '#ffffff', emissiveIntensity: 0.25 }), [0, 0, 0.001], g); f.material.emissiveMap = f.material.map; f.castShadow = false; g.rotation.x = 0; keep(g); g.face = f; m.rack.push(g); hit([D.RACK.x + i * D.RACK.step - 0.36, 0.96, z - 0.02], [D.RACK.x + i * D.RACK.step + 0.36, 1.86, z + 0.42], 'letter', { letter: i }); } }
 
   // ---------- Big Red ----------
-  { const { x, z } = D.ROOSTER, half = 2.35; block([-YX, 0, z - half], [x + 0.5, 0.62, z + half], dark); bb([-YX, 0.62, z - half - 0.03], [x + 0.53, 0.68, z + half + 0.03], steel); solid([-YX, 0.62, z - half], [x + 0.1, 5.8, z + half]);
+  { const { x, z } = D.ROOSTER, half = 2.35; block([-YX, 0, z - half], [x + 0.5, 0.62, z + half], dark); bb([-YX, 0.62, z - half - 0.03], [x + 0.53, 0.68, z + half + 0.03], ledge); solid([-YX, 0.62, z - half], [x + 0.1, 5.8, z + half]);
     bb([x - 0.26, 1.55, z - half], [x - 0.12, 5.75, z + half], M('#1b1234', { roughness: 0.7 })); for (const s of [-1, 1]) cyl(0.09, 5.75, pole, [x - 0.36, 2.88, z + s * (half - 0.25)]); bb([x - 0.28, 5.75, z - half - 0.05], [x - 0.1, 5.83, z + half + 0.05], steel); bb([x - 0.28, 1.5, z - half - 0.05], [x - 0.1, 1.56, z + half + 0.05], steel);
     const g = group([x - 0.02, 1.8, z], root, H); g.scale.setScalar(1.04); m.rooster = Object.fromEntries(D.PARTS.map((q, i) => { const o = mesh(tube(X.ROOSTER_SHAPE[q], 0.04), GLASS, [0, 0, i * 0.004], g); o.castShadow = o.receiveShadow = false; return [q, o]; })); m.legs = mesh(tube(X.LEGS, 0.034), GLASS, [0, 0, 0], g); m.legs.castShadow = false; keep(g); deaf(g); m.roosterG = g;
     // the pipe with four valves
@@ -110,7 +110,7 @@ export function buildWorld() {
     const [cx, , cz] = D.NOTES.chart.at; cyl(0.05, 1.1, pole, [cx, 0.55, cz]); bb([cx - 0.06, 1.0, cz - 0.52], [cx - 0.01, 2.1, cz + 0.52], dark); solid([cx - 0.1, 0, cz - 0.52], [cx, 2.1, cz + 0.52]); const o = pic(0.98, 1.04, (c, a, b) => X.gasChart(c, a, b, { gases: D.GASES }), [cx + 0.004, 1.55, cz], [0, H, 0], 512, root, { emissiveIntensity: 0.3 }); keep(o); hit([cx - 0.06, 0.95, cz - 0.56], [cx + 0.1, 2.12, cz + 0.56], 'note', { note: 'chart' }); }
 
   // ---------- Lola the diver ----------
-  { const { x, z } = D.DIVER, half = 3.75; block([x - 0.5, 0, z - half], [YX, 0.62, z + half], dark); bb([x - 0.53, 0.62, z - half - 0.03], [YX, 0.68, z + half + 0.03], steel); solid([x - 0.1, 0.62, z - half], [YX, 5.8, z + half]);
+  { const { x, z } = D.DIVER, half = 3.75; block([x - 0.5, 0, z - half], [YX, 0.62, z + half], dark); bb([x - 0.53, 0.62, z - half - 0.03], [YX, 0.68, z + half + 0.03], ledge); solid([x - 0.1, 0.62, z - half], [YX, 5.8, z + half]);
     bb([x + 0.12, 1.55, z - half], [x + 0.26, 5.85, z + half], M('#151a3c', { roughness: 0.7 })); for (const s of [-1, 0, 1]) cyl(0.09, 5.85, pole, [x + 0.36, 2.92, z + s * (half - 0.3)]); bb([x + 0.1, 5.85, z - half - 0.05], [x + 0.28, 5.93, z + half + 0.05], steel); bb([x + 0.1, 1.5, z - half - 0.05], [x + 0.28, 1.56, z + half + 0.05], steel);
     const G = group([x + 0.02, 3.05, z], root, -H); keep(G); deaf(G);
     X.LOLA.forEach((q, f) => { const g = group([(f - 2) * D.DIVER.step, q.y, 0], G), make = (strokes, color) => { if (!strokes.length) return null; const o = mesh(tube(strokes, 0.032), GLASS, [0, 0, 0], g); o.castShadow = o.receiveShadow = false; o.userData.lit = lit(color); return o; }; const parts = [make(q.suit.map((pts) => ({ pts })), '#ff3f8e'), make(q.skin, '#ffd3b0'), make(q.splash ?? [], '#19e3ff')].filter(Boolean);

@@ -4,7 +4,7 @@
 // what stops you. Every module has materials of its own, so it can go dim when it's asleep.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -72,7 +72,7 @@ export function buildWorld() {
     return g;
   };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const bb = (a, b, mat, t = 0, frame = null) => bake(boxGeo(b[0] - a[0], b[1] - a[1], b[2] - a[2], t), mat, mid(a, b), undefined, null, frame);
+  const bb = (a, b, mat, t = 0, frame = null) => bake(boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, t), mat, mid(a, b), undefined, null, frame);
   const solid = (a, b, parent = root, aim = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); o.userData.collider = true; o.userData.blocksAim = aim; return add(o, parent); };
   const block = (a, b, mat, t = 0) => { bb(a, b, mat, t); return solid(a, b); };
   const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); return add(o, parent); };

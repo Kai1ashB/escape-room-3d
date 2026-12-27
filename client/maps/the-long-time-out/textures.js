@@ -29,7 +29,7 @@ export function maple(c, w, h) {
 }
 export function block(c, w, h, { base = C.cream, joint = 'rgba(80,60,40,0.16)' } = {}) {
   const r = seeded(31); fill(c, w, h, base); const rows = 4, cols = 4, H = h / rows, W = w / cols;
-  for (let y = 0; y < rows; y++) for (let x = -1; x < cols; x++) { const o = (y % 2) * W * 0.5; c.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '60,40,20'},${0.02 + r() * 0.045})`; c.fillRect(x * W + o, y * H, W, H); }
+  for (let y = 0; y < rows; y++) { const o = (y % 2) * W * 0.5, tones = Array.from({ length: cols }, () => `rgba(${r() < 0.5 ? '255,255,255' : '60,40,20'},${0.02 + r() * 0.045})`); for (let x = -1; x < cols; x++) { c.fillStyle = tones[(x + cols) % cols]; c.fillRect(x * W + o, y * H, W, H); } }
   c.fillStyle = joint; for (let y = 0; y < rows; y++) { c.fillRect(0, y * H, w, 3); for (let x = 0; x < cols; x++) c.fillRect(x * W + (y % 2) * W * 0.5, y * H, 3, H); } speckle(c, w, h, 500, 0.05);
 }
 export function planks(c, w, h, { a = '#d9b283', b = '#c99c69' } = {}) { const r = seeded(12), n = 8; for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? a : b; c.fillRect(0, (i * h) / n, w, h / n); c.fillStyle = 'rgba(80,40,10,0.09)'; for (let k = 0; k < 7; k++) c.fillRect(0, (i * h) / n + r() * h / n, w, 1.5); c.fillStyle = 'rgba(60,30,10,0.35)'; c.fillRect(0, (i * h) / n, w, 2); } }

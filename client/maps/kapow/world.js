@@ -6,7 +6,7 @@
 // 5 Letty's Sound-Effects Shop, 6 the Mooring Mast (the elevator, its dial, Snoozebot).
 // Units are meters; +x east, +z south, y up.
 import * as THREE from 'three';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, shyPoints } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { shell } from '../pill-people.js';
 import {
@@ -641,7 +641,7 @@ export function buildWorld() {
     for (let i = 0; i < n; i++) { const c = palette[i % palette.length]; col.set([c.r, c.g, c.b], i * 3); }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.12, vertexColors: true }));
+    const pts = new THREE.Points(geo, shyPoints(new THREE.PointsMaterial({ size: 0.12, vertexColors: true })));
     pts.visible = false; pts.frustumCulled = false;
     m.confetti = add(pts);
     m.confetti.userData.v = new Float32Array(n * 3);

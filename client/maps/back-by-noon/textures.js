@@ -36,7 +36,12 @@ export const paving = (e) => (c, w, h) => {
     if (e === 3) { const r = R(53); c.strokeStyle = shade(base, -0.5); c.lineWidth = 2; for (let k = 0; k < 7; k++) { let x = r() * w, y = r() * h; c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 8; i++) { x += (r() - 0.5) * 60; y += (r() - 0.3) * 40; c.lineTo(x, y); } c.stroke(); } for (let k = 0; k < 16; k++) { c.fillStyle = '#74835a'; c.beginPath(); c.arc(r() * w, r() * h, 2 + r() * 4, 0, 7); c.fill(); } }
   }
 };
-export const leaves = (base, thorny = false) => (c, w, h) => { const r = R(61); c.fillStyle = shade(base, -0.38); c.fillRect(0, 0, w, h); for (let i = 0; i < 620; i++) { c.fillStyle = shade(base, [-0.22, -0.08, 0.06, 0.2, 0.32][Math.floor(r() * 5)]); c.save(); c.translate(r() * w, r() * h); c.rotate(r() * 6.3); c.beginPath(); c.ellipse(0, 0, 7 + r() * 5, 3 + r() * 2.5, 0, 0, 7); c.fill(); c.restore(); } if (thorny) { c.lineWidth = 3; for (let i = 0; i < 26; i++) { c.strokeStyle = ['#7a5a48', '#8e6b52', '#5e4438'][i % 3]; c.beginPath(); let x = r() * w, y = r() * h; c.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (r() - 0.5) * 90; y += (r() - 0.5) * 90; c.lineTo(x, y); } c.stroke(); } } };
+export const leaves = (base, thorny = false) => (c, w, h) => {
+  const r = R(61), around = (draw) => { for (const x of [-w, 0, w]) for (const y of [-h, 0, h]) { c.save(); c.translate(x, y); draw(); c.restore(); } }; // what crosses an edge comes back on the other side: no line where the picture repeats
+  c.fillStyle = shade(base, -0.38); c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 620; i++) { c.fillStyle = shade(base, [-0.22, -0.08, 0.06, 0.2, 0.32][Math.floor(r() * 5)]); const x = r() * w, y = r() * h, q = r() * 6.3, a = 7 + r() * 5, b = 3 + r() * 2.5; around(() => { c.beginPath(); c.ellipse(x, y, a, b, q, 0, 7); c.fill(); }); }
+  if (thorny) { c.lineWidth = 3; for (let i = 0; i < 26; i++) { c.strokeStyle = ['#7a5a48', '#8e6b52', '#5e4438'][i % 3]; const p = [[r() * w, r() * h]]; for (let k = 0; k < 3; k++) { const [x, y] = p[k]; p.push([x + (r() - 0.5) * 90, y + (r() - 0.5) * 90]); } around(() => { c.beginPath(); p.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }); } }
+};
 export const paver = (c, w, h) => { const r = R(71); c.fillStyle = '#b9ab92'; c.fillRect(0, 0, w, h); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { c.fillStyle = ['#e9dcc0', '#dccdae', '#f0e6d0', '#d4c4a4'][Math.floor(r() * 4)]; c.beginPath(); c.roundRect((i * w) / 3 + 3, (j * h) / 3 + 3, w / 3 - 6, h / 3 - 6, 6); c.fill(); } };
 
 // What's beyond the square: sky, clouds, hills, and what stood on them that year

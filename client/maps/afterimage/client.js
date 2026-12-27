@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
+import { carryLight } from '../kit.js';
 import { h, btn, small, paper, panels } from '../panel-kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -215,8 +216,9 @@ export function createMap(ctx) {
     }
     spark.needsUpdate = true; m.sparks.material.size = party > 0 && party < 26 ? 0.13 : 0.07; m.sparks.material.color.set(party > 0 && party < 26 ? [C.pink, C.acid, C.blue][Math.floor(t * 3) % 3] : '#d9e6ff'); void p;
   }
+  const keyFrom = V(-5, 17, 7);
   function city(dt, zone, slide) {
-    const cam = eye(); m.dome.position.set(cam.x, cam.y - slide, cam.z); m.key.target.position.copy(cam); m.key.position.set(cam.x - 5, cam.y + 17, cam.z + 7);
+    const cam = eye(); m.dome.position.set(cam.x, cam.y - slide, cam.z); carryLight(m.key, cam.x, Math.round(cam.y), cam.z, keyFrom);
     if (!SEEN[zone]?.includes('city')) return;
     const clock = hostNow() / 1000; let i = 0;
     for (const s of m.streams) { const [a, b] = m.spanOf(s.axis), L = b - a; for (let j = 0; j < s.n; j++) { const u = (((j * L) / s.n + ((j * 37) % 11) * 0.6 + clock * s.v) % L + L) % L, at = s.dir > 0 ? a + u : b - u, k = clamp(Math.min(u, L - u) / 8), y = s.y + Math.sin(clock * 0.7 + j * 2.1) * 0.25; if (s.axis === 'z') m.traffic.put(i++, s.at + ((j % 2) - 0.5) * 0.7, y, at, s.dir > 0 ? Math.PI : 0, k); else m.traffic.put(i++, at, y, s.at, s.dir > 0 ? -H : H, k); } }

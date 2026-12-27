@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids } from '../../drop.js';
+import { carryLight } from '../kit.js';
 import { h, btn, small, paper, canvas, panels } from '../panel-kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -255,8 +256,9 @@ export function createMap(ctx) {
   }
 
   // ---------- Every frame ----------
+  const keyFrom = new THREE.Vector3(4, 15, -7), lampFrom = new THREE.Vector3(0.35, 3.12, -0.25);
   function update(dt, s) {
-    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; { const c = eye(), inside = shownZone === 'rooms'; m.key.target.position.set(c.x, inside ? 0 : c.y, c.z); if (inside) m.key.position.set(c.x + 0.35, 3.12, c.z - 0.25); else m.key.position.set(c.x + 4, c.y + 15, c.z - 7); }
+    t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; { const c = eye(), inside = shownZone === 'rooms'; carryLight(m.key, c.x, inside ? 0 : Math.round(c.y), c.z, inside ? lampFrom : keyFrom); }
     if (!p) { lobby(dt); return; }
     const now = hostNow(), f = p.final, zone = placeAt(feet()); if (soft.size) { softSolids([...soft], solidChanged); for (const o of soft) if (o.userData.collider) soft.delete(o); }
     showZone(zone); slideRows(dt, false); dribble(p, s, now, dt); balls(p, now, dt); people(p, now, dt); town(p, now, dt); dots(); drips(dt);

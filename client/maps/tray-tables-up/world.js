@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
+import { soft } from '../../soft-lamps.js';
 import {
   CABIN, FWD_WALL, FWD_BULK, AFT_BULK, AFT_WALL, ROWS, SEATS, SEAT_X, rowZ, CHILLER, BOILER, PA_HANDSET, TABLET, NOTEBOOK, DOORS,
   LAV, LAV_DOOR, NAPKINS, PILE, PILE_AT, binAt, PACK_BINS, BAGS, CART_STOPS, CART_HALF, MEAL_FOR, KIDS, TEAM, KID_SEATS, FAULTS,
@@ -47,7 +48,7 @@ export function buildWorld() {
   const WALL = M('#ffffff', { map: repeatTex(512, 512, drawPanel), roughness: 0.55 });
   const SEAT = M('#ffffff', { map: repeatTex(256, 256, (c, w, h) => drawFabric(c, w, h)), roughness: 0.9 });
   const CEIL = M('#f6f8fb', { roughness: 0.9, emissive: '#e6edf5', emissiveIntensity: 0.34 });
-  const BIN = M('#f2f5f9', { roughness: 0.45 });
+  const BIN = M('#f2f5f9', { roughness: 0.75 });
   const COVER = M('#ffffff', { roughness: 0.8 });
   const GRAYM = M('#a8b0ba', { roughness: 0.45, metalness: 0.3 });
   const METAL = M('#bcc4cc', { roughness: 0.6, metalness: 0.2 });
@@ -120,7 +121,7 @@ export function buildWorld() {
   add(new THREE.HemisphereLight('#eaf6ff', '#9aa8bc', 1.15));
   const sun = add(new THREE.DirectionalLight('#fff2d6', 0.8));
   sun.position.set(6, 8, 2);
-  const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.4)); l.position.set(...pos); return l; };
+  const lamp = (pos, color, intensity, dist) => { const l = add(soft(new THREE.PointLight(color, intensity, dist, 1.4))); l.position.set(...pos); return l; };
   // (the lamps hang above the ceiling: down in the aisle they'd burn white patches into it, and into the hair of whoever walks past)
   lamp([0, 3.0, -12.3], '#fff6e6', 3.6, 8);
   lamp([0, 3.0, 8.6], '#fff6e6', 3.6, 8);
@@ -246,7 +247,7 @@ export function buildWorld() {
       const id = `${r}${s < 0 ? 'L' : 'R'}`;
       const pivot = add(new THREE.Group());
       pivot.position.set(s * 0.78, 2.2, z);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.46, 0.78), M('#ffffff', { roughness: 0.35 }));
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.46, 0.78), M('#ffffff', { roughness: 0.7 }));
       door.position.set(s * -0.016, -0.23, 0); pivot.add(door);
       const latch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.035, 0.12), GRAYM);
       latch.position.set(s * -0.035, -0.4, 0); pivot.add(latch);

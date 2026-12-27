@@ -6,6 +6,23 @@ export const flat = (color, opts = {}) => soft(color, { flatShading: true, ...op
 // Unlit and brighter than white, so bloom makes it glow
 export const glow = (color, boost = 3) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(boost), toneMapped: false });
 
+// Dust, snow and sparks (THREE.Points) shrink away over the last meter in front of your eyes: a mote that drifts right
+// past them doesn't flash up as a big white disc
+export function shyPoints(mat) {
+  mat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize *= smoothstep( 0.2, 1.1, - mvPosition.z );\n#include <logdepthbuf_vertex>'); };
+  return mat;
+}
+
+// Drawn boxes are this much bigger than asked for (meters, half of it on each side): boxes that only just touch
+// would let single dots of light through along the joint. Only what's drawn; what stops you keeps its exact size
+export const HAIR = 0.0006;
+
+// A shadow map holds only the sides that face away from the sun, so right beside the inner side of a wall or under a roof
+// a strip of light gets in. With the outer sides in it too, that light stays out. Called once a map's root is built
+export function solidShadows(root) {
+  root.traverse((o) => { if (o.isMesh && o.castShadow) for (const m of [o.material].flat()) if (m.side === THREE.FrontSide && !m.transparent) m.shadowSide ??= THREE.DoubleSide; });
+}
+
 // A texture drawn on a canvas; texture.userData.redraw() draws it again (e.g. after a font loads)
 export function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');
@@ -40,6 +57,18 @@ export function boxBetween(min, max, material, { collider = true, shadow = true 
   m.castShadow = m.receiveShadow = shadow;
   if (collider) m.userData.collider = true;
   return m;
+}
+
+// Takes a light with shadows along with somebody: it shines on (x, y, z) from `from` away. It moves in steps that are
+// whole dots of its shadow map, so the edges of the shadows stay where they are.
+const UP = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(), over = new THREE.Vector3(), back = new THREE.Vector3();
+export function carryLight(light, x, y, z, from, step = 1.5) {
+  const c = light.shadow.camera, map = light.shadow.mapSize;
+  back.copy(from).normalize(); side.crossVectors(UP, back).normalize(); over.crossVectors(back, side);
+  const snap = (v, size, dots) => { const s = Math.max(1, Math.round((step * dots) / size)) * (size / dots); return Math.round(v / s) * s; };
+  const a = snap(x * side.x + z * side.z, c.right - c.left, map.x), b = snap(x * over.x + y * over.y + z * over.z, c.top - c.bottom, map.y);
+  light.target.position.copy(side).multiplyScalar(a).addScaledVector(over, b).addScaledVector(back, (y - b * over.y) / back.y);
+  light.position.copy(light.target.position).add(from);
 }
 
 // A flat sign with text on it (notes, labels), facing +Z

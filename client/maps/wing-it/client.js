@@ -147,7 +147,7 @@ export function createMap(ctx) {
   }
 
   // ---------- Every frame ----------
-  const fwd = V(), rt = V(), up = V(), sunDir = V(6.5, 11, 6).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V();
+  const fwd = V(), rt = V(), up = V(), sunDir = V(6.5, 11, 6).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V(), meadow = null;
   const wrap = (v, half) => ((v + half) % (half * 2) + half * 2) % (half * 2) - half;
   function hawkAt(p, id) { // where Duchess sits on somebody's glove, and which way she looks
     if (id === me()) { const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); const yaw = Math.atan2(fwd.x, fwd.z); return { pos: V(cm.position.x, cm.position.y - 0.52, cm.position.z).addScaledVector(V(Math.sin(yaw), 0, Math.cos(yaw)), 0.72).addScaledVector(rt, -0.4), yaw: yaw + 0.55, s: 0.62 }; }
@@ -159,7 +159,8 @@ export function createMap(ctx) {
     if (!p) return;
     const now = hostNow(), mins = minutes(now), g = p.game;
     softSolids(soft, solidChanged);
-    const sx = Math.round(cam.x / 2) * 2, sz = Math.round(cam.z / 2) * 2; m.sun.target.position.set(sx, 0, sz); m.sun.position.set(sx, 0, sz).addScaledVector(sunDir, 34);
+    // the sun's shadows cover all of the barn and the flight cage, or all of the meadow (what they don't reach would look sunlit right through a roof)
+    const out = cam.z > 17; if (out !== meadow) { meadow = out; const c = m.sun.shadow.camera; c.right = out ? 37 : 24.5; c.top = out ? 30 : 21.5; c.left = -c.right; c.bottom = -c.top; c.updateProjectionMatrix(); m.sun.target.position.set(0, 0, out ? 34 : -6); m.sun.position.copy(m.sun.target.position).addScaledVector(sunDir, 50); }
     m.time.value = t; m.gust.value = 0.35 + D.windAt(mins) / 24; m.sky.position.set(cam.x, -6, cam.z); m.sky.rotation.y = t * 0.0011;
     m.millWheel.rotation.z = t * (0.6 + D.windAt(mins) * 0.07);
     // doors and gates

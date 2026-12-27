@@ -24,7 +24,7 @@ export function buildTank(K) {
 
   // ----- The syrup -----
   const skin = tile(512, 512, X.syrup), W0 = TANK.x1 - TANK.x0, D0 = TANK.z1 - TANK.z0, cx = (TANK.x0 + TANK.x1) / 2, cz = (TANK.z0 + TANK.z1) / 2; skin.repeat.set(W0 / 5, D0 / 5);
-  const syrup = mesh(new THREE.PlaneGeometry(W0, D0), new THREE.MeshStandardMaterial({ map: skin, roughness: 0.34, emissive: '#7a4300', emissiveIntensity: 0.22 }), [cx, SYRUP_Y, cz], root, [-Math.PI / 2, 0, 0]); syrup.castShadow = false; deaf(syrup);
+  const syrup = mesh(new THREE.PlaneGeometry(W0, D0), new THREE.MeshStandardMaterial({ map: skin, roughness: 0.5, emissive: '#7a4300', emissiveIntensity: 0.22 }), [cx, SYRUP_Y, cz], root, [-Math.PI / 2, 0, 0]); syrup.castShadow = false; deaf(syrup);
   const bubbles = Array.from({ length: 14 }, (_x, i) => { const o = mesh(new THREE.SphereGeometry(0.12, 14, 7, 0, 6.3, 0, Math.PI / 2), M('#eeb23c', { roughness: 0.3 }), [0, SYRUP_Y, 0], root); o.castShadow = false; deaf(o); return o; });
 
   // ----- The plates: land is a grid, so that it can fold -----

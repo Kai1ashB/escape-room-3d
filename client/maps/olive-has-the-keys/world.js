@@ -21,7 +21,7 @@ export function buildWorld() {
   const lits = new Map();
   const lit = (color, k = 1.3) => { const id = `${color}|${k}`; if (!lits.has(id)) { const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false }); o.userData.noCast = true; lits.set(id, o); } return lits.get(id); };
   const flat = (w, h, draw, o = {}) => { const t = new THREE.MeshBasicMaterial({ map: K.tex(w, h, draw), toneMapped: false, ...o }); t.userData.noCast = true; return t; };
-  const floor = W(512, 512, X.floor, { roughness: 0.32, metalness: 0.1 }), wall = W(512, 512, X.wall, { roughness: 0.7 }), ceil = W(512, 512, X.ceiling, { roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.55 }); ceil.emissiveMap = ceil.map;
+  const floor = W(512, 512, X.floor, { roughness: 0.5, metalness: 0.05 }), wall = W(512, 512, X.wall, { roughness: 0.7 }), ceil = W(512, 512, X.ceiling, { roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.55 }); ceil.emissiveMap = ceil.map;
   const steel = M('#5f86a0', { metalness: 0.5, roughness: 0.35 }), dark = M('#0a2438', { roughness: 0.6 }), trim = M('#1d6f84', { roughness: 0.45, metalness: 0.2 }), brass = M('#d9a94c', { metalness: 0.6, roughness: 0.3 }), sand = W(256, 256, X.sand), wood = M('#8a5a3c', { roughness: 0.7 }), white = M('#dff3f5', { roughness: 0.5 });
   const seaWater = X.water('#37d3e4', '#0f86b4', '#064068'), deepWater = X.water('#58e6f0', '#26b4d8', '#1285b4', 0.16, 8), jellyWater = X.water('#7a3fd0', '#3a1f96', '#150b4a', 0.18, 11), reefWater = X.water('#5be6e0', '#1c9fc4', '#0b5a8c', 0.26, 14), oliveWater = X.water('#49e0d8', '#1787ae', '#0a4a74', 0.24, 17);
   const glass = new THREE.MeshBasicMaterial({ map: K.tex(256, 256, X.glint), transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -42,7 +42,7 @@ export function buildWorld() {
 
   // ---------- The shell of the building ----------
   const slab = (a, b, mat, t) => { bb(a, b, mat, t); return solid(a, b); };
-  slab([-24, -0.4, -9.4], [24, 0, 9.4], floor, 2); slab([-2.05, -0.4, -19.4], [2.05, 0, -9.4], floor, 2); slab([-10, -0.4, -33], [9, 0, -19.4], floor, 2); slab([-9, -0.4, 9.4], [9, -0.02, 22], M('#22364a', { roughness: 0.35 }));
+  slab([-24, -0.4, -9.4], [24, 0, 9.4], floor, 2); slab([-2.05, -0.4, -19.4], [2.05, 0, -9.4], floor, 2); slab([-10, -0.4, -33], [9, 0, -19.4], floor, 2); slab([-9, -0.4, 9.4], [9, -0.02, 22], M('#22364a', { roughness: 0.5 }));
   bb([-N - 1, 5, -N - 1], [N + 1, 5.2, N + 0.4], ceil, 2.5); for (const s of [-1, 1]) { const a = [s > 0 ? 10 : -22.6, 4, -6.3], b = [s > 0 ? 22.6 : -10, 4.2, 6.3]; bb(a, b, ceil, 2.5); } bb([-9.8, 5.2, -32.4], [8.3, 5.4, -19], ceil, 2.5);
   // walls: whole pieces from the floor up, and pieces over doors and around windows
   // (the picture on a wall goes by where it is in the building, so the wave runs on from one piece to the next)

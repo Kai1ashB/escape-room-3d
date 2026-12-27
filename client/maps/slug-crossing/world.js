@@ -4,7 +4,7 @@
 // Everything solid is a box made by solid() or block(), so what you see is what stops you.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR, shyPoints, solidShadows } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -37,10 +37,10 @@ export function buildWorld() {
   };
   const boxGeo = (w, h, d, t = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [a, b] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * a / t, uv.getY(i) * b / t); } } return g; };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const bb = (a, b, mat, t = 1.2) => bake(boxGeo(b[0] - a[0], b[1] - a[1], b[2] - a[2], mat.map ? t : 0), mat, mid(a, b));
+  const bb = (a, b, mat, t = 1.2) => bake(boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, mat.map ? t : 0), mat, mid(a, b));
   const solid = (a, b, parent = root, aim = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); o.userData.collider = true; o.userData.blocksAim = aim; return add(o, parent); };
   const block = (a, b, mat, t) => { bb(a, b, mat, t); return solid(a, b); };
-  const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(rot[0], rot[1], rot[2], 'YXZ'); o.castShadow = o.receiveShadow = !mat.transparent; return add(o, parent); };
+  const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(rot[0], rot[1], rot[2], 'YXZ'); o.castShadow = !mat.transparent; o.receiveShadow = true; return add(o, parent); };
   const deaf = (o) => { o.traverse((c) => { c.raycast = () => {}; }); return o; };
   const hit = (a, b, id, extra, parent = root) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); add(o, parent); return tag(o, id, extra); };
   const cyl = (r, h, mat, pos, rot, r2 = r, seg = 16) => bake(new THREE.CylinderGeometry(r2, r, h, seg), mat, pos, rot);
@@ -111,7 +111,8 @@ export function buildWorld() {
     return add(out);
   };
   const trunkSolid = (x, z, thick) => { const r = thick + 0.05; for (const [a, b] of [[r, r * 0.72], [r * 0.72, r]]) solid([x - a, -1, z - b], [x + a, 40, z + b]); }; // (a plus: as wide as the trunk, but no hard corners)
-  const bigTree = (x, z, r, h = 36, y = null, solidOn = true, seed = 3) => { const b = y ?? g0(x, z) - 0.3; bake(trunkGeo(r, h, seed, 44, 26), R() < 0.5 ? BARKM : BARK2, [x, b, z], [0, R() * 6, 0]); if (solidOn) trunkSolid(x, z, r); };
+  const low = (x, z, r) => { let y = g0(x, z); for (let k = 0; k < 32; k++) { const a = (k / 16) * Math.PI, q = r * (k % 2 ? 1.4 : 1); y = Math.min(y, g0(x + Math.cos(a) * q, z + Math.sin(a) * q)); } return y; }; // the lowest ground under a trunk (on a slope its roots still reach it)
+  const bigTree = (x, z, r, h = 36, y = null, solidOn = true, seed = 3) => { const b = y ?? low(x, z, r) - 0.3; bake(trunkGeo(r, h, seed, 44, 26), R() < 0.5 ? BARKM : BARK2, [x, b, z], [0, R() * 6, 0]); if (solidOn) trunkSolid(x, z, r); };
   const SITES = [[-37, 22, 6.5], [-22, 9, 3.4], [-20, -7, 3.4], [-5, 13, 3.4], [3, 6, 5.5], [13.4, 9.8, 3.8], [13.4, 17.5, 3.4], [-6.5, 0.8, 2.6], [2.2, -15.5, 3.6], [15.6, -13.4, 3.6], [23.5, 11, 5], [19.4, 14.2, 2.4], [18.6, -10.6, 2.6], [28, -13, 3], [34, -13, 3], [24, 25, 7], [17.6, 22.4, 2.4], [27.4, 14.2, 2.6], [22, -21, 5.4], [22, -15, 3], [16, -30, 5], [28, -28, 6.5], [37.4, -27.4, 6.6], [-31, -18, 3], [-9, -19, 3], [-34, 6, 3.4], [-13, 23, 5.5], [-20.5, -19.5, 2.6], [37, -4.5, 5], [16.4, -5, 5], [-2, -5, 5]];
   const spanD = (x, z) => Math.min(...D.SPANS.map((q) => (q.axis === 'z' ? segD(x, z, [q.at, q.a], [q.at, q.b]) : segD(x, z, [q.a, q.at], [q.b, q.at]))));
   // the tops have to be seen from a deck: no trunk in the way of a good look from any of them
@@ -120,7 +121,7 @@ export function buildWorld() {
   const trees = []; const treeOk = (x, z, r) => free(x, z, r * 0.8) && spanD(x, z) > 2.6 + r && !sight(x, z) && trees.every((t) => Math.hypot(t[0] - x, t[1] - z) > 3.4 + r);
   for (let i = 0; i < 900 && trees.length < 92; i++) { const x = between(-46, 49), z = between(-32.5, 32.5), r = between(0.5, 1.5); if (treeOk(x, z, r)) trees.push([x, z, r]); }
   const inner = trees.length; for (let i = 0; i < 900 && trees.length < inner + 110; i++) { const x = between(-74, 76), z = between(-60, 60); if (inBox(x, z, D.LAND.x0, D.LAND.x1, D.LAND.z0, D.LAND.z1, 1.6) || Math.abs(x - creekX(z)) < 3) continue; const r = between(0.9, 2); if (trees.every((t) => Math.hypot(t[0] - x, t[1] - z) > 3.2 + r)) trees.push([x, z, r]); }
-  const asRow = ([x, z, r]) => [x, g0(x, z) - 0.35, z, R() * 6, [r, 1 + r * 0.1, r], 0, R() * 0.12];
+  const asRow = ([x, z, r]) => [x, low(x, z, r) - 0.35, z, R() * 6, [r, 1 + r * 0.1, r], 0, R() * 0.12];
   [0, 1, 2].forEach((n) => { inst(trunkGeo(1, 36, 11 + n * 5, 26, 12), n % 2 ? BARK2 : BARKM, trees.slice(0, inner).filter((_, i) => i % 3 === n).map(asRow)); inst(trunkGeo(1, 36, 11 + n * 5, 14, 6), n % 2 ? BARK2 : BARKM, trees.slice(inner).filter((_, i) => i % 3 === n).map(asRow), { cast: false }); }); // (the trees beyond the fence are plainer)
   trees.slice(0, inner).forEach(([x, z, r]) => trunkSolid(x, z, r));
   D.DECK_TREES.forEach(([x, z, r], i) => { bigTree(x, z, r, 38, null, true, 20 + i); trees.push([x, z, r]); }); bigTree(...D.TILLY, D.TILLY_R, 44, D.TERRACE - 0.3, true, 31); trees.push([...D.TILLY, D.TILLY_R]);
@@ -228,9 +229,9 @@ export function buildWorld() {
       const [x, , z] = D.bedAt(i), y = g0(x, z), a = Math.atan2(D.GLEN[0] - x, D.GLEN[1] - z); for (let k = 0; k < 11; k++) { const q = (k / 11) * Math.PI * 2; rock(x + Math.cos(q) * 0.72, y + 0.03, z + Math.sin(q) * 0.72, 0.15, 0.13, 0.15); } bake(new THREE.CylinderGeometry(0.68, 0.7, 0.1, 24), M('#5a412c'), [x, y + 0.03, z]); solid([x - 0.52, 0, z - 0.52], [x + 0.52, y + 0.45, z + 0.52], root, false);
       const g = new THREE.Group(); g.position.set(x + Math.sin(a) * 0.86, y, z + Math.cos(a) * 0.86); g.rotation.y = a; add(g); mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.6, 8), LIGHTWOOD, [0, 0.27, 0], g); /* (the board leans on the stake, in front of it: through it, the stake would hide a letter) */ const n = new THREE.Group(); n.position.set(0, 0.55, 0.046); n.rotation.x = -0.45; g.add(n); mesh(boxGeo(0.56, 0.18, 0.025), WOOD, [0, 0, 0], n); const f = pic(0.54, 0.16, (c, w, h, o) => X.drawName(c, w, h, o), [0, 0, 0.0155], [0, 0, 0], 420, n); g.userData.board = n; g.userData.face = f; m.stakes.push(g); hit([-0.62, 0.02, -1.35], [0.62, 1.25, 0.12], 'bed', { bed: i }, g); pic(0.12, 0.12, (c, w, h) => { c.fillStyle = X.WOOD; c.fillRect(0, 0, w, h); X.fit(c, String(i + 1), w / 2, h * 0.55, w * 0.8, Math.round(h * 0.85)); }, [0, 0.24, 0.024], [0, 0, 0], 64, g);
     }
-    const [x, , z] = D.RACK, y = g0(x, z); for (const s of [-1.85, 1.85]) block([x - 0.06, y - 0.3, z + s - 0.06], [x + 0.06, y + 1.5, z + s + 0.06], WOOD); bb([x - 0.03, y + 0.6, z - 1.8], [x + 0.01, y + 1.45, z + 1.8], DARK); solid([x - 0.05, 0, z - 1.8], [x + 0.03, y + 1.45, z + 1.8]);
+    const [x, , z] = D.RACK, y = g0(x, z); for (const s of [-1.85, 1.85]) block([x - 0.06, y - 0.3, z + s - 0.06], [x + 0.06, y + 1.9, z + s + 0.06], WOOD); bb([x - 0.03, y + 0.6, z - 1.8], [x + 0.01, y + 1.45, z + 1.8], DARK); solid([x - 0.05, 0, z - 1.8], [x + 0.03, y + 1.45, z + 1.8]);
     for (let k = 0; k < 7; k++) { const g = new THREE.Group(); g.position.set(x + 0.05, y + 1.26 - (k % 2) * 0.42, z + (k - 3) * 0.46); g.rotation.y = H; add(g); mesh(boxGeo(0.56, 0.18, 0.025), WOOD, [0, 0, 0], g); const f = pic(0.54, 0.16, (c, w, h) => X.drawName(c, w, h, { text: D.NAMES[k] }), [0, 0, 0.0145], [0, 0, 0], 420, g); void f; m.signs.push(tag(g, 'sign', { sign: k })); }
-    pic(2.4, 0.3, (c, w, h) => X.drawBoard(c, w, h, { rows: [['WHO IS WHO IN THE FERN GLEN', 0.54, 0.5]], frame: false }), [x + 0.045, y + 1.67, z], [0, H, 0], 900); bb([x - 0.03, y + 1.5, z - 1.25], [x + 0.03, y + 1.84, z + 1.25], WOOD); stand('glen', H);
+    pic(2.4, 0.3, (c, w, h) => X.drawBoard(c, w, h, { rows: [['WHO IS WHO IN THE FERN GLEN', 0.54, 0.5]], frame: false }), [x + 0.045, y + 1.67, z], [0, H, 0], 900); bb([x - 0.03, y + 1.5, z - 1.8], [x + 0.03, y + 1.84, z + 1.8], WOOD); /* (between the two posts) */ stand('glen', H);
   }
 
   // ---------- The marsh and its boardwalk ----------
@@ -332,14 +333,14 @@ export function buildWorld() {
 
   // ---------- Light through the mist, dust in the light, birds ----------
   { const st = tex(64, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,236,184,0)'); g.addColorStop(0.3, 'rgba(255,236,184,0.8)'); g.addColorStop(1, 'rgba(255,236,184,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; const e = c.createLinearGradient(0, 0, w, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.5, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = e; c.fillRect(0, 0, w, h); }); for (let i = 0; i < 26; i++) { const x = between(-44, 46), z = between(-30, 30), a = between(0.05, 0.13), mat = new THREE.MeshBasicMaterial({ map: st, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const o = new THREE.Mesh(new THREE.PlaneGeometry(between(1.2, 3), 17), mat); o.position.set(x, g0(x, z) + 6.5, z); o.userData.keep = true; deaf(add(o)); m.shafts.push({ o, a }); } }
-  { const n = 420, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([between(-14, 14), between(-2, 7), between(-14, 14)], i * 3); const t = canvasTexture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }); m.motes = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: '#fff3c9', size: 0.05, map: t, transparent: true, opacity: 0.6, depthWrite: false }))); m.motes.frustumCulled = false; }
+  { const n = 420, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([between(-14, 14), between(-2, 7), between(-14, 14)], i * 3); const t = canvasTexture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }); m.motes = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), shyPoints(new THREE.PointsMaterial({ color: '#fff3c9', size: 0.05, map: t, transparent: true, opacity: 0.6, depthWrite: false })))); m.motes.frustumCulled = false; }
 
   // what I'm carrying
   m.held = add(new THREE.Group()); m.held.visible = false; m.heldSign = pic(0.3, 0.09, (c, w, h, o) => X.drawName(c, w, h, o), [0, 0, 0], [0, 0, 0], 420, m.held); m.heldSign.material = new THREE.MeshBasicMaterial({ map: m.heldSign.userData.tex }); m.heldPlank = mesh(boxGeo(0.07, 0.03, 1, 1), PLANK, [0, 0, -0.2], m.held); m.held.traverse((o) => { o.castShadow = false; o.raycast = () => {}; });
 
   // ---------- Bake ----------
   for (const [mat, geos] of baked) { const geo = mergeGeometries(geos, false); for (const g of geos) g.dispose(); if (!geo) continue; const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; o.raycast = () => {}; o.userData.keep = true; root.add(o); }
-  const keep = [interactables, m]; root.traverse((o) => { if (o.userData.keep) keep.push(o); }); mergeStatic(root, keep);
+  const keep = [interactables, m]; root.traverse((o) => { if (o.userData.keep) keep.push(o); }); mergeStatic(root, keep); solidShadows(root);
   for (const o of [m.gate.g, m.slugGate.g, m.topGate.g, m.gerald, ...m.door.leaves.map((l) => l.p), ...m.hoist.map((h) => h.g)]) o.userData.noCeiling = true; // (they move)
   return { root, interactables, m, bounds, MIST, MIST_END };
 }

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids, movingSolids } from '../../drop.js';
+import { carryLight } from '../kit.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -98,7 +99,7 @@ export function createMap(ctx) {
     m.tags.forEach((o) => { o.g.visible = p.done[o.k]; });
     if (snap && p.won && wonAt === null) wonAt = performance.now() - 60000;
   }
-  const ropeMat = new THREE.MeshStandardMaterial({ roughness: 0.95, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#e2c98f'; q.fillRect(0, 0, 64, 64); q.strokeStyle = '#a37f45'; q.lineWidth = 7; for (let i = -64; i < 128; i += 21.34) { q.beginPath(); q.moveTo(i, 0); q.lineTo(i + 64, 64); q.stroke(); } const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(46, 2); return x; })() });
+  const ropeMat = new THREE.MeshStandardMaterial({ roughness: 0.95, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#e2c98f'; q.fillRect(0, 0, 64, 64); q.strokeStyle = '#a37f45'; q.lineWidth = 7; for (let i = -4; i < 6; i++) { const x = (i * 64) / 3; q.beginPath(); q.moveTo(x - 16, -16); q.lineTo(x + 80, 80); q.stroke(); } const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(46, 2); return x; })() });
   const ringsOf = (g, a, b) => g.rings.slice(a - D.YEARS.from, b - D.YEARS.from + 1);
   // planks you can walk on, and the end of the lane, which you can't walk past
   function layLane(k, lane) {
@@ -139,7 +140,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
   const ease = (k) => k * k * (3 - 2 * k);
-  const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunDir = new THREE.Vector3(5.5, 9, 3.5).normalize();
+  const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunFrom = new THREE.Vector3(5.5, 9, 3.5).setLength(48);
   const motes = m.motes.geometry.attributes.position, home = motes.array.slice(), gerald = { x: D.GERALD[0], z: D.GERALD[1], turn: 0 };
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -148,8 +149,7 @@ export function createMap(ctx) {
     if (!p) return;
     const now = hostNow();
     // the sun keeps its shadows where I am; moving in steps, so their edges hold still
-    const sx = Math.round(cam.x / 2) * 2, sz = Math.round(cam.z / 2) * 2, sy = D.groundAt(sx, sz) + (cam.y > 9 ? 4 : 0);
-    m.sun.target.position.set(sx, sy, sz); m.sun.position.set(sx, sy, sz).addScaledVector(sunDir, 48);
+    carryLight(m.sun, cam.x, Math.round(D.groundAt(cam.x, cam.z)) + (cam.y > 9 ? 4 : 0), cam.z, sunFrom);
     m.flow.offset.y = (t * 0.32) % 1; m.pond.offset.set(Math.sin(t * 0.1) * 0.02, (t * 0.004) % 1);
     // gates and doors
     for (const d of ends) if (d.k !== (d.open ? 1 : 0)) d.k = d.open ? Math.min(1, d.k + dt / 1.6) : Math.max(0, d.k - dt / 1.6);

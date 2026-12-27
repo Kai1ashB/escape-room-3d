@@ -209,20 +209,21 @@ export function drawOrder(c, w, h, lines) {
 }
 // Harold's skin: warm coral-pink with branching blue and red vessels
 export function drawHeartSkin(c, w, h) {
-  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#f0786c'); g.addColorStop(1, '#d9504a');
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#e4645b'; c.fillRect(0, 0, w, h); c.lineCap = 'round';
+  // whatever crosses an edge of the picture comes back in on the other side
+  const all = (draw) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { c.save(); c.translate(dx, dy); draw(); c.restore(); } };
+  for (const [x, y, q, col] of [[0.2, 0.25, 0.34, '246,140,124'], [0.72, 0.7, 0.36, '244,130,116'], [0.7, 0.18, 0.3, '206,70,66'], [0.24, 0.78, 0.3, '204,68,66']]) all(() => { const g = c.createRadialGradient(x * w, y * h, 0, x * w, y * h, q * w); g.addColorStop(0, `rgba(${col},0.55)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect((x - q) * w, y * h - q * w, q * w * 2, q * w * 2); });
   const r = rng(17);
   const vessel = (x, y, a, len, wid, col, depth) => {
     if (depth > 4 || wid < 1) return;
-    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-    c.strokeStyle = col; c.lineWidth = wid; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + x2) / 2 + (r() - 0.5) * 30, (y + y2) / 2 + (r() - 0.5) * 30, x2, y2); c.stroke();
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len, mx = (x + x2) / 2 + (r() - 0.5) * 30, my = (y + y2) / 2 + (r() - 0.5) * 30;
+    all(() => { c.strokeStyle = col; c.lineWidth = wid; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx, my, x2, y2); c.stroke(); });
     vessel(x2, y2, a - 0.5 + r() * 0.2, len * 0.7, wid * 0.65, col, depth + 1);
     vessel(x2, y2, a + 0.4 + r() * 0.2, len * 0.6, wid * 0.6, col, depth + 1);
   };
   for (let k = 0; k < 4; k++) vessel(r() * w, 0, Math.PI / 2 + (r() - 0.5), 90, 10, k % 2 ? '#3d6fc0' : '#b0283a', 0);
   c.fillStyle = 'rgba(255,255,255,0.08)';
-  for (let k = 0; k < 60; k++) { c.beginPath(); c.arc(r() * w, r() * h, 4 + r() * 10, 0, Math.PI * 2); c.fill(); }
+  for (let k = 0; k < 60; k++) { const x = r() * w, y = r() * h, q = 4 + r() * 10; all(() => { c.beginPath(); c.arc(x, y, q, 0, Math.PI * 2); c.fill(); }); }
 }
 // The Nightingale's front panel: rows of round lamps (lit ones glow), two tape reels drawn in
 export function drawNightingale(c, w, h, { mode = 'lockout', t = 0 } = {}) {
