@@ -71,7 +71,7 @@ vec3 wing(vec3 col, vec3 eye, vec3 d) {
     skin += uFlash * vec3(0.55, 0.60, 0.78) * (0.55 + 0.45 * noise(p.xz * 0.6));
     col = mix(col, skin, on);
     // fuel, off the right wing's back edge between engines 3 and 4: only a flash shows it
-    float mist = step(0.0, side) * smoothstep(1.4, 0.0, abs(out_ - 12.6 - (p.z - back) * 0.06)) * smoothstep(back - 0.2, back + 0.4, p.z) * exp(-(p.z - back) * 0.16);
+    float mist = step(0.0, side) * smoothstep(1.4, 0.0, abs(out_ - 12.6 - (p.z - back) * 0.06)) * smoothstep(back - 0.2, back + 0.4, p.z) * exp(-max(0.0, p.z - back) * 0.16); // (far ahead of the wing it would grow past any number)
     col += uLeak * uFlash * mist * (0.4 + 0.9 * noise(vec2(p.x * 5.0, p.z * 1.3 - uTime * 30.0))) * vec3(0.75, 0.85, 1.0);
   }
   return beacons(col, eye, d, side);

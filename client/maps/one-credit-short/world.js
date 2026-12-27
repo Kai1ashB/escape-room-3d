@@ -75,7 +75,7 @@ export function buildWorld() {
       for (const [k, d0, d1, e] of [[near, 0, t / 2, 0], [far, t / 2, t, 1]]) {
         const seen = faces.filter((f) => f !== (axis === 'x' ? 4 : 0) + ((dir > 0) === !e ? 0 : 1)), cut = Math.min(Math.max(k.h, y0), y1); if (cut > y0) wb(...P(a, b, y0, cut, d0, d1), k.low, k.t, seen); if (y1 > cut) wb(...P(a, b, cut, y1, d0, d1), k.high, k.t, seen); // (not the sides inside the wall)
         if (y0 === 0) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, k.out ? 1.2 : 1); if (y1 >= CEIL && !k.out) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, 0.8, CEIL - 0.004, 0.5, true);
-        const strip = (u, v, d, mat) => { if (mat && u >= y0 - 0.001 && v <= y1 + 0.001) bb(...P(a === from ? a + 0.003 : a, b === to ? b - 0.003 : b, u, v, e ? t : -d, e ? t + d : 0), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
+        const strip = (u, v, d, mat) => { if (mat && u >= y0 - 0.001 && v <= y1 + 0.001) bb(...P(a, b, u, v, e ? t : -d, e ? t + d : 0), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
       }
     };
     let c = from; for (const [a, b, y0, y1, kind] of [...holes].sort((p, q) => p[0] - q[0])) {

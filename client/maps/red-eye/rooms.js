@@ -92,7 +92,7 @@ export function buildRooms(kit) {
   function cupboards(on, w, y0, y1, bays) {
     const a = w / bays, high = y1 - y0;
     for (let i = 0; i < bays; i++) { const x = (i + 0.5) * a - w / 2; on(roundBox(a - 0.018, high - 0.03, 0.035, 0.014, 0.3), CREAMY, [x, (y0 + y1) / 2, 0.016]); on(roundBox(a * 0.6, high * 0.5, 0.008, 0.003), PLASTIC, [x, (y0 + y1) / 2 + 0.05, 0.034]); on(roundBox(0.11, 0.045, 0.012, 0.005), STEEL, [x, y0 + 0.075, 0.037]); on(roundBox(0.028, 0.055, 0.02, 0.007), RED, [x, y0 + 0.075, 0.046]); }
-    bar(on, ALU, 0, y0 + 0.004, 0.02, w, 0.012, 0.04);
+    bar(on, ALU, 0, y0 - 0.002, 0.02, w, 0.032, 0.04); // (a lip deep enough to hide the lamp behind it)
   }
   const ovenDoor = (on, x, y, i) => {
     on(roundBox(0.6, 0.66, 0.1, 0.02, 0.3), ALU, [x, y, 0.04]); on(roundBox(0.52, 0.43, 0.03, 0.014, 0.3), PALE, [x, y - 0.075, 0.095]); on(roundBox(0.36, 0.22, 0.008, 0.003), GLOSS, [x, y - 0.045, 0.111]);

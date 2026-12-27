@@ -31,7 +31,7 @@ const light = (color, opacity) => new THREE.ShaderMaterial({
     void main() { vec4 w = modelMatrix * vec4(position, 1.0); float row = floor(position.y * 11.0); w.x += step(0.982, chance(row + floor(time * 8.0) * 7.0)) * 0.07;
       vY = position.y; vN = normalize(mat3(modelMatrix) * normal); vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `uniform vec3 color; uniform float time; uniform float opacity; varying vec3 vN; varying vec3 vV; varying float vY;
-    void main() { float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.7), row = 0.78 + 0.22 * step(0.45, fract(vY * 24.0 - time * 1.1)), sweep = smoothstep(0.93, 1.0, 1.0 - abs(fract(vY * 0.5 - time * 0.35) * 2.0 - 1.0));
+    void main() { float rim = pow(max(0.0, 1.0 - abs(dot(normalize(vN), normalize(vV)))), 1.7), row = 0.78 + 0.22 * step(0.45, fract(vY * 24.0 - time * 1.1)), sweep = smoothstep(0.93, 1.0, 1.0 - abs(fract(vY * 0.5 - time * 0.35) * 2.0 - 1.0));
       gl_FragColor = vec4((color * (0.42 + 1.5 * rim) + vec3(0.5) * sweep) * row, opacity * (0.34 + 0.66 * rim) * row);
       #include <colorspace_fragment>
     }`,
