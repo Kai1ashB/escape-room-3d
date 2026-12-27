@@ -3,6 +3,7 @@
 // and furniture are drawn from the very boxes a ball bounces off (data.js), so what you see is what stops you both.
 import * as THREE from 'three';
 import { builder } from '../build-kit.js';
+import { HAIR } from '../kit.js';
 import { figure } from './people.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -32,8 +33,14 @@ export function buildWorld() {
   const sign = (Q, w, h, pos, ry, o, px = 512, parent = Q.root) => { const q = Q.pic(w, h, (c, a, b) => X.sign(c, a, b, o), pos, [0, ry, 0], px, parent, { emissiveIntensity: 0.25 }); return K.deaf(q); };
   const lit = (Q, w, h, draw, pos, rot, px, parent = Q.root) => { const o = Q.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: Q.tex(px, Math.round((px * h) / w), draw), color: '#e9e6df' }), pos, parent, rot); o.castShadow = o.receiveShadow = false; Q.keep(o); return o; };
   const decal = (Q, w, h, draw, pos, px, ry = 0, extra = {}) => { const o = Q.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: Q.tex(px, Math.round((px * h) / w), draw), transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, ...extra }), pos, Q.root, [-H, ry, 0]); o.castShadow = false; o.receiveShadow = true; o.renderOrder = 1; Q.keep(o); return Q.deaf(o); };
-  // A wall in bands of color. low, up: materials; y: where they meet
-  const banded = ([x0, y0, z0, x1, y1, z1], low, up, stripe, y = 1.9) => { const cut = [[y0, Math.min(y1, y), low], [Math.max(y0, y), Math.min(y1, y + 0.16), stripe], [Math.max(y0, y + 0.16), y1, up]]; for (const [a, b, mat] of cut) if (b - a > 0.001) K0.bb([x0, a, z0], [x1, b, z1], mat, 1.6); };
+  // A piece of wall whose blocks run on in the next piece: they are laid out by where the wall stands, in rows from y = foot up
+  const laid = (a, b, mat, foot = 0, t = 1.6) => {
+    const c = K0.mid(a, b), g = K0.boxGeo(...[0, 1, 2].map((i) => b[i] - a[i] + HAIR)), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1] - foot, z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); }
+    K0.bake(g, mat, c);
+  };
+  // A wall in bands of color. low, up: materials; y: where they meet; foot: the floor it stands on
+  const banded = ([x0, y0, z0, x1, y1, z1], low, up, stripe, y = 1.9, foot = 0) => { const cut = [[y0, Math.min(y1, y), low, foot], [Math.max(y0, y), Math.min(y1, y + 0.16), stripe, 0], [Math.max(y0, y + 0.16), y1, up, y + 0.16]]; for (const [a, b, mat, from] of cut) if (b - a > 0.001) laid([x0, a, z0], [x1, b, z1], mat, from); };
 
   // ---------- The building ----------
   const { x0, x1, z0, z1, h } = D.HALL, back = D.DECK.z1;
@@ -45,12 +52,12 @@ export function buildWorld() {
   const SN = { z0: -5, z1: 1, y0: 1, y1: 2.72 }, DR = D.MAIN_DOORS, side = (a, b, zz0, zz1, y0, y1) => banded([a, y0, zz0, b, y1, zz1], ...GY);
   side(x0 - 0.2, x0, z0, SN.z0, 0, h); side(x0 - 0.2, x0, SN.z1, z1, 0, h); side(x0 - 0.2, x0, SN.z0, SN.z1, 0, SN.y0); side(x0 - 0.2, x0, SN.z0, SN.z1, SN.y1, h); outer([x0 - 0.2, 0, z0], [x0, h, back]);
   side(x1, x1 + 0.2, z0, DR.z0, 0, h); side(x1, x1 + 0.2, DR.z1, z1, 0, h); side(x1, x1 + 0.2, DR.z0, DR.z1, DR.h, h); outer([x1, 0, z0], [x1 + 0.2, h, back]);
-  for (const [a, b] of [[x0 - 0.2, x0], [x1, x1 + 0.2]]) { K0.bb([a, 0, z1], [b, D.DECK.y, back], S.room, 1.6); K0.bb([a, D.DECK.y, z1], [b, h, back], S.cream, 1.6); }
-  K0.bb([x0 - 0.2, 0, back], [x1 + 0.2, D.DECK.y, back + 0.2], S.room, 1.6); banded([x0 - 0.2, D.DECK.y, back, x1 + 0.2, h, back + 0.2], S.teal, S.cream, S.stripe, D.DECK.y + 1.1); outer([x0 - 0.2, 0, back], [x1 + 0.2, h, back + 0.2]);
+  for (const [a, b] of [[x0 - 0.2, x0], [x1, x1 + 0.2]]) { laid([a, 0, z1], [b, D.DECK.y, back], S.room); laid([a, D.DECK.y, z1], [b, h, back], S.cream, D.DECK.y); }
+  laid([x0 - 0.2, 0, back], [x1 + 0.2, D.DECK.y, back + 0.2], S.room); banded([x0 - 0.2, D.DECK.y, back, x1 + 0.2, h, back + 0.2], S.teal, S.cream, S.stripe, D.DECK.y + 1.1, D.DECK.y); outer([x0 - 0.2, 0, back], [x1 + 0.2, h, back + 0.2]);
   K0.bb([x0 - 0.2, h, z0 - 0.2], [x1 + 0.2, h + 0.2, back + 0.2], S.roof, 2.4); outer([x0 - 0.2, h, z0 - 0.2], [x1 + 0.2, h + 0.2, back + 0.2]);
   for (const b of D.WALLS) {
     const [a0, b0, c0, a1, b1, c1] = b; K0.solid([a0, b0, c0], [a1, b1, c1]);
-    if (c0 === 13 && c1 === 13.2) { banded([a0, b0, 13, a1, b1, 13.1], ...GY); banded([a0, b0, 13.1, a1, b1, 13.2], ...RM, 1.1); } else if (c0 === 15.4) { banded([a0, b0, 15.4, a1, b1, 15.5], ...RM, 1.1); K0.bb([a0, b0, 15.5], [a1, b1, 15.6], S.room, 1.6); } else K0.bb([a0, b0, c0], [a1, b1, c1], S.room, 1.6);
+    if (c0 === 13 && c1 === 13.2) { banded([a0, b0, 13, a1, b1, 13.1], ...GY); banded([a0, b0, 13.1, a1, b1, 13.2], ...RM, 1.1); } else if (c0 === 15.4) { banded([a0, b0, 15.4, a1, b1, 15.5], ...RM, 1.1); laid([a0, b0, 15.5], [a1, b1, 15.6], S.room); } else laid([a0, b0, c0], [a1, b1, c1], S.room);
   }
   for (const [a0, b0, c0, a1, b1, c1] of D.SLAB) { K0.solid([a0, b0, c0], [a1, b1, c1]); K0.bb([a0, b0, c0], [a1, b0 + 0.1, c1], S.ceil); K0.bb([a0, b0 + 0.1, c0], [a1, b1, c1], S.carpet, 2); }
   K0.bb([x0, D.DECK.y - 0.35, 12.98], [x1, D.DECK.y - 0.22, 13], S.stripe); // the deck's edge

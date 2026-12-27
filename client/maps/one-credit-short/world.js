@@ -58,24 +58,28 @@ export function buildWorld() {
   const skinAt = (x, z) => (S.HALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? SKIN.hall : SKIN[Object.keys(ROOMS).find((k) => { const r = ROOMS[k]; return x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1; })] ?? SKIN.out);
   // A wall. Its near face is on `line`, the far one t further toward dir. holes: [from, to, y0, y1, 'door' | 'window' | 'open' | 'back' | null]
   function wall(axis, line, dir, from, to, near, far, holes = [], { t = T, top = CEIL } = {}) {
-    walls.push((x, z) => { const u = axis === 'x' ? x : z, d = ((axis === 'x' ? z : x) - line) * dir; return u > from && u < to && d > 0 && d < t; });
+    const me = (x, z) => { const u = axis === 'x' ? x : z, d = ((axis === 'x' ? z : x) - line) * dir; return u > from && u < to && d > 0 && d < t; }; walls.push(me);
+    // Where it ends to the eye: an end that runs through another wall, to its far side, stays 3 mm back there, or its edge would show as a line on that wall
+    const tip = (u, s) => { const w = line + (dir * t) / 2, walled = (v) => walls.some((inside) => inside !== me && inside(...(axis === 'x' ? [v, w] : [w, v]))); return walled(u - s * 0.01) && !walled(u + s * 0.05) ? u - s * 0.003 : u; };
     const D = (d) => line + dir * d, P = (a, b, y0, y1, d0, d1) => span(axis, a, b, y0, y1, D(d0), D(d1));
     const ends = { [-1]: axis === 'x' ? 1 : 5, 1: axis === 'x' ? 0 : 4 }; // the box's side at each end
     // An end: one plain side over the wall's whole thickness, with the trim running round the corner
-    const cap = (u, s, y0, y1) => {
-      const at = u + s * 0.05, over = line + (dir * t) / 2, spot = axis === 'x' ? [at, over] : [over, at], k = skinAt(...spot), up = k.out && top === CEIL ? 3.95 : y1, cut = Math.min(Math.max(k.h, y0), y1), Q = (v, w, e0 = u, d0 = 0, d1 = t) => P(Math.min(u, e0), Math.max(u, e0), v, w, d0, d1), side = [ends[s]];
+    const cap = (to_, s, y0, y1) => {
+      const u = tip(to_, s), at = to_ + s * 0.05, over = line + (dir * t) / 2, spot = axis === 'x' ? [at, over] : [over, at], k = skinAt(...spot), up = k.out && top === CEIL ? 3.95 : y1, cut = Math.min(Math.max(k.h, y0), y1), side = [ends[s]];
+      const buried = (d) => { const q = line + dir * d, c = axis === 'x' ? [at, q] : [q, at]; return walls.some((inside) => inside(...c)); }, d0 = buried(0.004) ? 0.003 : 0, d1 = buried(t - 0.004) ? t - 0.003 : t, Q = (v, w, e0) => P(Math.min(u, e0), Math.max(u, e0), v, w, d0, d1); // (inside another wall its edge stays back, or it would peep out)
       if (cut > y0) wb(...Q(y0, cut, u - s * 0.02), k.low, k.t, side); if (up > cut) wb(...Q(cut, up, u - s * 0.02), k.high, k.t, side);
-      if (walls.some((inside) => inside(...spot))) return; // it ends against another wall
+      if (u !== to_ || walls.some((inside) => inside(...spot))) return; // it ends against another wall, or in one
       const lo = Math.min(line, line + dir * t), hi = Math.max(line, line + dir * t), across = axis === 'x' ? 'z' : 'x'; if (y0 === 0) edge(across, lo, hi, u, s, k.out ? 1.2 : 1); if (y1 >= CEIL && !k.out) edge(across, lo, hi, u, s, 0.8, CEIL - 0.004, 0.5, true);
       const strip = (v, w, d, mat) => { if (mat) bb(...P(Math.min(u - s * 0.004, u + s * d), Math.max(u - s * 0.004, u + s * d), v, w, near === k ? -d : -0.003, far === k ? t + d : t + 0.003), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
       if (k.out && top === CEIL) outerTops.push([P(Math.min(u - s * 0.06, u + s * 0.06), Math.max(u - s * 0.06, u + s * 0.06), 3.95, 4.049, -0.05, t + 0.05)]);
     };
-    const bit = (a, b, y0, y1) => {
-      if (b - a < 0.004 || y1 - y0 < 0.004) return; solid(...P(a, b, y0, y1, 0, t)); const faces = [0, 1, 2, 3, 4, 5].filter((f) => !(a === from && f === ends[-1]) && !(b === to && f === ends[1])); if (a === from) caps.push(() => cap(a, -1, y0, y1)); if (b === to) caps.push(() => cap(b, 1, y0, y1)); // (once all the walls are up)
+    const bit = (a, b, y0, y1) => { if (b - a < 0.004 || y1 - y0 < 0.004) return; solid(...P(a, b, y0, y1, 0, t)); caps.push(() => draw(a, b, y0, y1)); }; // (once all the walls are up)
+    const draw = (a, b, y0, y1) => {
+      const faces = [0, 1, 2, 3, 4, 5].filter((f) => !(a === from && f === ends[-1]) && !(b === to && f === ends[1])); if (a === from) { cap(a, -1, y0, y1); a = tip(a, -1); } if (b === to) { cap(b, 1, y0, y1); b = tip(b, 1); }
       for (const [k, d0, d1, e] of [[near, 0, t / 2, 0], [far, t / 2, t, 1]]) {
         const seen = faces.filter((f) => f !== (axis === 'x' ? 4 : 0) + ((dir > 0) === !e ? 0 : 1)), cut = Math.min(Math.max(k.h, y0), y1); if (cut > y0) wb(...P(a, b, y0, cut, d0, d1), k.low, k.t, seen); if (y1 > cut) wb(...P(a, b, cut, y1, d0, d1), k.high, k.t, seen); // (not the sides inside the wall)
         if (y0 === 0) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, k.out ? 1.2 : 1); if (y1 >= CEIL && !k.out) edge(axis, a, b, D(e ? t : 0), e ? dir : -dir, 0.8, CEIL - 0.004, 0.5, true);
-        const strip = (u, v, d, mat) => { if (mat && u >= y0 - 0.001 && v <= y1 + 0.001) bb(...P(a, b, u, v, e ? t : -d, e ? t + d : 0), mat); }; if (!k.out) { strip(0, 0.11, 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
+        const strip = (u, v, d, mat) => { if (mat && u >= y0 - 0.001 && v <= y1 + 0.001) bb(...P(a, b, u, v, e ? t : -d, e ? t + d : 0), mat); }; if (!k.out) { if (y0 === 0) strip(0, Math.min(0.11, y1), 0.018, k.foot); strip(k.h - 0.045, k.h + 0.045, 0.014, k.band); }
       }
     };
     let c = from; for (const [a, b, y0, y1, kind] of [...holes].sort((p, q) => p[0] - q[0])) {
@@ -168,7 +172,7 @@ export function buildWorld() {
   const DOUBLE = { quadW: [[-16, 0], [-1, 0], 'quad'], quadE: [[-2, 0], [1, 0], 'quad'], gardenW: [[2, 0], [-1, 0], 'garden'], gardenE: [[16, 0], [1, 0], 'garden'], lot: [[20, 10], [-1, 0], 'lot'] };
   for (const [k, [at, o, room]] of Object.entries(DOUBLE)) {
     const g = frameAt(at, o), d = m.doors[k] = { k, at, out: o, room, wide: true, open: 0, leaves: [] };
-    for (const h of [-1, 1]) { const lf = leafOf(WIDE - 0.02, 2.27, room === 'lot' ? '#2f6b54' : '#b98149', true), hinge = group([h * (WIDE - 0.012), 0, -T / 2], g); if (h > 0) lf.rotation.y = Math.PI; hinge.add(lf); d.leaves.push({ hinge, swing: -h * 1.66 }); }
+    for (const h of [-1, 1]) { const lf = leafOf(WIDE - 0.02, 2.27, room === 'lot' ? '#2f6b54' : '#b98149', true), hinge = group([h * (WIDE - 0.012), 0, -T / 2], g); if (h > 0) lf.rotation.y = Math.PI; else { const slit = painted([-1, 1].map((s) => [new THREE.BoxGeometry(0.05, 2.24, 0.006), room === 'lot' ? '#2f6b54' : '#b98149', [WIDE - 0.012, 1.135, s * 0.026]])); lf.add(deaf(slit)); } hinge.add(lf); d.leaves.push({ hinge, swing: -h * 1.66 }); }
     d.shut = solidAt(g, [-WIDE, 0, -T / 2 - 0.04], [WIDE, 2.3, -T / 2 + 0.04]); d.backs = [-1, 1].map((h) => solidAt(g, [h * (WIDE - 0.06), 0, -T / 2 - 0.86], [h * (WIDE + 0.02), 2.27, -T / 2], false)); for (const b of d.backs) b.userData.collider = b.visible = false;
     d.hit = hit([0, 0, 0], [0.01, 0.01, 0.01], 'door', { door: k }, g); d.hit.geometry = new THREE.BoxGeometry(WIDE * 2, 2.3, 0.14); d.hit.position.set(0, 1.15, -T / 2);
     pic(1.3, 0.3, X.roomSign(room === 'quad' ? 'The Quad' : room === 'garden' ? 'Garden' : 'Parking lot'), [0, 2.5, 0.035], [0, 0, 0], 512, g).castShadow = false;

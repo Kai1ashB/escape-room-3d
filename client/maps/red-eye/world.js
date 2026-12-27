@@ -95,9 +95,10 @@ export function buildWorld() {
     o.position.set(...pos); o.rotation.set(...rot);
     return add(o, parent);
   };
+  const SEAM = 0.001; // pieces of floor and wall reach half a millimeter into each other, so no sky shows through a joint
   // a floor (facing up) or a ceiling (facing down), tiled every `t` meters
   const floor = (x0, x1, z0, z1, y, mat, t = 2, down = false) => {
-    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, cuts(x1 - x0, 0.24), cuts(z1 - z0, 0.36)), uv = geo.attributes.uv, p = geo.attributes.position; // (the pattern follows the plane, so pieces of a floor line up)
+    const geo = new THREE.PlaneGeometry(x1 - x0 + SEAM, z1 - z0 + SEAM, cuts(x1 - x0, 0.24), cuts(z1 - z0, 0.36)), uv = geo.attributes.uv, p = geo.attributes.position; // (the pattern follows the plane, so pieces of a floor line up)
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + (x0 + x1) / 2) / t, (p.getY(i) - (z0 + z1) / 2) / t);
     const o = new THREE.Mesh(geo, mat);
     o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); o.rotation.x = down ? Math.PI / 2 : -Math.PI / 2;
@@ -112,12 +113,12 @@ export function buildWorld() {
   };
   // a wall along z at x (facing toward the middle), or along x at z (facing `face` = +1/-1)
   const wallZ = (x, z0, z1, y0, y1, mat, t = 2) => {
-    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(z1 - z0, y1 - y0, cuts(z1 - z0), cuts(y1 - y0)), (z1 - z0) / t, 1), mat);
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(z1 - z0 + SEAM, y1 - y0 + SEAM, cuts(z1 - z0), cuts(y1 - y0)), (z1 - z0) / t, 1), mat);
     o.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2); o.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
     return add(o);
   };
   const wallX = (z, x0, x1, y0, y1, mat, face = 1, t = 2) => {
-    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0, y1 - y0, cuts(x1 - x0), cuts(y1 - y0)), (x1 - x0) / t, 1), mat);
+    const o = new THREE.Mesh(tiled(new THREE.PlaneGeometry(x1 - x0 + SEAM, y1 - y0 + SEAM, cuts(x1 - x0), cuts(y1 - y0)), (x1 - x0) / t, 1), mat);
     o.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); o.rotation.y = face > 0 ? 0 : Math.PI;
     return add(o);
   };
