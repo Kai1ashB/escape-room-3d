@@ -80,14 +80,14 @@ export function drawWire(c, w, h) {
 }
 // The sky over Kansas, wrapped round once: v 0 is straight up, 1 is the horizon
 export function drawSky(c, w, h) {
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f8fc4'); g.addColorStop(0.45, '#5fb3d6'); g.addColorStop(0.78, '#a4d8e4'); g.addColorStop(0.93, '#f3ecd0'); g.addColorStop(1, '#e9ecc8'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f8fc4'); g.addColorStop(0.45, '#5fb3d6'); g.addColorStop(0.78, '#a4d8e4'); g.addColorStop(0.93, '#e2dcc4'); g.addColorStop(1, '#dbdebd'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const r = rnd(77), puff = (x, y, q, tone, a) => { for (const dx of [0, -w, w]) { const gr = c.createRadialGradient(x + dx, y, q * 0.2, x + dx, y, q); gr.addColorStop(0, `rgba(${tone},${a})`); gr.addColorStop(0.7, `rgba(${tone},${a * 0.8})`); gr.addColorStop(1, `rgba(${tone},0)`); c.fillStyle = gr; c.fillRect(x + dx - q, y - q, q * 2, q * 2); } };
   for (let i = 0; i < 15; i++) { // fair-weather clouds: heaped on top, flat underneath, smaller toward the horizon
     const x = ((i + r() * 0.7) * w) / 15, low = r(), y = h * (0.5 + low * 0.34), s = h * (0.055 - low * 0.03) * (0.8 + r() * 0.6), n = 6 + Math.floor(r() * 5);
     for (let k = 0; k < n; k++) puff(x + (k - n / 2) * s * 0.85, y + s * 0.12, s * 0.8, '176,205,216', 0.35);
-    for (let k = 0; k < n * 2; k++) { const f = (k % n) / (n - 1), top = Math.sin(f * Math.PI) * s * (0.5 + r() * 1.1); puff(x + (f - 0.5) * n * s * 0.8, y - top * (k < n ? 0.35 : 1), s * (0.45 + r() * 0.45), '255,252,242', 0.62); }
+    for (let k = 0; k < n * 2; k++) { const f = (k % n) / (n - 1), top = Math.sin(f * Math.PI) * s * (0.5 + r() * 1.1); puff(x + (f - 0.5) * n * s * 0.8, y - top * (k < n ? 0.35 : 1), s * (0.45 + r() * 0.45), '223,221,213', 0.62); } // (no whiter: from here on they'd glow)
   }
-  for (let i = 0; i < 9; i++) { const x = r() * w, y = h * (0.12 + r() * 0.25), l = w * (0.05 + r() * 0.08); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 2 + r() * 5; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * 0.3, y - 14, x + l * 0.6, y + 10, x + l, y - 8); c.stroke(); }
+  for (let i = 0; i < 9; i++) { const x = r() * w, y = h * (0.12 + r() * 0.25), l = w * (0.05 + r() * 0.08); c.strokeStyle = 'rgba(232,240,240,0.16)'; c.lineWidth = 2 + r() * 5; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * 0.3, y - 14, x + l * 0.6, y + 10, x + l, y - 8); c.stroke(); }
 }
 
 // ---------- Cards and signs ----------

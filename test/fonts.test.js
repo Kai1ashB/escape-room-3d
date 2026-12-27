@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { FONTS } from '../client/maps/fonts.js';
+import { FONTS, LETTERS } from '../client/maps/fonts.js';
 
 const root = new URL('../client/', import.meta.url), read = (f) => readFileSync(new URL(f, root), 'utf8');
 const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -25,4 +25,12 @@ test('every font a map paints with is fetched before it is painted', () => {
 
 test('every font on a list exists', () => {
   for (const [id, list] of Object.entries(FONTS)) for (const f of list) assert.ok(packs.has(plain(f)) || own.has(plain(f)), `${id}: ${f}`);
+});
+
+test('a font that only has a few characters is asked for by one of them', () => {
+  const lists = new Set(Object.values(FONTS).flat()), parts = readdirSync(new URL('looks/', root)).flatMap((f) => [...read(`looks/${f}`).matchAll(/@font-face \{([^}]+)\}/g)].map((m) => m[1])).filter((b) => /unicode-range/.test(b));
+  let n = 0; for (const b of parts) { const name = /font-family: '([^']+)'/.exec(b)[1]; if (!lists.has(name)) continue; n++;
+    const spans = /unicode-range: ([^;]+)/.exec(b)[1].split(',').map((r) => r.trim().slice(2).split('-').map((h) => parseInt(h, 16))).map(([a, z = a]) => [a, z]);
+    assert.ok([...LETTERS].some((c) => spans.some(([a, z]) => c.codePointAt(0) >= a && c.codePointAt(0) <= z)), `${name}: none of its characters are in LETTERS`); }
+  assert.ok(n >= 2);
 });

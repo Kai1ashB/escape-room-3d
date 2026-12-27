@@ -36,7 +36,8 @@ export const FONTS = {
   'next-stop-sunrise': ['Limelight', 'Josefin Sans'],
 };
 
-const LETTERS = 'Aa1é·•–—’“”→×°½✓'; // (a font comes in pieces, one for each alphabet: these are in the ones that get used)
+// (a font comes in pieces, one for each alphabet, or for a single character: these are in the ones that get used)
+export const LETTERS = 'Aa1"é·•–—’“”→×°½✓';
 
 // Resolves when they're there, or after a while without them: a slow line shouldn't keep anybody out (the pictures are
 // painted again when the letters do arrive)

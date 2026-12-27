@@ -234,6 +234,7 @@ export function createMap(ctx) {
     // the windmill spins while it WHIRRs; the turnstile; the swirl in the tank; Kitbag's tail
     m.blades.rotation.z = t * (powered(p) ? 3.2 : 0.15);
     m.turnArms.rotation.y = damp(m.turnArms.rotation.y, p.gate ? Math.PI * 2 / 3 : 0, 3, dt);
+    for (const arm of m.turnArms.children) arm.rotation.z = damp(arm.rotation.z, p.gate ? 1.45 : 0, 4, dt);
     m.swirl.rotation.y = t * 0.7;
     m.npcs.cat.userData.tail.rotation.z = Math.sin(t * 2.4) * 0.4;
     m.npcs.snoozebot.userData.arm.rotation.z = Math.sin(t * 3) * 0.3;

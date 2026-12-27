@@ -269,11 +269,13 @@ export function buildWorld() {
     const ts = add(new THREE.Group()); ts.position.set(TURNSTILE[0], 0, TURNSTILE[2]);
     at(new THREE.CylinderGeometry(0.12, 0.14, 1.0, 12), toon('#c0c8d0'), [e.a - TURNSTILE[0] + 0.2, 0.5, 0], null, ts);
     const arms = add(new THREE.Group(), ts); arms.position.set(e.a - TURNSTILE[0] + 0.2, 0.95, 0);
-    for (let i = 0; i < 3; i++) { const a = at(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), toon(RED), [0, 0, 0], [0, 0, 0], arms, 0.01); a.rotation.set(0, (i * Math.PI * 2) / 3, Math.PI / 2); a.position.set(Math.cos((i * Math.PI * 2) / 3) * 0.6, 0, -Math.sin((i * Math.PI * 2) / 3) * 0.6); }
+    for (let i = 0; i < 3; i++) { const arm = add(new THREE.Group(), arms); arm.rotation.y = (i * Math.PI * 2) / 3; at(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), toon(RED), [0.6, 0, 0], [0, 0, Math.PI / 2], arm, 0.01); } // (they fold up out of the way once it has the pass)
     m.turnArms = arms;
-    solid([e.a + 0.08, 0, TURNSTILE[2] - 0.12], [e.a + 0.32, 1.02, TURNSTILE[2] + 0.12]); // the post stays put when the arms give way
+    solid([e.a + 0.08, 0, TURNSTILE[2] - 0.12], [e.a + 0.32, 2.15, TURNSTILE[2] + 0.12]); // the post stays put when the arms give way
     const bar = box([e.a, 0, -4.2], [e.b, 2.4, -3.8], invisible, { line: 0 });
     m.gateBar = bar;
+    for (const [z0, z1] of [[-5.08, -4.2], [-3.8, -2.92]]) { const side = solid([e.a - 0.42, 0.85, z0], [e.a + 0.24, 1.02, z1]); side.userData.blocksAim = false; bar.attach(side); } // the two arms that point along the wall
+    solid([e.b + 0.1, 0.85, -3.9], [e.b + 0.6, 1.25, -3.6]).userData.blocksAim = false;
     const slot = at(new THREE.BoxGeometry(0.5, 0.4, 0.3), toon(YELLOW), [e.b - TURNSTILE[0] + 0.35, 1.05, 0.25], null, ts);
     void slot;
     at(new THREE.BoxGeometry(1.8, 1.4, 0.6), invisible, [0, 0.7, 0], null, ts, 0);

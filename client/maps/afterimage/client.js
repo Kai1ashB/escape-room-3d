@@ -283,7 +283,7 @@ export function createMap(ctx) {
     m.gates.forEach((q, g) => {
       const dirn = g < 2 ? 1 : -1, d = (q.along ? x - q.x : z - q.z) * dirn, off = Math.abs(q.along ? z - q.z : x - q.x), near = there && off < 0.75 && Math.abs(d) < 1.6, jumped = Math.abs(d - (q.was ?? d)) > 0.9; q.was = d;
       if (!near || jumped) q.side = d < 0 ? -1 : 1; else if (q.side < 0 && d > 0.34) { q.side = 1; if (!p.done.count) act('gate', { g, way: 0 }); } else if (q.side > 0 && d < -0.34) { q.side = -1; if (!p.done.count) act('gate', { g, way: 1 }); }
-      const way = q.side < 0 ? 0 : 1, ok = Boolean(p.done.count || D.pass(p.heads, p.game.heads.counts, g, way)); setSolid(q.bar, !ok); once(`post${g}`, ok, () => lampOn(q.col, ok ? C.lime : C.red, 1.4)); const go = ok && near && Math.abs(d) < 1.35; q.open = damp(q.open, go ? 1 : 0, 11, dt); const swing = (way ? -1 : 1) * dirn; for (const leaf of q.leaves) { leaf.rotation.y = (q.along ? 0 : -H) + leaf.s * swing * q.open * 1.35; leaf.children[0].material.color.set(ok ? C.lime : C.red).multiplyScalar(1.1); leaf.children[0].material.opacity = ok ? 0.3 : 0.6; }
+      const way = q.side < 0 ? 0 : 1, ok = Boolean(p.done.count || D.pass(p.heads, p.game.heads.counts, g, way)); setSolid(q.bar, !ok); once(`post${g}`, ok, () => lampOn(q.col, ok ? C.lime : C.red, ok ? 0.8 : 1.3)); const go = ok && near && Math.abs(d) < 1.35; q.open = damp(q.open, go ? 1 : 0, 11, dt); const swing = (way ? -1 : 1) * dirn; for (const leaf of q.leaves) { leaf.rotation.y = (q.along ? 0 : -H) + leaf.s * swing * q.open * 1.35; leaf.children[0].material.color.set(ok ? C.lime : C.red).multiplyScalar(1.1); leaf.children[0].material.opacity = ok ? 0.3 : 0.6; }
     });
   }
   // The ring, the link and the four bells

@@ -217,7 +217,7 @@ export function buildWorld() {
   m.sun = new THREE.DirectionalLight('#fff0d0', 3.1); m.sun.castShadow = true; m.sun.shadow.mapSize.set(4096, 4096); m.sun.shadow.bias = -0.0006; m.sun.shadow.normalBias = 0.05; { const c = m.sun.shadow.camera; Object.assign(c, { left: -62, right: 62, top: 62, bottom: -62, near: 1, far: 190 }); m.sun.target.position.set(0, 0, -28); m.sun.position.set(0, 0, -28).addScaledVector(SUN, 95); c.updateProjectionMatrix(); } keep(m.sun); keep(m.sun.target); add(m.sun); add(m.sun.target);
   m.hemi = new THREE.HemisphereLight('#f6f3ee', '#b39a86', 1.45); keep(m.hemi); add(m.hemi);
   const L = (k, x, y, z, c, i, d) => { const l = soft(new THREE.PointLight(c, i, d, 1.3), 2); l.position.set(x, y, z); keep(l); add(l); m.lights[k] = l; };
-  L('hall1', 0, 4.6, -7, '#ffe2bd', 24, 19); L('hall2', 0, 4.4, -20.5, '#ffe2bd', 24, 17); L('gal1', 11, 2.5, -8.5, '#ffe2bd', 13, 14); L('gal2', 23, 1.6, -8.5, '#ffe2bd', 15, 15); L('ramp', -19, 5, -8.5, '#ffe2bd', 22, 21); L('count', 13, 2.6, -20, '#ffe2bd', 14, 13); L('gap', 0, 3.4, -36, '#ffe2bd', 22, 20); L('treas', 0, 3.9, -53, '#ffe2bd', 22, 16); L('dine', 2.6, 2.9, -65.5, '#ffe2bd', 11, 15); L('rail', 0, 2.8, -76, '#ffe2bd', 16, 26);
+  L('hall1', 0, 4.6, -7, '#ffe2bd', 24, 19); L('hall2', 0, 4.4, -20.5, '#ffe2bd', 24, 17); L('gal1', 11, 2.5, -8.5, '#ffe2bd', 13, 14); L('gal2', 23, 1.6, -8.5, '#ffe2bd', 15, 15); L('ramp', -18, 5.3, -8.5, '#ffe2bd', 16, 22); L('count', 13, 2.6, -20, '#ffe2bd', 14, 13); L('gap', 0, 3.4, -36, '#ffe2bd', 22, 20); L('treas', 0, 3.9, -53, '#ffe2bd', 22, 16); L('dine', 2.6, 2.9, -65.5, '#ffe2bd', 11, 15); L('rail', 0, 2.8, -76, '#ffe2bd', 16, 26);
 
   K.finish(m);
   return { root, interactables, m, bounds: [], SKY, K };
