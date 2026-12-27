@@ -51,7 +51,7 @@ export function createMap(ctx) {
 
   const meter = h('div', { id: 'oc-eye', hidden: true }, h('b', { textContent: 'He sees you' }), h('span', {}, h('i'))); document.body.append(meter);
   const out = K.hit([-0.3, -0.3, -0.3], [0.3, 0.3, 0.3], 'out'); out.visible = false;
-  const crowdSolids = [[-13.42, -9.98], [-8.02, -4.58]].map(([a, b]) => K.solid([a, 0, -1.56], [b, 2.6, 7.1], undefined, false)); for (const o of crowdSolids) o.userData.collider = o.visible = false;
+  const crowdSolids = [[-13.42, -9.98], [-8.02, -4.58]].flatMap(([a, b]) => [[-2.47, -1.08], [2.12, 7.12]].map(([c, d]) => K.solid([a, 0, c], [b, 2.6, d], undefined, false))); for (const o of crowdSolids) o.userData.collider = o.visible = false;
   const ghostTex = K.tex(192, 217, X.space); m.stamp.material.map = ghostTex; m.stamp.visible = false;
 
   const { ui, said, ...open } = makePanels({ ctx, P, act, play, why, me, nameOf, hostNow, spot });

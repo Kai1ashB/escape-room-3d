@@ -205,9 +205,10 @@ on('tick', ({ dt, camera: cam, others, keys }) => {
     const len = Math.hypot(mx, mz);
     if (len > 0) { mx /= len; mz /= len; }
 
-    // Whatever is drawn overhead stops your head, collider or not (never below where it is now)
+    // Whatever is drawn overhead stops your head, collider or not (never below where it is now; on
+    // a hill with some room to spare, or low branches would hold you when the path climbs)
     const [bx, by, bz] = body.pos;
-    const ceil = Math.max(ceilingAbove(bx, bz, by + 1.2), by + body.height + 0.001);
+    const ceil = Math.max(ceilingAbove(bx, bz, by + 1.2), by + body.height + (map?.groundAt && body.grounded ? 0.2 : 0.001));
     const solid = Number.isFinite(ceil) ? [...colliders, { min: [bx - 0.28, ceil, bz - 0.28], max: [bx + 0.28, ceil + 0.5, bz + 0.28] }] : colliders;
     // A map can have places without gravity (floatAt): there you swim where you look, Space up, C down
     const float = Boolean(map?.floatAt?.(body.pos));

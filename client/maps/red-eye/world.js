@@ -231,6 +231,7 @@ export function buildWorld() {
   // ----- The forward galley -----
   solid([-3.25, 0, -28], [-2.3, 2.1, -24.6]);
   solid([-1.6, 0, -28], [1.6, 1.0, -27.3]);
+  stop([-1.55, 1.5, -28], [1.55, 1.95, -27.7]); // the shelf over the counter
   solid([2.5, 0, -28], [3.25, 1.0, -26.6]);
   // the manifest on its clipboard
   const clip = add(new THREE.Group());
@@ -247,7 +248,7 @@ export function buildWorld() {
   const stripe = pic(0.9, 0.9, (c, w, h) => { c.fillStyle = '#7d848d'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f2c230'; c.lineWidth = w * 0.05; c.strokeRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92); c.fillStyle = INK; c.font = `700 ${w * 0.1}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('CREW ONLY', w / 2, h * 0.45); c.font = `600 ${w * 0.07}px 'Barlow Condensed', sans-serif`; c.fillText('E/E BAY ACCESS', w / 2, h * 0.6); }, [0, 0.017, 0.5], [-Math.PI / 2, 0, 0], 256, { parent: hatchPivot });
   stripe.userData.keep = true;
   tag(hatchPivot, 'hatch', { which: 'fwd' });
-  m.hatchFwd = hatchPivot;
+  m.hatchFwd = hatchPivot; hatchPivot.userData.noDrop = true; // (nothing gets set down on a lid that opens)
   const reader = add(new THREE.Group());
   reader.position.set(0.75, 0, HATCH_FWD[2] - 0.6);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), METAL); pole.position.y = 0.45; reader.add(pole);
@@ -256,16 +257,17 @@ export function buildWorld() {
   m.readerLamp.position.set(0, 1.0, 0.035); reader.add(m.readerLamp);
   tag(reader, 'hatch', { which: 'fwd' });
   // when a hatch is open: two yellow posts and a guard rail round the hole (you climb down with E)
-  function guard(at) {
+  function guard(at, r) {
     const g = add(new THREE.Group());
     g.position.set(at[0], 0, at[2]);
-    for (const [x, z] of [[-0.55, 0.55], [0.55, 0.55]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), M('#f2c230', { roughness: 0.5 })); p.position.set(x, 0.47, z); g.add(p); }
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.04, 0.04), M('#f2c230', { roughness: 0.5 })); rail.position.set(0, 0.92, 0.55); g.add(rail);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), invisible); block.position.set(0, 0.5, 0); block.userData.collider = true; g.add(block);
-    g.userData.block = block;
+    const e = r + 0.05; for (const [x, z] of [[-e, e], [e, e]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), M('#f2c230', { roughness: 0.5 })); p.position.set(x, 0.47, z); g.add(p); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(e * 2, 0.04, 0.04), M('#f2c230', { roughness: 0.5 })); rail.position.set(0, 0.92, e); g.add(rail);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(r * 2, 1.0, r * 2), invisible); block.position.set(0, 0.5, 0); g.add(block); // (what the crosshair finds)
+    g.userData.wall = stop([-r, 0, -r - 0.05], [r, 2.2, r], g); // nobody walks over the hole, or climbs on top of its rail
+    g.userData.wall.userData.collider = false; // (client.js: once you're clear of it)
     return g;
   }
-  m.guardFwd = guard(HATCH_FWD); m.guardFwd.visible = false; m.guardFwd.userData.block.position.y = -50;
+  m.guardFwd = guard(HATCH_FWD, 0.5); m.guardFwd.visible = false;
   tag(m.guardFwd, 'ladder-down', { which: 'fwd' });
   // the interphones
   for (const [k, at] of Object.entries(INTERPHONES)) {
@@ -331,9 +333,8 @@ export function buildWorld() {
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 8), TANGM); bar.rotation.z = Math.PI / 2; bar.position.y = 0.2; m.socketHandle.add(bar);
   m.socketHandle.position.set(0, 0, 0.4); m.socketHandle.visible = false; aftPivot.add(m.socketHandle);
   tag(aftPivot, 'hatch', { which: 'aft' });
-  m.hatchAft = aftPivot;
-  m.guardAft = guard(HATCH_AFT); m.guardAft.visible = false; m.guardAft.userData.block.position.y = -50;
-  m.guardAft.userData.block.scale.set(0.8, 1, 0.8);
+  m.hatchAft = aftPivot; aftPivot.userData.noDrop = true;
+  m.guardAft = guard(HATCH_AFT, 0.4); m.guardAft.visible = false;
   tag(m.guardAft, 'ladder-down', { which: 'aft' });
 
   // ----- The aft galley -----
@@ -421,6 +422,7 @@ export function buildWorld() {
   // main instrument panel, glareshield (the MCP), displays
   solid([-1.5, U.floor, -27.6], [1.5, U.floor + 0.95, -27.4]);
   stop([-1.5, U.floor, -28], [1.5, U.ceil, -27.6]); // (nothing gets set down behind it)
+  stop([-1.5, U.floor + 0.9, -27.4], [1.5, U.floor + 1.12, -27.25]); for (const s of [-1, 1]) stop([s * 0.62 - 0.16, U.floor, -27.4], [s * 0.62 + 0.16, U.floor + 0.95, -26.88]); // the glareshield, the yokes
   m.mcp = screen(1.6, 0.18, (c, w, h, o = {}) => drawMcp(c, w, h, o), [0, U.floor + 1.06, -27.15], [-0.5, 0, 0], 512);
   tag(m.mcp, 'mcp');
   m.eicas = screen(0.42, 0.36, (c, w, h, o = {}) => drawEicas(c, w, h, o), [0, U.floor + 0.66, -27.39], [0, 0, 0], 384);

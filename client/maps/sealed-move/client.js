@@ -93,7 +93,7 @@ export function createMap(ctx) {
       const away = s === null || s === undefined || st === 'won'; o.anim = { from: here, to, at: t + (away && st !== 'won' ? i * 0.12 : 0), len: clamp(0.55 + far * 0.13, 0.7, 2), high: away ? 3.2 : o.man[1] === 'N' || near ? 2.5 : 0 }; setBig(o, false); if (!away) play('slide', o, { volume: 1 }); else if (first || late) play('take', o, { volume: 0.8 });
     });
   }
-  const setBig = (o, on) => { const s = o.solid; const i = soft.indexOf(s); if (!on) { if (i >= 0) soft.splice(i, 1); if (s.userData.collider) { s.userData.collider = false; solidChanged(); } } else if (i < 0) { s.userData.collider = false; soft.push(s); if (!o.anim) softSolids([s], solidChanged); } };
+  const setBig = (o, on) => { const s = o.solid; const i = soft.indexOf(s); if (!on) { if (i >= 0) soft.splice(i, 1); if (s.userData.collider) { s.userData.collider = false; solidChanged(); } } else if (i < 0) { s.userData.collider = false; soft.push(s); o.updateWorldMatrix(true, true); if (!o.anim) softSolids([s], solidChanged); } };
   function lineUp(p, i) { const c = p.game.men[i][0], k = p.game.men.slice(0, i).filter((q, j) => q[0] === c && p.floor.at[j] !== null).length; return p.floor.at[i] === null ? null : [[-4.8, 4.8, -3.2, 3.2, -5.6, 5.6, -4, 4][k % 8], 0, 7.4 * D.sideOf(c)]; }
   function moveMen() {
     for (const o of m.men ?? []) { const a = o.anim; if (!a) continue; const u = clamp((t - a.at) / a.len), k = ease(u); if (a.fade) { o.scale.setScalar(Math.max(0.01, 1 - k)); if (u >= 1) { o.visible = false; o.anim = null; } continue; } if (a.grow) { o.scale.setScalar(Math.max(0.01, k)); if (u >= 1) o.anim = null; continue; } o.position.set(a.from[0] + (a.to[0] - a.from[0]) * k, a.from[1] * (1 - k) + (a.high ?? 0) * Math.sin(Math.PI * k), a.from[2] + (a.to[2] - a.from[2]) * k); o.scale.setScalar(1); if (u >= 1) { o.position.set(...a.to); o.anim = null; setBig(o, true); if (a.high) play('tap', o, { volume: 1 }); } }
@@ -180,7 +180,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p) return; const st = stageOf(p), c = mine(p), now = hostNow(), cam = eye();
-    softSolids(soft, solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1);
+    softSolids(soft.filter((o) => !o.parent?.anim), solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); // (a piece is solid once it stands still, at its full size)
     moveMen(); pointing(p, st); if (s.startedAt && !p.won) bell(p, st, c);
     m.beam.visible = t < beamUntil; m.beam.material.opacity = 0.55 + 0.35 * Math.sin(t * 22);
     if (gate.k !== (gate.open ? 1 : 0)) gate.k = gate.open ? Math.min(1, gate.k + dt / 1.2) : 0; m.gate.rotation.y = ease(gate.k) * 2.93; if (door.k !== (door.open ? 1 : 0)) door.k = door.open ? Math.min(1, door.k + dt / 2) : 0; m.door.rotation.y = ease(door.k) * Math.PI / 2; m.door.position.z = -0.7 + 0.07 * ease(door.k);

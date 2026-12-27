@@ -286,6 +286,7 @@ export function createMap(ctx) {
   }
   // up against the tree, and the basket there to stand in
   const ladderReady = () => m.basketFloor.position.y === m.basketFloor.userData.home;
+  const inBasket = () => eye().y > LADDER_TOP[1] + 0.8 && Math.hypot(eye().x - LADDER_TOP[0], eye().z - LADDER_TOP[2]) < 0.9;
   function bounce() {
     bounceAt = performance.now();
     play('kp-boing', TRAMPOLINE, { volume: 1 });
@@ -361,7 +362,7 @@ export function createMap(ctx) {
       case 'catalog': return 'E · Read the SFX Catalog';
       case 'muffstand': return p.items.earmuffs == null ? 'Letty\'s SHHH-PROOF earmuffs' : 'An empty stand';
       case 'turnstile': return p.gate ? 'The turnstile: open' : held === 'pass' ? 'E · Show the Pier Pass' : 'The turnstile: PIER PASS HOLDERS ONLY';
-      case 'truck': return ladderReady() ? 'E · Climb the ladder' : 'The ladder truck';
+      case 'truck': return ladderReady() ? (inBasket() ? 'E · Climb down the ladder' : 'E · Climb the ladder') : 'The ladder truck';
       case 'striker': return 'The High Striker';
       case 'pole': return 'E · The brass pole';
       case 'dial': return p.elevator ? 'The dial: PASSWORD ACCEPTED' : 'E · The elevator\'s letter dial';
@@ -483,7 +484,7 @@ export function createMap(ctx) {
       case 'muffstand': return ctx.toast(p.items.earmuffs == null ? 'SHHH-PROOF earmuffs, the fuzziest in Bright City. A little card: "Ask at the counter."' : 'The stand is empty.', 5000);
       case 'turnstile': if (p.gate) return; return act('gate');
       case 'truck': {
-        if (ladderReady()) { play('kp-thwap', null, { volume: 0.3, rate: 1.5 }); return ctx.teleport([LADDER_TOP[0], LADDER_TOP[1] + 0.3, LADDER_TOP[2]]); }
+        if (ladderReady()) { play('kp-thwap', null, { volume: 0.3, rate: 1.5 }); return ctx.teleport(inBasket() ? [TRUCK_PARK[0], 0.05, TRUCK_PARK[2] + 1.6] : [LADDER_TOP[0], LADDER_TOP[1] + 0.3, LADDER_TOP[2]]); }
         return ctx.toast(ladderUp(p) ? 'The truck is on its way!' : 'The ladder truck, polished and ready. The firefighters are waiting for the bell.', 5000);
       }
       case 'striker': return ctx.toast(p.items.ow === 'striker' ? 'The High Striker. Something is stuck up on its pole, above the deck: an OW! The deck is far too high to climb.' : 'The High Striker. RING THE BELL!', 6000);

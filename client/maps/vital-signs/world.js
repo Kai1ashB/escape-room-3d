@@ -415,6 +415,7 @@ export function buildWorld() {
   m.lampGlass = at(new THREE.CircleGeometry(0.5, 28), new THREE.MeshBasicMaterial({ color: '#5a5a5a', toneMapped: false }), [0, -0.255, 0], [Math.PI / 2, 0, 0], lampHead);
   m.lights.delivery = add(new THREE.SpotLight('#fffbe8', 0, 8, 0.7, 0.5, 1)); m.lights.delivery.position.set(DELIVERY.lamp[0], DELIVERY.lamp[1] - 0.35, DELIVERY.lamp[2]);
   m.lights.delivery.target.position.set(DELIVERY.bed[0], 0.8, DELIVERY.bed[2]); add(m.lights.delivery.target);
+  stop([DELIVERY.lamp[0] - 0.4, DELIVERY.lamp[1] - 0.27, DELIVERY.lamp[2] - 0.4], [DELIVERY.lamp[0] + 0.4, DELIVERY.lamp[1] + 0.04, DELIVERY.lamp[2] + 0.4]); // (nobody's head goes in it from up on the table)
   tag(lampHead, 'lamp');
   // the lamp switch by the door too
   const ls = add(new THREE.Group()); ls.position.set(3.0 + WT / 2 + 0.03, 1.3, -6.2);

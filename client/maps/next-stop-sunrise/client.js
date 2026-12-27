@@ -210,6 +210,7 @@ export function createMap(ctx) {
     help: 'WASD move · Shift sprint · Space jump · C crouch · E use · Q the other way, put back · B notebook · H hints · L guide lights · Enter chat · Esc menu',
     apply(next) { G.apply(next, { draw, changes, start: () => { loops.rails ??= audio.emitter('ns-rails', { volume: 0.55 }); loops.swing ??= audio.emitter('ns-swing', { position: [1.8, 1.2, 27.4], volume: 0.9 }); loops.snore ??= audio.emitter('ns-snore', { position: [-1.9, 0.9, 2.8], volume: 0.8 }); if (!P().done.view) setTimeout(() => { talks = 3; tell(D.SAY.start, 10000, 'talk', m.quill); }, 900); } }); },
     prompt, interact, release() {}, update,
+    movers: () => (quill.way.length ? [{ x: quill.at[0], z: quill.at[2], r: 0.28, y1: 1.7 }] : []), // the steward on his way to his next post
     event(msg) { G.reacted(msg.action, msg.payload ?? {}, msg.result, false); if (msg.action === 'whistle') pull = 1; },
     key(e) {
       if (e.code === 'KeyQ' && P()) { const u = G.aimed(interactables)?.userData, p = P(); if (u?.id === 'dial' && !p.done.view) { act('dial', { dial: u.dial, dir: -1 }); return true; } if (u?.id === 'tile' && carNow(p) === 3) { act('turn', { tile: u.tile, dir: -1 }); return true; } if (mine() >= 0) { act('put-back'); return true; } return false; }

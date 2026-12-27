@@ -252,6 +252,7 @@ export function buildWorld() {
     at(new THREE.CylinderGeometry(0.06, 0.06, BORDER_H, 12), toon('#ffcc44'), [3.6, BORDER_H / 2, -11.4], null, root, 0.012);
     const poleHit = at(new THREE.BoxGeometry(0.5, 2.4, 0.5), invisible, [3.6, 1.2, -11.4], null, root, 0); void poleHit;
     tag(poleHit, 'pole');
+    solid([3.53, 0, -11.47], [3.67, 2.6, -11.33]); // nobody walks through the pole
     for (const x of [-3.2, 3.2]) box([x - 0.35, 0, -12.85], [x + 0.35, 1.6, -12.4], toon('#e0e0e0'));
     for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.36 + (i % 2) * 0.035], null, root, 0.01);
     sign(2.4, 0.6, { text: 'NO. 9', sub: 'BRIGHT CITY FIRE DEPT.', bg: RED, fg: '#ffffff' }, [3.0, 3.0, PANELS.fire.z0 + 0.17], 0);
@@ -270,6 +271,7 @@ export function buildWorld() {
     const arms = add(new THREE.Group(), ts); arms.position.set(e.a - TURNSTILE[0] + 0.2, 0.95, 0);
     for (let i = 0; i < 3; i++) { const a = at(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), toon(RED), [0, 0, 0], [0, 0, 0], arms, 0.01); a.rotation.set(0, (i * Math.PI * 2) / 3, Math.PI / 2); a.position.set(Math.cos((i * Math.PI * 2) / 3) * 0.6, 0, -Math.sin((i * Math.PI * 2) / 3) * 0.6); }
     m.turnArms = arms;
+    solid([e.a + 0.08, 0, TURNSTILE[2] - 0.12], [e.a + 0.32, 1.02, TURNSTILE[2] + 0.12]); // the post stays put when the arms give way
     const bar = box([e.a, 0, -4.2], [e.b, 2.4, -3.8], invisible, { line: 0 });
     m.gateBar = bar;
     const slot = at(new THREE.BoxGeometry(0.5, 0.4, 0.3), toon(YELLOW), [e.b - TURNSTILE[0] + 0.35, 1.05, 0.25], null, ts);
@@ -290,6 +292,7 @@ export function buildWorld() {
     const [sx, , sz] = STRIKER;
     const poleZ = OW_AT[2] - 0.3;
     at(new THREE.BoxGeometry(0.36, 5.4, 0.24), toon('#ffffff'), [sx, 2.7, poleZ], null);
+    solid([sx - 0.18, 0, poleZ - 0.12], [sx + 0.18, 5.85, poleZ + 0.18]);
     pic(0.3, 4.6, (c, w, h) => {
       const g = c.createLinearGradient(0, h, 0, 0); g.addColorStop(0, GREEN); g.addColorStop(0.5, YELLOW); g.addColorStop(1, RED);
       c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -302,11 +305,12 @@ export function buildWorld() {
     const deck = { x0: sx - 1.6, x1: sx + 1.6, z0: poleZ + 0.15, z1: poleZ + 2.9 };
     box([deck.x0, DECK_Y - 0.2, deck.z0], [deck.x1, DECK_Y, deck.z1], toon('#b07a4a'));
     for (const [x, z] of [[deck.x0 + 0.15, deck.z0 + 0.15], [deck.x1 - 0.15, deck.z0 + 0.15], [deck.x0 + 0.15, deck.z1 - 0.15], [deck.x1 - 0.15, deck.z1 - 0.15]]) box([x - 0.1, 0, z - 0.1], [x + 0.1, DECK_Y - 0.2, z + 0.1], toon('#ffffff'), { line: 0.02 });
-    for (const x of [deck.x0, deck.x1]) box([x - 0.04, DECK_Y, deck.z0], [x + 0.04, DECK_Y + 0.9, deck.z1], toon(RED), { collider: false, line: 0.015 });
+    for (const x of [deck.x0, deck.x1]) box([x - 0.04, DECK_Y, deck.z0], [x + 0.04, DECK_Y + 0.9, deck.z1], toon(RED), { line: 0.015 });
     box([deck.x0, DECK_Y + 0.86, deck.z1 - 0.04], [deck.x1, DECK_Y + 0.94, deck.z1 + 0.04], toon(RED), { collider: false, line: 0.015 });
+    solid([deck.x0, DECK_Y, deck.z1 - 0.04], [deck.x1, DECK_Y + 0.94, deck.z1 + 0.04]); // (the back is open: that's the way down)
     const strikerHit = at(new THREE.BoxGeometry(1.2, 2.6, 1.2), invisible, [sx, 1.3, poleZ + 0.6], null, root, 0);
     tag(strikerHit, 'striker');
-    sign(2.2, 0.6, { text: 'HIGH STRIKER', sub: 'RING THE BELL!', bg: YELLOW }, [sx, 2.0, poleZ + 1.0], 0);
+    sign(2.2, 0.6, { text: 'HIGH STRIKER', sub: 'RING THE BELL!', bg: YELLOW }, [sx, 2.25, poleZ + 1.0], 0);
     // a striped tent and balloons, for fun
     const tent = add(new THREE.Group()); tent.position.set(TENT[0], 0, TENT[1]);
     at(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 12), toon('#ffffff'), [0, 0.9, 0], null, tent);
@@ -378,8 +382,8 @@ export function buildWorld() {
       void lt;
     });
     m.npcs.letty = add(person({ suit: GREEN, apron: '#ffffff', hair: PURPLE, skin: '#c98a5a', bun: true, glasses: true }));
-    m.npcs.letty.position.set(LETTY[0], 0.15, LETTY[2]); m.npcs.letty.rotation.y = Math.PI;
-    box([-0.28, -0.15, -0.28], [0.28, 1.6, 0.28], invisible, { line: 0, parent: m.npcs.letty }).raycast = () => {};
+    m.npcs.letty.position.set(LETTY[0], 0, LETTY[2]); m.npcs.letty.rotation.y = Math.PI;
+    box([-0.28, 0, -0.28], [0.28, 1.75, 0.28], invisible, { line: 0, parent: m.npcs.letty }).raycast = () => {};
     tag(m.npcs.letty, 'letty');
     // the catalog wall
     const cat = pic(3.4, 2.5, (c, w, h) => drawText(c, w, h, { title: 'THE SFX CATALOG', lines: CATALOG, bg: '#fffbe6', size: 0.042, accent: BLUE }), [PANELS.shop.x0 + BORDER / 2 + 0.03, 1.6, 3.6], Math.PI / 2, 1024);
@@ -450,6 +454,7 @@ export function buildWorld() {
     at(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), toon('#c0c8d0'), [DIAL[0], 0.6, DIAL[2] + 0.06], null, root, 0.012);
     const dial = pic(0.8, 0.55, (c, w, h, o = {}) => drawDial(c, w, h, { goo: true, lit: false, ...o }), [DIAL[0], DIAL[1], DIAL[2]], Math.PI, 512);
     box([DIAL[0] - 0.43, DIAL[1] - 0.31, DIAL[2] + 0.005], [DIAL[0] + 0.43, DIAL[1] + 0.31, DIAL[2] + 0.06], toon('#c0c8d0'), { collider: false, line: 0.015 });
+    solid([DIAL[0] - 0.43, DIAL[1] - 0.31, DIAL[2] - 0.02], [DIAL[0] + 0.43, DIAL[1] + 0.31, DIAL[2] + 0.08]); // the board stops you, not just its post
     m.dial = dial;
     pic(0.78, 0.53, (c, w, h) => drawSign(c, w, h, { text: 'OTHER SIDE!', sub: 'DIAL FACES THE GATE', bg: YELLOW }), [DIAL[0], DIAL[1], DIAL[2] + 0.068], 0, 512);
     tag(dial, 'dial');
@@ -464,6 +469,7 @@ export function buildWorld() {
     m.npcs.snoozebot = add(robot());
     m.npcs.snoozebot.position.set(...SNOOZEBOT_AT); m.npcs.snoozebot.rotation.y = Math.PI;
     solid([SNOOZEBOT_AT[0] - 0.35, 0, SNOOZEBOT_AT[2] - 0.35], [SNOOZEBOT_AT[0] + 0.35, 1.5, SNOOZEBOT_AT[2] + 0.35]);
+    solid([SNOOZEBOT_AT[0] - 1.0, 0.9, SNOOZEBOT_AT[2] - 0.34], [SNOOZEBOT_AT[0] - 0.35, 1.8, SNOOZEBOT_AT[2] + 0.04]); // his arm, and the lollipop he waves
     tag(m.npcs.snoozebot, 'snoozebot');
     const bubble = pic(2.1, 1.5, (c, w, h, o = {}) => drawThought(c, w, h, o), [SNOOZEBOT_AT[0], 2.55, SNOOZEBOT_AT[2]], Math.PI, 512, { transparent: true });
     m.thought = bubble;
@@ -643,6 +649,7 @@ export function buildWorld() {
   m.basketFloor = solid(BASKET_FLOOR.min, BASKET_FLOOR.max);
   m.basketFloor.userData.home = m.basketFloor.position.y;
   m.basketFloor.position.y = -50;
+  for (const [a, b] of [[[-0.55, 0.07, -0.55], [0.55, 0.87, -0.5]], [[-0.55, 0.07, 0.5], [0.55, 0.87, 0.55]], [[-0.55, 0.07, -0.55], [-0.5, 0.87, 0.55]], [[0.5, 0.07, -0.55], [0.55, 0.87, 0.55]]]) box(a, b, invisible, { line: 0, parent: m.basketFloor }); // its rails
 
   mergeStatic(root, [interactables, m]);
   return { root, interactables, m };
@@ -741,6 +748,7 @@ export function buildWorld() {
     const hinge = add(new THREE.Group(), g); hinge.position.set(0, 1.5, -1.5);
     for (const s of [-1, 1]) at(new THREE.BoxGeometry(0.08, 0.08, 4.2), toon('#e0e0e0'), [s * 0.3, 0, 2.1], null, hinge, 0.012);
     for (let i = 0; i < 12; i++) at(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 6), toon('#e0e0e0'), [0, 0, 0.2 + i * 0.34], [0, 0, Math.PI / 2], hinge, 0);
+    box([-0.36, -0.2, 3.3], [0.36, -0.04, 4.22], invisible, { parent: hinge, line: 0 }); // its end sticks out over the hood, at face height
     g.userData.ladder = hinge;
     // the basket at the top (shown when the ladder's up; you stand in it to reach Kitbag)
     const basket = add(new THREE.Group(), hinge); basket.position.set(0, 0, LADDER_REACH);

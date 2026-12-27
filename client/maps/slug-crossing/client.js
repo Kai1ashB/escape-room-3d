@@ -3,7 +3,7 @@
 // a rope loop up close, the things to read, the field book (B) and Juniper's radio (H).
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { softSolids } from '../../drop.js';
+import { softSolids, movingSolids } from '../../drop.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
 import * as D from './data.js';
@@ -157,7 +157,7 @@ export function createMap(ctx) {
     for (const { p: leaf, s: side } of m.door.leaves) leaf.rotation.y = -side * ease(m.door.k) * 1.55;
     m.slugGate.g.rotation.x = -ease(m.slugGate.k) * 1.45; m.topGate.g.rotation.y = -ease(m.topGate.k) * 1.5;
     // the signposts' arms click round the short way
-    m.arms.forEach((arms, i) => arms.forEach((o, k) => { const want = Math.PI / 2 - p.posts[i][k] * Math.PI / 4; o.userData.a ??= want; let d = (want - o.userData.a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; o.userData.a += d * (1 - Math.exp(-10 * dt)); o.rotation.y = o.userData.a; }));
+    m.arms.forEach((arms, i) => arms.forEach((o, k) => { const want = Math.PI / 2 - p.posts[i][k] * Math.PI / 4; o.userData.a ??= want; let d = (want - o.userData.a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; movingSolids(o.userData.stops, o.userData.set && Math.abs(d) < 0.02, solidChanged); o.userData.set = true; o.userData.a += d * (1 - Math.exp(-10 * dt)); o.rotation.y = o.userData.a; }));
     // ropes: a tangle shakes itself out into a straight line
     m.loops.forEach((o) => { const u = o.userData; u.k = damp(u.k ?? 0, u.gone ? 1 : 0, 3.2, dt); if (!u.tube) return; const k = u.k; u.tube.visible = k < 0.94; u.tube.scale.set(1 - k * 0.97, 1 + k * 0.35, 1 - k * 0.6); u.line.scale.y = 1.4 + k * 1.1; u.line.position.y = u.low + 0.55 - k * 0.45; });
     if (m.drop !== (m.down ? 1 : 0)) m.drop = m.down ? Math.min(1, m.drop + dt / 2.1) : 0;

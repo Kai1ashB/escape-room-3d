@@ -109,10 +109,10 @@ export const DECKS = [
 const N = Math.SQRT1_2;
 export const HOOPS = [ // at: the middle of the hoop; n: which way it faces (she can go through from either side)
   { at: [0.4, 1.25, -13.5], n: [0, -1], color: '#e8765a' },
-  { at: [0.2, 2.5, -7.6], n: [1, 0], color: '#f3cf63' },
+  { at: [0.2, 2.6, -7.6], n: [1, 0], color: '#f3cf63' },
   { at: [3.6, 0.78, -18.6], n: [0, -1], color: '#6fb7c4' },
   { at: [-0.6, 3.55, -25.7], n: [1, 0], color: '#9db58a' },
-  { at: [-2.2, 2.45, -19.4], n: [N, -N], color: '#b98ac4' },
+  { at: [-2.2, 2.6, -19.4], n: [N, -N], color: '#b98ac4' },
   { at: [-6.9, 2.9, -20.6], n: [0, -1], color: '#f0a3b4' },
 ];
 export const HOOP_R = 0.72, HOOPS_WANTED = 5;

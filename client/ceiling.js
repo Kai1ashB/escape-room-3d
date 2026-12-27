@@ -19,11 +19,13 @@ let cells = null; // Map 'ix,iz' -> triangle indices
 const cache = new Map();
 
 function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible || p.userData.noCeiling) return false; return true; }
+const box = new THREE.Box3();
+function wide(o) { if (!o.geometry?.attributes?.position) return false; box.setFromObject(o); return Math.min(box.max.x - box.min.x, box.max.z - box.min.z) >= 1.2; } // (meters)
 function counts(o) {
   if (!o.isMesh || o.isSkinnedMesh) return false;
-  if (o.raycast !== THREE.Mesh.prototype.raycast && !o.userData.merged && !o.isInstancedMesh) return false; // made unaimable on purpose (sky, water, glows)
   const mat = Array.isArray(o.material) ? o.material[0] : o.material;
   if (!mat || mat.visible === false || mat.alphaTest > 0) return false; // hit boxes, stand-ins for merged meshes, see-through leaves
+  if (o.raycast !== THREE.Mesh.prototype.raycast && !o.userData.merged && !o.isInstancedMesh && (mat.transparent || mat.depthWrite === false || !wide(o))) return false; // made unaimable on purpose: glows, skies and small things don't count, ceilings and roofs do
   if (mat.transparent && mat.opacity < 0.3) return false;
   if (mat.depthWrite === false && mat.side === THREE.BackSide) return false; // sky domes
   return shown(o);

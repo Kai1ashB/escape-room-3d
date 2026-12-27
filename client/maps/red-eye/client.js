@@ -14,8 +14,8 @@ import { registerSounds } from './sounds.js';
 import { drawRmi, drawChart, drawMorseCard, drawWindowView, drawBreakerChart } from './textures.js';
 import {
   ITEMS, SEATS, BREAKER_ROWS, BREAKER_COLS, POPPED, NEEDED, FAULTS, BREAKER_NAMES, VALVES, containerAt, WINNIE_BAG,
-  BEACONS, tuned, MORSE, bearing, PLANE, FIX, ADF_MIN, ADF_MAX, APPROACH, FLAP_STOPS, AUTOBRAKE_STOPS, HATCH_FWD_DOWN, HATCH_FWD_UP,
-  HATCH_AFT_DOWN, HATCH_AFT_UP, NOSE_HANDLE, MANIFEST_LINES, PA_START, MAGS_HELLO, MAGS_LINES,
+  BEACONS, tuned, MORSE, bearing, PLANE, FIX, ADF_MIN, ADF_MAX, APPROACH, FLAP_STOPS, AUTOBRAKE_STOPS, HATCH_FWD, HATCH_FWD_DOWN, HATCH_FWD_UP,
+  HATCH_AFT, HATCH_AFT_DOWN, HATCH_AFT_UP, NOSE_HANDLE, MANIFEST_LINES, PA_START, MAGS_HELLO, MAGS_LINES,
   WINNIE_HELLO, WINNIE_LINES, THEO_HELLO, THEO_LINES, PILOTS, JACKET_NOTE, PICKLE_LINES, ATIS, VHF_OTHER, APPROACH_CHART,
   PLACARD, GUIDE, GUIDE_BEARINGS, HINTS, ROOM_NAMES, roomAt, square, TANKS,
 } from './data.js';
@@ -23,6 +23,13 @@ import {
   availableHints, createPuzzle, heldBy, powered, allBreakers, leakFixed, fuelLeft, gearDown, headingOk, WAIT,
 } from './rules.js';
 import { INTRO } from './intro.js';
+
+const LID = -1.62; // how far an open hatch lid swings (it stands just past upright)
+// a thing that lay on a hatch when it was opened is drawn beside the hole, not above it
+function besideHatch(p, at) {
+  for (const [open, [x, , z], r] of [[p.hatchFwd, HATCH_FWD, 0.5], [p.hatchAft, HATCH_AFT, 0.4]]) if (open && Math.abs(at[1]) < 0.6 && Math.abs(at[0] - x) < r + 0.1 && Math.abs(at[2] - z) < r + 0.1) return [at[0], at[1], z + r + 0.25];
+  return at;
+}
 
 const REASONS = {
   'hands-full': 'Your hands are full. Put it down first (Q).',
@@ -126,13 +133,13 @@ export function createMap(ctx) {
     // the hatches
     m.holeFwd.visible = p.hatchFwd;
     m.guardFwd.visible = p.hatchFwd;
-    m.guardFwd.userData.block.position.y = p.hatchFwd ? 0.5 : -50;
+    if (!p.hatchFwd) m.guardFwd.userData.wall.userData.collider = false;
     m.readerLamp.material.color.set(p.hatchFwd ? '#3dff7a' : '#ff3a2a');
     m.holeAft.visible = p.hatchAft;
     m.guardAft.visible = p.hatchAft;
-    m.guardAft.userData.block.position.y = p.hatchAft ? 0.5 : -50;
+    if (!p.hatchAft) m.guardAft.userData.wall.userData.collider = false;
     m.socketHandle.visible = p.items.thandle === 'aft';
-    if (snap) { m.hatchFwd.rotation.x = p.hatchFwd ? -1.9 : 0; m.hatchAft.rotation.x = p.hatchAft ? -1.9 : 0; }
+    if (snap) { m.hatchFwd.rotation.x = p.hatchFwd ? LID : 0; m.hatchAft.rotation.x = p.hatchAft ? LID : 0; }
     // panels and screens
     once('breakers', p.breakers, () => m.breakers.userData.tex.userData.redraw({ pushed: p.breakers }));
     once('eicas', eicasLines(p), () => m.eicas.userData.tex.userData.redraw({ lines: eicasLines(p) }));
@@ -161,7 +168,7 @@ export function createMap(ctx) {
       const at = String(p.items[id]);
       o.visible = true;
       if (at.startsWith('p:') || at === 'mags' || at === 'yoke' || (id === 'chartcase' && at === 'table')) { o.visible = false; continue; }
-      if (at === 'ground') { const g = settled(p.ground[id] ?? [0, 0, 0]); o.position.set(g[0], g[1] + 0.04, g[2]); continue; }
+      if (at === 'ground') { const g = settled(besideHatch(p, p.ground[id] ?? [0, 0, 0])); o.position.set(g[0], g[1] + 0.04, g[2]); continue; }
       if (at === 'bag') { o.visible = p.open.includes(WINNIE_BAG); o.position.set(...ITEM_SPOTS.bag); continue; }
       if (at === 'flightbag') { o.visible = p.bagOpen; }
       const spot = ITEM_SPOTS[at];
@@ -278,8 +285,8 @@ export function createMap(ctx) {
       m.sky.uLand.value = Math.min(60, el); m.sky.uGone.value = 70 * Math.min(15, el) + 70 * (roll - (roll * roll) / 9);
     }
     // the hatches swing
-    m.hatchFwd.rotation.x = damp(m.hatchFwd.rotation.x, p.hatchFwd ? -1.9 : 0, 4, dt);
-    m.hatchAft.rotation.x = damp(m.hatchAft.rotation.x, p.hatchAft ? -1.9 : 0, 4, dt);
+    m.hatchFwd.rotation.x = damp(m.hatchFwd.rotation.x, p.hatchFwd ? LID : 0, 4, dt);
+    m.hatchAft.rotation.x = damp(m.hatchAft.rotation.x, p.hatchAft ? LID : 0, 4, dt);
     // Pickle wags, the pilots snore
     m.npcs.pickle.rotation.y = -Math.PI / 2 + 0.3 + Math.sin(t * 9) * 0.03; m.pickleTail.rotation.y = Math.sin(t * 13) * 0.7; m.pickleHead.rotation.x = Math.sin(t * 0.7) * 0.16;
     m.quilts.forEach((q, i) => { q.scale.y = 1 + Math.sin(t * 1.1 + i * 1.7) * 0.02; });
@@ -306,7 +313,10 @@ export function createMap(ctx) {
       loops.atis?.setVolume(here === 'cockpit' && Math.abs(p.vhf - APPROACH.atis) < 0.01 ? 0.5 : 0);
     } else { loops.static?.setVolume(0); loops.atis?.setVolume(0); }
     // getting up out of your seat (its row turns solid again once you're clear of it)
-    softSolids(m.rows, () => ctx.emit?.('colliders-changed'));
+    const changed = () => ctx.emit?.('colliders-changed'); softSolids(m.rows, changed);
+    // an open hatch stops you once you're clear of it (and of the window row beside the rear one, which has no other way out)
+    const aft = m.guardAft.userData.wall, inRow = cam.y > 0.5 && cam.y < 2.4 && cam.x > HATCH_AFT[0] + 0.4 && Math.abs(cam.z - HATCH_AFT[2] - 0.1) < 0.6;
+    if (!inRow) softSolids([m.guardFwd.userData.wall, aft], changed); else if (aft.userData.collider) { aft.userData.collider = false; changed(); }
     if (mySeat && !p.won) {
       const st = SEATS[mySeat];
       if (st && (Math.hypot(cam.x - st.at[0], cam.z - st.at[2]) > 0.75 || Math.abs(cam.y - 1.6 - st.at[1]) > 1)) { mySeat = null; act('stand'); }
