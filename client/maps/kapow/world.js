@@ -134,7 +134,7 @@ export function buildWorld() {
   gutterWord('PANEL STREET', [0, 0.012, -2.5]);
   gutterWord('GUTTER LANE', [-6.5, 0.012, 3.6], Math.PI / 2);
   gutterWord('GUTTER LANE', [6.5, 0.012, 3.6], Math.PI / 2);
-  gutterWord('ZEPPELIN VIEW', [0, 0.012, 9.6]);
+  gutterWord('ZEPPELIN VIEW', [0, 0.012, 10.12]); // (below the windmill's cable)
 
   solid([PAGE.x0 - 2, -0.5, PAGE.z0 - 2], [PAGE.x1 + 2, 0, ZEP.z1 + 2]); // the solid floor underfoot
 
@@ -453,7 +453,7 @@ export function buildWorld() {
     at(new THREE.SphereGeometry(0.35, 14, 10), toon(YELLOW), [lx, 14.9, lz], null, root, 0.02);
     sign(2.4, 0.7, { text: 'TO THE ZEPPELIN', sub: 'PASSWORD, PLEASE', bg: ORANGE }, [lx, 3.2, L.z0 - 0.02], Math.PI);
     // the letter dial on its post (gray goo on it until the hydrant SPLASHes)
-    at(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), toon('#c0c8d0'), [DIAL[0], 0.6, DIAL[2] + 0.06], null, root, 0.012);
+    at(new THREE.CylinderGeometry(0.06, 0.06, 1.095, 8), toon('#c0c8d0'), [DIAL[0], 0.5475, DIAL[2] + 0.035], null, root, 0.012); // (up to the board, not through its pictures)
     const dial = pic(0.8, 0.55, (c, w, h, o = {}) => drawDial(c, w, h, { goo: true, lit: false, ...o }), [DIAL[0], DIAL[1], DIAL[2]], Math.PI, 512);
     box([DIAL[0] - 0.43, DIAL[1] - 0.31, DIAL[2] + 0.005], [DIAL[0] + 0.43, DIAL[1] + 0.31, DIAL[2] + 0.06], toon('#c0c8d0'), { collider: false, line: 0.015 });
     solid([DIAL[0] - 0.43, DIAL[1] - 0.31, DIAL[2] - 0.02], [DIAL[0] + 0.43, DIAL[1] + 0.31, DIAL[2] + 0.08]); // the board stops you, not just its post

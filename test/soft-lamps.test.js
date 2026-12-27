@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { soft, falloff } from '../client/soft-lamps.js';
+import { soft, falloff, calmed } from '../client/soft-lamps.js';
 
 test('a soft lamp is as bright as before from 3 m, and levels off up close', () => {
   for (const decay of [1.2, 1.3, 1.6, 2]) for (const size of [1, 2]) {
@@ -19,4 +19,15 @@ test('making a lamp soft twice changes nothing, and other lamps stay as they wer
   assert.ok(Math.abs(l.decay - 11.4) < 1e-9);
   assert.ok(Math.abs(falloff(2, 1.4) - 1 / 2 ** 1.4) < 1e-9);
   assert.ok(THREE.ShaderChunk.lights_pars_begin.includes('float softness'));
+});
+
+test('reflections of lamps: faint ones stay as they were, blinding ones level off, brighter never looks darker', () => {
+  for (const v of [0, 0.1, 0.35, 0.6]) assert.equal(calmed(v), v);
+  let last = 0;
+  for (let v = 0; v < 400; v = v * 1.07 + 0.01) { const now = calmed(v); assert.ok(now >= last && now <= 1.2, `${v} → ${now}`); last = now; }
+  assert.ok(Math.abs(calmed(0.601) - 0.601) < 1e-4, 'no step where it starts');
+  assert.ok(calmed(90) > 1.15, 'still shines like a lamp');
+  const chunk = THREE.ShaderChunk.lights_fragment_end;
+  assert.equal(chunk.split('float shine').length, 2, 'once in the shader');
+  assert.ok(chunk.indexOf('float shine') > chunk.indexOf('RE_IndirectSpecular'), 'after all the lamps are summed up');
 });

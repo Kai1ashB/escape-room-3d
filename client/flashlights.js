@@ -13,6 +13,7 @@
 //                            (others' beams also carry hand, where their cone is drawn from)
 //   flashlights.lit(point, opts) [{ beam, strength }]: the beams reaching the point (strongest first)
 import * as THREE from 'three';
+import { soft } from './soft-lamps.js';
 
 export const BEAM = { angle: 0.36, range: 14 }; // half-angle (radians) and reach (m)
 const POOL = 4; // other keepers' beams that light the room (the rest still show their cones)
@@ -46,7 +47,7 @@ export function createFlashlights(root, { color = '#fff1d6', strength = 1 } = {}
   const white = new THREE.Color(color);
 
   // your own
-  const mine = new THREE.SpotLight(color, 40 * strength, BEAM.range, BEAM.angle, 0.55, 1.5);
+  const mine = soft(new THREE.SpotLight(color, 40 * strength, BEAM.range, BEAM.angle, 0.55, 1.5), 2); // (soft: held up to a brass rail it doesn't blind you)
   mine.castShadow = true;
   mine.shadow.mapSize.set(1024, 1024);
   mine.shadow.bias = -0.0008;
@@ -56,7 +57,7 @@ export function createFlashlights(root, { color = '#fff1d6', strength = 1 } = {}
   // the pool for everyone else's
   const pool = [];
   for (let i = 0; i < POOL; i++) {
-    const s = new THREE.SpotLight(color, 0, BEAM.range * 0.8, BEAM.angle, 0.6, 1.5);
+    const s = soft(new THREE.SpotLight(color, 0, BEAM.range * 0.8, BEAM.angle, 0.6, 1.5), 2);
     group.add(s, s.target);
     pool.push(s);
   }

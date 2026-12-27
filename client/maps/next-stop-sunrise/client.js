@@ -105,7 +105,7 @@ export function createMap(ctx) {
   // The country outside. Everything goes by the host's clock, so everybody sees the same sight at the same time
   function outside(dt, t, s, p, won) {
     const L = D.LOOP_SECONDS, going = Boolean(s.startedAt), T = going ? (G.now() - s.startedAt) / 1000 : t, far = T * D.SPEED, eye = G.eye();
-    m.out.position.set(0, 0, 0); for (const o of [m.night, m.dawn]) o.position.set(eye.x, eye.y - 1, eye.z);
+    m.out.position.set(0, 0, 0); m.night.position.set(eye.x, eye.y - 1, eye.z);
     m.snowTex.offset.y = ((far / 10) % 1); m.tieTex.offset.y = (far / 4) % 1;
     const zone = 220; m.treeAt.forEach(([x, z0, k, a], i) => { const z = ((z0 * zone + far) % zone) - 145; quat.setFromAxisAngle(up, a); m.trees.setMatrixAt(i, mat4.compose(v1.set(x, -1.35, z), quat, v2.set(k, k * (0.9 + (i % 5) * 0.07), k))); }); m.trees.instanceMatrix.needsUpdate = true;
     quat.identity(); for (let i = 0; i < 10; i++) m.poles.setMatrixAt(i, mat4.compose(v1.set(6.2, -1.25, ((i * 22 + far) % 220) - 145), quat, v2.set(1, 1, 1))); m.poles.instanceMatrix.needsUpdate = true;
@@ -120,7 +120,7 @@ export function createMap(ctx) {
     m.sights.forEach((g, i) => { const k = p.game.marks.indexOf(i), z = k < 0 || !going ? 1e4 : seat + near(D.LOOP.tunnel + D.LOOP.gap + D.LOOP.each * (k + 0.5)) * D.SPEED; g.visible = Math.abs(z - seat) < 105 && !(m.tunnel.visible && Math.abs(z - m.tunnel.position.z) < m.tunnelLong / 2 + 16); g.position.z = z; if (!g.visible) return; if (g.spin) { if (g.spin.axis === 'y') g.spin.rotation.y = t * 1.1; else g.spin.rotation.x = t * (g.cabins ? 0.35 : 0.9); } if (g.cabins) g.cabins.forEach((c) => { const a = c.a + t * 0.35; c.position.set(0, 7.8 + Math.cos(a) * 5.6, Math.sin(a) * 5.6); }); if (g.float) { g.float.position.y = 6.4 + Math.sin(t * 0.9) * 0.35; g.float.rotation.y = t * 0.2; } });
     // morning comes a little closer with every car, and all at once with the whistle
     const el = won ? (performance.now() - wonAt) / 1000 : 0; dawn = damp(dawn, won ? 0.42 + 0.58 * ease(clamp((el - 1.2) / 6)) : DAWN[carNow(p)], won ? 6 : 0.6, dt);
-    for (const o of m.outs) o.mat.color.lerpColors(o.night, o.day, dawn); fog.color.lerpColors(NIGHT, DAY, ease(clamp(dawn))); m.dawn.material.opacity = clamp(dawn * 1.15); m.moon.material.opacity = 1 - clamp(dawn * 1.6);
+    for (const o of m.outs) o.mat.color.lerpColors(o.night, o.day, dawn); fog.color.lerpColors(NIGHT, DAY, ease(clamp(dawn))); m.dawn.value = clamp(dawn * 1.15); m.moon.material.opacity = 1 - clamp(dawn * 1.6);
     const rise = won ? ease(clamp((el - 1.6) / 7)) : 0; m.sun.position.y = -30 + rise * 47; m.disc.material.opacity = clamp(rise * 4); m.rays.material.opacity = rise * 0.75; m.rays.rotation.z = t * 0.03;
   }
 

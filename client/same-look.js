@@ -10,8 +10,9 @@ import * as THREE from 'three';
 const chunks = THREE.ShaderChunk;
 const MIX = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
 // How a see-through thing should look is known for any background: what's behind it and what it adds are summed as light, and
-// the curve comes after. The closest that mixing screen colors can do is a straight line, so it goes through two backgrounds,
-// a dark one and a light one. What only adds light (ADDS) does less to a light background: see addLight() below as well.
+// the curve comes after. The closest that mixing screen colors can do is a straight line, so it goes past two backgrounds: right
+// by a dark one (a small slip in color shows there: night sky behind blue glass went gray) and near a light one. What only adds
+// light (ADDS) does less to a light background: see addLight() below as well.
 const DARK = 0.03, LIGHT = 0.5;
 const SEEN_THROUGH = `
 	#define SEEN( c ) linearToOutputTexel( vec4( toneMapping( c ), 1.0 ) ).rgb
@@ -24,7 +25,7 @@ const SEEN_THROUGH = `
 			vec3 light = SEEN( vec3( ${LIGHT} ) ), onDark = SEEN( lit + rest * ${DARK} ), onLight = SEEN( lit + rest * ${LIGHT} );
 			vec3 slope = saturate( ( onLight - onDark ) / ( light - dark ) );
 			float kept = 0.5 * ( min( slope.r, min( slope.g, slope.b ) ) + max( slope.r, max( slope.g, slope.b ) ) );
-			vec3 added = max( vec3( 0.0 ), 0.5 * ( onDark + onLight - kept * ( dark + light ) ) );
+			vec3 added = max( vec3( 0.0 ), mix( onLight - kept * light, onDark - kept * dark, 0.85 ) );
 			float cover = saturate( max( 1.0 - kept, max( added.r, max( added.g, added.b ) ) ) );
 			gl_FragColor = vec4( added / max( cover, 0.001 ), cover );
 		#endif

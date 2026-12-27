@@ -52,8 +52,10 @@ export function buildWorld() {
   const SN = { z0: -5, z1: 1, y0: 1, y1: 2.72 }, DR = D.MAIN_DOORS, side = (a, b, zz0, zz1, y0, y1) => banded([a, y0, zz0, b, y1, zz1], ...GY);
   side(x0 - 0.2, x0, z0, SN.z0, 0, h); side(x0 - 0.2, x0, SN.z1, z1, 0, h); side(x0 - 0.2, x0, SN.z0, SN.z1, 0, SN.y0); side(x0 - 0.2, x0, SN.z0, SN.z1, SN.y1, h); outer([x0 - 0.2, 0, z0], [x0, h, back]);
   side(x1, x1 + 0.2, z0, DR.z0, 0, h); side(x1, x1 + 0.2, DR.z1, z1, 0, h); side(x1, x1 + 0.2, DR.z0, DR.z1, DR.h, h); outer([x1, 0, z0], [x1 + 0.2, h, back]);
-  for (const [a, b] of [[x0 - 0.2, x0], [x1, x1 + 0.2]]) { laid([a, 0, z1], [b, D.DECK.y, back], S.room); laid([a, D.DECK.y, z1], [b, h, back], S.cream, D.DECK.y); }
-  laid([x0 - 0.2, 0, back], [x1 + 0.2, D.DECK.y, back + 0.2], S.room); banded([x0 - 0.2, D.DECK.y, back, x1 + 0.2, h, back + 0.2], S.teal, S.cream, S.stripe, D.DECK.y + 1.1, D.DECK.y); outer([x0 - 0.2, 0, back], [x1 + 0.2, h, back + 0.2]);
+  // (pieces of wall change over just below the deck and just behind the court's back wall: right at the edge, specks of one show through the other)
+  const top = D.DECK.y, hide = 0.03;
+  for (const [a, b] of [[x0 - 0.2, x0], [x1, x1 + 0.2]]) { laid([a, 0, z1 + hide], [b, top - hide, back], S.room); laid([a, top, z1], [b, h, z1 + 0.2], S.cream, top); laid([a, top - hide, z1 + 0.2], [b, h, back], S.cream, top); }
+  laid([x0 - 0.2, 0, back], [x1 + 0.2, top - hide, back + 0.2], S.room); banded([x0 - 0.2, top - hide, back, x1 + 0.2, h, back + 0.2], S.teal, S.cream, S.stripe, top + 1.1, top); outer([x0 - 0.2, 0, back], [x1 + 0.2, h, back + 0.2]);
   K0.bb([x0 - 0.2, h, z0 - 0.2], [x1 + 0.2, h + 0.2, back + 0.2], S.roof, 2.4); outer([x0 - 0.2, h, z0 - 0.2], [x1 + 0.2, h + 0.2, back + 0.2]);
   for (const b of D.WALLS) {
     const [a0, b0, c0, a1, b1, c1] = b; K0.solid([a0, b0, c0], [a1, b1, c1]);

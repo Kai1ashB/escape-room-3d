@@ -270,12 +270,12 @@ export function createMap(ctx) {
     // lightning
     const now = hostNow();
     const { f, slot } = flashNow(now);
-    m.flash.intensity = f * 1.4;
+    m.flash.intensity = f * 0.8; // (a flash you notice, not one that hurts)
     { // whoever walks about is lit like the room you're looking from
       const L = PEOPLE_LIGHT[roomAt(cam.toArray())], k = roomLit ? Math.min(1, dt * 5) : 1; roomLit = true;
       m.key.color.lerp(tint.set(L[0]), k); m.key.intensity += (L[1] - m.key.intensity) * k; m.rim.color.lerp(tint.set(L[2]), k); m.rim.intensity += (L[3] - m.rim.intensity) * k;
     }
-    m.light.uFlash.value = f; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600; m.sky.uBank.value = bank * 6;
+    m.light.uFlash.value = f * 0.65; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600; m.sky.uBank.value = bank * 6;
     if (slot >= 0) m.sky.uWhere.value = (hash(slot + 11) * 2 - 1) * Math.PI;
     if (slot >= 0 && slot !== lastFlashSlot) { lastFlashSlot = slot; const d = 500 + hash(slot + 7) * 1500; setTimeout(() => play('re-thunder', null, { volume: 0.35 + hash(slot + 3) * 0.3 }), d); }
     if (!p) return;

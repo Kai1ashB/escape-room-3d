@@ -17,6 +17,18 @@ if (THREE.ShaderChunk.lights_pars_begin.includes(FALLOFF)) {
   THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace(FALLOFF, SOFT);
 } else if (!THREE.ShaderChunk.lights_pars_begin.includes(SOFT)) console.warn('Soft lamps: this version of three.js counts light another way');
 
+// A lamp mirrored in something shiny (a brass rail, a glass lid, a polished counter seen from low down) can come out dozens of
+// times brighter than white paper right under it: a burning patch that glows all over the screen. Up to CALM a reflection is
+// just as bright as before; from there it levels off below MOST, which still looks like a lamp shining on it.
+const CALM = 0.6, MOST = 1.2, CALMED = `
+{
+	float shine = max( reflectedLight.directSpecular.r, max( reflectedLight.directSpecular.g, reflectedLight.directSpecular.b ) );
+	if ( shine > ${CALM.toFixed(2)} ) reflectedLight.directSpecular *= ( ${MOST.toFixed(2)} - ${(MOST - CALM).toFixed(2)} * exp( ( ${CALM.toFixed(2)} - shine ) / ${(MOST - CALM).toFixed(2)} ) ) / shine;
+}
+`;
+if (!THREE.ShaderChunk.lights_fragment_end.includes('float shine')) THREE.ShaderChunk.lights_fragment_end += CALMED;
+export const calmed = (shine) => (shine > CALM ? MOST - (MOST - CALM) * Math.exp((CALM - shine) / (MOST - CALM)) : shine); // (the same sum, for tests)
+
 export function soft(light, size = 1) {
   light.decay = (light.decay % 10) + 10 * size;
   return light;

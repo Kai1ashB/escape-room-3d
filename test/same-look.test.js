@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
-import { curved } from '../client/same-look.js';
+import { addLight, curved } from '../client/same-look.js';
 
 const { tonemapping_fragment: tone, fog_fragment: fog } = THREE.ShaderChunk;
 
@@ -50,4 +50,40 @@ test('hand-written shaders go along with it', () => {
     for (const part of ['tonemapping_fragment', 'colorspace_fragment']) assert.ok(text.includes(`#include <${part}>`), `${file} needs ${part}`);
   }
   assert.ok(seen >= 3);
+});
+
+test('what only adds light tells its shader so, and stops when it no longer does', () => {
+  for (const Kind of [THREE.MeshBasicMaterial, THREE.SpriteMaterial, THREE.PointsMaterial, THREE.ShaderMaterial]) {
+    const m = new Kind({ transparent: true, ...(Kind === THREE.ShaderMaterial && { defines: { MINE: 1 } }), blending: THREE.AdditiveBlending });
+    assert.equal(m.blending, THREE.AdditiveBlending); assert.ok('ADDS' in m.defines, Kind.name);
+    const copy = m.clone(); assert.equal(copy.blending, THREE.AdditiveBlending); assert.ok('ADDS' in copy.defines, `${Kind.name}, copied`);
+    m.blending = THREE.NormalBlending; assert.ok(!('ADDS' in m.defines)); assert.ok('ADDS' in copy.defines, 'each has its own');
+    if (Kind === THREE.ShaderMaterial) assert.equal(m.defines.MINE, 1, 'its own settings stay');
+  }
+  assert.equal(new THREE.MeshStandardMaterial().blending, THREE.NormalBlending);
+});
+
+test('light added straight to the screen never goes past white', () => {
+  const asked = [], gl = { SRC_ALPHA: 1, ONE: 2, ONE_MINUS_DST_COLOR: 3, ONE_MINUS_SRC_ALPHA: 4, blendFunc: (...a) => asked.push(a), blendFuncSeparate: (...a) => asked.push(a) };
+  const last = () => asked.at(-1), direct = addLight(gl);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE); assert.deepEqual(last(), [1, 2], 'through the glow pass: as three.js asks');
+  direct(true); assert.deepEqual(last(), [3, 2], 'straight to the screen: from the very next thing on');
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); assert.deepEqual(last(), [1, 4], 'other kinds of mixing stay as they are');
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE); assert.deepEqual(last(), [3, 2]);
+  gl.blendFuncSeparate(1, 4, 2, 4); direct(false); assert.deepEqual(last(), [1, 4, 2, 4], 'nothing gets asked twice');
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE); assert.deepEqual(last(), [1, 2]);
+});
+
+// The see-through sums again, as they are in the shader (its numbers are read from there)
+test('glass over a dark night and over a lit wall comes out as it would through the glow pass', () => {
+  const [, dark] = tone.match(/dark = SEEN\( vec3\( ([\d.]+) \) \)/).map(Number), [, light] = tone.match(/light = SEEN\( vec3\( ([\d.]+) \) \)/).map(Number), [, side] = tone.match(/onDark - kept \* dark, ([\d.]+) \)/).map(Number);
+  const seen = (r, g, b) => { const c = curved(new THREE.Color(r, g, b), THREE.ACESFilmicToneMapping, 1.05).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
+  const mixed = (c, a, back) => { const over = (v) => seen(...c.map((x) => x * a + v * (1 - a))), D = seen(dark, dark, dark), L = seen(light, light, light), onD = over(dark), onL = over(light);
+    const slope = onL.map((v, i) => Math.min(1, Math.max(0, (v - onD[i]) / (L[i] - D[i])))), kept = (Math.min(...slope) + Math.max(...slope)) / 2, added = onL.map((v, i) => Math.max(0, (v - kept * L[i]) * (1 - side) + (onD[i] - kept * D[i]) * side)), cover = Math.min(1, Math.max(1 - kept, ...added));
+    return seen(...back).map((v, i) => added[i] + v * (1 - cover)); };
+  const real = (c, a, back) => seen(...c.map((x, i) => x * a + back[i] * (1 - a)));
+  const off = (c, a, back) => Math.max(...mixed(c, a, back).map((v, i) => Math.abs(v - real(c, a, back)[i]))) * 255;
+  for (const [name, c, a] of [['clear', [0.75, 0.88, 0.92], 0.12], ['blue', [0.05, 0.11, 0.2], 0.35], ['smoky', [0.02, 0.02, 0.03], 0.5], ['green', [0.1, 0.4, 0.25], 0.3], ['frosted', [0.8, 0.85, 0.9], 0.7]]) {
+    for (const [back, most] of [[[0.004, 0.006, 0.012], 14], [[0.03, 0.03, 0.03], 10], [[0.5, 0.5, 0.5], 26]]) assert.ok(off(c, a, back) < most, `${name} glass over ${back}: ${off(c, a, back).toFixed(1)} of 255 off`);
+  }
 });

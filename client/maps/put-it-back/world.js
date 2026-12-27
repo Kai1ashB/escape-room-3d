@@ -11,7 +11,7 @@ import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, { C } = X, { HALL, GAL, RAMP, COUNT, GAP, TREAS, DINE, PLAT, SPOTS } = V;
 export const SKY = '#8fc7d6', SUN = new THREE.Vector3(0.42, 0.78, 0.5).normalize();
-export const FRONT_AT = [[-10.7, 1.85], [-8.4, 1.85], [-6.1, 1.85], [6.1, 1.85], [8.4, 1.85], [10.7, 1.85], [-9.55, 3.85], [-7.25, 3.85], [7.25, 3.85]]; // where the nine pictures at the front hang: x and y
+export const FRONT_AT = [[-10.335, 1.85], [-8.185, 1.85], [-6.035, 1.85], [6.035, 1.85], [8.185, 1.85], [10.335, 1.85], [-9.55, 3.85], [-7.25, 3.85], [7.25, 3.85]]; // where the nine pictures at the front hang: x and y
 export const HALL_AT = [['w', -3.6], ['w', -13.1], ['w', -16.2], ['w', -19.3], ['w', -22.6], ['e', -3.6], ['e', -13], ['e', -16], ['e', -23.7]];
 
 export function buildWorld() {
@@ -80,13 +80,13 @@ export function buildWorld() {
   { const [x, z] = SPOTS.table, y = 0.82; bb([x - 2.1, y - 0.07, z - 0.55], [x + 2.1, y, z + 0.55], wood); for (const a of [-1.9, 1.9]) for (const b of [-0.42, 0.42]) bb([x + a - 0.05, 0, z + b - 0.05], [x + a + 0.05, y - 0.07, z + b + 0.05], oldWood); solid([x - 2.1, 0, z - 0.55], [x + 2.1, y, z + 0.55], root, false);
     m.form = tag(pic(0.46, 0.62, X.formSheet(FORM), [SPOTS.form[0], y + 0.006, z + 0.12], [-H, 0.12, 0], 420), 'form'); const bk = group([SPOTS.book[0], y, z + 0.1], root, -0.2); m.book = bk; mesh(new THREE.BoxGeometry(0.36, 0.07, 0.5), cream, [0, 0.04, 0], bk); mesh(new THREE.BoxGeometry(0.38, 0.012, 0.52), M('#b5341f'), [0, 0.006, 0], bk); pic(0.38, 0.52, X.bookCover, [0, 0.081, 0], [-H, 0, 0], 380, bk); mesh(new THREE.BoxGeometry(0.38, 0.0055, 0.52), M('#b5341f'), [0, 0.077, 0], bk); tag(bk, 'book');
     bake(new THREE.TorusGeometry(0.07, 0.03, 8, 18), rope, [x + 0.55, y + 0.03, z - 0.3], [H, 0, 0]); cyl(0.05, 0.1, M('#7fa0a8'), [x - 0.7, y + 0.05, z - 0.35]); for (let i = 0; i < 4; i++) bb([x + 1.55 + (i % 2) * 0.02, y + i * 0.05, z - 0.48], [x + 1.95, y + 0.045 + i * 0.05, z - 0.12], i % 2 ? cream : M('#c79a6b')); }
-  { const sg = pic(1.5, 0.78, X.campSign, [-9.4, 1.35, 6.2], [0, 0.55, 0], 512); deaf(sg); rod([-9.42, 0, 6.17], [-9.42, 1.72, 6.17], 0.045, oldWood); solid([-9.55, 0, 6.05], [-9.29, 1.8, 6.3], root, false); for (const k of [-0.6, -0.3, 0.3, 0.6]) { const x = -9.4 + k * 0.85, z = 6.2 - k * 0.52; solid([x - 0.17, 0.9, z - 0.12], [x + 0.17, 1.8, z + 0.12], root, false); } }
+  { const sg = pic(1.5, 0.78, X.campSign, [-9.4, 1.35, 6.2], [0, 0.55, 0], 512); deaf(sg); bake(new THREE.BoxGeometry(1.5, 0.78, 0.024), oldWood, [-9.407, 1.35, 6.188], [0, 0.55, 0]); rod([-9.439, 0, 6.137], [-9.439, 1.72, 6.137], 0.045, oldWood); solid([-9.55, 0, 6.05], [-9.29, 1.8, 6.3], root, false); for (const k of [-0.6, -0.3, 0.3, 0.6]) { const x = -9.4 + k * 0.85, z = 6.2 - k * 0.52; solid([x - 0.17, 0.9, z - 0.12], [x + 0.17, 1.8, z + 0.12], root, false); } }
 
   // ---------- The front ----------
   const { DOOR_W } = V;
   run('x', -12, 12, -1, 0, 0, 9.8, wall, [[0, DOOR_W, 0, 3.6]]); strip(24, 0.7, [0, 9.0, 0.006], 0); strip(8.4, 0.36, [-7.7, 5.1, 0.006], 0); strip(8.4, 0.36, [7.7, 5.1, 0.006], 0);
   for (const s of [-1, 1]) { for (const x of [1.95, 11.75]) { cyl(0.36, 6.6, wall, [s * x, 3.5, 0.1], undefined, 0.3, 14); bb([s * x - 0.44, 0, -0.1], [s * x + 0.44, 0.35, 0.56], pale); bb([s * x - 0.44, 6.7, -0.1], [s * x + 0.44, 7.05, 0.52], pale); solid([s * x - 0.4, 0, 0], [s * x + 0.4, 6.8, 0.5]); } } bb([-2.5, 7.05, 0], [2.5, 7.4, 0.55], pale);
-  carve('rings', 2.5, 2.05, [0, 5.1, 0.09], [0, 0, 0], 640); FRONT_AT.forEach(([x, y], i) => painting(i, 2.05, [x, y, 0.09], 0));
+  carve('rings', 2.5, 2.05, [0, 5.1, 0.09], [0, 0, 0], 640); FRONT_AT.forEach(([x, y], i) => painting(i, y < 3 ? 1.95 : 2.05, [x, y, 0.09], 0)); /* (the lower ones fit between the pillar and the ring) */
   { const e = pic(2.05, 1.7, (c, w, h) => { X.slab(c, w, h, '#e3b27c'); X.thingAt(c, 'I', w / 2, h / 2, h * 0.86); }, [9.55, 3.85, 0.09], [0, 0, 0], 512); bake(new THREE.BoxGeometry(2.19, 1.84, 0.08), pale, [9.55, 3.85, 0.045]); tag(e, 'orrun'); }
   carve('joke0', 1.2, 0.62, [-3.75, 3.1, 0.09], [0, 0, 0], 420); carve('joke5', 1.9, 0.62, [3.75, 3.1, 0.09], [0, 0, 0], 512);
   V.RING_X.forEach((x, i) => { const g = group([x, 1.35, 0.02]); m.rings.push({ g, tile: pic(0.62, 0.62, X.tile, [x, 2.2, 0.075], [0, 0, 0], 256) }); bake(new THREE.BoxGeometry(0.7, 0.7, 0.06), pale, [x, 2.2, 0.036]); mesh(new THREE.CylinderGeometry(0.3, 0.32, 0.1, 28), pale, [0, 0, 0.04], g, [H, 0, 0]); mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 20), bronze, [0, 0.13, 0.12], g, [H, 0, 0]); mesh(new THREE.TorusGeometry(0.17, 0.032, 10, 32), bronze, [0, -0.03, 0.15], g); hit([x - 0.42, 0.9, 0.0], [x + 0.42, 2.52, 0.22], 'ring', { i }); });
