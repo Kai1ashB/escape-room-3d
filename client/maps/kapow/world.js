@@ -361,16 +361,16 @@ export function buildWorld() {
       box([Math.min(x0, x1) - 0.07, 0.01, Math.min(z0, z1) - 0.07], [Math.max(x0, x1) + 0.07, 0.07, Math.max(z0, z1) + 0.07], m.cable, { collider: false, line: 0.012 });
     }
     // a fountain with a little statue of Marigold, benches
-    const f = add(new THREE.Group()); f.position.set(-12.4, 0, 1.6);
+    const f = add(new THREE.Group()); f.position.set(-9.7, 0, 1.2); // (out of the ladder truck's way)
     at(new THREE.CylinderGeometry(1.1, 1.2, 0.45, 20), toon('#c0c8d0'), [0, 0.22, 0], null, f);
     at(new THREE.CircleGeometry(0.95, 20), toon('#5ab8ff'), [0, 0.46, 0], [-Math.PI / 2, 0, 0], f, 0);
     at(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 10), toon('#c0c8d0'), [0, 0.9, 0], null, f);
     const statue = add(person({ suit: '#b8c0c8', cape: '#9aa4ae', hair: '#b8c0c8', skin: '#c8d0d8', mask: true, scale: 0.45, fist: true }), f);
     statue.position.y = 1.32;
-    solid([-13.5, 0, 0.5], [-11.3, 0.45, 2.7]); solid([-12.62, 0.45, 1.38], [-12.18, 2.1, 1.82]);
+    solid([-10.8, 0, 0.1], [-8.6, 0.45, 2.3]); solid([-9.92, 0.45, 0.98], [-9.48, 2.1, 1.42]);
     tag(f, 'fountain');
     for (const [x, z] of [[-17.2, 2.2], [-17.2, 6.6]]) { box([x - 0.25, 0, z - 0.8], [x + 0.25, 0.45, z + 0.8], toon('#8a5a3a')); box([x - 0.35, 0.45, z - 0.8], [x - 0.25, 0.9, z + 0.8], toon('#8a5a3a')); }
-    sign(1.8, 0.55, { text: 'CITY PARK', sub: 'KEEP OFF THE GRASS (UNLESS FUN)', bg: GREEN }, [-12.6, 3.05, PANELS.park.z0 - BORDER / 2 - 0.02], Math.PI);
+    sign(4.0, 0.72, { text: 'CITY PARK', sub: 'KEEP OFF THE GRASS (UNLESS FUN)', bg: GREEN }, [-12.35, 3.1, PANELS.park.z0 - BORDER / 2 - 0.02], Math.PI);
   }
 
   // ----- Panel 5: Letty's Sound-Effects Shop -----

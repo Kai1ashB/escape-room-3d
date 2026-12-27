@@ -36,7 +36,7 @@ export function createMap(ctx) {
     once('controls', [p.found, p.done.toy], () => paint(m.controls, { tokens: p.found, done: p.done.toy })); m.buttons.forEach((b, i) => { b.press.material.emissiveIntensity = p.found >= 3 && !p.done.toy ? 0.7 : 0.05; once(`arrow${i}`, p.found >= 3, () => { const o = b.press.children[0]; o.material.map.userData.redraw({ dir: i, on: p.found >= 3 }); }); });
     // Olive's tank
     D.DIALS.forEach((_, k) => once(`dial${k}`, [p.dials[k], p.done.water], () => paint(m.dials[k], { dial: k, v: p.dials[k], ok: p.done.water })));
-    m.oliveBack.material.color.setScalar(0.42 + p.dials[2] * 0.15);
+    m.oliveBack.material.color.setScalar(0.42 + p.dials[2] * 0.15); m.oliveTop.material.color.set('#4fb9c9').multiplyScalar(0.42 + p.dials[2] * 0.15);
     m.keys.visible = p.done.home && !p.done.keys && (snap || homeSeen);
     G.setSolid(m.front.s, !p.won);
     if (snap) { if (p.done.home) { homeSeen = true; m.keys.visible = !p.done.keys; } if (p.won && wonAt === null) wonAt = performance.now() - 60000; }
@@ -110,7 +110,7 @@ export function createMap(ctx) {
     m.spots.forEach((list, hi) => list.forEach((q, i) => { if (!q.hers || !q.g.visible) return; const b = Math.sin(t * 2.1), blink = (t + hi * 1.3) % 4.6, open = blink < 2.7 ? clamp(blink * 7) * clamp((2.7 - blink) * 7) : 0; q.body.scale.set(1 + b * 0.028, 1 - b * 0.03, 1 + b * 0.028); q.eyes.scale.y = Math.max(0.01, open); q.eyes.children[0].visible = open > 0.03; q.eyes.position.x = Math.sin(t * 0.9 + i) * 0.012; peek(q, D.HALLS[hi].spots[i].id); }));
     // Olive in a hurry, or at home
     if (olive) { olive.t += dt / olive.seconds; const k = clamp(olive.t), e = ease(k), [ax, ay, az] = olive.from, [bx, by, bz] = olive.to; m.olive.position.set(ax + (bx - ax) * e, ay + (by - ay) * clamp((k - 0.72) / 0.28) + Math.abs(Math.sin(k * Math.PI * 5)) * 0.42 * (1 - k * 0.4), az + (bz - az) * e); m.olive.rotation.y = Math.atan2(bx - ax, bz - az); m.olive.scale.setScalar(k > 0.86 ? Math.max(0.25, 1 - (k - 0.86) * 5) : 1); wiggle(t, 9, 0.5); if (olive.t >= 1) { const then = olive.then; olive = null; then?.(); } }
-    else if (p.done.home && homeSeen) { m.olive.visible = true; m.olive.scale.setScalar(1.35); m.olive.position.set(IN_TANK[0] + Math.sin(t * 0.5) * 0.12, IN_TANK[1] - 0.35 + Math.sin(t * 0.9) * 0.14, IN_TANK[2] + Math.sin(t * 0.33) * 0.7); m.olive.rotation.y = Math.PI / 2 + Math.sin(t * 0.33) * 0.35; wiggle(t, 2.2, 0.3); m.olive.skin.emissiveIntensity = 0.3 + Math.sin(t * 2.4) * 0.14; }
+    else if (p.done.home && homeSeen) { m.olive.visible = true; m.olive.scale.setScalar(1.2); m.olive.position.set(IN_TANK[0] + Math.sin(t * 0.5) * 0.05, IN_TANK[1] - 0.35 + Math.sin(t * 0.9) * 0.14, IN_TANK[2] + Math.sin(t * 0.33) * 0.7); m.olive.rotation.y = Math.PI / 2 + Math.sin(t * 0.33) * 0.35; wiggle(t, 2.2, 0.3); m.olive.skin.emissiveIntensity = 0.3 + Math.sin(t * 2.4) * 0.14; }
     else if (!olive) m.olive.visible = false;
     { const b = (t % 5.2) < 0.16 ? 0.08 : 1; m.olive.eyes.scale.y = b; }
     if (m.keys.visible) { m.keys.arm.rotation.z = Math.sin(t * 2) * 0.06; m.keys.ring.rotation.z = Math.sin(t * 3.1) * 0.2; m.keys.ring.rotation.y = Math.sin(t * 1.3) * 0.5; }

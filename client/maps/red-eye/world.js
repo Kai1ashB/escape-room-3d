@@ -374,6 +374,7 @@ export function buildWorld() {
   const book = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.05), M(TANGERINE, { roughness: 0.6 }));
   book.position.set(-0.24, 0.75, 0); book.rotation.set(0, Math.PI / 2, -0.4); theo.add(book);
   tag(theo, 'theo');
+  stop([THEO[0] - 0.18, U.floor + 0.4, THEO[2] - 0.18], [THEO[0] + 0.18, U.floor + 1.08, THEO[2] + 0.18]);
   m.npcs.theo = theo;
 
   // ----- The crew rest: two bunks, the pilots asleep -----
@@ -407,6 +408,7 @@ export function buildWorld() {
   const lock = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.01), M('#c9a24a', { roughness: 0.3, metalness: 0.7 }));
   lock.position.set(0, 0.3, 0.115); fbag.add(lock);
   tag(fbag, 'flightbag');
+  stop([FLIGHT_BAG[0] - 0.23, U.floor, FLIGHT_BAG[2] - 0.115], [FLIGHT_BAG[0] + 0.23, U.floor + 0.385, FLIGHT_BAG[2] + 0.115]);
 
   // ----- The cockpit -----
   partition(-24.6, U.x0, -0.5, U.floor, U.ceil, WALL, 0.1); partition(-24.6, 0.5, U.x1, U.floor, U.ceil, WALL, 0.1);
@@ -598,6 +600,7 @@ export function buildWorld() {
   crate.add(dog);
   m.npcs.pickle = dog;
   tag(crate, 'pickle');
+  stop([PICKLE[0] - 0.43, L.floor, PICKLE[2] - 0.32], [PICKLE[0] + 0.43, L.floor + 0.64, PICKLE[2] + 0.32]);
 
   // ----- The aft hold: the cargo net, the main gear handles, pallets -----
   const net = pic(NET.z1 - NET.z0, L.ceil - L.floor, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#2b2f36'; c.lineWidth = 5; for (let x = -h; x < w; x += 36) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + h, h); c.stroke(); c.beginPath(); c.moveTo(x + h, 0); c.lineTo(x, h); c.stroke(); } c.strokeStyle = '#f2c230'; c.lineWidth = 10; c.strokeRect(0, 0, w, h); }, [NET.x, (L.floor + L.ceil) / 2, (NET.z0 + NET.z1) / 2], [0, Math.PI / 2, 0], 512);
@@ -653,8 +656,8 @@ export function buildWorld() {
     g.position.set(x, L.floor, z);
     for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.4, 0.04), M('#f2c230', { roughness: 0.5 })); r.position.set(s * 0.22, 1.2, 0); g.add(r); }
     for (let y = 0.25; y < 2.4; y += 0.3) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.44, 6), METAL); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); g.add(r); }
-    // an unseen board between the rails, so your aim can't slip through the rungs
-    const aimBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.3, 0.1), invisible); aimBox.position.y = 1.15; g.add(aimBox);
+    // an unseen board between the rails, so neither your aim nor you can slip through the rungs
+    const aimBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.3, 0.1), invisible); aimBox.position.y = 1.15; aimBox.userData.collider = true; g.add(aimBox);
     tag(g, 'ladder-up', { which });
   }
   // a standing blob (Mags)

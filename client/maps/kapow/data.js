@@ -20,7 +20,7 @@ export const ENTRANCES = {
   hq: { side: 'e', a: -9.3, b: -7.7, lock: 'creak' },
   fire: { side: 's', a: -2.2, b: 2.2, lock: null },
   fair: { side: 's', a: 12.2, b: 13.8, lock: 'gate' },
-  park: { side: 'n', a: -13.6, b: -11.6, lock: null },
+  park: { side: 'n', a: -14.1, b: -10.6, lock: null }, // (wide enough for the ladder truck, see route.js)
   shop: { side: 'n', a: -1.1, b: 1.1, lock: null },
   mast: { side: 'n', a: 12, b: 14, lock: null },
 };

@@ -18,9 +18,15 @@ export function shyPoints(mat) {
 export const HAIR = 0.0006;
 
 // A shadow map holds only the sides that face away from the sun, so right beside the inner side of a wall or under a roof
-// a strip of light gets in. With the outer sides in it too, that light stays out. Called once a map's root is built
+// a strip of light gets in. With the outer sides in it too, that light stays out. Called once a map's root is built.
+// And everything solid takes shadows: a sheet of paper that didn't would be sunlit in the middle of a dark room
 export function solidShadows(root) {
-  root.traverse((o) => { if (o.isMesh && o.castShadow) for (const m of [o.material].flat()) if (m.side === THREE.FrontSide && !m.transparent) m.shadowSide ??= THREE.DoubleSide; });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = [o.material].flat();
+    if (o.castShadow) for (const m of mats) if (m.side === THREE.FrontSide && !m.transparent) m.shadowSide ??= THREE.DoubleSide;
+    if (!o.receiveShadow && mats.every((m) => m.lights !== false && !m.transparent && !m.isMeshBasicMaterial && !m.isShaderMaterial)) o.receiveShadow = true;
+  });
 }
 
 // A texture drawn on a canvas; texture.userData.redraw() draws it again (e.g. after a font loads)

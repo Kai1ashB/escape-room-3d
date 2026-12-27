@@ -13,6 +13,7 @@ import { createShadowWatch } from './shadow-watch.js';
 import { stepFrom, qualityLevels } from './quality-levels.js';
 import { setClayDetail } from './clay-material.js';
 import './soft-lamps.js';
+import { curved } from './same-look.js';
 
 // Everything a map holds on the graphics card: shapes, pictures and shadow maps. A game starts with a fresh copy of its
 // map, so whatever isn't handed back piles up with every restart. (Anything shared that's still in use is simply sent
@@ -94,6 +95,7 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
   let shadowAge = 0; // seconds since static shadows were last drawn
   let shadowDraws = 0;
   let plain = false; // clay without its thumbprints (see render)
+  const shown = new THREE.Color(); // the background with the tone curve on it (same-look.js)
   apply(level, 0);
 
   function apply(next) {
@@ -187,7 +189,12 @@ function adaptiveQuality({ renderer, scene, camera, composer, bloom, maxRatio, p
       // (the noir look's black and white is a pass too, so it always goes through the passes;
       // the glow pass is skipped while it has nothing to add)
       else if (glow > 0 || extras || noir.enabled) { bloom.enabled = glow > 0; composer.render(); }
-      else renderer.render(scene, camera);
+      else {
+        const backdrop = scene.background;
+        if (backdrop?.isColor) scene.background = curved(backdrop, renderer.toneMapping, renderer.toneMappingExposure, shown);
+        renderer.render(scene, camera);
+        scene.background = backdrop;
+      }
       scene.matrixWorldAutoUpdate = true;
       if (movers) for (const m of movers) m.castShadow = true;
     },

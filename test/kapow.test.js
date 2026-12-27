@@ -7,6 +7,7 @@ import {
   roomAt, PANELS, ENTRANCES, HINTS, ITEMS, pageAt,
 } from '../client/maps/kapow/data.js';
 import { mapById, MAP_IDS } from '../client/maps/index.js';
+import { truckAt } from '../client/maps/kapow/route.js';
 
 const MIN = 60000;
 function setup(n = 2, t0 = 1000) {
@@ -54,6 +55,27 @@ test('the layout: panels apart, entrances on their borders, the zeppelin off the
   for (const [k, t] of Object.entries(TARGETS)) if (k !== 'marigold') assert.notEqual(roomAt(t.at), 'outside', k);
   assert.equal(roomAt(TARGETS.marigold.at), 'zeppelin');
   assert.equal(roomAt(ZEP_ARRIVE), 'zeppelin');
+});
+
+test('the ladder truck never drives through anything on its way to the park', () => {
+  const H = 0.15, walls = { tree: [-15.35, 4.15, -14.65, 4.85], windmill: [-11.35, 5.75, -8.65, 7.4], fountain: [-10.8, 0.1, -8.6, 2.3], bench: [-17.58, 1.37, -16.93, 3.03] };
+  for (const [k, b] of Object.entries(PANELS)) for (const [side, z] of [['n', b.z0], ['s', b.z1]]) {
+    const e = ENTRANCES[k].side === side ? ENTRANCES[k] : null;
+    (e ? [[b.x0 - H, e.a], [e.b, b.x1 + H]] : [[b.x0 - H, b.x1 + H]]).forEach(([p, q], i) => { walls[k + side + i] = [p, z - H, q, z + H]; });
+    walls[`${k}w`] = [b.x0 - H, b.z0 - H, b.x0 + H, b.z1 + H]; walls[`${k}e`] = [b.x1 - H, b.z0 - H, b.x1 + H, b.z1 + H];
+  }
+  // the body and the ladder that sticks out in front, as turned rectangles: [half width, back, front]
+  const apart = ([w, z0, z1], { x, z, h }, [ax, az, bx, bz]) => {
+    const c = Math.cos(h), s = Math.sin(h), own = [[-w, z0], [w, z0], [w, z1], [-w, z1]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]);
+    const wall = [[ax, az], [bx, az], [bx, bz], [ax, bz]].map(([p, q]) => [(p - x) * c - (q - z) * s, (p - x) * s + (q - z) * c]);
+    const lo = (l, k) => Math.min(...l.map((p) => p[k])), hi = (l, k) => Math.max(...l.map((p) => p[k]));
+    return Math.max(ax - hi(own, 0), lo(own, 0) - bx, az - hi(own, 1), lo(own, 1) - bz, lo(wall, 0) - w, -w - hi(wall, 0), lo(wall, 1) - z1, z0 - hi(wall, 1));
+  };
+  for (let i = 0; i <= 400; i++) {
+    const at = truckAt(i / 400);
+    for (const [name, r] of Object.entries(walls)) for (const part of [[0.93, -1.82, 1.82], [0.36, 1.82, 2.74]]) assert.ok(apart(part, at, r) > 0.1, `${name} at ${i / 400}`);
+  }
+  assert.deepEqual([truckAt(1).x, truckAt(1).z, truckAt(1).h], [-11.3, 4.5, -Math.PI / 2]);
 });
 
 test('every leaked sound is on the wrong thing, and each belongs to exactly one thing', () => {

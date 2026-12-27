@@ -9,6 +9,7 @@ import { audio } from '../../audio.js';
 import { dropSpot, settled, movingSolids, softSolids, solidsIn } from '../../drop.js';
 import { scatter } from '../moments.js';
 import { buildWorld, STUCK_AT, LADDER_TILT } from './world.js';
+import { truckAt } from './route.js';
 import { registerSounds } from './sounds.js';
 import { drawStrip } from './textures.js';
 import {
@@ -128,7 +129,7 @@ export function createMap(ctx) {
   function draw(p, snap) {
     placeItems(p);
     // Kitbag: up the tree until her MEOW comes back, then down by the trunk
-    if (catDown(p)) { m.npcs.cat.position.set(-13.3, 0, 5.4); m.npcs.cat.rotation.y = 0.4; } else { m.npcs.cat.position.set(-14.75, 3.25, 4.1); m.npcs.cat.rotation.y = 0.9; }
+    if (catDown(p)) { m.npcs.cat.position.set(-13.55, 0, 5.5); m.npcs.cat.rotation.y = 0.4; } else { m.npcs.cat.position.set(-14.75, 3.25, 4.1); m.npcs.cat.rotation.y = 0.9; }
     // the dial, the gate, the power, the thought bubble
     const d = `${cleanDial(p)}|${p.elevator}`;
     if (d !== shownDial) { shownDial = d; m.dial.userData.tex.userData.redraw({ goo: !cleanDial(p), lit: p.elevator }); }
@@ -182,9 +183,6 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
-  const TRUCK_PATH = [[TRUCK_HOME[0], TRUCK_HOME[2]], [-1.2, -2.5], [-12.6, -2.5], [-12.6, 3.0], [TRUCK_PARK[0], TRUCK_PARK[2]]];
-  const SEG = TRUCK_PATH.slice(1).map((b, i) => Math.hypot(b[0] - TRUCK_PATH[i][0], b[1] - TRUCK_PATH[i][1]));
-  const TOTAL = SEG.reduce((a, b) => a + b, 0);
   let t = 0;
   const v = new THREE.Vector3();
   function update(dt, s) {
@@ -212,13 +210,8 @@ export function createMap(ctx) {
       moving = true;
     }
     if (truckT < 0) { tr.position.set(...TRUCK_HOME); tr.rotation.y = 0; ladder.rotation.x = 0; basket.visible = false; } else {
-      let dist = truckT * TOTAL, i = 0;
-      while (i < SEG.length - 1 && dist > SEG[i]) { dist -= SEG[i]; i++; }
-      const [x0, z0] = TRUCK_PATH[i], [x1, z1] = TRUCK_PATH[i + 1];
-      const f = Math.min(1, dist / SEG[i]);
-      tr.position.set(x0 + (x1 - x0) * f, 0, z0 + (z1 - z0) * f);
-      const heading = i === SEG.length - 1 ? -Math.PI / 2 : Math.atan2(x1 - x0, z1 - z0);
-      tr.rotation.y = truckT >= 1 ? -Math.PI / 2 : damp(tr.rotation.y, heading, 3, dt);
+      const way = truckAt(truckT);
+      tr.position.set(way.x, 0, way.z); tr.rotation.y = way.h;
       const up = truckT >= 1;
       ladder.rotation.x = damp(ladder.rotation.x, up ? -LADDER_TILT : 0, 2, dt);
       if (up && Math.abs(ladder.rotation.x + LADDER_TILT) < 0.002) ladder.rotation.x = -LADDER_TILT;

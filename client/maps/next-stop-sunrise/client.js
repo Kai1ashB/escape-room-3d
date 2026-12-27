@@ -35,7 +35,7 @@ export function createMap(ctx) {
     m.levers.forEach((l, k) => { if (snap) l.k = p.levers[k] ? 1 : 0; });
     once('map', [g.track, p.levers, p.done.route], () => paint(m.map, { track: g.track, on: p.levers, done: p.done.route }));
     // Mr. Quill waits in the car the game is in
-    const post = Math.min(car, 4); m.posts.forEach((s, i) => G.setSolid(s, i === post)); if (snap) { quill.car = post; quill.at = [...D.POSTS[post]]; quill.way = []; } else if (quill.car !== post) { const [, , z0] = D.POSTS[quill.car], [x1, , z1] = D.POSTS[post]; quill.car = post; quill.way = [[0, z0 - 0.3], [0, z1 + 0.3], [x1, z1]]; }
+    const post = Math.min(car, 4); m.posts.forEach((s, i) => G.setSolid(s, i === post)); if (snap) { quill.car = post; quill.at = [...D.POSTS[post]]; quill.way = []; } else if (quill.car !== post) { const [, , z0] = D.POSTS[quill.car], [x1, , z1] = D.POSTS[post], round = z0 > -8 && z1 < -9; quill.way = [...(quill.car === 3 ? [] : [[0, z0 - 0.3]]), ...(round ? [[-1, -7.4], [-1, -9.5]] : []), [0, z1 + 0.3], [x1, z1]]; quill.car = post; } // around the bench in the gallery, not over it
     if (snap) { lastRun = p.run?.n ?? 0; dawn = p.won ? 1 : DAWN[car]; if (p.won && wonAt === null) wonAt = performance.now() - 60000; }
   }
 

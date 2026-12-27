@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './same-look.js'; // (before anything makes a material)
 import { giveBacks } from './two-sided.js';
 import '@fontsource/righteous';
 import '@fontsource/quicksand/500.css';
