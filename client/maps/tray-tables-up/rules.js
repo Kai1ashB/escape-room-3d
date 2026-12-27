@@ -234,7 +234,7 @@ function doAct(room, id, action, payload, now) {
     // ----- The bins (boarding) -----
     case 'pack': {
       if (p.binsShut) return fail('shut');
-      if (far(PILE_AT, 3)) return fail('too-far');
+      if (far(PILE_AT, 3.7)) return fail('too-far');
       const bag = String(payload.bag);
       if (!BAGS[bag]) return fail('no-such-thing');
       const bin = String(payload.bin);
@@ -250,7 +250,7 @@ function doAct(room, id, action, payload, now) {
     }
     case 'unpack': {
       if (p.binsShut) return fail('shut');
-      if (far(PILE_AT, 3)) return fail('too-far');
+      if (far(PILE_AT, 3.7)) return fail('too-far');
       const bag = String(payload.bag);
       if (!BAGS[bag]) return fail('no-such-thing');
       p.bags[bag] = null;
@@ -266,7 +266,7 @@ function doAct(room, id, action, payload, now) {
       if (at === 'chiller') {
         if (TRAYS.includes(item) && !flying) return fail('belts-on');
         if (far(CHILLER)) return fail('too-far');
-      } else if (at === 'pile') { if (far(PILE_AT, 3)) return fail('too-far'); }
+      } else if (at === 'pile') { if (far(PILE_AT, 3.7)) return fail('too-far'); }
       else if (at === 'lav') {
         if (!p.lav.open) return fail('locked');
         if (far(LAV_DOOR)) return fail('too-far');
@@ -274,7 +274,7 @@ function doAct(room, id, action, payload, now) {
         if (!p.binOpen) return fail('cant-take');
         if (far(binAt(PUFFIN_BIN))) return fail('too-far');
       } else if (at === 'aft') { if (far(NAPKINS)) return fail('too-far'); }
-      else if (at === 'ground') { if (p.ground[item] && far(p.ground[item], 2)) return fail('too-far'); }
+      else if (at === 'ground') { if (p.ground[item] && far(p.ground[item], 2.9)) return fail('too-far'); }
       else return fail('cant-take');
       p.items[item] = holder(id);
       delete p.ground[item];
@@ -304,7 +304,7 @@ function doAct(room, id, action, payload, now) {
     case 'door': {
       const d = String(payload.door);
       if (!DOORS[d]) return fail('no-such-thing');
-      if (far(DOORS[d], 1.8)) return fail('too-far');
+      if (far(DOORS[d], 3.1)) return fail('too-far');
       if (flying) return fail('in-flight');
       const door = p.doors[d];
       const want = doorTarget(p);
@@ -317,7 +317,7 @@ function doAct(room, id, action, payload, now) {
     case 'check': {
       const d = String(payload.door);
       if (!DOORS[d]) return fail('no-such-thing');
-      if (far(DOORS[d], 1.8)) return fail('too-far');
+      if (far(DOORS[d], 3.1)) return fail('too-far');
       if (flying) return fail('in-flight');
       const door = p.doors[d];
       if (door.armed !== doorTarget(p) || !door.by) return fail(doorTarget(p) ? 'not-armed' : 'not-disarmed');
@@ -373,12 +373,12 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The cart -----
     case 'brake': {
-      if (far(cartAt(p), 1.6)) return fail('too-far');
+      if (far(cartAt(p), 3.1)) return fail('too-far');
       p.brake = !p.brake;
       return { ok: true, brake: p.brake };
     }
     case 'cart': {
-      if (far(cartAt(p), 1.6)) return fail('too-far');
+      if (far(cartAt(p), 3.1)) return fail('too-far');
       if (p.phase === 'boarding') return fail('belts-on');
       if (p.brake) return fail('brake-on');
       // dir 'fwd' (toward the nose) or 'back'; without one it rolls away from whoever pushes it.
@@ -400,7 +400,7 @@ function doAct(room, id, action, payload, now) {
       if (!flying) return fail('belts-on');
       if (p.sale) return fail('already-sold');
       if (p.cart !== SALE_STOP) return fail('cart-not-here');
-      if (far(cartAt(p), 1.6)) return fail('too-far');
+      if (far(cartAt(p), 3.1)) return fail('too-far');
       const items = [...new Set((Array.isArray(payload.items) ? payload.items : []).map(String))].sort();
       const change = payload.change && typeof payload.change === 'object' ? payload.change : {};
       let crowns = 0;
@@ -473,7 +473,7 @@ function doAct(room, id, action, payload, now) {
 
     // ----- The back lavatory -----
     case 'lav': {
-      if (far(LAV_DOOR, 1.8)) return fail('too-far');
+      if (far(LAV_DOOR, 3.1)) return fail('too-far');
       const step = String(payload.step);
       if (step === 'knock') return { ok: true, knock: true, open: p.lav.open };
       if (p.lav.open) return fail('already-open');
@@ -491,7 +491,7 @@ function doAct(room, id, action, payload, now) {
       const f = String(payload.fault);
       if (!FAULTS[f]) return fail('no-such-thing');
       if (p.phase !== 'descent') return fail('not-yet');
-      if (far(faultAt(f), 2.6)) return fail('too-far');
+      if (far(faultAt(f), 3.1)) return fail('too-far');
       if (p.faults.includes(f)) return fail('already-done');
       p.faults.push(f);
       if (FAULT_IDS.every((x) => p.faults.includes(x))) {

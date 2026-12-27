@@ -663,10 +663,10 @@ export function buildWorld() {
   roomLabel('LEFT VENTRICLE', 4, H.z1 - WT / 2 - 0.012, Math.PI, '#ffdcdc');
   // the lungs: two big pink balloons on a branching windpipe
   const lungs = add(new THREE.Group()); lungs.position.set(...LUNGS_AT);
-  for (const sx of [-0.75, 0.75]) { const l = at(new THREE.SphereGeometry(0.6, 20, 14), M.lungs, [sx, 0.1, 0], null, lungs); l.scale.set(0.8, 1.2, 0.9); }
-  at(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 10), std('#e8c8d0'), [0, 0.8, 0], null, lungs);
+  for (const sx of [-0.52, 0.52]) { const l = at(new THREE.SphereGeometry(0.6, 20, 14), M.lungs, [sx, 0.1, 0], null, lungs); l.scale.set(0.7, 1.15, 0.9); }
+  at(new THREE.CylinderGeometry(0.09, 0.09, 1.1, 10), std('#e8c8d0'), [0, 0.92, 0], null, lungs); // (up into the roof)
   for (const sx of [-1, 1]) at(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), std('#e8c8d0'), [sx * 0.25, 0.4, 0], [0, 0, sx * 0.8], lungs);
-  box([LUNGS_AT[0] - 1.3, 0, LUNGS_AT[2] - 0.6], [LUNGS_AT[0] + 1.3, 0.5, LUNGS_AT[2] + 0.6], M.invisible);
+  box([LUNGS_AT[0] - 0.92, 0, LUNGS_AT[2] - 0.5], [LUNGS_AT[0] + 0.92, 2.6, LUNGS_AT[2] + 0.5], M.invisible); // a good meter to walk past on either side
   m.lungs = lungs;
   tag(lungs, 'lungs');
   pic(1.1, 0.3, (c, w, h) => drawSign(c, w, h, { text: 'BREATHE IN!', cross: false, bg: '#ffe0ea' }), [0, 2.25, H.z0 + WT / 2 + 0.012], 0, 256);

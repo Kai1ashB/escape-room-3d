@@ -77,7 +77,7 @@ for (let r = 10; r <= 40; r++) {
   for (let i = 0; i < letters.length; i++) if (((r * 7 + i * 5) % 11) < 2 || ((r * 3 + i) % 13) === 0) busy.push(`${r}${letters[i]}`);
 }
 export const BUSY = Object.freeze([...new Set(busy)].filter((s) => SEATS[s]));
-export const SIT_REACH = 1.6;
+export const SIT_REACH = 3;
 export const BRACE_REACH = 1.0; // seated means within this of your seat
 
 // ----- The circuit breakers: rows A to H, columns 1 to 10 -----

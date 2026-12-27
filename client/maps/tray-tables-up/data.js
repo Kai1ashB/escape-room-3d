@@ -45,8 +45,8 @@ export const LAV_DOOR = [1.3, 0, 9.0];
 export const NAPKINS = [-1.7, 1.0, 9.9];
 export const PILE = { z0: rowZ(7) - 0.45, z1: rowZ(8) + 0.4 }; // the bag pile in the aisle at rows 7 and 8
 export const PILE_AT = [0, 0, (PILE.z0 + PILE.z1) / 2];
-export const NEAR = 2.2;
-export const SEAT_REACH = 2.0;
+export const NEAR = 3.1; // (feet to the middle of the thing: a little more than the crosshair can manage)
+export const SEAT_REACH = 3;
 
 // ---------- The bins over the seats: '9L' is over 9A-C, '9R' over 9D-F ----------
 export const binAt = (id) => {

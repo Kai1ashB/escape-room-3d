@@ -22,7 +22,7 @@ import { checkDrop } from '../../drop-rules.js';
 import {
   ITEMS, PATIENTS, ROUND_BEDS, PULSE_TOL, BP_TOL, SQUEEZE, CUFF_MAX, BP_REACH, cuffPressure, unitAt,
   SLOTS, inBooth, DEVELOP, KEY_TOY, SURGERY, EXAM_TABLE, RIGHT_TRAY, TRAY_AT, VALVES, VALVE_REACH, PODIUM, CHAMBERS,
-  LUNGS_AT, TIN_AT, NIGHTINGALE, STATION_REACH, SURNAME, cardFor, readCard, CARD_COLS, DELIVERY, DOORS,
+  LUNGS_AT, TIN_AT, NIGHTINGALE, STATION_REACH, TELETYPE_AT, SURNAME, cardFor, readCard, CARD_COLS, DELIVERY, DOORS,
   roomAt, chamberAt, apart, HINTS, isSteth, CARD_ROWS,
 } from './data.js';
 import { INTRO } from './intro.js';
@@ -41,7 +41,8 @@ export const info = Object.freeze({
 
 export const HOLD_TARGETS = ['lever'];
 export const NEAR = 2.6; // meters from your eyes to most things you use
-const PODIUM_REACH = 2.4;
+const PODIUM_REACH = 3.4;
+// (every reach here is feet to the middle of the thing, a little more than the crosshair can manage)
 
 // Eye positions in the nurses' station, facing north (the Nightingale)
 const SPAWNS = [[-2, 0.6], [0, 0.9], [2, 0.6], [-1, 1.7], [1, 1.7], [0, -0.4]].map(([x, z]) => ({ at: [x, 1.6, z], yaw: 0 }));
@@ -160,6 +161,8 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
   const where = pos ? roomAt(pos) : null;
   const far = (at, reach = NEAR) => Boolean(pos) && flat(pos, at) > reach;
   const carrying = heldBy(p, id);
+  const atComputer = !pos || where === 'station' || flat(pos, NIGHTINGALE) <= STATION_REACH || flat(pos, TELETYPE_AT) <= 3.1;
+  const inDelivery = !pos || where === 'delivery' || flat(pos, DELIVERY.ready) <= 3.2; // (the switches by the door work from the doorway too)
   switch (action) {
     // ----- 1 · Lockout: Opal's card down the tube, into the Nightingale -----
     case 'intercom': {
@@ -171,7 +174,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'insert': {
       if (p.card) return { ok: true };
       if (carrying !== 'supcard') return fail('no-card');
-      if (far(NIGHTINGALE, STATION_REACH)) return fail('too-far');
+      if (!atComputer) return fail('too-far');
       p.card = true;
       p.items.supcard = null;
       return { ok: true, fresh: true };
@@ -194,7 +197,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     }
     case 'round': {
       if (!p.card) return fail('lockout');
-      if (far(NIGHTINGALE, STATION_REACH)) return fail('too-far');
+      if (!atComputer) return fail('too-far');
       const bed = Number(payload.bed);
       const pt = PATIENTS[bed];
       if (!pt || !ROUND_BEDS.includes(bed)) return fail('no-such-bed');
@@ -260,7 +263,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     }
     case 'lay': {
       if (!carrying || !ITEMS[carrying].toy) return fail('no-patient');
-      if (far(EXAM_TABLE)) return fail('too-far');
+      if (far(EXAM_TABLE, 4.6)) return fail('too-far');
       if (Object.keys(p.items).some((k) => ITEMS[k].toy && p.items[k] === 'exam')) return fail('table-full');
       p.items[carrying] = 'exam';
       p.surgery = null;
@@ -269,7 +272,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'operate': {
       const toy = Object.keys(p.items).find((k) => ITEMS[k].toy && p.items[k] === 'exam');
       if (!toy) return fail('no-patient');
-      if (far(EXAM_TABLE)) return fail('too-far');
+      if (far(EXAM_TABLE, 4.6)) return fail('too-far');
       if (!p.xrayed.includes(toy)) return fail('no-xray');
       const tool = String(payload.tool);
       if (!SURGERY.includes(tool)) return fail('no-such-tool');
@@ -287,7 +290,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     case 'unlock': {
       if (p.pharmacy) return { ok: true };
       if (carrying !== 'key') return fail('no-key');
-      if (pos && Math.hypot(pos[0] - DOORS.pharmacy.at, pos[2] - (DOORS.pharmacy.a + DOORS.pharmacy.b) / 2) > NEAR) return fail('too-far');
+      if (pos && Math.hypot(pos[0] - DOORS.pharmacy.at, pos[2] - (DOORS.pharmacy.a + DOORS.pharmacy.b) / 2) > 3.4) return fail('too-far');
       p.pharmacy = true;
       p.items.key = null; // it stays in the lock
       return { ok: true, fresh: true };
@@ -296,13 +299,13 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       if (!p.pharmacy) return fail('locked');
       if (p.sealed) return fail('sealed');
       if (!carrying || !ITEMS[carrying].bottle) return fail('no-bottle');
-      if (far(TRAY_AT)) return fail('too-far');
+      if (far(TRAY_AT, 3.3)) return fail('too-far');
       p.items[carrying] = 'tray';
       return { ok: true, item: carrying };
     }
     case 'seal': {
       if (p.sealed) return { ok: true };
-      if (far(TRAY_AT)) return fail('too-far');
+      if (far(TRAY_AT, 3.3)) return fail('too-far');
       if (now < p.trayWait) return fail('tray-wait', { left: p.trayWait - now });
       const on = inTray(p);
       const right = on.filter((k) => RIGHT_TRAY.includes(k)).length;
@@ -342,7 +345,7 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
       return { ok: true, valve: k, to: v.to };
     }
     case 'breathe': {
-      if (pos && (chamberAt(pos) !== 'lungs' || flat(pos, LUNGS_AT) > 2.6)) return fail('too-far');
+      if (pos && (chamberAt(pos) !== 'lungs' || flat(pos, LUNGS_AT) > 4)) return fail('too-far');
       const fresh = !p.red[id];
       p.red[id] = true;
       return { ok: true, fresh };
@@ -372,20 +375,20 @@ export function act(room, id, action, payload = {}, now = Date.now()) {
     // ----- 7 · Ready -----
     case 'lamp': case 'incubator': {
       if (!p.delivery) return fail('locked');
-      if (where && where !== 'delivery') return fail('too-far');
+      if (!inDelivery) return fail('too-far');
       p[action] = !p[action];
       return { ok: true, on: p[action] };
     }
     case 'stand': {
       if (!p.delivery) return fail('locked');
       if (carrying !== 'tray') return fail('no-tray');
-      if (far(DELIVERY.stand)) return fail('too-far');
+      if (far(DELIVERY.stand, 3.2)) return fail('too-far');
       p.items.tray = 'stand';
       return { ok: true, fresh: true };
     }
     case 'ready': {
       if (!p.delivery) return fail('locked');
-      if (where && where !== 'delivery') return fail('too-far');
+      if (!inDelivery) return fail('too-far');
       const parts = readyParts(p);
       if (!parts.lamp || !parts.incubator || !parts.tray) return fail('not-ready', { parts });
       const minutes = elapsedMinutes(room, now);

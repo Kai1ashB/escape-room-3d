@@ -64,7 +64,7 @@ export const PULSE_SECONDS = 15; // count for 15 seconds, times four
 export const SQUEEZE = 30; // mm of mercury a squeeze
 export const CUFF_MAX = 200;
 export const DEFLATE = 4; // mm a second with the valve open
-export const BP_REACH = 2.4; // meters from the bed's wall unit to work it, or to listen at the arm
+export const BP_REACH = 3; // meters from the bed's wall unit to work it, or to listen at the arm
 export function cuffPressure(c, now) {
   if (!c) return 0;
   if (c.since == null) return c.at;
@@ -130,14 +130,15 @@ export const VALVES = {
   mitral: { from: 'la', open: 'relax', at: [4, 1.1, 17], to: [4, 0, 18.2], name: 'the mitral valve', door: 'to the left ventricle', red: true },
   aortic: { from: 'lv', open: 'squeeze', at: [6, 1.1, 19], to: [7.1, 0, 19], name: 'the aortic valve', door: 'out to the body' },
 };
-export const VALVE_REACH = 1.9;
+export const VALVE_REACH = 3.4;
 export const PODIUM = [0, 0, 11.9]; // the control podium, facing the heart
 export const LUNGS_AT = [0, 1.2, 17];
 export const TIN_AT = [5.0, 0, 20.2];
 
 // ----- The nurses' station -----
 export const NIGHTINGALE = [-1.2, 0, -2.05];
-export const STATION_REACH = 3.2;
+export const STATION_REACH = 4;
+export const TELETYPE_AT = [1.7, 0, -1.15];
 
 // ----- The punch card (the Nightingale's code) -----
 export const CARD_ROWS = ['12', '11', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
