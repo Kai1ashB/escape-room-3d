@@ -12,6 +12,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { createShadowWatch } from './shadow-watch.js';
 import { stepFrom, qualityLevels } from './quality-levels.js';
 import { setClayDetail } from './clay-material.js';
+import './soft-lamps.js';
 
 // Everything a map holds on the graphics card: shapes, pictures and shadow maps. A game starts with a fresh copy of its
 // map, so whatever isn't handed back piles up with every restart. (Anything shared that's still in use is simply sent
@@ -284,6 +285,9 @@ export function buildScene(container) {
     // in clay only lit things (lamps, fairy lights) glow. White paint in full sun does the same,
     // so on Survey Sheet's island it's only lamps and lava
     bloom.threshold = { clay: 1.05, survey: 1.45 }[look] ?? 0.9;
+    // The glow comes in gently above the threshold. With a hard edge, a white wall that's only just
+    // bright enough near a lamp gets a round glowing patch with a clear outline
+    bloom.highPassUniforms.smoothWidth.value = look === 'startile' ? 0.01 : 0.25;
     const toneMapping = on || isFlat || print ? THREE.NoToneMapping : clay.on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
     if (on === pixel.on && isFlat === flat.on && renderer.toneMapping === toneMapping) return;
     pixel.on = on;

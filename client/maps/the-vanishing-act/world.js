@@ -43,7 +43,7 @@ export function buildWorld() {
   const m = { lights: {}, cards: [] }; // the parts the client moves, shows or lights
   const add = (o, parent = root) => { parent.add(o); return o; };
   const tag = (o, id, extra = {}) => { Object.assign(o.userData, { id, ...extra }); interactables.push(o); return o; };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
 
   // ----- Materials -----
   const T = {

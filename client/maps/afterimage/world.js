@@ -8,6 +8,7 @@ import { buildCity, SKY } from './city.js';
 import { buildWorks, buildImpound } from './floors.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, TAU = Math.PI * 2, { C } = X;
 export { SKY };
@@ -80,7 +81,7 @@ export function buildWorld() {
   // ---------- Light: one soft sky, one lamp with shadows that follows you, and ten that move to wherever you are ----------
   m.hemi = new THREE.HemisphereLight('#c9b8ff', '#4a2a6e', 1.6); root.add(m.hemi);
   const key = m.key = new THREE.DirectionalLight('#f0e6ff', 1.3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 0.5, far: 40 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04; root.add(key, key.target);
-  m.lights = Array.from({ length: 10 }, () => { const l = new THREE.PointLight('#ffffff', 0, 14, 1.3); root.add(l); return l; });
+  m.lights = Array.from({ length: 10 }, () => { const l = soft(new THREE.PointLight('#ffffff', 0, 14, 1.3)); root.add(l); return l; });
 
   // ---------- Rain, and what's in the air ----------
   const drops = 620, pos = new Float32Array(drops * 6), col = new Float32Array(drops * 6); const tints = ['#ffb3d6', '#b8f6ff', '#f1ffb0', '#d9ccff'].map((c) => new THREE.Color(c)); for (let i = 0; i < drops; i++) for (let k = 0; k < 2; k++) tints[i % 4].clone().multiplyScalar(k ? 0.25 : 1).toArray(col, i * 6 + k * 3);

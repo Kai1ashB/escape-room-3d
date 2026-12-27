@@ -13,8 +13,11 @@ export function canvasTexture(w, h, draw) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  const redraw = (...args) => { draw(c.getContext('2d'), w, h, ...args); tex.needsUpdate = true; };
+  let last = [];
+  const redraw = (...args) => { last = args; draw(c.getContext('2d'), w, h, ...args); tex.needsUpdate = true; };
   redraw();
+  // (its letters should be there by now, see fonts.js. If the line was too slow for that: again when they are)
+  if (globalThis.document?.fonts?.status === 'loading') document.fonts.ready.then(() => redraw(...last)).catch(() => {});
   tex.userData.redraw = redraw;
   tex.userData.canvas = c;
   return tex;
@@ -49,7 +52,6 @@ export function label(text, { width = 0.3, height = 0.2, bg = '#fff4c2', fg = '#
     const rows = lines ?? wrap(c, text, w - 40);
     rows.forEach((row, i) => c.fillText(row, w / 2, h / 2 + (i - (rows.length - 1) / 2) * size * 1.2));
   });
-  document.fonts?.ready.then(() => tex.userData.redraw()).catch(() => {});
   return new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
 }
 

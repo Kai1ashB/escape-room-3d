@@ -6,6 +6,7 @@ import { builder, rnd } from '../build-kit.js';
 import { person } from '../pill-cast.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, { C } = X, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const SKY = '#4a1f5e';
@@ -37,7 +38,7 @@ export function buildWorld() {
     g.on = (v) => { for (const o of parts) o.material = v ? o.userData.lit : GLASS; };
     keep(g); deaf(g); return g;
   };
-  const glow = (color, at, reach = 9) => { const l = new THREE.PointLight(color, 0, reach, 1.4); l.position.set(...at); root.add(l); return l; };
+  const glow = (color, at, reach = 9) => { const l = soft(new THREE.PointLight(color, 0, reach, 1.4)); l.position.set(...at); root.add(l); return l; };
 
   // ---------- The desert ----------
   { const g = new THREE.PlaneGeometry(240, 240).rotateX(-H); g.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 48; }); const o = mesh(g, dirt, [0, -0.02, 0]); o.castShadow = false; solid([-YX - 4, -0.6, -24], [YX + 4, 0, YZ + 4]); }

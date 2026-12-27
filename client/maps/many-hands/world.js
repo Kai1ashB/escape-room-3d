@@ -35,7 +35,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
   const R = rand(42);
 
   // ----- Materials -----

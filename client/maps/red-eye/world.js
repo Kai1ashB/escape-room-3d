@@ -43,7 +43,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
   const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ----- Materials -----
@@ -448,7 +448,7 @@ export function buildWorld() {
   m.abKnob.position.set(-0.12, U.floor + 0.64, -26.2);
   const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.04, 16), DARK); m.abKnob.add(knob);
   const pointer = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.045, 0.05), M('#e6e6e6')); pointer.position.set(0, 0.005, -0.025); m.abKnob.add(pointer);
-  pic(0.16, 0.12, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${h * 0.16}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AUTOBRAKE', w / 2, h * 0.92); }, [-0.12, U.floor + 0.622, -26.2], [-Math.PI / 2, 0, 0], 128);
+  pic(0.16, 0.17, (c, w, h) => { c.fillStyle = '#20262e'; c.fillRect(0, 0, w, h); c.fillStyle = '#e6ecf2'; c.font = `700 ${h * 0.13}px 'Barlow Condensed', sans-serif`; c.textAlign = 'center'; c.fillText('AUTOBRAKE', w / 2, h * 0.94); }, [-0.12, U.floor + 0.622, -26.184], [-Math.PI / 2, 0, 0], 192);
   tag(m.abKnob, 'autobrake');
   // the fuel panel overhead
   m.fuel = screen(0.9, 0.5, (c, w, h, o = {}) => drawFuelPanel(c, w, h, o), [0, U.ceil - 0.056, -26.5], [Math.PI / 2, 0, 0], 384);

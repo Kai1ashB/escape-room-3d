@@ -33,7 +33,7 @@ export function buildWorld() {
   const m = { zones: {}, doors: {}, breakersIn: {}, breakersHub: {}, speakers: {}, beds: {}, cards: {}, crates: {}, struts: [], clips: [], handles: [], desks: {}, ports: {}, thrusters: {}, tomatoes: [], floaty: [], windowsills: [] };
   const add = (o, parent = root) => { parent.add(o); return o; };
   const tag = (o, id, extra = {}) => { o.traverse((c) => Object.assign(c.userData, { id, ...extra })); interactables.push(o); return o; };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); const again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; document.fonts?.ready.then(() => t.userData.redraw()).catch(() => {}); return t; };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); const again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
   const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ----- Materials, one set for each zone (a module, 'hub' or 'out'), so a zone can go dim -----

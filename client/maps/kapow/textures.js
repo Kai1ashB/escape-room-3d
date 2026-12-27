@@ -14,11 +14,11 @@ export function drawHalftone(c, w, h, { base = YELLOW, dot = 'rgba(0,0,0,0.14)',
   c.fillStyle = base; c.fillRect(0, 0, w, h); c.fillStyle = dot;
   for (let y = 0; y < h + spacing; y += spacing) for (let x = (y / spacing) % 2 ? spacing / 2 : 0; x < w + spacing; x += spacing) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
 }
-// The gutters: white paper with a faint print grain
+// The gutters: newsprint with a faint print grain (not white: a street of it fills half the screen and would glare)
 export function drawGutter(c, w, h) {
-  c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#e9e0cb'; c.fillRect(0, 0, w, h);
   const r = rng(3);
-  c.fillStyle = 'rgba(0,0,0,0.035)';
+  c.fillStyle = 'rgba(90,60,20,0.07)';
   for (let i = 0; i < 500; i++) c.fillRect(r() * w, r() * h, 2, 2);
 }
 // A starburst with jagged points

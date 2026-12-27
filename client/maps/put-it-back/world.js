@@ -7,6 +7,7 @@ import * as B from './boulder.js';
 import * as R from './rails.js';
 import * as X from './textures.js';
 import { FORM } from './words.js';
+import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, { C } = X, { HALL, GAL, RAMP, COUNT, GAP, TREAS, DINE, PLAT, SPOTS } = V;
 export const SKY = '#8fc7d6', SUN = new THREE.Vector3(0.42, 0.78, 0.5).normalize();
@@ -215,7 +216,7 @@ export function buildWorld() {
   { const s = tex(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f86b8'); g.addColorStop(0.38, '#79bdd6'); g.addColorStop(0.52, '#f0dcb4'); g.addColorStop(1, '#e0b080'); c.fillStyle = g; c.fillRect(0, 0, w, h); const r = X.R(63); c.fillStyle = 'rgba(255,250,238,0.75)'; for (let i = 0; i < 16; i++) { const x = r() * w, y = h * (0.1 + r() * 0.3); for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(x + k * 17, y + Math.sin(k * 2) * 5, 26 - Math.abs(k - 3) * 5, 8, 0, 0, 7); c.fill(); } } }); const o = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 20), new THREE.MeshBasicMaterial({ map: s, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })); o.position.set(0, -4, 10); o.renderOrder = -2; deaf(o); m.sky = add(keep(o)); }
   m.sun = new THREE.DirectionalLight('#fff0d0', 3.1); m.sun.castShadow = true; m.sun.shadow.mapSize.set(4096, 4096); m.sun.shadow.bias = -0.0006; m.sun.shadow.normalBias = 0.05; { const c = m.sun.shadow.camera; Object.assign(c, { left: -62, right: 62, top: 62, bottom: -62, near: 1, far: 190 }); m.sun.target.position.set(0, 0, -28); m.sun.position.set(0, 0, -28).addScaledVector(SUN, 95); c.updateProjectionMatrix(); } keep(m.sun); keep(m.sun.target); add(m.sun); add(m.sun.target);
   m.hemi = new THREE.HemisphereLight('#f6f3ee', '#b39a86', 1.45); keep(m.hemi); add(m.hemi);
-  const L = (k, x, y, z, c, i, d) => { const l = new THREE.PointLight(c, i, d, 1.3); l.position.set(x, y, z); keep(l); add(l); m.lights[k] = l; };
+  const L = (k, x, y, z, c, i, d) => { const l = soft(new THREE.PointLight(c, i, d, 1.3), 2); l.position.set(x, y, z); keep(l); add(l); m.lights[k] = l; };
   L('hall1', 0, 4.6, -7, '#ffe2bd', 24, 19); L('hall2', 0, 4.4, -20.5, '#ffe2bd', 24, 17); L('gal1', 11, 2.5, -8.5, '#ffe2bd', 13, 14); L('gal2', 23, 1.6, -8.5, '#ffe2bd', 15, 15); L('ramp', -19, 5, -8.5, '#ffe2bd', 22, 21); L('count', 13, 2.6, -20, '#ffe2bd', 14, 13); L('gap', 0, 3.4, -36, '#ffe2bd', 22, 20); L('treas', 0, 3.9, -53, '#ffe2bd', 22, 16); L('dine', 2.6, 2.9, -65.5, '#ffe2bd', 11, 15); L('rail', 0, 2.8, -76, '#ffe2bd', 16, 26);
 
   K.finish(m);

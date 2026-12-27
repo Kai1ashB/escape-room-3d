@@ -1,7 +1,7 @@
 // Kapow! (map 14): the places, the sound effects, the words. Shared by the rules (rules.js), the
 // world (world.js) and the client (client.js). The design is design/maps/14-kapow.md.
 // Units are meters; +x east, +z south, y up. The page lies flat: six panels in two rows of three,
-// white gutters (the streets) between them, and the Quiet Zeppelin off in the sky to the south.
+// newsprint gutters (the streets) between them, and the Quiet Zeppelin off in the sky to the south.
 
 // ----- The page -----
 export const PAGE = { x0: -21, x1: 21, z0: -16, z1: 11 };

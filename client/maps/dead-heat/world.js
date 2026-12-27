@@ -169,7 +169,7 @@ export function buildWorld() {
     o.position.set(...pos); o.rotation.y = rotY; o.receiveShadow = true;
     return add(o, parent);
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw()).catch(() => {}); return t; };
+  const tex = canvasTexture;
   const sign = (w, h, opts, pos, rotY = 0, px = 512, parent = root) => {
     const t = tex(px, Math.round((px * h) / w), (c, cw, ch) => drawSign(c, cw, ch, opts));
     const o = plane(w, h, new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), pos, rotY, parent);

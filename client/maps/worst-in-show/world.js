@@ -17,7 +17,7 @@ export function buildWorld() {
   const m = { mittens: [], wheels: [], mitts: [], strands: [], sleeves: [], heats: [], bulbs: [], clips: [], parcels: [], stockings: [], judges: [], crowd: [], crowdSolid: [], sleeveSolid: [], marks: [], notes: {}, runwayLights: [], twinkle: [], cans: [], top: { value: D.WALL_H } };
   const add = (o, parent = root) => { parent.add(o); return o; };
   const tag = (o, id, extra = {}) => { o.traverse((c) => Object.assign(c.userData, { id, ...extra })); interactables.push(o); return o; };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; document.fonts?.ready.then(() => t.userData.redraw()).catch(() => {}); return t; };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
   const tile = (w, draw) => { const t = canvasTexture(w, w, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
   const cache = new Map();
   const M = (color, o = {}) => { const k = `${color}|${JSON.stringify({ ...o, map: o.map?.uuid, bumpMap: 0 })}`; if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ color, roughness: 1, ...o })); return cache.get(k); };

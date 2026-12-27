@@ -51,7 +51,7 @@ export function furnish({ m, add, bk, bbox, pic, M, G, U, L, HATCH_FWD, HATCH_AF
   // ----- The two hatches: a lit shaft you can see down -----
   for (const [key, at, r] of [['holeFwd', HATCH_FWD, 0.48], ['holeAft', HATCH_AFT, 0.38]]) {
     const g = add(new THREE.Group()); g.position.set(at[0], 0, at[2]); const mat = M('#6d757f', { roughness: 0.7 }), edge = YELLOW;
-    for (let k = 0; k < 4; k++) { const side = new THREE.Group(); side.rotation.y = k * H; const wall = new THREE.Mesh(new THREE.PlaneGeometry(2 * r, 0.35), mat); wall.position.set(0, -0.175, -r); const lip = new THREE.Mesh(new THREE.PlaneGeometry(2 * r, 0.05), edge); lip.position.set(0, -0.03, -r + 0.004); side.add(wall, lip); g.add(side); }
+    for (let k = 0; k < 4; k++) { const side = new THREE.Group(); side.rotation.y = k * H; const wall = new THREE.Mesh(new THREE.PlaneGeometry(2 * r, 0.35), mat); wall.position.set(0, -0.175, -r + 0.004); /* (just inside the hole's own sides, or the two flicker) */ const lip = new THREE.Mesh(new THREE.PlaneGeometry(2 * r, 0.05), edge); lip.position.set(0, -0.03, -r + 0.008); side.add(wall, lip); g.add(side); }
     m[key] = g; g.visible = false;
   }
   pic(0.62, 0.4, drawDreams, [1.55, U.floor + 1.72, -20.562], [0, Math.PI, 0], 512);

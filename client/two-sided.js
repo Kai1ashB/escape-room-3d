@@ -47,13 +47,9 @@ function backMaterial(mat) {
   if (back) return back;
   back = mat.clone();
   back.map = mat.userData.paper ? silhouette(mat.map) : null; back.emissiveMap = null; back.alphaMap = null; back.normalMap = null; back.bumpMap = null;
-  const paint = () => {
-    back.color.copy(mat.userData.paper ? mat.color ?? white : averageColor(mat.map).multiply(mat.color ?? white));
-    if (back.emissive) back.emissive.copy(mat.emissive).multiply(back.color);
-  };
-  paint();
-  // (a picture with letters on it is painted again once its font is there: then so is its back. After the fronts, which wait for the same moment)
-  if (!mat.userData.paper) globalThis.document?.fonts?.ready.then(() => setTimeout(paint, 0)).catch(() => {});
+  // (in the colors of the picture as the map comes: whatever gets painted on it later, everybody sees the same back)
+  back.color.copy(mat.userData.paper ? mat.color ?? white : averageColor(mat.map).multiply(mat.color ?? white));
+  if (back.emissive) back.emissive.copy(mat.emissive).multiply(back.color);
   back.side = THREE.FrontSide;
   backs.set(mat, back);
   return back;

@@ -29,7 +29,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
   const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ----- Materials -----
@@ -46,7 +46,7 @@ export function buildWorld() {
   const CARPET = M('#ffffff', { map: repeatTex(512, 512, drawCarpet), roughness: 0.95 });
   const WALL = M('#ffffff', { map: repeatTex(512, 512, drawPanel), roughness: 0.55 });
   const SEAT = M('#ffffff', { map: repeatTex(256, 256, (c, w, h) => drawFabric(c, w, h)), roughness: 0.9 });
-  const CEIL = M('#f6f8fb', { roughness: 0.6 });
+  const CEIL = M('#f6f8fb', { roughness: 0.9, emissive: '#e6edf5', emissiveIntensity: 0.34 });
   const BIN = M('#f2f5f9', { roughness: 0.45 });
   const COVER = M('#ffffff', { roughness: 0.8 });
   const GRAYM = M('#a8b0ba', { roughness: 0.45, metalness: 0.3 });
@@ -121,9 +121,10 @@ export function buildWorld() {
   const sun = add(new THREE.DirectionalLight('#fff2d6', 0.8));
   sun.position.set(6, 8, 2);
   const lamp = (pos, color, intensity, dist) => { const l = add(new THREE.PointLight(color, intensity, dist, 1.4)); l.position.set(...pos); return l; };
-  lamp([0, 2.12, -12.3], '#fff6e6', 2.3, 7);
-  lamp([0, 2.12, 8.6], '#fff6e6', 2.3, 7);
-  for (const z of [-7, -1, 5]) lamp([0, 1.8, z], '#ffffff', 0.8, 7);
+  // (the lamps hang above the ceiling: down in the aisle they'd burn white patches into it, and into the hair of whoever walks past)
+  lamp([0, 3.0, -12.3], '#fff6e6', 3.6, 8);
+  lamp([0, 3.0, 8.6], '#fff6e6', 3.6, 8);
+  for (const z of [-7, -1, 5]) lamp([0, 3.0, z], '#ffffff', 1.8, 8);
 
   const X = CABIN.x, CEILING = CABIN.ceil;
   // ===================================================================================

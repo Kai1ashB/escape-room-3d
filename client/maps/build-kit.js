@@ -28,7 +28,7 @@ export function builder(root) {
 
   // ----- Pictures and materials -----
   // A painted texture that remembers what it was last drawn with, and draws again once the fonts are in
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; document.fonts?.ready.then(() => t.userData.redraw()).catch(() => {}); return t; };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
   const tile = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
   const cache = new Map();
   const M = (color, o = {}) => { const k = `${color}|${JSON.stringify({ ...o, map: o.map?.uuid, emissiveMap: o.emissiveMap?.uuid })}`; if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o })); return cache.get(k); };

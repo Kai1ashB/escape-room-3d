@@ -1,5 +1,5 @@
 // Kapow!'s places: a comic page lying flat in the sky. Six panels with thick ink borders (their
-// walls), white gutters between them (the streets), and off to the south the Quiet Zeppelin's
+// walls), newsprint gutters between them (the streets), and off to the south the Quiet Zeppelin's
 // gondola, hanging under its blimp. Everything is two-tone toon shading with ink outlines.
 // Panels: 1 Marigold's clubhouse, 2 Fire Station No. 9 (the bell, the ladder truck), 3 the Pier
 // Funfair (turnstile, trampoline, High Striker), 4 City Park (Kitbag's tree, the windmill),
@@ -47,7 +47,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
 
   // ----- Toon materials and ink outlines -----
   const gradientMap = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);

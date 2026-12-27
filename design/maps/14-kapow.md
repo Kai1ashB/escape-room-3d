@@ -40,7 +40,7 @@ Professor Hush is not a bad guy. He is a very tired guy. The ending is a pair of
 ## The map
 
 The page is laid flat as the city: **six panels** (rooms) in two rows of three, read left to
-right, top to bottom, with white **gutters** (the streets) between them and around them. Thick
+right, top to bottom, with newsprint **gutters** (the streets) between them and around them. Thick
 black panel borders are the walls. Open sky above, puffy outlined clouds, ink speed lines.
 
 | Panel | Place | What's there |

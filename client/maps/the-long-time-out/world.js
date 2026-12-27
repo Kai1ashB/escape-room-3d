@@ -6,6 +6,7 @@ import { builder } from '../build-kit.js';
 import { figure } from './people.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, TAU = Math.PI * 2, { C } = X, F = D.FURNITURE;
 export const SKY = '#bfe3f2';
@@ -219,7 +220,7 @@ export function buildWorld() {
   // ---------- Light ----------
   m.hemi = new THREE.HemisphereLight('#fff6e6', '#d9975c', 1.75); root.add(m.hemi);
   const key = m.key = new THREE.DirectionalLight('#fff0d2', 1.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 0.05, far: 40 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04; root.add(key, key.target);
-  m.lights = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#fff2d8', 0, 14, 1.3); root.add(l); return l; });
+  m.lights = Array.from({ length: 6 }, () => { const l = soft(new THREE.PointLight('#fff2d8', 0, 14, 1.3)); root.add(l); return l; });
 
   const everything = [...K0.interactables, ...K.interactables, ...R.interactables];
   for (const Q of [K0, K, R]) Q.finish(m);

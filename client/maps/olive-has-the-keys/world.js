@@ -6,6 +6,7 @@ import { builder, rnd } from '../build-kit.js';
 import { person } from '../pill-cast.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import { soft } from '../../soft-lamps.js';
 
 const H = Math.PI / 2, TAU = Math.PI * 2, { C } = X;
 export const HOLES = [[-10.06, 0.5, -3.2], [10.06, 0.5, -3.2], [4.9, 0.5, -19.36]]; // the pipe Olive leaves by, one per hall
@@ -26,7 +27,7 @@ export function buildWorld() {
   const glass = new THREE.MeshBasicMaterial({ map: K.tex(256, 256, X.glint), transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const pane = (w, h, pos, rot, order = 4) => { const o = mesh(new THREE.PlaneGeometry(w, h), glass, pos, root, rot); o.renderOrder = order; deaf(o); return o; };
   const blobMat = new THREE.MeshBasicMaterial({ map: K.tex(128, 128, X.blob), transparent: true, depthWrite: false }); const blob = (x, z, r, parent = root, y = 0.014) => { const o = mesh(new THREE.PlaneGeometry(r * 2, r * 2), blobMat, [x, y, z], parent, [-H, 0, 0]); o.renderOrder = 1; deaf(o); return o; };
-  const glow = (id, color, at, power, reach) => { const l = new THREE.PointLight(color, power, reach, 1.3); l.position.set(...at); l.userData.power = power; root.add(l); m.lights[id] = l; return l; };
+  const glow = (id, color, at, power, reach) => { const l = soft(new THREE.PointLight(color, power, reach, 1.3), power > 11 ? 2 : 1); l.position.set(...at); l.userData.power = power; root.add(l); m.lights[id] = l; return l; };
 
   // ---------- Things that live in water ----------
   const S = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b);

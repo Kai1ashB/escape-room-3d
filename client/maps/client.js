@@ -41,6 +41,7 @@
 // When something's tried and doesn't work, a toast says why to everyone at the panel; text in the panel goes through ctx.tried.
 // Something to see or hear that changes nothing (a music box) goes through ctx.show, to the map's show(name, data).
 import { sanitizeMap, mapById } from './index.js';
+import { fetchFonts } from './fonts.js';
 
 const LOADERS = {
   practice: () => import('./practice/client.js'),
@@ -84,7 +85,8 @@ export const fetchMap = (id) => LOADERS[sanitizeMap(id)]();
 
 export async function loadMap(id, ctx) {
   const mapId = sanitizeMap(id);
-  const map = (await LOADERS[mapId]()).createMap(ctx);
+  const [mod] = await Promise.all([LOADERS[mapId](), fetchFonts(mapId)]);
+  const map = mod.createMap(ctx);
   map.id = mapId;
   map.look ??= mapById(mapId).info.look ?? 'lofi'; // the theme: page UI, renderer and player models
   return map;

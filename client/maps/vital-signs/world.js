@@ -36,7 +36,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); document.fonts?.ready.then(() => t.userData.redraw?.()).catch(() => {}); return t; };
+  const tex = canvasTexture;
 
   // ----- Materials -----
   const wallTex = repeat(canvasTexture(1536, 1536, drawWall), 1, 1); wallTex.wrapT = THREE.ClampToEdgeWrapping;
@@ -44,7 +44,8 @@ export function buildWorld() {
     floor: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, drawFloor), 16, 18), roughness: 0.35 }),
     wall: std('#ffffff', { map: wallTex, roughness: 0.7 }),
     plain: std(CREAM, { roughness: 0.8 }),
-    ceiling: std('#ffffff', { map: repeat(canvasTexture(512, 512, big(drawCeiling, 128)), 30, 36), roughness: 1 }),
+    // (mostly its own light: the lamps hang above it)
+    ceiling: std('#8f8f8f', (() => { const map = repeat(canvasTexture(512, 512, big(drawCeiling, 128)), 30, 36); return { map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.4, roughness: 1 }; })()),
     chrome: std('#d4dade', { metalness: 0.3, roughness: 0.28 }),
     enamel: std('#e6e3d8', { roughness: 0.42 }),
     mint: std(MINT, { roughness: 0.4 }),
@@ -187,13 +188,14 @@ export function buildWorld() {
   add(new THREE.AmbientLight('#ffffff', 0.35));
   m.lights.rooms = [];
   const lamp = (x, z, y = CEIL - 0.02, power = 1, color = '#fff8ea') => {
-    // a fluorescent panel in the ceiling and a soft light under it
+    // a fluorescent panel in the ceiling, and its light from a bit above: under the panel it would burn a white
+    // patch into the ceiling, and into the hair of whoever walks past
     at(new THREE.BoxGeometry(1.2, 0.04, 0.5), glowMat('#fffbef', 1.15), [x, y - 0.02, z]);
-    const l = add(new THREE.PointLight(color, 3.9 * power, 9, 1.6)); l.position.set(x, y - 0.4, z);
+    const l = add(new THREE.PointLight(color, 5.8 * power, 11, 1.6)); l.position.set(x, y + 0.7, z);
     m.lights.rooms.push(l);
     return l;
   };
-  for (const [x, z] of [[0, -4], [0, 4], [-5.5, 0], [5.5, 0], [0, 0]]) lamp(x, z, CEIL, 0.9);
+  for (const [x, z] of [[0, -4], [0, 4], [-5, 0], [5, 0], [0, 0]]) lamp(x, z, CEIL, 0.9);
   for (const [x, z] of [[-11, -8.3], [-6, -8.3], [9, -8.3], [-11, -2.5], [-11, 2.5], [11, -2.8], [11, 2.8], [-10, 8.3], [10, 8.3], [0, 8.3]]) lamp(x, z);
 
   // ----- The wing's walls -----
@@ -476,7 +478,7 @@ export function buildWorld() {
   pic(0.42, 0.1, (c, w, h) => drawSign(c, w, h, { text: 'EXPOSE', cross: false, bg: RED, fg: '#ffffff' }), [-7.35, 1.2, BOOTH.z0 + 0.09], 0, 256);
   // the processor and the light box
   box([-14.9, 0, 3.9], [-13.9, 1.1, 5.2], M.navy);
-  at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.rubber, [-13.88, 0.95, 4.55], [0, 0, Math.PI / 2]);
+  at(new THREE.BoxGeometry(0.4, 0.012, 0.6), M.rubber, [-14.35, 1.106, 4.55]); // the last film, lying on top
   const procHit = at(new THREE.BoxGeometry(1.06, 1.14, 1.36), M.invisible, [-14.4, 0.57, 4.55]);
   tag(procHit, 'processor');
   const lbTex = tex(768, 512, (c, w, h, toys) => drawFilm(c, w, h, { toys: toys ?? [], blank: !toys }));
@@ -705,7 +707,7 @@ export function buildWorld() {
   m.tin = tin;
   tag(tin, 'tin');
   // lights inside Harold: soft pink, one each side
-  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(new THREE.PointLight(c, 3.2, 7, 1.6)); l.position.set(x, HC - 0.6, z); }
+  for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(new THREE.PointLight(c, 5.2, 7, 1.6)); l.position.set(x, HC + 0.15, z); }
   // the podium and the SQUEEZE lever
   const pod = add(new THREE.Group()); pod.position.set(...PODIUM);
   at(new THREE.BoxGeometry(1.0, 1.0, 0.6), M.red, [0, 0.5, 0], null, pod);
