@@ -187,6 +187,12 @@ test('a wrong fork is a detour, the brake gets hot, and somebody always steers',
 test('where the carts are doesn\'t jump along a stretch, and the seats are apart', () => {
   for (const leg of Object.keys(C.LEGS)) for (const turn of [0, 1]) { let was = null; for (let d = 0; d < C.LEGS[leg]; d += 0.1) { const t = C.trainAt(leg, d, turn); if (was) assert.ok(Math.hypot(t.x - was.x, t.y - was.y, t.z - was.z) < 0.13, `${leg} ${d}`); was = t; } }
 });
+test('on the carts it\'s dark whenever there\'s nothing to see: inside the walls, and when one stretch turns into the next', () => {
+  for (let i = 0; i < C.SEATS; i++) { const { back } = C.seatOffset(i);
+    for (let d = 0; d <= C.LEGS.out; d += 0.1) { const { x } = C.seatSpot('out', d, 0, i); if (x > 10) assert.equal(C.darkAt('out', d, back), 1, `seat ${i} at ${d.toFixed(1)}`); if (x < 5) assert.equal(C.darkAt('out', d, back), 0); }
+    for (const [a, b] of [['out', 'fork'], ['fork', 'fork'], ['fork', 'home']]) assert.ok(C.darkAt(a, C.LEGS[a], back) === 1 && C.darkAt(b, 0, back) === 1, `${a} to ${b}`);
+    assert.equal(C.darkAt('fork', 30, back), 0); assert.equal(C.darkAt('home', 12, back), 0); }
+});
 test('whoever leaves puts things down where somebody can get at them', () => {
   const G = game(3); G.at('p1', V.SPOTS.spoon); ok(G.do('p1', 'take', { what: 'spoon' })); G.leave('p1'); assert.ok(Array.isArray(G.p.things.spoon) && G.p.things.spoon[2] > 0.5); G.at('p0', [G.p.things.spoon[0], G.p.things.spoon[2]]); ok(G.do('p0', 'take', { what: 'spoon' }));
   G.at('p0', [0, -35]); ok(G.do('p0', 'drop')); assert.ok(G.p.things.spoon[2] > V.GAP.edge && G.p.things.spoon[1] === 0);

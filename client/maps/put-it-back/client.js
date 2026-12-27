@@ -189,7 +189,7 @@ export function createMap(ctx) {
   function ride(p, now, dt) {
     const r = p.ride, leg = r ? legNow(p) : 'out', d = r ? R.dAt(r, now) : 0, turn = r ? turnOf(r) : 0; m.carts.forEach((o, i) => placeCart(o, leg, d - i * R.CART, turn));
     const mine = mySeat(), rolling = r && !p.won; if (r || loops.rails) { loops.rails ??= audio.emitter('pb-rails', { volume: 0 }); loops.squeal ??= audio.emitter('pb-squeal', { volume: 0 }); loops.rails.setVolume(rolling ? 0.7 : 0); loops.squeal.setVolume(rolling && r.brake ? 0.8 : 0); }
-    const back = mine === undefined ? 0 : R.seatOffset(mine).back; darkness.style.opacity = rolling && mine !== undefined ? R.darkAt(leg, Math.max(0, d - (leg === 'out' ? back : 0))).toFixed(3) : 0;
+    const back = mine === undefined ? 0 : R.seatOffset(mine).back; darkness.style.opacity = rolling && mine !== undefined ? R.darkAt(leg, d, back).toFixed(3) : 0;
     if (mine === undefined) { headingWas = null; return; }
     // your view goes around the bends with the cart
     const at = R.trainAt(leg, d - back, turn), sit = leg + (r?.n ?? ''); if (headingWas === null) { face(at.h); ctx.level?.(); } else { let by = at.h - headingWas; by = Math.atan2(Math.sin(by), Math.cos(by)); if (by) ctx.turn?.(by); } headingWas = at.h;
@@ -216,7 +216,7 @@ export function createMap(ctx) {
     const p = P(); if (!p) return ''; const u = obj.userData, held = handOf(p, me()), d = p.done, jar = held?.[0] === 'j' ? Number(held[1]) : -1;
     switch (u.id) {
       case 'air': return mySeat() !== undefined ? seatPrompt(p) : `E · Throw a handful of sand there`;
-      case 'form': return 'E · Read the form, and Miss Thripp\'s letter'; case 'book': return 'E · Read Buck Halloran\'s book'; case 'truck': return 'The museum\'s truck'; case 'orrun': return 'Orrun himself, two arms\' lengths wide';
+      case 'form': return 'E · Read the form, and Miss Thripp\'s letter'; case 'book': return 'E · Read Buck Halloran\'s book'; case 'truck': return 'The museum\'s truck'; case 'mouth': return 'The old mine rails go in here. Too dark to walk'; case 'orrun': return 'Orrun himself, two arms\' lengths wide';
       case 'sign': return 'E · Look closely, and write under the signs'; case 'niches': return 'Empty. In the dust: the shapes of things that never came back.';
       case 'ring': return d.front ? '' : `E · Push the ring. F · Pull it.${jam('rings')}`;
       case 'door': return u.door === 'front' ? 'The front door. Four rings, and four lines above it.' : u.door === 'clerk' ? (d.traps ? 'He\'s in charge of this door. The slate is right here.' : 'Shut. The stone face above it is asleep.') : u.door === 'dine' ? 'There\'s a door here. Halloran\'s book says it wouldn\'t open.' : 'Shut. The guest book lies next to it.';
@@ -252,7 +252,7 @@ export function createMap(ctx) {
     const p = P(); if (!p) return null; const u = obj.userData, held = handOf(p, me()), d = p.done, jar = held?.[0] === 'j' ? Number(held[1]) : -1;
     switch (u.id) {
       case 'air': { if (mySeat() !== undefined) return !p.ride || p.won ? act('unseat') : mySeat() === R.BRAKE ? hold('brake') : null; const at = throwAt(); return at && act('sand', { at }); }
-      case 'form': case 'book': return openPapers(); case 'truck': return say('"We bring it back." Since last Tuesday, mostly.', 3000); case 'orrun': return say('Orrun. Stout, mustache, warm hat. He looks like somebody who lends people things.', 4500); case 'niches': return say('A bird bath, a good hammer, eleven umbrellas… All lent. All out.', 4000);
+      case 'form': case 'book': return openPapers(); case 'truck': return say('"We bring it back." Since last Tuesday, mostly.', 3000); case 'mouth': return say('Pitch black, and a long way down by the sound of it. This is a place to come out of, not to walk into.', 4500); case 'orrun': return say('Orrun. Stout, mustache, warm hat. He looks like somebody who lends people things.', 4500); case 'niches': return say('A bird bath, a good hammer, eleven umbrellas… All lent. All out.', 4000);
       case 'sign': return openSign(u.k ?? `p${p.game.hang[u.slot]}`); case 'ring': return d.front ? null : act('ring', { i: u.i, push: true });
       case 'door': play('put', obj, { volume: 0.5 }); return null;
       case 'loader': return d.gallery ? null : openLoader(); case 'lever': return d.gallery ? null : act('pull'); case 'rock': return d.boulder ? null : hold('push');

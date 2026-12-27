@@ -30,9 +30,10 @@ export function seatSpot(leg, d, turn, i) {
   const { back, side } = seatOffset(i), t = trainAt(leg, d - back, turn);
   return { ...t, x: t.x + Math.cos(t.h) * side, z: t.z - Math.sin(t.h) * side };
 }
-// How dark it is around you (0 to 1): the tunnels between the stretches
-export function darkAt(leg, d) {
-  const L = LEGS[leg], ends = leg === 'out' ? [null, L] : leg === 'home' ? [0, null] : [0, L];
-  const near = Math.min(ends[0] === null ? 99 : d, ends[1] === null ? 99 : L - d);
+const IN_THE_WALL = 10; // from here on you're inside the wall of the platform, and there's nothing to see
+// How dark it is around you (0 to 1): the tunnels between the stretches. You see again once your own cart (back meters behind the first) is
+// in the next stretch, and it's dark for everybody by the time the first cart leaves this one
+export function darkAt(leg, d, back = 0) {
+  const own = d - back, near = leg === 'out' ? Math.min(LEGS.out - d, IN_THE_WALL + 1.2 - own) : leg === 'home' ? own : Math.min(own, LEGS[leg] - d);
   return Math.max(0, Math.min(1, 1.5 - near / 2.4));
 }
