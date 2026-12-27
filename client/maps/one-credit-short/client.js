@@ -172,7 +172,7 @@ export function createMap(ctx) {
     // telephones
     const c = p.call, ringing = c && !c.got && !c.end; for (const [k, q] of Object.entries(m.phones)) q.lamp.material.emissiveIntensity = ringing && c.to === k ? (Math.sin(t * 14) > 0 ? 2.4 : 0.2) : c?.got && !c.end && (c.to === k || c.from === k) ? 1.2 : 0; if (ringing && t > ringAt) { ringAt = t + 2.6; play('ring', m.phones[c.to].g, { volume: 1 }); } if (ringing && c.by === me() && t > purrAt) { purrAt = t + 2.6; play('purr', null, { volume: 0.5 }); }
     m.faxLamp.material.emissiveIntensity = p.fax && !p.done.proof ? (Math.sin(t * 9) > 0 ? 2.2 : 0.2) : p.done.proof ? 1.2 : 0; if (wrongWord && performance.now() > wrongWord) { wrongWord = 0; delete shown.said; draw(p); }
-    aimed(p); if (here === 'homeec') spatula(p, dt); leon(p, pose, st, now, dt); drive(p, now, dt); if (p.bus) bus(p, now);
+    aimed(p); spatula(p, dt); leon(p, pose, st, now, dt); drive(p, now, dt); if (p.bus) bus(p, now);
     // evening comes
     const want = { waiting: 0.12, evening: 0.12 + 0.43 * clamp(s.startedAt ? (now - s.startedAt) / (55 * 60000) : 0, 0, 1), last: 0.72, shh: 0.9, won: 1 }[st]; dusk = fresh || !dusk ? want : damp(dusk, want, 0.4, dt); once('dusk', Math.round(dusk * 50), () => { m.duskSky.material.opacity = dusk; m.sun.color.set('#ffd9a0').lerp(C2, dusk); m.sun.intensity = 3 - dusk * 1.7; m.hemi.intensity = 1.5 - dusk * 0.55; });
     const lot = here === 'lot'; if (lot !== inLot) { inLot = lot; m.lightOn(lot); }
@@ -262,12 +262,14 @@ export function createMap(ctx) {
   }
 
   // ---------- Aiming at a tile, or a space on the banner ----------
-  const dir = V(), spat = { i: 0, till: 0, home: [m.spatula.position.x, m.spatula.position.y, m.spatula.position.z, m.spatula.rotation.y] }; let target = { tile: null, space: null };
+  const dir = V(), spat = { i: 0, till: 0, hand: null, home: [m.spatula.position.x, m.spatula.position.y, m.spatula.position.z, m.spatula.rotation.y] }; let target = { tile: null, space: null };
   const onWall = (z) => { ctx.camera.getWorldDirection(dir); const c = eye(); if (Math.abs(dir.z) < 0.01) return null; const k = (z - c.z) / dir.z; return k > 0 && k < 6 ? [c.x + dir.x * k, c.y + dir.y * k] : null; };
-  // the spatula shows which layer you're about to turn: it goes in right under it, from your side
+  // The spatula shows which layer somebody's about to turn: it goes in right under it, from their side, on everybody's screen
   function spatula(p, dt) {
-    const o = m.spatula, on = performance.now() < spat.till && !p.done.layers, a = Math.atan2(eye().z - CAKE.z, eye().x - CAKE.x), to = on ? [CAKE.x + Math.cos(a) * 0.46, CAKE.y + spat.i * CAKE.h + (spat.i ? 0 : 0.006), CAKE.z + Math.sin(a) * 0.46, -a] : spat.home;
-    ['x', 'y', 'z'].forEach((k, i) => { o.position[k] = damp(o.position[k], to[i], 16, dt); }); const d = Math.atan2(Math.sin(to[3] - o.rotation.y), Math.cos(to[3] - o.rotation.y)); o.rotation.y += Math.abs(d) < 0.002 ? 0 : d * Math.min(1, 16 * dt);
+    const o = m.spatula, on = performance.now() < spat.till && !p.done.layers, mine = on ? [spat.i, Math.round(Math.atan2(eye().z - CAKE.z, eye().x - CAKE.x) * 20) / 20] : null;
+    const hand = spat.hand ??= ctx.hand?.('spatula') ?? null; if (hand && JSON.stringify(hand.v) !== JSON.stringify(mine)) hand.set(mine);
+    const at = mine ?? (p.done.layers ? null : hand?.rest.map((q) => q.v).find((v) => Array.isArray(v) && p.cake[v[0]] && Number.isFinite(v[1]))), [i, a] = at ?? [0, 0], to = at ? [CAKE.x + Math.cos(a) * 0.46, CAKE.y + i * CAKE.h + (i ? 0 : 0.006), CAKE.z + Math.sin(a) * 0.46, -a] : spat.home;
+    ['x', 'y', 'z'].forEach((k, n) => { o.position[k] = damp(o.position[k], to[n], 16, dt); }); const d = Math.atan2(Math.sin(to[3] - o.rotation.y), Math.cos(to[3] - o.rotation.y)); o.rotation.y += Math.abs(d) < 0.002 ? 0 : d * Math.min(1, 16 * dt);
   }
   function aimed(p) {
     const here = S.placeOf(eye().x, eye().z); target = { tile: null, space: null };
