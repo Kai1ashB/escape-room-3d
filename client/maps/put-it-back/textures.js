@@ -136,8 +136,8 @@ export const picture = (c, w, h, d) => {
 // A tile with one, two or three of an animal on it, big or small
 export const tile = (c, w, h, t, tone = '#e6bd88') => {
   c.fillStyle = tone; c.fillRect(0, 0, w, h); const r = R(77); grain(c, w, h, 260, r, ['rgba(90,44,16,0.08)', 'rgba(255,240,210,0.2)'], w / 130, w / 50); c.strokeStyle = '#7c3f1f'; c.lineWidth = w / 34; c.strokeRect(w / 24, h / 24, w - w / 12, h - h / 12); if (!t) return;
-  const a = w * (t.big ? 0.82 : 0.44), b = w * (t.big ? 0.5 : 0.36);
-  if (t.c === 1) thingAt(c, t.n, w / 2, h / 2, a); else for (const [x, y] of t.c === 2 ? [[0.29, 0.34], [0.69, 0.68]] : [[0.5, 0.27], [0.28, 0.7], [0.72, 0.7]]) thingAt(c, t.n, w * x, h * y, b);
+  const a = w * (t.big ? 0.72 : 0.35), b = w * (t.big ? 0.37 : 0.25); /* (a big one still keeps clear of the frame) */
+  if (t.c === 1) thingAt(c, t.n, w / 2, h / 2, a); else for (const [x, y] of t.c === 2 ? [[0.31, 0.33], [0.69, 0.67]] : [[0.5, 0.29], [0.285, 0.7], [0.715, 0.7]]) thingAt(c, t.n, w * x, h * y, b);
 };
 export const emblem = (n, tone = '#c98f56') => (c, w, h) => { c.fillStyle = tone; c.fillRect(0, 0, w, h); thingAt(c, n, w / 2, h / 2, w * 0.74); };
 

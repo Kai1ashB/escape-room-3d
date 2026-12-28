@@ -168,8 +168,8 @@ export function drawCover(c, w, h, { title = 'THE MIGHTY MARIGOLD', issue = '#1'
   c.fillStyle = YELLOW; c.beginPath(); c.ellipse(w * 0.5, h * 0.6, w * 0.22, h * 0.08, -0.3, 0, Math.PI * 2); c.fill(); c.lineWidth = 5; c.stroke();
   c.fillStyle = RED; c.beginPath(); c.moveTo(w * 0.42, h * 0.58); c.lineTo(w * 0.1, h * 0.75); c.lineTo(w * 0.2, h * 0.62); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#f2c8a0'; c.beginPath(); c.arc(w * 0.7, h * 0.52, w * 0.07, 0, Math.PI * 2); c.fill(); c.stroke();
-  burstPath(c, w * 0.75, h * 0.82, w * 0.2, h * 0.1, 12, 0.76, 3); c.fillStyle = '#fff'; c.fill(); c.stroke();
-  c.fillStyle = RED; c.font = FONT(fitSize(c, 'WHOOSH!', h * 0.07, FONT, w * 0.24)); c.fillText('WHOOSH!', w * 0.75, h * 0.825);
+  burstPath(c, w * 0.71, h * 0.82, w * 0.2, h * 0.1, 12, 0.76, 3); c.fillStyle = '#fff'; c.fill(); c.stroke();
+  c.fillStyle = RED; c.font = FONT(fitSize(c, 'WHOOSH!', h * 0.07, FONT, w * 0.24)); c.fillText('WHOOSH!', w * 0.71, h * 0.825);
 }
 // Sky through a round window: blue with a puffy cloud
 // The firehouse lockers: a gear locker with two doors, or the board the hoses hang on

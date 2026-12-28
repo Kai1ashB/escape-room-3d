@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { softSolids, solidsIn } from '../../drop.js';
+import { roomy } from '../kit.js';
 import { moments, scatter } from '../moments.js';
 import { buildWorld } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -318,7 +319,7 @@ export function createMap(ctx) {
   const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, val] of Object.entries(props)) { if (k === 'on') for (const [ev, fn] of Object.entries(val)) el.addEventListener(ev, fn); else if (k === 'class') el.className = val; else if (k === 'style') el.style.cssText = val; else if (k in el) el[k] = val; else el.setAttribute(k, val); } for (const kid of kids.flat()) if (kid != null) el.append(kid); return el; };
   const btn = (label, onClick, cls = '') => h('button', { type: 'button', class: cls, textContent: label, on: { click: onClick } });
   const note = (text) => h('div', { class: 'screen-text', textContent: text });
-  const canvas = (w, ht, draw, size = 'max-width:100%') => { const c = h('canvas', { width: w, height: ht, style: `${size};height:auto;display:block;margin:0 auto` }); draw(c.getContext('2d'), w, ht); return c; };
+  const canvas = (w, ht, draw, size = 'max-width:100%') => { const c = h('canvas', { width: w, height: ht, style: `${size};height:auto;display:block;margin:0 auto` }); draw(roomy(c.getContext('2d')), w, ht); return c; };
   const field = (value, onInput, props = {}) => h('input', { type: 'text', autocomplete: 'off', value: value ?? '', ...props, on: { input: (e) => onInput(e.target.value), keydown: (e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') props.enter?.(); } } });
   const pickOne = (options, value, onPick, empty = 'pick one') => { const s = h('select', { on: { change: (e) => onPick(e.target.value || null), keydown: (e) => { if (e.key !== 'Escape') e.stopPropagation(); } } }, h('option', { value: '', textContent: empty }), ...options.map(([k, text]) => h('option', { value: k, textContent: text }))); s.value = value ?? ''; return s; };
   // A panel redraws only when the part of the state it shows changes, so nothing you're typing is lost
