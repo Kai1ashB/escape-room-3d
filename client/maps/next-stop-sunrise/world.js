@@ -54,7 +54,7 @@ export function buildWorld() {
     sheet(W * 2, len, rug, [0, 0, (z0 + z1) / 2], [-H, 0, 0], 1.6, 1.6); solid([-2.6, -0.4, z0 - 0.5], [2.6, 0, z1 + 0.5]);
     sheet(xw * 2, len, ceil, [0, TALL, (z0 + z1) / 2], [H, 0, 0], 2.2, 2.2); for (const s of [-1, 1]) { bb([s * xw - 0.09, 2.56, z0], [s * xw + 0.09, TALL, z1], gold); bb([s * xw - 0.025, 0, z0], [s * xw + 0.025, 0.1, z1], walnut); }
     // wheels and the roof, for anybody who looks at the train from outside
-    bake(new THREE.CylinderGeometry(2.36, 2.36, len + 0.4, 40, 1, false, -H, Math.PI), M('#123a33', { roughness: 0.5, emissive: '#0a2a25', emissiveIntensity: 0.8 }), [0, 2.84, (z0 + z1) / 2], [-H, 0, 0], [1, 1, 0.24]); bb([-1.9, -0.75, z0 + 0.3], [1.9, -0.35, z1 - 0.3], ink); for (const z of [z0 + 1.1, z0 + 2.1, z1 - 2.1, z1 - 1.1]) for (const s of [-1, 1]) { cyl(0.42, 0.14, M('#39414f', { roughness: 0.5 }), [s * 1.75, -0.8, z], [0, 0, H], 0.42, 22); cyl(0.16, 0.18, gold, [s * 1.77, -0.8, z], [0, 0, H], 0.16, 14); }
+    bake(new THREE.CylinderGeometry(2.36, 2.36, len + 0.4, 40, 1, false, -H, Math.PI), M('#123a33', { roughness: 0.5, emissive: '#0a2a25', emissiveIntensity: 0.8 }), [0, 2.84, (z0 + z1) / 2], [-H, 0, 0], [1, 1, 0.24]); bb([-1.9, -0.75, z0 + 0.3], [1.9, -0.35, z1 - 0.3], ink); for (const z of [z0 + 1.1, z0 + 2.1, z1 - 2.1, z1 - 1.1]) for (const s of [-1, 1]) { cyl(0.42, 0.14, M('#39414f', { roughness: 0.5 }), [s * 1.75, -0.8, z], [0, 0, H], 0.42, 22); cyl(0.16, 0.16, gold, [s * 1.79, -0.8, z], [0, 0, H], 0.16, 22); }
   });
   const V = [[20.1, 22.4], [22.75, 25.05], [25.4, 27.5]];
   side(-1, 18, 28, W, looks[0][0], V); side(1, 18, 28, W, looks[0][0], V);

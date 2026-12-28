@@ -13,6 +13,7 @@ import { createShadowWatch } from './shadow-watch.js';
 import { createRetry, stepFrom, qualityLevels } from './quality-levels.js';
 import { setClayDetail } from './clay-material.js';
 import './soft-lamps.js';
+import { steadyGlow } from './steady-shaders.js';
 import { addLight, curved } from './same-look.js';
 
 // Everything a map holds on the graphics card: shapes, pictures and shadow maps. A game starts with a fresh copy of its
@@ -237,6 +238,7 @@ export function buildScene(container) {
   // The glow keeps one size whatever the resolution, so it spreads just as far when that steps down
   const sizeGlow = () => bloom.setSize(innerWidth * maxRatio, innerHeight * maxRatio);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.5, 0.9);
+  steadyGlow(bloom); // (one broken pixel mustn't flash over the whole screen)
   composer.addPass(bloom);
   clay.tiltX = new ShaderPass(TiltShiftShader);
   clay.tiltY = new ShaderPass(TiltShiftShader);
