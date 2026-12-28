@@ -35,8 +35,8 @@ export function buildWorld() {
   // a wall along the train, inside skin at x (side s), from z0 to z1, with windows [z, z] cut in it
   // (whole panels between windows and doors; over, under and behind those, and in narrow gaps, plain paper runs between the panel's lines at LOW and HIGH)
   const LOW = 0.862, HIGH = 2.425, FULL = [[0, TALL, 0, TALL]], PLAIN = [[0, LOW, 0, LOW], [LOW, HIGH, LOW, LOW], [HIGH, TALL, HIGH, TALL]], THIN = [[0, 0.1, 0, 0.1], [0.1, 0.72, 0.65, 0.65], [0.72, LOW, 0.72, LOW], ...PLAIN.slice(1)]; /* (too thin for a fan) */
-  const side = (s, z0, z1, x, mat, wins, y0 = 0.95, y1 = 2.3, doors = [], each = 1) => {
-    const ROUND = [[0, LOW, 0, LOW], [LOW, y0, LOW, LOW], [y1, HIGH, HIGH, HIGH], [HIGH, TALL, HIGH, TALL]];
+  const side = (s, z0, z1, x, mat, wins, y0 = 0.95, y1 = 2.3, doors = [], each = 1, seat = false) => {
+    const ROUND = [...(seat ? THIN.slice(0, 3) : [[0, LOW, 0, LOW]]), [LOW, y0, LOW, LOW], [y1, HIGH, HIGH, HIGH], [HIGH, TALL, HIGH, TALL]];
     const row = (a, b, parts = b - a < 0.45 ? THIN : b - a < 0.8 ? PLAIN : FULL) => { if (b - a < 0.01) return; const n = Math.max(1, Math.round((b - a - 0.2) / each)); for (const [ya, yb, va, vb] of parts) { const g = new THREE.PlaneGeometry(b - a + 0.001, yb - ya + 0.001), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * n, (va + uv.getY(i) * (vb - va)) / TALL); bake(g, mat, [s * x, (ya + yb) / 2, (a + b) / 2], [0, -s * H, 0]); } };
     let at = z0; for (const [a, b, door] of [...wins, ...doors.map(([p, q]) => [p, q, true])]) { row(at, a); row(a, b, door ? PLAIN : ROUND); at = b; } row(at, z1);
     for (const [a, b] of wins) { // the frame: the depth of the wall, a sill and gold all around
@@ -59,13 +59,13 @@ export function buildWorld() {
   };
   D.CARS.forEach((car, i) => {
     const [z0, z1] = car.z, [wall, rug] = looks[i], len = z1 - z0, xw = i === 2 ? D.CORRIDOR : W;
-    sheet(W * 2, len + 0.08, rug, [0, 0, (z0 + z1) / 2], [-H, 0, 0], 1.6, 1.6); /* (a bit under the end walls, or daylight sparkles through the joint) */ solid([-2.6, -0.4, z0 - 0.5], [2.6, 0, z1 + 0.5]);
+    sheet(W * 2, len + 0.08, rug, [0, 0, (z0 + z1) / 2], [-H, 0, 0], 1.6, ((len + 0.02) / Math.round(len / 0.2)) * 8); /* (a bit under the end walls, or daylight sparkles through the joint; and the last row of scales ends right at the wall) */ solid([-2.6, -0.4, z0 - 0.5], [2.6, 0, z1 + 0.5]);
     sheet(xw * 2, len + 0.08, ceil, [0, TALL, (z0 + z1) / 2], [H, 0, 0], 2.2, 2.2); for (const s of [-1, 1]) { bb([s * xw - 0.09, 2.56, z0], [s * xw + 0.09, TALL, z1], gold); bb([s * xw - 0.025, 0, z0], [s * xw + 0.025, 0.1, z1], walnut); }
     // wheels and the roof, for anybody who looks at the train from outside
     bake(new THREE.CylinderGeometry(2.36, 2.36, len + 0.4, 40, 1, false, -H, Math.PI), M('#123a33', { roughness: 0.5, emissive: '#0a2a25', emissiveIntensity: 0.8 }), [0, 2.84, (z0 + z1) / 2], [-H, 0, 0], [1, 1, 0.24]); bb([-1.9, -0.75, z0 + 0.3], [1.9, -0.35, z1 - 0.3], ink); for (const z of [z0 + 1.1, z0 + 2.1, z1 - 2.1, z1 - 1.1]) for (const s of [-1, 1]) { cyl(0.42, 0.14, M('#39414f', { roughness: 0.5 }), [s * 1.75, -0.8, z], [0, 0, H], 0.42, 22); cyl(0.16, 0.16, gold, [s * 1.79, -0.8, z], [0, 0, H], 0.16, 22); }
   });
   const V = [[20.1, 22.4], [22.75, 25.05], [25.4, 27.5]];
-  side(-1, 18, 28, W, looks[0][0], V); side(1, 18, 28, W, looks[0][0], V);
+  side(-1, 18, 28, W, looks[0][0], V, 0.95, 2.3, [], 1, true); /* (no fans behind the long seat: only their tips would show) */ side(1, 18, 28, W, looks[0][0], V);
   for (const s of [-1, 1]) side(s, 7.5, 17.5, W, looks[1][0], [[8.7, 10.3], [11.6, 13.2], [14.2, 16]], 1.05, 2.25);
   for (const s of [-1, 1]) side(s, -3, 7, D.CORRIDOR, looks[2][0], [], 0, 0, D.ROOMS.filter(([q]) => q === s).map(([, z]) => [z - 0.47, z + 0.47]).sort((a, b) => a[0] - b[0]));
   side(-1, -13.5, -3.5, W, looks[3][0], [[-12.2, -10.4], [-9.4, -7.6], [-6.6, -4.8]], 1.05, 2.25); side(1, -13.5, -3.5, W, looks[3][0], [], 0, 0, [], 1.4); /* (a panel for every picture) */

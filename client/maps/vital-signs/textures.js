@@ -59,17 +59,13 @@ export function drawCeiling(c, w, h) {
 export function drawSign(c, w, h, { text = '', sub = '', bg = WHITE, fg = NAVY, cross = true } = {}) {
   c.fillStyle = bg; rr(c, 2, 2, w - 4, h - 4, h * 0.18); c.fill();
   c.strokeStyle = NAVY; c.lineWidth = 4; c.stroke();
-  let x0 = h * 0.2;
-  if (cross) {
-    const s = h * 0.5, cx = h * 0.45, cy = h / 2;
-    c.fillStyle = RED; c.fillRect(cx - s / 2, cy - s / 6, s, s / 3); c.fillRect(cx - s / 6, cy - s / 2, s / 3, s);
-    x0 = h * 0.85;
-  }
-  c.fillStyle = fg; c.textBaseline = 'middle';
-  // the letters get smaller to fit, never squeezed
-  const fitted = (t, y, size, font) => { c.font = font(size); const wide = c.measureText(t).width, max = w - x0 - (cross ? Math.max(10, h * 0.12) : x0); if (wide > max) c.font = font((size * max) / wide); c.fillText(t, x0, y); };
-  fitted(text, sub ? h * 0.38 : h / 2, h * (sub ? 0.36 : 0.48), (px) => `600 ${Math.round(px)}px Oswald, sans-serif`);
-  if (sub) { c.fillStyle = DEEP; fitted(sub, h * 0.74, h * 0.2, (px) => `500 ${Math.round(px)}px Lexend, sans-serif`); }
+  // the cross and the words, in the middle of the plate together; the letters get smaller to fit, never squeezed
+  const s = h * 0.5, side = h * 0.2, lead = cross ? s + h * 0.15 : 0, room = w - side * 2 - lead; c.textBaseline = 'middle';
+  const fitted = (t, size, font) => { c.font = font(size); const wide = c.measureText(t).width; if (wide > room) { c.font = font((size * room) / wide); return [c.font, room]; } return [c.font, wide]; };
+  const big = fitted(text, h * (sub ? 0.36 : 0.48), (px) => `600 ${Math.round(px)}px Oswald, sans-serif`), small = sub ? fitted(sub, h * 0.2, (px) => `500 ${Math.round(px)}px Lexend, sans-serif`) : ['', 0], wide = Math.max(big[1], small[1]), x0 = (w - lead - wide) / 2;
+  if (cross) { const cx = x0 + s / 2, cy = h / 2; c.fillStyle = RED; c.fillRect(cx - s / 2, cy - s / 6, s, s / 3); c.fillRect(cx - s / 6, cy - s / 2, s / 3, s); }
+  const line = ([font, w1], t, y, color) => { c.font = font; c.fillStyle = color; c.fillText(t, x0 + lead + (cross ? 0 : (wide - w1) / 2), y); };
+  line(big, text, sub ? h * 0.38 : h / 2, fg); if (sub) line(small, sub, h * 0.74, DEEP);
 }
 // A plain card of words (signs, posters, charts)
 export function drawText(c, w, h, { title = '', lines = [], bg = WHITE, fg = NAVY, accent = RED, font = 'Lexend', size = 0.06, titleFont = 'Righteous' } = {}) {

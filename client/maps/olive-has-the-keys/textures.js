@@ -57,7 +57,7 @@ export function arrow(c, w, h, { dir = 0, on = false } = {}) { c.clearRect(0, 0,
 export function shutter(c, w, h, { t = '', sub = '', color = C.teal } = {}) {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#17506c'); g.addColorStop(1, '#103b56'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(4,20,40,0.55)'; c.lineWidth = 3; for (let y = 0; y < h; y += h / 14) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
   c.strokeStyle = color; c.lineWidth = w * 0.02; c.beginPath(); c.arc(w / 2, h * 0.33, w * 0.21, 0, TAU); c.stroke(); c.fillStyle = color; c.beginPath(); c.ellipse(w * 0.48, h * 0.33, w * 0.12, w * 0.07, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(w * 0.575, h * 0.33); c.lineTo(w * 0.655, h * 0.33 - w * 0.065); c.lineTo(w * 0.655, h * 0.33 + w * 0.065); c.fill(); c.fillStyle = '#103b56'; c.beginPath(); c.arc(w * 0.415, h * 0.32, w * 0.013, 0, TAU); c.fill();
-  text(c, t, w / 2, h * 0.66, HEAD(w * 0.11), C.foam, { max: w * 0.86 }); text(c, sub, w / 2, h * 0.75, BODY(w * 0.062), color, { max: w * 0.86 });
+  text(c, t, w / 2, h * 0.66, HEAD(w * 0.09), C.foam, { max: w * 0.68 }); text(c, sub, w / 2, h * 0.745, BODY(w * 0.055), color, { max: w * 0.68 }); // (well inside the doorway's frame, from the side too)
 }
 export const poster = (kind) => (c, w, h) => {
   const [bg, fg, t, sub] = { whale: ['#0f5f7d', '#ffd76a', 'BIG FRIENDS', 'every Sunday at two'], jelly: ['#4b1c62', '#ff8fe6', 'NO BONES', 'no brain, no worries'], olive: ['#0d3a5c', '#ff7d6b', 'HAVE YOU SEEN', 'this octopus? (you haven\'t)'], tide: ['#1c6f86', '#e6fbff', 'TOUCH POOL', 'two fingers, please'] }[kind]; fill(c, w, h, bg); c.fillStyle = fg;

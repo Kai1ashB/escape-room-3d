@@ -79,7 +79,7 @@ export const THINGS = [
   { id: 'puzzle', name: 'a jigsaw puzzle', short: 'jigsaw puzzle', does: 'rattles', says: 'A thousand small pieces. It rattles.', weight: 1 },
 ];
 export const WRAPS = ['stripes', 'dots', 'plaid', 'zigzag', 'snow', 'plain gold'];
-export const parcelAt = (i) => { const a = [2.35, 3.0, 3.65, 4.3, 4.95, 5.6][i]; return [9.4 + Math.cos(a) * 2.7, 0, 9.2 + Math.sin(a) * 2.7]; };
+export const parcelAt = (i) => { const a = 2.5 + i * 0.6; return [9.4 + Math.cos(a) * 2.7, 0, 9.2 + Math.sin(a) * 2.7]; };
 export const stockingAt = (i) => [CUFF.x0 + 0.95 + i * 1.22, 1.5, CUFF.z0 + 0.14];
 export const TREE = [9.4, 0, 9.2];
 export const LIFT_MS = 5000;
