@@ -1,5 +1,5 @@
 // Tray Tables Up's pictures, drawn in code: the sky-blue carpet and seat fabric, the cloud-white
-// wall panels, signs, the view out of a window (the apron, the clouds, the islands), the tray lids,
+// wall panels, signs, the tray lids,
 // the duty-free cart's price card, the lavatory's OCCUPIED sign and the door placards.
 import { CATALOG, RATE } from './data.js';
 
@@ -49,54 +49,6 @@ export function drawText(c, w, h, { title = '', lines = [], size = 0.06 } = {}) 
   c.fillText(title, w * 0.05, h * 0.07, w * 0.9);
   c.fillStyle = INK; c.font = F(h * size, 500); c.textBaseline = 'top';
   lines.forEach((l, i) => c.fillText(l, w * 0.05, h * 0.2 + i * h * size * 1.35, w * 0.9));
-}
-
-// ---------- Out of the window ----------
-function cloud(c, x, y, s, a = 1) {
-  c.fillStyle = `rgba(255,255,255,${a})`;
-  for (const [dx, dy, r] of [[0, 0, 1], [0.9, 0.15, 0.8], [-0.85, 0.2, 0.75], [0.35, -0.45, 0.7], [-0.35, -0.35, 0.6]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
-}
-// phase: 'boarding' (the apron at Port Ellery), 'cruise' (the top of the clouds), 'descent'
-// (the turquoise sea, the islands), 'landed' (Larkspur's little airport). t moves the clouds.
-export function drawView(c, w, h, { phase = 'boarding', t = 0 } = {}) {
-  const sky = c.createLinearGradient(0, 0, 0, h);
-  if (phase === 'cruise') { sky.addColorStop(0, '#1f78d6'); sky.addColorStop(0.55, '#7cc4f5'); sky.addColorStop(1, '#e8f6ff'); }
-  else { sky.addColorStop(0, '#4aa5ee'); sky.addColorStop(1, '#cfeaff'); }
-  c.fillStyle = sky; c.fillRect(0, 0, w, h);
-  c.fillStyle = 'rgba(255,250,220,0.9)'; c.beginPath(); c.arc(w * 0.78, h * 0.16, h * 0.07, 0, Math.PI * 2); c.fill();
-  const r = rng(3);
-  if (phase === 'boarding') {
-    c.fillStyle = '#8a929c'; c.fillRect(0, h * 0.62, w, h * 0.38);
-    c.fillStyle = '#ffd23f'; for (let x = 0; x < w; x += w / 6) c.fillRect(x, h * 0.8, w / 12, h * 0.012);
-    c.fillStyle = '#e6e9ee'; c.fillRect(w * 0.05, h * 0.4, w * 0.6, h * 0.22);
-    c.fillStyle = '#7cc4f5'; for (let x = w * 0.08; x < w * 0.62; x += w * 0.07) c.fillRect(x, h * 0.45, w * 0.05, h * 0.08);
-    c.fillStyle = DEEP; c.font = F(h * 0.05); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('PORT ELLERY', w * 0.08, h * 0.58);
-    c.fillStyle = '#ff7f6b'; c.fillRect(w * 0.7, h * 0.7, w * 0.16, h * 0.06); c.fillStyle = '#333'; for (const x of [0.73, 0.83]) { c.beginPath(); c.arc(w * x, h * 0.77, h * 0.018, 0, Math.PI * 2); c.fill(); }
-    for (let i = 0; i < 3; i++) cloud(c, w * (0.2 + i * 0.3), h * 0.18, h * 0.05, 0.8);
-  } else if (phase === 'cruise') {
-    const off = (t * 18) % w;
-    for (let i = 0; i < 14; i++) cloud(c, ((r() * w * 1.4 - off) % (w * 1.4) + w * 1.4) % (w * 1.4) - w * 0.2, h * (0.7 + r() * 0.2), h * (0.08 + r() * 0.08), 0.95);
-    c.fillStyle = '#ffffff'; c.fillRect(0, h * 0.82, w, h * 0.18);
-    for (let i = 0; i < 3; i++) cloud(c, ((w * (0.3 + i * 0.35) - off * 2) % w + w) % w, h * 0.35, h * 0.035, 0.6);
-  } else if (phase === 'descent') {
-    c.fillStyle = '#2fb5c8'; c.fillRect(0, h * 0.5, w, h * 0.5);
-    c.fillStyle = 'rgba(255,255,255,0.25)'; for (let i = 0; i < 40; i++) c.fillRect(r() * w, h * (0.52 + r() * 0.46), w * 0.03, 2);
-    for (const [x, y, s] of [[0.3, 0.62, 0.12], [0.7, 0.75, 0.08]]) {
-      c.fillStyle = '#f5e2a8'; c.beginPath(); c.ellipse(w * x, h * y, w * s * 1.15, h * s * 0.5, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#4cae5a'; c.beginPath(); c.ellipse(w * x, h * y, w * s, h * s * 0.4, 0, 0, Math.PI * 2); c.fill();
-    }
-    const off = (t * 30) % w;
-    for (let i = 0; i < 4; i++) cloud(c, ((w * i * 0.3 - off) % w + w) % w, h * 0.38, h * 0.05, 0.85);
-  } else {
-    c.fillStyle = '#9aa0a6'; c.fillRect(0, h * 0.64, w, h * 0.36);
-    c.fillStyle = '#f5e2a8'; c.fillRect(w * 0.05, h * 0.44, w * 0.5, h * 0.2);
-    c.fillStyle = CORAL; c.fillRect(w * 0.05, h * 0.42, w * 0.5, h * 0.04);
-    c.fillStyle = DEEP; c.font = F(h * 0.05); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('LARKSPUR ISLANDS', w * 0.08, h * 0.54);
-    for (const x of [0.65, 0.8, 0.92]) {
-      c.fillStyle = '#7a5a3a'; c.fillRect(w * x - 3, h * 0.38, 6, h * 0.26);
-      c.fillStyle = '#3c9a4a'; for (let k = 0; k < 5; k++) { c.beginPath(); c.ellipse(w * x + Math.cos(k * 1.3) * w * 0.03, h * 0.38, w * 0.04, h * 0.02, k * 1.3, 0, Math.PI * 2); c.fill(); }
-    }
-  }
 }
 
 // ---------- Galley things ----------

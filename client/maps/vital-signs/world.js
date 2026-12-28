@@ -242,13 +242,13 @@ export function buildWorld() {
   wall('z', -4, 5.5, 11); wall('z', 4, 5.5, 11);
   // the lobby annex
   wall('z', -8, 11, 24, LOBBY_CEIL); wall('z', 8, 11, 24, LOBBY_CEIL); wall('x', 24, -8, 8, LOBBY_CEIL);
-  // foggy windows on the outside walls: milky white glass with chrome frames
+  // windows on the outside walls, with the foggy night behind them, in chrome frames
   const fogWindow = (axis, fixed, c, side) => {
     const w = 1.6, h = 1.1, y = 1.75, face = fixed + side * (WT / 2);
     const P = (off, dy = 0) => (axis === 'x' ? [c, y + dy, face + side * off] : [face + side * off, y + dy, c]);
     const rot = axis === 'x' ? (side > 0 ? 0 : Math.PI) : (side > 0 ? Math.PI / 2 : -Math.PI / 2);
     at(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.03), M.chrome, P(0.015), [0, rot, 0]);
-    const view = canvasTexture(768, 528, drawFog(Math.round(Math.abs(c) * 7 + Math.abs(fixed) + side + 3))); plane(w, h, new THREE.MeshStandardMaterial({ map: view, emissive: '#ffffff', emissiveMap: view, emissiveIntensity: 0.35, roughness: 0.25 }), P(0.032), rot);
+    const view = canvasTexture(768, 528, drawFog(Math.round(Math.abs(c) * 7 + Math.abs(fixed) + side + 3))); plane(w, h, new THREE.MeshStandardMaterial({ map: view, emissive: '#ffffff', emissiveMap: view, emissiveIntensity: 0.4, roughness: 0.5 }), P(0.032), rot);
     for (const [dx, dy, a, b] of [[0, 0, 0.03, h], [0, 0.12, w, 0.03]]) { const q = P(0.04, dy); void dx; at(new THREE.BoxGeometry(a, b, 0.02), M.chrome, q, [0, rot, 0]); }
     at(new THREE.BoxGeometry(w + 0.2, 0.05, 0.14), M.chrome, P(0.07, -h / 2 - 0.08), [0, rot, 0]);
   };

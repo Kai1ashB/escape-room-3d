@@ -172,7 +172,7 @@ export function createMap(ctx) {
     }
     m.recline.rotation.x = p.phase === 'descent' && !p.faults.includes('recline') ? 0.5 : 0.1;
     // the window view
-    once('view', p.phase, () => m.view.userData.redraw({ phase: p.phase, t: 0 }));
+    once('view', p.phase, () => { m.view.userData.redraw({ phase: p.phase }); m.look.man.value = p.phase === 'boarding' ? 1 : 0; });
     // the carried things (and the tray tables under what's been served)
     const laid = new Set();
     for (const [id, o] of Object.entries(m.items)) {
@@ -198,7 +198,7 @@ export function createMap(ctx) {
       o.visible = false;
     }
     for (const [seat, t] of Object.entries(m.tables)) { t.down.visible = laid.has(seat); t.up.visible = !laid.has(seat) && !(m.faults.table.visible && seat === FAULTS.table.seat); }
-    m.candle.visible = p.cakeLit;
+    m.candle.visible = p.cakeLit; m.box.visible = !p.cakeLit; m.crowns.visible = p.birthday;
   }
 
   function stateChanges(q, p) {
@@ -231,7 +231,7 @@ export function createMap(ctx) {
     if (!q.pa && p.pa) { play('tt-chime', null, { volume: 0.8 }); ctx.toast('DING. "Ladies and gentlemen, a very special passenger is flying with us today. Arthur Bell, in 12F, is NINETY YEARS OLD!" The cabin gasps and turns. Bring the cake!', 11000); }
     if (!q.birthday && p.birthday) {
       play('tt-sing', null, { volume: 0.8 });
-      ctx.toast('The whole cabin sings. Mr. Bell puts on a paper crown, blows at the LED candle (it doesn\'t go out; he laughs), and Fiona and little Arthur run up from row 16 to hug him.', 12000);
+      ctx.toast('The whole cabin sings. Mr. Bell puts on a paper crown, blows at the LED candle (it doesn\'t go out; he laughs), and out come the crowns for everybody around him. Fiona and little Arthur cheer the loudest, all the way from row 16.', 12000);
     }
     if (q.phase === 'cruise' && p.phase === 'descent') setTimeout(() => { play('tt-chime', null, { volume: 0.8 }); ctx.toast(CAPTAIN_DESCENT, 10000); }, p.birthday && !q.birthday ? 9000 : 500);
     if (q.phase === 'descent' && p.phase === 'landed') { finaleAt = performance.now(); }
@@ -256,7 +256,7 @@ export function createMap(ctx) {
   function stopLoops() { for (const l of Object.values(loops)) l?.stop(); for (const k of Object.keys(loops)) delete loops[k]; }
 
   // ---------- Every frame ----------
-  let t = 0, viewAt = 0;
+  let t = 0;
   const damp = (cur, target, rate, dt) => cur + (target - cur) * Math.min(1, dt * rate);
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -274,10 +274,9 @@ export function createMap(ctx) {
     softSolids([m.cartBlock], () => ctx.emit?.('colliders-changed')); // solid at its new stop once you're clear of it
     m.flame.scale.y = 1.6 + Math.sin(t * 17) * 0.2;
     if (m.faults.toy.visible) { const pl = m.faults.toy.userData.plane; pl.position.y = 0.25 + Math.sin(t * 2.4) * 0.12; pl.rotation.z = Math.sin(t * 2.4 + 1) * 0.5; pl.position.x = Math.sin(t * 1.2) * 0.12; }
-    // the clouds drift past (redrawn a few times a second)
-    if (p.phase === 'cruise' || p.phase === 'descent') {
-      if (performance.now() - viewAt > 250) { viewAt = performance.now(); m.view.userData.redraw({ phase: p.phase, t }); }
-    }
+    // the clouds drift past, then the islands
+    m.look.go.value = p.phase === 'cruise' ? (t * 0.004) % 1 : p.phase === 'descent' ? (t * 0.0085) % 1 : 0;
+    m.look.beat.value = t % 1000;
     // the bumps: the whole airplane shakes for a few seconds
     const left = (bumpUntil - performance.now()) / 1000;
     root.position.y = left > 0 ? (Math.sin(left * 23) * 0.6 + Math.sin(left * 37 + 1) * 0.4) * 0.014 * Math.min(1, left * 2) : 0;

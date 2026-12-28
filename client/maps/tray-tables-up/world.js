@@ -11,14 +11,16 @@ import { soft } from '../../soft-lamps.js';
 import {
   CABIN, FWD_WALL, FWD_BULK, AFT_BULK, AFT_WALL, ROWS, PITCH, SEATS, SEAT_X, rowZ, CHILLER, BOILER, PA_HANDSET, TABLET, NOTEBOOK, DOORS,
   LAV, LAV_DOOR, NAPKINS, PILE, PILE_AT, binAt, PACK_BINS, BAGS, CART_STOPS, CART_HALF, MEAL_FOR, KIDS, TEAM, KID_SEATS, FAULTS,
-  faultAt, MAE, SATO, SPILL_SEAT, BIRTHDAY_SEAT, PUFFIN_BIN, TRAYS,
+  faultAt, MAE, SATO, SPILL_SEAT, BIRTHDAY_SEAT, PUFFIN_BIN, TRAYS, BIN_JUNK,
 } from './data.js';
 import {
-  drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawView, drawLid, drawPriceCard, drawLavSign, drawDoorPlacard,
+  drawCarpet, drawFabric, drawPanel, drawSign, drawText, drawLid, drawPriceCard, drawLavSign, drawDoorPlacard,
   SKY, DEEP, SUN, CORAL, CLOUD, INK, MINT,
 } from './textures.js';
 import { furnish, luggage } from './decor.js';
 import { arrival } from './arrival.js';
+import { outside } from './views.js';
+import { baby, cake, cakeBox, celebrationKit, crown, drawKitLabel, drawTag, junk, KIT_SPOT, knitting, lavatory, napkins, pebble, shop, toyPlane, whistle, CLOTH, PAINT } from './things.js';
 
 export function buildWorld() {
   const root = new THREE.Group();
@@ -121,6 +123,7 @@ export function buildWorld() {
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
     hair: new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.44).rotateX(0.4), // higher over the face than at the back
     crown: new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.38),
+    smile: new THREE.TorusGeometry(1, 0.2, 5, 10, Math.PI).rotateZ(Math.PI),
   };
   const bbox = (min, max, mat) => bk(G.box, mat, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], [0, 0, 0], [max[0] - min[0], max[1] - min[1], max[2] - min[2]]);
 
@@ -218,8 +221,9 @@ export function buildWorld() {
     '16C': { color: '#ffd23f' }, '16B': { color: '#4cc38a', hair: '#7a4a2a' }, [SATO]: { color: '#3a4a5a', glasses: true },
     [SPILL_SEAT]: { color: '#e8e2d0' }, '15E': { color: '#ff9fb8', bun: '#2a2a2a' }, [MAE]: { color: '#ff9fb8', bun: '#c8763a' },
     '13B': { color: '#9aa6b8', asleep: true }, '17D': { color: '#4a6a9a' }, '4A': { color: '#4cc38a' }, '14C': { color: '#f28a6a' },
-    '19F': { color: '#5a8a5a' }, '9D': { color: '#e0a03a' },
+    '19F': { color: '#5a8a5a' }, '9D': { color: '#e0a03a' }, '18B': { color: '#c9a0c4', bun: '#eceaf0', glasses: true, knits: true }, '3D': { color: '#7ad8c8', baby: true },
   };
+  m.sizes = {};
   let i = 0;
   for (const [id, s] of Object.entries(SEATS)) {
     i++;
@@ -244,7 +248,12 @@ export function buildWorld() {
     if (sp.hair ?? sp.bun) bk(G.hair, M(sp.hair ?? sp.bun, { roughness: 0.9 }), [x, crown, z], [0, 0, 0], [r * 1.05, up * 1.03, r * 1.05]);
     if (sp.bun) bk(G.sphere, M(sp.bun, { roughness: 0.9 }), [x, crown + up * 0.93 + 0.045, z + 0.06], [0, 0, 0], [0.07, 0.07, 0.07]);
     if (sp.glasses) for (const d of [-1, 1]) bk(G.ring, M('#c9a24a', { metalness: 0.6, roughness: 0.3 }), [x + d * 0.06, fy, fz - 0.005], [0, 0, 0], [0.035, 0.035, 0.035]);
-    if (sp.whistle) bk(G.cyl, M('#c7cdd4', { metalness: 0.7, roughness: 0.3 }), [x, y0 + h * 0.55, z - r - 0.02], [Math.PI / 2, 0, 0], [0.02, 0.05, 0.02]);
+    m.sizes[id] = { h, r };
+    // a small smile, just under the eyes
+    if (!sp.asleep) bk(G.smile, EYE, [x, fy - 0.052, z - r - 0.001], [0, 0, 0], [0.026, 0.026, 0.026]);
+    if (sp.whistle) bk(whistle(r, h * 0.52), PAINT, [x, y0, z]);
+    if (sp.knits) bk(knitting(r), CLOTH, [x, y0, z]);
+    if (sp.baby) bk(baby(), PAINT, [x, y0 + 0.17, z - r - 0.075], [0, -0.12, 0.1]);
     // the hit box you aim at to talk to (or serve) this passenger: taller toward the windows, so
     // your aim passes over the aisle seats' heads
     const top = { C: 1.05, D: 1.05, B: 1.2, E: 1.2, A: 1.45, F: 1.45 }[s.letter];
@@ -301,9 +310,7 @@ export function buildWorld() {
   }
   for (const [id, g] of Object.entries(m.binStuff)) {
     if (PACK_BINS.includes(id) || id === PUFFIN_BIN) continue;
-    const r = Number(id.slice(0, -1));
-    const coat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.5), M(SHIRTS[r % SHIRTS.length], { roughness: 0.95 })); coat.position.y = 0.1; g.add(coat);
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.06, 14), M('#f2dca0', { roughness: 0.9 })); hat.position.set(0.1, 0.22, 0.1); g.add(hat);
+    const o = junk((id.charCodeAt(0) + id.length) % BIN_JUNK.length); o.position.set(id.endsWith('L') ? 0.17 : -0.17, 0.005, 0); if (id.endsWith('R')) o.rotation.y = Math.PI; g.add(o); // (the client says the same words)
   }
   // call lights: the ones that matter light up (the client turns them on)
   for (const seatId of [...Object.keys(MEAL_FOR), SATO, MAE, SPILL_SEAT]) {
@@ -312,9 +319,8 @@ export function buildWorld() {
     o.position.set(Math.sign(st.at[0]) * Math.max(0.8, Math.abs(st.at[0])), 1.655, st.at[2] - 0.05);
     add(o); m.calls[seatId] = o;
   }
-  // windows: a pane per row each side, all showing the same view
-  m.view = tex(512, 384, (c, w, h, o = {}) => drawView(c, w, h, o));
-  const PANE = new THREE.MeshBasicMaterial({ map: m.view, toneMapped: false });
+  // windows: a pane per row each side (what's out there: views.js)
+  const { mat: PANE, map: view, look } = outside(tex); m.view = view; m.look = look;
   const paneGeo = new THREE.CircleGeometry(1, 28).scale(0.145, 0.195, 1); // round, so that no corner shows behind the ring
   const winZs = [];
   for (let r = 1; r <= ROWS; r++) winZs.push(rowZ(r) - 0.12);
@@ -414,9 +420,7 @@ export function buildWorld() {
   box([dx1, 0, LAV.z0 - 0.05], [X, CEILING, LAV.z0], WALL);
   bbox([dx0, 1.95, LAV.z0 - 0.05], [dx1, CEILING, LAV.z0], WALL);
   solid([LAV.x0, 0, LAV.z0 - 0.05], [X, CEILING, AFT_WALL]); // nobody goes in
-  bbox([LAV.x0 + 0.05, 0.0, LAV.z0 + 0.4], [X - 0.05, 0.42, AFT_WALL - 0.1], M('#ffffff', { roughness: 0.3 })); // the little sink unit
-  bbox([LAV.x0 + 0.05, 1.3, AFT_WALL - 0.12], [X - 0.05, 1.9, AFT_WALL - 0.02], M('#cfe6f5', { roughness: 0.1, metalness: 0.5 })); // the mirror
-  bbox([LAV.x0 + 0.06, 0.7, LAV.z0 + 0.05], [LAV.x0 + 0.4, 1.0, LAV.z0 + 0.45], M('#e9eef4', { roughness: 0.4 })); // the cabinet
+  { const inside = add(lavatory({ x0: LAV.x0 + 0.05 - LAV_DOOR[0], x1: X - LAV_DOOR[0], deep: AFT_WALL - LAV.z0, tex })); inside.position.set(LAV_DOOR[0], 0, LAV.z0); inside.traverse((o) => { o.raycast = () => {}; }); }
   const lavPivot = add(new THREE.Group()); lavPivot.position.set(dx0, 0, LAV.z0 - 0.025);
   const lavDoor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.95, 0.04), M('#e4e9ef', { roughness: 0.4 })); lavDoor.position.set(0.35, 0.975, 0); lavPivot.add(lavDoor);
   m.lavSign = pic(0.24, 0.16, (c, w, h, o = {}) => drawLavSign(c, w, h, o), [0.35, 1.55, -0.025], [0, Math.PI, 0], 256, { parent: lavPivot });
@@ -446,10 +450,7 @@ export function buildWorld() {
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(CART_HALF.x * 2 + 0.02, 0.06, CART_HALF.z * 2 + 0.032), SUNM); stripe.position.y = 0.8; cart.add(stripe);
   const top = pic(CART_HALF.x * 2 - 0.02, CART_HALF.z * 2 - 0.02, (c, w, h) => drawPriceCard(c, w, h), [0, 1.0, 0], [-Math.PI / 2, 0, 0], 384, { parent: cart });
   top.userData.keep = true; top.material.color.set('#aab2ba'); top.material.emissiveIntensity = 0; // (right under a lamp)
-  for (const [it, x, z, col] of [['lagoon', -0.12, -0.3, '#3a8ad6'], ['midnight', 0, -0.3, '#1e3a8a'], ['seaglass', 0.12, -0.3, '#4cc38a']]) {
-    const b = new THREE.Mesh(it === 'lagoon' ? new THREE.BoxGeometry(0.06, 0.12, 0.06) : new THREE.SphereGeometry(0.045, 12, 10), M(col, { roughness: 0.15, transparent: true, opacity: 0.85 }));
-    b.position.set(x, 1.06, z); cart.add(b);
-  }
+  { const goods = shop(); goods.position.set(0, 1.0005, -0.33); goods.scale.setScalar(1.12); cart.add(goods); }
   for (const [x, z] of [[-0.2, 0.42], [0.2, 0.42], [-0.2, -0.42], [0.2, -0.42]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 10), DARK); w.rotation.z = Math.PI / 2; w.position.set(x, 0.04, z * 0.85); cart.add(w); }
   m.brakePedal = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.06), new THREE.MeshStandardMaterial({ color: '#e0473a' }));
   m.brakePedal.position.set(0, 0.06, CART_HALF.z + 0.04); cart.add(m.brakePedal);
@@ -498,9 +499,7 @@ export function buildWorld() {
   faultGroup('bag', (g) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.36), M('#8a5a9a', { roughness: 0.8 })); b.position.y = -0.01; g.add(b); });
   faultGroup('toy', (g) => {
     const plane3 = new THREE.Group(); plane3.position.set(0, 0.25, -0.25);
-    const fus = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.16, 4, 8), M(SKY, { roughness: 0.4 })); fus.rotation.x = Math.PI / 2; plane3.add(fus);
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.008, 0.05), M(CLOUD, { roughness: 0.4 })); plane3.add(wing);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.05, 0.04), M(CORAL, { roughness: 0.4 })); tail.position.set(0, 0.03, 0.09); plane3.add(tail);
+    plane3.add(toyPlane(1.35));
     g.add(plane3); g.userData.plane = plane3;
   });
   faultGroup('recline', (g) => { g.position.set(SEAT_X.B, 0.9, rowZ(13) + 0.3); });
@@ -517,37 +516,25 @@ export function buildWorld() {
     return g;
   };
   TRAYS.forEach((t, n) => { m.items[t] = add(trayMesh(n + 1)); tag(m.items[t], 'item', { item: t }); });
-  {
-    const g = add(new THREE.Group());
-    const cb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.34), M('#fbfcff', { roughness: 0.6 })); cb.position.y = 0.11; g.add(cb);
-    for (const r of [0, Math.PI / 2]) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.225, 0.03), CORALM); rib.position.y = 0.11; rib.rotation.y = r; g.add(rib); }
-    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 12), CORALM); bow.position.y = 0.23; g.add(bow);
-    const tagCard = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.004), SUNM); tagCard.position.set(0.12, 0.2, 0.175); g.add(tagCard);
-    m.candle = new THREE.Group(); m.candle.position.y = 0.23; g.add(m.candle);
-    const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 8), M(SKY)); wax.position.y = 0.04; m.candle.add(wax);
-    m.flame = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), glowMat('#ffcc55', 1.8)); m.flame.position.y = 0.095; m.flame.scale.y = 1.6; m.candle.add(m.flame);
+  { // the cake: in its box until the candle's on it
+    const g = add(new THREE.Group()); m.box = new THREE.Group(); g.add(m.box); m.box.add(cakeBox());
+    const label = pic(0.105, 0.075, drawTag, [0.077, 0.142, -0.1835], [0.06, Math.PI, 0.1], 256, { parent: m.box }); label.material.side = THREE.DoubleSide;
+    m.candle = new THREE.Group(); g.add(m.candle); const c = cake(); m.candle.add(c);
+    m.flame = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 12, 10), glowMat('#ffcc55', 1.15)); m.flame.position.y = c.userData.wick + 0.011; m.flame.scale.y = 1.6; m.candle.add(m.flame);
     m.candle.visible = false;
     m.items.cake = g; tag(g, 'item', { item: 'cake' });
   }
   {
-    const g = add(new THREE.Group());
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.16), M('#e0473a', { roughness: 0.5 })); kb.position.y = 0.06; g.add(kb);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 8, 1, true), M(SUN, { roughness: 0.5, side: THREE.DoubleSide })); crown.position.y = 0.15; g.add(crown);
+    const g = add(new THREE.Group()); g.add(celebrationKit());
+    pic(0.17, 0.06, drawKitLabel, [0, 0.052, -0.0912], [0, Math.PI, 0], 384, { parent: g });
     m.items.kit = g; tag(g, 'item', { item: 'kit' });
   }
+  { const g = add(new THREE.Group()); g.add(pebble()); m.items.puffin = g; tag(g, 'item', { item: 'puffin' }); g.userData.hold = [0, Math.PI, 0]; }
+  { const g = add(new THREE.Group()); g.add(napkins()); m.items.napkins = g; tag(g, 'item', { item: 'napkins' }); }
+  // paper crowns for the birthday: on Mr. Bell first, then on his family and whoever's near
   {
-    const g = add(new THREE.Group());
-    const pb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), M('#2a2a32', { roughness: 0.9 })); pb.position.y = 0.08; pb.scale.set(1, 1.15, 0.9); g.add(pb);
-    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), M('#ffffff', { roughness: 0.9 })); belly.position.set(0, 0.07, -0.025); g.add(belly);
-    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.06, 8), M('#ff7a1a', { roughness: 0.5 })); beak.rotation.x = -Math.PI / 2; beak.position.set(0, 0.12, -0.07); g.add(beak);
-    for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), M(INK)); e.position.set(d * 0.025, 0.14, -0.055); g.add(e); }
-    m.items.puffin = g; tag(g, 'item', { item: 'puffin' }); g.userData.hold = [0, Math.PI, 0];
-  }
-  {
-    const g = add(new THREE.Group());
-    const nb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.2), M('#ffffff', { roughness: 0.9 })); nb.position.y = 0.04; g.add(nb);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.02, 0.205), M(SKY, { roughness: 0.6 })); band.position.y = 0.04; g.add(band);
-    m.items.napkins = g; tag(g, 'item', { item: 'napkins' });
+    m.crowns = add(new THREE.Group()); m.crowns.visible = false;
+    ['12F', '16B', '16C', '11D', '12D', '12E', '13F', '10E', '11F', '13E'].forEach((id, k) => { const [x, , z] = SEATS[id].at, { h, r } = m.sizes[id], up = h - 2 * r, c = new THREE.Mesh(crown(r * 0.74, 0.085, 8), new THREE.MeshStandardMaterial({ color: [SUN, CORAL, SKY, '#7ad8a8', '#e8a6ff'][k % 5], roughness: 0.6, side: THREE.DoubleSide })); c.position.set(x + (k % 3 - 1) * 0.008, 0.5 + h - r + up * 0.62, z + 0.02); c.rotation.set(0.07, k * 0.8, (k % 2 ? 1 : -1) * 0.07); c.raycast = () => {}; m.crowns.add(c); });
   }
 
   // ===================================================================================
@@ -558,7 +545,7 @@ export function buildWorld() {
     g.rotation.y = ry;
     const r = 0.24;
     const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 16), M(color, { roughness: 0.55 })); b.position.y = h / 2; g.add(b);
-    for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M(INK)); e.position.set(d * 0.075, h - 0.24, -r * 0.93); e.scale.z = 0.5; g.add(e); const ck = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M('#ff9f9f', { roughness: 0.8 })); ck.position.set(d * 0.125, h - 0.31, -r * 0.86); ck.scale.set(1, 0.6, 0.35); ck.rotation.y = d * 0.5; g.add(ck); const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.36, 5, 10), b.material); arm.position.set(d * 0.25, h * 0.46, -0.06); arm.rotation.set(0.35, 0, d * 0.16); g.add(arm); }
+    for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M(INK)); e.position.set(d * 0.075, h - 0.24, -r * 0.93); e.scale.z = 0.5; g.add(e); const ck = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M('#ff9f9f', { roughness: 0.8 })); ck.position.set(d * 0.125, h - 0.31, -r * 0.86); ck.scale.set(1, 0.6, 0.35); ck.rotation.y = d * 0.5; g.add(ck); const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), b.material); hand.position.set(d * 0.19, h * 0.44, -0.19); hand.scale.set(0.9, 1.05, 0.75); g.add(hand); }
     const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r - 0.001); mouth.rotation.z = Math.PI; g.add(mouth);
     return g;
   }
@@ -581,7 +568,7 @@ export function buildWorld() {
 // Where each carried thing rests in each of its places (the client puts the meshes there)
 export const ITEM_SPOTS = {
   pile: [0.13, 0.88, PILE_AT[2] + 0.33],
-  lav: [LAV.x0 + 0.23, 1.0, LAV.z0 + 0.25],
+  lav: [LAV_DOOR[0], KIT_SPOT.up, AFT_WALL - KIT_SPOT.in], // in its cabinet
   bin: [binAt(PUFFIN_BIN)[0] + 0.3, 1.74, binAt(PUFFIN_BIN)[2]],
   aft: [NAPKINS[0], 1.03, NAPKINS[2] + 0.25],
 };

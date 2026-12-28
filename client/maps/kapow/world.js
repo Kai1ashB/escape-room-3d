@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { canvasTexture, shyPoints } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { shell } from '../pill-people.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   PAGE, BORDER, BORDER_H, PANELS, ENTRANCES, ZEP, TARGETS, SFX, MARIGOLD_HQ, TREE, LADDER_TOP, TRUCK_HOME, TURNSTILE, TRAMPOLINE,
   STRIKER, DECK_Y, LETTY, MUFFS_AT, ELEVATOR, DIAL, SNOOZEBOT_AT, POWERBOX, HUSH, TANK, LEVERS_AT, LEVER_COLORS, LEVER_HEX, WALL, CATALOG,
@@ -787,7 +788,17 @@ export function buildWorld() {
     const arm = add(new THREE.Group(), g); arm.position.set(0.4, 0.95, 0);
     at(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), tin, [0.15, 0, 0.1], [0, 0, -1.0], arm, 0.01);
     at(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), toon('#8a5a3a'), [0.35, 0.2, 0.15], [0, 0, -0.3], arm, 0);
-    at(new THREE.SphereGeometry(0.14, 10, 8), toon(PINK), [0.42, 0.48, 0.15], null, arm, 0.012).scale.set(1, 1.4, 1);
+    { // the duster: a collar, and rings of long feathers that arch up, out and over
+      const plume = add(new THREE.Group(), arm), sets = [[], [], []]; plume.position.set(0.424, 0.439, 0.15); plume.rotation.z = -0.3;
+      at(new THREE.CylinderGeometry(0.036, 0.028, 0.08, 12), toon(YELLOW), [0, 0, 0], null, plume, 0.009);
+      const feather = (from, to, long, q) => { // the way it leans at its foot and at its tip
+        const g2 = new THREE.SphereGeometry(1, 10, 14), v = g2.attributes.position, path = [[0, 0]]; for (let k = 1; k <= 40; k++) { const lean = from + (to - from) * (k / 40) ** 1.4; path.push([path[k - 1][0] + Math.sin(lean) * long / 40, path[k - 1][1] + Math.cos(lean) * long / 40]); }
+        for (let k = 0; k < v.count; k++) { const t = (v.getY(k) + 1) / 2, a = Math.atan2(v.getZ(k), v.getX(k)), lean = from + (to - from) * t ** 1.4, wide = Math.sin(Math.PI * Math.min(1, t ** 1.5)) ** 0.6, [r, h] = path[Math.round(t * 40)], along = (t - 0.5) * 2 * q, off = Math.sin(a) * (0.012 * wide + q); v.setXYZ(k, Math.cos(a) * (0.046 * wide + q), h + Math.cos(lean) * along - Math.sin(lean) * off, r + Math.sin(lean) * along + Math.cos(lean) * off); }
+        g2.computeVertexNormals(); return g2;
+      };
+      [[9, 0.75, 2.5, 0.27], [8, 0.5, 1.9, 0.27], [6, 0.3, 1.2, 0.26], [3, 0.12, 0.6, 0.25]].forEach(([n, from, to, long], j) => { for (let i = 0; i < n; i++) for (const hull of [0, 1]) sets[hull ? 2 : (i + j) % 2].push(feather(from, to, long, hull ? 0.007 : 0).rotateY(((i + (j % 2) / 2) / n) * Math.PI * 2).translate(0, 0.03, 0)); });
+      sets.forEach((q, i) => at(mergeGeometries(q, false), [toon(PINK), toon('#ff9ec6'), INKMAT][i], [0, 0, 0], null, plume, 0));
+    }
     g.userData.arm = arm;
     at(new THREE.BoxGeometry(0.8, 1.9, 0.8), invisible, [0, 0.95, 0], null, g, 0);
     return g;
@@ -805,7 +816,15 @@ export function buildWorld() {
     at(new THREE.SphereGeometry(0.036, 14, 10), toon('#e8a88c'), [0, 0.915, 0.285], null, g, 0);
     at(new THREE.SphereGeometry(0.13, 24, 16), toon('#ffffff'), [0, 0.795, 0.185], null, g, 0.01).scale.set(1.35, 0.85, 0.8); // the beard
     for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.06, 14, 10), toon('#ffffff'), [s * 0.055, 0.873, 0.268], [0, 0, s * -0.3], g, 0).scale.set(1.25, 0.5, 0.5);
-    at(new THREE.BoxGeometry(0.4, 0.06, 0.3), toon(GREEN), [0, 0.55, 0.38], [-0.5, 0, 0], g, 0.01); // the book
+    { // the book he fell asleep over, open and face down on his tummy, and his hands on it
+      const book = add(new THREE.Group(), g); book.position.set(0, 0.555, 0.405); book.rotation.x = -0.36;
+      for (const s of [-1, 1]) {
+        const half = add(new THREE.Group(), book); half.rotation.y = s * 0.42;
+        at(new THREE.BoxGeometry(0.19, 0.27, 0.016), toon(GREEN), [s * 0.095, 0, 0], null, half, 0.009); at(new THREE.BoxGeometry(0.178, 0.252, 0.03), toon('#fff7e0'), [s * 0.091, 0, -0.022], null, half, 0.005);
+        if (s > 0) pic(0.16, 0.24, (c, w, h) => { c.fillStyle = GREEN; c.fillRect(0, 0, w, h); c.strokeStyle = YELLOW; c.lineWidth = w * 0.035; c.strokeRect(w * 0.06, h * 0.045, w * 0.88, h * 0.91); c.fillStyle = PAPER; c.strokeStyle = INK; c.lineJoin = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle'; [['1,001', 0.3, 0.24], ['QUIET', 0.53, 0.2], ['THINGS', 0.72, 0.17]].forEach(([t, y, k]) => { c.font = `${h * k}px Bangers, Impact, sans-serif`; c.lineWidth = h * 0.02; c.strokeText(t, w / 2, h * y, w * 0.76); c.fillText(t, w / 2, h * y, w * 0.76); }); }, [0.096, 0, 0.0095], 0, 256, { parent: half });
+        at(new THREE.SphereGeometry(0.052, 14, 10), toon('#f2d2b0'), [s * 0.165, -0.06, -0.018], null, book, 0.009);
+      }
+    }
     return g;
   }
   function earmuffs() {

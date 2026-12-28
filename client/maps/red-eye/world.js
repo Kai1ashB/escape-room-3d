@@ -373,9 +373,25 @@ export function buildWorld() {
   sign(1.0, 0.24, { text: 'SKY LOUNGE', bg: NAVY, fg: CREAM }, [0, U.floor + 1.75, -10.012], [0, Math.PI, 0]);
   const theo = add(new THREE.Group());
   theo.position.set(THEO[0], U.floor, THEO[2]);
-  theo.add(blobGroup({ color: '#d79a6c', h: 0.6, r: 0.17, seatY: 0.45, ry: Math.PI / 2, top: '#4f9a62', stripes: '#ffd86b', hair: '#3a2519' }));
-  const book = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.05), M(TANGERINE, { roughness: 0.6 }));
-  book.position.set(-0.24, 0.75, 0); book.rotation.set(0, Math.PI / 2, -0.4); theo.add(book);
+  theo.add(blobGroup({ color: '#d79a6c', h: 0.6, r: 0.17, seatY: 0.45, ry: Math.PI / 2, top: '#4f9a62', stripes: '#ffd86b', hair: '#3a2519', dino: true }));
+  // The Spotter's Guide to the Aurora A-900: fat, battered, its cover toward you
+  const book = new THREE.Group(); book.position.set(-0.24, 0.75, 0); book.rotation.set(0, Math.PI / 2, -0.4); theo.add(book);
+  const bookPart = (geo, mat, pos, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); book.add(o); };
+  bookPart(new THREE.BoxGeometry(0.186, 0.246, 0.04), M('#efe4c8', { roughness: 0.95 }), [0.003, 0, 0]);
+  for (const s of [-1, 1]) bookPart(new THREE.BoxGeometry(0.2, 0.26, 0.006), M('#b8431f', { roughness: 0.7 }), [0, 0, s * 0.0225]);
+  bookPart(new THREE.BoxGeometry(0.007, 0.26, 0.05), M('#8f3318', { roughness: 0.7 }), [0.0995, 0, 0]);
+  bookPart(new THREE.PlaneGeometry(0.2, 0.26), new THREE.MeshStandardMaterial({ roughness: 0.75, map: tex(400, 520, (c, w, h) => {
+    c.fillStyle = '#e8642c'; c.fillRect(0, 0, w, h); c.fillStyle = '#c94f1e'; c.fillRect(0, 0, w * 0.07, h);
+    c.fillStyle = '#17284d'; c.fillRect(w * 0.13, h * 0.31, w * 0.8, h * 0.43); c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(w * 0.75, h * 0.42, h * 0.05, 0, 7); c.fill();
+    /* the airplane on it: two decks, four engines */
+    c.save(); c.translate(w * 0.53, h * 0.55); c.rotate(-0.16); c.fillStyle = '#f6efe0'; c.beginPath(); c.ellipse(0, 0, w * 0.31, h * 0.055, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * 0.2, -h * 0.03); c.lineTo(w * 0.33, -h * 0.15); c.lineTo(w * 0.36, -h * 0.15); c.lineTo(w * 0.31, 0); c.fill();
+    c.fillStyle = '#e8642c'; c.fillRect(-w * 0.25, h * 0.012, w * 0.52, h * 0.01); c.fillStyle = '#17284d'; for (let i = 0; i < 11; i++) { c.fillRect(-w * 0.2 + i * w * 0.036, -h * 0.028, w * 0.014, h * 0.012); c.fillRect(-w * 0.2 + i * w * 0.036, -h * 0.006, w * 0.014, h * 0.012); }
+    c.fillStyle = '#c9d3e2'; c.beginPath(); c.moveTo(-w * 0.07, h * 0.02); c.lineTo(w * 0.09, h * 0.13); c.lineTo(w * 0.14, h * 0.13); c.lineTo(w * 0.09, h * 0.02); c.fill(); c.fillStyle = '#8fa0b8'; for (const [x, y] of [[-0.03, 0.062], [0.02, 0.1]]) { c.beginPath(); c.ellipse(w * x, h * y, w * 0.05, h * 0.018, 0, 0, 7); c.fill(); } c.restore();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff6df'; c.font = `700 ${h * 0.072}px 'Barlow Condensed', sans-serif`; c.fillText("THE SPOTTER'S GUIDE", w * 0.53, h * 0.1, w * 0.8); c.font = `600 ${h * 0.045}px 'Barlow Condensed', sans-serif`; c.fillText('TO THE AURORA', w * 0.53, h * 0.17, w * 0.8); c.font = `800 ${h * 0.09}px 'Barlow Condensed', sans-serif`; c.fillText('A-900', w * 0.53, h * 0.245, w * 0.8);
+    /* signed, and read four times: worn corners and a crease */
+    c.strokeStyle = '#17284d'; c.lineWidth = 5; c.beginPath(); c.moveTo(w * 0.42, h * 0.86); c.bezierCurveTo(w * 0.5, h * 0.76, w * 0.52, h * 0.95, w * 0.6, h * 0.84); c.bezierCurveTo(w * 0.66, h * 0.8, w * 0.68, h * 0.92, w * 0.86, h * 0.82); c.stroke();
+    c.fillStyle = '#efe0c0'; for (const [x, y, q] of [[w, 0, 26], [w, h, 34], [0, h, 20]]) { c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } c.strokeStyle = 'rgba(255, 236, 205, 0.55)'; c.lineWidth = 3; c.beginPath(); c.moveTo(w * 0.8, h); c.lineTo(w, h * 0.86); c.stroke();
+  }) }), [0, 0, -0.0265], [0, Math.PI, 0]);
   tag(theo, 'theo');
   stop([THEO[0] - 0.18, U.floor + 0.4, THEO[2] - 0.18], [THEO[0] + 0.18, U.floor + 1.08, THEO[2] + 0.18]);
   m.npcs.theo = theo;
@@ -390,7 +406,7 @@ export function buildWorld() {
   for (const [k, at] of Object.entries(BUNKS)) {
     const g = add(new THREE.Group());
     g.position.set(at[0], U.floor + 0.52, -22.9);
-    g.add(pilotLying(...(k === 'capt' ? ['#a8693f', '#2c1c14', '#3a5a8a'] : ['#cf9468', '#1d1d28', '#7a4a6a'])));
+    g.add(pilotLying(...(k === 'capt' ? ['#a8693f', '#2c1c14', '#3a5a8a'] : ['#cf9468', '#1d1d28', '#7a4a6a', true])));
     tag(g, 'pilot', { who: k });
     m.npcs[k] = g;
     const zz = makeZz(); zz.position.set(at[0], U.floor + 1.05, -23.45); add(zz); m.zz.push(zz);
@@ -701,7 +717,7 @@ export function buildWorld() {
     return g;
   }
   // a seated blob with a face and clothes (Winnie, Theo)
-  function blobGroup({ color, h = 0.8, r = 0.22, seatY = 0.5, ry = 0, top = null, stripes = null, bun = null, hair = null, glasses = false }) {
+  function blobGroup({ color, h = 0.8, r = 0.22, seatY = 0.5, ry = 0, top = null, stripes = null, bun = null, hair = null, glasses = false, dino = false }) {
     const g = new THREE.Group(); g.rotation.y = ry;
     const on = (geo, mat, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); o.scale.set(...scale); g.add(o); return o; };
     const eyes = seatY + h - 0.15 * (r / 0.22), k = r / 0.22, neck = h * 0.52, ink = M(INK, { roughness: 0.2 }), ball = new THREE.SphereGeometry(1, 14, 12);
@@ -713,11 +729,22 @@ export function buildWorld() {
     on(new THREE.TorusGeometry(0.028 * k, 0.006 * k, 6, 14, Math.PI), ink, [0, eyes - 0.045 * k, -r - 0.0005], [0, 0, Math.PI]);
     if (bun) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.42), M(bun, { roughness: 0.9 }), [0, seatY + h - r, 0.012], [0.42, 0, 0]); on(ball, M(bun, { roughness: 0.9 }), [0, seatY + h + 0.045, 0.055], [0, 0, 0], [0.085, 0.075, 0.085]); }
     if (hair) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), M(hair, { roughness: 0.9 }), [0, seatY + h - r, 0.008], [0.38, 0, 0.06]); for (const [x, y, z, a] of [[0.02, 0.0, -0.06, 0.5], [-0.03, 0.012, -0.03, -0.3], [0.03, 0.014, 0.0, 0.2]]) on(new THREE.ConeGeometry(0.022, 0.07, 8), M(hair, { roughness: 0.9 }), [x, seatY + h + y, z], [-0.4, 0, a]); }
-    if (glasses) { const gold = M('#c9a24a', { metalness: 0.7, roughness: 0.3 }); for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.044, 0.006, 8, 22), gold, [s * 0.072, eyes, -r - 0.012]); on(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 6), gold, [s * 0.155, eyes + 0.004, -r * 0.8], [Math.PI / 2, 0, -s * 0.6]); } on(new THREE.CylinderGeometry(0.005, 0.005, 0.056, 6), gold, [0, eyes + 0.006, -r - 0.012], [0, 0, Math.PI / 2]); }
+    if (glasses) { const gold = M('#c9a24a', { metalness: 0.7, roughness: 0.3 }); for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.044, 0.006, 8, 22), gold, [s * 0.072, eyes, -r - 0.012]); on(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 6), gold, [s * 0.155, eyes + 0.004, -r * 0.8], [Math.PI / 2, 0, -s * 0.6]); } on(new THREE.CylinderGeometry(0.005, 0.005, 0.056, 6), gold, [0, eyes + 0.006, -r - 0.012], [0, 0, Math.PI / 2]);
+      /* and the chain they hang on, round the back of her neck */
+      for (const s of [-1, 1]) on(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[s * 0.187, eyes + 0.002, -r * 0.55], [s * 0.225, eyes - 0.05, -r * 0.45], [s * 0.243, eyes - 0.13, -r * 0.1], [s * 0.2, seatY + neck + 0.035, r * 0.62], [0, seatY + neck + 0.03, r * 1.06]].map((q) => new THREE.Vector3(...q))), 26, 0.0034, 5), gold, [0, 0, 0]);
+    }
+    // dinosaur pajamas: the hood is up, with a crest down the back and two little eyes on top
+    if (dino) {
+      const skin = M(top, { roughness: 0.95 }), crest = M(stripes, { roughness: 0.9 }), R = r * 1.15, mid = seatY + h - r, tilt = 1.12;
+      on(new THREE.SphereGeometry(R, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: top, roughness: 0.95, side: THREE.DoubleSide }), [0, mid, 0.006], [tilt, 0, 0]);
+      const rim = Math.PI * 0.6, ring = on(new THREE.TorusGeometry(R * Math.sin(rim), 0.011, 8, 40), crest, [0, mid + R * Math.cos(rim) * Math.cos(tilt), 0.006 + R * Math.cos(rim) * Math.sin(tilt)]); ring.rotation.set(Math.PI / 2 + tilt, 0, 0);
+      for (const [a, size] of [[-0.18, 0.05], [0.3, 0.062], [0.78, 0.066], [1.26, 0.058], [1.7, 0.046]]) on(new THREE.ConeGeometry(size * 0.72, size * 1.15, 4), crest, [0, mid + (R + size * 0.42) * Math.cos(a), 0.006 + (R + size * 0.42) * Math.sin(a)], [a, 0, 0], [0.55, 1, 1]);
+      for (const s of [-1, 1]) { const a = -0.36, x = s * 0.072, q = Math.sqrt(R * R - x * x); on(ball, skin, [x, mid + q * Math.cos(a), 0.006 + q * Math.sin(a)], [0, 0, 0], [0.032, 0.032, 0.032]); on(ball, M('#fffdf2', { roughness: 0.6 }), [x, mid + (q + 0.012) * Math.cos(a + -0.1), 0.006 + (q + 0.012) * Math.sin(a - 0.1)], [0, 0, 0], [0.023, 0.023, 0.023]); on(ball, ink, [x, mid + (q + 0.024) * Math.cos(a - 0.16), 0.006 + (q + 0.024) * Math.sin(a - 0.16)], [0, 0, 0], [0.013, 0.015, 0.013]); }
+    }
     return g;
   }
   // a pilot asleep in a bunk, on oxygen, tucked in
-  function pilotLying(color, hair, rug) {
+  function pilotLying(color, hair, rug, sock = false) {
     const g = new THREE.Group(), on = (geo, mat, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); o.scale.set(...scale); g.add(o); return o; };
     const LINEN = M('#f4f0e6', { roughness: 0.95 }), CLEAR = new THREE.MeshStandardMaterial({ color: '#dff2ff', roughness: 0.15, transparent: true, opacity: 0.45 });
     on(roundBox(0.62, 0.14, 0.4, 0.06), LINEN, [0, 0.055, -0.66]); on(roundBox(0.5, 0.1, 0.3, 0.045), LINEN, [0, 0.13, -0.64]);
@@ -728,6 +755,14 @@ export function buildWorld() {
     for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.027, 0.0065, 6, 14, Math.PI), M(INK, { roughness: 0.4 }), [s * 0.075, 0.383, -0.5], [-Math.PI / 2, 0, 0]); on(new THREE.SphereGeometry(1, 12, 10), M('#e58a72', { roughness: 0.8 }), [s * 0.125, 0.348, -0.44], [0, 0, 0], [0.026, 0.012, 0.02]); }
     // the mask, its strap, the tube down to the green bottle
     on(new THREE.SphereGeometry(0.066, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), CLEAR, [0, 0.376, -0.395], [0, 0, 0], [1, 0.9, 0.85]); on(new THREE.TorusGeometry(0.064, 0.008, 8, 22), M('#f2c230', { roughness: 0.5 }), [0, 0.382, -0.395], [Math.PI / 2, 0, 0], [1, 0.85, 1]); on(new THREE.TorusGeometry(0.203, 0.006, 6, 30), M('#f2c230', { roughness: 0.6 }), [0, 0.2, -0.395]);
+    if (sock) { // one foot has escaped from the blanket: a sock with rockets on it
+      const knit = new THREE.MeshStandardMaterial({ roughness: 0.95, map: tex(256, 256, (c, w, h) => {
+        c.fillStyle = '#24407c'; c.fillRect(0, 0, w, h); c.fillStyle = TANGERINE; c.fillRect(0, h * 0.86, w, h * 0.14); c.fillRect(0, 0, w, h * 0.1);
+        for (let i = 0; i < 28; i++) { c.save(); c.translate(w * ((i % 7) + (Math.floor(i / 7) % 2 ? 0.75 : 0.25)) / 7, h * (0.19 + Math.floor(i / 7) * 0.19)); c.rotate(0.5); c.scale(0.72, 0.72); c.fillStyle = '#ffb43a'; c.beginPath(); c.moveTo(-5, 12); c.lineTo(0, 24); c.lineTo(5, 12); c.fill(); c.fillStyle = '#e2503a'; c.beginPath(); c.moveTo(-12, 15); c.lineTo(0, -2); c.lineTo(12, 15); c.fill(); c.fillStyle = '#f7f3ea'; c.beginPath(); c.moveTo(0, -20); c.quadraticCurveTo(10, -5, 6, 13); c.lineTo(-6, 13); c.quadraticCurveTo(-10, -5, 0, -20); c.fill(); c.restore(); }
+      }) });
+      const shape = new THREE.CapsuleGeometry(0.052, 0.15, 10, 24); for (let i = 0; i < shape.attributes.uv.count; i++) shape.attributes.uv.setY(i, shape.attributes.position.getY(i) / 0.254 + 0.5);
+      on(shape, knit, [-0.36, 0.075, 0.72], [0, 0.22, Math.PI / 2 - 0.06], [1, 1, 1.12]);
+    }
     const out = rug === '#3a5a8a' ? 1 : -1; on(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.43, -0.395], [out * 0.1, 0.45, -0.45], [out * 0.24, 0.3, -0.62], [out * 0.42, 0.06, -0.78], [out * 0.6, 0.03, -0.98], [out * 0.71, 0.1, -1.13]].map((q) => new THREE.Vector3(...q))), 30, 0.009, 8), M('#cfe6f5', { roughness: 0.3 }), [0, 0, 0]);
     return g;
   }
