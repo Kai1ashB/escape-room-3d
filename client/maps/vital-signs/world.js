@@ -99,12 +99,28 @@ export function buildWorld() {
       uv.setXY(i, (flat ? x : Math.abs(nx) > 0.5 ? -nx * z : n.getZ(i) * x) / wide, (flat ? z : y) / high);
     }
   }
+  // Harold's skin runs round the outside as one picture, seven to the lap, so no vessel is cut off
+  // at a corner (the insides of the same walls have a lap of their own)
+  function heartUV(geo, min, max) {
+    const { uv, normal: n, position: p } = geo.attributes, H = HEART, cx = (H.x0 + H.x1) / 2, cz = (H.z0 + H.z1) / 2;
+    const [mx, my, mz] = [0, 1, 2].map((k) => (min[k] + max[k]) / 2);
+    for (let i = 0; i < uv.count; i++) {
+      const x = p.getX(i) + mx - cx, y = p.getY(i) + my, z = p.getZ(i) + mz - cz, nx = n.getX(i), nz = n.getZ(i);
+      if (Math.abs(n.getY(i)) > 0.5) { uv.setXY(i, (x + cx) / 12, (z + cz) / HEART_CEIL); continue; }
+      // which side of the heart this face belongs to, and whether it looks out or in
+      const side = Math.abs(nx) > 0.5 ? (x > 0 ? 'e' : 'w') : (z > 0 ? 's' : 'n'), out = side === 'e' ? nx > 0 : side === 'w' ? nx < 0 : side === 's' ? nz > 0 : nz < 0;
+      const hx = (H.x1 - H.x0) / 2 + (out ? WT / 2 : -WT / 2), hz = (H.z1 - H.z0) / 2 + (out ? WT / 2 : -WT / 2), lap = 4 * (hx + hz);
+      const at = side === 's' ? x + hx : side === 'e' ? 2 * hx + hz - z : side === 'n' ? 2 * hx + 2 * hz + hx - x : 4 * hx + 2 * hz + z + hz;
+      uv.setXY(i, (at / lap) * 3.5, y / HEART_CEIL); /* (two pictures to one step of u) */
+    }
+    uv.needsUpdate = true;
+  }
   const box = (min, max, mat, { collider = true, shadow = false } = {}) => {
     const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     const geo = new THREE.BoxGeometry(...size);
     if (mat === M.wall) placeUV(geo, min, max, 3, CEIL); // (the rail's at one height everywhere)
     else if (mat === M.heartBlue || mat === M.heartRed) placeUV(geo, min, max, 3, HEART_CEIL);
-    else if (mat === M.heart) placeUV(geo, min, max, 12, HEART_CEIL); // (vessels keep one size on every face: squeezed onto a narrow edge they'd shimmer)
+    else if (mat === M.heart) heartUV(geo, min, max);
     else if ([M.cabinet, M.steelbox, M.casing, M.leadwall].includes(mat)) meterUV(geo, size.map((v) => Math.max(1, Math.round(v))), 1);
     const o = new THREE.Mesh(geo, mat);
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
@@ -482,7 +498,8 @@ export function buildWorld() {
 
   // ----- The X-ray room -----
   slidingDoor('xray', M.butter, { window: false });
-  m.xrayLamp = at(new THREE.SphereGeometry(0.07, 12, 8), glowMat('#5a2a20', 1), [-7 + WT / 2 + 0.06, 2.4, 1.2]);
+  m.xrayLamp = at(new THREE.SphereGeometry(0.07, 24, 14), glowMat('#5a2a20', 1), [-7 + WT / 2 + 0.03, 2.4, 1.2]);
+  at(new THREE.CylinderGeometry(0.095, 0.105, 0.03, 28), M.chrome, [-7 + WT / 2 + 0.015, 2.4, 1.2], [0, 0, -Math.PI / 2]); // (its plate on the wall)
   pic(0.5, 0.36, drawRadiation, [-7 + WT / 2 + 0.012, 1.9, 1.25], Math.PI / 2, 256);
   // the table and its overhead tube
   box([TABLE.x - 1.1, 0, TABLE.z - 0.45], [TABLE.x + 1.1, TABLE.y - 0.04, TABLE.z + 0.45], M.steelbox);
@@ -652,12 +669,12 @@ export function buildWorld() {
   // Harold: four walls of heart skin, the rooms inside, a domed top, big vessels
   const H = HEART, HC = HEART_CEIL;
   const hw = (axis, fixed, a, b, gaps = [], mat = M.heart) => wall(axis, fixed, a, b, HC, gaps, mat);
-  hw('x', H.z0, H.x0, H.x1, [[-4.45, -3.55, 1.85], [3.55, 4.45, 1.85]]);
+  hw('x', H.z0, H.x0 - WT / 2, H.x1 + WT / 2, [[-4.45, -3.55, 1.85], [3.55, 4.45, 1.85]]); // (the long walls take the corners)
   // (the two porthole gaps are filled to waist height and glazed)
   for (const x of [-4, 4]) { box([x - 0.45, 0, H.z0 - WT / 2], [x + 0.45, 1.15, H.z0 + WT / 2], M.heart); box([x - 0.45, 1.15, H.z0 - 0.02], [x + 0.45, 1.85, H.z0 + 0.02], M.glass); at(new THREE.TorusGeometry(0.46, 0.05, 8, 28), M.chrome, [x, 1.5, H.z0 - WT / 2 - 0.02]); }
-  hw('x', H.z1, H.x0, H.x1);
-  hw('z', H.x0, H.z0, H.z1, [[14.4, 15.6]]);
-  hw('z', H.x1, H.z0, H.z1, [[18.4, 19.6]]);
+  hw('x', H.z1, H.x0 - WT / 2, H.x1 + WT / 2);
+  hw('z', H.x0, H.z0 + WT / 2, H.z1 - WT / 2, [[14.4, 15.6]]);
+  hw('z', H.x1, H.z0 + WT / 2, H.z1 - WT / 2, [[18.4, 19.6]]);
   // inside walls (the septum and the valves' walls)
   const inner = (axis, fixed, a, b, gaps, mat) => wall(axis, fixed, a, b, HC, gaps, mat);
   inner('z', -2, H.z0, H.z1, [[18.4, 19.6]], M.heartBlue);

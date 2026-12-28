@@ -320,6 +320,7 @@ export function buildWorld() {
     solid([e.b + 0.1, 0.85, -3.9], [e.b + 0.6, 1.25, -3.6]).userData.blocksAim = false;
     const slot = at(new THREE.BoxGeometry(0.5, 0.4, 0.3), toon(YELLOW), [e.b - TURNSTILE[0] + 0.35, 1.05, 0.25], null, ts);
     void slot;
+    pic(0.44, 0.34, (c, w, h) => { c.fillStyle = '#fffbe6'; c.fillRect(0, 0, w, h); c.strokeStyle = INK; c.lineWidth = h * 0.05; c.strokeRect(h * 0.025, h * 0.025, w - h * 0.05, h * 0.95); c.fillStyle = INK; c.fillRect(w * 0.14, h * 0.62, w * 0.72, h * 0.14); c.fillStyle = RED; c.beginPath(); c.moveTo(w * 0.42, h * 0.44); c.lineTo(w * 0.58, h * 0.44); c.lineTo(w * 0.5, h * 0.57); c.closePath(); c.fill(); c.fillStyle = INK; c.font = `${h * 0.21}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PIER PASS', w / 2, h * 0.27); }, [e.b + 0.35, 1.05, TURNSTILE[2] + 0.4 + 0.034], 0, 256);
     at(new THREE.BoxGeometry(1.8, 1.4, 0.6), invisible, [0, 0.7, 0], null, ts, 0);
     tag(ts, 'turnstile');
     sign(2.6, 0.7, { text: 'PIER FUNFAIR', sub: 'PIER PASS HOLDERS ONLY', bg: PINK }, [13, 3.05, PANELS.fair.z1 + BORDER / 2 + 0.02], 0);
@@ -425,8 +426,9 @@ export function buildWorld() {
     // letters piled on the counter
     const r = (i) => ((i * 7919) % 97) / 97;
     'BAMZAPPOWSHH'.split('').forEach((ch, i) => {
-      const lt = pic(0.26, 0.3, (c, w, h) => { c.fillStyle = [RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE][i % 6]; c.fillRect(0, 0, w, h); c.strokeStyle = INK; c.lineWidth = 8; c.strokeRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `${h * 0.8}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeText(ch, w / 2, h / 2 + 4); c.fillText(ch, w / 2, h / 2 + 4); }, [-2 + i * 0.36, 1.24, 4.5 + r(i) * 0.25], Math.PI + (r(i + 3) - 0.5) * 0.6, 128);
-      void lt;
+      const x = -2 + i * 0.36, z = 4.5 + r(i) * 0.25, ry = Math.PI + (r(i + 3) - 0.5) * 0.6, block = at(new THREE.BoxGeometry(0.26, 0.3, 0.05), toon([RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE][i % 6]), [x, 1.24, z], [0, ry, 0], root, 0.012);
+      const lt = pic(0.26, 0.3, (c, w, h) => { c.fillStyle = [RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE][i % 6]; c.fillRect(0, 0, w, h); c.strokeStyle = INK; c.lineWidth = 8; c.strokeRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `${h * 0.8}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeText(ch, w / 2, h / 2 + 4); c.fillText(ch, w / 2, h / 2 + 4); }, [x + Math.sin(ry) * 0.032, 1.24, z + Math.cos(ry) * 0.032], ry, 128);
+      const behind = new THREE.Mesh(lt.geometry, lt.material); behind.position.set(x - Math.sin(ry) * 0.032, 1.24, z - Math.cos(ry) * 0.032); behind.rotation.y = ry + Math.PI; root.add(behind); void block; // (it reads from Letty's side too)
     });
     m.npcs.letty = add(person({ suit: GREEN, apron: '#ffffff', hair: PURPLE, skin: '#c98a5a', bun: true, glasses: true }));
     m.npcs.letty.position.set(LETTY[0], 0, LETTY[2]); m.npcs.letty.rotation.y = Math.PI;
