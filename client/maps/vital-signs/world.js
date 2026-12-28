@@ -18,7 +18,7 @@ import {
   drawLabel, drawClock, drawRadiation, drawOrder, MINT, SEA, DEEP, CREAM, WHITE, RED, BUTTER, NAVY, CORAL,
 } from './textures.js';
 import { ORDER } from './data.js';
-import { pulled } from '../shapes.js';
+import { pulled, bow, hose } from '../shapes.js';
 
 const DOOR_H = 2.2;
 const WT = 0.2; // wall thickness
@@ -734,7 +734,7 @@ export function buildWorld() {
     if (!alongX) g.rotation.y = Math.PI / 2;
     const flapMat = std(k === 'tricuspid' || k === 'pulmonary' ? '#eef3ff' : '#fff0ee', { roughness: 0.6, side: THREE.DoubleSide });
     const frame = std(k === 'tricuspid' || k === 'pulmonary' ? '#4a78c8' : '#c8343a', { roughness: 0.5 });
-    at(new THREE.TorusGeometry(0.62, 0.07, 8, 24, Math.PI), frame, [0, 1.2, 0], null, g);
+    at(bow(0.62, 0.07, 8, 24, Math.PI), frame, [0, 1.2, 0], null, g);
     for (const sx of [-0.62, 0.62]) at(new THREE.BoxGeometry(0.14, 1.2, 0.26), frame, [sx, 0.6, 0], null, g);
     // (the wall over the arch: the valve's name hangs on it)
     const over = new THREE.Shape(); over.moveTo(0.6, DOOR_H); over.lineTo(-0.6, DOOR_H); over.absarc(0, 1.2, 0.62, Math.PI - 0.2546, 0.2546, true); over.closePath();
@@ -832,7 +832,7 @@ export function buildWorld() {
     at(new THREE.CapsuleGeometry(0.27, H2 - 0.54, 12, 28), skin, [0, H2 / 2, 0], null, body);
     const ink = new THREE.MeshBasicMaterial({ color: NAVY });
     for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.03, 10, 8), ink, [sx * 0.09, H2 - 0.22, 0.25], null, body);
-    at(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.268], [0, 0, Math.PI], body);
+    at(bow(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.268], [0, 0, Math.PI], body);
     if (extra === 'pike') {
       at(new THREE.ConeGeometry(0.2, 0.32, 18), std('#7a8ad8', { roughness: 1 }), [0.144, H2 + 0.025, -0.03], [-0.1, 0, -0.45], body);
       at(new THREE.SphereGeometry(0.035, 10, 8), M.enamel, [0.215, H2 + 0.172, -0.045], null, body);
@@ -868,7 +868,7 @@ at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [
     const g = new THREE.Group();
     if (kind === 'steth') {
       // two ear tubes meeting in a yoke, and the rubber tube down to the chest piece
-      const tube = (pts, r, mat) => add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 24, r, 7, false), mat), g);
+      const tube = (pts, r, mat) => add(new THREE.Mesh(hose(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 24, r, 7, false), mat), g);
       for (const sx of [-1, 1]) {
         tube([[sx * 0.03, 0.342, 0.01], [sx * 0.056, 0.31, 0], [sx * 0.048, 0.25, 0], [0, 0.19, 0]], 0.0055, M.chrome);
         at(new THREE.SphereGeometry(0.0125, 10, 8), M.rubber, [sx * 0.03, 0.342, 0.01], null, g);
@@ -903,7 +903,7 @@ at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [
     if (t === 'giraffe') { at(new THREE.CylinderGeometry(0.03, 0.04, 0.2, 8), fur, [0, 0.32, 0], null, g); g.children[1].position.y = 0.44; g.children[2].position.y = 0.46; g.children[3].position.y = 0.46; }
     if (t === 'duck') at(new THREE.BoxGeometry(0.08, 0.02, 0.06), std('#e8842a'), [0, 0.25, 0.1], null, g);
     if (t === 'elephant') { at(new THREE.CylinderGeometry(0.02, 0.03, 0.14, 8), fur, [0, 0.2, 0.1], [0.6, 0, 0], g); for (const sx of [-1, 1]) at(new THREE.CircleGeometry(0.07, 12), std(TOYS[t].color, { roughness: 1, side: THREE.DoubleSide }), [sx * 0.09, 0.28, 0], [0, sx * 1.2, 0], g); }
-    if (t === 'monkey') { at(new THREE.SphereGeometry(0.05, 8, 6), std('#e8d8c8'), [0, 0.25, 0.06], null, g); at(new THREE.TorusGeometry(0.08, 0.012, 6, 12, Math.PI * 1.3), fur, [0, 0.08, -0.1], [0, Math.PI / 2, 0], g); }
+    if (t === 'monkey') { at(new THREE.SphereGeometry(0.05, 8, 6), std('#e8d8c8'), [0, 0.25, 0.06], null, g); at(bow(0.08, 0.012, 6, 12, Math.PI * 1.3), fur, [0, 0.08, -0.1], [0, Math.PI / 2, 0], g); }
     if (t === 'rabbit') for (const sx of [-1, 1]) { const ear = at(new THREE.CapsuleGeometry(0.02, 0.1, 4, 6), fur, [sx * 0.03, 0.38, 0], null, g); ear.rotation.z = sx * 0.15; }
     // a bandage, shown once operated on
     const band = at(new THREE.TorusGeometry(0.1, 0.018, 6, 16), M.enamel, [0, 0.11, 0], [Math.PI / 2, 0, 0], g);

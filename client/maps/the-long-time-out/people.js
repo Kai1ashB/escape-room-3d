@@ -5,6 +5,7 @@
 // A figure faces +z, so its left is +x.
 import * as THREE from 'three';
 import { shell } from '../pill-people.js';
+import { bow, hose } from '../shapes.js';
 
 const ARM = 0.33, SHOULDER = [0.265, 0.93, 0];
 // Where an elbow goes, given the shoulder, the hand and which way it would like to point
@@ -49,9 +50,9 @@ export function figure(K, who, parent) {
   if (who.hair) { if (who.bald) for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.1, 14, 10), who.hair, [s * 0.215, 1.22, -0.06], [0, 0, 0], [0.7, 0.9, 1.5]); else put(V([[0.262, 1.22], [0.285, 1.22], [0.285, 1.05], [0.285, 0.88], [0.285, 0.7], [0.285, 0.52], [0.285, 0.34], [0.285, 0.17], [0.285, 0]].map(([r, q]) => [r * Math.sin(q), r * Math.cos(q)])), who.hair, [0, 1.332, -0.004], [-0.5, 0, 0]); }
   if (who.bun) put(new THREE.SphereGeometry(0.11, 14, 10), who.hair, [0, 1.62, -0.1]);
   if (who.mustache) for (const s of [-1, 1]) put(new THREE.CapsuleGeometry(0.022, 0.075, 4, 10), who.hair, [s * 0.05, 1.095, 0.278], [0, 0, Math.PI / 2 - s * 0.35]);
-  else put(new THREE.TorusGeometry(0.05, 0.009, 6, 14, Math.PI * 0.7), '#8a3b34', [0, 1.115, 0.271], [0, 0, Math.PI * 1.15]);
+  else put(bow(0.05, 0.009, 6, 14, Math.PI * 0.7), '#8a3b34', [0, 1.115, 0.271], [0, 0, Math.PI * 1.15]);
   if (who.glasses) { for (const s of [-1, 1]) put(new THREE.TorusGeometry(0.056, 0.009, 6, 20), '#2b2938', [s * 0.09, 1.2, 0.276]); put(new THREE.CylinderGeometry(0.007, 0.007, 0.07, 6), '#2b2938', [0, 1.21, 0.284], [0, 0, Math.PI / 2]); }
-  if (who.whistle) { put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.75, 0.955, 0.288], [-0.42, 0.885, 0.293], [0, 0.815, 0.301], [0.42, 0.885, 0.293], [0.75, 0.955, 0.288]].map(([a, y, r]) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r))), 24, 0.007, 6), '#0b7f7d'); put(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 14), '#f0b52e', [0, 0.79, 0.3], [0, 0, Math.PI / 2]); put(new THREE.BoxGeometry(0.02, 0.02, 0.05), '#f0b52e', [0, 0.805, 0.33]); }
+  if (who.whistle) { put(hose(new THREE.CatmullRomCurve3([[-0.75, 0.955, 0.288], [-0.42, 0.885, 0.293], [0, 0.815, 0.301], [0.42, 0.885, 0.293], [0.75, 0.955, 0.288]].map(([a, y, r]) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r))), 24, 0.007, 6), '#0b7f7d'); put(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 14), '#f0b52e', [0, 0.79, 0.3], [0, 0, Math.PI / 2]); put(new THREE.BoxGeometry(0.02, 0.02, 0.05), '#f0b52e', [0, 0.805, 0.33]); }
   if (who.cap) { put(new THREE.SphereGeometry(0.292, 24, 12, 0, Math.PI * 2, 0, 1.3), who.cap, [0, 1.345, 0]); put(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 22), who.cap, [0, 1.42, 0.2], [0.12, 0, 0]); }
   body.add(K.painted(parts));
   const nums = []; if (who.number) for (const s of [0, Math.PI]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.2945, 0.2965, 0.27, 16, 1, true, s - 0.46, 0.92), who.number); o.position.y = 0.7; o.receiveShadow = true; body.add(o); nums.push(o); }

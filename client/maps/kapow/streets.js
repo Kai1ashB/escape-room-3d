@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { raincoat, rubberBoots } from '../raincoat.js';
 import { INK, PAPER, YELLOW, RED, BLUE, PINK, GREEN, ORANGE, PURPLE, drawHalftone, drawCover, drawSign, drawSfx, rng } from './textures.js';
+import { bow } from '../shapes.js';
 
 // One stretch of wall, in meters. A longer wall repeats it.
 export const FACE_W = 4.5, FACE_H = 3.3;
@@ -164,7 +165,7 @@ export function furnish({ root, add, at, box, solid, pic, toon }) {
     for (let i = 0; i < 5; i++) { const z = -9.7 + i * 0.95; made([[new THREE.CapsuleGeometry(0.014, 0.12, 4, 10), INK, [-0.07, 1.955, 0], [0, 0, Math.PI / 2 - 0.35]]], [x, 0, z], 0, 0.001);
       made(raincoat(0.5, 0.9, 0.52, i === 2 ? '#ff9f1c' : '#ffd05a', NAVY, i + 1, [[0.52, 0.59, '#ffffff'], [0.79, 0.86, '#ffffff']]), [x - 0.17, 1.95, z], -Math.PI / 2);
       // the helmet on the shelf: a brim that is longer at the back, the dome, its ridge and the badge in front
-      made([[new THREE.CylinderGeometry(0.17, 0.185, 0.026, 36), RED, [0.012, 0.013, 0], [0, 0, 0], [1.16, 1, 1]], [new THREE.SphereGeometry(0.14, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2), RED, [0, 0.022, 0], [0, 0, 0], [1.08, 1, 1]], [new THREE.TorusGeometry(0.146, 0.012, 8, 28, Math.PI), '#c8402e', [0, 0.022, 0], [0, 0, 0], [1.08, 1, 1.2]], [new THREE.TorusGeometry(0.142, 0.011, 8, 36), INK, [0, 0.032, 0], [Math.PI / 2, 0, 0], [1.08, 1, 1]], [new THREE.CylinderGeometry(0.052, 0.052, 0.014, 24), YELLOW, [-0.152, 0.092, 0], [0, 0, Math.PI / 2 - 0.42], [1.2, 1, 1]]], [x - 0.235, 2.073, z], 0, 0.009);
+      made([[new THREE.CylinderGeometry(0.17, 0.185, 0.026, 36), RED, [0.012, 0.013, 0], [0, 0, 0], [1.16, 1, 1]], [new THREE.SphereGeometry(0.14, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2), RED, [0, 0.022, 0], [0, 0, 0], [1.08, 1, 1]], [bow(0.146, 0.012, 8, 28, Math.PI), '#c8402e', [0, 0.022, 0], [0, 0, 0], [1.08, 1, 1.2]], [new THREE.TorusGeometry(0.142, 0.011, 8, 36), INK, [0, 0.032, 0], [Math.PI / 2, 0, 0], [1.08, 1, 1]], [new THREE.CylinderGeometry(0.052, 0.052, 0.014, 24), YELLOW, [-0.152, 0.092, 0], [0, 0, Math.PI / 2 - 0.42], [1.2, 1, 1]]], [x - 0.235, 2.073, z], 0, 0.009);
       made(rubberBoots(NAVY, YELLOW, INK), [x - 0.22, 0, z], -Math.PI / 2, 0.009); }
     solid([x - 0.46, 0, -10.05], [x, 2.3, -5.55]);
     pic(3.1, 1.75, (c, w, h) => { c.fillStyle = PAPER; c.fillRect(0, 0, w, h); const cols = [['#ffd98a', '#ff9f93', '#c8b0ff'], ['#9fe6ae', '#ffb8cc', '#a8dcff']]; c.lineWidth = 7; c.strokeStyle = INK; for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const px = w * (0.06 + i * 0.31), py = h * (0.2 + j * 0.39); c.fillStyle = cols[j][i]; c.fillRect(px, py, w * 0.26, h * 0.31); c.strokeRect(px, py, w * 0.26, h * 0.31); c.fillStyle = INK; c.font = HEAD(h * 0.075); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText([['CLUBHOUSE', 'YOU ARE HERE', 'FUNFAIR'], ['PARK', 'SFX SHOP', 'MAST']][j][i], px + w * 0.13, py + h * 0.155); } c.font = HEAD(h * 0.11); c.fillText('BRIGHT CITY · ONE PAGE, NO TRAFFIC', w / 2, h * 0.1); c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12); }, [-4.82, 1.75, -7.4], Math.PI / 2, 1024);

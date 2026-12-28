@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { person } from '../pill-cast.js';
-import { bent, dye, hash, mix, rod, turned } from '../shapes.js';
+import { bent, dye, hash, mix, rod, turned, bow } from '../shapes.js';
 
 const PI = Math.PI, SKIN = ['#e3bb97', '#b98560', '#8a5a3c', '#d9a87f', '#f0cba6'], HAIR = ['#3a2a1e', '#6a4a2a', '#22201e', '#a9793f', '#8f8b84', '#d0a84a', '#9a4a2c'];
 const TOPS = ['#c25a4a', '#4a86b5', '#d9b04a', '#5f9a6a', '#8a6aa5', '#d08a5a', '#6fa5a0', '#d98a9a', '#ddd6c2'], BOTTOMS = ['#4a5a78', '#b59a6a', '#6a6f78', '#7a4a3a', '#5a6f5a', '#cfc6ae'];
@@ -40,7 +40,7 @@ export function shopper(i, ground) {
     put(ball(0.028, 9, 6), mix(skin, '#d8604a', 0.42), round(s * 0.62, F - 0.035, R - 0.003), [0, s * 0.62, 0], [1, 0.7, 0.3]);
   }
   if (shades) { put(new THREE.BoxGeometry(0.07, 0.011, 0.01), '#2a2d36', [0, F + 0.055, R + 0.006]); }
-  put(ball(0.024, 9, 6), mix(skin, '#c96a4e', 0.3), [0, F - 0.01, R + 0.004]); put(new THREE.TorusGeometry(0.038, 0.0075, 5, 11, PI * 0.8), '#8c3f35', [0, F - 0.062, R + 0.001], [0, 0, PI * 1.1]);
+  put(ball(0.024, 9, 6), mix(skin, '#c96a4e', 0.3), [0, F - 0.01, R + 0.004]); put(bow(0.038, 0.0075, 5, 11, PI * 0.8), '#8c3f35', [0, F - 0.062, R + 0.001], [0, 0, PI * 1.1]);
   if (!kid && wear < 2 && h(9) < 0.3) for (const s of [-1, 1]) put(ball(0.038, 10, 6), hair, [s * 0.032, F - 0.045, R + 0.004], [0, 0, s * -0.35], [1.25, 0.5, 0.5]);
   // hair, and something against the sun
   put(new THREE.SphereGeometry(R + 0.018, N, 7, 0, PI * 2, 0, 1.24), hair, [0, F + 0.018, -0.016], [-0.34, 0, 0]);

@@ -2,6 +2,7 @@
 // a flat outline of the very same shape for the wall board, the glass, the score sheets and the panels.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { bow } from '../shapes.js';
 
 const FOOT = [[0.44, 0], [0.45, 0.05], [0.44, 0.12], [0.37, 0.17], [0.38, 0.23], [0.3, 0.31]];
 // [radius, height] from the floor up, in meters, as tall as they stand on the big floor
@@ -36,7 +37,7 @@ export function pieceGeo(kind, seg = 36) {
   const parts = [new THREE.LatheGeometry((seg < 30 ? SHAPE[kind].map(([r, y]) => new THREE.Vector2(r, y)) : flowing(kind)).map((p) => new THREE.Vector2(Math.max(p.x, 0.0001), p.y)), seg)], put = (g, x = 0, y = 0, z = 0) => parts.push(g.translate(x, y, z));
   if (kind === 'R') for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, s = new THREE.Shape(); s.absarc(0, 0, 0.35, a, a + Math.PI / 5, false); s.absarc(0, 0, 0.27, a + Math.PI / 5, a, true); const g = new THREE.ExtrudeGeometry(s, { depth: 0.105, bevelEnabled: false, curveSegments: 6 }); g.rotateX(-Math.PI / 2); parts.push(g.translate(0, 1.62, 0)); }
   if (kind === 'Q') for (let i = 0; i < 9; i++) { const a = (i * Math.PI * 2) / 9; put(new THREE.ConeGeometry(0.058, 0.13, 8), Math.cos(a) * 0.3, 2.03, Math.sin(a) * 0.3); put(new THREE.SphereGeometry(0.043, 10, 8), Math.cos(a) * 0.3, 2.11, Math.sin(a) * 0.3); }
-  if (kind === 'K') for (let i = 0; i < 4; i++) { const g = new THREE.TorusGeometry(0.2, 0.026, 8, 16, Math.PI / 2); g.rotateY((i * Math.PI) / 2); parts.push(g.scale(1.3, 1.1, 1.3).translate(0, 2.16, 0)); }
+  if (kind === 'K') for (let i = 0; i < 4; i++) { const g = bow(0.2, 0.026, 8, 16, Math.PI / 2); g.rotateY((i * Math.PI) / 2); parts.push(g.scale(1.3, 1.1, 1.3).translate(0, 2.16, 0)); }
   if (kind === 'N') { put(new THREE.CircleGeometry(0.27, seg).rotateX(-Math.PI / 2), 0, 0.52, 0); /* (the foot's top, round the neck) */ const g = new THREE.ExtrudeGeometry(horse(), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.075, bevelSize: 0.05, bevelSegments: 4, curveSegments: 8 }); g.translate(0, 0, -0.1); parts.push(g); for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.034, 10, 8), -0.17, 1.4, s * 0.165); for (let i = 0; i < 6; i++) { const m = new THREE.CapsuleGeometry(0.05, 0.13, 4, 8); m.rotateX(Math.PI / 2); put(m, [0.215, 0.3, 0.342, 0.357, 0.355, 0.342][i], 1.56 - i * 0.17, 0); } } // (the mane, down the back of the neck)
   const flat = parts.map((g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; });
   const geo = mergeGeometries(flat, false); for (const g of [...parts, ...flat]) g.dispose();

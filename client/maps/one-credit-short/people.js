@@ -5,6 +5,7 @@ import { onBody, pill, shell } from '../pill-people.js';
 import { inHall, inBox, placeOf, ROOMS } from './school.js';
 import { RANGE, CONE } from './leon.js';
 import { C, HAND, para, line, sideSign } from './textures.js';
+import { bow } from '../shapes.js';
 
 const V = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), H = Math.PI / 2;
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -18,7 +19,7 @@ export function leon(K) {
   parts.push([pill(0.228, 1.0), SKIN, [0, 1.16, 0]], [V([[0.262, WAIST], [0.264, 0.86], [0.258, 1.0], [0.247, 1.1], [0.236, 1.15]], 36), SUIT], [new THREE.TorusGeometry(0.236, 0.024, 8, 36), SUIT2, [0, 1.145, 0], [H, 0, 0]], [new THREE.TorusGeometry(0.263, 0.018, 8, 36), '#3a2a1c', [0, 0.8, 0], [H, 0, 0]], [box(0.07, 0.05, 0.02), '#c79a4a', [0, 0.8, 0.276]], [box(0.012, 0.28, 0.012), '#c9ced2', [0, 0.98, 0.256], [-0.06, 0, 0]], [box(0.11, 0.1, 0.014), SUIT2, [-0.125, 0.99, 0.226], [-0.06, -0.5, 0]], [rod(0.006, 0.08), C.yellow, [-0.14, 1.055, 0.216], [-0.06, 0, 0]]);
   // the face, drawn around (0, 1.475, 0) at its own size and made as wide as the rest of him
   const F = 1.32, face = ([geo, color, [x, y, z], ...more]) => parts.push([geo.scale(F, F, F), color, [x * F, 1.42 + (y - 1.475) * F, z * F], ...more]);
-  [[ball(0.03), '#c98766', [0, 1.452, 0.178]], [new THREE.TorusGeometry(0.05, 0.007, 6, 14, Math.PI * 0.7), '#8a4a3a', [0, 1.4, 0.1725], [0.05, 0, Math.PI * 1.15]]].forEach(face);
+  [[ball(0.03), '#c98766', [0, 1.452, 0.178]], [bow(0.05, 0.007, 6, 14, Math.PI * 0.7), '#8a4a3a', [0, 1.4, 0.1725], [0.05, 0, Math.PI * 1.15]]].forEach(face);
   for (const s of [-1, 1]) [[ball(0.021, 12, 10), '#221a16', [s * 0.064, 1.492, 0.158], [0, 0, 0], [0.9, 1.2, 0.6]], [ball(0.0065, 8, 6), '#ffffff', [s * 0.064 + 0.006, 1.499, 0.1705]], [ball(0.038, 12, 10), SKIN, [s * 0.175, 1.468, 0], [0, 0, 0], [0.5, 1, 0.85]], [ball(0.058, 12, 10), GRAY, [s * 0.148, 1.5, -0.045], [0, 0, 0], [0.55, 1.15, 1.35]], [new THREE.CapsuleGeometry(0.018, 0.05, 5, 10), GRAY, [s * 0.036, 1.425, 0.172], [0, s * 0.35, H - s * 0.42]], [new THREE.CapsuleGeometry(0.0085, 0.035, 4, 8), GRAY, [s * 0.066, 1.542, 0.154], [0, 0, H - s * 0.16]], [new THREE.TorusGeometry(0.036, 0.005, 6, 20), '#3a4148', [s * 0.05, 1.575, 0.142], [-0.75, 0, 0]]].forEach(face);
   [[ball(0.14, 16, 10), GRAY, [0, 1.468, -0.062], [0, 0, 0], [1.12, 0.72, 0.9]], [rod(0.0035, 0.026), '#3a4148', [0, 1.585, 0.152], [0, 0, H]]].forEach(face);
   const body = painted(parts); hips.add(body); const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.125, 0.052), new THREE.MeshStandardMaterial({ map: tex(192, 80, sideSign('LEON', { bg: '#fdfcf5', fg: C.red, font: HAND })), roughness: 0.9 })); patch.position.set(0.12, 1.03, 0.2325); patch.rotation.set(-0.06, 0.48, 0, 'YXZ'); hips.add(patch);

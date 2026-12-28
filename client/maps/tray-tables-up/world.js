@@ -21,6 +21,7 @@ import { furnish, luggage } from './decor.js';
 import { arrival } from './arrival.js';
 import { outside } from './views.js';
 import { baby, cake, cakeBox, celebrationKit, crown, drawKitLabel, drawTag, junk, KIT_SPOT, knitting, lavatory, napkins, pebble, shop, toyPlane, whistle, CLOTH, PAINT } from './things.js';
+import { bow, hose } from '../shapes.js';
 
 export function buildWorld() {
   const root = new THREE.Group();
@@ -119,11 +120,11 @@ export function buildWorld() {
     cone: new THREE.ConeGeometry(1, 1, 12),
     cup: spun([[0, 0.002], [0.026, 0.002], [0.027, 0], [0.0345, 0.083], [0.0365, 0.085], [0.0365, 0.089], [0.0335, 0.09], [0.0252, 0.01], [0, 0.01]], 20), // open at the top
     pot: spun([[0, 0], [0.066, 0], [0.07, 0.006], [0.072, 0.05], [0.06, 0.13], [0.048, 0.15], [0.05, 0.152], [0.05, 0.172], [0.04, 0.18], [0, 0.182]], 26),
-    grip: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.05, 0.142, 0], [0.1, 0.14, 0], [0.118, 0.095, 0], [0.1, 0.05, 0], [0.066, 0.042, 0]].map((p) => new THREE.Vector3(...p))), 18, 0.008, 9),
+    grip: hose(new THREE.CatmullRomCurve3([[0.05, 0.142, 0], [0.1, 0.14, 0], [0.118, 0.095, 0], [0.1, 0.05, 0], [0.066, 0.042, 0]].map((p) => new THREE.Vector3(...p))), 18, 0.008, 9),
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
     hair: new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.44).rotateX(0.4), // higher over the face than at the back
     crown: new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.38),
-    smile: new THREE.TorusGeometry(1, 0.2, 5, 10, Math.PI).rotateZ(Math.PI),
+    smile: bow(1, 0.2, 5, 10, Math.PI).rotateZ(Math.PI),
   };
   const bbox = (min, max, mat) => bk(G.box, mat, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], [0, 0, 0], [max[0] - min[0], max[1] - min[1], max[2] - min[2]]);
 
@@ -546,7 +547,7 @@ export function buildWorld() {
     const r = 0.24;
     const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 16), M(color, { roughness: 0.55 })); b.position.y = h / 2; g.add(b);
     for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M(INK)); e.position.set(d * 0.075, h - 0.24, -r * 0.93); e.scale.z = 0.5; g.add(e); const ck = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M('#ff9f9f', { roughness: 0.8 })); ck.position.set(d * 0.125, h - 0.31, -r * 0.86); ck.scale.set(1, 0.6, 0.35); ck.rotation.y = d * 0.5; g.add(ck); const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), b.material); hand.position.set(d * 0.19, h * 0.44, -0.19); hand.scale.set(0.9, 1.05, 0.75); g.add(hand); }
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r - 0.001); mouth.rotation.z = Math.PI; g.add(mouth);
+    const mouth = new THREE.Mesh(bow(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r - 0.001); mouth.rotation.z = Math.PI; g.add(mouth);
     return g;
   }
 

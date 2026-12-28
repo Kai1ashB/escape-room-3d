@@ -2,7 +2,7 @@
 // and rubber boots, with a pack on their back. They look toward +z.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bent, dye, mix, turned } from '../shapes.js';
+import { bent, dye, mix, turned, bow } from '../shapes.js';
 
 const COATS = ['#f2c230', '#d9542b', '#2f7f93', '#7f9c3a', '#c8528a'], SKIN = ['#f0c8a0', '#c98f63', '#8a5a3c', '#e8b48c'], HAIR = ['#3b2a20', '#1f1b1c', '#c99a4a', '#a4532c', '#5a3a26'], BOOTS = ['#2f7f93', '#f2c230', '#c8482f', '#4a6b3a', '#f0ece0'];
 const R = 0.2, TALL = 1.15, HEAD = TALL - R, S = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
@@ -18,7 +18,7 @@ export function secondGrader(i) {
   for (const [y, h, r] of [[0.7, 0.25, 0.22], [0.47, 0.21, 0.235], [0.255, 0.18, 0.248]]) P.push(dye(new THREE.BoxGeometry(0.03, h, 0.012), dark, [0, y, r], [-0.07, 0, 0])); for (const [y, r] of [[0.74, 0.223], [0.6, 0.23], [0.46, 0.24]]) P.push(dye(S(0.017, 10, 6), light, [0, y, r + 0.004], [0, 0, 0], [1, 1, 0.6]));
   // the face
   for (const s of [-1, 1]) { P.push(dye(S(0.02, 10, 8), eye, [s * 0.066, HEAD + 0.012, R * 0.945], [0, 0, 0], [0.9, 1.25, 0.6])); P.push(dye(S(0.026, 10, 6), mix(skin, '#e2705e', 0.45), round(s * 0.56, HEAD - 0.045, R - 0.001), [0, s * 0.56, 0], [1, 0.7, 0.3])); }
-  P.push(dye(S(0.019, 8, 6), mix(skin, '#c96a4e', 0.3), [0, HEAD - 0.022, R + 0.002])); P.push(dye(new THREE.TorusGeometry(0.036, 0.0075, 6, 12, Math.PI * 0.8), '#8c3f35', [0, HEAD - 0.052, R + 0.001], [0, 0, Math.PI * 1.1]));
+  P.push(dye(S(0.019, 8, 6), mix(skin, '#c96a4e', 0.3), [0, HEAD - 0.022, R + 0.002])); P.push(dye(bow(0.036, 0.0075, 6, 12, Math.PI * 0.8), '#8c3f35', [0, HEAD - 0.052, R + 0.001], [0, 0, Math.PI * 1.1]));
   P.push(dye(new THREE.SphereGeometry(R + 0.012, 22, 8, 0, Math.PI * 2, 0, hood ? 0.86 : 1.2), hair, [0, HEAD + 0.004, hood ? 0.004 : -0.012], [hood ? 0.18 : -0.3, 0, 0]));
   if (hood) { const open = 0.9, r = R + 0.026; P.push(dye(new THREE.SphereGeometry(r, 26, 12, 0, Math.PI * 2, open, Math.PI - open), coat, [0, HEAD, 0], [Math.PI / 2 - 0.1, 0, 0])); P.push(dye(new THREE.TorusGeometry(Math.sin(open) * r, 0.013, 8, 26), dark, [0, HEAD + Math.sin(0.1) * Math.cos(open) * r, Math.cos(0.1) * Math.cos(open) * r], [-0.1, 0, 0])); }
   else P.push(dye(new THREE.TorusGeometry(0.2, 0.042, 8, 22), coat, [0, 0.845, -0.03], [Math.PI / 2 - 0.22, 0, 0], [1, 1, 1.1]));

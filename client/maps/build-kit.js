@@ -20,6 +20,7 @@ export function pillow(w, h, d, n = 12) {
   g.computeVertexNormals(); return g;
 }
 import { mergeStatic } from '../merge-static.js';
+import { hose } from './shapes.js';
 
 export const rnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -54,7 +55,7 @@ export function builder(root) {
   const rodGeo = (a, b, r, seg = 8) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p), g = new THREE.CylinderGeometry(r, r, d.length(), seg); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); return g.translate(...mid(a, b)); };
   const rod = (a, b, r, mat, seg) => bake(rodGeo(a, b, r, seg), mat);
   const lathe = (pts, mat, pos, seg = 24) => bake(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), seg), mat, pos);
-  const pipe = (pts, r, mat, seg = 40, closed = false) => bake(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), closed), seg, r, 8, closed), mat);
+  const pipe = (pts, r, mat, seg = 40, closed = false) => bake(hose(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), closed), seg, r, 8, closed), mat);
 
   // ----- Things that stop you, things to aim at, things that move -----
   const solid = (a, b, parent = root, aim = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); o.userData.collider = true; o.userData.blocksAim = aim; return add(o, parent); };

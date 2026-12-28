@@ -16,6 +16,7 @@ import { SKY, skyMaterial } from './sky.js';
 import { partsBin, shiny } from './parts.js';
 import { hideDecks } from './decks.js';
 import { cutBox, roundBox } from './shapes.js';
+import { bow, hose } from '../shapes.js';
 import { buildRooms } from './rooms.js';
 import { luggage } from './luggage.js';
 import { buildCabin, buildSeats, buildPassengers, drawReflections } from './cabin.js';
@@ -139,7 +140,7 @@ export function buildWorld() {
     sphere: new THREE.SphereGeometry(1, 14, 10),
     cap: new THREE.CapsuleGeometry(1, 1, 6, 14),
     cyl: new THREE.CylinderGeometry(1, 1, 1, 14),
-    torus: new THREE.TorusGeometry(1, 0.28, 8, 20, Math.PI * 1.55),
+    torus: bow(1, 0.28, 8, 20, Math.PI * 1.55),
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
   };
   const bbox = (min, max, mat) => {
@@ -294,7 +295,7 @@ export function buildWorld() {
   // ----- Business: Winnie in 2A -----
   const win = add(new THREE.Group());
   win.position.set(WINNIE[0], 0, rowZ(2) - 0.02);
-  win.add(blobGroup({ color: '#edb893', h: 0.82, top: '#b98ac6', bun: '#eceaf0', glasses: true }));
+  win.add(blobGroup({ color: '#edb893', h: 0.82, top: '#b98ac6', bun: '#c8c5cd', glasses: true }));
   tag(win, 'winnie');
   m.npcs.winnie = win;
   sign(0.32, 0.12, { text: '2A', bg: NAVY, fg: CREAM }, [-1.978, 2.12, rowZ(2) + 0.2], [0, Math.PI / 2, 0]);
@@ -430,7 +431,7 @@ export function buildWorld() {
     }
     put(G.box, M('#ffe27a', { roughness: 0.9 }), [0.13, -0.445, -0.049], [0, 0, 0.12], [0.05, 0.05, 0.003]); // the note in her pocket
     put(roundBox(0.075, 0.022, 0.008, 0.003), M('#e9e4d6', { roughness: 0.5 }), [0.135, -0.12, -0.049]); put(G.sphere, gold, [-0.135, -0.12, -0.049], flat, [0.013, 0.013, 0.007]); for (const s of [-1, 1]) put(roundBox(0.045, 0.011, 0.006, 0.003), gold, [-0.135 + s * 0.032, -0.117, -0.049], [0, 0, s * 0.12]);
-    put(G.cyl, M('#a9713f', { roughness: 0.6 }), [0, 0.09, 0], [0, 0, Math.PI / 2], [0.011, 0.13, 0.011]); put(G.cyl, METAL, [0, 0.132, 0], flat, [0.0045, 0.092, 0.0045]); put(new THREE.TorusGeometry(0.02, 0.0045, 8, 24, Math.PI * 1.5), METAL, [0, 0.198, 0], [0, 0, -Math.PI / 2]);
+    put(G.cyl, M('#a9713f', { roughness: 0.6 }), [0, 0.09, 0], [0, 0, Math.PI / 2], [0.011, 0.13, 0.011]); put(G.cyl, METAL, [0, 0.132, 0], flat, [0.0045, 0.092, 0.0045]); put(bow(0.02, 0.0045, 8, 24, Math.PI * 1.5), METAL, [0, 0.198, 0], [0, 0, -Math.PI / 2]);
     put(roundBox(0.06, 0.1, 0.014, 0.006), METAL, [0, 0.2, 0.063]); put(G.cyl, METAL, [0, 0.204, 0.018], [Math.PI / 2, 0, 0], [0.009, 0.09, 0.009]); put(G.sphere, METAL, [0, 0.204, -0.028], flat, [0.016, 0.016, 0.016]);
     const jacket = add(new THREE.Group()), all = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.92, 0.16), invisible); jacket.position.set(x, y, z); all.position.y = -0.22; jacket.add(all); tag(jacket, 'jacket');
   }
@@ -509,7 +510,7 @@ export function buildWorld() {
     m.rows.push(stop([x - 0.28, U.floor, -26.58], [x + 0.28, U.floor + 1.38, -25.9]));
     const yoke = add(new THREE.Group());
     yoke.position.set(x, U.floor + 0.75, -27.0);
-    const bend = (pts, rad) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 18, rad, 10), GRIP = M('#171b22', { roughness: 0.6 }), COLUMN = M('#39424f', { roughness: 0.5 });
+    const bend = (pts, rad) => hose(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 18, rad, 10), GRIP = M('#171b22', { roughness: 0.6 }), COLUMN = M('#39424f', { roughness: 0.5 });
     const on = (geo, mat, pos = [0, 0, 0], rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); yoke.add(o); return o; };
     on(bend([[0, -0.74, -0.16], [0, -0.45, -0.13], [0, -0.12, -0.06], [0, -0.02, -0.03]], 0.028), COLUMN); on(new THREE.CylinderGeometry(0.05, 0.065, 0.05, 16), COLUMN, [0, -0.735, -0.16]);
     on(roundBox(0.13, 0.085, 0.05, 0.02), COLUMN, [0, 0, 0]); on(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 16), TANGM, [0, 0, 0.028], [Math.PI / 2, 0, 0]);
@@ -632,7 +633,7 @@ export function buildWorld() {
   const headG = new THREE.Group(); headG.position.set(-0.17, 0.395, 0); headG.rotation.z = 0.12; dog.add(headG); m.pickleHead = headG;
   bit(headG, ball, corgi, [0, 0, 0], [0, 0, 0], [0.088, 0.082, 0.092]); bit(headG, ball, white, [-0.045, -0.025, 0], [0, 0, 0], [0.07, 0.045, 0.052]); bit(headG, ball, white, [-0.052, 0.03, 0], [0, 0, 0.5], [0.032, 0.05, 0.016]); bit(headG, ball, nose_, [-0.113, -0.012, 0], [0, 0, 0], [0.015, 0.012, 0.017]);
   for (const z of [-1, 1]) { bit(headG, new THREE.ConeGeometry(0.036, 0.1, 14), corgi, [0.012, 0.105, z * 0.055], [z * 0.22, 0, 0], [0.55, 1, 1]); bit(headG, new THREE.ConeGeometry(0.022, 0.07, 12), M('#f0b8a0', { roughness: 0.9 }), [-0.004, 0.1, z * 0.055], [z * 0.22, 0, 0], [0.5, 1, 1]); bit(headG, ball, nose_, [-0.073, 0.018, z * 0.036], [0, 0, 0], [0.01, 0.0125, 0.0125]); }
-  bit(headG, new THREE.TorusGeometry(0.018, 0.0035, 6, 12, Math.PI), nose_, [-0.107, -0.036, 0], [0, Math.PI / 2, Math.PI]); bit(headG, ball, M('#e8788a', { roughness: 0.5 }), [-0.1, -0.058, 0], [0, 0, 0.3], [0.007, 0.022, 0.013]);
+  bit(headG, bow(0.018, 0.0035, 6, 12, Math.PI), nose_, [-0.107, -0.036, 0], [0, Math.PI / 2, Math.PI]); bit(headG, ball, M('#e8788a', { roughness: 0.5 }), [-0.1, -0.058, 0], [0, 0, 0.3], [0.007, 0.022, 0.013]);
   bit(dog, new THREE.TorusGeometry(0.076, 0.011, 8, 22), M('#d0402a', { roughness: 0.6 }), [-0.13, 0.32, 0], [0, 1.2, 0.0]); bit(dog, new THREE.CylinderGeometry(0.018, 0.018, 0.005, 14), M('#e0b85a', { roughness: 0.3, metalness: 0.6 }), [-0.171, 0.262, 0], [0, 0, Math.PI / 2]);
   const tail = new THREE.Group(); tail.position.set(0.23, 0.3, 0); dog.add(tail); bit(tail, ball, white, [0.025, 0.02, 0], [0, 0, 0.6], [0.045, 0.03, 0.03]); m.pickleTail = tail;
   dog.rotation.y = -Math.PI / 2 + 0.3; dog.position.z = 0.02;
@@ -708,7 +709,7 @@ export function buildWorld() {
     // a uniform jacket up to the scarf, its skirt a touch wider
     if (coat) { const top = h - 0.55, c = new THREE.Mesh(new THREE.LatheGeometry([[0.02, 0.012], [0.2, 0.012], [0.262, 0.05], [0.292, 0.13], [0.296, 0.32], [0.286, 0.55], [0.282, top - 0.08], [r + 0.006, top], [r - 0.01, top + 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 28), M(coat, { roughness: 0.75 })); g.add(c); }
     for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), M(INK, { roughness: 0.2 })); e.position.set(s * 0.09, h - 0.32, -r * 0.94); e.scale.z = 0.5; g.add(e); const shine = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), glowMat('#ffffff', 0.9)); shine.position.set(s * 0.09 + 0.011, h - 0.307, -r * 0.94 - 0.014); g.add(shine); const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), M('#e88a6a', { roughness: 0.8 })); cheek.position.set(s * 0.155, h - 0.375, -r * 0.8); cheek.scale.set(0.9, 0.6, 0.4); cheek.rotation.y = -s * 0.55; g.add(cheek); }
-    { const smile = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0075, 6, 14, Math.PI), M(INK, { roughness: 0.4 })); smile.position.set(0, h - 0.375, -r - 0.001); smile.rotation.z = Math.PI; g.add(smile); }
+    { const smile = new THREE.Mesh(bow(0.036, 0.0075, 6, 14, Math.PI), M(INK, { roughness: 0.4 })); smile.position.set(0, h - 0.375, -r - 0.001); smile.rotation.z = Math.PI; g.add(smile); }
     if (scarf) {
       const sc = new THREE.Mesh(new THREE.TorusGeometry(r + 0.01, 0.035, 8, 24), M(scarf, { roughness: 0.8 })); sc.rotation.x = Math.PI / 2; sc.position.y = h - 0.55; g.add(sc);
       const knot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), M(scarf, { roughness: 0.8 })); knot.position.set(0.08, h - 0.62, -r); knot.rotation.z = 0.4; g.add(knot);
@@ -726,12 +727,12 @@ export function buildWorld() {
     if (top) { on(new THREE.LatheGeometry([[0.02, 0.004], [r * 0.8, 0.01], [r * 1.04, 0.07], [r * 1.09, 0.16], [r * 1.07, neck - 0.06], [r * 1.03, neck]].map(([x, y]) => new THREE.Vector2(x, y)), 26), M(top, { roughness: 0.95 }), [0, seatY, 0]); on(new THREE.TorusGeometry(r * 1.02, 0.018 * k, 8, 28), M(stripes ?? '#d9b8e2', { roughness: 0.95 }), [0, seatY + neck, 0], [Math.PI / 2, 0, 0]); }
     if (stripes) for (let i = 0; i < 2; i++) on(new THREE.TorusGeometry(r * 1.075, 0.008, 6, 26), M(stripes, { roughness: 0.9 }), [0, seatY + 0.1 + i * 0.1, 0], [Math.PI / 2, 0, 0]);
     for (const s of [-1, 1]) { on(ball, ink, [s * 0.072 * k, eyes, -r * 0.94], [0, 0, 0], [0.027 * k, 0.029 * k, 0.014 * k]); on(ball, glowMat('#ffffff', 0.9), [s * 0.072 * k + 0.009 * k, eyes + 0.011 * k, -r * 0.94 - 0.012 * k], [0, 0, 0], [0.008 * k, 0.008 * k, 0.005 * k]); on(ball, M('#e58a72', { roughness: 0.8 }), [s * 0.125 * k, eyes - 0.05 * k, -r * 0.82], [0, -s * 0.55, 0], [0.028 * k, 0.018 * k, 0.012 * k]); }
-    on(new THREE.TorusGeometry(0.028 * k, 0.006 * k, 6, 14, Math.PI), ink, [0, eyes - 0.045 * k, -r - 0.0005], [0, 0, Math.PI]);
+    on(bow(0.028 * k, 0.006 * k, 6, 14, Math.PI), ink, [0, eyes - 0.045 * k, -r - 0.0005], [0, 0, Math.PI]);
     if (bun) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.42), M(bun, { roughness: 0.9 }), [0, seatY + h - r, 0.012], [0.42, 0, 0]); on(ball, M(bun, { roughness: 0.9 }), [0, seatY + h + 0.045, 0.055], [0, 0, 0], [0.085, 0.075, 0.085]); }
     if (hair) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), M(hair, { roughness: 0.9 }), [0, seatY + h - r, 0.008], [0.38, 0, 0.06]); for (const [x, y, z, a] of [[0.02, 0.0, -0.06, 0.5], [-0.03, 0.012, -0.03, -0.3], [0.03, 0.014, 0.0, 0.2]]) on(new THREE.ConeGeometry(0.022, 0.07, 8), M(hair, { roughness: 0.9 }), [x, seatY + h + y, z], [-0.4, 0, a]); }
     if (glasses) { const gold = M('#c9a24a', { metalness: 0.7, roughness: 0.3 }); for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.044, 0.006, 8, 22), gold, [s * 0.072, eyes, -r - 0.012]); on(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 6), gold, [s * 0.155, eyes + 0.004, -r * 0.8], [Math.PI / 2, 0, -s * 0.6]); } on(new THREE.CylinderGeometry(0.005, 0.005, 0.056, 6), gold, [0, eyes + 0.006, -r - 0.012], [0, 0, Math.PI / 2]);
       /* and the chain they hang on, round the back of her neck */
-      for (const s of [-1, 1]) on(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[s * 0.187, eyes + 0.002, -r * 0.55], [s * 0.225, eyes - 0.05, -r * 0.45], [s * 0.243, eyes - 0.13, -r * 0.1], [s * 0.2, seatY + neck + 0.035, r * 0.62], [0, seatY + neck + 0.03, r * 1.06]].map((q) => new THREE.Vector3(...q))), 26, 0.0034, 5), gold, [0, 0, 0]);
+      for (const s of [-1, 1]) on(hose(new THREE.CatmullRomCurve3([[s * 0.187, eyes + 0.002, -r * 0.55], [s * 0.225, eyes - 0.05, -r * 0.45], [s * 0.243, eyes - 0.13, -r * 0.1], [s * 0.2, seatY + neck + 0.035, r * 0.62], [0, seatY + neck + 0.03, r * 1.06]].map((q) => new THREE.Vector3(...q))), 26, 0.0034, 5), gold, [0, 0, 0]);
     }
     // dinosaur pajamas: the hood is up, with a crest down the back and two little eyes on top
     if (dino) {
@@ -752,7 +753,7 @@ export function buildWorld() {
     on(new THREE.SphereGeometry(0.21, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.4), M(hair, { roughness: 0.9 }), [0, 0.196, -0.55], [-Math.PI / 2 - 0.12, 0, 0]);
     // the blanket over a slow, sleepy breath, its sheet turned down
     const quilt = on(roundBox(0.62, 0.42, 1.25, 0.18, 0.1), M(rug, { roughness: 0.95 }), [0, 0.215, 0.37]); on(roundBox(0.635, 0.43, 0.16, 0.07, 0.1), LINEN, [0, 0.217, -0.21]); (m.quilts ??= []).push(quilt);
-    for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.027, 0.0065, 6, 14, Math.PI), M(INK, { roughness: 0.4 }), [s * 0.075, 0.383, -0.5], [-Math.PI / 2, 0, 0]); on(new THREE.SphereGeometry(1, 12, 10), M('#e58a72', { roughness: 0.8 }), [s * 0.125, 0.348, -0.44], [0, 0, 0], [0.026, 0.012, 0.02]); }
+    for (const s of [-1, 1]) { on(bow(0.027, 0.0065, 6, 14, Math.PI), M(INK, { roughness: 0.4 }), [s * 0.075, 0.383, -0.5], [-Math.PI / 2, 0, 0]); on(new THREE.SphereGeometry(1, 12, 10), M('#e58a72', { roughness: 0.8 }), [s * 0.125, 0.348, -0.44], [0, 0, 0], [0.026, 0.012, 0.02]); }
     // the mask, its strap, the tube down to the green bottle
     on(new THREE.SphereGeometry(0.066, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), CLEAR, [0, 0.376, -0.395], [0, 0, 0], [1, 0.9, 0.85]); on(new THREE.TorusGeometry(0.064, 0.008, 8, 22), M('#f2c230', { roughness: 0.5 }), [0, 0.382, -0.395], [Math.PI / 2, 0, 0], [1, 0.85, 1]); on(new THREE.TorusGeometry(0.203, 0.006, 6, 30), M('#f2c230', { roughness: 0.6 }), [0, 0.2, -0.395]);
     if (sock) { // one foot has escaped from the blanket: a sock with rockets on it
@@ -763,7 +764,7 @@ export function buildWorld() {
       const shape = new THREE.CapsuleGeometry(0.052, 0.15, 10, 24); for (let i = 0; i < shape.attributes.uv.count; i++) shape.attributes.uv.setY(i, shape.attributes.position.getY(i) / 0.254 + 0.5);
       on(shape, knit, [-0.36, 0.075, 0.72], [0, 0.22, Math.PI / 2 - 0.06], [1, 1, 1.12]);
     }
-    const out = rug === '#3a5a8a' ? 1 : -1; on(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.43, -0.395], [out * 0.1, 0.45, -0.45], [out * 0.24, 0.3, -0.62], [out * 0.42, 0.06, -0.78], [out * 0.6, 0.03, -0.98], [out * 0.71, 0.1, -1.13]].map((q) => new THREE.Vector3(...q))), 30, 0.009, 8), M('#cfe6f5', { roughness: 0.3 }), [0, 0, 0]);
+    const out = rug === '#3a5a8a' ? 1 : -1; on(hose(new THREE.CatmullRomCurve3([[0, 0.43, -0.395], [out * 0.1, 0.45, -0.45], [out * 0.24, 0.3, -0.62], [out * 0.42, 0.06, -0.78], [out * 0.6, 0.03, -0.98], [out * 0.71, 0.1, -1.13]].map((q) => new THREE.Vector3(...q))), 30, 0.009, 8), M('#cfe6f5', { roughness: 0.3 }), [0, 0, 0]);
     return g;
   }
   function makeZz() {

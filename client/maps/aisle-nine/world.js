@@ -14,6 +14,7 @@ import { furnish } from './backrooms.js';
 import { crowd, lawnChair, nellAndGus } from './shoppers.js';
 import { produce } from '../produce.js';
 import { beachBall, dome, drawSack, percy, sack, umbrella } from './goods.js';
+import { bow } from '../shapes.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
 
@@ -652,14 +653,14 @@ export function buildWorld() {
       bb([x - 0.204, y + 0.36, z - 0.12], [x - 0.196, y + 0.42, z + 0.12], STEEL); cyl(0.055, 0.05, DARK, [x - 0.1, y + 0.315, z], undefined, 24, 0.07);
       const lathe = (pts, mat) => bake(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 28), mat, [x - 0.1, y + 0.06, z]);
       lathe([[0, 0], [0.07, 0], [0.09, 0.03], [0.092, 0.07], [0.084, 0.1]], BREW); lathe([[0.084, 0.1], [0.066, 0.15], [0.058, 0.18]], JUG); lathe([[0.062, 0.176], [0.064, 0.206], [0.03, 0.218], [0, 0.22]], DARK);
-      bake(new THREE.TorusGeometry(0.052, 0.011, 8, 20, S), DARK, [x - 0.176, y + 0.155, z + 0.03], [0, S / 2 + 0.38, S / 2]);
+      bake(bow(0.052, 0.011, 8, 20, S), DARK, [x - 0.176, y + 0.155, z + 0.03], [0, S / 2 + 0.38, S / 2]);
       bb([x - 0.203, y + 0.014, z + 0.07], [x - 0.196, y + 0.036, z + 0.1], RED);
     };
     // lockers, a sofa, a vending machine, a counter with the coffee
     for (let i = 0; i < 8; i++) { bb([x0, 0, z0 + 0.6 + i * 0.5], [x0 + 0.5, 2, z0 + 1.08 + i * 0.5], [GREENM, OFFWHITE][i % 2]); bb([x0 + 0.5, 1.6, z0 + 0.7 + i * 0.5], [x0 + 0.508, 1.72, z0 + 0.95 + i * 0.5], DARK); bb([x0 + 0.5, 0.95, z0 + 0.95 + i * 0.5], [x0 + 0.53, 1.15, z0 + 0.99 + i * 0.5], STEEL); } solid([x0, 0, z0 + 0.6], [x0 + 0.53, 2, z0 + 4.6]);
     const SOFA = M('#6f8a78', { roughness: 1 }); bake(new RoundedBoxGeometry(2.4, 0.42, 0.95, 5, 0.1), SOFA, [-13.4, 0.24, z0 + 0.55]); for (const s of [-1.1, 1.02]) for (const q of [0.16, 0.86]) bb([-13.4 + s, 0, z0 + q], [-13.32 + s, 0.1, z0 + q + 0.08], DARK); bake(new RoundedBoxGeometry(2.4, 0.62, 0.3, 5, 0.1), SOFA, [-13.4, 0.66, z0 + 0.2]); for (const s of [-1, 1]) bake(new RoundedBoxGeometry(0.28, 0.66, 0.95, 5, 0.1), SOFA, [-13.4 + s * 1.2, 0.35, z0 + 0.55]); solid([-14.76, 0, z0], [-12.04, 0.94, z0 + 1.03]);
     bake(new RoundedBoxGeometry(1.0, 2.0, 0.85, 3, 0.04), RED, [-9.6, 1.0, z0 + 0.47]); solid([-10.1, 0, z0], [-9.1, 2, z0 + 0.9]); pic(0.62, 1.3, (c, w, h) => X.drawFreezer(c, w, h, 21), [-9.72, 1.16, z0 + 0.902], [0, 0, 0], 256); bb([-9.33, 1.0, z0 + 0.895], [-9.17, 1.5, z0 + 0.905], DARK);
-    bb([-7, 0, -25.4], [-6, 0.9, -21], OFFWHITE); bb([-7.04, 0.9, -25.44], [-6, 0.95, -20.96], PALE, 1); solid([-7.04, 0, -25.44], [-6, 0.95, -20.96]); coffee(-6.42, 0.95, -22); solid([-6.68, 0.95, -22.18], [-6.24, 1.41, -21.82], { ground: false }); for (let i = 0; i < 4; i++) { const mx = -6.4 - (i % 2) * 0.14, mz = -23 - i * 0.12, c = [RED, YEL, BLUE, GREENM][i], ry = [0.6, 2.4, -0.5, 1.7][i]; bake(new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.041, 0.01], [0.042, 0.1], [0.037, 0.1], [0.036, 0.02], [0, 0.018]].map(([a, b]) => new THREE.Vector2(a, b)), 28), c, [mx, 0.95, mz]); bake(new THREE.TorusGeometry(0.026, 0.006, 8, 18, S), c, [mx + Math.sin(ry) * 0.04, 1.0, mz + Math.cos(ry) * 0.04], [0, ry - S / 2, -S / 2]); }
+    bb([-7, 0, -25.4], [-6, 0.9, -21], OFFWHITE); bb([-7.04, 0.9, -25.44], [-6, 0.95, -20.96], PALE, 1); solid([-7.04, 0, -25.44], [-6, 0.95, -20.96]); coffee(-6.42, 0.95, -22); solid([-6.68, 0.95, -22.18], [-6.24, 1.41, -21.82], { ground: false }); for (let i = 0; i < 4; i++) { const mx = -6.4 - (i % 2) * 0.14, mz = -23 - i * 0.12, c = [RED, YEL, BLUE, GREENM][i], ry = [0.6, 2.4, -0.5, 1.7][i]; bake(new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.041, 0.01], [0.042, 0.1], [0.037, 0.1], [0.036, 0.02], [0, 0.018]].map(([a, b]) => new THREE.Vector2(a, b)), 28), c, [mx, 0.95, mz]); bake(bow(0.026, 0.006, 8, 18, S), c, [mx + Math.sin(ry) * 0.04, 1.0, mz + Math.cos(ry) * 0.04], [0, ry - S / 2, -S / 2]); }
     const rd = [-6.45, 0.95, -24.4]; bake(new RoundedBoxGeometry(0.24, 0.24, 0.5, 3, 0.04), BLUE, [rd[0], rd[1] + 0.12, rd[2]]); for (const s of [-1, 1]) bake(new THREE.CylinderGeometry(0.08, 0.08, 0.012, 22), DARK, [rd[0] - 0.125, rd[1] + 0.12, rd[2] + s * 0.14], [0, 0, S / 2]); hit([rd[0] - 0.17, rd[1], rd[2] - 0.27], [rd[0] + 0.14, rd[1] + 0.28, rd[2] + 0.27], 'fun', { what: 'radio' });
     pic(2.2, 1.3, (c, w, h) => X.drawPoster(c, w, h, { title: 'NIGHT CREW', lines: ['WALT: FROZEN', 'YOU: EVERYTHING ELSE', 'THANK YOU! GUS'], bg: '#e9dcae', band: X.GREEN_D }), [-13.4, 2.2, z0 + 0.012], [0, 0, 0], 512);
   }

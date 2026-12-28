@@ -2,11 +2,12 @@
 // trade keeps by the left wall (it faces +x, the room, and is about 1.2 m wide along z), and what stands in the maze.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { bow, hose } from '../shapes.js';
 
 const H = Math.PI / 2, V = (q) => new THREE.Vector3(...q);
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Cy = (r, h, r2 = r, n = 18) => new THREE.CylinderGeometry(r2, r, h, n), S = (r, n = 14) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), T = (r, t, n = 24, a = Math.PI * 2) => new THREE.TorusGeometry(r, t, 9, n, a), K = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n);
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Cy = (r, h, r2 = r, n = 18) => new THREE.CylinderGeometry(r2, r, h, n), S = (r, n = 14) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), T = (r, t, n = 24, a = Math.PI * 2) => bow(r, t, 9, n, a), K = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n);
 const RB = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w * 0.49, h * 0.49, d * 0.49));
-const tube = (pts, r, n = 18) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V)), n, r, 8);
+const tube = (pts, r, n = 18) => hose(new THREE.CatmullRomCurve3(pts.map(V)), n, r, 8);
 const turned = (pts, smooth = 0, n = 32) => { const v = pts.map((q) => new THREE.Vector2(...q)); return new THREE.LatheGeometry(smooth ? new THREE.SplineCurve(v).getPoints(smooth).map((q) => q.setX(Math.max(q.x, 0.0005))) : v, n); };
 const limb = (a, b, r, r2 = r, n = 12) => { const p = V(a), d = V(b).sub(p), g = new THREE.CylinderGeometry(r2, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return g.translate(p.x + d.x / 2, p.y + d.y / 2, p.z + d.z / 2); };
 const half = (r, w, n = 28) => new THREE.CylinderGeometry(r, r, w, n, 1, false, 0, Math.PI); // turned by [0, 0, H]: half a drum lying along x, round side up

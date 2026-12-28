@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { LOTS, SHOP, DOORWAY, TRADES, PLACES, COUNTER, OFF, shopPoint } from './data.js';
 import * as X from './textures.js';
 import { hero } from './props.js';
+import { bow } from '../shapes.js';
 
 const W2 = SHOP.w / 2, D = SHOP.d, HI = SHOP.h, DOOR = DOORWAY / 2, H = Math.PI / 2;
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Cy = (r, h, r2 = r, n = 14) => new THREE.CylinderGeometry(r2, r, h, n), S = (r, n = 12) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), T = (r, t, n = 18, a = Math.PI * 2) => new THREE.TorusGeometry(r, t, 7, n, a), K = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n);
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Cy = (r, h, r2 = r, n = 14) => new THREE.CylinderGeometry(r2, r, h, n), S = (r, n = 12) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), T = (r, t, n = 18, a = Math.PI * 2) => bow(r, t, 7, n, a), K = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n);
 
 // ---------- People ----------
 // who: { skin, hair, top, pants, long (a skirt), apron, hat, bun, bald, beard, glasses, cane, vest, size, arms: 'down' | 'hips' | 'wave' | 'book' }

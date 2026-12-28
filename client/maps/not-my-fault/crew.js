@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { pill, shell, tinyHands } from '../pill-people.js';
 import { BOAT } from './ground.js';
 import * as X from './textures.js';
+import { bow } from '../shapes.js';
 
 const H = Math.PI / 2, V = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 
@@ -16,7 +17,7 @@ export function professor(K, who, parent) {
   for (const s of [-1, 1]) { face(new THREE.SphereGeometry(0.02, 10, 8), '#22211f', [s * 0.056, y + 0.03, ida ? 0.154 : 0.166], [0, 0, 0], [0.9, 1.25, 0.6]); face(new THREE.SphereGeometry(0.032, 8, 6), skin, [s * (ida ? 0.163 : 0.176), y, 0], [0, 0, 0], [0.5, 1, 0.8]); face(new THREE.CapsuleGeometry(0.0115, 0.05, 4, 8), '#e7e4dc', [s * 0.058, y + 0.088, ida ? 0.142 : 0.154], [0, 0, H + s * (ida ? 0.16 : -0.2)]); }
   if (ida) { // white hair in a bun with a pencil through it, and round glasses
     face(new THREE.SphereGeometry(0.176, 24, 12, 0, 6.3, 0, 1.32), '#f1efe8', [0, y + 0.035, -0.022], [-0.32, 0, 0], [0.98, 1.08, 1]); face(new THREE.SphereGeometry(0.085, 16, 12), '#f1efe8', [0, y + 0.225, -0.06]); face(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), '#d8452f', [0, y + 0.225, -0.06], [0, 0, 1.15]);
-    for (const s of [-1, 1]) face(new THREE.TorusGeometry(0.04, 0.0065, 6, 20), '#7a3d2c', [s * 0.056, y + 0.03, 0.168]); face(new THREE.BoxGeometry(0.036, 0.007, 0.007), '#7a3d2c', [0, y + 0.034, 0.173]); face(new THREE.TorusGeometry(0.045, 0.008, 6, 14, Math.PI * 0.7), '#a34a3e', [0, y - 0.07, 0.164], [0, 0, Math.PI * 1.15]);
+    for (const s of [-1, 1]) face(new THREE.TorusGeometry(0.04, 0.0065, 6, 20), '#7a3d2c', [s * 0.056, y + 0.03, 0.168]); face(new THREE.BoxGeometry(0.036, 0.007, 0.007), '#7a3d2c', [0, y + 0.034, 0.173]); face(bow(0.045, 0.008, 6, 14, Math.PI * 0.7), '#a34a3e', [0, y - 0.07, 0.164], [0, 0, Math.PI * 1.15]);
   } else { // a beard you could lose a pencil in, and a knitted cap
     face(new THREE.SphereGeometry(0.155, 22, 14), '#efece3', [0, y - 0.12, 0.06], [0.25, 0, 0], [1.02, 1.02, 0.78]); face(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [0.045, y - 0.05, 0.158], [0, 0, 0.35], [1.35, 0.5, 0.6]); face(new THREE.SphereGeometry(0.06, 14, 10), '#efece3', [-0.045, y - 0.05, 0.158], [0, 0, -0.35], [1.35, 0.5, 0.6]);
     face(new THREE.SphereGeometry(0.186, 24, 12, 0, 6.3, 0, 1.36), '#c9543d', [0, y + 0.045, -0.012], [-0.16, 0, 0]); face(new THREE.TorusGeometry(0.176, 0.026, 8, 30), '#f3ead2', [0, y + 0.078, -0.008], [H - 0.16, 0, 0]); face(new THREE.SphereGeometry(0.045, 12, 9), '#f3ead2', [0, y + 0.245, -0.045]);
@@ -53,7 +54,7 @@ export function tortoise(K) {
   const g = K.group([0, 0, 0]), skin = '#8d9a62', shell = [], put = (...a) => shell.push(a); put(new THREE.SphereGeometry(0.3, 28, 14, 0, 6.3, 0, H), '#5d6b3f', [0, 0.13, 0], undefined, [0.95, 0.88, 1.18]); put(new THREE.CylinderGeometry(0.31, 0.28, 0.06, 28), '#e3c06a', [0, 0.12, 0], undefined, [0.95, 1, 1.18]);
   const plate = (a, r, s, c) => { const n = new THREE.Vector3(Math.sin(a) * Math.sin(r) * 0.285, 0.13 + Math.cos(r) * 0.264, Math.cos(a) * Math.sin(r) * 0.354); put(new THREE.SphereGeometry(s, 16, 10), c, n.toArray(), [0, 0, 0], [1, 0.55, 1]); }; plate(0, 0, 0.085, '#e3a928'); for (let i = 0; i < 6; i++) plate((i / 6) * 6.283, 0.62, 0.078, i % 2 ? '#c98d17' : '#a9b56c'); for (let i = 0; i < 10; i++) plate((i / 10) * 6.283 + 0.3, 1.16, 0.062, i % 2 ? '#e3a928' : '#7c8a4c');
   const body = K.painted(shell); g.add(body); const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => { const l = K.group([x * 0.2, 0.1, z * 0.23], g); l.add(K.painted([[new THREE.CapsuleGeometry(0.055, 0.07, 5, 10), skin, [0, -0.02, 0]]])); return l; });
-  const head = K.group([0, 0.16, 0.33], g); head.add(K.painted([[new THREE.CapsuleGeometry(0.045, 0.12, 5, 12), skin, [0, 0.02, 0.03], [1.1, 0, 0]], [new THREE.SphereGeometry(0.075, 16, 12), skin, [0, 0.07, 0.12], undefined, [0.9, 0.86, 1.15]], ...[-1, 1].flatMap((s) => [[new THREE.SphereGeometry(0.016, 8, 6), '#1d2523', [s * 0.052, 0.09, 0.165]]]), [new THREE.TorusGeometry(0.035, 0.006, 5, 12, Math.PI * 0.8), '#4d5733', [0, 0.05, 0.178], [0.3, 0, Math.PI * 1.1]]])); g.add(K.painted([[new THREE.ConeGeometry(0.03, 0.12, 8), skin, [0, 0.1, -0.37], [-1.9, 0, 0]]]));
+  const head = K.group([0, 0.16, 0.33], g); head.add(K.painted([[new THREE.CapsuleGeometry(0.045, 0.12, 5, 12), skin, [0, 0.02, 0.03], [1.1, 0, 0]], [new THREE.SphereGeometry(0.075, 16, 12), skin, [0, 0.07, 0.12], undefined, [0.9, 0.86, 1.15]], ...[-1, 1].flatMap((s) => [[new THREE.SphereGeometry(0.016, 8, 6), '#1d2523', [s * 0.052, 0.09, 0.165]]]), [bow(0.035, 0.006, 5, 12, Math.PI * 0.8), '#4d5733', [0, 0.05, 0.178], [0.3, 0, Math.PI * 1.1]]])); g.add(K.painted([[new THREE.ConeGeometry(0.03, 0.12, 8), skin, [0, 0.1, -0.37], [-1.9, 0, 0]]]));
   K.keep(g); return { g, head, legs };
 }
 

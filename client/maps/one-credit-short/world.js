@@ -8,6 +8,7 @@ import * as X from './textures.js';
 import { furnish } from './rooms.js';
 import { outside, CHAIRS } from './outside.js';
 import { crowd, leon } from './people.js';
+import { hose } from '../shapes.js';
 
 const H = Math.PI / 2, { C } = X, { CEIL, ROOMS } = S;
 export const SKY = '#f6d3a2', T = S.WALL, OUT = 0.3; // T: between a hall and a room; OUT: to the outside
@@ -250,7 +251,7 @@ export function buildWorld() {
   for (const k of S.PHONES) {
     const { wall: at } = S.phoneAt(k), o = S.outward(k), g = frameAt([at[0], at[1]], [-o[0], -o[1]], 1.22), base = painted([[new THREE.BoxGeometry(0.2, 0.3, 0.05), '#e9dfc6', [0, 0.15, 0.025]], [new THREE.BoxGeometry(0.19, 0.085, 0.045), '#dfd3b6', [0, 0.252, 0.065]], [new THREE.BoxGeometry(0.13, 0.13, 0.012), '#2a3138', [0, 0.12, 0.053]], ...Array.from({ length: 12 }, (_, i) => [new THREE.BoxGeometry(0.027, 0.022, 0.012), '#f7f3e6', [-0.038 + (i % 3) * 0.038, 0.166 - Math.floor(i / 3) * 0.032, 0.06]]), [new THREE.BoxGeometry(0.03, 0.02, 0.04), '#c9bd9e', [-0.05, 0.225, 0.09]], [new THREE.BoxGeometry(0.03, 0.02, 0.04), '#c9bd9e', [0.05, 0.225, 0.09]]]); deaf(base); g.add(base);
     const hs = group([0, 0.262, 0.105], g), hp = painted([[new THREE.CapsuleGeometry(0.018, 0.16, 6, 12), '#efe6cf', [0, 0, 0.018], [0, 0, H]], [new THREE.CylinderGeometry(0.032, 0.032, 0.036, 16), '#efe6cf', [-0.09, 0, -0.002], [H, 0, 0]], [new THREE.CylinderGeometry(0.032, 0.032, 0.036, 16), '#efe6cf', [0.09, 0, -0.002], [H, 0, 0]]]); deaf(hp); hs.add(hp);
-    const bulb = mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({ color: '#7a2a20', emissive: '#ff4a2c', emissiveIntensity: 0 }), [0.075, 0.275, 0.052], g); deaf(bulb); bulb.castShadow = false; const cord = []; for (let i = 0; i <= 60; i++) { const q = i / 60, a = q * Math.PI * 26; cord.push(new THREE.Vector3(-0.085 + Math.sin(q * Math.PI) * 0.02 + Math.cos(a) * 0.008, 0.02 - Math.sin(q * Math.PI) * 0.26 + q * 0.05, 0.05 + Math.sin(a) * 0.008)); } const cd = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 160, 0.0032, 5), M('#d8ccb0'), [0, 0, 0], g); cd.castShadow = false; deaf(cd);
+    const bulb = mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({ color: '#7a2a20', emissive: '#ff4a2c', emissiveIntensity: 0 }), [0.075, 0.275, 0.052], g); deaf(bulb); bulb.castShadow = false; const cord = []; for (let i = 0; i <= 60; i++) { const q = i / 60, a = q * Math.PI * 26; cord.push(new THREE.Vector3(-0.085 + Math.sin(q * Math.PI) * 0.02 + Math.cos(a) * 0.008, 0.02 - Math.sin(q * Math.PI) * 0.26 + q * 0.05, 0.05 + Math.sin(a) * 0.008)); } const cd = mesh(hose(new THREE.CatmullRomCurve3(cord), 160, 0.0032, 5), M('#d8ccb0'), [0, 0, 0], g); cd.castShadow = false; deaf(cd);
     m.phones[k] = { g, hs, lamp: bulb, at: [at[0], 1.4, at[1]] }; hit([-0.17, -0.08, 0], [0.17, 0.36, 0.16], 'phone', { room: k }, g);
   }
   // Posters and corkboards

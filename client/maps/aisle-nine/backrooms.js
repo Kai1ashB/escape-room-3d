@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import * as D from './data.js';
 import { GREEN, GREEN_D, TOMATO, BANANA, CREAM, INK, PAPER } from './textures.js';
+import { bow } from '../shapes.js';
 
 const { BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS } = D, S = Math.PI, N = -20.2; // N: the shared wall's face
 const F = (px, w = 700) => `${w} ${Math.round(px)}px Rubik, sans-serif`;
@@ -36,5 +37,5 @@ export function furnish({ bb, cyl, bake, solid, pic, M, KICK }) {
   // ----- The stockroom: pipes, a poster, a hand truck, brooms -----
   for (const [z, r, col] of [[-21, 0.07, '#b8493a'], [-21.3, 0.05, '#9aa1a3'], [-21.5, 0.05, '#9aa1a3']]) { bake(new THREE.CylinderGeometry(r, r, STOCK.x1 - STOCK.x0, 14), M(col), [(STOCK.x0 + STOCK.x1) / 2, ROOM_H - 0.32, z], [0, 0, S / 2]); for (let x = STOCK.x0 + 1.5; x < STOCK.x1; x += 3) bb([x, ROOM_H - 0.34 + r, z - 0.012], [x + 0.03, ROOM_H, z + 0.012], DARK); }
   pic(1.9, 1.35, drawLift, [10.1, 2.05, N - 0.014], [0, S, 0], 768); pic(1.7, 0.42, (c, w, h) => { c.fillStyle = GREEN_D; c.fillRect(0, 0, w, h); text(c, 'NICE STACKING, EVERYBODY', w / 2, h * 0.54, h * 0.4, '#fffbea', w * 0.92); }, [0.2, 2.4, N - 0.014], [0, S, 0], 640);
-  { const x = 11.95, z = N - 0.2, g = M('#3b7fb5'); for (const s of [-0.18, 0.18]) { bake(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 10), g, [x + s, 0.72, z + 0.02], [0.16, 0, 0]); cyl(0.11, 0.05, DARK, [x + s * 1.35, 0.11, z - 0.05], [0, 0, S / 2], 20); } for (const y of [0.35, 0.7, 1.05]) bb([x - 0.18, y, z + 0.04 - 0.16 * (0.7 - y)], [x + 0.18, y + 0.03, z + 0.07 - 0.16 * (0.7 - y)], g); bake(new THREE.TorusGeometry(0.18, 0.018, 8, 20, S), g, [x, 1.33, z + 0.12], [0.16, 0, 0]); bb([x - 0.2, 0.02, z - 0.3], [x + 0.2, 0.04, z - 0.07], STEEL); bb([x - 0.2, 0.02, z - 0.09], [x + 0.2, 0.22, z - 0.07], STEEL); cyl(0.013, 0.5, DARK, [x, 0.11, z - 0.062], [0, 0, S / 2], 10); solid([x - 0.27, 0, z - 0.3], [x + 0.27, 1.45, N]); }
+  { const x = 11.95, z = N - 0.2, g = M('#3b7fb5'); for (const s of [-0.18, 0.18]) { bake(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 10), g, [x + s, 0.72, z + 0.02], [0.16, 0, 0]); cyl(0.11, 0.05, DARK, [x + s * 1.35, 0.11, z - 0.05], [0, 0, S / 2], 20); } for (const y of [0.35, 0.7, 1.05]) bb([x - 0.18, y, z + 0.04 - 0.16 * (0.7 - y)], [x + 0.18, y + 0.03, z + 0.07 - 0.16 * (0.7 - y)], g); bake(bow(0.18, 0.018, 8, 20, S), g, [x, 1.33, z + 0.12], [0.16, 0, 0]); bb([x - 0.2, 0.02, z - 0.3], [x + 0.2, 0.04, z - 0.07], STEEL); bb([x - 0.2, 0.02, z - 0.09], [x + 0.2, 0.22, z - 0.07], STEEL); cyl(0.013, 0.5, DARK, [x, 0.11, z - 0.062], [0, 0, S / 2], 10); solid([x - 0.27, 0, z - 0.3], [x + 0.27, 1.45, N]); }
 }

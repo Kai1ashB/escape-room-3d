@@ -9,6 +9,7 @@ import { lamp } from './light.js';
 import { skyMaterial } from './sky.js';
 import { drawFin } from './cabin.js';
 import { NAVY, TANGERINE, INK, AMBER } from './textures.js';
+import { hose } from '../shapes.js';
 
 const H = Math.PI / 2;
 const LABELS = ['CART 1', 'CART 2', 'CART 3', 'CART 4', 'DRAWERS', 'WASTE', 'ICE', 'CUPS', 'TEA', 'JUICE', 'SNACKS', 'TRAYS', 'OUT OF ORDER', 'LAV', 'SLIDE STOWED', 'MIND YOUR STEP'];
@@ -106,7 +107,7 @@ export function buildRooms(kit) {
   const spun = (points, seg = 24) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), seg);
   const CUP = spun([[0, 0.002], [0.026, 0.002], [0.027, 0], [0.0355, 0.086], [0.0375, 0.088], [0.0375, 0.092], [0.0345, 0.093], [0.0262, 0.01], [0, 0.01]], 22), cup = (x, y, z) => put(CUP, M('#f4f0e6', { roughness: 0.6 }), [x, y, z]);
   const BOTTLE = spun([[0, 0], [0.04, 0], [0.045, 0.006], [0.045, 0.158], [0.038, 0.188], [0.022, 0.204], [0.02, 0.212]]), CAP = spun([[0.02, 0.205], [0.0255, 0.207], [0.0255, 0.243], [0.022, 0.247], [0, 0.248]]);
-  const JUG = spun([[0, 0], [0.085, 0], [0.09, 0.008], [0.092, 0.05], [0.086, 0.2], [0.07, 0.25], [0.055, 0.268]], 30), LID = spun([[0.054, 0.262], [0.06, 0.264], [0.06, 0.29], [0.05, 0.3], [0, 0.302]], 30), GRIP = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.066, 0.245, 0], [0.13, 0.238, 0], [0.152, 0.17, 0], [0.135, 0.09, 0], [0.086, 0.06, 0]].map((p) => new THREE.Vector3(...p))), 20, 0.0105, 10);
+  const JUG = spun([[0, 0], [0.085, 0], [0.09, 0.008], [0.092, 0.05], [0.086, 0.2], [0.07, 0.25], [0.055, 0.268]], 30), LID = spun([[0.054, 0.262], [0.06, 0.264], [0.06, 0.29], [0.05, 0.3], [0, 0.302]], 30), GRIP = hose(new THREE.CatmullRomCurve3([[0.066, 0.245, 0], [0.13, 0.238, 0], [0.152, 0.17, 0], [0.135, 0.09, 0], [0.086, 0.06, 0]].map((p) => new THREE.Vector3(...p))), 20, 0.0105, 10);
 
   // ----- The forward galley -----
   block([-3.25, 0, -28], [-2.312, 0.945, -24.62], ALU); block([-3.25, 0.945, -28], [-2.27, 0.985, -24.58], CREAMY, 0.018, 0.28); counterFront(facing(-2.312, 0, -26.31, H), 3.36, 0.945, 7); counterFront(facing(-2.78, 0, -24.62), 0.9, 0.945, 2, 3);
@@ -244,7 +245,7 @@ export function buildRooms(kit) {
   { const B = BREAKER_WALL, on = facing(L.x0 + 0.004, (B.y0 + B.y1) / 2, (B.z0 + B.z1) / 2, H), w = B.z1 - B.z0, h = B.y1 - B.y0; for (const s of [-1, 1]) { on(roundBox(w + 0.2, 0.06, 0.08, 0.02, 0.4), DARK, [0, s * (h / 2 + 0.05), 0.03]); on(roundBox(0.06, h + 0.16, 0.08, 0.02, 0.4), DARK, [s * (w / 2 + 0.05), 0, 0.03]); } on(roundBox(w * 0.9, 0.03, 0.1, 0.01, 0.4), ALU, [0, h / 2 + 0.1, 0.09]); on(box1, COOL, [0, h / 2 + 0.082, 0.1], [0, 0, 0], [w * 0.86, 0.006, 0.03]); lamps.push(lamp('bay', [L.x0 + 0.3, B.y1 + 0.05, B.z0 + 0.2], '#e6efff', 0.7, 1.5, { b: [L.x0 + 0.3, B.y1 + 0.05, B.z1 - 0.2] })); }
   // the racks: rails, cooling pipes behind, a loom of wires overhead
   for (const [z0, z1] of [[-25.6, -24.2], [-24.0, -22.2]]) { for (const z of [z0, z1]) block([1.545, D, z - 0.025], [1.6, D + 1.84, z + 0.025], ALU, 0.01); block([1.55, D + 1.78, z0], [L.x1, D + 1.84, z1], ALU, 0.012); for (let y = 0.3; y < 1.75; y += 0.32) put(roundBox(0.02, 0.014, z1 - z0 - 0.06, 0.005), ALU, [1.572, D + y + 0.013, (z0 + z1) / 2]); }
-  [['#3a6ad6', 1.18], ['#e8e8e8', 1.25], ['#5a636e', 1.32], ['#e08a3a', 1.39], ['#58a868', 1.46], ['#d04a3a', 1.53]].forEach(([col, x], i) => { const pts = []; for (let k = 0; k <= 12; k++) pts.push(new THREE.Vector3(x + Math.sin(k * 1.3 + i) * 0.012, L.ceil - 0.05 - (i % 2) * 0.022 - (k % 2) * 0.012, -27.95 + k * 0.49)); put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.021, 7), M(col, { roughness: 0.6 })); });
+  [['#3a6ad6', 1.18], ['#e8e8e8', 1.25], ['#5a636e', 1.32], ['#e08a3a', 1.39], ['#58a868', 1.46], ['#d04a3a', 1.53]].forEach(([col, x], i) => { const pts = []; for (let k = 0; k <= 12; k++) pts.push(new THREE.Vector3(x + Math.sin(k * 1.3 + i) * 0.012, L.ceil - 0.05 - (i % 2) * 0.022 - (k % 2) * 0.012, -27.95 + k * 0.49)); put(hose(new THREE.CatmullRomCurve3(pts), 36, 0.021, 7), M(col, { roughness: 0.6 })); });
   for (let z = -27.6; z < -22.2; z += 0.98) block([1.13, L.ceil - 0.1, z], [1.58, L.ceil - 0.088, z + 0.04], ALU, 0.004);
   // round each hatch's ladder: the opening's sides, through the floor, and a light in it
   for (const [[x, , z], r] of [[HATCH_FWD, 0.48], [HATCH_AFT, 0.38]]) for (let k = 0; k < 4; k++) facing(x, 0, z, k * H)(new THREE.PlaneGeometry(r * 2, -L.ceil, 3, 1), ALU, [0, L.ceil / 2, -r]);

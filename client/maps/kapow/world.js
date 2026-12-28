@@ -21,6 +21,7 @@ import {
 } from './textures.js';
 import { FACADES, FACE_H, FACE_W, SCENES, drawFace, drawSkyline, furnish } from './streets.js';
 import { ladderTruck } from './truck.js';
+import { bow } from '../shapes.js';
 
 const ZEP_H = 3.2;
 const TENT = [16.3, -6.2];
@@ -736,7 +737,7 @@ export function buildWorld() {
     if (bun) at(new THREE.SphereGeometry(0.13, 12, 10), toon(hair), [0, 1.86, -0.12], null, body, 0.012);
     const eyeY = 1.58;
     for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.035, 8, 6), inkFlat, [s * 0.09, eyeY, 0.25], null, body, 0);
-    at(new THREE.TorusGeometry(0.07, 0.015, 6, 12, Math.PI), inkFlat, [0, 1.46, 0.24], [0, 0, Math.PI], body, 0);
+    at(bow(0.07, 0.015, 6, 12, Math.PI), inkFlat, [0, 1.46, 0.24], [0, 0, Math.PI], body, 0);
     if (mask) for (const [r, more, mat] of [[0.2745, 0.035, inkFlat], [0.278, 0, toon(tint)]]) at(new THREE.SphereGeometry(r, 24, 4, Math.PI / 2 - 0.98 - more, 1.96 + more * 2, 1.27 - more, 0.38 + more * 2), mat, [0, 1.55, 0], null, body, 0); // round the head, with an ink edge
     if (glasses) for (const s of [-1, 1]) at(new THREE.TorusGeometry(0.06, 0.012, 6, 14), inkFlat, [s * 0.09, eyeY, 0.27], null, body, 0);
     if (cape) {
@@ -811,7 +812,7 @@ export function buildWorld() {
     at(new THREE.SphereGeometry(0.26, 28, 20), toon('#f2d2b0'), [0, 0.95, 0.02], null, g, 0.02);
     at(new THREE.ConeGeometry(0.24, 0.6, 14), toon('#7a6ad8'), [0.1, 1.3, -0.05], [0, 0, -0.7], g, 0.015);
     at(new THREE.SphereGeometry(0.07, 10, 8), toon('#ffffff'), [0.36, 1.42, -0.05], null, g, 0.01);
-    for (const s of [-1, 1]) { at(new THREE.TorusGeometry(0.066, 0.01, 8, 24), inkFlat, [s * 0.092, 0.965, 0.285], [0, s * 0.24, 0], g, 0); at(new THREE.TorusGeometry(0.034, 0.009, 6, 14, Math.PI), inkFlat, [s * 0.092, 0.972, 0.264], [0, s * 0.35, Math.PI], g, 0); } // little round spectacles, eyes shut behind them
+    for (const s of [-1, 1]) { at(new THREE.TorusGeometry(0.066, 0.01, 8, 24), inkFlat, [s * 0.092, 0.965, 0.285], [0, s * 0.24, 0], g, 0); at(bow(0.034, 0.009, 6, 14, Math.PI), inkFlat, [s * 0.092, 0.972, 0.264], [0, s * 0.35, Math.PI], g, 0); } // little round spectacles, eyes shut behind them
     at(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 8), inkFlat, [0, 0.972, 0.298], [0, 0, Math.PI / 2], g, 0);
     at(new THREE.SphereGeometry(0.036, 14, 10), toon('#e8a88c'), [0, 0.915, 0.285], null, g, 0);
     at(new THREE.SphereGeometry(0.13, 24, 16), toon('#ffffff'), [0, 0.795, 0.185], null, g, 0.01).scale.set(1.35, 0.85, 0.8); // the beard
@@ -829,7 +830,7 @@ export function buildWorld() {
   }
   function earmuffs() {
     const g = new THREE.Group();
-    at(new THREE.TorusGeometry(0.2, 0.025, 6, 18, Math.PI), toon('#c0c8d0'), [0, 0, 0], null, g, 0.01);
+    at(bow(0.2, 0.025, 6, 18, Math.PI), toon('#c0c8d0'), [0, 0, 0], null, g, 0.01);
     for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.1, 12, 10), toon(PINK), [s * 0.2, 0, 0], null, g, 0.015).scale.set(0.7, 1, 1);
     return g;
   }

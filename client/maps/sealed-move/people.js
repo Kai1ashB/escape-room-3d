@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pill, shell, tinyHands } from '../pill-people.js';
+import { bow } from '../shapes.js';
 
 const V = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 // Looks toward +z. who: { skin, coat, shirt, legs, hair, style, glasses, cap, tie, size }
@@ -17,7 +18,7 @@ export function figure(K, who, parent) {
   // the face and the hair, as wide as the rest of them
   const F = 1.32, face = (geo, color, [x, y, z], ...more) => put(geo.scale(F, F, F), color, [x * F, 1.42 + (y - 1.46) * F, z * F], ...more);
   for (const s of [-1, 1]) { face(new THREE.SphereGeometry(0.02, 10, 8), '#1c1614', [s * 0.06, 1.485, 0.156], [0, 0, 0], [0.9, 1.25, 0.6]); face(new THREE.SphereGeometry(0.034, 8, 6), skin, [s * 0.17, 1.45, 0], [0, 0, 0], [0.5, 1, 0.8]); face(new THREE.BoxGeometry(0.05, 0.011, 0.012), who.hair, [s * 0.06, 1.535, 0.151], [0, 0, s * -0.12]); }
-  face(new THREE.SphereGeometry(0.022, 10, 8), new THREE.Color(skin).lerp(new THREE.Color('#d2553f'), 0.25), [0, 1.445, 0.17]); face(new THREE.TorusGeometry(0.042, 0.007, 6, 14, Math.PI * 0.75), '#8a3b34', [0, 1.412, 0.1665], [0, 0, Math.PI * 1.125]);
+  face(new THREE.SphereGeometry(0.022, 10, 8), new THREE.Color(skin).lerp(new THREE.Color('#d2553f'), 0.25), [0, 1.445, 0.17]); face(bow(0.042, 0.007, 6, 14, Math.PI * 0.75), '#8a3b34', [0, 1.412, 0.1665], [0, 0, Math.PI * 1.125]);
   face(new THREE.SphereGeometry(0.18, 24, 12, 0, Math.PI * 2, 0, 1.3), who.hair, [0, 1.482, -0.022], [-0.32, 0, 0]);
   if (who.style === 'updo') { face(new THREE.SphereGeometry(0.08, 16, 12), who.hair, [0, 1.655, -0.07]); face(new THREE.TorusGeometry(0.054, 0.02, 8, 18), who.hair, [0, 1.68, -0.07], [H - 0.4, 0, 0]); }
   if (who.style === 'mop') for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; face(new THREE.SphereGeometry(0.06, 10, 8), who.hair, [Math.sin(a) * 0.12, 1.59 + (i % 3) * 0.012, Math.cos(a) * 0.12 - 0.02]); }

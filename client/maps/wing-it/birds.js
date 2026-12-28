@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rnd } from './textures.js';
+import { bow, hose } from '../shapes.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), H = Math.PI / 2;
 const PAINT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -24,7 +25,7 @@ function assemble(parts, mat = PAINT, mottle = 0.03) {
   const o = new THREE.Mesh(mergeGeometries(geos, false), mat); for (const g of geos) g.dispose(); o.castShadow = o.receiveShadow = true; return o;
 }
 const ball = (seg = 24) => new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75));
-const tube = (pts, r, seg = 18, side = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), seg, r, side);
+const tube = (pts, r, seg = 18, side = 10) => hose(new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), seg, r, side);
 const stick = (a, b, r) => { const p = V(...a), q = V(...b), d = q.clone().sub(p), g = new THREE.CylinderGeometry(r, r, d.length(), 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); return g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
 // An egg lying along z, narrower at the tail
 function egg(rx, ry, rz, taper = 0.42, seg = 26) { const g = ball(seg), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const z = a.getZ(i), k = z < 0 ? 1 - taper * z * z : 1 - 0.06 * z * z; a.setXYZ(i, a.getX(i) * k * rx, (a.getY(i) * k + (z < 0 ? z * z * 0.12 : 0)) * ry, z * rz); } g.computeVertexNormals(); return g; }
@@ -132,7 +133,7 @@ function owl({ s = 1, face = '#fdf6ea', back = '#d2a468', rim = '#b98a50', belly
   const hd = new THREE.Group(); hd.position.set(0, 0.24, 0.05); hip.add(hd);
   const disc = ball(34), a = disc.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i); a.setXYZ(i, x * (1 - 0.18 * Math.max(0, -y)), y - (y > 0 ? 0.24 * Math.exp(-x * x * 22) : 0), a.getZ(i)); } disc.computeVertexNormals();
   hd.add(assemble([[ball(26), (x, y, z) => (dot(x, y, z) ? '#a67a4c' : back), [0, 0, 0], [0, 0, 0], [0.128, 0.118, 0.115]], [disc, (x, y) => (Math.hypot(x, y) > 0.86 ? rim : Math.abs(x) < 0.16 && y < 0.4 ? mix(face, '#e7cfae', 0.5) : bars && Math.sin(Math.hypot(Math.abs(x) - 0.4, y) * 22) > 0.3 ? mix(face, rim, 0.45) : face), [0, 0.002, 0.075], [0, 0, 0], [0.112, 0.104, 0.05]], [cone(0.016, 0.04), '#e6c9a0', [0, -0.022, 0.128], [1.1, 0, 0]],
-    ...[-1, 1].flatMap((d) => (closed ? [[new THREE.TorusGeometry(0.023, 0.0055, 6, 14, Math.PI), '#4b3a2e', [d * 0.045, 0.022, 0.118], [0, d * 0.25, Math.PI]]] : [[ball(12), '#1d2226', [d * 0.045, 0.014, 0.112], [0, 0, 0], [0.02, 0.02, 0.014]], [ball(8), '#ffffff', [d * 0.045 + 0.007, 0.022, 0.124], [0, 0, 0], [0.005, 0.005, 0.004]]]))]));
+    ...[-1, 1].flatMap((d) => (closed ? [[bow(0.023, 0.0055, 6, 14, Math.PI), '#4b3a2e', [d * 0.045, 0.022, 0.118], [0, d * 0.25, Math.PI]]] : [[ball(12), '#1d2226', [d * 0.045, 0.014, 0.112], [0, 0, 0], [0.02, 0.02, 0.014]], [ball(8), '#ffffff', [d * 0.045 + 0.007, 0.022, 0.124], [0, 0, 0], [0.005, 0.005, 0.004]]]))]));
   const lids = [-1, 1].map((d) => { const e = new THREE.Mesh(ball(12), new THREE.MeshStandardMaterial({ color: '#1d2226', roughness: 0.25 })); e.scale.set(0.021, 0.021, 0.012); e.position.set(d * 0.045, 0.014, 0.117); e.visible = false; hd.add(e); return e; });
   const fold = [-1, 1].map((d) => { const w = new THREE.Group(); w.position.set(d * 0.115, 0.1, 0); w.add(assemble([[egg(0.045, 0.1, 0.2, 0.7, 20), (x, y, z) => (dot(x * 9, y * 9, z * 6) ? '#8f6a44' : mix(back, '#c79a5e', 0.3)), [0, -0.06, -0.05], [-1.2, 0, 0]]])); hip.add(w); return w; });
   const tail = new THREE.Group(); tail.position.set(0, -0.12, -0.07); tail.add(assemble([[new THREE.BoxGeometry(0.1, 0.012, 0.09), rim, [0, 0, -0.03]]])); hip.add(tail);

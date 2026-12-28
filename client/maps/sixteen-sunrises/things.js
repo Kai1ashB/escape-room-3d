@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { bent, dye, hash, leaf, mix, pulled, rod, stalk, turned } from '../shapes.js';
+import { bent, dye, hash, leaf, mix, pulled, rod, stalk, turned, hose } from '../shapes.js';
 
 const H = Math.PI / 2, WHITE = '#e6ebed', GRAY = '#98a2a8', DARK = '#26303e', PAPER = '#f1eee2';
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), tin = (r, h, n = 20, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
@@ -17,7 +17,7 @@ const fruit = (r, color, [x, y, z]) => [dye(new THREE.SphereGeometry(r, 12, 9), 
 export function vine(seed, h) {
   const q = (k) => hash(seed * 31.3 + k * 1.7), parts = [], v = new THREE.Vector3(), turn = new THREE.Matrix4();
   const stem = new THREE.CatmullRomCurve3([[0, 0, 0], [0.012 + 0.02 * q(1), h * 0.35, 0.012], [-0.014, h * 0.68, 0.008], [0.012, h, 0.014]].map((p) => new THREE.Vector3(...p)));
-  parts.push(dye(new THREE.TubeGeometry(stem, 12, 0.0095, 6), (x, y) => mix('#6b8f45', '#94bb66', y / h)), dye(tin(0.006, h + 0.14, 7), '#d3c08f', [0, (h + 0.14) / 2, -0.018]));
+  parts.push(dye(hose(stem, 12, 0.0095, 6), (x, y) => mix('#6b8f45', '#94bb66', y / h)), dye(tin(0.006, h + 0.14, 7), '#d3c08f', [0, (h + 0.14) / 2, -0.018]));
   for (const t of [0.4, 0.78]) { stem.getPointAt(t, v); parts.push(dye(new THREE.TorusGeometry(0.019, 0.003, 5, 14), WHITE, [v.x / 2, v.y, (v.z - 0.018) / 2], [H, 0, 0])); }
   const n = 6 + Math.round(h * 7);
   for (let i = 0; i < n; i++) {

@@ -2,7 +2,7 @@
 // picnic things on Picnic Flat. Each is one painted shape (see ../shapes.js), or a skin for world.js to bake.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bent, dye, hash, mix, rod, turned } from '../shapes.js';
+import { bent, dye, hash, mix, rod, turned, bow } from '../shapes.js';
 
 const H = Math.PI / 2, clamp = (v) => Math.min(1, Math.max(-1, v)), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 // smooth noise along a line, 0 to 1
@@ -65,7 +65,7 @@ export function picnicTable() {
   for (const x of [-0.62, 0.62]) { board(20 + x, 0.05, 0.09, 0.76, [x, 0.67, 0]); board(24 + x, 0.05, 0.09, 1.5, [x, 0.37, 0]); for (const s of [-1, 1]) parts.push(dye(rod([x + 0.05, 0.7, s * 0.24], [x + 0.05, -0.06, s * 0.62], 0.04, 0.04, 4), wood(30 + s))); }
   // the basket on it, with its cloth
   const weave = (x, y, z, i) => mix('#c89a55', '#8f6530', (Math.floor((Math.atan2(z, x) * 14) / Math.PI) + Math.floor(y / 0.028)) & 1 ? 0.75 : 0.1);
-  parts.push(dye(turned([[0, 0], [0.13, 0], [0.165, 0.1], [0.175, 0.17], [0.16, 0.17], [0.14, 0.12], [0, 0.12]], 28), weave, [-0.35, 0.763, 0.06], [0, 0.3, 0], [1.25, 1, 0.85]), dye(new THREE.TorusGeometry(0.178, 0.012, 6, 30).rotateX(H), '#a97a3c', [-0.35, 0.933, 0.06], [0, 0.3, 0], [1.25, 1, 0.85]), dye(new THREE.TorusGeometry(0.17, 0.011, 6, 22, Math.PI), '#a97a3c', [-0.35, 0.93, 0.06], [0, 0.3 + H, 0], [0.88, 1, 1]));
+  parts.push(dye(turned([[0, 0], [0.13, 0], [0.165, 0.1], [0.175, 0.17], [0.16, 0.17], [0.14, 0.12], [0, 0.12]], 28), weave, [-0.35, 0.763, 0.06], [0, 0.3, 0], [1.25, 1, 0.85]), dye(new THREE.TorusGeometry(0.178, 0.012, 6, 30).rotateX(H), '#a97a3c', [-0.35, 0.933, 0.06], [0, 0.3, 0], [1.25, 1, 0.85]), dye(bow(0.17, 0.011, 6, 22, Math.PI), '#a97a3c', [-0.35, 0.93, 0.06], [0, 0.3 + H, 0], [0.88, 1, 1]));
   parts.push(dye(new THREE.SphereGeometry(0.14, 18, 8, 0, 7, 0, H), (x, y, z) => ((Math.floor(x / 0.04) + Math.floor(z / 0.04)) & 1 ? new THREE.Color('#c4452a') : new THREE.Color('#f4e6bf')), [-0.35, 0.905, 0.06], [0, 0.3, 0], [1.2, 0.42, 0.85]));
   for (const [x, z, c] of [[0.12, 0.1, '#c23a2a'], [0.24, 0.02, '#b8c04a'], [0.17, 0.2, '#c23a2a']]) parts.push(dye(turned([[0, 0.012], [0.02, 0], [0.045, 0.02], [0.05, 0.045], [0.036, 0.078], [0.012, 0.082], [0, 0.072]], 14), c, [x, 0.763, z]), dye(rod([x, 0.83, z], [x + 0.008, 0.862, z], 0.004, 0.003, 5), '#5a3b20')); // three apples
   return mergeGeometries(parts);
