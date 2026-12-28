@@ -90,6 +90,7 @@ export function createMap(ctx) {
     once('board', [p.grid, clackerOn(p), p.done.front], () => paint(m.board, { grid: p.grid, on: clackerOn(p), done: p.done.front }));
     m.clackLamp.material.emissiveIntensity = clackerOn(p) ? 1.4 : 0; m.clackLamp.material.color.set(clackerOn(p) ? '#4fe08a' : '#7a2b2b');
     once('entry', entryView(p), () => paint(m.entry, entryView(p)));
+    { const n = necks(), end = p.done.swap && p.look[2] === 0 ? 10.2 : 22; m.hangers.forEach((o, i) => { o.visible = i < n && !(p.show || p.won); o.position.z = D.SWEATER[2] + ((i + 0.5) / n - 0.5) * 6.4; o.userData.stem.scale.y = 3.63 - 0.165 - (3.58 - 0.032 * end); }); } // a hanger in every neck
     once('past', g.taste.past, () => g.taste.past.forEach((d, i) => paint(m.past[i], d)));
     // the show
     const on = Boolean(p.show), wearing = on || p.won; m.entry.visible = !wearing; m.crowd.forEach((o) => { o.visible = p.done.taste; }); m.sleeves.forEach((o, i) => { if (!o.g.visible) off(m.sleeveSolid[i]); }); soft.length = 0; m.parcels.forEach((o) => { if (o.visible && o.scale.x === 1) soft.push(o.userData.solid); }); if (p.done.taste) soft.push(...m.crowdSolid); m.sleeves.forEach((o, i) => { if (o.g.visible) soft.push(m.sleeveSolid[i]); });
