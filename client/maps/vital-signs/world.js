@@ -24,7 +24,7 @@ const DOOR_H = 2.2;
 const WT = 0.2; // wall thickness
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
 const glowMat = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
-import { big, dress, drawCasing, drawChamber, drawCupboard, drawFog, drawLead, furnish, wheelchair } from './decor.js';
+import { big, dress, drawCasing, drawChamber, drawCupboard, drawFog, drawLead, furnish, kitCart, kitTools, wheelchair } from './decor.js';
 const repeat = (tex, x = 1, y = 1) => { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(x, y); return tex; };
 
 export function buildWorld() {
@@ -71,6 +71,7 @@ export function buildWorld() {
     vein: std('#4a78c8', { roughness: 0.5 }),
     artery: std('#c8343a', { roughness: 0.5 }),
     lungs: std('#f2a0b4', { roughness: 0.6 }), windpipe: std('#e8c8d0'),
+    tools: std('#ffffff', { vertexColors: true, roughness: 0.45, metalness: 0.15 }), // (its colors come with the shapes)
     // furniture fronts, one picture to a meter (see meterUV)
     cabinet: std('#ffffff', { map: repeat(canvasTexture(768, 768, drawCupboard(MINT))), roughness: 0.45 }),
     steelbox: std('#ffffff', { map: repeat(canvasTexture(512, 512, drawCupboard('#bcc7cb', { drawer: false, metal: true }))), roughness: 0.4, metalness: 0.15 }),
@@ -485,7 +486,7 @@ export function buildWorld() {
   const st = add(new THREE.Group()); st.position.set(...DELIVERY.stand);
   at(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8), M.chrome, [0, 0.45, 0], null, st);
   at(new THREE.BoxGeometry(0.6, 0.03, 0.4), M.chrome, [0, 0.92, 0], null, st);
-  at(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 16), M.chrome, [0, 0.02, 0], null, st);
+  at(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 40), M.chrome, [0, 0.02, 0], null, st);
   tag(st, 'stand');
   stop([DELIVERY.stand[0] - 0.3, 0, DELIVERY.stand[2] - 0.2], [DELIVERY.stand[0] + 0.3, 0.94, DELIVERY.stand[2] + 0.2]);
   box([14.2, 0, -10.8], [14.9, 0.9, -9.2], M.cabinet);
@@ -552,12 +553,9 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(1.9, 0.005, 0.5), std('#dcdcd2', { roughness: 1 }), [0, 0.103, 0], null, et);
   tag(et, 'examtable');
   // the surgery kit on a little cart: scissors, forceps, needle and thread, a bandage roll
-  box([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3], M.steelbox);
-  const kit = add(new THREE.Group()); kit.position.set(EXAM_TABLE[0] + 1.7, 0.86, EXAM_TABLE[2]);
-  at(new THREE.BoxGeometry(0.55, 0.02, 0.45), std('#bfe3d4', { roughness: 0.9 }), [0, 0, 0], null, kit);
-  for (const [x, z, r] of [[-0.18, -0.12, 0.3], [-0.05, -0.1, -0.2]]) at(new THREE.BoxGeometry(0.03, 0.01, 0.16), M.chrome, [x, 0.02, z], [0, r, 0], kit);
-  at(new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI * 1.4), M.chrome, [0.1, 0.02, -0.1], [Math.PI / 2, 0, 0], kit);
-  at(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 14), std('#ffffff', { roughness: 1 }), [0.15, 0.05, 0.1], [0, 0, Math.PI / 2], kit);
+  stop([EXAM_TABLE[0] + 1.4, 0, EXAM_TABLE[2] - 0.3], [EXAM_TABLE[0] + 2.0, 0.85, EXAM_TABLE[2] + 0.3]); at(kitCart(), M.tools, [EXAM_TABLE[0] + 1.7, 0, EXAM_TABLE[2]]);
+  const kit = add(new THREE.Group()); kit.position.set(EXAM_TABLE[0] + 1.7, 0.8515, EXAM_TABLE[2]); at(kitTools(), M.tools, [0, 0, 0], null, kit);
+  at(new THREE.BoxGeometry(0.54, 0.1, 0.5), M.invisible, [0, 0.05, 0], null, kit);
   tag(kit, 'kit');
   tag(pic(0.9, 1.2, (c, w, h) => drawText(c, w, h, { title: 'TEDDY SURGERY', lines: ['by Dr. Lucy Park', '1. SCISSORS', '2. FORCEPS', '3. NEEDLE AND THREAD', '4. BANDAGE', 'NO SURGERY WITHOUT AN X-RAY!!'], bg: '#fffef6', accent: RED, font: 'Patrick Hand', titleFont: 'Patrick Hand', size: 0.075 }), [EXAM_TABLE[0], 1.75, 11 - WT / 2 - 0.012], Math.PI, 512), 'poster');
   tag(pic(0.8, 1.3, drawEyeChart, [-15 + WT / 2 + 0.012, 1.6, 8.5], Math.PI / 2, 512), 'eyechart');
@@ -839,8 +837,8 @@ at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.08, 10, 8), std('#6a3a1a'), [sx * 0.25, H2 - 0.08, -0.02], null, body);
     }
     if (extra === 'manny') {
-      at(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 14), std('#3a2a1a'), [0, H2 + 0.02, 0], null, body);
-      at(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 16), std('#3a2a1a'), [0, H2 - 0.04, 0], null, body);
+      at(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 28), std('#3a2a1a'), [0, H2 + 0.02, 0], null, body);
+      at(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 36), std('#3a2a1a'), [0, H2 - 0.04, 0], null, body);
       at(new THREE.TorusGeometry(0.036, 0.009, 8, 20), std('#ffffff'), [-0.296, 0.694, 0.06], [Math.PI / 2, 0, 0], body).scale.set(0.72, 1.15, 1); // the visitor's bracelet
     }
     if (extra === 'opal') {

@@ -2,7 +2,9 @@
 // the foggy windows, the inside of Harold, posters, and what stands about in the corridors. Whatever
 // stands on the floor is solid; nothing here can be used, and no poster has a clue on it.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BUTTER, CORAL, CREAM, DEEP, MINT, NAVY, RED, SEA, WHITE, rng } from './textures.js';
+import { bent, dye, mix, pulled, rod as bar, turned } from '../shapes.js';
 
 // Draws a picture made for a small canvas onto a big one, so it's sharp close up
 export const big = (draw, bw, bh = bw) => (c, w, h, ...a) => { c.save(); c.scale(w / bw, h / bh); draw(c, bw, bh, ...a); c.restore(); };
@@ -147,4 +149,48 @@ export function furnish({ add, at, box, deco, stop, pic, M, std, root, CEIL, WT 
   for (const s of [-1, 1]) { const e = at(new THREE.CylinderGeometry(0.006, 0.006, 0.5, 6), M.chrome, [14.55, 1.46, 9.5 + s * 0.14], [s * 0.55, 0, 0]); void e; at(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 12), M.rubber, [14.218, 0.76, 9.5 + s * 0.2], [0, 0, Math.PI / 2]); } at(new THREE.SphereGeometry(0.05, 12, 8, 0, 7, 0, Math.PI / 2), M.rubber, [14.55, 1.255, 9.5]);
   // two leafy plants to soften the corners
   for (const [x, z, k] of [[-3.62, 6.1, 1], [3.62, 6.1, 1], [6.55, -5.0, 0.8]]) { at(new THREE.CylinderGeometry(0.2 * k, 0.15 * k, 0.34 * k, 20), M.butter, [x, 0.17 * k, z]); at(new THREE.CylinderGeometry(0.18 * k, 0.18 * k, 0.02, 18), std('#5a4030', { roughness: 1 }), [x, 0.336 * k, z]); for (let i = 0; i < 11; i++) { const leaf = new THREE.SphereGeometry(0.5, 8, 8); leaf.scale(0.12 * k, 0.72 * k, 0.03 * k); leaf.translate(0, 0.36 * k, 0); const g = add(new THREE.Group()); g.position.set(x, 0.32 * k, z); g.rotation.y = i * 2.4; at(leaf, std(i % 2 ? '#5a9a5a' : '#46874f', { roughness: 0.8 }), [0, 0, 0.02], [0.15 + (i % 3) * 0.13, 0, 0], g); } stop([x - 0.19 * k, 0, z - 0.19 * k], [x + 0.19 * k, 0.95 * k, z + 0.19 * k]); }
+}
+
+// Dr. Lucy's surgery kit: the cart it's on (steel, on four little wheels, its handle toward +x) and the tools on their cloth
+const steel = '#c6ced3', shade = '#8f999f';
+export function kitCart() {
+  const parts = [], put = (g, c, ...o) => parts.push(dye(g, c, ...o)), plate = (y, w, d) => { put(new THREE.BoxGeometry(w, 0.012, d), '#d3dadd', [0, y, 0]); for (const s of [-1, 1]) { put(new THREE.BoxGeometry(w, 0.03, 0.01), steel, [0, y + 0.012, s * (d / 2 - 0.005)]); put(new THREE.BoxGeometry(0.01, 0.03, d - 0.02), steel, [s * (w / 2 - 0.005), y + 0.012, 0]); } };
+  plate(0.845, 0.54, 0.5); plate(0.5, 0.52, 0.48); plate(0.18, 0.52, 0.48);
+  for (const x of [-0.25, 0.25]) for (const z of [-0.23, 0.23]) {
+    put(bar([x, 0.1, z], [x, 0.87, z], 0.013, 0.013, 14), steel); put(new THREE.SphereGeometry(0.013, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), steel, [x, 0.87, z]);
+    put(new THREE.CylinderGeometry(0.04, 0.04, 0.022, 24), '#3a4246', [x, 0.04, z], [0, 0.5, Math.PI / 2]); put(new THREE.CylinderGeometry(0.02, 0.02, 0.026, 16), shade, [x, 0.04, z], [0, 0.5, Math.PI / 2]);
+    for (const s of [-1, 1]) put(new THREE.BoxGeometry(0.004, 0.07, 0.022), shade, [x + s * 0.0145 * Math.cos(0.5), 0.07, z - s * 0.0145 * Math.sin(0.5)], [0, 0.5, 0]); put(new THREE.BoxGeometry(0.038, 0.006, 0.026), shade, [x, 0.104, z], [0, 0.5, 0]);
+  }
+  put(bent([[0.25, 0.79, -0.23], [0.285, 0.8, -0.23], [0.302, 0.825, -0.22], [0.305, 0.84, -0.15], [0.305, 0.84, 0], [0.305, 0.84, 0.15], [0.302, 0.825, 0.22], [0.285, 0.8, 0.23], [0.25, 0.79, 0.23]], 0.011, 48, 12), steel);
+  // on the shelves: folded towels, a bowl, a carton of cotton
+  const towel = (x, y, z, c, r) => { const g = new THREE.CapsuleGeometry(0.018, 0.2, 6, 14); put(g, (px, py, pz) => mix(c, '#7f8f8a', Math.abs(pz) < 0.004 ? 0.25 : 0), [x, y, z], [0, r, Math.PI / 2], [1, 1, 4.4]); };
+  for (const [i, c] of ['#bfe3d4', '#f3efe2', '#efc3ad'].entries()) towel(-0.1, 0.524 + i * 0.036, 0.02, c, (i - 1) * 0.05);
+  put(turned([[0, 0.004], [0.045, 0], [0.05, 0.006], [0.085, 0.05], [0.089, 0.054], [0.084, 0.053], [0.047, 0.012], [0, 0.01]], 32), steel, [0.13, 0.506, 0.04]);
+  put(new THREE.BoxGeometry(0.2, 0.15, 0.16), '#eceadf', [-0.1, 0.261, 0]); put(new THREE.BoxGeometry(0.202, 0.05, 0.162), '#d9674f', [-0.1, 0.262, 0]); for (const x of [0.09, 0.17]) { put(new THREE.CylinderGeometry(0.034, 0.034, 0.1, 24), '#a9d0c4', [x, 0.236, 0.03]); put(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 24), '#f3efe2', [x, 0.292, 0.03]); }
+  return mergeGeometries(parts);
+}
+export function kitTools() {
+  const parts = [], put = (g, c, ...o) => parts.push(dye(g, c, ...o)), H = Math.PI / 2, blue = '#98a5ac';
+  put(new THREE.BoxGeometry(0.48, 0.006, 0.42), '#bfe3d4', [0, 0.003, 0]); for (const s of [-1, 1]) put(new THREE.BoxGeometry(0.46, 0.0065, 0.006), '#8fc7b2', [0, 0.0034, s * 0.19]);
+  // scissors, a little open: blade, shank and finger ring in one, twice, crossing at the screw
+  for (const s of [-1, 1]) {
+    const q = new THREE.Shape(); q.moveTo(-0.0065, -0.012); q.lineTo(0.0065, -0.012); q.lineTo(0.0062, 0.05); q.quadraticCurveTo(0.004, 0.088, -0.0045 * s, 0.1); q.quadraticCurveTo(-0.0065, 0.07, -0.0065, 0.04); q.closePath();
+    const blade = new THREE.ExtrudeGeometry(q, { depth: 0.0035, bevelEnabled: false, curveSegments: 8 }), m = (g, y) => put(g.applyMatrix4(new THREE.Matrix4().makeRotationY(s * 0.2)), blue, [-0.13, y, -0.03], [0, 0.12, 0], [1.4, 1.4, 1.4]);
+    m(blade.rotateX(-H), 0.0085 + (s > 0 ? 0.0055 : 0));
+    m(bent([[0, 0, 0.01], [s * 0.004, 0, 0.035], [s * 0.012, 0, 0.055]], 0.0042, 8, 10), 0.0125 + (s > 0 ? 0.0045 : 0));
+    m(new THREE.TorusGeometry(0.017, 0.0038, 10, 30).rotateX(H).scale(0.86, 1, 1.15).translate(s * 0.0145, 0, 0.074), 0.0125 + (s > 0 ? 0.002 : 0));
+  }
+  put(new THREE.CylinderGeometry(0.0065, 0.0065, 0.004, 18), '#5f6b71', [-0.13, 0.0202, -0.03]);
+  // forceps: two springy arms joined at the back, ridges where the fingers go
+  for (const s of [-1, 1]) put(pulled([[0, 0], [0.02, s * 0.003], [0.07, s * 0.0135], [0.115, s * 0.011], [0.15, s * 0.0045]], (t) => [0.0022, 0.0052 * (t < 0.6 ? 1 : 1 - 0.75 * ((t - 0.6) / 0.4) ** 1.2) * Math.min(1, 0.5 + t * 8)], 30, 10), (x) => mix(blue, '#5f6b71', x > 0.05 && x < 0.085 && Math.floor(x * 420) % 2 ? 0.7 : 0), [-0.035, 0.0134, 0.1], [-H, 1.36, 0], [1.35, 1.35, 1.35]);
+  put(new THREE.BoxGeometry(0.02, 0.0142, 0.0125), blue, [-0.035, 0.0134, 0.1], [0, 1.36, 0]);
+  // a reel of red thread, the needle it's threaded through
+  const reel = [0.1, 0.006, -0.1], by = (l) => l.map(([x, y, z]) => [x + 0.045, y, z - 0.02]); put(turned([[0, 0], [0.02, 0], [0.021, 0.002], [0.021, 0.005], [0.0165, 0.007], [0.0165, 0.035], [0.021, 0.037], [0.021, 0.04], [0.02, 0.042], [0.0055, 0.042], [0.0055, 0.034], [0, 0.034]], 26), '#c9a06a', reel);
+  put(turned(Array.from({ length: 15 }, (_, i) => [0.0178 + 0.0011 * (i % 2), 0.008 + i * 0.00186]), 26), (x, y) => mix('#c43c34', '#a22c28', Math.floor((y - 0.008) / 0.00186 + 0.5) % 2), reel);
+  put(bent(by([[0.074, 0.022, -0.078], [0.084, 0.0085, -0.062], [0.1, 0.0074, -0.03], [0.082, 0.0074, 0.0], [0.1, 0.0074, 0.024], [0.128, 0.0074, 0.02]]), 0.0014, 40, 6), '#b83530');
+  put(bar(...by([[0.122, 0.0082, 0.0205], [0.185, 0.0082, 0.002]]), 0.0022, 0.0005, 8), '#6d787e');
+  // the bandage, its last turn hanging loose
+  put(turned([[0, 0], ...Array.from({ length: 9 }, (_, i) => [0.006 + i * 0.0042, i % 2 ? 0.0012 : 0]), [0.042, 0.002], [0.042, 0.068], ...Array.from({ length: 9 }, (_, i) => [0.0396 - i * 0.0042, i % 2 ? 0.0688 : 0.07]), [0, 0.07]], 30), (x, y, z) => { const r = Math.hypot(x, z); return r < 0.041 ? mix('#fbf7ea', '#cfc7b2', Math.round((r - 0.006) / 0.0042) % 2 ? 0.8 : 0) : new THREE.Color('#f6f1e2'); }, [0.134, 0.048, 0.131], [0, 0.25, H]);
+  { const g = new THREE.PlaneGeometry(0.066, 0.1, 1, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / 0.1; p.setXYZ(i, -p.getX(i), 0.0006 + 0.0012 * Math.sin(t * 7) ** 2, -t * 0.1); } g.computeVertexNormals(); put(g, (x, y, z) => mix('#f6f1e2', '#d8d0bb', z < -0.095 ? 0.8 : 0), [0.1, 0.0066, 0.1397], [0, 0.25, 0]); }
+  return mergeGeometries(parts);
 }
