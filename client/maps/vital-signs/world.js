@@ -6,6 +6,7 @@
 // (Manny), and the lobby with Harold the Heart, a walk-in heart with four rooms and the lungs.
 // Units are meters; +x east, +z south, y up.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
@@ -476,12 +477,19 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.03, 0.06, 0.03), M.navy, [0.02, 0, 0], null, ls);
   tag(ls, 'lamp');
   const inc = add(new THREE.Group()); inc.position.set(...DELIVERY.incubator);
-  at(new THREE.BoxGeometry(0.9, 0.7, 0.6), M.enamel, [0, 0.35, 0], null, inc);
-  for (const sx of [-0.4, 0.4]) at(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), M.chrome, [sx, 0.85, 0], null, inc);
-  at(new THREE.BoxGeometry(0.86, 0.36, 0.56), M.glass, [0, 0.9, 0], null, inc);
-  at(new THREE.BoxGeometry(0.7, 0.05, 0.42), std('#cfe8f8', { roughness: 0.9 }), [0, 0.74, 0], null, inc);
-  m.incubatorLamp = at(new THREE.SphereGeometry(0.035, 10, 8), glowMat('#3a3a3a', 1), [0.32, 0.55, 0.31], null, inc);
-  m.incubatorGlow = at(new THREE.BoxGeometry(0.66, 0.02, 0.38), glowMat('#3a2a20', 1), [0, 1.06, 0], null, inc);
+  { // an enamel cabinet on casters, a mattress in a chrome tray, and a glass hood with round doors for two hands and a warm strip in its lid
+    const put = (geo, mat, pos, rot) => at(geo, mat, pos, rot, inc), b = (x0, y0, z0, x1, y1, z1, mat, r = 0.012) => put(r ? new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, r) : new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
+    for (const x of [-0.36, 0.36]) for (const z of [-0.21, 0.21]) { put(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20), M.rubber, [x, 0.05, z], [Math.PI / 2, 0, 0]); put(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 12), M.chrome, [x, 0.105, z]); }
+    b(-0.43, 0.12, -0.28, 0.43, 0.7, 0.28, M.enamel, 0.03); b(-0.45, 0.69, -0.3, 0.45, 0.735, 0.3, M.chrome, 0.015);
+    for (const s of [-1, 1]) { b(s * 0.205 - 0.19, 0.2, -0.292, s * 0.205 + 0.19, 0.5, -0.275, M.sea, 0.006); b(s * 0.05 - 0.012, 0.3, -0.306, s * 0.05 + 0.012, 0.4, -0.285, M.chrome, 0.005); }
+    b(-0.39, 0.54, -0.29, 0.39, 0.66, -0.275, M.deep, 0.006); put(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 24), M.enamel, [-0.26, 0.6, -0.294], [Math.PI / 2, 0, 0]); b(-0.264, 0.598, -0.304, -0.256, 0.636, -0.298, M.red, 0); for (let i = 0; i < 3; i++) put(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 16), M.chrome, [-0.13 + i * 0.08, 0.6, -0.296], [Math.PI / 2, 0, 0]);
+    b(-0.37, 0.73, -0.22, 0.37, 0.79, 0.22, std('#cfe8f8', { roughness: 0.9 }), 0.025); b(-0.34, 0.78, -0.17, -0.16, 0.815, 0.17, M.enamel, 0.016);
+    for (const x of [-0.42, 0.42]) for (const z of [-0.27, 0.27]) b(x - 0.012, 0.73, z - 0.012, x + 0.012, 1.07, z + 0.012, M.chrome, 0); // the hood's frame, its glass, and its lid
+    at(new THREE.BoxGeometry(0.836, 0.335, 0.536), M.glass, [0, 0.9, 0], null, inc); b(-0.45, 1.065, -0.3, 0.45, 1.1, 0.3, M.enamel, 0.015); b(-0.12, 1.098, -0.02, 0.12, 1.118, 0.02, M.chrome, 0.009);
+    for (const z of [-1, 1]) for (const x of [-0.19, 0.19]) { put(bow(0.085, 0.011, 10, 32), M.chrome, [x, 0.9, z * 0.27]); put(new THREE.CylinderGeometry(0.018, 0.018, 0.016, 12), M.chrome, [x + 0.085, 0.9, z * 0.276], [Math.PI / 2, 0, 0]); }
+  }
+  m.incubatorLamp = at(new THREE.SphereGeometry(0.026, 16, 10), glowMat('#3a3a3a', 1), [0.3, 0.6, -0.295], null, inc);
+  m.incubatorGlow = at(new THREE.BoxGeometry(0.7, 0.016, 0.4), glowMat('#3a2a20', 1), [0, 1.058, 0], null, inc);
   box([DELIVERY.incubator[0] - 0.45, 0, DELIVERY.incubator[2] - 0.3], [DELIVERY.incubator[0] + 0.45, 1.1, DELIVERY.incubator[2] + 0.3], M.invisible);
   tag(inc, 'incubator');
   const st = add(new THREE.Group()); st.position.set(...DELIVERY.stand);
