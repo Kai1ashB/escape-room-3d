@@ -156,8 +156,9 @@ const JUNK = [
     const roll = pulled(at, () => [0.0032, 0.31], 150, 8); put(roll, (x, y, z) => new THREE.Color(Math.abs(Math.abs(z) - 0.29) < 0.02 ? CORAL : Math.sin(z * 260) > 0 ? '#e9cf90' : '#dbb970'), [-0.14, 0.07, 0]); for (const z of [-0.17, 0.17]) put(new THREE.TorusGeometry(0.0685, 0.005, 6, 26), SKY, [-0.14, 0.07, z]);
     coatOf(put, '#b98ac6', [0.12, 0, 0.05], 0.06, 0.26, 0.4); },
   (put) => { backpack(put, '#ff8f5a', [-0.12, 0, 0.2], 1.35); backpack(put, '#46a7a0', [-0.12, 0, -0.03], 1.5);
-    // a ukulele, lying on its back at the front of the bin
-    const U = (g, col, q, rot = [0, 0, 0], sc = [1, 1, 1]) => put(g, col, [-0.12 + q[0], 0.034 + q[1], -0.235 + q[2]], rot, sc);
+    // a ukulele, standing at the front of the bin and leaning on the green one (the pieces are laid out flat, then it's stood up)
+    const up = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.42, 0, -H)).setPosition(0.075, 0.148, -0.262), flat = new THREE.Matrix4(), way = new THREE.Quaternion();
+    const U = (g, col, q, rot = [0, 0, 0], sc = [1, 1, 1]) => put(g.clone().applyMatrix4(flat.compose(new THREE.Vector3(...q), way.setFromEuler(new THREE.Euler(...rot, 'YXZ')), new THREE.Vector3(...sc))).applyMatrix4(up), col);
     U(pipe(0.062, 0.05, 30), '#d99a55', [0.09, -0.025, 0]); U(pipe(0.05, 0.0498, 28), '#d99a55', [0.012, -0.025, 0]); U(block(0.075, 0.0495, 0.088, 0.004, 1), '#d99a55', [0.052, 0, 0]); U(pipe(0.0185, 0.0012, 22), '#3a2415', [0.03, 0.0255, 0]); U(new THREE.TorusGeometry(0.0195, 0.0016, 5, 24), '#fff1cf', [0.03, 0.026, 0], [H, 0, 0]); U(block(0.19, 0.016, 0.026, 0.004, 2), '#6a4124', [-0.115, 0.018, 0]); U(block(0.052, 0.014, 0.036, 0.005, 2), '#d99a55', [-0.226, 0.016, 0]); U(block(0.008, 0.006, 0.045, 0.002, 1), '#6a4124', [0.108, 0.028, 0]);
     for (const z of [-0.0075, -0.0025, 0.0025, 0.0075]) U(rod([-0.205, 0.0275, z], [0.108, 0.0315, z], 0.0006, 0.0006, 4), '#fbf6ea', [0, 0, 0]); for (const [x, z] of [[-0.215, -0.022], [-0.238, -0.022], [-0.215, 0.022], [-0.238, 0.022]]) U(ball(0.0052, 8, 6), '#fbf6ea', [x, 0.016, z]); },
   (put) => { // a garment bag, folded over once, and a box of saltwater taffy

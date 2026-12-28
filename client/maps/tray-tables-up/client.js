@@ -189,7 +189,7 @@ export function createMap(ctx) {
         // (one thing on a table at a time, and it's all cleared away before landing)
         if (!seat || (id !== 'puffin' && p.phase !== 'cruise') || (TRAYS.includes(id) && seat === BIRTHDAY_SEAT && p.items.cake === 'served')) { o.visible = false; continue; }
         const [x, y, z] = servedSpot(seat);
-        if (id === 'puffin') o.position.set(x + 0.08, 0.95, z + 0.12);
+        if (id === 'puffin') o.position.set(x + 0.015, 0.645, z + 0.095); // hugged against Mae's tummy
         else if (id === 'napkins') o.position.set(x, 0.62, z + 0.15);
         else o.position.set(x, id === 'cake' ? 0.728 : y, z);
         if (m.tables[seat]) laid.add(seat);
