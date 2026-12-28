@@ -32,6 +32,11 @@ swap('normal_fragment_maps', 'normal = normalize( tbn * mapN );', `vec3 turned =
 	float turnedSize = dot( turned, turned );
 	if ( turnedSize > 0.0 ) normal = turned * inversesqrt( turnedSize );`);
 
+// Colors painted onto the corners of a shape are blended for the middle of each pixel, also where the shape only covers a
+// corner of that pixel. On a thin leaf or feather far away, that middle lies way outside the shape and the blend comes out as
+// a color no paint has: white or black specks that sparkle as you move. "centroid" blends them for a place inside the shape
+for (const name of ['color_pars_vertex', 'color_pars_fragment']) chunks[name] = chunks[name].replace(/(?<!centroid )varying (vec[34]) vColor;/g, 'centroid varying $1 vColor;');
+
 // The first step of the glow pass picks out what's bright. Nothing in the game is anywhere near BROKEN times as bright as
 // white paper, so such a pixel (and one that's no number) is left out
 const BROKEN = 500, PICKED = 'vec4 texel = texture2D( tDiffuse, vUv );';

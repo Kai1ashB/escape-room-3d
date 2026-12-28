@@ -12,6 +12,14 @@ test('no direction is worked out by dividing by a length that can be 0', () => {
   }
 });
 
+test('painted colors are blended inside the shape, on both sides of the shader', () => {
+  for (const name of ['color_pars_vertex', 'color_pars_fragment']) {
+    const chunk = THREE.ShaderChunk[name];
+    assert.equal(chunk.match(/varying vec[34] vColor;/g).length, 2, name);
+    assert.equal(chunk.match(/centroid varying vec[34] vColor;/g).length, 2, name);
+  }
+});
+
 test('the glow leaves out pixels that are no color', () => {
   const bloom = new UnrealBloomPass(new THREE.Vector2(64, 64), 0.5, 0.5, 0.9);
   steadyGlow(bloom);
