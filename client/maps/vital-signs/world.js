@@ -6,7 +6,7 @@
 // (Manny), and the lobby with Harold the Heart, a walk-in heart with four rooms and the lungs.
 // Units are meters; +x east, +z south, y up.
 import * as THREE from 'three';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
 import {
@@ -118,7 +118,7 @@ export function buildWorld() {
     uv.needsUpdate = true;
   }
   const box = (min, max, mat, { collider = true, shadow = false } = {}) => {
-    const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    const size = [max[0] - min[0] + HAIR, max[1] - min[1] + HAIR, max[2] - min[2] + HAIR]; // (a hair more: no light between boxes that touch)
     const geo = new THREE.BoxGeometry(...size);
     if (mat === M.wall) placeUV(geo, min, max, 3, CEIL); // (the rail's at one height everywhere)
     else if (mat === M.heartBlue || mat === M.heartRed) placeUV(geo, min, max, 3, HEART_CEIL);
@@ -252,7 +252,7 @@ export function buildWorld() {
     for (const [dx, dy, a, b] of [[0, 0, 0.03, h], [0, 0.12, w, 0.03]]) { const q = P(0.04, dy); void dx; at(new THREE.BoxGeometry(a, b, 0.02), M.chrome, q, [0, rot, 0]); }
     at(new THREE.BoxGeometry(w + 0.2, 0.05, 0.14), M.chrome, P(0.07, -h / 2 - 0.08), [0, rot, 0]);
   };
-  for (const x of [-12, -6.5, 9, 13]) fogWindow('x', -11, x, 1);
+  for (const x of [-10.4, -5.24, 9, 13]) fogWindow('x', -11, x, 1); // (in the ward: clear of the wall units and the curtains)
   for (const z of [-3.5, -0.5]) fogWindow('z', -15, z, 1);
   for (const z of [-8.3, 8.3]) fogWindow('z', 15, z, -1);
   for (const x of [-13.5, 10]) fogWindow('x', 11, x, -1);
@@ -415,7 +415,7 @@ export function buildWorld() {
   deco([BED_X[3] + 0.58, 0.62, -9.62], [BED_X[3] + 1.27, 0.66, -8.88], M.enamel);
   at(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 14), M.enamel, [BED_X[4] + 0.3, 0.828, BED_HEAD_Z + 1.0]);
   at(new THREE.SphereGeometry(0.055, 12, 8), std('#ffd9e6', { roughness: 0.7 }), [BED_X[4] + 0.3, 0.888, BED_HEAD_Z + 1.0]);
-  sign(1.8, 0.42, { text: 'WARD 7', sub: 'lights out at nine (ha!)', cross: true }, [-9, 2.4, -11 + WT / 2 + 0.01], 0);
+  sign(1.8, 0.42, { text: 'WARD 7', sub: 'lights out at nine (ha!)', cross: true }, [-7.6, 2.4, -11 + WT / 2 + 0.01], 0);
 
   // ----- The labor room (shut until the very end) -----
   slidingDoor('labor', M.coral);

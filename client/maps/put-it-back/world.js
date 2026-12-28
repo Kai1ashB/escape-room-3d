@@ -2,6 +2,7 @@
 // everything solid is a box made by solid() or block(). What moves, changes or can be used is in `m`.
 import * as THREE from 'three';
 import { builder } from '../build-kit.js';
+import { HAIR } from '../kit.js';
 import * as V from './vault.js';
 import * as B from './boulder.js';
 import * as R from './rails.js';
@@ -30,7 +31,7 @@ export function buildWorld() {
 
   // ---------- Walls with holes in them ----------
   // Boxes whose pattern runs on from one to the next
-  const wb = (a, b, mat, t = 2.4, parent = null) => { const g = new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } if (parent) return mesh(g, mat, c, parent); return bake(g, mat, c); };
+  const wb = (a, b, mat, t = 2.4, parent = null) => { const g = new THREE.BoxGeometry(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } if (parent) return mesh(g, mat, c, parent); return bake(g, mat, c); };
   // axis 'x': a wall that runs along x, from a to b, between z d0 and d1. holes: [center, half width, bottom, top]
   const run = (axis, a, b, d0, d1, y0, y1, mat, holes = [], hard = true) => {
     const box = (p, q, u, v) => { if (q - p < 0.005 || v - u < 0.005) return; const A = axis === 'x' ? [p, u, d0] : [d0, u, p], Z = axis === 'x' ? [q, v, d1] : [d1, v, q]; wb(A, Z, mat); if (hard) solid(A, Z); };

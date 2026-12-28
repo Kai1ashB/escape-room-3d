@@ -10,6 +10,7 @@ import { THINGS } from './props.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { hose } from '../shapes.js';
+import { HAIR } from '../kit.js';
 
 const H = Math.PI / 2, { C, PAL } = X;
 const SUN = [['#ffe0a8', 3.1, -19, 24, 15], ['#fff3d2', 3.2, 17, 30, 14], ['#ffc383', 3.2, 21, 17, 12], ['#e9eef0', 1.9, -11, 32, 13]], HEMI = [['#fff0d2', '#9d8a5c', 1.35], ['#e6fbff', '#7f9a72', 1.4], ['#ffe2c0', '#7d7464', 1.25], ['#dfe6ea', '#7d7f7a', 1.6]];
@@ -38,7 +39,7 @@ export function buildWorld() {
     // ---------- The ground, and what's beyond ----------
     const walk = W(512, 512, X.paving(e)), grass = W(512, 512, X.lawn(P.lawn)), road = M(['#b8935f', '#8f8a84', '#6f6c6a', '#77797a'][e]);
     solid([-25, -0.6, -25], [25, 0, 27], false);
-    const flat = (x0, z0, x1, z1, mat, t, yy = 0) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (x1 - x0)) / t, (uv.getY(i) * (z1 - z0)) / t); bake(g, mat, [(x0 + x1) / 2, yy, (z0 + z1) / 2], [-H, 0, 0]); };
+    const flat = (x0, z0, x1, z1, mat, t, yy = 0) => { /* (one pattern over all the pieces, which overlap by a hair) */ const g = new THREE.PlaneGeometry(x1 - x0 + HAIR, z1 - z0 + HAIR), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / t, (uv.getY(i) * (z1 - z0) - z1) / t); bake(g, mat, [(x0 + x1) / 2, yy, (z0 + z1) / 2], [-H, 0, 0]); };
     const G = 6.3; flat(-24, -24, 24, -G, walk, 4); flat(-24, G, 24, 17.2, walk, 4); flat(-24, -G, -G, G, walk, 4); flat(G, -G, 24, G, walk, 4); flat(-G, -G, G, G, grass, 5, 0.012); flat(-60, 17.2, 60, 60, e === 0 ? grass : road, 6, -0.004); flat(-60, -60, 60, -24, grass, 6, -0.02); flat(-60, -24, -24, 17.2, grass, 6, -0.02); flat(24, -24, 60, 17.2, grass, 6, -0.02);
     for (const s of [-1, 1]) { bb([-G - 0.14, 0, s * G - 0.07], [G + 0.14, 0.05, s * G + 0.07], stone); bb([s * G - 0.07, 0, -G], [s * G + 0.07, 0.05, G], stone); }
     y.sky = b.tile(2048, 512, X.horizon(e)); y.sky.wrapT = THREE.ClampToEdgeWrapping;
@@ -50,7 +51,7 @@ export function buildWorld() {
       const X0 = 12, X1 = 17.1, seg = (p, q) => [[Math.min(p[0] * sx, q[0] * sx), p[1], Math.min(p[2] * sz, q[2] * sz)], [Math.max(p[0] * sx, q[0] * sx), q[1], Math.max(p[2] * sz, q[2] * sz)]];
       solid(...seg([X0, 0, X1], [X1 + 0.15, 3.6, X1 + 0.15])); solid(...seg([X1, 0, X0], [X1 + 0.15, 3.6, X1 + 0.15]));
       const fmat = [wood, cream, M('#8f5a3c'), M('#9aa0a0')][e], top = [1.15, 1.05, 1.9, 1.9][e]; bb(...seg([X1 - 0.02, 0, X1 - 0.02], [X1 + 0.1, top + 0.03, X1 + 0.1]), fmat);
-      for (const flip of [false, true]) { const put = (a0, a1, y0, y1, d0, d1, mat) => bb(...(flip ? seg([X1 + d0, y0, a0], [X1 + d1, y1, a1]) : seg([a0, y0, X1 + d0], [a1, y1, X1 + d1])), mat); if (e < 2) { for (let i = 0; i < 17; i++) put(X0 + 0.06 + i * 0.3, X0 + 0.2 + i * 0.3, 0, top - (i % 2) * 0.09, 0, 0.04, fmat); put(X0, X1, 0.3, 0.38, 0.04, 0.08, fmat); put(X0, X1, 0.8, 0.88, 0.04, 0.08, fmat); } else if (e === 2) { for (let i = 0; i < 10; i++) put(X0 + i * 0.51, X0 + 0.49 + i * 0.51, 0, top, 0, 0.05, i % 2 ? fmat : M('#9c6645')); put(X0, X1, 0, top - 0.04, 0.03, 0.045, M('#5c3625')); /* (a board behind the joints: no hairlines of daylight) */ } else { for (let i = 0; i < 4; i++) put(X0 + i * 1.66, X0 + 0.07 + i * 1.66, 0, top, 0, 0.07, fmat); put(X0, X1, 0.12, top - 0.08, 0.02, 0.04, M('#c9cdca')); put(X0, X1, top - 0.08, top, 0, 0.07, fmat); put(X0, X1, 0.9, 1.3, 0.005, 0.02, M('#e8a02e')); } }
+      for (const flip of [false, true]) { const put = (a0, a1, y0, y1, d0, d1, mat) => bb(...(flip ? seg([X1 + d0, y0, a0], [X1 + d1, y1, a1]) : seg([a0, y0, X1 + d0], [a1, y1, X1 + d1])), mat); if (e < 2) { for (let i = 0; i < 17; i++) put(X0 + 0.06 + i * 0.3, X0 + 0.2 + i * 0.3, 0, top - (i % 2) * 0.09, 0, 0.04, fmat); put(X0, X1, 0.3, 0.38, 0.04, 0.08, fmat); put(X0, X1, 0.8, 0.88, 0.04, 0.08, fmat); } else if (e === 2) { for (let i = 0; i < 10; i++) put(X0 + i * 0.51, X0 + 0.49 + i * 0.51, 0, top, 0, 0.05, i % 2 ? fmat : M('#9c6645')); put(X0, X1, 0, top - 0.01, 0.03, 0.045, M('#5c3625')); /* (a board behind the joints: no hairlines of daylight) */ } else { for (let i = 0; i < 4; i++) put(X0 + i * 1.66, X0 + 0.07 + i * 1.66, 0, top, 0, 0.07, fmat); put(X0, X1, 0.12, top - 0.08, 0.02, 0.04, M('#c9cdca')); put(X0, X1, top - 0.08, top, 0, 0.07, fmat); put(X0, X1, 0.9, 1.3, 0.005, 0.02, M('#e8a02e')); } }
       [[15, 20, 1.1], [19.6, 20.4, 1.35], [20.4, 15, 1]].forEach(([x, z, s], i) => { const k = s * [0.8, 1, 1.25, 1.1][e], h = 3.4 * k; cyl(0.17 * k, h, bark, [x * sx, h / 2, z * sz], undefined, 0.12 * k, 20); for (const [dx, dy, dz, r] of [[0, 0, 0, 1.35], [0.8, -0.35, 0.3, 0.95], [-0.75, -0.25, -0.3, 1], [0.1, 0.7, -0.2, 0.95]]) orb(r * k, leaf[(i + (dx > 0 ? 1 : 0)) % 2], [(x + dx * k) * sx, h + dy * k + 0.3, (z + dz * k) * sz], [1, 0.86, 1], 24); });
     }
 
@@ -90,11 +91,11 @@ export function buildWorld() {
     // ---------- The shops ----------
     y.kit = shopKit(b, y); m.signs[e] = [];
     D.LOTS.forEach((lot, k) => {
-      const s = y.kit.shops[k], num = deaf(mesh(new THREE.CircleGeometry(0.17, 28), M('#ffffff', { map: b.tex(96, 96, X.lotNumber(k)), transparent: true }), [0, 2.74, 0.034], s.root)); num.castShadow = false; { const [nx, nz] = D.shopPoint(k, 0, 0.012); bake(Cy(0.182, 0.036, 0.182, 28), dark, [nx, 2.74, nz], [H, lot.ry, 0]); }
+      const s = y.kit.shops[k], num = deaf(mesh(new THREE.CircleGeometry(0.142, 28), M('#ffffff', { map: b.tex(96, 96, X.lotNumber(k)), transparent: true }), [0, 2.66, 0.034], s.root)); num.castShadow = false; { const [nx, nz] = D.shopPoint(k, 0, 0.012); bake(Cy(0.152, 0.036, 0.152, 28), dark, [nx, 2.66, nz], [H, lot.ry, 0]); }
       tag(b.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.5, 0.6), new THREE.MeshBasicMaterial({ visible: false })), s.live), 'keeper', { k, e }).position.set(0, 0.95, -4.4);
-      if (e) return; // 1907: the shop sign on its post in front
-      const [px, pz] = D.shopPoint(k, ...D.SIGNPOST), g = group([px, 0, pz], art, lot.ry); keep(g); mesh(Cy(0.055, 2.5), wood, [0, 1.25, 0], g); mesh(B(1.2, 0.07, 0.07), wood, [0.02, 2.42, 0], g); const swing = group([0, 2.38, 0], g);
-      const plate = mesh(B(1.05, 0.82, 0.06), M('#5e3c20'), [0, -0.47, 0], swing), faces = [1, -1].map((q) => { const f = mesh(new THREE.PlaneGeometry(1.01, 0.79), M('#ffffff'), [0, -0.47, q * 0.034], swing, [0, q > 0 ? 0 : Math.PI, 0]); f.castShadow = false; return f; }); deaf(g); solid([px - 0.1, 0, pz - 0.1], [px + 0.1, 2.5, pz + 0.1], false); { const c = Math.abs(Math.cos(lot.ry)) > 0.5 ? [0.53, 0.05] : [0.05, 0.53]; solid([px - c[0], 1.48, pz - c[1]], [px + c[0], 2.5, pz + c[1]], false); } // (the sign hangs at head height)
+      if (e) return; // 1907: the shop sign on its posts in front
+      const [px, pz] = D.shopPoint(k, ...D.SIGNPOST), g = group([px, 0, pz], art, lot.ry); keep(g); /* a post at either end, nothing in front of the name */ const by = (x, y) => { const [u, w] = D.shopPoint(k, D.SIGNPOST[0] + x, D.SIGNPOST[1]); return [u, y, w]; }; bake(B(1.5, 0.08, 0.08), wood, by(0, 2.44), [0, lot.ry, 0]); for (const q of [-1, 1]) { bake(Cy(0.05, 2.52), wood, by(q * 0.66, 1.26)); bake(B(0.022, 0.09, 0.022), dark, by(q * 0.38, 2.36), [0, lot.ry, 0]); const [u, , w] = by(q * 0.66, 0); solid([u - 0.08, 0, w - 0.08], [u + 0.08, 2.5, w + 0.08], false); } const swing = group([0, 2.38, 0], g);
+      const plate = mesh(B(1.05, 0.82, 0.06), M('#5e3c20'), [0, -0.47, 0], swing), faces = [1, -1].map((q) => { const f = mesh(new THREE.PlaneGeometry(1.01, 0.79), M('#ffffff'), [0, -0.47, q * 0.034], swing, [0, q > 0 ? 0 : Math.PI, 0]); f.castShadow = false; return f; }); deaf(g); { const c = Math.abs(Math.cos(lot.ry)) > 0.5 ? [0.53, 0.05] : [0.05, 0.53]; solid([px - c[0], 1.48, pz - c[1]], [px + c[0], 2.5, pz + c[1]], false); } // (the sign hangs at head height)
       hit([px - 0.62, 1.1, pz - 0.62], [px + 0.62, 2.5, pz + 0.62], 'sign', { k }); m.signs[0][k] = { g, swing, plate, faces };
     });
     if (!e) m.signTex = D.TRADES.map((_, t) => new THREE.MeshStandardMaterial({ map: b.tex(384, 300, X.hanging(t)), roughness: 0.8, emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0 }));

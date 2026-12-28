@@ -165,7 +165,7 @@ export function buildWorld() {
         const p = onWall(s < 0 ? 'left' : 'right', E / 2, 0.44, 0.025); sheet(tint, p, E - 0.1, 0.56, WY[s < 0 ? 'left' : 'right'], null, G[id]);
         bake(new THREE.CylinderGeometry(0.028, 0.028, E - 1.6, 10), z.orange, [s * (HALF - 0.13), 3.18, -E / 2], [H, 0, 0], null, G[id]); for (let k = 0; k < 5; k++) B(id, [s * (HALF - 0.13), 3.165, 1 + k * 2.5 - 0.03], [s * HALF, 3.195, 1 + k * 2.5 + 0.03], z.gray, { hard: false });
       }
-      sheet(soft, [0, 0.02, -E / 2 - 0.2], 1.9, E - 1.2, 'up', [2, 2], G[id]); for (const s of [-1, 1]) sheet(tint, [s * 1.0, 0.021, -E / 2 - 0.2], 0.09, E - 1.2, 'up', null, G[id]);
+      sheet(soft, [0, 0.02, -E / 2 - 0.2], 1.9, E - 1.2, 'up', [2, 2], G[id]); for (const s of [-1, 1]) sheet(tint, [s * 1.0, 0.021, -E / 2 - 0.2], 0.11, E - 1.2, 'up', null, G[id]); /* (a little over the runner's edge: no slit) */
       for (const w of [2.6, 6, 9.4]) B(id, [-HALF + 0.82, HIGH - 0.1, w - 0.09], [HALF - 0.82, HIGH - 0.013, w + 0.09], z.gray, { hard: false });
     }
     // the end wall, round its opening

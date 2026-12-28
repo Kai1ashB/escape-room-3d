@@ -177,7 +177,8 @@ export function drawLocker(c, w, h, { hoses = false } = {}) {
   c.fillStyle = hoses ? '#fff3cf' : '#f2f2f2'; c.fillRect(0, 0, w, h);
   c.strokeStyle = INK; c.lineWidth = w * 0.03; c.strokeRect(w * 0.05, h * 0.02, w * 0.9, h * 0.96);
   if (hoses) {
-    c.fillStyle = INK; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w / 2, h * (0.105 + i * 0.2), w * 0.06, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = RED; c.fillRect(w * 0.065, h * 0.43, w * 0.87, h * 0.09);
+    c.fillStyle = '#ffffff'; c.font = `${h * 0.066}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOSES', w / 2, h * 0.478);
     return;
   }
   c.fillStyle = RED; c.fillRect(w * 0.065, h * 0.42, w * 0.87, h * 0.09);

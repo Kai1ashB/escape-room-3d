@@ -21,7 +21,7 @@ import {
 } from './textures.js';
 import { FACADES, FACE_H, FACE_W, SCENES, drawFace, drawSkyline, furnish } from './streets.js';
 import { ladderTruck } from './truck.js';
-import { bow } from '../shapes.js';
+import { bow, hose } from '../shapes.js';
 
 const ZEP_H = 3.2;
 const TENT = [16.3, -6.2];
@@ -299,7 +299,18 @@ export function buildWorld() {
       at(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(RED), [3.2, y + 0.03, z], null, root, 0.012);
       box([3.12, y + 0.05, z + 0.13], [3.28, y + 0.19, z + 0.16], toon(YELLOW), { collider: false, line: 0.01 });
     }
-    for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.36 + (i % 2) * 0.035], null, root, 0.01);
+    // two fire hoses, each rolled up on its peg, the nozzle hanging from the outer end
+    for (const [y, s] of [[1.25, 1], [0.44, -1]]) {
+      const z = -12.35, R = 0.258, turn = 0.062, n = 64, roll = [];
+      for (let i = 0; i <= n; i++) { const a = -(i / 16) * Math.PI * 2, r = R - turn * (n - i) / 16; roll.push(new THREE.Vector3(s * r * Math.cos(a), r * Math.sin(a), 0)); }
+      for (const q of [0.05, 0.1, 0.15]) roll.push(new THREE.Vector3(s * R, -q, 0));
+      const path = new THREE.CatmullRomCurve3(roll), coil = at(hose(path, 220, 0.029, 10), toon(RED), [-3.2, y, z], null, root, 0);
+      const edge = new THREE.Mesh(hose(path, 220, 0.037, 10), INKMAT); edge.userData.hull = true; coil.add(edge);
+      at(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 14), toon(YELLOW), [-3.2 + s * R, y - 0.16, z], null, root, 0.008);
+      at(new THREE.CylinderGeometry(0.032, 0.018, 0.12, 14), toon(YELLOW), [-3.2 + s * R, y - 0.235, z], null, root, 0.008);
+      at(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 14), toon(RED), [-3.2 + s * R, y - 0.3, z], null, root, 0.008);
+      at(new THREE.CylinderGeometry(0.062, 0.062, 0.03, 18), toon(YELLOW), [-3.2, y, z + 0.034], [Math.PI / 2, 0, 0], root, 0.008);
+    }
     sign(2.4, 0.6, { text: 'NO. 9', sub: 'BRIGHT CITY FIRE DEPT.', bg: RED, fg: '#ffffff' }, [3.0, 3.0, PANELS.fire.z0 + 0.17], 0);
     // the ladder truck (it rolls out to the park when the bell CLANGs)
     m.truck = add(truck()); m.truck.userData.noDrop = true;

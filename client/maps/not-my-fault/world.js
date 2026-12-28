@@ -3,6 +3,7 @@
 // can be used is in `m`. The hill and the lava are in hill.js, the professors and the animals in crew.js.
 import * as THREE from 'three';
 import { builder, pillow } from '../build-kit.js';
+import { HAIR } from '../kit.js';
 import * as G from './ground.js';
 import { raincoat, rubberBoots } from '../raincoat.js';
 import * as X from './textures.js';
@@ -38,7 +39,7 @@ export function buildWorld() {
 
   // ---------- Walls, fences, signs ----------
   // Boxes whose pattern runs on from one to the next
-  const wb = (a, b, mat, t = 1.6, parent = null) => { const g = new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } if (parent) return mesh(g, mat, c, parent); return bake(g, mat, c); };
+  const wb = (a, b, mat, t = 1.6, parent = null) => { const g = new THREE.BoxGeometry(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR), p = g.attributes.position, uv = g.attributes.uv, c = mid(a, b); for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 4), x = p.getX(i) + c[0], y = p.getY(i) + c[1], z = p.getZ(i) + c[2]; uv.setXY(i, (f < 2 ? z : x) / t, (f === 2 || f === 3 ? z : y) / t); } if (parent) return mesh(g, mat, c, parent); return bake(g, mat, c); };
   // A wall with two sides. axis 'x' runs along x, between z d0 and d1; first is the side of d0. holes: [center, half width, bottom, top]
   const wall = (axis, a, b, d0, d1, y0, y1, first, second, holes = [], t = 1.6) => {
     const c = (d0 + d1) / 2, one = (p, q, u, v, sunk = 0) => { if (q - p < 0.005 || v - u < 0.005) return; const box = (k, l, mat) => (axis === 'x' ? wb([p, u, k], [q, v - sunk, l], mat, t) : wb([k, u, p], [l, v - sunk, q], mat, t)); box(d0, c, first); box(c, d1, second); if (axis === 'x') solid([p, u, d0], [q, v, d1]); else solid([d0, u, p], [d1, v, q]); };

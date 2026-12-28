@@ -5,7 +5,7 @@
 // lavatory). Units are meters; -z is the nose, +x the right side, y up.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from '../kit.js';
+import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
 import {
@@ -64,7 +64,7 @@ export function buildWorld() {
   // ----- Shapes -----
   const tiled = (geo, sx, sy) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return geo; };
   const box = (min, max, mat, { collider = true, parent = root } = {}) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(max[0] - min[0], max[1] - min[1], max[2] - min[2]), mat);
+    const o = new THREE.Mesh(new THREE.BoxGeometry(max[0] - min[0] + HAIR, max[1] - min[1] + HAIR, max[2] - min[2] + HAIR), mat); // (a hair more: no light between boxes that touch)
     o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     if (collider) o.userData.collider = true;
     return add(o, parent);
