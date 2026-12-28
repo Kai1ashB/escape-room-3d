@@ -191,6 +191,7 @@ export function buildWorld() {
   // exit doors: L1/R1 by the galley, L2/R2 by the stair, L3/R3 at the back
   for (const z of [-23.9, -12.0, 22.6]) for (const s of [-1, 1]) {
     sign(0.4, 0.14, { text: 'EXIT', bg: '#2a0d06', fg: '#ffd2b8', accent: null, glow: true }, [s * 3.2, 2.2, z], [0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
+    bbox([s > 0 ? 3.202 : -3.262, 2.13, z - 0.2], [s > 0 ? 3.262 : -3.202, 2.27, z + 0.2], DARK); // (the lamp box behind it)
   }
 
   // ----- The cabin: walls, windows, bins, ceilings -----
@@ -224,7 +225,7 @@ export function buildWorld() {
     const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
     for (const [a, b] of blocks) stop([a, 0, z + front], [b, 1.25, z + back]);
   }
-  sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]);
+  sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]); for (const x of [-1.38, -1.02]) bbox([x - 0.008, 2.27, -22.912], [x + 0.008, 2.43, -22.902], METAL);
 
   // ----- Passengers (sleepy, friendly blobs; Winnie is her own: she talks) -----
   buildPassengers(kit);
@@ -273,10 +274,11 @@ export function buildWorld() {
   // the interphones
   for (const [k, at] of Object.entries(INTERPHONES)) {
     const g = add(new THREE.Group()); g.position.set(...at);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.12), M('#d9d4ca', { roughness: 0.5 })); g.add(base);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.26, 0.12), M('#d9d4ca', { roughness: 0.5 })); base.position.x = 0.0125; g.add(base);
     const hand = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.16, 4, 8), DARK); hand.position.set(-0.04, 0, 0); g.add(hand);
     tag(g, 'interphone', { where: k });
-    sign(0.3, 0.1, { text: 'INTERPHONE · H', bg: NAVY, fg: CREAM, accent: TANGERINE }, [at[0] - 0.02, at[1] + 0.25, at[2]], [0, -Math.PI / 2, 0]);
+    sign(0.3, 0.1, { text: 'INTERPHONE · H', bg: NAVY, fg: CREAM, accent: TANGERINE }, [at[0], at[1] + 0.25, at[2]], [0, -Math.PI / 2, 0]);
+    bbox([at[0] + 0.002, at[1] + 0.2, at[2] - 0.15], [at[0] + 0.052, at[1] + 0.3, at[2] + 0.15], DARK);
   }
   // Mags
   m.npcs.mags = npc({ at: MAGS, color: '#f0a678', coat: NAVY, ry: Math.PI / 2 + 0.5, h: 1.55, scarf: TANGERINE });
@@ -367,7 +369,7 @@ export function buildWorld() {
   // ----- The lounge: Theo on the sofa, a little bar -----
   for (const s of [-1, 1]) solid([s > 0 ? 1.85 : U.x0, U.floor, -19.6], [s > 0 ? U.x1 : -1.85, U.floor + 0.45, -16.8]);
   solid([-2.4, U.floor, -13.8], [-1.6, U.floor + 1.05, -11.0]);
-  sign(1.0, 0.24, { text: 'SKY LOUNGE', bg: NAVY, fg: CREAM }, [0, U.floor + 1.75, -10.03], [0, Math.PI, 0]);
+  sign(1.0, 0.24, { text: 'SKY LOUNGE', bg: NAVY, fg: CREAM }, [0, U.floor + 1.75, -10.012], [0, Math.PI, 0]);
   const theo = add(new THREE.Group());
   theo.position.set(THEO[0], U.floor, THEO[2]);
   theo.add(blobGroup({ color: '#d79a6c', h: 0.6, r: 0.17, seatY: 0.45, ry: Math.PI / 2, top: '#4f9a62', stripes: '#ffd86b', hair: '#3a2519' }));
@@ -379,7 +381,7 @@ export function buildWorld() {
 
   // ----- The crew rest: two bunks, the pilots asleep -----
   partition(-20.5, U.x0, -0.5, U.floor, U.ceil, WALL, 0.1); partition(-20.5, 0.5, U.x1, U.floor, U.ceil, WALL, 0.1);
-  sign(0.7, 0.16, { text: 'CREW REST', sub: 'QUIET PLEASE', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -20.44], [0, 0, 0]);
+  sign(0.7, 0.16, { text: 'CREW REST', sub: 'QUIET PLEASE', bg: NAVY, fg: CREAM }, [0.98, U.floor + 1.62, -20.438], [0, 0, 0]);
   for (const s of [-1, 1]) {
     const xa = s > 0 ? 1.15 : U.x0, xb = s > 0 ? U.x1 : -1.15;
     solid([xa, U.floor, -24.4], [xb, U.ceil, -21.4]);
@@ -415,7 +417,7 @@ export function buildWorld() {
   const door = add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.0, 0.05), M('#9aa3ad', { roughness: 0.5 })));
   door.position.set(0.5 + 0.03, U.floor + 1.0, -24.09); door.rotation.y = Math.PI / 2;
   stop([0.5, U.floor, -24.55], [0.56, U.floor + 2.0, -23.64]);
-  sign(0.6, 0.14, { text: 'FLIGHT DECK', bg: NAVY, fg: CREAM }, [0, U.floor + 2.15, -24.54], [0, 0, 0]);
+  sign(0.6, 0.14, { text: 'FLIGHT DECK', bg: NAVY, fg: CREAM }, [-0.85, U.floor + 1.62, -24.538], [0, 0, 0]);
   // the nose: solid in front, beside the windscreen, and at the side consoles
   for (const s of [-1, 1]) {
     solid([s > 0 ? 1.9 : U.x0, U.floor, -28], [s > 0 ? U.x1 : -1.9, U.floor + 0.9, -26.4]);
@@ -468,7 +470,7 @@ export function buildWorld() {
     part(roundBox(0.52, 0.14, 0.52, 0.06, 0.2), HIDE, [0, 0.46, 0]); part(roundBox(0.46, 0.06, 0.46, 0.028, 0.2), FLEECE, [0, 0.535, -0.01]);
     part(roundBox(0.5, 0.7, 0.11, 0.05, 0.2), SHELLM, [0, 0.87, 0.31], [0.12, 0, 0]); part(roundBox(0.44, 0.62, 0.07, 0.034, 0.2), FLEECE, [0, 0.87, 0.245], [0.12, 0, 0]);
     part(roundBox(0.3, 0.17, 0.1, 0.045), HIDE, [0, 1.29, 0.345], [0.12, 0, 0]); for (const q of [-1, 1]) { part(new THREE.CylinderGeometry(0.011, 0.011, 0.12, 8), METAL, [q * 0.08, 1.2, 0.35], [0.12, 0, 0]); part(roundBox(0.06, 0.05, 0.34, 0.022), SHELLM, [q * 0.29, 0.68, 0.1]); part(roundBox(0.04, 0.2, 0.05, 0.015), SHELLM, [q * 0.275, 0.58, 0.24]); part(roundBox(0.035, 0.5, 0.012, 0.005), M('#c8402a', { roughness: 0.7 }), [q * 0.13, 0.9, 0.2], [0.12, 0, q * 0.12]); }
-    part(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 14), METAL, [0, 0.66, 0.165], [1.45, 0, 0]); part(roundBox(0.3, 0.3, 0.42, 0.03), SHELLM, [0, 0.24, 0.02]); part(roundBox(0.42, 0.04, 0.6, 0.012), METAL, [0, 0.03, 0.02]);
+    part(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 14), METAL, [0, 0.66, 0.165], [1.45, 0, 0]); part(roundBox(0.3, 0.36, 0.42, 0.03), SHELLM, [0, 0.21, 0.02]); part(roundBox(0.42, 0.04, 0.6, 0.012), METAL, [0, 0.03, 0.02]);
     tag(seatG, 'seat', { seat: k });
     m.rows.push(stop([x - 0.28, U.floor, -26.58], [x + 0.28, U.floor + 1.38, -25.9]));
     const yoke = add(new THREE.Group());
@@ -510,6 +512,7 @@ export function buildWorld() {
   wallX(L.z1, L.x0, L.x1, L.floor, L.ceil, HOLDWALL, -1); solid([L.x0, L.floor, L.z1], [L.x1, 0, L.z1 + 0.3]);
   // the bay's divider into the forward hold
   partition(-22, L.x0, -0.6, L.floor, L.ceil, HOLDWALL, 0.1); partition(-22, 0.6, L.x1, L.floor, L.ceil, HOLDWALL, 0.1);
+  bbox([-0.6, L.ceil - 0.32, -22.05], [0.6, L.ceil, -21.95], HOLDWALL); // (the beam over the opening)
   sign(0.9, 0.2, { text: 'E/E BAY', sub: 'AVIONICS', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -21.94], [0, 0, 0]);
   sign(0.9, 0.2, { text: 'FWD CARGO', bg: NAVY, fg: CREAM }, [0, L.ceil - 0.2, -22.06], [0, Math.PI, 0]);
 
@@ -526,13 +529,13 @@ export function buildWorld() {
   const tools = add(new THREE.Group());
   tools.position.set(...TOOLKIT);
   const kitBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.32), M('#c4361a', { roughness: 0.5 })); kitBox.position.y = 0.11; tools.add(kitBox);
-  const kitLid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.02), M('#c4361a', { roughness: 0.5 })); kitLid.position.set(0, 0.36, 0.16); kitLid.rotation.x = -0.3; tools.add(kitLid);
+  const kitLid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.02), M('#c4361a', { roughness: 0.5 })); kitLid.position.set(0, 0.358, 0.2); kitLid.rotation.x = 0.3; tools.add(kitLid);
   for (const [x, c] of [[-0.15, '#8a929c'], [0.0, '#e0b030'], [0.15, '#8a929c']]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.22), M(c, { metalness: 0.5, roughness: 0.4 })); t.position.set(x, 0.23, -0.02); tools.add(t); }
   tag(tools, 'toolkit');
   // the nose gear's handle on the front wall
   const nose = add(new THREE.Group());
   nose.position.set(...NOSE_HANDLE);
-  const recess = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.06), DARK); nose.add(recess);
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.13), DARK); recess.position.z = -0.035; nose.add(recess);
   m.handles.nose = new THREE.Group(); nose.add(m.handles.nose);
   const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8), M('#d02a1a', { roughness: 0.4 })); nh.rotation.z = Math.PI / 2; nh.position.set(0, -0.05, 0.08); m.handles.nose.add(nh);
   const nhs = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8), METAL); nhs.rotation.x = Math.PI / 2; nhs.position.set(0, -0.05, 0.03); m.handles.nose.add(nhs);
@@ -596,7 +599,7 @@ export function buildWorld() {
   bit(headG, ball, corgi, [0, 0, 0], [0, 0, 0], [0.088, 0.082, 0.092]); bit(headG, ball, white, [-0.045, -0.025, 0], [0, 0, 0], [0.07, 0.045, 0.052]); bit(headG, ball, white, [-0.052, 0.03, 0], [0, 0, 0.5], [0.032, 0.05, 0.016]); bit(headG, ball, nose_, [-0.113, -0.012, 0], [0, 0, 0], [0.015, 0.012, 0.017]);
   for (const z of [-1, 1]) { bit(headG, new THREE.ConeGeometry(0.036, 0.1, 14), corgi, [0.012, 0.105, z * 0.055], [z * 0.22, 0, 0], [0.55, 1, 1]); bit(headG, new THREE.ConeGeometry(0.022, 0.07, 12), M('#f0b8a0', { roughness: 0.9 }), [-0.004, 0.1, z * 0.055], [z * 0.22, 0, 0], [0.5, 1, 1]); bit(headG, ball, nose_, [-0.073, 0.018, z * 0.036], [0, 0, 0], [0.01, 0.0125, 0.0125]); }
   bit(headG, new THREE.TorusGeometry(0.018, 0.0035, 6, 12, Math.PI), nose_, [-0.107, -0.036, 0], [0, Math.PI / 2, Math.PI]); bit(headG, ball, M('#e8788a', { roughness: 0.5 }), [-0.1, -0.058, 0], [0, 0, 0.3], [0.007, 0.022, 0.013]);
-  bit(dog, new THREE.TorusGeometry(0.076, 0.011, 8, 22), M('#d0402a', { roughness: 0.6 }), [-0.13, 0.32, 0], [0, 1.2, 0.0]); bit(dog, new THREE.CylinderGeometry(0.018, 0.018, 0.005, 14), M('#e0b85a', { roughness: 0.3, metalness: 0.6 }), [-0.2, 0.275, 0], [0, 0, Math.PI / 2]);
+  bit(dog, new THREE.TorusGeometry(0.076, 0.011, 8, 22), M('#d0402a', { roughness: 0.6 }), [-0.13, 0.32, 0], [0, 1.2, 0.0]); bit(dog, new THREE.CylinderGeometry(0.018, 0.018, 0.005, 14), M('#e0b85a', { roughness: 0.3, metalness: 0.6 }), [-0.171, 0.262, 0], [0, 0, Math.PI / 2]);
   const tail = new THREE.Group(); tail.position.set(0.23, 0.3, 0); dog.add(tail); bit(tail, ball, white, [0.025, 0.02, 0], [0, 0, 0.6], [0.045, 0.03, 0.03]); m.pickleTail = tail;
   dog.rotation.y = -Math.PI / 2 + 0.3; dog.position.z = 0.02;
   crate.add(dog);
@@ -610,7 +613,7 @@ export function buildWorld() {
   solid([NET.x - 0.06, L.floor, NET.z0], [NET.x + 0.06, 0, NET.z1]);
   for (const [k, at] of Object.entries(GEAR_HANDLES)) {
     const g = add(new THREE.Group()); g.position.set(at[0], at[1], at[2]);
-    const recessH = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.06), DARK); g.add(recessH);
+    const recessH = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.13), DARK); recessH.position.z = -0.035; g.add(recessH);
     m.handles[k] = new THREE.Group(); g.add(m.handles[k]);
     const hnd = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8), M('#d02a1a', { roughness: 0.4 })); hnd.rotation.z = Math.PI / 2; hnd.position.set(0, -0.05, 0.08); m.handles[k].add(hnd);
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8), METAL); sh.rotation.x = Math.PI / 2; sh.position.set(0, -0.05, 0.03); m.handles[k].add(sh);

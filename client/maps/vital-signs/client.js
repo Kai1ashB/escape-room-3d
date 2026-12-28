@@ -108,13 +108,13 @@ export function createMap(ctx) {
       g.rotation.set(0, 0, 0);
       if (at == null || String(at).startsWith('p:')) { g.visible = false; continue; }
       const it = ITEMS[id];
-      if (at === 'supply') { const k = id === 'steth1' ? 0 : 1; g.position.set(14.82, 1.32, 2.4 + k * 0.8); g.rotation.set(0, -Math.PI / 2, Math.PI / 2); }
-      else if (at === 'tube') g.position.set(3.25, 0.93, 1.25);
+      if (at === 'supply') { const k = id === 'steth1' ? 0 : 1; g.position.set(14.825, 1.325, 2.4 + k * 0.8); g.rotation.y = -Math.PI / 2; } // (on its peg)
+      else if (at === 'tube') g.position.set(3.25, 0.902, 1.25);
       else if (at === 'exam') {
         if (it.toy) g.position.set(EXAM_TABLE[0], EXAM_TABLE[1] + 0.05, EXAM_TABLE[2]);
         else g.position.set(EXAM_TABLE[0] + 0.5, EXAM_TABLE[1] + 0.06, EXAM_TABLE[2] + 0.15);
         if (it.toy) g.rotation.y = Math.PI / 2;
-      } else if (at === 'counter') g.position.set(TRAY_AT[0], TRAY_AT[1] + 0.01, TRAY_AT[2]);
+      } else if (at === 'counter') g.position.set(TRAY_AT[0], TRAY_AT[1] - 0.018, TRAY_AT[2]);
       else if (at === 'stand') g.position.set(DELIVERY.stand[0], 0.94, DELIVERY.stand[2]);
       else if (at === 'lucy') {
         const n = TOYS[id].bed;
@@ -128,10 +128,10 @@ export function createMap(ctx) {
         g.rotation.y = -Math.PI / 2;
       } else if (at === 'tray') {
         const i = trayOrder.indexOf(id);
-        g.position.set(TRAY_AT[0] - 0.2 + (i % 4) * 0.13, TRAY_AT[1] + 0.02, TRAY_AT[2] + (i >= 4 ? 0.1 : -0.05));
+        g.position.set(TRAY_AT[0] - 0.2 + (i % 4) * 0.13, TRAY_AT[1], TRAY_AT[2] + (i >= 4 ? 0.1 : -0.05));
         g.scale.setScalar(1.1);
         continue;
-      } else if (at === 'ground') { const [x, y, z] = settled(p.ground[id] ?? [0, 0, 4]); g.position.set(x, y + 0.01, z); }
+      } else if (at === 'ground') { const [x, y, z] = settled(p.ground[id] ?? [0, 0, 4]); g.position.set(x, y + 0.01, z); if (isSteth(id)) { g.rotation.x = -Math.PI / 2; g.position.y += 0.008; } }
       g.scale.setScalar(it.bottle ? 1.5 : 1);
     }
     for (const t of Object.keys(TOYS)) m.items[t].userData.bandage.visible = p.operated.includes(t);

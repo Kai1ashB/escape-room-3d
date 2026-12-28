@@ -7,7 +7,7 @@ const FOOT = [[0.44, 0], [0.45, 0.05], [0.44, 0.12], [0.37, 0.17], [0.38, 0.23],
 // [radius, height] from the floor up, in meters, as tall as they stand on the big floor
 const SHAPE = {
   P: [...FOOT, [0.2, 0.5], [0.16, 0.78], [0.26, 0.84], [0.27, 0.89], [0.17, 0.93], [0.2, 1.0], [0.27, 1.1], [0.285, 1.22], [0.25, 1.34], [0.15, 1.43], [0, 1.455]],
-  R: [...FOOT, [0.25, 0.5], [0.23, 1.15], [0.33, 1.24], [0.34, 1.32], [0.3, 1.36], [0.35, 1.44], [0.35, 1.62]],
+  R: [...FOOT, [0.25, 0.5], [0.23, 1.15], [0.33, 1.24], [0.34, 1.32], [0.3, 1.36], [0.35, 1.44], [0.35, 1.62], [0.27, 1.62], [0.27, 1.5], [0, 1.5]], // (hollow: a wall round the top, and a floor in it)
   N: [...FOOT, [0.31, 0.38], [0.33, 0.46], [0.27, 0.52]],
   B: [...FOOT, [0.2, 0.52], [0.155, 1.12], [0.27, 1.2], [0.28, 1.25], [0.18, 1.3], [0.24, 1.42], [0.265, 1.56], [0.22, 1.74], [0.1, 1.9], [0.05, 1.94], [0.075, 1.99], [0.05, 2.045], [0, 2.06]],
   Q: [...FOOT, [0.21, 0.56], [0.16, 1.34], [0.29, 1.43], [0.3, 1.49], [0.18, 1.55], [0.2, 1.68], [0.33, 2.0], [0.24, 1.98], [0.17, 2.07], [0.07, 2.12], [0.085, 2.19], [0.05, 2.255], [0, 2.265]],
@@ -22,10 +22,10 @@ const cache = new Map();
 export function pieceGeo(kind, seg = 36) {
   const key = `${kind}${seg}`; if (cache.has(key)) return cache.get(key);
   const parts = [new THREE.LatheGeometry(SHAPE[kind].map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)), seg)], put = (g, x = 0, y = 0, z = 0) => parts.push(g.translate(x, y, z));
-  if (kind === 'R') { put(new THREE.CylinderGeometry(0.27, 0.27, 0.02, seg), 0, 1.5, 0); for (let i = 0; i < 6; i++) { const g = new THREE.CylinderGeometry(0.35, 0.35, 0.13, 8, 1, false, 0, Math.PI / 5); g.rotateY((i * Math.PI) / 3); parts.push(g.translate(0, 1.66, 0)); } }
+  if (kind === 'R') for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, s = new THREE.Shape(); s.absarc(0, 0, 0.35, a, a + Math.PI / 5, false); s.absarc(0, 0, 0.27, a + Math.PI / 5, a, true); const g = new THREE.ExtrudeGeometry(s, { depth: 0.105, bevelEnabled: false, curveSegments: 6 }); g.rotateX(-Math.PI / 2); parts.push(g.translate(0, 1.62, 0)); }
   if (kind === 'Q') for (let i = 0; i < 9; i++) { const a = (i * Math.PI * 2) / 9; put(new THREE.ConeGeometry(0.058, 0.13, 8), Math.cos(a) * 0.3, 2.03, Math.sin(a) * 0.3); put(new THREE.SphereGeometry(0.043, 10, 8), Math.cos(a) * 0.3, 2.11, Math.sin(a) * 0.3); }
   if (kind === 'K') for (let i = 0; i < 4; i++) { const g = new THREE.TorusGeometry(0.2, 0.026, 8, 16, Math.PI / 2); g.rotateY((i * Math.PI) / 2); parts.push(g.scale(1.3, 1.1, 1.3).translate(0, 2.16, 0)); }
-  if (kind === 'N') { const g = new THREE.ExtrudeGeometry(horse(), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.075, bevelSize: 0.05, bevelSegments: 4, curveSegments: 8 }); g.translate(0, 0, -0.1); parts.push(g); for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.034, 10, 8), -0.17, 1.4, s * 0.165); for (let i = 0; i < 6; i++) { const m = new THREE.CapsuleGeometry(0.05, 0.13, 4, 8); m.rotateX(Math.PI / 2); put(m, 0.17 + Math.sin(i * 0.55) * 0.13, 1.56 - i * 0.17, 0); } }
+  if (kind === 'N') { const g = new THREE.ExtrudeGeometry(horse(), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.075, bevelSize: 0.05, bevelSegments: 4, curveSegments: 8 }); g.translate(0, 0, -0.1); parts.push(g); for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.034, 10, 8), -0.17, 1.4, s * 0.165); for (let i = 0; i < 6; i++) { const m = new THREE.CapsuleGeometry(0.05, 0.13, 4, 8); m.rotateX(Math.PI / 2); put(m, [0.215, 0.3, 0.342, 0.357, 0.355, 0.342][i], 1.56 - i * 0.17, 0); } } // (the mane, down the back of the neck)
   const flat = parts.map((g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; });
   const geo = mergeGeometries(flat, false); for (const g of [...parts, ...flat]) g.dispose();
   cache.set(key, geo); return geo;

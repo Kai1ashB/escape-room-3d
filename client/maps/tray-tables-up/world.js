@@ -210,10 +210,11 @@ export function buildWorld() {
     const lean = id === '13B' ? 0.22 : 0;
     bk(G.cap, M(color, { roughness: 0.55 }), [x, y0 + h / 2, z + lean * 0.5], [lean, 0, 0], [r, h - 2 * r, r]);
     // two eyes and rosy cheeks
-    const fy = y0 + h - r * 0.85, fz = z - r * 0.98 + lean * 0.4;
+    const lie = (dy, dz) => { const a = dy - h / 2; return [y0 + h / 2 + a * Math.cos(lean) - dz * Math.sin(lean), z + lean * 0.5 + a * Math.sin(lean) + dz * Math.cos(lean)]; }; // (the face leans back with the body)
+    const [fy, fz] = lean ? lie(h - r * 0.85, -r * 0.98) : [y0 + h - r * 0.85, z - r * 0.98], [ky, kz] = lean ? lie(h - r * 0.85 - 0.06, -r * 0.98 + 0.012) : [fy - 0.06, fz + 0.012];
     if (sp.asleep) for (const d of [-1, 1]) bk(G.box, EYE, [x + d * 0.06, fy, fz], [0, 0, 0], [0.04, 0.008, 0.01]);
     else for (const d of [-1, 1]) bk(G.sphere, EYE, [x + d * 0.06, fy, fz], [0, 0, 0], [0.022, 0.022, 0.01]);
-    for (const d of [-1, 1]) bk(G.sphere, CHEEK, [x + d * 0.1, fy - 0.06, fz + 0.012], [0, 0, 0], [0.028, 0.018, 0.01]);
+    for (const d of [-1, 1]) bk(G.sphere, CHEEK, [x + d * 0.1, ky, kz], [lean, 0, 0], [0.028, 0.018, 0.01]);
     if (TEAM.includes(id)) bbox([x - r * 0.7, y0 + h * 0.42, z - r - 0.005], [x + r * 0.7, y0 + h * 0.5, z - r + 0.01], DEEPM); // a stripe on the team shirt
     if (sp.cap) { bk(G.sphere, M(sp.cap, { roughness: 0.6 }), [x, y0 + h - 0.02, z], [0, 0, 0], [r * 1.02, r * 0.55, r * 1.02]); bk(G.box, M(sp.cap, { roughness: 0.6 }), [x, y0 + h - 0.06, z - r - 0.06], [0, 0, 0], [r * 1.3, 0.02, 0.14]); }
     if (sp.hair) bk(G.sphere, M(sp.hair, { roughness: 0.9 }), [x, y0 + h - 0.03, z + 0.03], [0, 0, 0], [r * 1.02, r * 0.5, r * 1.02]);
@@ -348,7 +349,7 @@ export function buildWorld() {
   for (const x of [0.75, 1.0]) bk(G.cyl, DARK, [x + 0.95, 1.13, FWD_WALL + 0.25], [0, 0, 0], [0.06, 0.18, 0.06]);
   for (let k = 0; k < 6; k++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [-1.95 + k * 0.1, 1.08, FWD_WALL + 0.25], [0, 0, 0], [0.035, 0.09, 0.035]);
   // the PA handset on the right wall
-  const pa = add(new THREE.Group()); pa.position.set(PA_HANDSET[0], PA_HANDSET[1], PA_HANDSET[2]);
+  const pa = add(new THREE.Group()); pa.position.set(PA_HANDSET[0] + 0.022, PA_HANDSET[1], PA_HANDSET[2]);
   const pab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.14), M('#e9eef4', { roughness: 0.4 })); pa.add(pab);
   const pah = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.18, 4, 8), DARK); pah.position.set(-0.05, 0, 0); pa.add(pah);
   tag(pa, 'pa');
@@ -367,7 +368,7 @@ export function buildWorld() {
     // the girt bar (a yellow bar across the door's foot, clipped to the floor when armed)
     const girt = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.05), SUNM); girt.position.set(0, 0.25, 0.07); g.add(girt);
     const placard = pic(0.26, 0.2, (c, w, h, o = {}) => drawDoorPlacard(c, w, h, { door: id, ...o }), [0.28, 1.45, 0.045], [0, 0, 0], 256, { parent: g });
-    const plate = pic(0.2, 0.08, (c, w, h) => drawSign(c, w, h, { text: id, bg: DEEP }), [0, 2.08, 0.03], [0, 0, 0], 128, { parent: g });
+    const plate = pic(0.2, 0.08, (c, w, h) => drawSign(c, w, h, { text: id, bg: DEEP }), [0, 2.08, 0.003], [0, 0, 0], 128, { parent: g });
     plate.userData.keep = true;
     tag(g, 'door', { door: id });
     m.doors[id] = { lever, girt, placard };
@@ -380,7 +381,7 @@ export function buildWorld() {
   bbox([-X, 1.0, LAV.z1 - 0.62], [LAV.x0, 1.03, AFT_WALL], M('#e9eef4', { roughness: 0.3 }));
   bbox([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, 2.2, AFT_WALL], METAL); stop([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, CEILING, AFT_WALL]);
   for (let k = 0; k < 8; k++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [-1.2 + k * 0.1, 1.08, 10.2], [0, 0, 0], [0.035, 0.09, 0.035]);
-  sign(0.5, 0.12, { text: 'NAPKINS · CUPS', bg: INK, accent: SUN }, [-1.4, 1.35, LAV.z1 - 0.35 - 0.001], [0, Math.PI, 0]);
+  sign(0.5, 0.12, { text: 'NAPKINS · CUPS', bg: INK, accent: SUN }, [-1.4, 1.33, AFT_WALL - 0.014], [0, Math.PI, 0]);
   // the lavatory: walls round the corner, a door that swings open
   box([LAV.x0, 0, LAV.z0], [LAV.x0 + 0.05, CEILING, AFT_WALL], WALL);
   const dx0 = LAV_DOOR[0] - 0.35, dx1 = LAV_DOOR[0] + 0.35;

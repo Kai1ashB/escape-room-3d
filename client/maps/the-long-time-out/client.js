@@ -289,8 +289,9 @@ export function createMap(ctx) {
 
   // ---------- What the crosshair says ----------
   const left = (k) => Math.max(0, Math.ceil(((P().jam[k] ?? 0) - hostNow()) / 1000)), wait = (k) => (left(k) ? ` · wait ${left(k)} s` : ''), title = (k) => T.NOTES[k]?.title ?? D.PEOPLE[+k.slice(4)].name;
+  const roundHands = (k, id) => ['ball', 'sock'].includes(k) && ['ball', 'snack', 'shirt', 'hook', 'card'].includes(id); // (you can't pick these up now)
   function prompt(obj) {
-    const p = P(); if (!p) return ''; const u = obj.userData, mine = holds(), k = mine?.k, f = p.final, numbers = p.game.shirts;
+    const p = P(); if (!p) return ''; const u = obj.userData, mine = holds(), k = mine?.k, f = p.final, numbers = p.game.shirts; if (roundHands(k, u.id)) return '';
     switch (u.id) {
       case 'note': return `E · ${title(u.note)}`; case 'card': return `E · ${D.PEOPLE[u.i].name}'s card`; case 'book': return 'E · The Percolators\' scorebook'; case 'typer': return 'E · Miss Klack\'s typewriter';
       case 'shirt': { if (p.done.five) return 'The rest of the shirts'; const own = k === 'shirt' && mine.i === u.i, gone = p.hang.includes(u.i) || Object.values(p.hold).some((q) => q.k === 'shirt' && q.i === u.i); return own ? `E · Hang number ${numbers.rail[u.i]} back` : gone ? '' : `E · ${k === 'shirt' ? 'Swap for' : 'Take'} number ${numbers.rail[u.i]}`; }
@@ -311,7 +312,7 @@ export function createMap(ctx) {
   async function act(action, payload) { const res = await ctx.request(action, payload); react(action, payload ?? {}, res, null); return res; }
   function interact(obj) {
     const p = P(); if (!p) return; const u = obj.userData, k = holds()?.k;
-    if (['ball', 'sock'].includes(k) && ['ball', 'snack', 'shirt', 'hook', 'card'].includes(u.id)) return; // both hands on something round: that's a throw
+    if (roundHands(k, u.id)) return; // both hands on something round: that's a throw
     if (k === 'old' && p.final.phase === 'live') return; hitAt = performance.now();
     switch (u.id) {
       case 'note': act('read', { note: u.note }); play('page', null, { volume: 0.4 }); return openNote(u.note); case 'card': act('read', { note: `card${u.i}` }); play('page', null, { volume: 0.4 }); return openCard(u.i);

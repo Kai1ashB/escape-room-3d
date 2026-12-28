@@ -121,7 +121,7 @@ export function createMap(ctx) {
     once('child', p.game.cards.start, () => { for (const o of [...m.child.children]) if (o.mini) m.child.remove(o); unpack(p.game.cards.start).forEach((man, q) => { if (!man) return; const o = m.mini(man, 0.085); o.mini = true; o.position.set(((q & 7) - 3.5) * 0.0975, 0.009, (3.5 - (q >> 3)) * 0.0975); m.child.add(o); }); });
   }
   function cards(p) {
-    const g = p.game; m.cards.forEach((o, i) => { once(`card${i}`, [g.cards.start, g.cards.moves], () => paint(o, { game: g, i })); const k = p.pegs.indexOf(i); o.visible = !cardHeld(p, i); if (k >= 0) { o.position.set(...D.pegAt(k)); o.rotation.set(0, 0, 0); } else { o.position.set(...D.shelfAt(g.cards.deal.indexOf(i))); o.rotation.set(-0.12, Math.PI, 0, 'YXZ'); } });
+    const g = p.game; m.cards.forEach((o, i) => { once(`card${i}`, [g.cards.start, g.cards.moves], () => paint(o, { game: g, i })); const k = p.pegs.indexOf(i); o.visible = !cardHeld(p, i); if (k >= 0) { o.position.set(...D.pegAt(k)); o.rotation.set(0, 0, 0); } else { o.position.set(...D.shelfAt(g.cards.deal.indexOf(i))); o.position.y -= 0.011; o.rotation.set(-0.12, Math.PI, 0, 'YXZ'); } });
   }
 
   // Things that just happened, told once to both (from the state, so nobody misses them)

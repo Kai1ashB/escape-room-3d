@@ -89,6 +89,37 @@ export function dress(who, { body, H2, at, std }) {
 }
 
 // ----- Posters on the walls and furniture along them -----
+// a thin round bar from one point to another
+function rod(at, a, b, r, mat, parent) {
+  const p = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(p);
+  const o = at(new THREE.CylinderGeometry(r, r, d.length(), 8), mat, p.addScaledVector(d, 0.5).toArray(), null, parent);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return o;
+}
+// a wheelchair, facing +z before it's turned
+export function wheelchair({ add, at, M }, pos, rotY) {
+  const g = add(new THREE.Group()); g.position.set(...pos); g.rotation.y = rotY;
+  const bar = (a, b, r = 0.012, mat = M.chrome) => rod(at, a, b, r, mat, g);
+  bar([-0.31, 0.31, -0.05], [0.31, 0.31, -0.05]); // the axle
+  for (const s of [-1, 1]) {
+    // the big wheel with its spokes and the rim you push
+    at(new THREE.TorusGeometry(0.29, 0.022, 8, 26), M.rubber, [s * 0.29, 0.31, -0.05], [0, Math.PI / 2, 0], g);
+    at(new THREE.TorusGeometry(0.24, 0.01, 6, 24), M.chrome, [s * 0.319, 0.31, -0.05], [0, Math.PI / 2, 0], g);
+    for (let k = 0; k < 4; k++) at(new THREE.CylinderGeometry(0.004, 0.004, 0.56, 5), M.chrome, [s * 0.29, 0.31, -0.05], [(k * Math.PI) / 4, 0, 0], g);
+    for (let k = 0; k < 4; k++) { const y = 0.31 + Math.sin((k * Math.PI) / 2) * 0.24, z = -0.05 + Math.cos((k * Math.PI) / 2) * 0.24; bar([s * 0.286, y, z], [s * 0.322, y, z], 0.005); }
+    // the frame: back post, seat rail, front post down to the small wheel, a strut to the axle
+    bar([s * 0.25, 0.41, -0.26], [s * 0.25, 1.03, -0.26], 0.013); bar([s * 0.25, 0.47, -0.26], [s * 0.25, 0.47, 0.22], 0.013);
+    bar([s * 0.25, 0.47, 0.2], [s * 0.21, 0.06, 0.38], 0.011); bar([s * 0.25, 0.47, -0.05], [s * 0.25, 0.31, -0.05], 0.011);
+    at(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), M.rubber, [s * 0.232, 0.06, 0.38], [0, 0, Math.PI / 2], g);
+    at(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8), M.rubber, [s * 0.25, 1.02, -0.32], [Math.PI / 2, 0, 0], g);
+    // the armrest on its post, the footrest on its bar
+    at(new THREE.BoxGeometry(0.05, 0.03, 0.45), M.rubber, [s * 0.262, 0.72, -0.04], null, g); bar([s * 0.25, 0.47, 0.13], [s * 0.255, 0.715, 0.13], 0.011);
+    at(new THREE.BoxGeometry(0.13, 0.015, 0.16), M.chrome, [s * 0.122, 0.1, 0.46], null, g); bar([s * 0.234, 0.31, 0.27], [s * 0.17, 0.102, 0.42], 0.009);
+  }
+  at(new THREE.BoxGeometry(0.5, 0.045, 0.44), M.navy, [0, 0.5, 0], null, g);
+  at(new THREE.BoxGeometry(0.5, 0.44, 0.03), M.navy, [0, 0.78, -0.25], null, g);
+  return g;
+}
 export function furnish({ add, at, box, deco, stop, pic, M, std, root, CEIL, WT }) {
   const W = WT / 2 + 0.014, post = (k, pos, rot, w = 0.62) => pic(w, w * 1.5, drawPoster(k), pos, rot, 512);
   post('hands', [-7 + W, 1.72, -3.9], Math.PI / 2); post('quiet', [-7 + W, 1.72, 3.2], Math.PI / 2); post('bones', [7 - W, 1.72, 1.2], -Math.PI / 2); post('veg', [7 - W, 1.72, -4.6], -Math.PI / 2, 0.5);
@@ -100,15 +131,15 @@ export function furnish({ add, at, box, deco, stop, pic, M, std, root, CEIL, WT 
   { const x = 6.68, z = 0.25; box([x - 0.17, 0, z - 0.17], [x + 0.18, 0.95, z + 0.17], M.enamel); deco([x - 0.2, 0.93, z - 0.19], [x + 0.18, 0.98, z + 0.19], M.sea); at(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 20), std('#8ccbe8', { transparent: true, opacity: 0.6, roughness: 0.1 }), [x, 1.24, z]); at(new THREE.CylinderGeometry(0.05, 0.14, 0.09, 20), std('#8ccbe8', { transparent: true, opacity: 0.6, roughness: 0.1 }), [x, 1.02, z]); for (const [s, col] of [[-1, M.red], [1, M.vein]]) { at(new THREE.BoxGeometry(0.05, 0.03, 0.03), M.chrome, [x - 0.19, 0.78, z + s * 0.07], null); at(new THREE.SphereGeometry(0.017, 8, 6), col, [x - 0.205, 0.805, z + s * 0.07]); } deco([x - 0.235, 0.58, z - 0.12], [x - 0.17, 0.6, z + 0.12], M.chrome); stop([x - 0.2, 0.95, z - 0.17], [x + 0.18, 1.42, z + 0.17]); }
   { const x = 6.66, z = -1.0; deco([x - 0.22, 0.42, z - 0.65], [x + 0.2, 0.5, z + 0.65], M.vinyl); deco([x + 0.14, 0.62, z - 0.65], [x + 0.21, 0.98, z + 0.65], M.vinyl); for (const s of [-0.55, 0.55]) { at(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 8), M.chrome, [x - 0.17, 0.21, z + s]); at(new THREE.CylinderGeometry(0.016, 0.016, 0.95, 8), M.chrome, [x + 0.17, 0.48, z + s]); } stop([x - 0.22, 0, z - 0.65], [x + 0.21, 0.5, z + 0.65]); stop([x + 0.13, 0.5, z - 0.65], [x + 0.21, 0.98, z + 0.65]); }
   // a parked wheelchair and an extinguisher on the west side, and a cart with a plant
-  { const x = -6.5, z = 3.3, g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; for (const s of [-0.29, 0.29]) { at(new THREE.TorusGeometry(0.29, 0.022, 8, 26), M.rubber, [s, 0.31, -0.05], [0, Math.PI / 2, 0], g); at(new THREE.TorusGeometry(0.24, 0.01, 6, 24), M.chrome, [s * 1.1, 0.31, -0.05], [0, Math.PI / 2, 0], g); for (let k = 0; k < 4; k++) at(new THREE.CylinderGeometry(0.004, 0.004, 0.56, 5), M.chrome, [s, 0.31, -0.05], [k * Math.PI / 4, 0, 0], g); at(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), M.rubber, [s * 0.8, 0.06, 0.38], [0, 0, Math.PI / 2], g); at(new THREE.CylinderGeometry(0.013, 0.013, 0.62, 8), M.chrome, [s * 0.86, 0.72, -0.26], null, g); at(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8), M.rubber, [s * 0.86, 1.02, -0.32], [Math.PI / 2, 0, 0], g); at(new THREE.BoxGeometry(0.05, 0.03, 0.34), M.rubber, [s * 0.92, 0.72, 0], null, g); at(new THREE.BoxGeometry(0.13, 0.015, 0.16), M.chrome, [s * 0.42, 0.1, 0.46], null, g); } at(new THREE.BoxGeometry(0.5, 0.045, 0.44), M.navy, [0, 0.5, 0], null, g); at(new THREE.BoxGeometry(0.5, 0.44, 0.03), M.navy, [0, 0.78, -0.25], null, g); stop([x - 0.42, 0, z - 0.32], [x + 0.55, 0.96, z + 0.32]); }
+  { const x = -6.5, z = 3.3; wheelchair({ add, at, M }, [x, 0, z], Math.PI / 2); stop([x - 0.42, 0, z - 0.32], [x + 0.55, 0.96, z + 0.32]); }
   { const x = -6.84, z = 1.75; at(new THREE.CylinderGeometry(0.07, 0.07, 0.4, 16), M.red, [x, 1.05, z]); at(new THREE.SphereGeometry(0.07, 14, 8, 0, 7, 0, Math.PI / 2), M.red, [x, 1.25, z]); at(new THREE.CylinderGeometry(0.02, 0.02, 0.08, 8), M.chrome, [x, 1.34, z]); at(new THREE.BoxGeometry(0.03, 0.02, 0.14), M.rubber, [x, 1.39, z + 0.03]); at(new THREE.TorusGeometry(0.1, 0.012, 6, 14, Math.PI), M.rubber, [x, 1.33, z - 0.1], [0, Math.PI / 2, 0]); stop([x - 0.07, 0.82, z - 0.08], [x + 0.08, 1.4, z + 0.12]); }
   // folders, a lamp and flowers on the station's counter (well away from the phone, the intercom and the guides)
   for (const [i, col] of [[0, '#f0d38a'], [1, '#e9b9a4'], [2, '#b9d8c8'], [3, '#f0d38a']]) deco([2.0 + i * 0.012, 1.062 + i * 0.02, 2.06], [2.32 + i * 0.012, 1.08 + i * 0.02, 2.3], std(col, { roughness: 1 }));
-  at(new THREE.CylinderGeometry(0.055, 0.045, 0.16, 18), M.sea, [2.62, 1.14, 2.22]); for (let i = 0; i < 7; i++) { const a = i * 2.4, q = 0.02 + (i % 3) * 0.028; at(new THREE.CylinderGeometry(0.004, 0.004, 0.22, 5), std('#4f9a58'), [2.62 + Math.cos(a) * q, 1.3, 2.22 + Math.sin(a) * q], [Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25]); at(new THREE.SphereGeometry(0.03, 10, 8), [M.coral, M.butter, std('#f6a8bc')][i % 3], [2.62 + Math.cos(a) * q * 2, 1.41 + (i % 2) * 0.03, 2.22 + Math.sin(a) * q * 2]); }
+  at(new THREE.CylinderGeometry(0.055, 0.045, 0.16, 18), M.sea, [2.62, 1.14, 2.22]); for (let i = 0; i < 7; i++) { const a = i * 2.4, q = 0.02 + (i % 3) * 0.028, head = [2.62 + Math.cos(a) * q * 2, 1.41 + (i % 2) * 0.03, 2.22 + Math.sin(a) * q * 2]; rod(at, [2.62 + Math.cos(a) * 0.02, 1.19, 2.22 + Math.sin(a) * 0.02], head, 0.004, std('#4f9a58')); at(new THREE.SphereGeometry(0.03, 10, 8), [M.coral, M.butter, std('#f6a8bc')][i % 3], head); }
   // the vending machine's front, the film processor's front, the sink in the delivery room
   pic(0.6, 1.06, drawSnacks, [13.982, 1.13, 6.57], -Math.PI / 2, 512); pic(0.78, 0.18, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); text(c, 'SNACK TIME', w / 2, h * 0.55, h * 0.72, RED, 'Righteous', w * 0.92); }, [13.965, 1.795, 6.6], -Math.PI / 2, 512); deco([13.965, 0.12, 6.32], [14.0, 0.4, 6.88], M.rubber); deco([13.96, 1.0, 6.94], [14.0, 1.2, 7.02], M.chrome);
   pic(0.96, 0.98, drawProcessor, [-14.4, 0.56, 3.888], Math.PI, 640); pic(1.24, 0.98, drawProcessor, [-13.888, 0.56, 4.55], Math.PI / 2, 640);
-  { const x = 14.55; deco([x - 0.28, 0.9, -10.35], [x + 0.22, 0.915, -9.65], M.chrome); deco([x - 0.23, 0.912, -10.3], [x + 0.17, 0.92, -9.7], M.lead); at(new THREE.TorusGeometry(0.11, 0.016, 8, 16, Math.PI), M.chrome, [x + 0.12, 1.1, -10], [0, 0, 0]); at(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 8), M.chrome, [x + 0.23, 1.0, -10]); for (const s of [-0.14, 0.14]) at(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), s < 0 ? M.red : M.vein, [x + 0.22, 0.95, -10 + s]); at(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 14), M.butter, [x - 0.1, 0.98, -9.45]); }
+  { const x = 14.55; deco([x - 0.28, 0.9, -10.35], [x + 0.22, 0.915, -9.65], M.chrome); deco([x - 0.23, 0.912, -10.3], [x + 0.17, 0.92, -9.7], M.lead); at(new THREE.TorusGeometry(0.11, 0.016, 8, 16, Math.PI), M.chrome, [x + 0.12, 1.1, -10], [0, 0, 0]); at(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 8), M.chrome, [x + 0.23, 1.0, -10]); for (const s of [-0.14, 0.14]) at(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), s < 0 ? M.red : M.vein, [x + 0.22, 0.918, -10 + s]); at(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 14), M.butter, [x - 0.1, 0.98, -9.45]); }
   // the X-ray table: chrome edges and a foot; the exam table: a rolled pillow; the TV: knobs and ears
   for (const s of [-1, 1]) { deco([-13.12, 0.7, -1.5 + s * 0.46 - 0.012], [-10.88, 0.74, -1.5 + s * 0.46 + 0.012], M.chrome); deco([-13.12, 0.1, -1.5 + s * 0.46 - 0.012], [-10.88, 0.14, -1.5 + s * 0.46 + 0.012], M.chrome); }
   at(new THREE.CapsuleGeometry(0.075, 0.5, 6, 14), std('#dfe7e2', { roughness: 1 }), [-11.32, 0.965, 8.6], [Math.PI / 2, 0, 0]);

@@ -23,7 +23,7 @@ const DOOR_H = 2.2;
 const WT = 0.2; // wall thickness
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
 const glowMat = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
-import { big, dress, drawCasing, drawChamber, drawCupboard, drawFog, drawLead, furnish } from './decor.js';
+import { big, dress, drawCasing, drawChamber, drawCupboard, drawFog, drawLead, furnish, wheelchair } from './decor.js';
 const repeat = (tex, x = 1, y = 1) => { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(x, y); return tex; };
 
 export function buildWorld() {
@@ -200,7 +200,7 @@ export function buildWorld() {
   const lamp = (x, z, y = CEIL - 0.02, power = 1, color = '#fff8ea') => {
     // a fluorescent panel in the ceiling, and its light from a bit above: under the panel it would burn a white
     // patch into the ceiling, and into the hair of whoever walks past
-    at(new THREE.BoxGeometry(1.2, 0.04, 0.5), glowMat('#fffbef', 1.15), [x, y - 0.02, z]);
+    at(new THREE.BoxGeometry(1.2, 0.06, 0.5), glowMat('#fffbef', 1.15), [x, y - 0.01, z]);
     const l = add(soft(new THREE.PointLight(color, 5.8 * power, 11, 1.6), 2)); l.position.set(x, y + 0.7, z);
     m.lights.rooms.push(l);
     return l;
@@ -251,7 +251,12 @@ export function buildWorld() {
   sign(1.86, 0.28, { text: 'LOBBY · HAROLD THE HEART', cross: false, bg: BUTTER }, [0, 2.845, 5.5 - WT / 2 - 0.01], Math.PI);
   // the corridor's rail: chrome bumper rails along the walls, and a big starburst clock
   const rail = (axis, fixed, a, b, side) => {
-    const y = 0.9, off = side * (WT / 2 + 0.05);
+    const y = 0.9, off = side * (WT / 2 + 0.05), n = Math.max(2, Math.round((b - a) / 1.1));
+    for (let i = 0; i < n; i++) { // the brackets that hold it to the wall
+      const q = a + 0.15 + ((b - a - 0.3) * i) / (n - 1), [w0, w1] = [side * (WT / 2), off].sort((u, v) => u - v);
+      if (axis === 'x') deco([q - 0.02, y + 0.012, fixed + w0], [q + 0.02, y + 0.048, fixed + w1], M.lead);
+      else deco([fixed + w0, y + 0.012, q - 0.02], [fixed + w1, y + 0.048, q + 0.02], M.lead);
+    }
     if (axis === 'x') deco([a, y, fixed + off - 0.025], [b, y + 0.06, fixed + off + 0.025], M.chrome);
     else deco([fixed + off - 0.025, y, a], [fixed + off + 0.025, y + 0.06, b], M.chrome);
   };
@@ -342,7 +347,7 @@ export function buildWorld() {
     }
     box([x - 0.5, 0, z0], [x + 0.5, 0.75, z0 + 2.0], M.invisible);
     // the chart on the foot rail
-    const ch = pic(0.26, 0.34, (c, w, h) => drawText(c, w, h, { title: `BED ${bed}`, lines: PATIENTS[bed] ? [PATIENTS[bed].name, `Age ${PATIENTS[bed].age}`, PATIENTS[bed].note] : ['(empty)', 'Ready for Monday!'], size: 0.075 }), [x, 1.0, z0 + 2.04], 0, 256);
+    const ch = pic(0.26, 0.34, (c, w, h) => drawText(c, w, h, { title: `BED ${bed}`, lines: PATIENTS[bed] ? [PATIENTS[bed].name, `Age ${PATIENTS[bed].age}`, PATIENTS[bed].note] : ['(empty)', 'Ready for Monday!'], size: 0.075 }), [x, 0.79, z0 + 1.982], 0, 256);
     tag(ch, 'chart', { bed });
     return g;
   };
@@ -363,7 +368,8 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.03, 0.42, 0.01), std('#ffffff', { roughness: 0.2 }), [0, 0, 0.045], null, g);
     const col = at(new THREE.BoxGeometry(0.014, 0.4, 0.012), std('#b8c0c4', { metalness: 0.3, roughness: 0.2 }), [0, -0.2, 0.05], null, g);
     col.geometry.translate(0, 0.2, 0); col.scale.y = 0.02;
-    at(new THREE.TorusGeometry(0.06, 0.008, 6, 16), M.rubber, [-0.05, -0.33, 0.06], [0, 0.4, 0], g);
+    at(new THREE.TorusGeometry(0.06, 0.008, 6, 16), M.rubber, [-0.05, -0.305, 0.025], [0, 0.4, 0], g);
+    at(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 8), M.rubber, [0.06, -0.29, 0.05], [-0.45, 0, 0], g); // (the hose from the case down to the valve)
     const bulb = at(new THREE.SphereGeometry(0.055, 12, 10), M.rubber, [0.06, -0.42, 0.08], null, g);
     bulb.scale.set(1, 1.4, 1);
     const valve = at(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 10), M.red, [0.06, -0.33, 0.08], [Math.PI / 2, 0, 0], g);
@@ -385,8 +391,8 @@ export function buildWorld() {
   // Lucy's toy shelf (her patients start here) and Bertie's ice cream
   box([BED_X[3] + 0.6, 0, -9.6], [BED_X[3] + 1.25, 0.62, -8.9], M.wood);
   deco([BED_X[3] + 0.58, 0.62, -9.62], [BED_X[3] + 1.27, 0.66, -8.88], M.enamel);
-  at(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 14), M.enamel, [BED_X[4] + 0.3, 0.86, BED_HEAD_Z + 1.0]);
-  at(new THREE.SphereGeometry(0.055, 12, 8), std('#ffd9e6', { roughness: 0.7 }), [BED_X[4] + 0.3, 0.92, BED_HEAD_Z + 1.0]);
+  at(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 14), M.enamel, [BED_X[4] + 0.3, 0.828, BED_HEAD_Z + 1.0]);
+  at(new THREE.SphereGeometry(0.055, 12, 8), std('#ffd9e6', { roughness: 0.7 }), [BED_X[4] + 0.3, 0.888, BED_HEAD_Z + 1.0]);
   sign(1.8, 0.42, { text: 'WARD 7', sub: 'lights out at nine (ha!)', cross: true }, [-9, 2.4, -11 + WT / 2 + 0.01], 0);
 
   // ----- The labor room (shut until the very end) -----
@@ -403,7 +409,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.75, 0.12, 1.9), M.chrome, [0, 0.62, 0], null, m.gurney);
   at(new THREE.BoxGeometry(0.72, 0.12, 1.86), M.mattress, [0, 0.74, 0], null, m.gurney);
   at(new THREE.BoxGeometry(0.74, 0.08, 1.2), std('#f2c1d0', { roughness: 1 }), [0, 0.82, 0.3], null, m.gurney);
-  for (const sx of [-0.33, 0.33]) for (const sz of [-0.85, 0.85]) at(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 8), M.chrome, [sx, 0.3, sz], null, m.gurney);
+  for (const sx of [-0.33, 0.33]) for (const sz of [-0.85, 0.85]) { at(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 8), M.chrome, [sx, 0.32, sz], null, m.gurney); at(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 14), M.rubber, [sx, 0.045, sz], [0, 0, Math.PI / 2], m.gurney); }
   const rosa = npc({ color: '#c98a6a', at: [0, 0.85, 0.75], lying: true, extra: 'rosa', parent: m.gurney });
   void rosa;
   m.npcs.opal = npc({ color: '#f7f4ec', at: [0, 0, -7.3], extra: 'opal' });
@@ -428,7 +434,7 @@ export function buildWorld() {
   stop([DELIVERY.lamp[0] - 0.4, DELIVERY.lamp[1] - 0.27, DELIVERY.lamp[2] - 0.4], [DELIVERY.lamp[0] + 0.4, DELIVERY.lamp[1] + 0.04, DELIVERY.lamp[2] + 0.4]); // (nobody's head goes in it from up on the table)
   tag(lampHead, 'lamp');
   // the lamp switch by the door too
-  const ls = add(new THREE.Group()); ls.position.set(3.0 + WT / 2 + 0.03, 1.3, -6.2);
+  const ls = add(new THREE.Group()); ls.position.set(3.0 + WT / 2 + 0.014, 1.3, -6.2);
   at(new THREE.BoxGeometry(0.03, 0.16, 0.1), M.enamel, [0, 0, 0], null, ls);
   at(new THREE.BoxGeometry(0.03, 0.06, 0.03), M.navy, [0.02, 0, 0], null, ls);
   tag(ls, 'lamp');
@@ -448,6 +454,7 @@ export function buildWorld() {
   tag(st, 'stand');
   stop([DELIVERY.stand[0] - 0.3, 0, DELIVERY.stand[2] - 0.2], [DELIVERY.stand[0] + 0.3, 0.94, DELIVERY.stand[2] + 0.2]);
   box([14.2, 0, -10.8], [14.9, 0.9, -9.2], M.cabinet);
+  deco([14.17, 0.885, -10.83], [14.9, 0.904, -9.17], M.enamel);
   const ready = add(new THREE.Group()); ready.position.set(...DELIVERY.ready);
   at(new THREE.BoxGeometry(0.05, 0.36, 0.28), M.enamel, [0, 0, 0], null, ready);
   m.readyButton = at(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), M.red, [0.04, -0.05, 0], [0, 0, Math.PI / 2], ready);
@@ -465,7 +472,7 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(2.2, 0.04, 0.9), M.enamel, [0, -0.02, 0], null, xt);
   for (const [x, z] of SLOTS) at(new THREE.PlaneGeometry(0.5, 0.6), std('#dfe6e8', { roughness: 0.3 }), [x - TABLE.x, 0.002, z - TABLE.z], [-Math.PI / 2, 0, 0], xt);
   tag(xt, 'xtable');
-  at(new THREE.BoxGeometry(0.1, 0.1, 1.6), M.chrome, [TABLE.x, CEIL - 0.1, TABLE.z + 0.4]);
+  at(new THREE.BoxGeometry(0.1, 0.12, 1.6), M.chrome, [TABLE.x, CEIL - 0.055, TABLE.z + 0.4]);
   at(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 10), M.chrome, [TABLE.x, CEIL - 0.65, TABLE.z]);
   const tubeHead = at(new THREE.BoxGeometry(0.5, 0.3, 0.4), M.butter, [TABLE.x, CEIL - 1.3, TABLE.z]);
   at(new THREE.BoxGeometry(0.3, 0.12, 0.3), M.lead, [TABLE.x, CEIL - 1.5, TABLE.z]);
@@ -546,7 +553,7 @@ export function buildWorld() {
   // the counter along the north wall with the tray and the order spike
   box([8.0, 0, -5.5 + WT / 2], [13.6, 0.92, -4.75], M.cabinet);
   deco([7.96, 0.92, -5.5 + WT / 2], [13.64, 0.96, -4.7], M.enamel);
-  const tray = add(new THREE.Group()); tray.position.set(...TRAY_AT);
+  const tray = add(new THREE.Group()); tray.position.set(TRAY_AT[0], TRAY_AT[1] - 0.01, TRAY_AT[2]);
   at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.chrome, [0, 0, 0], null, tray);
   for (const [sx, sz, w, d] of [[0, -0.2, 0.6, 0.02], [0, 0.2, 0.6, 0.02], [-0.3, 0, 0.02, 0.4], [0.3, 0, 0.02, 0.4]]) at(new THREE.BoxGeometry(w, 0.05, d), M.chrome, [sx, 0.025, sz], null, tray);
   const trayHit = at(new THREE.BoxGeometry(0.7, 0.2, 0.5), M.invisible, [0, 0.08, 0], null, tray);
@@ -572,12 +579,10 @@ export function buildWorld() {
   }
   // the stethoscope hooks on the east wall
   deco([15 - WT / 2 - 0.04, 1.5, 2.0], [15 - WT / 2, 1.56, 3.6], M.chrome);
+  for (const z of [2.4, 3.2]) { at(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), M.lead, [14.825, 1.53, z], [0, 0, Math.PI / 2]); at(new THREE.SphereGeometry(0.014, 10, 8), M.lead, [14.785, 1.53, z]); }
   sign(0.9, 0.22, { text: 'STETHOSCOPES', cross: false }, [15 - WT / 2 - 0.012, 1.85, 2.8], -Math.PI / 2);
   // a wheelchair
-  const wc = add(new THREE.Group()); wc.position.set(12.5, 0, 4.4); wc.rotation.y = 0.6;
-  for (const sx of [-0.3, 0.3]) at(new THREE.TorusGeometry(0.3, 0.025, 6, 20), M.chrome, [sx, 0.32, 0], [0, Math.PI / 2, 0], wc);
-  at(new THREE.BoxGeometry(0.5, 0.05, 0.45), M.navy, [0, 0.5, 0.05], null, wc);
-  at(new THREE.BoxGeometry(0.5, 0.45, 0.04), M.navy, [0, 0.75, -0.2], null, wc);
+  wheelchair({ add, at, M }, [12.5, 0, 4.4], 0.6 + Math.PI);
   box([11.9, 0, 3.9], [13.1, 0.9, 4.9], M.invisible);
 
   // ----- The waiting room -----
@@ -654,6 +659,7 @@ export function buildWorld() {
   vessel([[ax, 0, 14.22], [ax, 0.8, 14.22], [ax, 1.5, 14.24], [ax, 2.02, 14.46], [ax, 2.33, 15], [ax, 2.02, 15.54], [ax, 1.5, 15.76], [ax, 0.8, 15.78], [ax, 0, 15.78]], 0.12, M.vein);
   for (const z of [14.22, 15.78]) stop([ax - 0.12, 0, z - 0.12], [ax + 0.12, 2.0, z + 0.12]);
   tag(pic(1.5, 0.42, (c, w, h) => drawSign(c, w, h, { text: 'IN HERE!', sub: 'where the blood comes home', cross: false, bg: '#cfe0ff' }), [H.x0 - WT / 2 - 0.012, 2.98, 15], -Math.PI / 2, 512), 'vena');
+  deco([H.x0 - WT / 2, 2.79, 14.28], [H.x0 - WT / 2 + 0.03, 3.17, 15.72], M.navy); for (const z of [14.5, 15.5]) deco([H.x0 - WT / 2, HC + 0.14, z - 0.03], [H.x0 - WT / 2 + 0.03, 2.8, z + 0.03], M.navy); // (its board and feet)
   // the rooms' labels inside
   const roomLabel = (text, x, z, rotY, bg) => pic(1.3, 0.3, (c, w, h) => drawSign(c, w, h, { text, cross: false, bg }), [x, 2.25, z], rotY, 512);
   roomLabel('RIGHT ATRIUM', -4, H.z0 + WT / 2 + 0.012, 0, '#dde8ff');
@@ -679,6 +685,9 @@ export function buildWorld() {
     const frame = std(k === 'tricuspid' || k === 'pulmonary' ? '#4a78c8' : '#c8343a', { roughness: 0.5 });
     at(new THREE.TorusGeometry(0.62, 0.07, 8, 24, Math.PI), frame, [0, 1.2, 0], null, g);
     for (const sx of [-0.62, 0.62]) at(new THREE.BoxGeometry(0.14, 1.2, 0.26), frame, [sx, 0.6, 0], null, g);
+    // (the wall over the arch: the valve's name hangs on it)
+    const over = new THREE.Shape(); over.moveTo(0.6, DOOR_H); over.lineTo(-0.6, DOOR_H); over.absarc(0, 1.2, 0.62, Math.PI - 0.2546, 0.2546, true); over.closePath();
+    at(new THREE.ExtrudeGeometry(over, { depth: 0.1, bevelEnabled: false, curveSegments: 20 }), frame, [0, 0, -0.05], null, g);
     const flaps = [-1, 1].map((sx) => {
       const pivot = add(new THREE.Group(), g); pivot.position.set(sx * 0.55, 0, 0);
       const f = at(new THREE.BoxGeometry(0.55, 1.6, 0.04), flapMat, [-sx * 0.275, 0.85, 0], null, pivot);
@@ -693,8 +702,8 @@ export function buildWorld() {
     m.flaps[k] = g;
     tag(g, 'flap', { valve: k });
     const label = pic(0.9, 0.22, (c, w, h) => drawSign(c, w, h, { text: v.name.replace('the ', '').toUpperCase(), cross: false, bg: '#fff6e0' }), [0, 2.2, 0], 0, 256);
-    label.removeFromParent(); g.add(label); label.position.set(0, 2.08, 0.14); label.rotation.y = 0;
-    const label2 = label.clone(); g.add(label2); label2.position.z = -0.14; label2.rotation.y = Math.PI;
+    label.removeFromParent(); g.add(label); label.position.set(0, 2.055, 0.062); label.rotation.y = 0;
+    const label2 = label.clone(); g.add(label2); label2.position.z = -0.062; label2.rotation.y = Math.PI;
   }
   // little staff doors out of the ventricles (in case nobody's at the lever to let you out)
   for (const x of [-5.2, 5.2]) {
@@ -774,9 +783,8 @@ export function buildWorld() {
     for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.03, 10, 8), ink, [sx * 0.09, H2 - 0.22, 0.25], null, body);
     at(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.268], [0, 0, Math.PI], body);
     if (extra === 'pike') {
-      const cap = at(new THREE.ConeGeometry(0.2, 0.4, 14), std('#7a8ad8', { roughness: 1 }), [0, H2 + 0.05, -0.05], [-0.6, 0, 0], body);
-      void cap;
-      at(new THREE.SphereGeometry(0.035, 8, 6), M.enamel, [0, H2 + 0.15, -0.24], null, body);
+      at(new THREE.ConeGeometry(0.2, 0.32, 18), std('#7a8ad8', { roughness: 1 }), [0.144, H2 + 0.025, -0.03], [-0.1, 0, -0.45], body);
+      at(new THREE.SphereGeometry(0.035, 10, 8), M.enamel, [0.215, H2 + 0.172, -0.045], null, body);
       at(new THREE.BoxGeometry(0.16, 0.04, 0.04), std('#e8e8e8'), [0, H2 - 0.28, 0.26], null, body);
     }
     if (extra === 'lucy') {
@@ -813,9 +821,15 @@ at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [
   function itemModel(kind) {
     const g = new THREE.Group();
     if (kind === 'steth') {
-      at(new THREE.TorusGeometry(0.11, 0.012, 6, 20, Math.PI * 1.2), M.rubber, [0, 0.12, 0], [0, 0, 0.9], g);
-      at(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), M.chrome, [0.05, 0.01, 0.06], null, g);
-      at(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 6), M.rubber, [0.03, 0.05, 0.03], [0.6, 0, 0.3], g);
+      // two ear tubes meeting in a yoke, and the rubber tube down to the chest piece
+      const tube = (pts, r, mat) => add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 24, r, 7, false), mat), g);
+      for (const sx of [-1, 1]) {
+        tube([[sx * 0.03, 0.342, 0.01], [sx * 0.056, 0.31, 0], [sx * 0.048, 0.25, 0], [0, 0.19, 0]], 0.0055, M.chrome);
+        at(new THREE.SphereGeometry(0.0125, 10, 8), M.rubber, [sx * 0.03, 0.342, 0.01], null, g);
+      }
+      tube([[0, 0.197, 0], [0, 0.15, 0], [-0.03, 0.09, 0], [-0.075, 0.075, 0], [-0.085, 0.035, 0], [-0.045, 0.02, 0], [0.012, 0.034, 0]], 0.009, M.rubber);
+      at(new THREE.CylinderGeometry(0.032, 0.032, 0.018, 18), M.chrome, [0.03, 0.036, 0], [Math.PI / 2, 0, 0], g);
+      at(new THREE.CylinderGeometry(0.027, 0.027, 0.022, 18), M.enamel, [0.03, 0.036, 0], [Math.PI / 2, 0, 0], g);
     } else if (kind === 'supcard') {
       at(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 14), std('#d8e0e4', { metalness: 0.3, roughness: 0.3 }), [0, 0.05, 0], [0, 0, Math.PI / 2], g);
       at(new THREE.BoxGeometry(0.12, 0.005, 0.08), std('#f2e6c4'), [0, 0.11, 0], null, g);
@@ -827,7 +841,7 @@ at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [
       at(new THREE.BoxGeometry(0.46, 0.06, 0.3), std('#bfe3d4', { roughness: 0.9 }), [0, 0.06, 0], null, g);
       at(new THREE.BoxGeometry(0.2, 0.02, 0.2), M.red, [0, 0.1, 0], null, g);
     }
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.4), M.invisible); hit.position.y = 0.12; g.add(hit);
+    const tall = kind === 'steth', hit = new THREE.Mesh(new THREE.BoxGeometry(0.4, tall ? 0.4 : 0.3, 0.4), M.invisible); hit.position.y = tall ? 0.18 : 0.12; g.add(hit);
     return g;
   }
   function toyModel(t) {

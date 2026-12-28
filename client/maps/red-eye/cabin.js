@@ -213,7 +213,7 @@ export function buildSeats(kit) {
     put(roundBox(0.39, 0.235, 0.022, 0.01), TRAY, back(-0.03, 0.082), tilt); bar(...back(0.075, 0.097), 0.055, 0.022, 0.012, PIPING, tilt);
     bar(...back(-0.265, 0.088), 0.36, 0.15, 0.03, NET, tilt); bar(...back(-0.18, 0.084), 0.13, 0.12, 0.006, PAPERS[n % 3], [LEAN, 0, 0.05 * ((n % 3) - 1)]); if (n % 2) bar(...back(-0.185, 0.0885), 0.09, 0.13, 0.004, PAPERS[(n + 1) % 3], [LEAN, 0, -0.08]);
     // arms, legs, and the belt lying across an empty seat
-    for (const s of [-1, 1]) if (s < 0 || 'BEG'.includes(letter)) { put(roundBox(0.055, 0.045, 0.42, 0.018), ARM, [x + s * (letter === 'E' || letter === 'C' || letter === 'D' ? 0.3 : 0.29), 0.635, z + 0.03]); bar(x + s * 0.295, 0.5, z + 0.19, 0.032, 0.25, 0.07, SHELL); }
+    for (const s of [-1, 1]) if (s < 0 || 'BEG'.includes(letter)) { put(roundBox(0.055, 0.045, 0.42, 0.018), ARM, [x + s * (letter === 'E' || letter === 'C' || letter === 'D' ? 0.3 : 0.29), 0.635, z + 0.03]); bar(x + s * 0.295, 0.5, z + 0.19, 0.032, 0.25, 0.07, SHELL); bar(x + s * 0.262, 0.42, z + 0.19, 0.05, 0.05, 0.05, SHELL); }
     for (const s of [-1, 1]) { bar(x + s * 0.17, 0.19, z - 0.13, 0.035, 0.38, 0.045, LEG, [0.14, 0, 0]); bar(x + s * 0.17, 0.19, z + 0.16, 0.035, 0.38, 0.045, LEG, [-0.16, 0, 0]); bar(x + s * 0.17, 0.012, z + 0.01, 0.045, 0.024, 0.46, LEG); }
     bar(x, 0.335, z, 0.5, 0.04, 0.4, LEG);
     if (!busy) { const k = (n % 5) * 0.12 - 0.24; bar(x - 0.13, 0.512, z + 0.02, 0.2, 0.008, 0.045, BELT, [0, k, 0.04]); bar(x + 0.13, 0.512, z + 0.03, 0.2, 0.008, 0.045, BELT, [0, -k * 0.6, -0.04]); bar(x + 0.02, 0.516, z + 0.025, 0.065, 0.014, 0.055, BUCKLE, [0, k * 0.4, 0]); }

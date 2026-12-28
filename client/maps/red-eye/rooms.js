@@ -305,6 +305,6 @@ function cockpit({ put, M, tex, lamps, facing, bar, block, quad, rod, glowMat, P
     rod([s * 2.3, F + 0.9, -26.85], [s * 2.12, F + 1.0, -26.78], 0.007, RUBBER); put(new THREE.ConeGeometry(0.03, 0.05, 12, 1, true), HOOD, [s * 2.1, F + 1.0, -26.77], [0.3, 0, -s * 0.9]); lamps.push(lamp('cockpit', [s * 2.08, F + 0.99, -26.76], '#ffcf8e', 0.9, 0.8));
   }
   // over the pilots' heads: the switch panel's housing, a dome lamp each side, handles
-  block([-1.04, ceil - 0.042, -27.22], [1.04, ceil + 0.01, -25.18], HULL, 0.018); for (const s of [-1, 1]) { put(roundBox(0.03, 0.03, 0.3, 0.012), RUBBER, [s * 1.14, ceil - 0.05, -25.6]); put(ball, glowMat('#ffdcae', 1.6), [s * 1.42, ceil - 0.012, -25.6], null, [0.06, 0.018, 0.06]); lamps.push(lamp('cockpit', [s * 1.42, ceil - 0.1, -25.6], '#ffdcae', 0.8, 2.4)); }
+  block([-1.04, ceil - 0.042, -27.22], [1.04, ceil + 0.01, -25.18], HULL, 0.018); for (const s of [-1, 1]) { put(roundBox(0.03, 0.03, 0.3, 0.012), RUBBER, [s * 1.14, ceil - 0.05, -25.6]); for (const q of [-1, 1]) put(roundBox(0.022, 0.05, 0.03, 0.006), RUBBER, [s * 1.14, ceil - 0.022, -25.6 + q * 0.12]); put(ball, glowMat('#ffdcae', 1.6), [s * 1.42, ceil - 0.012, -25.6], null, [0.06, 0.018, 0.06]); lamps.push(lamp('cockpit', [s * 1.42, ceil - 0.1, -25.6], '#ffdcae', 0.8, 2.4)); }
   lamps.push(lamp('cockpit', [0, F + 1.35, -26.9], '#a8c8ff', 0.6, 1.3));
 }

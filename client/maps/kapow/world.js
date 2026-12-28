@@ -244,7 +244,7 @@ export function buildWorld() {
     const dome = at(new THREE.CylinderGeometry(0.18, 0.4, 0.55, 20, 1, true), toon('#ffb020', { side: THREE.DoubleSide }), [0, 0.15, 0], null, bell, 0);
     void dome;
     at(new THREE.SphereGeometry(0.18, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon('#ffb020'), [0, 0.42, 0], null, bell);
-    at(new THREE.SphereGeometry(0.08, 10, 8), toon('#8a5a3a'), [0, -0.15, 0], null, bell, 0.012);
+    at(new THREE.SphereGeometry(0.08, 10, 8), toon('#8a5a3a'), [0, -0.15, 0], null, bell, 0.012); at(new THREE.CylinderGeometry(0.014, 0.014, 0.6, 6), inkFlat, [0, 0.15, 0], null, bell, 0); // (the clapper hangs inside)
     at(new THREE.BoxGeometry(1.0, 1.0, 0.8), invisible, [0, 0.1, 0.1], null, bell, 0);
     m.bell = bell;
     tag(bell, 'target', { target: 'bell' });
@@ -313,7 +313,9 @@ export function buildWorld() {
     const strikerHit = at(new THREE.BoxGeometry(1.2, 2.6, 1.2), invisible, [sx, 1.3, poleZ + 0.6], null, root, 0);
     tag(strikerHit, 'striker');
     sign(2.2, 0.6, { text: 'HIGH STRIKER', sub: 'RING THE BELL!', bg: YELLOW }, [sx, 2.25, poleZ + 1.0], 0);
+    for (const x of [-0.95, 0.95]) at(new THREE.BoxGeometry(0.05, DECK_Y - 0.2 - 1.97, 0.05), inkFlat, [sx + x, (DECK_Y - 0.2 + 1.97) / 2, poleZ + 0.97], null, root, 0); // (it hangs from the deck)
     // a striped tent and balloons, for fun
+    box([8.94, 0, -12.06], [9.16, 0.14, -11.84], toon('#8f5cff'), { collider: false, line: 0.012 });
     const tent = add(new THREE.Group()); tent.position.set(TENT[0], 0, TENT[1]);
     at(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 12), toon('#ffffff'), [0, 0.9, 0], null, tent);
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; box([Math.cos(a) * 1.38 - 0.18 + TENT[0], 0, Math.sin(a) * 1.38 - 0.18 + TENT[1]], [Math.cos(a) * 1.38 + 0.18 + TENT[0], 1.8, Math.sin(a) * 1.38 + 0.18 + TENT[1]], toon(RED), { collider: false, line: 0 }); }
@@ -322,7 +324,8 @@ export function buildWorld() {
     solid([TENT[0] - 1.4, 0, TENT[1] - 1.4], [TENT[0] + 1.4, 1.8, TENT[1] + 1.4]);
     for (const [x, z, col] of [[9.0, -12.0, RED], [9.3, -12.3, BLUE], [8.8, -11.6, YELLOW]]) {
       at(new THREE.SphereGeometry(0.3, 14, 10), toon(col), [x, 2.6 + (x - 9) * 0.8, z], null, root, 0.015);
-      at(new THREE.CylinderGeometry(0.008, 0.008, 2.2, 4), inkFlat, [x, 1.4, z], null, root, 0);
+      const top = new THREE.Vector3(x, 2.32 + (x - 9) * 0.8, z), low = new THREE.Vector3(9.05, 0.1, -11.95), up = top.clone().sub(low); // (the strings are tied to one weight)
+      at(new THREE.CylinderGeometry(0.008, 0.008, up.length(), 4), inkFlat, low.addScaledVector(up, 0.5).toArray(), null, root, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up.normalize());
     }
   }
 
@@ -450,7 +453,9 @@ export function buildWorld() {
       const bar = at(new THREE.BoxGeometry(0.06, 0.06, len), toon('#ffffff'), [lx + (a[0] + b[0]) / 2, y, lz + (a[1] + b[1]) / 2], null, root, 0.012);
       bar.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
     }
+    box([lx - 0.72, 14.6, lz - 0.72], [lx + 0.72, 14.7, lz + 0.72], toon(RED), { collider: false, line: 0.02 });
     at(new THREE.SphereGeometry(0.35, 14, 10), toon(YELLOW), [lx, 14.9, lz], null, root, 0.02);
+    for (const x of [-0.9, 0.9]) box([lx + x - 0.035, 2.7, L.z0 + 0.02], [lx + x + 0.035, 3.45, L.z0 + 0.08], toon(ORANGE), { collider: false, line: 0.012 }); // (the posts that hold the sign up)
     sign(2.4, 0.7, { text: 'TO THE ZEPPELIN', sub: 'PASSWORD, PLEASE', bg: ORANGE }, [lx, 3.2, L.z0 - 0.02], Math.PI);
     // the letter dial on its post (gray goo on it until the hydrant SPLASHes)
     at(new THREE.CylinderGeometry(0.06, 0.06, 1.095, 8), toon('#c0c8d0'), [DIAL[0], 0.5475, DIAL[2] + 0.035], null, root, 0.012); // (up to the board, not through its pictures)
@@ -512,7 +517,7 @@ export function buildWorld() {
     const ld = add(new THREE.Group()); ld.position.set(0, 0, Z.z0 + 0.06);
     at(new THREE.BoxGeometry(1.4, 2.3, 0.08), toon(ORANGE), [0, 1.15, 0], null, ld);
     for (let i = -2; i <= 2; i++) at(new THREE.BoxGeometry(0.04, 2.1, 0.1), toon('#c0c8d0'), [i * 0.26, 1.15, 0.02], null, ld, 0);
-    pic(1.2, 0.3, (c, w, h) => drawSign(c, w, h, { text: 'ELEVATOR · DOWN', bg: YELLOW }), [0, 2.55, 0.06], 0, 512, { parent: ld });
+    at(new THREE.BoxGeometry(1.19, 0.29, 0.1), inkFlat, [0, 2.55, -0.01], null, ld, 0); pic(1.2, 0.3, (c, w, h) => drawSign(c, w, h, { text: 'ELEVATOR · DOWN', bg: YELLOW }), [0, 2.55, 0.052], 0, 512, { parent: ld });
     tag(ld, 'elevator-down');
     // Professor Hush asleep in his armchair
     const chair = add(new THREE.Group()); chair.position.set(HUSH[0], 0, HUSH[2]); chair.rotation.y = -1.02;
