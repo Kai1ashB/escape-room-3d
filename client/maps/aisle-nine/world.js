@@ -11,6 +11,7 @@ import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { furnish } from './backrooms.js';
+import { produce } from './produce.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
 
@@ -506,15 +507,20 @@ export function buildWorld() {
 
   // ---------- Produce ----------
   {
-    const fruit = (kind, cx, cz, w, d) => { // a sloped heap in a crate
-      const F = { corn: ['#dcbf4a', 0.07], peach: ['#dd8c57', 0.095], lemon: ['#dcc53d', 0.075], melon: ['#7fa65a', 0.17], tomato: ['#c8402e', 0.09], apple: ['#a93a35', 0.09], orange: ['#d9822b', 0.095], potato: ['#a98258', 0.09], pepper: ['#4f8f45', 0.095], onion: ['#b8834f', 0.09] }[kind];
-      const s = F[1] * 2.02, nx = Math.floor((w - 0.1) / (kind === 'corn' ? 0.36 : s)), nz = Math.floor((d - 0.1) / s), list = [];
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) list.push([cx + (i - (nx - 1) / 2) * (kind === 'corn' ? 0.36 : s), 0.84 + F[1] * 0.9 + (r() - 0.5) * 0.02, cz + (j - (nz - 1) / 2) * s]);
-      const geo = kind === 'corn' ? new THREE.CapsuleGeometry(0.06, 0.2, 5, 12).rotateZ(S / 2) : new THREE.SphereGeometry(F[1], 14, 10);
-      const o = new THREE.InstancedMesh(geo, M(F[0]), list.length); const mt = new THREE.Matrix4(); const col = new THREE.Color();
-      list.forEach((p, i) => { mt.makeRotationY(r() * (kind === 'corn' ? 0.3 : 6)).setPosition(...p); o.setMatrixAt(i, mt); col.setScalar(0.86 + r() * 0.14); o.setColorAt(i, col); });
+    const FRESH = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }), any = (n) => { const q = Math.sin(n * 91.7 + 3.1) * 43758.5; return q - Math.floor(q); };
+    // many of one kind, each [x, y (its underside), z, turn, tilt, brightness, size], tilted round its own middle (up: how high that is)
+    const heap = (kind, up, rows) => {
+      const o = new THREE.InstancedMesh(produce(kind), FRESH, rows.length), mt = new THREE.Matrix4(), e = new THREE.Euler(), v = new THREE.Vector3(), col = new THREE.Color();
+      rows.forEach(([x, y, z, turn, tilt, bright, size = 1], i) => { mt.makeRotationFromEuler(e.set(tilt * Math.cos(i * 2.4), turn, tilt * Math.sin(i * 2.4), 'YXZ')).scale(v.set(size, size, size)); v.set(0, -up, 0).applyMatrix4(mt); mt.setPosition(x + v.x, y + up * size + v.y, z + v.z); o.setMatrixAt(i, mt); o.setColorAt(i, col.setScalar(bright)); });
       o.raycast = () => {}; o.userData.keep = true; o.computeBoundingSphere(); add(o);
-      if (kind === 'corn') return;
+    };
+    const fruit = (kind, cx, cz, w, d) => { // a heap in a crate: rows, and some more on top of them (none on the pole with the price)
+      const [R, up, lift, tilt] = { corn: [0.07, 0.056, 0.082, 0.06], peach: [0.095, 0.086, 0.115, 0.5], lemon: [0.075, 0.056, 0.08, 0.15], melon: [0.17, 0.155, 0.205, 0.12], tomato: [0.09, 0.067, 0.095, 0.4], apple: [0.09, 0.076, 0.105, 0.45], orange: [0.095, 0.085, 0.115, 0.9], potato: [0.09, 0.06, 0.082, 0.3], pepper: [0.095, 0.078, 0.115, 0.7], onion: [0.09, 0.08, 0.11, 1.1] }[kind];
+      const s = R * 2.02, wide = kind === 'corn' ? 0.36 : s, nx = Math.floor((w - 0.1) / wide), nz = Math.floor((d - 0.1) / s), rows = [], edge = kind === 'melon' ? 0 : 1;
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) rows.push([cx + (i - (nx - 1) / 2) * wide, 0.835 + (r() - 0.5) * 0.012, cz + (j - (nz - 1) / 2) * s]);
+      const turn = (k, q) => (kind === 'corn' ? (q - 0.5) * 0.24 + (any(k) < 0.5 ? S : 0) : q * 6.283); rows.forEach((q, k) => q.push(turn(k, r()), tilt * any(k * 3 + 1), 0.86 + r() * 0.14));
+      for (let i = edge; i < nx - 1 - edge; i++) for (let j = edge; j < nz - 1 - edge; j++) { const x = cx + (i + 0.5 - (nx - 1) / 2) * wide, z = cz + (j + 0.5 - (nz - 1) / 2) * s, k = i * 31 + j * 7 + nx; if ((Math.abs(x - cx) < wide / 2 + 0.03 && Math.abs(z - cz + 0.03) < R + 0.03) || any(k + 5) < 0.2) continue; rows.push([x, 0.835 + lift + (any(k) - 0.5) * 0.012, z, turn(k, any(k + 2)), tilt * any(k + 3) * 1.2, 0.88 + any(k + 4) * 0.12]); }
+      heap(kind, up, rows);
     };
     const table = (cx, cz, kinds) => {
       const w = 3.4, d = 1.7;
@@ -534,8 +540,7 @@ export function buildWorld() {
     // the greens along the wall
     bb([-32, 0, -9], [-31.1, 0.55, 14], M('#7a5a36')); bb([-32, 0.55, -9], [-31.05, 0.72, 14], GREENM); bb([-31.95, 0.72, -8.94], [-31.54, 0.885, 13.94], GREENM); bb([-32, 1.9, -9], [-31.2, 2.1, 14], GREENM); bb([-32, 0.72, -8.98], [-31.94, 1.9, 13.98], M('#a9b5a4')); for (const z of [-9, 13.94]) bb([-32, 0.72, z], [-31.2, 1.9, z + 0.06], GREENM);
     solid([-32, 0, -9], [-31.05, 2.1, 14]);
-    const leaf = ['#5f9a49', '#3f7a3c', '#86ad52', '#a8b95e', '#7a4b78', '#c96a35'];
-    for (let i = 0; i < 46; i++) for (let j = 0; j < 2; j++) { const c = leaf[Math.floor(i / 5) % 6]; bake(new THREE.IcosahedronGeometry(0.2, 2), M(c), [-31.72 + j * 0.36, 0.84 + (1 - j) * 0.2, -8.72 + i * 0.49], [i, j, i * 2], [1, 0.8, 1.05]); }
+    { const heads = ['lettuce', 'broccoli', 'cabbage', 'cauliflower', 'redCabbage', 'pumpkin'], rows = heads.map(() => []); for (let i = 0; i < 46; i++) for (let j = 0; j < 2; j++) rows[Math.floor(i / 5) % 6].push([-31.72 + j * 0.36, j ? 0.722 : 0.887, -8.72 + i * 0.49, i * 2.1 + j, 0.05, 0.88 + 0.12 * any(i * 2 + j), 0.96 + 0.08 * any(i + j * 50)]); heads.forEach((k, n) => heap(k, 0.15, rows[n])); }
     // sacks of potatoes by the path (a fine place for a nap), and the label printer
     for (const [px, z, y] of [[-29.6, 8, 0.16], [-29.6, 9.2, 0.16], [-29.5, 8.6, 0.44]]) bake(new RoundedBoxGeometry(0.7, 0.32, 1.05, 5, 0.13), M('#b08f5f'), [px, y, z]); solid([-29.95, 0, 7.5], [-29.25, 0.58, 9.72]);
     const [px, py, pz] = D.PRICE_BOARD;
@@ -694,7 +699,8 @@ export function buildWorld() {
       m.pallets.push(g);
     });
     // racks along the back and the west wall, full of cartons
-    const rack = (a, b, za, zb) => { const alongX = b - a > zb - za; const n = Math.round((alongX ? b - a : zb - za) / 2.4); for (let i = 0; i <= n; i++) for (const q of [0, 1]) { const px = alongX ? a + 0.04 + (i / n) * (b - a - 0.08) : (q ? b - 0.04 : a + 0.04), pz = alongX ? (q ? zb - 0.04 : za + 0.04) : za + 0.04 + (i / n) * (zb - za - 0.08); bb([px - 0.04, 0, pz - 0.04], [px + 0.04, 3.4, pz + 0.04], BLUE); } for (const y of [0.18, 1.3, 2.4]) { if (alongX) for (const z of [za - 0.012, zb - 0.048]) bb([a - 0.012, y - 0.1, z], [b + 0.012, y, z + 0.06], M('#c9742e')); else for (const px of [a - 0.012, b - 0.048]) bb([px, y - 0.1, za - 0.012], [px + 0.06, y, zb + 0.012], M('#c9742e')); bb([a + 0.04, y, za + 0.04], [b - 0.04, y + 0.03, zb - 0.04], STEEL); const len = alongX ? b - a : zb - za; for (let q = 0.5; q < len - 0.4; q += 0.86) { const h = 0.5 + r() * 0.35, w = 0.74, px = alongX ? a + q : (a + b) / 2, pz = alongX ? (za + zb) / 2 : za + q; if (Math.abs((q % 2.4) - 0) < 0.2) continue; bb([px - (alongX ? w / 2 : 0.34), y + 0.03, pz - (alongX ? 0.34 : w / 2)], [px + (alongX ? w / 2 : 0.34), y + 0.03 + h, pz + (alongX ? 0.34 : w / 2)], M(['#b98d5a', '#a97c4c', '#c79f6b', '#9c7a55'][Math.floor(r() * 4)])); } } solid([a, 0, za], [b, 3.4, zb]); };
+    const KICK2 = M('#5b4a3a');
+    const rack = (a, b, za, zb) => { const alongX = b - a > zb - za; const n = Math.round((alongX ? b - a : zb - za) / 2.4); for (let i = 0; i <= n; i++) for (const q of [0, 1]) { const px = alongX ? a + 0.04 + (i / n) * (b - a - 0.08) : (q ? b - 0.04 : a + 0.04), pz = alongX ? (q ? zb - 0.04 : za + 0.04) : za + 0.04 + (i / n) * (zb - za - 0.08); bb([px - 0.04, 0, pz - 0.04], [px + 0.04, 3.4, pz + 0.04], BLUE); } for (const y of [0.18, 1.3, 2.4]) { if (alongX) for (const z of [za - 0.012, zb - 0.048]) bb([a - 0.012, y - 0.1, z], [b + 0.012, y, z + 0.06], M('#c9742e')); else for (const px of [a - 0.012, b - 0.048]) bb([px, y - 0.1, za - 0.012], [px + 0.06, y, zb + 0.012], M('#c9742e')); bb([a + 0.04, y, za + 0.04], [b - 0.04, y + 0.03, zb - 0.04], STEEL); const len = alongX ? b - a : zb - za; for (let q = 0.5; q < len - 0.4; q += 0.86) { const h = 0.5 + r() * 0.35, w = 0.74, px = alongX ? a + q : (a + b) / 2, pz = alongX ? (za + zb) / 2 : za + q; if (Math.abs((q % 2.4) - 0) < 0.2) continue; bb([px - (alongX ? w / 2 : 0.34), y + 0.03, pz - (alongX ? 0.34 : w / 2)], [px + (alongX ? w / 2 : 0.34), y + 0.03 + h, pz + (alongX ? 0.34 : w / 2)], M(['#b98d5a', '#a97c4c', '#c79f6b', '#9c7a55'][Math.floor(r() * 4)])); { /* packing tape over the top and down the front, and a label or two */ const TAPE = M('#d3b98a', { roughness: 0.5 }), top = y + 0.03 + h, k = Math.round(q * 7 + y * 5), put = (u0, u1, v0, v1, mat, out = 0.004) => (alongX ? bb([px + u0, v0, pz + 0.34], [px + u1, v1, pz + 0.34 + out], mat) : bb([px + 0.34, v0, pz + u0], [px + 0.34 + out, v1, pz + u1], mat)); if (alongX) bb([px - 0.03, top, pz - 0.34], [px + 0.03, top + 0.004, pz + 0.344], TAPE); else bb([px - 0.34, top, pz - 0.03], [px + 0.344, top + 0.004, pz + 0.03], TAPE); put(-0.03, 0.03, top - 0.13, top, TAPE); if (k % 3) { const u = k % 2 ? 0.08 : -0.3; put(u, u + 0.22, top - 0.3, top - 0.17, OFFWHITE, 0.005); for (const [n, l] of [[0, 0.16], [1, 0.1], [2, 0.13]]) put(u + 0.025, u + 0.025 + l, top - 0.21 - n * 0.032, top - 0.196 - n * 0.032, n ? KICK2 : BLACK, 0.0075); } else for (const u of [-0.24, -0.14]) { put(u - 0.008, u + 0.008, y + 0.1, y + 0.2, KICK2, 0.005); put(u - 0.03, u + 0.03, y + 0.2, y + 0.216, KICK2, 0.005); put(u - 0.016, u + 0.016, y + 0.216, y + 0.232, KICK2, 0.005); } } } } solid([a, 0, za], [b, 3.4, zb]); };
     rack(-4.4, 12.6, z0, z0 + 0.95); rack(x0, x0 + 0.95, -32, -27.2);
     // the loading dock's door, a forklift having the morning off, a trash bin
     bb([x0, 0, -26], [x0 + 0.06, 3.2, -22.4], M('#8f979a')); for (let k = 0; k < 12; k++) bb([x0 + 0.06, 0.12 + k * 0.26, -25.95], [x0 + 0.075, 0.14 + k * 0.26, -22.45], DARK); pic(1.6, 0.5, (c, w, h) => X.drawSign(c, w, h, { text: 'DOCK', bg: X.BANANA, fg: X.INK, edge: X.INK }), [x0 + 0.014, 3.6, -24.2], [0, S / 2, 0], 256);
