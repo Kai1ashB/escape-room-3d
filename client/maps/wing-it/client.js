@@ -150,6 +150,9 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const fwd = V(), rt = V(), up = V(), sunDir = V(6.5, 11, 6).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V(), meadow = null;
   const wrap = (v, half) => ((v + half) % (half * 2) + half * 2) % (half * 2) - half;
+  // the sun's shadows cover all of the barn and the flight cage, or all of the meadow (what they don't reach would look sunlit right through a roof)
+  function aimSun(out) { meadow = out; const c = m.sun.shadow.camera; c.right = out ? 37 : 24.5; c.top = out ? 30 : 21.5; c.left = -c.right; c.bottom = -c.top; c.updateProjectionMatrix(); m.sun.target.position.set(0, 0, out ? 34 : -6); m.sun.position.copy(m.sun.target.position).addScaledVector(sunDir, 50); }
+  aimSun(false);
   function hawkAt(p, id) { // where Duchess sits on somebody's glove, and which way she looks
     const mine = id === me(); if (mine && !ctx.thirdPerson?.()) { const cm = ctx.camera; cm.getWorldDirection(fwd); rt.set(1, 0, 0).applyQuaternion(cm.quaternion); const yaw = Math.atan2(fwd.x, fwd.z); return { pos: V(cm.position.x, cm.position.y - 0.52, cm.position.z).addScaledVector(V(Math.sin(yaw), 0, Math.cos(yaw)), 0.72).addScaledVector(rt, -0.4), yaw: yaw + 0.55, s: 0.62 }; }
     const o = mine ? { yaw: ctx.camera.rotation.y } : ctx.others.get(id); if (!o) return null; const e = mine ? eye() : eyeOf(o), yaw = (o.yaw ?? 0) + Math.PI; return { pos: V(e.x + Math.sin(yaw) * 0.42 + Math.cos(yaw) * 0.32, e.y - 0.42, e.z + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.32), yaw, s: 1 };
@@ -160,8 +163,7 @@ export function createMap(ctx) {
     if (!p) return;
     const now = hostNow(), mins = minutes(now), g = p.game;
     softSolids(soft, solidChanged);
-    // the sun's shadows cover all of the barn and the flight cage, or all of the meadow (what they don't reach would look sunlit right through a roof)
-    const out = cam.z > 17; if (out !== meadow) { meadow = out; const c = m.sun.shadow.camera; c.right = out ? 37 : 24.5; c.top = out ? 30 : 21.5; c.left = -c.right; c.bottom = -c.top; c.updateProjectionMatrix(); m.sun.target.position.set(0, 0, out ? 34 : -6); m.sun.position.copy(m.sun.target.position).addScaledVector(sunDir, 50); }
+    if (cam.z > 17 !== meadow) aimSun(cam.z > 17);
     m.time.value = t; m.gust.value = 0.35 + D.windAt(mins) / 24; m.sky.position.set(cam.x, -6, cam.z); m.sky.rotation.y = t * 0.0011;
     m.millWheel.rotation.z = t * (0.6 + D.windAt(mins) * 0.07);
     // doors and gates
