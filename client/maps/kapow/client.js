@@ -10,6 +10,7 @@ import { dropSpot, settled, movingSolids, softSolids, solidsIn } from '../../dro
 import { scatter } from '../moments.js';
 import { buildWorld, STUCK_AT, LADDER_TILT } from './world.js';
 import { truckAt } from './route.js';
+import { FLY_IN, FLY_OUT } from './truck.js';
 import { registerSounds } from './sounds.js';
 import { drawStrip } from './textures.js';
 import {
@@ -204,19 +205,21 @@ export function createMap(ctx) {
     // the levers
     for (const pv of Object.values(m.levers)) pv.rotation.x = damp(pv.rotation.x, pv.userData.down ? -0.45 : 0.45, 10, dt);
     // the ladder truck drives out to the park and raises its ladder
-    const tr = m.truck, ladder = tr.userData.ladder, basket = tr.userData.basket;
+    const tr = m.truck, { ladder, fly, basket, axles } = tr.userData;
     if (truckT >= 0 && truckT < 1) {
       truckT = Math.min(1, truckT + dt / 9);
       if (truckT < 0.02 && !tr.userData.honked) { tr.userData.honked = true; play('kp-clang', tr, { volume: 0.5, rate: 1.3 }); }
       moving = true;
     }
-    if (truckT < 0) { tr.position.set(...TRUCK_HOME); tr.rotation.y = 0; ladder.rotation.x = 0; basket.visible = false; } else {
+    if (truckT < 0) { tr.position.set(...TRUCK_HOME); tr.rotation.y = 0; ladder.rotation.x = 0; fly.position.z = FLY_IN; basket.visible = false; } else {
       const way = truckAt(truckT);
+      const roll = Math.hypot(way.x - tr.position.x, way.z - tr.position.z); if (roll < 1) for (const a of axles) a.rotation.x += roll / 0.35;
       tr.position.set(way.x, 0, way.z); tr.rotation.y = way.h;
       const up = truckT >= 1;
       ladder.rotation.x = damp(ladder.rotation.x, up ? -LADDER_TILT : 0, 2, dt);
       if (up && Math.abs(ladder.rotation.x + LADDER_TILT) < 0.002) ladder.rotation.x = -LADDER_TILT;
-      basket.visible = up;
+      fly.position.z = FLY_IN + (FLY_OUT - FLY_IN) * Math.min(1, -ladder.rotation.x / LADDER_TILT); // the upper section slides out as it rises
+      basket.visible = up && ladder.rotation.x < -LADDER_TILT * 0.9;
       basket.rotation.x = -ladder.rotation.x;
       if (up && Math.abs(ladder.rotation.x + LADDER_TILT) > 0.002) moving = true;
     }

@@ -19,6 +19,7 @@ import {
   INK, PAPER, YELLOW, RED, BLUE, PINK, GREEN, ORANGE, PURPLE,
 } from './textures.js';
 import { FACADES, FACE_H, FACE_W, SCENES, drawFace, drawSkyline, furnish } from './streets.js';
+import { ladderTruck } from './truck.js';
 
 const ZEP_H = 3.2;
 const TENT = [16.3, -6.2];
@@ -314,9 +315,9 @@ export function buildWorld() {
     for (let i = 0; i < 3; i++) { const arm = add(new THREE.Group(), arms); arm.rotation.y = (i * Math.PI * 2) / 3; at(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), toon(RED), [0.6, 0, 0], [0, 0, Math.PI / 2], arm, 0.01); } // (they fold up out of the way once it has the pass)
     m.turnArms = arms;
     solid([e.a + 0.08, 0, TURNSTILE[2] - 0.12], [e.a + 0.32, 2.15, TURNSTILE[2] + 0.12]); // the post stays put when the arms give way
-    const bar = box([e.a, 0, -4.2], [e.b, 2.4, -3.8], invisible, { line: 0 });
-    m.gateBar = bar;
-    for (const [z0, z1] of [[-5.08, -4.2], [-3.8, -2.92]]) { const side = solid([e.a - 0.42, 0.85, z0], [e.a + 0.24, 1.02, z1]); side.userData.blocksAim = false; bar.attach(side); } // the two arms that point along the wall
+    const bar = add(new THREE.Group()); bar.position.y = 1.2; m.gateBar = bar; // (the client moves it away when the gate opens; three separate solids, so that each is as big as it looks)
+    box([e.a, -1.2, -4.2], [e.b, 1.2, -3.8], invisible, { line: 0, parent: bar });
+    for (const [z0, z1] of [[-5.08, -4.2], [-3.8, -2.92]]) box([e.a - 0.42, -0.35, z0], [e.a + 0.24, -0.18, z1], invisible, { line: 0, parent: bar }).userData.blocksAim = false; // the two arms that point along the wall
     solid([e.b + 0.1, 0.85, -3.9], [e.b + 0.6, 1.25, -3.6]).userData.blocksAim = false;
     const slot = at(new THREE.BoxGeometry(0.5, 0.4, 0.3), toon(YELLOW), [e.b - TURNSTILE[0] + 0.35, 1.05, 0.25], null, ts);
     void slot;
@@ -378,9 +379,10 @@ export function buildWorld() {
   // ----- Panel 4: City Park -----
   {
     const [tx, , tz] = TREE;
-    at(new THREE.CylinderGeometry(0.3, 0.42, 3.4, 24), toon('#8a5a3a'), [tx, 1.7, tz], null);
+    at(new THREE.CylinderGeometry(0.19, 0.42, 5.2, 24), toon('#8a5a3a'), [tx, 2.6, tz], null);
     solid([tx - 0.35, 0, tz - 0.35], [tx + 0.35, 3.0, tz + 0.35]);
-    at(new THREE.CylinderGeometry(0.1, 0.14, 1.4, 16), toon('#8a5a3a'), [tx + 0.55, 3.35, tz - 0.3], [0.5, 0, -1.0]);
+    const limb = (a, b, r0, r1) => { const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), o = at(new THREE.CylinderGeometry(r1, r0, d.length(), 18), toon('#8a5a3a'), a.map((v, i) => (v + b[i]) / 2)); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+    limb([tx, 2.75, tz], [tx + 0.42, 3.5, tz - 1.05], 0.15, 0.1); limb([tx + 0.4, 3.42, tz - 0.98], [tx + 0.36, 3.86, tz - 1.2], 0.06, 0.035); limb([tx, 3.3, tz], [tx - 0.95, 4.7, tz + 0.6], 0.14, 0.09); // Kitbag's branch (clear of the basket), and one up into the crown
     for (const [dx, dy, dz, r] of [[0, 5.5, 0, 1.5], [-0.9, 5.1, 0.6, 1.1], [0.6, 5.2, -0.9, 1.1], [-0.4, 6.2, -0.4, 1.0], [0.3, 4.9, 1.0, 0.9]]) at(new THREE.SphereGeometry(r, 32, 22), toon('#3fbf4a'), [tx + dx - 0.5, dy, tz + dz], null, root, 0.04);
     // Kitbag on the branch
     m.npcs.cat = add(cat());
@@ -700,10 +702,9 @@ export function buildWorld() {
   }
 
   // the basket's floor: solid only while the ladder's up against the tree (the client moves it)
-  m.basketFloor = solid(BASKET_FLOOR.min, BASKET_FLOOR.max);
-  m.basketFloor.userData.home = m.basketFloor.position.y;
+  m.basketFloor = add(new THREE.Group()); m.basketFloor.position.set(...LADDER_TOP); m.basketFloor.userData.home = LADDER_TOP[1];
+  for (const [a, b] of [[[-0.55, -0.15, -0.55], [0.55, 0, 0.55]], [[-0.55, 0, -0.55], [0.55, 0.8, -0.5]], [[-0.55, 0, 0.5], [0.55, 0.8, 0.55]], [[-0.55, 0, -0.55], [-0.5, 0.8, 0.55]], [[0.5, 0, -0.55], [0.55, 0.8, 0.55]]]) box(a, b, invisible, { line: 0, parent: m.basketFloor }); // and its rails
   m.basketFloor.position.y = -50;
-  for (const [a, b] of [[[-0.55, 0.07, -0.55], [0.55, 0.87, -0.5]], [[-0.55, 0.07, 0.5], [0.55, 0.87, 0.55]], [[-0.55, 0.07, -0.55], [-0.5, 0.87, 0.55]], [[0.5, 0.07, -0.55], [0.55, 0.87, 0.55]]]) box(a, b, invisible, { line: 0, parent: m.basketFloor }); // its rails
 
   mergeStatic(root, [interactables, m]);
   return { root, interactables, m };
@@ -813,41 +814,20 @@ export function buildWorld() {
     for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.1, 12, 10), toon(PINK), [s * 0.2, 0, 0], null, g, 0.015).scale.set(0.7, 1, 1);
     return g;
   }
-  // The ladder truck: front is +z. Its ladder (userData.ladder, a hinge) lies flat until it's
-  // raised against Kitbag's tree.
+  // The ladder truck (truck.js) and its crew
   function truck() {
-    const g = new THREE.Group();
-    const red = toon(RED);
-    box([-0.85, 0.35, -1.8], [0.85, 1.4, 1.0], red, { parent: g, collider: true });
-    box([-0.85, 0.35, 1.0], [0.85, 1.9, 1.8], red, { parent: g, collider: true });
-    box([-0.7, 1.35, 1.25], [0.7, 1.75, 1.82], toon('#bfe8ff'), { parent: g, collider: false, line: 0.012 });
-    box([-0.86, 0.55, -1.6], [0.86, 0.75, 0.9], toon('#ffffff'), { parent: g, collider: false, line: 0 });
-    for (const z of [-1.2, 1.3]) for (const s of [-1, 1]) at(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 16), toon('#222222'), [s * 0.8, 0.35, z], [0, 0, Math.PI / 2], g, 0.015);
-    at(new THREE.BoxGeometry(0.5, 0.12, 0.12), toon('#5ad1ff'), [0, 1.98, 1.4], null, g, 0.01);
-    const hinge = add(new THREE.Group(), g); hinge.position.set(0, 1.5, -1.5);
-    for (const s of [-1, 1]) at(new THREE.BoxGeometry(0.08, 0.08, 4.2), toon('#e0e0e0'), [s * 0.3, 0, 2.1], null, hinge, 0.012);
-    for (let i = 0; i < 12; i++) at(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 6), toon('#e0e0e0'), [0, 0, 0.2 + i * 0.34], [0, 0, Math.PI / 2], hinge, 0);
-    box([-0.36, -0.2, 3.3], [0.36, -0.04, 4.22], invisible, { parent: hinge, line: 0 }); // its end sticks out over the hood, at face height
-    g.userData.ladder = hinge;
-    // the basket at the top (shown when the ladder's up; you stand in it to reach Kitbag)
-    const basket = add(new THREE.Group(), hinge); basket.position.set(0, 0, LADDER_REACH);
-    box([-0.55, -0.15, -0.55], [0.55, 0, 0.55], toon(YELLOW), { parent: basket, collider: false, line: 0.015 });
-    for (const [a, b] of [[[-0.55, 0, -0.55], [0.55, 0.8, -0.5]], [[-0.55, 0, 0.5], [0.55, 0.8, 0.55]], [[-0.55, 0, -0.55], [-0.5, 0.8, 0.55]], [[0.5, 0, -0.55], [0.55, 0.8, 0.55]]]) box(a, b, toon(YELLOW), { parent: basket, collider: false, line: 0.01 });
-    basket.visible = false;
-    g.userData.basket = basket;
+    const g = ladderTruck({ box, pic, gradientMap, inkMat: INKMAT, invisible, reach: LADDER_REACH });
     // firefighters riding along
     for (const s of [-1, 1]) {
       const ff = add(person({ suit: '#e8c070', hair: RED, skin: s > 0 ? '#f2c8a0' : '#8a5a3a', scale: 0.7, hit: false }), g);
       at(new THREE.CylinderGeometry(0.35, 0.37, 0.035, 26), toon(RED), [0, 1.655, -0.05], [-0.2, 0, 0], ff, 0.012); at(new THREE.BoxGeometry(0.12, 0.13, 0.03), toon(YELLOW), [0, 1.77, 0.235], [-0.45, 0, 0], ff, 0.01); // a helmet with a brim and a badge
       for (const y of [0.42, 0.98]) at(new THREE.CylinderGeometry(0.271, 0.271, 0.075, 24, 1, true), toon(YELLOW), [0, y, 0], null, ff, 0); // bright bands on the coat
-      ff.position.set(s * 0.3, 1.4, 0.1);
+      ff.position.set(s * 0.56, 1.4, s * 0.25 + 0.1); // (either side of the ladder)
     }
     at(new THREE.BoxGeometry(1.8, 2.0, 3.8), invisible, [0, 1.0, 0], null, g, 0);
     return g;
   }
 }
-// The basket's standing floor, in world space: placed by the client once the truck's parked
 export const LADDER_REACH = 4.306; // hinge to basket; raised 0.2225 rad, it reaches LADDER_TOP from TRUCK_PARK
 export const LADDER_TILT = 0.2225;
-export const BASKET_FLOOR = { min: [LADDER_TOP[0] - 0.55, LADDER_TOP[1] - 0.15, LADDER_TOP[2] - 0.55], max: [LADDER_TOP[0] + 0.55, LADDER_TOP[1], LADDER_TOP[2] + 0.55] };
 void PAPER; void BLUE;

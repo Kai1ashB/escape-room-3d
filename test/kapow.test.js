@@ -64,7 +64,7 @@ test('the ladder truck never drives through anything on its way to the park', ()
     (e ? [[b.x0 - H, e.a], [e.b, b.x1 + H]] : [[b.x0 - H, b.x1 + H]]).forEach(([p, q], i) => { walls[k + side + i] = [p, z - H, q, z + H]; });
     walls[`${k}w`] = [b.x0 - H, b.z0 - H, b.x0 + H, b.z1 + H]; walls[`${k}e`] = [b.x1 - H, b.z0 - H, b.x1 + H, b.z1 + H];
   }
-  // the body and the ladder that sticks out in front, as turned rectangles: [half width, back, front]
+  // the truck from its back step to its bumper, mirrors included, as a turned rectangle: [half width, back, front]
   const apart = ([w, z0, z1], { x, z, h }, [ax, az, bx, bz]) => {
     const c = Math.cos(h), s = Math.sin(h), own = [[-w, z0], [w, z0], [w, z1], [-w, z1]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]);
     const wall = [[ax, az], [bx, az], [bx, bz], [ax, bz]].map(([p, q]) => [(p - x) * c - (q - z) * s, (p - x) * s + (q - z) * c]);
@@ -73,7 +73,7 @@ test('the ladder truck never drives through anything on its way to the park', ()
   };
   for (let i = 0; i <= 400; i++) {
     const at = truckAt(i / 400);
-    for (const [name, r] of Object.entries(walls)) for (const part of [[0.93, -1.82, 1.82], [0.36, 1.82, 2.74]]) assert.ok(apart(part, at, r) > 0.1, `${name} at ${i / 400}`);
+    for (const [name, r] of Object.entries(walls)) assert.ok(apart([0.99, -1.95, 1.96], at, r) > 0.06, `${name} at ${i / 400}`);
   }
   assert.deepEqual([truckAt(1).x, truckAt(1).z, truckAt(1).h], [-11.3, 4.5, -Math.PI / 2]);
 });

@@ -11,6 +11,7 @@ import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { furnish } from './backrooms.js';
+import { crowd, lawnChair, nellAndGus } from './shoppers.js';
 import { produce } from '../produce.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
@@ -726,19 +727,10 @@ export function buildWorld() {
     const px = -26 + i * 6.6 + (i % 2) * 0.8, z = 34 + (i % 3) * 5, c = M(['#8f3f38', '#5f7f94', '#c9c2ac', '#4f6f55', '#a9853f'][i % 5], { roughness: 0.6 });
     bake(new RoundedBoxGeometry(1.8, 0.62, 4.2, 4, 0.2), c, [px, 0.62, z]); bake(new RoundedBoxGeometry(1.6, 0.6, 2.1, 4, 0.22), M('#3f4b54', { roughness: 0.5 }), [px, 1.14, z + 0.15]); bake(new RoundedBoxGeometry(1.5, 0.08, 1.7, 3, 0.03), c, [px, 1.43, z + 0.15]); for (const sx of [-0.82, 0.82]) for (const sz of [-1.3, 1.3]) cyl(0.33, 0.2, BLACK, [px + sx, 0.33, z + sz], [0, 0, S / 2], 22);
   }
-  { // everybody waiting: bodies, heads and hats, drawn a few more at a time
-    const n = 34, body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.27, 0.62, 6, 18), M('#ffffff'), n), head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14), M('#ffffff'), n), hair = new THREE.InstancedMesh(new THREE.SphereGeometry(0.184, 20, 12, 0, S * 2, 0, S * 0.5).rotateX(0.5), M('#ffffff'), n), eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 10, 8), M('#22262b'), n * 2);
-    const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), rot = new THREE.Euler(), sc = new THREE.Vector3(), c = new THREE.Color(), rr = X.rng(9);
-    for (let i = 0; i < n; i++) {
-      const s = i ? 0.82 + rr() * 0.3 : 0.92, px = i ? 9.2 - i * 0.98 + (rr() - 0.5) * 0.2 : 11, z = i ? 21.9 + (i % 2) * 0.55 + rr() * 0.2 : 21.75, yaw = i ? (rr() - 0.5) * 1.6 : 0; // yaw 0 faces the doors
-      q.setFromEuler(rot.set(0, yaw, 0)); sc.setScalar(s);
-      body.setMatrixAt(i, mt.compose(new THREE.Vector3(px, 0.58 * s, z), q, sc)); head.setMatrixAt(i, mt.compose(new THREE.Vector3(px, 1.3 * s, z), q, sc)); hair.setMatrixAt(i, mt.compose(new THREE.Vector3(px, 1.32 * s, z + 0.01 * s), q, sc));
-      for (const e of [0, 1]) eyes.setMatrixAt(i * 2 + e, mt.compose(new THREE.Vector3(e ? 0.062 : -0.062, 1.29, -0.155).multiplyScalar(s).applyQuaternion(q).add(new THREE.Vector3(px, 0, z)), q, sc));
-      body.setColorAt(i, c.set(i ? ['#c25a4a', '#4a86b5', '#d9b04a', '#5f9a6a', '#8a6aa5', '#d08a5a', '#6fa5a0'][i % 7] : '#b5628a')); head.setColorAt(i, c.set(['#e3bb97', '#b98560', '#8a5a3c', '#d9a87f'][(i * 3) % 4])); hair.setColorAt(i, c.set(i ? ['#3a2a1e', '#6a4a2a', '#22201e', '#a9793f', '#8f8b84', '#d9b04a'][(i * 5) % 6] : '#d6d2c8'));
-    }
-    m.line = [body, head, hair, eyes]; for (const o of m.line) { o.raycast = () => {}; o.userData.keep = true; o.frustumCulled = false; add(o); } eyes.userData.per = 2;
-    // Nell's lawn chair, folded beside her
-    bake(new RoundedBoxGeometry(0.5, 0.05, 0.46, 2, 0.02), GREENM, [12.1, 0.42, 21.9]); bake(new RoundedBoxGeometry(0.5, 0.5, 0.05, 2, 0.02), GREENM, [12.1, 0.7, 22.15], [0.2, 0, 0]); for (const sx of [-0.24, 0.24]) for (const sz of [-0.2, 0.2]) cyl(0.014, 0.42, STEEL, [12.1 + sx, 0.21, 21.9 + sz], undefined, 8);
+  { // everybody waiting, drawn a few more at a time, and the two who come in first
+    const people = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), rr = X.rng(9), at = Array.from({ length: 33 }, (_, i) => [8.2 - i * 0.98 + (rr() - 0.5) * 0.2, 21.95 + ((i + 1) % 2) * 0.55 + rr() * 0.2, S + (rr() - 0.5) * 1.5]);
+    m.line = add(crowd(33, (i) => at[i], '#a9a69c', people)); m.line.raycast = () => {}; m.line.userData.keep = true; m.first = nellAndGus(root, people);
+    { const o = add(new THREE.Mesh(lawnChair(), people)); o.position.set(12.12, 0, 21.95); o.rotation.y = S + 0.32; o.raycast = () => {}; o.userData.keep = true; } // she brought her own chair
   }
 
   // confetti for the opening

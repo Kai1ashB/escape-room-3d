@@ -8,13 +8,14 @@ import * as THREE from 'three';
 export const SKY = {
   uTime: { value: 0 }, uFlash: { value: 0 }, uWhere: { value: 0 }, // where: the compass angle of the flash
   uLeak: { value: 1 }, uBank: { value: 0 }, uLand: { value: 0 }, uGone: { value: 0 }, // land: seconds since the approach was armed; gone: how far you've rolled
+  uWind: { value: 1 }, uRun: { value: 0 }, // wind: 1 at full speed, 0 standing still; run: how far the rain has streamed over the glass
 };
 
 const VERT = `varying vec3 vAt; varying vec3 vFace;
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; vFace = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
 const FRAG = `precision highp float;
-uniform float uTime, uFlash, uWhere, uLeak, uBank, uLand, uGone;
+uniform float uTime, uFlash, uWhere, uLeak, uBank, uLand, uGone, uWind, uRun;
 varying vec3 vAt; varying vec3 vFace;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -100,11 +101,15 @@ void main() {
   float cb = cos(uBank), sb = sin(uBank); e.xy = vec2(d.x * cb - d.y * sb, d.x * sb + d.y * cb);
   vec3 col = storm(e);
   if (uLand > 4.0) col = approach(col, e);
-  if (abs(vFace.x) > 0.6 && uLand < 20.0) col = wing(col, cameraPosition, d);
+  if (abs(vFace.x) > 0.6) col = wing(col, cameraPosition, d);
   // rain: along the side windows, and outward from the nose up the windscreen
-  float t = uTime, wet;
+  float t = uRun, wet, down = 0.0;
   if (abs(vFace.x) > 0.6) wet = noise(vec2(vAt.z * 5.0 - t * 9.0, vAt.y * 95.0)) * noise(vec2(vAt.z * 1.3 - t * 3.0, vAt.y * 31.0));
   else { vec2 q = vec2(vAt.x, vAt.y - 3.6); float r = length(q), a = atan(q.x, q.y); wet = noise(vec2(a * 46.0, r * 4.0 - t * 7.0)) * noise(vec2(a * 17.0, r * 1.7 - t * 3.0)); }
+  if (uWind < 1.0) { // once the plane stands still, it just runs down
+    float along = abs(vFace.x) > 0.6 ? vAt.z : vAt.x; along += 0.012 * sin(vAt.y * 9.0 + along * 21.0);
+    down = noise(vec2(along * 64.0, vAt.y * 5.0 + uTime * 1.1)) * noise(vec2(along * 23.0, vAt.y * 1.6 + uTime * 0.45)); wet = mix(down, wet, uWind);
+  }
   col += smoothstep(0.42, 0.75, wet) * (vec3(0.09, 0.12, 0.18) + uFlash * vec3(0.5, 0.55, 0.7));
   vec2 bead = (abs(vFace.x) > 0.6 ? vAt.zy : vAt.xy) * 46.0, cell = floor(bead); float b = hash(cell + 3.0);
   float drop = step(0.80, b) * smoothstep(0.30 * b, 0.12 * b, length(fract(bead) - 0.5 + (vec2(hash(cell), hash(cell + 9.0)) - 0.5) * 0.4));

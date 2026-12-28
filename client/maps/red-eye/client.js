@@ -278,11 +278,13 @@ export function createMap(ctx) {
     m.light.uFlash.value = f * 0.65; m.sky.uFlash.value = f; m.sky.uTime.value = t % 3600; m.sky.uBank.value = bank * 6;
     if (slot >= 0) m.sky.uWhere.value = (hash(slot + 11) * 2 - 1) * Math.PI;
     if (slot >= 0 && slot !== lastFlashSlot) { lastFlashSlot = slot; const d = 500 + hash(slot + 7) * 1500; setTimeout(() => play('re-thunder', null, { volume: 0.35 + hash(slot + 3) * 0.3 }), d); }
+    m.sky.uRun.value = (m.sky.uRun.value + dt * m.sky.uWind.value) % 3600; // the rain streams back only as fast as you're going
     if (!p) return;
     m.sky.uLeak.value = leakFixed(p) ? 0 : 1;
     { // the way down, seen from every window: the cloud, the runway's lights, rolling to a stop
       const el = finaleAt != null ? (performance.now() - finaleAt) / 1000 : p.won ? 60 : 0, roll = Math.max(0, Math.min(4.5, el - 15));
       m.sky.uLand.value = Math.min(60, el); m.sky.uGone.value = 70 * Math.min(15, el) + 70 * (roll - (roll * roll) / 9);
+      m.sky.uWind.value = 1 - roll / 4.5;
     }
     // the hatches swing
     m.hatchFwd.rotation.x = damp(m.hatchFwd.rotation.x, p.hatchFwd ? LID : 0, 4, dt);

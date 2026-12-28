@@ -11,6 +11,7 @@ import * as X from './textures.js';
 import * as MADE from './things.js';
 import { produce } from '../produce.js';
 import { dressHull } from './outside.js';
+import { odile, pelican } from './pelican.js';
 
 const { HUB, WALL, LONG, HALF, HIGH, DOOR, HUB_Y } = D;
 const H = Math.PI / 2;
@@ -221,8 +222,11 @@ export function buildWorld() {
   {
     const id = 'berth', z = mats(id);
     for (const [a, b] of [[[-1.25, 0.05, 11.93], [-1, 2.75, 12]], [[1, 0.05, 11.93], [1.25, 2.75, 12]], [[-1, 2.5, 11.93], [1, 2.75, 12]], [[-1, 0.05, 11.93], [1, 0.3, 12]]]) B(id, a, b, z.orange, { hard: false });
-    const g = add(new THREE.Group(), G[id]); g.position.set(-1, 0.3, -12.1); m.hatch = g; const dr = mesh(new THREE.BoxGeometry(1.98, 2.18, 0.12), z.white, [1, 1.1, 0], g); void dr; const wh = add(new THREE.Group(), g); wh.position.set(1, 0.95, 0.12); m.hatchWheel = wh; deaf(mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 36), z.orange, [0, 0, 0], wh)); for (let i = 0; i < 3; i++) deaf(mesh(new THREE.BoxGeometry(0.58, 0.04, 0.04), z.orange, [0, 0, 0], wh, [0, 0, (i * Math.PI) / 3]));
-    deaf(mesh(new THREE.CircleGeometry(0.2, 28), M(id, '#0c1626'), [1, 1.72, 0.066], g)); deaf(mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 28), z.gray, [1, 1.72, 0.07], g)); m.hatchLamp = deaf(mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#7a2a1a', emissive: '#ff4a2a', emissiveIntensity: 0.6 }), [0, 2.98, -11.95], G[id]));
+    // the hatch hangs from its top edge and swings up into the module
+    const g = add(new THREE.Group(), G[id]); g.position.set(0, 2.5, -11.92); m.hatch = g; mesh(new THREE.BoxGeometry(1.98, 2.18, 0.12), z.white, [0, -1.1, -0.18], g); const wh = add(new THREE.Group(), g); wh.position.set(0, -1.25, -0.06); m.hatchWheel = wh; deaf(mesh(new THREE.TorusGeometry(0.3, 0.035, 12, 40), z.orange, [0, 0, 0], wh)); for (let i = 0; i < 3; i++) deaf(mesh(new THREE.BoxGeometry(0.58, 0.04, 0.04), z.orange, [0, 0, 0], wh, [0, 0, (i * Math.PI) / 3]));
+    deaf(mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 18), z.gray, [0, -1.25, -0.08], g, [H, 0, 0])); for (const s of [-1, 1]) { deaf(mesh(new THREE.BoxGeometry(0.16, 0.2, 0.2), z.gray, [s * 0.7, -0.1, -0.05], g)); deaf(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 14), z.gray, [s * 0.7, 0, 0], g, [0, 0, H])); }
+    deaf(mesh(new THREE.CircleGeometry(0.2, 36), M(id, '#0c1626'), [0, -0.48, -0.106], g)); deaf(mesh(new THREE.TorusGeometry(0.2, 0.03, 10, 36), z.gray, [0, -0.48, -0.11], g)); m.hatchLamp = deaf(mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#7a2a1a', emissive: '#ff4a2a', emissiveIntensity: 0.6 }), [0, 2.98, -11.95], G[id]));
+    m.hatchUp = S(id, [-0.99, 2.28, 9.72], [0.99, 2.62, 11.86], false); m.hatchUp.userData.collider = false;
     m.hatchSolid = S(id, [-1, 0.3, 11.98], [1, 2.5, 12.3]); hitB(id, [-1, 0.3, 11.75], [1, 2.5, 11.97], 'hatch');
     m.collar = desk(id, -3.6, 11.5, 0, 'collar', {}, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'DOCKING COLLAR', ...o }));
     m.desks.bend = desk(id, 3.4, 10.4, 0, 'joint', { joint: 'bend' }, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'ARM · BEND', ...o }));
@@ -366,17 +370,9 @@ export function buildWorld() {
   { // the arm: a shoulder on the hull, an elbow, a hand with three fingers
     const [x, y, z] = D.ARM.base; bake(new THREE.CylinderGeometry(0.5, 0.55, 0.5, 24), out.gray, [x + 0.1, y, z], [0, 0, H]); solid([18.8, y - 0.5, z - 0.5], [19.3, y + 0.5, z + 0.5]); const link = (r) => { const o = deaf(mesh(new THREE.CylinderGeometry(r, r, 1, 18), out.white)); return o; }; m.arm = { upper: link(0.17), fore: link(0.14), joints: [0, 1, 2].map((i) => deaf(mesh(new THREE.SphereGeometry(i === 1 ? 0.28 : 0.24, 20, 14), out.orange))) }; m.arm.joints[0].position.set(x + 0.35, y, z); const hnd = add(new THREE.Group()); for (let i = 0; i < 3; i++) { const a = (i * Math.PI * 2) / 3; mesh(new THREE.CapsuleGeometry(0.045, 0.42, 6, 10), out.gray, [Math.cos(a) * 0.24, -0.22, Math.sin(a) * 0.24], hnd, [Math.sin(a) * -0.35, 0, Math.cos(a) * 0.35]); } m.arm.hand = deaf(hnd);
   }
-  { // the Pelican: middle at the group's origin, grapple pin PIN above it, docking ring to port
-    const g = add(new THREE.Group()), q = (geo, mat, p, r) => deaf(mesh(geo, mat, p, g, r)); m.pelican = g; q(new THREE.CylinderGeometry(0.95, 1.3, 1.5, 32), out.white, [0, 0.1, 0]); q(new THREE.CylinderGeometry(0.42, 0.95, 0.45, 32), out.white, [0, 1.07, 0]); q(new THREE.CylinderGeometry(1.32, 1.05, 0.3, 32), out.dark, [0, -0.8, 0]); q(new THREE.CylinderGeometry(1.155, 1.2, 0.16, 32), out.orange, [0, -0.1, 0]); q(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 10), out.gray, [0, 1.42, 0]); q(new THREE.SphereGeometry(0.1, 16, 12), out.orange, [0, D.PIN, 0]); q(new THREE.CylinderGeometry(0.62, 0.62, 0.42, 28), out.gray, [-1.19, 0, 0], [0, 0, H]); for (const s of [-1, 1]) { q(new THREE.CircleGeometry(0.17, 24), new THREE.MeshBasicMaterial({ color: '#ffd98f' }), [0.35, 0.45, s * 1.06], [s < 0 ? 0.24 : -0.24, s < 0 ? Math.PI : 0, 0]); }
-    { const t = tex(512, 128, (c, w, h) => { c.clearRect(0, 0, w, h); X.fit(c, 'PELICAN', w / 2, h / 2, w * 0.9, 110); }); q(new THREE.PlaneGeometry(1.1, 0.27), new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }), [1.235, -0.42, 0], [0.0, H, 0]); }
-    m.pelicanSolid = solid([-1.2, -0.95, -1.2], [1.2, 1.3, 1.2], g, false); m.pelicanSolid.userData.collider = false;
-    // what's behind the hatch once she's docked
-    m.cabin = deaf(pic('out', 2.2, 2.4, (c, w, h) => { c.fillStyle = '#6d4a2f'; c.fillRect(0, 0, w, h); const r = c.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h * 0.5, w * 0.7); r.addColorStop(0, '#ffe2ae'); r.addColorStop(1, '#5a3b2a'); c.fillStyle = r; c.fillRect(0, 0, w, h); c.fillStyle = '#d94f0a'; c.beginPath(); c.roundRect(w * 0.3, h * 0.34, w * 0.4, h * 0.44, 40); c.fill(); c.fillStyle = '#e9edee'; c.beginPath(); c.roundRect(w * 0.36, h * 0.22, w * 0.28, h * 0.18, 26); c.fill(); for (let i = 0; i < 12; i++) { c.fillStyle = ['#bdf1ff', '#ff6a1f', '#8ff0a8'][i % 3]; c.beginPath(); c.arc(w * (0.12 + (i % 6) * 0.155), h * (i < 6 ? 0.08 : 0.92), 9, 0, 7); c.fill(); } }, [18.83, 1.4, 0], [0, -H, 0], 512, root, 0.5)); m.cabin.visible = false;
-  }
-  { // Odile: silver hair in a bun, big glasses, an orange suit and a doormat
-    const g = add(new THREE.Group()), body = add(new THREE.Group(), g); m.odile = g; m.odileBody = body; const suit = M('out', X.ORANGE), skin = M('out', '#c98f6b'), hair = M('out', '#c9ced2'), dark = M('out', X.NAVY), q = (geo, mat, p, r, s) => { const o = deaf(mesh(geo, mat, p, body, r)); if (s) o.scale.set(...s); return o; };
-    q(new THREE.CapsuleGeometry(0.23, 0.42, 10, 24), suit, [0, 0, 0]); q(new THREE.CylinderGeometry(0.236, 0.236, 0.06, 24), out.white, [0, 0.02, 0]); q(new THREE.SphereGeometry(0.235, 28, 20), skin, [0, 0.62, 0]); q(new THREE.SphereGeometry(0.25, 28, 18), hair, [0, 0.68, 0.05], undefined, [1, 0.92, 0.95]); q(new THREE.SphereGeometry(0.12, 18, 12), hair, [0, 0.93, 0.1]); for (const s of [-1, 1]) { q(new THREE.TorusGeometry(0.075, 0.012, 8, 24), dark, [s * 0.09, 0.62, -0.225]); q(new THREE.SphereGeometry(0.026, 10, 8), dark, [s * 0.09, 0.62, -0.222]); q(new THREE.CapsuleGeometry(0.065, 0.32, 6, 12), suit, [s * 0.3, 0.06, -0.12], [0.9, 0, s * 0.2]); q(new THREE.SphereGeometry(0.07, 12, 10), skin, [s * 0.32, -0.02, -0.3]); q(new THREE.CapsuleGeometry(0.085, 0.3, 6, 12), suit, [s * 0.12, -0.55, 0]); } q(new THREE.TorusGeometry(0.06, 0.011, 8, 18, Math.PI), dark, [0, 0.545, -0.222], [0, 0, Math.PI]);
-    const mat = pic('out', 0.9, 0.5, X.drawMat, [0, -0.08, -0.38], [0, Math.PI, 0], 512, body, 0.2); mat.material.side = THREE.DoubleSide; deaf(mat); g.visible = false;
+  { // the Pelican and her passenger (pelican.js)
+    const p = pelican({ M, HULL, QUILT, mats, tex, reg, add, mesh, deaf }), o = odile({ PAINT, tex, picMat, add, deaf }); m.pelican = p.g; m.pelicanLid = p.lid; m.cabin = p.cabin; m.cabin.visible = false; m.odile = o.g; m.odileBody = o.body;
+    m.pelicanSolids = [[1.24, 0.5], [0.5, 1.24], [0.92, 0.92]].map(([x, z]) => { const o = solid([-x, -1, -z], [x, 1.25, z], p.g, false); o.userData.collider = false; return o; }); m.odileSolid = solid([-0.26, -0.75, -0.26], [0.26, 0.75, 0.26], root, false); m.odileSolid.userData.collider = false;
   }
 
   // ---------- The sky ----------

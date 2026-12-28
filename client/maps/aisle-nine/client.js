@@ -138,7 +138,7 @@ export function createMap(ctx) {
 
   // ---------- Every frame ----------
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
-  const v = new THREE.Vector3(), mt = new THREE.Matrix4();
+  const v = new THREE.Vector3();
   let lastPuff = -1;
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -179,7 +179,8 @@ export function createMap(ctx) {
       once(`lane${n}`, lines, () => m.lanes[n].screen.userData.tex.userData.redraw({ lines, hot: Boolean(l) }));
     }
     // the clock over the doors, the line outside
-    const clock = D.storeClock(minutes(now)); if (clock !== lastClock) { lastClock = clock; drawBoard(p); const n = D.lineAt(minutes(now)); m.line.forEach((o) => { o.count = n * (o.userData.per ?? 1); }); }
+    const clock = D.storeClock(minutes(now)); if (clock !== lastClock) { lastClock = clock; drawBoard(p); m.line.show(D.lineAt(minutes(now)) - 1); } // (Nell is the first)
+    m.first.act(t, finaleAt !== null ? (performance.now() - finaleAt) / 1000 : p.won ? 60 : null, dt);
     m.margeLamps.forEach((o, i) => once(`ml${i}`, Math.floor(t * 1.5 + i * 7.3) % 5 < 2, () => o.material.color.set(Math.floor(t * 1.5 + i * 7.3) % 5 < 2 ? '#cfa648' : '#5a4a2a')));
     if (m.rocket.userData.until > t) { m.rocket.rotation.z = Math.sin(t * 5) * 0.12; m.rocket.position.y = 0.92 + Math.sin(t * 7) * 0.03; } else { m.rocket.rotation.z = damp(m.rocket.rotation.z, 0, 5, dt); m.rocket.position.y = damp(m.rocket.position.y, 0.92, 5, dt); }
     if (s.startedAt && !p.won && !p.rush) { const line = storeMoment(t, s.startedAt); if (line) ctx.toast(line, 7000); }
@@ -200,7 +201,6 @@ export function createMap(ctx) {
     at('clear', 4.5, () => ctx.emit?.('colliders-changed')); // the doors stand open: you can walk through
     at('nell', 6.5, () => ctx.toast('The lady with the tea flask is first through the doors. "Forty years," says Nell Tuttle, "and he STILL gives me the wrong change." Gus, right behind her, is not crying. He says it\'s the melons.', 12000));
     if (el > 1.6) for (const g of m.exit) g.position.x = damp(g.position.x, g.userData.home + g.userData.side * 1.5, 2.2, dt);
-    if (el > 3) { const k = Math.min(1, (el - 3) / 3.5), z = -2.9 * k * k * (3 - 2 * k), y = k < 1 ? Math.abs(Math.sin(el * 7)) * 0.03 : 0, dz = z - (finale.z ?? 0), d2 = y - (finale.y ?? 0); finale.z = z; finale.y = y; for (const o of m.line) { for (let j = 0; j < (o.userData.per ?? 1); j++) { o.getMatrixAt(j, mt); mt.elements[13] += d2; mt.elements[14] += dz; o.setMatrixAt(j, mt); } o.instanceMatrix.needsUpdate = true; } }
     if (bits) { const o = new THREE.Object3D(); for (const b of bits) { b.y = Math.max(0.03, b.y - dt * b.s); b.r += b.y > 0.04 ? dt * 3 : 0; o.position.set(b.x + Math.sin(b.r) * 0.08, b.y, b.z); o.rotation.set(b.y > 0.04 ? b.r : Math.PI / 2, b.i, b.y > 0.04 ? b.r * 0.6 : 0); o.updateMatrix(); m.confetti.setMatrixAt(b.i, o.matrix); } m.confetti.instanceMatrix.needsUpdate = true; }
   }
 
@@ -425,7 +425,7 @@ export function createMap(ctx) {
   }
 
   draw(createPuzzle(), true);
-  m.line.forEach((o) => { o.count = 14 * (o.userData.per ?? 1); }); // the lobby picture: a good-sized line
+  m.line.show(13); // the lobby picture: a good-sized line
 
   // ---------- HUD ----------
   let aimed = null;

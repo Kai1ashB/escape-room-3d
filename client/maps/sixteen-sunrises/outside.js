@@ -97,8 +97,9 @@ export function dressHull({ G, M, HULL, TINT, bake, bb, mats, tex, picMat, solid
   bb([17.4, 4.75, -5.3], [18.79, 5.85, -3.9], steel); bake(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 32), white, [18.85, 11.7, 0], [0, 0, H]); for (let i = 0; i < 8; i++) bake(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 6), steel, [18.915, 11.7 + Math.cos((i * Math.PI) / 4) * 0.32, Math.sin((i * Math.PI) / 4) * 0.32], [0, 0, H]);
 
   // ----- The docking adapter: a funnel from the square hatch to the Pelican's round ring, there once it's out of Cargo -----
-  const adapter = add(new THREE.Group()), cone = M('out', '#8f999f', { roughness: 0.55, side: THREE.DoubleSide }), place = (a, b, w) => [18.8 + w, 1.4 + b, a];
-  const mouth = (hz, hy, dy, r) => loop(-hz, hz, dy - hy, dy + hy, r).reverse(); deaf(mesh(skin([[0.06, mouth(1.06, 1.16, 0, 0.12)], [0.16, mouth(1.0, 1.08, 0, 0.3)], [0.42, mouth(0.74, 0.74, -0.05, 0.74)]], place), cone, [0, 0, 0], adapter)); deaf(mesh(new THREE.TorusGeometry(0.73, 0.05, 12, 48), z.orange, [19.22, 1.35, 0], adapter, [0, H, 0]));
-  const block = solid([18.8, 0.3, -1.05], [19.25, 2.5, 1.05], adapter); adapter.visible = false; block.visible = false;
+  const adapter = add(new THREE.Group()), cone = M('out', '#8f999f', { roughness: 0.55, side: THREE.DoubleSide }), place = (a, b, w) => [18.8 + w, 1.4 + b, a], AY = 1.35, AR = 0.71;
+  const mouth = (hz, hy, dy, r) => loop(-hz, hz, dy - hy, dy + hy, r, 14).reverse(); deaf(mesh(skin([[-0.2, mouth(0.998, 1.098, 0, 0.02)], [-0.18, mouth(0.99, 1.09, 0, 0.05)], [0.02, mouth(AR + 0.03, AR + 0.03, AY - 1.4, AR + 0.03)], [0.05, mouth(AR, AR, AY - 1.4, AR)]], place), cone, [0, 0, 0], adapter));
+  deaf(mesh(new THREE.TorusGeometry(AR, 0.045, 14, 64), z.orange, [18.845, AY, 0], adapter, [0, H, 0])); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + H / 3; deaf(mesh(new THREE.BoxGeometry(0.07, 0.1, 0.14), steel, [18.8, AY + Math.cos(a) * (AR + 0.08), Math.sin(a) * (AR + 0.08)], adapter, [a, 0, 0])); }
+  const block = solid([18.7, AY - AR - 0.03, -AR - 0.03], [18.89, AY + AR + 0.03, AR + 0.03], adapter); adapter.visible = false; block.visible = false;
   return { adapter, adapterSolid: block };
 }

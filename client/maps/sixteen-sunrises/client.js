@@ -119,7 +119,7 @@ export function createMap(ctx) {
   // ---------- Every frame ----------
   const v3c = new THREE.Color();
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
-  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), DARK = new THREE.Color('#8fa6c8'), qt = new THREE.Quaternion();
+  const ride = { how: null, at: null, slip: [0, 0, 0] }, v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), DARK = new THREE.Color('#8fa6c8'), qt = new THREE.Quaternion();
   const link = (o, a, b) => { v1.set(...a); v2.set(...b); o.position.copy(v1).add(v2).multiplyScalar(0.5); v3.copy(v2).sub(v1); o.scale.y = v3.length(); o.quaternion.setFromUnitVectors(UP, v3.normalize()); };
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
@@ -147,13 +147,16 @@ export function createMap(ctx) {
     if (p.won) { const el = wonAt === null ? 30 : (performance.now() - wonAt) / 1000; sky.final = Math.min(1, Math.max(0, (el - 9) / 9)); m.turn.quaternion.premultiply(qt.setFromAxisAngle(v1.set(0, 0, 1), -(1 - sky.final) * 0.85)); }
     m.sun.position.copy(m.sunDir).applyQuaternion(m.turn.quaternion).multiplyScalar(50); m.sun.intensity = p.won ? 0.2 + 1.7 * sky.final : 1.05; if (p.won) { m.sun.color.set('#fff0da').lerp(v3c.set('#ffb765'), 0.8 * sky.final); m.hemi.intensity = 1.5 - 0.75 * Math.min(1, Math.max(0, (performance.now() - (wonAt ?? 0)) / 1000 - 5) / 4) + 0.35 * sky.final; }
     // the arm and the Pelican
-    const arm = armNow(p, now), hand = D.handOf(arm), base = [D.ARM.base[0] + 0.35, D.ARM.base[1], D.ARM.base[2]], elbow = D.elbowOf(arm); link(m.arm.upper, base, elbow); link(m.arm.fore, elbow, hand); m.arm.joints[1].position.set(...elbow); m.arm.joints[2].position.set(hand[0], hand[1] + 0.02, hand[2]); m.arm.hand.position.set(...hand);
-    { const far = p.phase === 'roll' || p.phase === 'wake' || p.phase === 'trim', held = ['berth', 'hatch', 'home'].includes(p.phase), at = held ? (p.phase === 'berth' ? hand : D.DOCKED) : D.pinNow(now), x = far ? 95 - 35 * Math.min(1, minutes() / D.ORBIT_MIN) : 0; m.pelican.userData.x = m.pelican.userData.x === undefined ? x : damp(m.pelican.userData.x, x, 0.7, dt); m.pelican.position.set(at[0] + m.pelican.userData.x, at[1] - D.PIN, at[2]); m.cabin.visible = p.phase === 'hatch' || p.won; m.pelicanSolid.position.set(0, 0.17, 0);
-      if (t - solidAt > 0.25) { solidAt = t; const c = m.pelican.position, near = c.distanceTo(eye()) < 7, box = { min: [c.x - 1.3, c.y - 1, c.z - 1.3], max: [c.x + 1.3, c.y + 1.4, c.z + 1.3] }, want = near && !insideBox(box); if (want || m.pelicanSolid.userData.collider) { m.pelicanSolid.userData.collider = want; ctx.emit?.('colliders-changed'); } } }
+    // the capsule: out there on her own, on the hand, or home. When that changes she slides across, and the hand with her
+    const arm = armNow(p, now), free = D.handOf(arm), how = p.phase === 'berth' ? 'held' : p.phase === 'hatch' || p.won ? 'home' : 'free', spot = how === 'home' ? D.DOCKED : how === 'held' ? free : D.pinNow(now);
+    if (ride.how !== how) { const d = ride.how ? ride.at.map((v, i) => v - spot[i]) : [0, 0, 0]; ride.slip = Math.hypot(...d) < 2 ? d : [0, 0, 0]; ride.how = how; } ride.slip = ride.slip.map((v) => damp(v, 0, 3, dt)); ride.at = spot.map((v, i) => v + ride.slip[i]);
+    const hand = how === 'home' ? ride.at : free, base = [D.ARM.base[0] + 0.35, D.ARM.base[1], D.ARM.base[2]], elbow = D.elbowOf(arm); link(m.arm.upper, base, elbow); link(m.arm.fore, elbow, hand); m.arm.joints[1].position.set(...elbow); m.arm.joints[2].position.set(hand[0], hand[1] + 0.02, hand[2]); m.arm.hand.position.set(...hand);
+    { const far = p.phase === 'roll' || p.phase === 'wake' || p.phase === 'trim', at = ride.at, x = far ? 95 - 35 * Math.min(1, minutes() / D.ORBIT_MIN) : 0; m.pelican.userData.x = m.pelican.userData.x === undefined ? x : damp(m.pelican.userData.x, x, 0.7, dt); m.pelican.position.set(at[0] + m.pelican.userData.x, at[1] - D.PIN, at[2]); m.cabin.visible = p.phase === 'hatch' || p.won; m.pelicanLid.rotation.z = m.cabin.visible ? 1.5 : 0;
+      if (t - solidAt > 0.25) { solidAt = t; const c = m.pelican.position, near = c.distanceTo(eye()) < 7, box = { min: [c.x - 1.3, c.y - 1, c.z - 1.3], max: [c.x + 1.3, c.y + 1.4, c.z + 1.3] }, want = near && !insideBox(box); if (want || m.pelicanSolids[0].userData.collider) { for (const o of m.pelicanSolids) o.userData.collider = want; ctx.emit?.('colliders-changed'); } } }
     // gauges on the arm's desks
     if (p.phase === 'catch' || p.phase === 'berth') { const g = gauges(p, now); for (const j of D.JOINTS) { const v = g[j.gauge], on = p.awake[j.module]; once(`joint-${j.id}`, [on, Math.round(v * 5)], () => redraw(m.desks[j.id], { on, big: `${Math.abs(v).toFixed(1)} m`, small: `${j.gaugeName}: ${Math.abs(v) < 0.3 ? 'spot on' : v < 0 ? j.less : j.more}` })); } }
     // the hatch
-    { const open = p.won ? 1 : 0; m.hatchWheel.rotation.z = damp(m.hatchWheel.rotation.z, p.phase === 'hatch' ? 0.4 : open * 5, 1.5, dt); m.hatch.rotation.y = damp(m.hatch.rotation.y, open * 1.95, 1.4, dt); m.hatchLamp.material.color.set(p.phase === 'hatch' || p.won ? '#2f7a45' : '#7a2a1a'); m.hatchLamp.material.emissive.set(p.phase === 'hatch' || p.won ? '#3fdc74' : '#ff4a2a'); }
+    { const open = p.won ? 1 : 0; m.hatchWheel.rotation.z = damp(m.hatchWheel.rotation.z, p.phase === 'hatch' ? 0.4 : open * 5, 1.5, dt); m.hatch.rotation.x = damp(m.hatch.rotation.x, open * -1.72, 2, dt); m.hatchLamp.material.color.set(p.phase === 'hatch' || p.won ? '#2f7a45' : '#7a2a1a'); m.hatchLamp.material.emissive.set(p.phase === 'hatch' || p.won ? '#3fdc74' : '#ff4a2a'); }
     speak(p, now);
     // floating things
     m.floaty.forEach((f, i) => { const o = f.o; o.userData.home ??= o.position.clone(); const poke = Math.max(0, 1 - (t - (o.userData.poked ?? -9)) / 2.5); o.position.set(o.userData.home.x + Math.sin(t * 0.31 + i * 2) * 0.1 + Math.sin(t * 9) * 0.1 * poke, o.userData.home.y + Math.sin(t * 0.5 + i) * 0.08 + 0.2 * poke, o.userData.home.z + Math.cos(t * 0.27 + i * 3) * 0.1); if (f.wobble) o.scale.set(1 + Math.sin(t * 2.3) * 0.07, 1 + Math.sin(t * 2.9 + 1) * 0.07, 1 + Math.sin(t * 2.6 + 2) * 0.07); else o.rotation.set(t * 0.21 + i + poke * 9, t * 0.17 + i * 2, i); });
@@ -166,7 +169,7 @@ export function createMap(ctx) {
     if (p.phase === 'trim') { const h = Object.keys(p.grips).find((k) => p.grips[k] === me()); if (h !== undefined && Math.hypot(...D.handleAt(Number(h)).map((v, i) => v - eye().toArray()[i])) > 3.6 && performance.now() - puffAt > 800) { puffAt = performance.now(); ctx.request('let-go', {}); } }
     const mins = minutes(now); if (s.startedAt && !p.won) { if (!saidHalf && mins >= D.ORBIT_MIN / 2) { saidHalf = true; play('ss-radio', null, { volume: 0.5 }); ctx.toast(D.BRAM.half, 9000); } if (!saidLow && mins >= D.ORBIT_MIN) { saidLow = true; play('ss-radio', null, { volume: 0.5 }); ctx.toast(D.BRAM.low, 11000); } }
     live?.();
-    if (p.won) finale();
+    if (p.won) finale(dt);
   }
   
   // A call: one word at a time, module 1 to 12. Asleep modules only hiss
@@ -188,15 +191,20 @@ export function createMap(ctx) {
 
   // ---------- Odile ----------
   const beats = new Set();
-  function finale() {
+  function finale(dt) {
     if (wonAt == null) wonAt = performance.now() - 40000;
     const el = (performance.now() - wonAt) / 1000, at = (k, sec, fn) => { if (el >= sec && !beats.has(k)) { beats.add(k); if (el < sec + 5) fn(); } };
     at('door', 0.1, () => { play('ss-lock', D.HATCH, { volume: 0.8 }); ctx.toast(D.BRAM.won, 7500); }); at('hello', 8, () => ctx.toast(D.BRAM.hello, 9500)); at('tune', 9, () => play('ss-sunrise', null, { volume: 0.8 })); at('sun', 18, () => ctx.toast(D.BRAM.sunrise, 9000));
-    const k = Math.min(1, Math.max(0, (el - 1.6) / 6)), e = k * k * (3 - 2 * k), a = [19.4, 1.7, 0], b = [15.2, 1.75, 0.9]; m.odile.visible = el > 0.8; m.odile.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(t * 0.9) * 0.05, a[2] + (b[2] - a[2]) * e);
-    const who = ctx.nearest?.(m.odile.position.x, m.odile.position.z) ?? eye(), face = Math.atan2(-(who.x - m.odile.position.x), -(who.z - m.odile.position.z)); m.odile.rotation.y = damp(m.odile.rotation.y, H1 + e * 0, 3, 0.016); if (k >= 1) m.odile.rotation.y = damp(m.odile.rotation.y, face, 0.8, 0.05);
-    m.odileBody.rotation.z = Math.PI * (1 - Math.min(1, Math.max(0, (el - 5.5) / 3)));
+    // headfirst and on her back through the ring, a swing that leaves her upside down, and then the right way up
+    const ease = (a, b) => { const k = Math.min(1, Math.max(0, (el - a) / (b - a))); return k * k * (3 - 2 * k); }, out = ease(1.4, 4.9), over = ease(4.3, 7.9), tip = ease(4.4, 6.2), turn = ease(6.4, 8.8), o = m.odile;
+    o.position.set(19.65 - 2.45 * out - 2 * over, 1.23 + 0.27 * out + 0.25 * over + Math.sin(t * 0.9) * 0.05 * out, 0.9 * over);
+    m.odileBody.quaternion.setFromAxisAngle(AXES[2], -Math.PI * turn).multiply(qt.setFromAxisAngle(AXES[0], -H1 * (1 + tip))).multiply(qt.setFromAxisAngle(AXES[1], Math.PI));
+    const who = ctx.nearest?.(o.position.x, o.position.z) ?? eye(), face = Math.atan2(-(who.x - o.position.x), -(who.z - o.position.z)); if (over < 1) o.rotation.y = H1; else o.rotation.y += Math.atan2(Math.sin(face - o.rotation.y), Math.cos(face - o.rotation.y)) * Math.min(1, dt * 1.2);
+    o.visible = o.position.distanceTo(eye()) > 0.45; // nobody looks at her from the inside
+    // once the hatch is up and she has stopped, both are solid, for whoever isn't in the way
+    for (const [solid, sec, box] of [[m.hatchUp, 2.5, { min: [16.1, 2.25, -1], max: [18.3, 2.65, 1] }], [m.odileSolid, 9, { min: [14.9, 0.95, 0.6], max: [15.5, 2.55, 1.2] }]]) if (el > sec && !solid.userData.collider && !insideBox(box)) { if (solid === m.odileSolid) solid.position.set(15.2, 1.75, 0.9); solid.userData.collider = true; ctx.emit?.('colliders-changed'); }
   }
-  const H1 = Math.PI / 2;
+  const H1 = Math.PI / 2, AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 
   // ---------- What the crosshair says ----------
   const left = (until) => Math.max(0, Math.ceil((until - hostNow()) / 1000));
