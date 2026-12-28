@@ -360,13 +360,16 @@ export function buildWorld() {
     // a striped tent and balloons, for fun
     box([8.94, 0, -12.06], [9.16, 0.14, -11.84], toon('#8f5cff'), { collider: false, line: 0.012 });
     const tent = add(new THREE.Group()); tent.position.set(TENT[0], 0, TENT[1]);
-    at(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 12), toon('#ffffff'), [0, 0.9, 0], null, tent);
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; box([Math.cos(a) * 1.38 - 0.18 + TENT[0], 0, Math.sin(a) * 1.38 - 0.18 + TENT[1]], [Math.cos(a) * 1.38 + 0.18 + TENT[0], 1.8, Math.sin(a) * 1.38 + 0.18 + TENT[1]], toon(RED), { collider: false, line: 0 }); }
-    at(new THREE.ConeGeometry(1.7, 1.3, 12), toon(RED), [0, 2.45, 0], null, tent);
-    at(new THREE.ConeGeometry(0.2, 0.4, 4), toon(YELLOW), [0, 3.25, 0], null, tent, 0.01);
+    { const n = 16, one = (Math.PI * 2) / n, both = { side: THREE.DoubleSide }; tent.rotation.y = -2.14; // a white tent with red pieces of cloth in its wall and its roof, a scalloped edge and closed flaps for a door (at +z)
+      at(new THREE.CylinderGeometry(1.39, 1.39, 1.8, 64), toon('#ffffff'), [0, 0.9, 0], null, tent, 0.03); at(new THREE.ConeGeometry(1.64, 1.2, 64), toon('#ffffff'), [0, 2.38, 0], null, tent, 0.03);
+      const hem = new THREE.Shape([[-0.322, 0.02], [0.322, 0.02]].map(([x, y]) => new THREE.Vector2(x, y))); hem.absarc(0, 0, 0.322, 0, -Math.PI, true); const hems = new THREE.ShapeGeometry(hem, 12).scale(1, 0.62, 1), hemInk = hems.clone().scale(1.09, 1.12, 1);
+      for (let i = 0; i < n; i++) { const a = (i - 0.5) * one, mid = a + one / 2, red = i % 2 === 0; if (red) { at(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 6, 1, true, a, one), toon(RED), [0, 0.9, 0], null, tent, 0); at(new THREE.ConeGeometry(1.655, 1.21, 6, 1, true, a, one), toon(RED), [0, 2.385, 0], null, tent, 0); }
+        at(hems, toon(red ? RED : '#ffffff', both), [Math.sin(mid) * 1.655, 1.79, Math.cos(mid) * 1.655], [0, mid, 0], tent, 0); at(hemInk, inkBoth, [Math.sin(mid) * 1.645, 1.79, Math.cos(mid) * 1.645], [0, mid, 0], tent, 0); }
+      for (const s of [-1, 1]) at(new THREE.CylinderGeometry(1.42, 1.42, 1.5, 8, 1, true, s > 0 ? 0.012 : -0.342, 0.33), toon('#8f5cff', both), [0, 0.75, 0], null, tent, 0); at(new THREE.CylinderGeometry(1.41, 1.41, 1.56, 14, 1, true, -0.385, 0.77), toon(YELLOW, both), [0, 0.78, 0], null, tent, 0); at(new THREE.CylinderGeometry(1.405, 1.405, 1.585, 14, 1, true, -0.402, 0.804), inkBoth, [0, 0.7925, 0], null, tent, 0);
+      at(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 10), toon('#8a5a3a'), [0, 3.24, 0], null, tent, 0.01); at(new THREE.SphereGeometry(0.05, 16, 12), toon(YELLOW), [0, 3.57, 0], null, tent, 0.01); const flag = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [0.44, -0.13], [0, -0.26]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.012, bevelEnabled: false }); flag.center(); at(flag, toon(YELLOW), [0.24, 3.38, 0], null, tent, 0.014); }
     solid([TENT[0] - 1.4, 0, TENT[1] - 1.4], [TENT[0] + 1.4, 1.8, TENT[1] + 1.4]);
     for (const [x, z, col] of [[9.0, -12.0, RED], [9.3, -12.3, BLUE], [8.8, -11.6, YELLOW]]) {
-      at(new THREE.SphereGeometry(0.3, 14, 10), toon(col), [x, 2.6 + (x - 9) * 0.8, z], null, root, 0.015);
+      at(new THREE.SphereGeometry(0.3, 26, 18), toon(col), [x, 2.6 + (x - 9) * 0.8, z], null, root, 0.015);
       const top = new THREE.Vector3(x, 2.32 + (x - 9) * 0.8, z), low = new THREE.Vector3(9.05, 0.1, -11.95), up = top.clone().sub(low); // (the strings are tied to one weight)
       at(new THREE.CylinderGeometry(0.008, 0.008, up.length(), 4), inkFlat, low.addScaledVector(up, 0.5).toArray(), null, root, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up.normalize());
     }
@@ -375,10 +378,10 @@ export function buildWorld() {
   // ----- Panel 4: City Park -----
   {
     const [tx, , tz] = TREE;
-    at(new THREE.CylinderGeometry(0.3, 0.42, 3.4, 12), toon('#8a5a3a'), [tx, 1.7, tz], null);
+    at(new THREE.CylinderGeometry(0.3, 0.42, 3.4, 24), toon('#8a5a3a'), [tx, 1.7, tz], null);
     solid([tx - 0.35, 0, tz - 0.35], [tx + 0.35, 3.0, tz + 0.35]);
-    at(new THREE.CylinderGeometry(0.1, 0.14, 1.4, 8), toon('#8a5a3a'), [tx + 0.55, 3.35, tz - 0.3], [0.5, 0, -1.0]);
-    for (const [dx, dy, dz, r] of [[0, 5.5, 0, 1.5], [-0.9, 5.1, 0.6, 1.1], [0.6, 5.2, -0.9, 1.1], [-0.4, 6.2, -0.4, 1.0], [0.3, 4.9, 1.0, 0.9]]) at(new THREE.SphereGeometry(r, 16, 12), toon('#3fbf4a'), [tx + dx - 0.5, dy, tz + dz], null, root, 0.04);
+    at(new THREE.CylinderGeometry(0.1, 0.14, 1.4, 16), toon('#8a5a3a'), [tx + 0.55, 3.35, tz - 0.3], [0.5, 0, -1.0]);
+    for (const [dx, dy, dz, r] of [[0, 5.5, 0, 1.5], [-0.9, 5.1, 0.6, 1.1], [0.6, 5.2, -0.9, 1.1], [-0.4, 6.2, -0.4, 1.0], [0.3, 4.9, 1.0, 0.9]]) at(new THREE.SphereGeometry(r, 32, 22), toon('#3fbf4a'), [tx + dx - 0.5, dy, tz + dz], null, root, 0.04);
     // Kitbag on the branch
     m.npcs.cat = add(cat());
     m.npcs.cat.position.set(tx + 0.25, 3.25, tz - 0.4); m.npcs.cat.rotation.y = 0.9;
@@ -408,9 +411,9 @@ export function buildWorld() {
     }
     // a fountain with a little statue of Marigold, benches
     const f = add(new THREE.Group()); f.position.set(-9.7, 0, 1.2); // (out of the ladder truck's way)
-    at(new THREE.CylinderGeometry(1.1, 1.2, 0.45, 20), toon('#c0c8d0'), [0, 0.22, 0], null, f);
-    at(new THREE.CircleGeometry(0.95, 20), toon('#5ab8ff'), [0, 0.46, 0], [-Math.PI / 2, 0, 0], f, 0);
-    at(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 10), toon('#c0c8d0'), [0, 0.9, 0], null, f);
+    at(new THREE.CylinderGeometry(1.1, 1.2, 0.45, 48), toon('#c0c8d0'), [0, 0.22, 0], null, f);
+    at(new THREE.CircleGeometry(0.95, 48), toon('#5ab8ff'), [0, 0.46, 0], [-Math.PI / 2, 0, 0], f, 0);
+    at(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 24), toon('#c0c8d0'), [0, 0.9, 0], null, f);
     const statue = add(person({ suit: '#b8c0c8', cape: '#9aa4ae', hair: '#b8c0c8', skin: '#c8d0d8', mask: true, scale: 0.45, fist: true, tint: '#7c8791' }), f);
     statue.position.y = 1.32;
     solid([-10.8, 0, 0.1], [-8.6, 0.45, 2.3]); solid([-9.92, 0.45, 0.98], [-9.48, 2.1, 1.42]);
@@ -439,7 +442,7 @@ export function buildWorld() {
     tag(cat, 'catalog');
     // the earmuffs on their stand
     const stand = add(new THREE.Group()); stand.position.set(MUFFS_AT[0], 0, MUFFS_AT[2]);
-    at(new THREE.CylinderGeometry(0.25, 0.3, 0.08, 14), toon('#c0c8d0'), [0, 0.04, 0], null, stand);
+    at(new THREE.CylinderGeometry(0.25, 0.3, 0.08, 32), toon('#c0c8d0'), [0, 0.04, 0], null, stand);
     at(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), toon('#c0c8d0'), [0, 0.5, 0], null, stand, 0.012);
     at(new THREE.SphereGeometry(0.14, 12, 10), toon('#f2d2b0'), [0, 1.0, 0], null, stand, 0.015);
     const muffs = add(earmuffs(), stand); muffs.position.y = 1.0;
@@ -463,14 +466,14 @@ export function buildWorld() {
   {
     // the hydrant
     const hy = add(new THREE.Group()); hy.position.set(TARGETS.hydrant.at[0], 0, TARGETS.hydrant.at[2]);
-    at(new THREE.CylinderGeometry(0.2, 0.24, 0.75, 12), toon(RED), [0, 0.375, 0], null, hy);
-    at(new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(RED), [0, 0.75, 0], null, hy);
-    for (const s of [-1, 1]) at(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 8), toon(YELLOW), [s * 0.25, 0.5, 0], [0, 0, Math.PI / 2], hy, 0.012);
+    at(new THREE.CylinderGeometry(0.2, 0.24, 0.75, 28), toon(RED), [0, 0.375, 0], null, hy);
+    at(new THREE.SphereGeometry(0.2, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon(RED), [0, 0.75, 0], null, hy);
+    for (const s of [-1, 1]) at(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 18), toon(YELLOW), [s * 0.25, 0.5, 0], [0, 0, Math.PI / 2], hy, 0.012);
     at(new THREE.BoxGeometry(1.0, 1.2, 1.0), invisible, [0, 0.6, 0], null, hy, 0);
     solid([TARGETS.hydrant.at[0] - 0.25, 0, TARGETS.hydrant.at[2] - 0.25], [TARGETS.hydrant.at[0] + 0.25, 0.9, TARGETS.hydrant.at[2] + 0.25]);
     tag(hy, 'target', { target: 'hydrant' });
     // a water jet from the hydrant to the dial, while it SPLASHes (shown for a moment)
-    const jet = at(new THREE.CylinderGeometry(0.06, 0.12, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#5ab8ff', transparent: true, opacity: 0.8 }), [0, 0, 0], null, root, 0);
+    const jet = at(new THREE.CylinderGeometry(0.06, 0.12, 1, 18, 1, true), new THREE.MeshBasicMaterial({ color: '#5ab8ff', transparent: true, opacity: 0.8 }), [0, 0, 0], null, root, 0);
     jet.visible = false;
     m.jet = jet;
     // the elevator cage at the foot of the mast, and the mast going up into the sky
@@ -498,7 +501,7 @@ export function buildWorld() {
       bar.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
     }
     box([lx - 0.72, 14.6, lz - 0.72], [lx + 0.72, 14.7, lz + 0.72], toon(RED), { collider: false, line: 0.02 });
-    at(new THREE.SphereGeometry(0.35, 14, 10), toon(YELLOW), [lx, 14.9, lz], null, root, 0.02);
+    at(new THREE.SphereGeometry(0.35, 26, 18), toon(YELLOW), [lx, 14.9, lz], null, root, 0.02);
     for (const x of [-0.9, 0.9]) box([lx + x - 0.035, 2.7, L.z0 + 0.02], [lx + x + 0.035, 3.45, L.z0 + 0.08], toon(ORANGE), { collider: false, line: 0.012 }); // (the posts that hold the sign up)
     sign(2.4, 0.7, { text: 'TO THE ZEPPELIN', sub: 'PASSWORD, PLEASE', bg: ORANGE }, [lx, 3.2, L.z0 - 0.02], Math.PI);
     // the letter dial on its post (gray goo on it until the hydrant SPLASHes)
@@ -579,11 +582,11 @@ export function buildWorld() {
     m.zz = zz;
     // the Hush-O-Matic: a glass tank full of swirling captured sound effects
     const tank = add(new THREE.Group()); tank.position.set(TANK[0], 0, TANK[2]);
-    at(new THREE.CylinderGeometry(1.0, 1.1, 0.5, 20), toon('#7d858a'), [0, 0.25, 0], null, tank);
-    at(new THREE.CylinderGeometry(1.0, 1.0, 0.3, 20), toon('#7d858a'), [0, 2.75, 0], null, tank);
-    const glass = at(new THREE.CylinderGeometry(0.92, 0.92, 2.1, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#cfefff', transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }), [0, 1.55, 0], null, tank, 0);
+    at(new THREE.CylinderGeometry(1.0, 1.1, 0.5, 48), toon('#7d858a'), [0, 0.25, 0], null, tank);
+    at(new THREE.CylinderGeometry(1.0, 1.0, 0.3, 48), toon('#7d858a'), [0, 2.75, 0], null, tank);
+    const glass = at(new THREE.CylinderGeometry(0.92, 0.92, 2.1, 48, 1, true), new THREE.MeshBasicMaterial({ color: '#cfefff', transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }), [0, 1.55, 0], null, tank, 0);
     m.tankGlass = glass;
-    at(new THREE.CylinderGeometry(0.2, 0.3, 1.2, 10), toon('#c0c8d0'), [0, 3.4, 0], null, tank, 0.02);
+    at(new THREE.CylinderGeometry(0.2, 0.3, 1.2, 24), toon('#c0c8d0'), [0, 3.4, 0], null, tank, 0.02);
     const swirl = add(new THREE.Group(), tank); swirl.position.y = 1.5;
     ['BAM', 'HONK', 'WHOOSH', 'ZAP', 'TICK', 'ROAR', 'COO', 'FWUMP'].forEach((w, i) => {
       const t = pic(0.7, 0.45, (c, cw, ch) => drawSfx(c, cw, ch, { word: w, color: [RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE, PINK, '#5ad1ff'][i], burst: false }), [Math.cos(i * 0.8) * 0.55, (i - 4) * 0.2, Math.sin(i * 0.8) * 0.55], i * 0.8, 256, { transparent: true, parent: swirl });
@@ -638,7 +641,7 @@ export function buildWorld() {
   const cloudMat = toon('#ffffff');
   const cloud = (x, y, z, s) => {
     const g = add(new THREE.Group()); g.position.set(x, y, z); g.scale.setScalar(s);
-    for (const [dx, dy, dz, r] of [[0, 0, 0, 1.2], [-1.2, -0.2, 0.2, 0.9], [1.3, -0.2, -0.1, 1.0], [0.4, 0.5, 0.3, 0.8]]) at(new THREE.SphereGeometry(r, 14, 10), cloudMat, [dx, dy, dz], null, g, 0.05);
+    for (const [dx, dy, dz, r] of [[0, 0, 0, 1.2], [-1.2, -0.2, 0.2, 0.9], [1.3, -0.2, -0.1, 1.0], [0.4, 0.5, 0.3, 0.8]]) at(new THREE.SphereGeometry(r, 26, 18), cloudMat, [dx, dy, dz], null, g, 0.05);
   };
   for (const [x, y, z, s] of [[-30, -3, -20, 3], [28, -4, -10, 3.5], [-26, -5, 18, 3], [24, -3, 22, 2.8], [0, -6, -28, 4], [-12, -4, 24, 2.5], [10, -5, 40, 3], [-40, 6, -8, 3], [42, 8, 6, 3.5], [-8, 12, -40, 4], [18, 10, -34, 3], [0, -8, 30, 3]]) cloud(x, y, z, s);
   { // the rest of Bright City, a long way off
