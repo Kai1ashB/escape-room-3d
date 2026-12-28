@@ -172,6 +172,21 @@ export function drawCover(c, w, h, { title = 'THE MIGHTY MARIGOLD', issue = '#1'
   c.fillStyle = RED; c.font = FONT(fitSize(c, 'WHOOSH!', h * 0.08, FONT, w * 0.24)); c.fillText('WHOOSH!', w * 0.78, h * 0.825);
 }
 // Sky through a round window: blue with a puffy cloud
+// The firehouse lockers: a gear locker with two doors, or the board the hoses hang on
+export function drawLocker(c, w, h, { hoses = false } = {}) {
+  c.fillStyle = hoses ? '#fff3cf' : '#f2f2f2'; c.fillRect(0, 0, w, h);
+  c.strokeStyle = INK; c.lineWidth = w * 0.03; c.strokeRect(w * 0.05, h * 0.02, w * 0.9, h * 0.96);
+  if (hoses) {
+    c.fillStyle = INK; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w / 2, h * (0.105 + i * 0.2), w * 0.06, 0, Math.PI * 2); c.fill(); }
+    return;
+  }
+  c.fillStyle = RED; c.fillRect(w * 0.065, h * 0.42, w * 0.87, h * 0.09);
+  c.fillStyle = '#ffffff'; c.font = `${h * 0.066}px Bangers, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GEAR', w * 0.27, h * 0.468); c.fillText('NO. 9', w * 0.73, h * 0.468);
+  c.beginPath(); c.moveTo(w / 2, h * 0.02); c.lineTo(w / 2, h * 0.98); c.stroke();
+  c.fillStyle = INK; for (const x of [0.16, 0.61]) for (const y of [0.09, 0.13, 0.17, 0.83, 0.87]) c.fillRect(w * x, h * y, w * 0.23, h * 0.016);
+  for (const x of [0.4, 0.54]) { c.fillStyle = YELLOW; c.fillRect(w * x, h * 0.57, w * 0.06, h * 0.09); c.lineWidth = w * 0.016; c.strokeRect(w * x, h * 0.57, w * 0.06, h * 0.09); }
+}
+
 export function drawSkyWindow(c, w, h, { seed = 1 } = {}) {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5ab8ff'); g.addColorStop(1, '#c8ecff');
   c.fillStyle = g; c.fillRect(0, 0, w, h);

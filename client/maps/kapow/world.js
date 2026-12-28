@@ -15,7 +15,7 @@ import {
   OW_AT,
 } from './data.js';
 import {
-  drawHalftone, drawGutter, drawSfx, drawSign, drawCaption, drawText, drawThought, drawStrip, drawCover, drawSkyWindow, drawDial,
+  drawHalftone, drawGutter, drawSfx, drawSign, drawCaption, drawText, drawThought, drawStrip, drawCover, drawSkyWindow, drawDial, drawLocker,
   INK, PAPER, YELLOW, RED, BLUE, PINK, GREEN, ORANGE, PURPLE,
 } from './textures.js';
 import { FACADES, FACE_H, FACE_W, SCENES, drawFace, drawSkyline, furnish } from './streets.js';
@@ -104,6 +104,18 @@ export function buildWorld() {
     return mesh;
   };
   const sign = (w, h, opts, pos, rotY = 0) => pic(w, h, (c, cw, ch) => drawSign(c, cw, ch, opts), pos, rotY, 512);
+  // A slatted bench along z, its back to the west
+  const parkBench = (x, z) => {
+    const iron = toon('#4a5560'), wood = toon('#b9743f'), thin = { collider: false, line: 0.012 };
+    solid([x - 0.25, 0, z - 0.8], [x + 0.25, 0.45, z + 0.8]); solid([x - 0.35, 0.45, z - 0.8], [x - 0.25, 0.9, z + 0.8]);
+    for (const s of [-0.62, 0.62]) {
+      box([x - 0.33, 0, z + s - 0.03], [x - 0.27, 0.9, z + s + 0.03], iron, thin);
+      box([x + 0.15, 0, z + s - 0.03], [x + 0.21, 0.39, z + s + 0.03], iron, thin);
+      box([x - 0.27, 0.32, z + s - 0.03], [x + 0.15, 0.39, z + s + 0.03], iron, thin);
+    }
+    for (const u of [-0.24, -0.075, 0.09]) box([x + u, 0.39, z - 0.8], [x + u + 0.15, 0.45, z + 0.8], wood, thin);
+    for (const y of [0.55, 0.74]) box([x - 0.27, y, z - 0.8], [x - 0.23, y + 0.15, z + 0.8], wood, thin);
+  };
 
   // ----- Light: a bright, flat comic-book day -----
   add(new THREE.HemisphereLight('#ffffff', '#ffe6b8', 1.35));
@@ -206,8 +218,19 @@ export function buildWorld() {
     sign(1.5, 0.45, { text: 'CLUBHOUSE', sub: 'SIDEKICKS WELCOME', bg: YELLOW }, [PANELS.hq.x1 + BORDER / 2 + 0.02, 2.95, (e.a + e.b) / 2], Math.PI / 2);
     m.door = hinge;
     tag(hinge, 'target', { target: 'door' });
-    // the phone on its little table
-    box([-16.3, 0, -12.3], [-14.7, 0.82, -10.9], toon('#8a5a3a'));
+    // the phone on the clubhouse desk: two stacks of drawers under a thick top
+    const DRAWN = { collider: false, line: 0.012 };
+    solid([-16.3, 0, -12.3], [-14.7, 0.82, -10.9]);
+    box([-16.3, 0.74, -12.3], [-14.7, 0.82, -10.9], toon('#a66a3f'), { collider: false });
+    box([-15.8, 0.16, -12.2], [-15.2, 0.74, -12.14], toon('#6d452b'), DRAWN);
+    for (const x of [-16.24, -15.2]) {
+      box([x, 0, -12.24], [x + 0.44, 0.74, -10.97], toon('#8a5a3a'), { collider: false });
+      for (let i = 0; i < 3; i++) {
+        const y = 0.05 + i * 0.22;
+        box([x + 0.035, y, -10.97], [x + 0.405, y + 0.18, -10.94], toon('#c98a55'), DRAWN);
+        at(new THREE.SphereGeometry(0.026, 10, 8), toon(YELLOW), [x + 0.22, y + 0.09, -10.925], null, root, 0.008);
+      }
+    }
     const phone = add(new THREE.Group()); phone.position.set(-15.5, 0.82, -11.6);
     at(new THREE.BoxGeometry(0.42, 0.16, 0.34), toon(RED), [0, 0.08, 0], null, phone);
     at(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), toon('#ffffff'), [0, 0.17, 0.04], null, phone, 0.012);
@@ -221,8 +244,21 @@ export function buildWorld() {
     for (const z of [-7.0, -4.8]) box([-17.7, 0, z - 0.22], [-16.38, 0.7, z + 0.22], toon('#2a5bb5'));
     const rug = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), toon(YELLOW, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(-13.4, 0.02, -8.5); add(rug);
-    box([-12.4, 0, -12.85], [-9.0, 0.12, -12.3], toon('#8a5a3a'));
-    box([-12.4, 1.5, -12.85], [-9.0, 1.6, -12.3], toon('#8a5a3a'), { collider: false });
+    // three bays of old comics, the cups on top
+    solid([-12.4, 0, -12.85], [-9.0, 1.6, -12.3]);
+    for (const y of [0, 1.5]) box([-12.4, y, -12.85], [-9.0, y + 0.1, -12.3], toon('#8a5a3a'), { collider: false });
+    box([-12.38, 0.1, -12.85], [-9.02, 1.5, -12.8], toon('#6d452b'), { collider: false, line: 0 });
+    for (const x of [-12.4, -11.29, -10.18, -9.07]) box([x, 0.1, -12.8], [x + 0.07, 1.5, -12.31], toon('#8a5a3a'), DRAWN);
+    let roll = 7; const next = () => (roll = (roll * 16807) % 2147483647) / 2147483647;
+    for (let bay = 0; bay < 3; bay++) for (const y of [0.1, 0.57, 1.04]) {
+      const x0 = -12.33 + bay * 1.11;
+      if (y < 1) box([x0, y + 0.42, -12.8], [x0 + 1.04, y + 0.47, -12.32], toon('#8a5a3a'), DRAWN);
+      for (let x = x0 + 0.02 + next() * 0.1; x < x0 + 0.93;) {
+        const w = 0.05 + next() * 0.055, h = 0.26 + next() * 0.1;
+        box([x, y, -12.76], [x + w, y + h, -12.4 + next() * 0.04], toon([RED, BLUE, YELLOW, GREEN, ORANGE, '#ffffff', PINK][Math.floor(next() * 7)]), { collider: false, line: 0.006 });
+        x += w + 0.008 + (next() < 0.12 ? 0.14 : 0);
+      }
+    }
     for (const [x, col] of [[-12.0, YELLOW], [-11.0, '#c0c8d0'], [-10.0, ORANGE], [-9.3, YELLOW]]) {
       at(new THREE.CylinderGeometry(0.05, 0.12, 0.22, 10), toon(col), [x, 1.71, -12.55], null, root, 0.012);
       at(new THREE.SphereGeometry(0.13, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(col), [x, 1.84, -12.55], [Math.PI, 0, 0], root, 0.012);
@@ -243,7 +279,7 @@ export function buildWorld() {
     at(new THREE.BoxGeometry(0.9, 0.08, 0.5), toon('#8a5a3a'), [0, 0.5, -0.2], null, bell);
     const dome = at(new THREE.CylinderGeometry(0.18, 0.4, 0.55, 20, 1, true), toon('#ffb020', { side: THREE.DoubleSide }), [0, 0.15, 0], null, bell, 0);
     void dome;
-    at(new THREE.SphereGeometry(0.18, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon('#ffb020'), [0, 0.42, 0], null, bell);
+    at(new THREE.SphereGeometry(0.18, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon('#ffb020', { side: THREE.DoubleSide }), [0, 0.42, 0], null, bell);
     at(new THREE.SphereGeometry(0.08, 10, 8), toon('#8a5a3a'), [0, -0.15, 0], null, bell, 0.012); at(new THREE.CylinderGeometry(0.014, 0.014, 0.6, 6), inkFlat, [0, 0.15, 0], null, bell, 0); // (the clapper hangs inside)
     at(new THREE.BoxGeometry(1.0, 1.0, 0.8), invisible, [0, 0.1, 0.1], null, bell, 0);
     m.bell = bell;
@@ -253,7 +289,13 @@ export function buildWorld() {
     const poleHit = at(new THREE.BoxGeometry(0.5, 2.4, 0.5), invisible, [3.6, 1.2, -11.4], null, root, 0); void poleHit;
     tag(poleHit, 'pole');
     solid([3.53, 0, -11.47], [3.67, 2.6, -11.33]); // nobody walks through the pole
-    for (const x of [-3.2, 3.2]) box([x - 0.35, 0, -12.85], [x + 0.35, 1.6, -12.4], toon('#e0e0e0'));
+    for (const x of [-3.2, 3.2]) { box([x - 0.35, 0, -12.85], [x + 0.35, 1.6, -12.4], toon('#e0e0e0')); pic(0.68, 1.58, (c, w, h) => drawLocker(c, w, h, { hoses: x < 0 }), [x, 0.8, -12.388], 0, 256); }
+    { // a spare helmet on the gear locker
+      const y = 1.6, z = -12.62;
+      at(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 20), toon(RED), [3.2, y + 0.015, z], null, root, 0.012);
+      at(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(RED), [3.2, y + 0.03, z], null, root, 0.012);
+      box([3.12, y + 0.05, z + 0.13], [3.28, y + 0.19, z + 0.16], toon(YELLOW), { collider: false, line: 0.01 });
+    }
     for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(0.18, 0.05, 6, 16), toon(RED), [-3.2, 0.35 + i * 0.32, -12.36 + (i % 2) * 0.035], null, root, 0.01);
     sign(2.4, 0.6, { text: 'NO. 9', sub: 'BRIGHT CITY FIRE DEPT.', bg: RED, fg: '#ffffff' }, [3.0, 3.0, PANELS.fire.z0 + 0.17], 0);
     // the ladder truck (it rolls out to the park when the bell CLANGs)
@@ -372,7 +414,7 @@ export function buildWorld() {
     statue.position.y = 1.32;
     solid([-10.8, 0, 0.1], [-8.6, 0.45, 2.3]); solid([-9.92, 0.45, 0.98], [-9.48, 2.1, 1.42]);
     tag(f, 'fountain');
-    for (const [x, z] of [[-17.2, 2.2], [-17.2, 6.6]]) { box([x - 0.25, 0, z - 0.8], [x + 0.25, 0.45, z + 0.8], toon('#8a5a3a')); box([x - 0.35, 0.45, z - 0.8], [x - 0.25, 0.9, z + 0.8], toon('#8a5a3a')); }
+    for (const [x, z] of [[-17.2, 2.2], [-17.2, 6.6]]) { parkBench(x, z); }
     sign(4.0, 0.72, { text: 'CITY PARK', sub: 'KEEP OFF THE GRASS (UNLESS FUN)', bg: GREEN }, [-12.35, 3.1, PANELS.park.z0 - BORDER / 2 - 0.02], Math.PI);
   }
 

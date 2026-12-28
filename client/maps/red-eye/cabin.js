@@ -2,6 +2,7 @@
 // with its mood light and little stars, the seats and the people asleep in them. Everything here is
 // drawn only: what's solid, and what you can sit on, is in world.js.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MAIN, UPPER, SEATS, BUSY, rowZ } from './data.js';
 import { roundBox, cutBox, pulled, capAt, frame, paneOf, curtain } from './shapes.js';
 import { lamp } from './light.js';
@@ -242,7 +243,7 @@ export const READERS = ['10G', '12B', '15B', '19C', '23D', '26A', '28F', '30C', 
 export function buildPassengers(kit) {
   const { put, M, glowMat, lamps } = kit;
   const EYE = M(INK, { roughness: 0.25 }), MASK = M('#1e3557', { roughness: 0.7 }), HAND = M('#e9b58c', { roughness: 0.6 }), PAPER = M('#f7f2e6', { roughness: 0.8 }), METAL = M('#2a2f37', { roughness: 0.3, metalness: 0.3 });
-  const ball = new THREE.SphereGeometry(1, 16, 12), lid = new THREE.TorusGeometry(0.03, 0.0065, 5, 10, Math.PI), band = new THREE.TorusGeometry(1, 0.05, 6, 24), collar = new THREE.TorusGeometry(1, 0.28, 8, 22, Math.PI * 1.55), box1 = new THREE.BoxGeometry(1, 1, 1);
+  const ball = new THREE.SphereGeometry(1, 16, 12), lid = new THREE.TorusGeometry(0.03, 0.0065, 5, 10, Math.PI), band = new THREE.TorusGeometry(1, 0.05, 6, 24), collar = mergeGeometries([new THREE.TorusGeometry(1, 0.28, 8, 22, Math.PI * 1.55), ...[0, Math.PI * 1.55].map((q) => new THREE.SphereGeometry(0.28, 12, 8).translate(Math.cos(q), Math.sin(q), 0))]), box1 = new THREE.BoxGeometry(1, 1, 1);
   const bodies = new Map(), body = (h) => { if (!bodies.has(h)) bodies.set(h, new THREE.CapsuleGeometry(0.22, h - 0.44, 7, 20)); return bodies.get(h); };
   // one passenger, facing the nose; everything is placed from the seat they lean in
   function person(x, z, i, { reader = false, h = 0.78 } = {}) {

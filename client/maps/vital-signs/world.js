@@ -334,9 +334,7 @@ export function buildWorld() {
   tag(kp, 'keypunch');
 
   // ----- Ward 7 -----
-  const bedModel = (bed, blanket) => {
-    const x = BED_X[bed], z0 = BED_HEAD_Z + 0.05;
-    const g = add(new THREE.Group()); g.position.set(x, 0, z0 + 1.0);
+  const bedParts = (g, blanket) => { // two meters long, the pillow at -z
     at(new THREE.BoxGeometry(0.95, 0.18, 2.0), M.chrome, [0, 0.5, 0], null, g);
     at(new THREE.BoxGeometry(0.9, 0.16, 1.86), M.mattress, [0, 0.67, 0], null, g);
     at(new THREE.BoxGeometry(0.92, 0.06, 1.3), std(blanket, { roughness: 1 }), [0, 0.76, 0.3], null, g);
@@ -345,6 +343,11 @@ export function buildWorld() {
       at(new THREE.BoxGeometry(0.97, 0.5, 0.04), M.chrome, [0, 0.95 - (sz > 0 ? 0.2 : 0), sz], null, g);
       for (const sx of [-0.44, 0.44]) at(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), M.chrome, [sx, 0.25, sz], null, g);
     }
+  };
+  const bedModel = (bed, blanket) => {
+    const x = BED_X[bed], z0 = BED_HEAD_Z + 0.05;
+    const g = add(new THREE.Group()); g.position.set(x, 0, z0 + 1.0);
+    bedParts(g, blanket);
     box([x - 0.5, 0, z0], [x + 0.5, 0.75, z0 + 2.0], M.invisible);
     // the chart on the foot rail
     const ch = pic(0.26, 0.34, (c, w, h) => drawText(c, w, h, { title: `BED ${bed}`, lines: PATIENTS[bed] ? [PATIENTS[bed].name, `Age ${PATIENTS[bed].age}`, PATIENTS[bed].note] : ['(empty)', 'Ready for Monday!'], size: 0.075 }), [x, 0.79, z0 + 1.982], 0, 256);
@@ -404,7 +407,9 @@ export function buildWorld() {
   at(new THREE.BoxGeometry(0.06, 0.04, 0.02), M.red, [0, -0.08, 0.03], null, lic);
   tag(lic, 'intercom');
   // inside: a bed, Rosa and Opal (seen at the end)
-  box([-2.4, 0, -10.6], [-0.4, 0.7, -9.6], M.mattress);
+  box([-2.4, 0, -10.6], [-0.4, 0.75, -9.6], M.invisible);
+  const laborBed = add(new THREE.Group()); laborBed.position.set(-1.4, 0, -10.1); laborBed.rotation.y = Math.PI / 2;
+  bedParts(laborBed, '#f2c1d0');
   m.gurney = add(new THREE.Group()); m.gurney.position.set(0, 0, -8.6);
   at(new THREE.BoxGeometry(0.75, 0.12, 1.9), M.chrome, [0, 0.62, 0], null, m.gurney);
   at(new THREE.BoxGeometry(0.72, 0.12, 1.86), M.mattress, [0, 0.74, 0], null, m.gurney);
@@ -423,8 +428,21 @@ export function buildWorld() {
   m.readerLamp = at(new THREE.SphereGeometry(0.025, 10, 8), glowMat('#ff4a3a', 1.6), [0, -0.1, 0.045], null, rd);
   tag(rd, 'reader');
   // the delivery table, the big round lamp, the incubator, the instrument stand, a sink
-  box([DELIVERY.bed[0] - 0.5, 0, DELIVERY.bed[2] - 1.0], [DELIVERY.bed[0] + 0.5, 0.85, DELIVERY.bed[2] + 1.0], M.vinyl);
-  deco([DELIVERY.bed[0] - 0.46, 0.85, DELIVERY.bed[2] - 0.96], [DELIVERY.bed[0] + 0.46, 0.92, DELIVERY.bed[2] + 0.96], M.mattress);
+  {
+    const [bx, , bz] = DELIVERY.bed, part = (x0, y0, z0, x1, y1, z1, mat) => deco([bx + x0, y0, bz + z0], [bx + x1, y1, bz + z1], mat);
+    box([bx - 0.5, 0, bz - 1.0], [bx + 0.5, 0.85, bz + 1.0], M.invisible);
+    part(-0.36, 0, -0.84, 0.36, 0.09, 0.84, M.rubber);
+    part(-0.42, 0.09, -0.9, 0.42, 0.7, 0.9, M.vinyl);
+    for (const s of [-1, 1]) for (const z of [-0.6, 0, 0.6]) { // three drawers on each side
+      deco([bx + s * 0.43 - 0.012, 0.15, bz + z - 0.27], [bx + s * 0.43 + 0.012, 0.64, bz + z + 0.27], M.sea);
+      deco([bx + s * 0.455 - 0.013, 0.5, bz + z - 0.09], [bx + s * 0.455 + 0.013, 0.525, bz + z + 0.09], M.chrome);
+    }
+    part(-0.5, 0.7, -1.0, 0.5, 0.78, 1.0, M.chrome);
+    part(-0.46, 0.78, -0.96, 0.46, 0.92, 0.96, M.mattress);
+    part(-0.3, 0.92, -0.92, 0.3, 1.0, -0.56, M.enamel); // a pillow, and a sheet folded back
+    part(-0.475, 0.8, 0.02, 0.475, 0.94, 0.975, std('#bfe3d8', { roughness: 1 }));
+    part(-0.478, 0.86, -0.08, 0.478, 0.955, 0.06, M.enamel);
+  }
   at(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), M.chrome, [DELIVERY.lamp[0], CEIL - 0.25, DELIVERY.lamp[2]]);
   const lampHead = add(new THREE.Group()); lampHead.position.set(...DELIVERY.lamp);
   at(new THREE.SphereGeometry(0.55, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#dfe4e7', { metalness: 0.3, roughness: 0.3, side: THREE.DoubleSide }), [0, -0.25, 0], null, lampHead).scale.y = 0.5;
