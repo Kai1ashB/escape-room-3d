@@ -48,6 +48,13 @@ export function billboard(c, w, h, { t, sub, bg = C.pink, fg = C.ink, art = null
 }
 export const bowl = (c, w, h, fg) => { const x = w / 2, y = h * 0.36, r = Math.min(w, h) * 0.24; c.fillStyle = fg; c.beginPath(); c.arc(x, y, r, 0, Math.PI); c.fill(); c.fillRect(x - r * 1.12, y - r * 0.12, r * 2.24, r * 0.2); c.fillRect(x - r * 0.4, y + r * 0.95, r * 0.8, r * 0.14); c.strokeStyle = fg; c.lineWidth = r * 0.12; for (const i of [-1, 0, 1]) { c.beginPath(); c.moveTo(x + i * r * 0.5, y - r * 0.3); c.bezierCurveTo(x + i * r * 0.5 + r * 0.3, y - r * 0.6, x + i * r * 0.5 - r * 0.3, y - r * 0.8, x + i * r * 0.5, y - r * 1.15); c.stroke(); } };
 export const duck = (c, w, h, fg) => { const x = w / 2, y = h * 0.4, r = Math.min(w, h) * 0.2; c.fillStyle = fg; c.beginPath(); c.ellipse(x, y + r * 0.35, r * 1.25, r * 0.8, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(x + r * 0.75, y - r * 0.55, r * 0.55, 0, TAU); c.fill(); c.beginPath(); c.moveTo(x + r * 1.2, y - r * 0.7); c.lineTo(x + r * 1.85, y - r * 0.42); c.lineTo(x + r * 1.15, y - r * 0.28); c.fill(); };
+export const socks = (c, w, h, fg, bg) => { // a pair, one half behind the other
+  const r = Math.min(w, h) * 0.2;
+  for (const [x, y] of [[w / 2 - r * 0.65, h * 0.36 - r * 0.08], [w / 2 - r * 0.05, h * 0.36 + r * 0.08]]) {
+    const at = (a, b) => [x + a * r, y + b * r]; c.beginPath(); c.moveTo(...at(-0.5, -1.3)); c.lineTo(...at(0.25, -1.3)); c.lineTo(...at(0.25, 0.1)); c.bezierCurveTo(...at(0.3, 0.45), ...at(0.9, 0.4), ...at(1.15, 0.65)); c.bezierCurveTo(...at(1.5, 1), ...at(1.2, 1.3), ...at(0.8, 1.3)); c.lineTo(...at(0.1, 1.3)); c.bezierCurveTo(...at(-0.45, 1.3), ...at(-0.6, 0.9), ...at(-0.5, 0.4)); c.closePath();
+    c.strokeStyle = bg; c.lineWidth = r * 0.22; c.stroke(); c.fillStyle = fg; c.fill(); c.fillStyle = bg; for (const k of [-1.06, -0.82]) c.fillRect(x - r * 0.5, y + k * r, r * 0.75, r * 0.11);
+  }
+};
 export const cloud = (c, w, h, fg) => { c.fillStyle = fg; const x = w / 2, y = h * 0.4, r = Math.min(w, h) * 0.14; for (const [dx, dy, k] of [[-1.2, 0.2, 1], [0, -0.3, 1.35], [1.2, 0.2, 1], [0, 0.35, 1.1]]) { c.beginPath(); c.arc(x + dx * r, y + dy * r, r * k, 0, TAU); c.fill(); } };
 
 // ----- Holograms over the rooftops: light on black, drawn additively -----
@@ -81,7 +88,7 @@ export function impoundFloor(c, w, h) { fill(c, w, h, '#211c36'); const r = seed
 
 // ----- Stickers and posters -----
 export function sticker(c, w, h, { t, bg, fg = C.ink }) { fill(c, w, h, bg); c.strokeStyle = fg; c.lineWidth = h * 0.05; c.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h * 0.84); text(c, t, w / 2, h * 0.54, UI(h * 0.42), fg, { max: w * 0.84 }); }
-export function poster(c, w, h, { t, sub = '', bg = '#e9f6ff', fg = '#11172a', art = null }) { fill(c, w, h, bg); if (art) art(c, w, h, fg); c.fillStyle = fg; c.fillRect(0, h * 0.62, w, h * 0.012); c.font = UI(w * 0.105); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; const y = wrapped(c, t, w / 2, h * 0.7, w * 0.88, w * 0.125); c.font = UI(w * 0.058, 600); wrapped(c, sub, w / 2, y + w * 0.01, w * 0.86, w * 0.075); }
+export function poster(c, w, h, { t, sub = '', bg = '#e9f6ff', fg = '#11172a', art = null }) { fill(c, w, h, bg); if (art) art(c, w, h, fg, bg); c.fillStyle = fg; c.fillRect(0, h * 0.62, w, h * 0.012); c.font = UI(w * 0.105); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; const y = wrapped(c, t, w / 2, h * 0.7, w * 0.88, w * 0.125); c.font = UI(w * 0.058, 600); wrapped(c, sub, w / 2, y + w * 0.01, w * 0.86, w * 0.075); }
 
 // ----- Notes: Nana's handwriting is a marker pen; the tower's is a form -----
 export function note(c, w, h, { title, nana = false }) {
