@@ -58,7 +58,7 @@ export function createMap(ctx) {
     if (car < 5 && eye.z > z1 + 0.3) { const s = [17.75, 7.25, -3.25, -13.75].filter((z) => z < eye.z && z >= z1 - 0.5); return [[0, 2.02, s[0] ?? z1]]; }
     if (car < 5 && eye.z < z0 - 0.3) return [[0, 2.02, z0]];
     switch (car) {
-      case 0: return p.read.view ? [0, 1, 2, 3].map((k) => [D.dialAt(k)[0], 2.12, 18.15]) : [[-2.0, 1.98, 19.3]];
+      case 0: return p.read.view ? [0, 1, 2, 3].map((k) => [D.dialAt(k)[0], 2.12, 18.15]) : [[-2.0, 1.98, 18.51]];
       case 1: { const out = []; if (!p.read.order) out.push([1.42, 1.25, 12.4]); m.domes.forEach((o, i) => { if (!p.lifted[i]) out.push([D.DOMES[i][0], 1.3, D.DOMES[i][1]]); }); if (p.picks.every((d) => d !== null)) out.push([D.BELL[0], 1.35, D.BELL[2]]); return out; }
       case 2: { if (!p.read.log) return [[-1.2, 1.4, 6.5]]; const out = []; if (mine(p) >= 0) D.ROOMS.forEach(([s, z], d) => { if (!p.shoes.includes(d)) out.push([s * 1.2, 2.2, z]); }); else if (p.shoes.includes('rack')) out.push([1.25, 1.12, 6.5]); return out; }
       case 3: return [[-0.95, 2.5, -13.2], [0.95, 2.5, -13.2]];

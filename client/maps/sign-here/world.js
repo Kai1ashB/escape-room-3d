@@ -143,7 +143,7 @@ export function buildWorld() {
 
   // ---------- Dot's corner: the trailer, the generator, a chair ----------
   { const x0 = 6.4, x1 = 11.4, z0 = 8.7, z1 = 11.1, silver = M('#b9bdd6', { metalness: 0.35, roughness: 0.58 }), stripe = M('#19b7d6', { roughness: 0.4 });
-    for (const x of [x0 + 1.1, x1 - 1.3]) for (const z of [z0 + 0.12, z1 - 0.12]) { cyl(0.34, 0.22, rubber, [x, 0.34, z], [H, 0, 0]); cyl(0.16, 0.26, steel, [x, 0.34, z], [H, 0, 0]); }
+    for (const x of [x0 + 1.1, x1 - 1.3]) for (const z of [z0 + 0.12, z1 - 0.12]) { cyl(0.34, 0.22, rubber, [x, 0.34, z], [H, 0, 0], 0.34, 32); cyl(0.16, 0.26, steel, [x, 0.34, z], [H, 0, 0], 0.16, 24); }
     { const shape = new THREE.Shape(), r = 0.85, a = x0, b = x1, y0 = 0.42, y1 = 2.75; shape.moveTo(a + 0.3, y0); shape.lineTo(b - 0.3, y0); shape.quadraticCurveTo(b, y0, b, y0 + 0.3); shape.lineTo(b, y1 - r); shape.quadraticCurveTo(b, y1, b - r, y1); shape.lineTo(a + r, y1); shape.quadraticCurveTo(a, y1, a, y1 - r); shape.lineTo(a, y0 + 0.3); shape.quadraticCurveTo(a, y0, a + 0.3, y0); K.bake(new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 10 }), silver, [0, 0, z0 + 0.06]); solid([x0 - 0.06, 0, z0 - 0.02], [x1 + 0.06, 2.8, z1 + 0.06]); }
     bb([x0 + 0.2, 1.02, z0 - 0.02], [x1 - 0.2, 1.16, z0 + 0.02], stripe); bb([8.75, 0.5, z0 - 0.05], [9.65, 2.4, z0 + 0.02], M('#8fd6d0', { roughness: 0.5 })); orb(0.04, steel, [9.52, 1.4, z0 - 0.07]); block([8.65, 0, z0 - 0.55], [9.75, 0.2, z0], steel);
     m.window = mesh(new THREE.PlaneGeometry(1.1, 0.6), lit('#ffcf8a', 0.85), [10.5, 1.72, z0 - 0.02], root, [0, Math.PI, 0]); m.window.castShadow = false; bb([9.88, 1.36, z0 - 0.05], [11.12, 1.42, z0 + 0.02], steel); bb([9.88, 2.02, z0 - 0.05], [11.12, 2.08, z0 + 0.02], steel); keep(m.window);
@@ -171,7 +171,7 @@ export function buildWorld() {
     m.strings = bulbs.map((list) => { const o = mesh(mergeGeometries(list), DIM); o.castShadow = false; keep(o); deaf(o); return o; }); m.lights.strings = glow('#ffc37a', [0, 4.2, 4.6], 16); }
 
   // this and that: tires, a drum with a plant, crates of tubing, an old pump
-  for (const [x, z, n] of [[-13.9, 9.4, 3], [13.9, 11.9, 2], [-13.9, -11.9, 3]]) { for (let i = 0; i < n; i++) { K.bake(new THREE.TorusGeometry(0.34, 0.13, 10, 24), rubber, [x, 0.13 + i * 0.25, z], [H, 0, 0]); } solid([x - 0.46, 0, z - 0.46], [x + 0.46, n * 0.25, z + 0.46]); }
+  for (const [x, z, n] of [[-13.9, 9.4, 3], [13.9, 11.9, 2], [-13.9, -11.9, 3]]) { for (let i = 0; i < n; i++) { K.bake(new THREE.TorusGeometry(0.34, 0.13, 16, 40), rubber, [x, 0.13 + i * 0.25, z], [H, 0, 0]); } solid([x - 0.46, 0, z - 0.46], [x + 0.46, n * 0.25, z + 0.46]); }
   { block([-2.3, 0, 12.1], [-1.1, 0.6, 12.85], wood); for (let i = 0; i < 6; i++) rod([-2.1 + i * 0.18, 0.6, 12.5], [-2.0 + i * 0.16, 1.7 + (i % 3) * 0.15, 12.8], 0.022, [lit(C.pink, 0.4), GLASS, lit(C.blue, 0.35)][i % 3], 8); block([1.2, 0, 12.0], [2.2, 0.8, 12.85], M('#3f6f86', { roughness: 0.6 })); bb([1.2, 0.8, 11.98], [2.2, 0.88, 12.87], cream); const t = pic(0.7, 0.3, (c, w, h) => X.tag(c, w, h, { t: 'ICE', bg: '#0f2a3c', fg: '#bfefff', edge: C.blue }), [1.7, 0.42, 11.995], [0, Math.PI, 0], 256); keep(t); }
 
   // ---------- The line of cars ----------

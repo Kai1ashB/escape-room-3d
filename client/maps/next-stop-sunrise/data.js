@@ -116,7 +116,7 @@ export function ordersFor(prices, bill) { const out = []; for (let a = 0; a < 3;
 // ---------- Words ----------
 export const NOTES = {
   invitation: { title: 'An invitation', at: [1.5, 0, 24.2], text: 'THE GOLDEN HERON\nlast night train of 1936\n\nTonight we play the Sunrise Game, as we do every year.\n\nEvery car has one puzzle and one locked door. Whoever gets to the engine may pull the whistle and wake up the sun.\n\nThe sun will wait for you. I\'ve asked.\n\nAdelaide Finch, who built this train' },
-  view: { title: 'A brass plate by the window', at: [-1.6, 0, 19.3], text: 'THE VIEW FROM HERE\n\nLook out of the LEFT windows. After the tunnel, four sights go by, always the same four in the same order.\n\nSet the four dials by the door the way the night shows them to you: 1, 2, 3, 4.\n\nMissed one? The line runs in a big circle. Here comes the tunnel again.' },
+  view: { title: 'A brass plate by the window', at: [-1.6, 0, 18.6], text: 'THE VIEW FROM HERE\n\nLook out of the LEFT windows. After the tunnel, four sights go by, always the same four in the same order.\n\nSet the four dials by the door the way the night shows them to you: 1, 2, 3, 4.\n\nMissed one? The line runs in a big circle. Here comes the tunnel again.' },
   order: { title: 'Miss Finch\'s order', at: [1.62, 0, 12.3], text: '' },
   log: { title: 'The night porter\'s book', at: [-1.05, 0, 6.5], text: '' },
   heron: { title: 'A small framed picture', at: [1.9, 0, -11.2], text: 'THE GOLDEN HERON, before the last bump in the tracks.\n\nThe heron looks left. The sun is behind it, and all the rays start there.\n\n(All sixteen tiles turn. The picture is also the door. Miss Finch thought that was funny.)' },
