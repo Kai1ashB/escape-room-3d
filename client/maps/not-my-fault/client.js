@@ -231,7 +231,7 @@ export function createMap(ctx) {
     m.hillFlags.forEach((o, i) => { const on = Boolean(next) && p.plan[i] === next.cell; o.ring.visible = on; if (on) { const k = frac(t * 0.9); o.ring.scale.setScalar(0.7 + k * 0.8); o.ring.material.opacity = 0.95 * (1 - k); } o.cloth.children[0].material.emissiveIntensity = on ? 0.35 + 0.75 * (0.5 + 0.5 * Math.sin(t * 6)) : 0.3; o.cloth.rotation.y = Math.sin(t * 1.9 + i) * 0.16; });
     // steam where the front is, and a lot more where water gets to it
     const hot = v && v.hot !== null ? m.hill.topAt(v.hot) : null, front = v && !done && n > 0 ? hot ?? m.hill.topAt(path[n - 1]) : hot, wet = Boolean(hot) && jets.some((j) => t - j.t < 0.45 && j.on);
-    puffs(m.steam, front ? (hot ? 0.7 : 0.4) : 0, 2.6, (k, a, b) => [front[0] + (a - 0.5) * 1.5 + k * 0.9, front[1] + 0.4 + k * 3.2, front[2] + (b - 0.5) * 1.5], (k) => cloud(k) * 0.55); puffs(m.hiss, wet ? 1 : 0, 0.9, (k, a, b) => [hot[0] + (a - 0.5) * (1 + k * 2), hot[1] + 0.3 + k * 2.4, hot[2] + (b - 0.5) * (1 + k * 2)], cloud);
+    puffs(m.steam, front ? (hot ? 0.7 : 0.4) : 0, 2.6, (k, a, b) => [front[0] + (a - 0.5) * 1.5 + k * 0.9, front[1] + 0.75 + k * 3, front[2] + (b - 0.5) * 1.5], (k) => cloud(k) * 0.55); puffs(m.hiss, wet ? 1 : 0, 0.9, (k, a, b) => [hot[0] + (a - 0.5) * (1 + k * 2), hot[1] + 0.65 + k * 2.2, hot[2] + (b - 0.5) * (1 + k * 2)], cloud);
     if (v || loops.lava) { loops.lava ??= audio.emitter('nf-lava', { position: [32, 2, -20], volume: 0 }); loops.steam ??= audio.emitter('nf-steam', { position: [32, 2, -20], volume: 0 }); if (front) { loops.lava.setPosition?.(front); loops.steam.setPosition?.(front); } loops.lava.setVolume(front ? 1 : 0); loops.steam.setVolume(wet ? 1 : 0); }
     // the pump, and how much water there is
     const pumping = Object.keys(p.pumps).length > 0, water = waterAt(p, now), stroke = (x) => frac((x * 5.2) / 6.283); once('gauge', Math.round(water * 40), () => paint(m.gauge, { k: water })); m.beam.rotation.x = damp(m.beam.rotation.x, pumping ? Math.sin(t * 5.2) * 0.26 : 0.1, pumping ? 14 : 3, dt); if (pumping && stroke(t) < stroke(t - dt)) play('pump', m.beam, { volume: 0.9 });
@@ -263,7 +263,7 @@ export function createMap(ctx) {
   // ---------- The bay: the pier that wasn't there, and the boat that waited for it ----------
   function drawBay(p, dt) {
     const e = since(p), k = step(0.8, 6, e), sail = step(6, DOCKED, e), off = 1 - sail, docked = e >= DOCKED; m.pier.visible = k > 0; m.pier.scale.z = Math.max(0.001, k); m.pierMat.emissiveIntensity = e < 0 ? 0 : 0.95 * (1 - step(3, 13, e)); setSolid(m.pierEdge, k < 1); setSolid(m.chain, !docked);
-    puffs(m.pierSteam, e < 0 ? 0 : 1 - step(5, 13, e), 3.2, (u, a, b) => [36.8 + a * 7.4, 0.2 + u * 5, -4 + b * 15.5 * Math.max(0.12, k) + u], (u) => cloud(u) * 1.1);
+    puffs(m.pierSteam, e < 0 ? 0 : 1 - step(5, 13, e), 3.2, (u, a, b) => [36.8 + a * 7.4, 1.5 + u * 4.4, -4 + b * 15.5 * Math.max(0.12, k) + u], (u) => cloud(u) * 1.1);
     m.boat.position.set(BOAT.x + (AWAY[0] - BOAT.x) * off, Math.sin(t * 0.9) * 0.05 * off, BOAT.z + (AWAY[1] - BOAT.z) * off); m.boat.rotation.set(Math.sin(t * 0.8) * 0.012 * off, AWAY[2] * off, Math.sin(t * 0.8) * 0.024 * off); m.gang.visible = docked;
     if (docked && told.dock === false) { play('horn', m.boat, { volume: 0.8 }); say('The mail boat ties up, and somebody lays out a plank.', 4500); } told.dock = docked;
     // two professors: at sea they watch the island, at the pier they look anywhere but at each other. Until the bell
