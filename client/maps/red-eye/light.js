@@ -5,7 +5,7 @@
 // how much of the room's own light reaches it). Corners near a window also know how much of a
 // lightning flash comes in on them (`win`), so a flash falls in from the windows.
 import * as THREE from 'three';
-import { MAIN, UPPER, LOWER, WING_BOX } from './data.js';
+import { MAIN, UPPER, LOWER, STAIR, WING_BOX } from './data.js';
 
 // What changes while you play: the flash (0 to 1), and how bright the lamps are (they dip at a strike)
 export const LIGHT = { uFlash: { value: 0 }, uLamp: { value: 1 } };
@@ -56,10 +56,14 @@ export const ROOMS = {
   afthold: room(L.x0, L.x1, L.floor, L.ceil, WING_BOX.z1, L.z1),
 };
 const LIST = Object.values(ROOMS);
-// A corner on a wall belongs to the room its face looks into
-function roomOf(p, n) {
-  const at = [p.x + n.x * 0.09, p.y + n.y * 0.09, p.z + n.z * 0.09];
-  return LIST.find((r) => at.every((v, k) => v >= r.min[k] - 0.012 && v <= r.max[k] + 0.012)) ?? null;
+// The rooms whose lamps reach a corner, its own first. A corner on a wall belongs to the room its face looks
+// into. Upstairs everything is the lounge's, and in the stair's opening light goes both ways.
+function roomsOf(p, n) {
+  const at = [p.x + n.x * 0.09, p.y + n.y * 0.09, p.z + n.z * 0.09], { stairs, lounge } = ROOMS;
+  const r = LIST.find((q) => at.every((v, k) => v >= q.min[k] - 0.012 && v <= q.max[k] + 0.012));
+  if (r !== stairs) return r ? [r] : [];
+  const up = at[1] > U.floor - 0.03 && at[2] < U.z1 + 0.012, open = Math.abs(at[0]) < STAIR.x1 + 0.06 && at[2] > STAIR.zTop - 0.03;
+  return open ? (up ? [lounge, stairs] : [stairs, lounge]) : [up ? lounge : stairs];
 }
 
 // ----- The lamps -----
@@ -95,7 +99,7 @@ function crease(r, p, n) {
 function daylight(r, p, n) {
   if (r.glass === 'front') { const d = p.z - r.min[2]; return Math.max(0, (0.35 - n.z) / 1.35) * Math.exp(-d / 2.4) * 1.5; }
   if (r.glass !== 'side') return 0;
-  let sum = 0; const mid = r.min[1] + 1.3 + (r === ROOMS.stairs && p.y > 2.9 ? 2.9 : 0);
+  let sum = 0; const mid = r.min[1] + 1.3;
   for (const s of [-1, 1]) { const dx = Math.max(0.05, s > 0 ? r.max[0] - p.x : p.x - r.min[0]), dy = mid - p.y, len = Math.hypot(dx, dy); sum += Math.max(0, (n.x * s * dx + n.y * dy) / len + 0.12) * Math.exp(-dx / 1.7); }
   return Math.min(1.4, sum * 1.15);
 }
@@ -125,12 +129,12 @@ export function bakeLight(root, lamps, shade = null, soft = new Map()) {
     for (let i = 0; i < at.count; i++) {
       p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
       n.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
-      const r = roomOf(p, n);
+      const rooms = roomsOf(p, n), r = rooms[0];
       sum[0] = sum[1] = sum[2] = moves ? 0.42 : 0;
       let ao = 1;
       if (r && !moves) {
         const own = soft.get(r); if (own) for (let k = 0; k < 3; k++) sum[k] = own[k] * (0.85 + 0.15 * n.y);
-        for (const l of byRoom.get(r).get(Math.floor(p.z)) ?? []) add(l, p, n, sum);
+        for (const q of rooms) for (const l of byRoom.get(q).get(Math.floor(p.z)) ?? []) add(l, p, n, sum);
         ao = crease(r, p, n) * (shade?.(p, n, r) ?? 1);
         win[i] = daylight(r, p, n) * (0.4 + 0.6 * ao);
       }

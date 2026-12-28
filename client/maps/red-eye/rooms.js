@@ -194,12 +194,16 @@ export function buildRooms(kit) {
   }
   // ----- The lounge: soft sofas, a lamp on each, a bar lit from behind -----
   const SOFA = M('#2c4576', { roughness: 0.9 }), SEAM = M('#1d3056', { roughness: 0.9 });
+  const shadeTex = tex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#c98f4e'); g.addColorStop(0.35, '#ecc188'); g.addColorStop(0.75, '#ffe3b4'); g.addColorStop(1, '#ffeccb'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), SHADE = M('#ffffff', { map: shadeTex, emissive: '#ffffff', emissiveMap: shadeTex, emissiveIntensity: 0.62, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     block([s > 0 ? 1.9 : -2.38, F + 0.03, -19.58], [s > 0 ? 2.38 : -1.9, F + 0.2, -16.82], SEAM, 0.02);
     for (let i = 0; i < 3; i++) { const z = -18.2 + (i - 1) * 0.86; put(roundBox(0.5, 0.25, 0.88, 0.07, 0.2), SOFA, [s * 2.1, F + 0.33, z]); put(roundBox(0.2, 0.58, 0.9, 0.06, 0.2), SOFA, [s * 2.3, F + 0.7, z], [0, 0, -s * 0.1]); }
     for (const z of [-19.55, -16.85]) put(roundBox(0.55, 0.5, 0.16, 0.07, 0.2), SOFA, [s * 2.12, F + 0.36, z]);
     for (const [z, col] of [[-19.25, TANGERINE], [-17.15, '#7fb0d8']]) if (s < 0 || z > -19) put(roundBox(0.12, 0.36, 0.38, 0.055), M(col, { roughness: 0.95 }), [s * 2.14, F + 0.63, z], [0, 0, s * 0.32]);
-    put(tube, BRASS, [s * 2.335, F + 1.165, -16.6], [0, 0, H], [0.01, 0.13, 0.01]); put(tube, BRASS, [s * 2.27, F + 1.18, -16.6], null, [0.012, 0.05, 0.012]); put(tube, BRASS, [s * 2.394, F + 1.165, -16.6], [0, 0, H], [0.035, 0.012, 0.035]); put(new THREE.CylinderGeometry(0.05, 0.085, 0.12, 18, 1, true), M('#ffe2b4', { emissive: '#ffcf8a', emissiveIntensity: 0.9, side: THREE.DoubleSide }), [s * 2.27, F + 1.24, -16.6]); lamps.push(lamp('lounge', [s * 2.2, F + 1.2, -16.7], '#ffcf8e', 1.15, 1.7));
+    // (its lamp: a brass plate on the wall, an arm that comes out under the shade, a rim round the shade's two ends)
+    { const x = s * 2.27, z = -16.6, arm = new THREE.CatmullRomCurve3([[2.39, 1.06], [2.33, 1.035], [2.285, 1.05], [2.27, 1.1], [2.27, 1.17]].map(([q, y]) => new THREE.Vector3(s * q, F + y, z)));
+      put(roundBox(0.016, 0.3, 0.06, 0.007), BRASS, [s * 2.393, F + 1.13, z]); put(hose(arm, 20, 0.0085, 8), BRASS); put(tube, BRASS, [x, F + 1.185, z], null, [0.017, 0.045, 0.017]); put(tube, BRASS, [x, F + 1.25, z], null, [0.003, 0.12, 0.003]); put(ball, BRASS, [x, F + 1.314, z], null, [0.009, 0.011, 0.009]);
+      put(new THREE.CylinderGeometry(0.05, 0.085, 0.12, 26, 1, true), SHADE, [x, F + 1.24, z]); for (const [q, y] of [[0.085, 1.18], [0.05, 1.3]]) put(torus, BRASS, [x, F + y, z], [H, 0, 0], [q, q, 0.035]); lamps.push(lamp('lounge', [s * 2.2, F + 1.2, z], '#ffcf8e', 1.15, 1.7)); }
   }
   block([-2.4, F, -13.78], [-1.62, F + 1.04, -11.02], WOOD); block([-2.4, F + 1.04, -13.84], [-1.54, F + 1.09, -10.96], CREAMY, 0.02, 0.3);
   { const on = facing(-1.62, F, -12.4, H); bar(on, RUBBER, 0, 0.05, 0.006, 2.76, 0.1, 0.012); for (let i = 0; i < 14; i++) on(roundBox(0.176, 0.8, 0.028, 0.012, 0.3), i % 2 ? WOOD : M('#7d543a', { roughness: 0.45 }), [(i - 6.5) * 0.197, 0.55, 0.008]); bar(on, BRASS, 0, 0.13, 0.016, 2.76, 0.014, 0.012); bar(on, BRASS, 0, 0.97, 0.016, 2.76, 0.014, 0.012); on(tube, BRASS, [0, 0.2, 0.06], [0, 0, H], [0.016, 2.6, 0.016]); }
