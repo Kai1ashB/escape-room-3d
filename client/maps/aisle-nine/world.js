@@ -11,7 +11,7 @@ import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { furnish } from './backrooms.js';
-import { produce } from './produce.js';
+import { produce } from '../produce.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
 

@@ -103,7 +103,10 @@ export function buildRooms(kit) {
     on(roundBox(0.6, 0.66, 0.1, 0.02, 0.3), ALU, [x, y, 0.04]); on(roundBox(0.5, 0.17, 0.08, 0.02), DARK, [x, y + 0.2, 0.11]); on(cell(1, 4, 2, 0.17, 0.042), DISPLAY, [x - 0.12, y + 0.21, 0.1515]); for (let k = 0; k < 3; k++) on(ball, k ? M('#5a636e', { roughness: 0.4 }) : glowMat('#ff8a3a', 1.6), [x + 0.05 + k * 0.07, y + 0.21, 0.152], [0, 0, 0], [0.016, 0.016, 0.008]);
     on(roundBox(0.42, 0.025, 0.2, 0.01), DARK, [x, y - 0.29, 0.13]); on(tube, M('#2a1a12', { roughness: 0.15 }), [x, y - 0.17, 0.14], [0, 0, 0], [0.085, 0.2, 0.085]); on(tube, STEEL, [x, y - 0.06, 0.14], [0, 0, 0], [0.06, 0.03, 0.06]); on(tube, DARK, [x, y - 0.035, 0.14], [0, 0, 0], [0.045, 0.03, 0.045]); on(roundBox(0.03, 0.15, 0.03, 0.01), DARK, [x + 0.115, y - 0.16, 0.16]);
   };
-  const cup = (x, y, z) => put(tube, M('#f4f0e6', { roughness: 0.6 }), [x, y + 0.045, z], null, [0.036, 0.09, 0.036]);
+  const spun = (points, seg = 24) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  const CUP = spun([[0, 0.002], [0.026, 0.002], [0.027, 0], [0.0355, 0.086], [0.0375, 0.088], [0.0375, 0.092], [0.0345, 0.093], [0.0262, 0.01], [0, 0.01]], 22), cup = (x, y, z) => put(CUP, M('#f4f0e6', { roughness: 0.6 }), [x, y, z]);
+  const BOTTLE = spun([[0, 0], [0.04, 0], [0.045, 0.006], [0.045, 0.158], [0.038, 0.188], [0.022, 0.204], [0.02, 0.212]]), CAP = spun([[0.02, 0.205], [0.0255, 0.207], [0.0255, 0.243], [0.022, 0.247], [0, 0.248]]);
+  const JUG = spun([[0, 0], [0.085, 0], [0.09, 0.008], [0.092, 0.05], [0.086, 0.2], [0.07, 0.25], [0.055, 0.268]], 30), LID = spun([[0.054, 0.262], [0.06, 0.264], [0.06, 0.29], [0.05, 0.3], [0, 0.302]], 30), GRIP = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.066, 0.245, 0], [0.13, 0.238, 0], [0.152, 0.17, 0], [0.135, 0.09, 0], [0.086, 0.06, 0]].map((p) => new THREE.Vector3(...p))), 20, 0.0105, 10);
 
   // ----- The forward galley -----
   block([-3.25, 0, -28], [-2.312, 0.945, -24.62], ALU); block([-3.25, 0.945, -28], [-2.27, 0.985, -24.58], CREAMY, 0.018, 0.28); counterFront(facing(-2.312, 0, -26.31, H), 3.36, 0.945, 7); counterFront(facing(-2.78, 0, -24.62), 0.9, 0.945, 2, 3);
@@ -111,7 +114,7 @@ export function buildRooms(kit) {
   block([-1.6, 0, -28], [1.6, 0.99, -27.32], ALU); block([-1.63, 0.985, -28], [1.63, 1.025, -27.27], CREAMY, 0.018, 0.28); counterFront(facing(0, 0, -27.32), 3.18, 0.985, 7, 2);
   { const back = facing(0, 0, -28); for (const [x, i] of [[-1.2, 0], [-0.58, 1], [1.2, 2]]) ovenDoor(back, x, 1.53, i); coffeeMaker(back, 0.58, 1.53); block([-1.55, 1.9, -28], [1.55, 1.93, -27.72], ALU); glowLine('galley', [-1.45, 1.888, -27.76], [1.45, 1.888, -27.76], WARM, '#ffdcae', 0.8, 1.3); }
   block([2.512, 0, -28], [3.25, 0.945, -26.612], ALU); block([2.47, 0.945, -28], [3.25, 0.985, -26.57], CREAMY, 0.018, 0.28); counterFront(facing(2.512, 0, -27.3, -H), 1.38, 0.945, 3, 4); counterFront(facing(2.88, 0, -26.612), 0.72, 0.945, 1, 6);
-  for (const [x, col] of [[2.75, '#e6e0d2'], [2.95, '#f2a65a'], [3.1, '#7fb0d8']]) { put(tube, M(col, { roughness: 0.35 }), [x, 1.09, -27.7], null, [0.045, 0.21, 0.045]); put(tube, DARK, [x, 1.215, -27.7], null, [0.026, 0.05, 0.026]); }
+  for (const [x, col] of [[2.75, '#e6e0d2'], [2.95, '#f2a65a'], [3.1, '#7fb0d8']]) { put(BOTTLE, M(col, { roughness: 0.35 }), [x, 0.985, -27.7]); put(CAP, DARK, [x, 0.985, -27.7]); }
   for (let i = 0; i < 6; i++) cup(0.02 + i * 0.1, 1.025, -27.42);
   for (const [x, z] of [[-1.25, -26.3], [1.25, -26.3], [0, -24.2]]) panelLight('galley', x, MAIN.ceil, z, z > -25 ? 2.4 : 0.42, z > -25 ? 0.34 : 2.4, { k: 0.62, r: 3.0 });
   lamps.push(lamp('business', [0, 2.3, -22.9], '#ffdcae', 0.4, 2.2));
@@ -127,7 +130,7 @@ export function buildRooms(kit) {
     const x = -1.025 + i * 0.85; block([x - 0.165, 0.06, 28.02], [x + 0.165, 0.99, 28.88], PALE, 0.02, 0.3); const on = facing(x, 0, 28.02, Math.PI); on(roundBox(0.28, 0.6, 0.014, 0.006, 0.3), CREAMY, [0, 0.47, 0.006]); on(roundBox(0.2, 0.03, 0.03, 0.012), DARK, [0, 0.86, 0.016]); label(on, ['JUICE', 'SNACKS', 'TRAYS'][i], 0, 0.64, 0.014, 0.17, 0.05); for (const q of [-1, 1]) on(roundBox(0.09, 0.02, 0.03, 0.008), q < 0 ? M('#4faa5e', { roughness: 0.5 }) : RED, [q * 0.06, 0.11, 0.014]); for (const q of [-1, 1]) for (const e of [0.08, 0.78]) put(tube, RUBBER, [x + q * 0.11, 0.04, 28.02 + e], [0, 0, H], [0.04, 0.03, 0.04]);
   }
   for (let i = 0; i < 5; i++) cup(2.6 + (i % 2) * 0.12, 1.03, 26.2 + i * 0.12);
-  for (const z of [27.3, 27.65]) { put(tube, STEEL, [2.95, 1.17, z], null, [0.09, 0.28, 0.09]); put(tube, DARK, [2.95, 1.325, z], null, [0.06, 0.04, 0.06]); }
+  for (const z of [27.3, 27.65]) { put(JUG, STEEL, [2.95, 1.03, z]); put(LID, DARK, [2.95, 1.03, z]); put(GRIP, DARK, [2.95, 1.03, z], [0, Math.PI + (z - 27.5) * 2, 0]); }
   for (let i = 0; i < 4; i++) block([-3.05, 1.032 + i * 0.05, 26.0], [-2.6, 1.072 + i * 0.05, 26.6], M(['#e6e0d2', '#c9d4e6'][i % 2], { roughness: 0.8 }), 0.012);
   for (const [x, z] of [[-1.2, 26.4], [1.2, 26.4]]) panelLight('aft', x, MAIN.ceil, z, 0.42, 2.6, { k: 0.62, r: 3.1 });
   downlight('economy', 0, MAIN.ceil - 0.05, 22.1, { k: 1.2 });

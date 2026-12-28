@@ -8,6 +8,8 @@ import { canvasTexture, HAIR } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
+import * as MADE from './things.js';
+import { produce } from '../produce.js';
 
 const { HUB, WALL, LONG, HALF, HIGH, DOOR, HUB_Y } = D;
 const H = Math.PI / 2;
@@ -60,7 +62,7 @@ export function buildWorld() {
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
   const bake = (geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], scale = null, frame = null) => {
     let g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', mat.vertexColors ? 'color' : 'uv'].includes(k)) g.deleteAttribute(k);
     g = g.applyMatrix4(m4.compose(new THREE.Vector3(...pos), q4.setFromEuler(e4.set(...rot)), scale ? new THREE.Vector3(...scale) : one));
     if (frame) g.applyMatrix4(frame.matrixWorld);
     if (!baked.has(mat)) baked.set(mat, []);
@@ -77,6 +79,10 @@ export function buildWorld() {
   const block = (a, b, mat, t = 0) => { bb(a, b, mat, t); return solid(a, b); };
   const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); return add(o, parent); };
   const deaf = (o) => { o.traverse((c) => { c.raycast = () => {}; }); return o; };
+  // things.js: put() bakes one into a module, many() draws lots of the same: [u, v, w, turn, size, brightness]
+  const PAINT = (zone) => M(zone, '#ffffff', { vertexColors: true, roughness: 0.72, side: THREE.DoubleSide });
+  const put = (id, geo, [u, v, w], turn = 0, size = 1) => bake(geo, PAINT(id), [u, v, -w], [0, turn, 0], [size, size, size], G[id]);
+  const many = (id, geo, rows) => { const o = new THREE.InstancedMesh(geo, PAINT(id), rows.length), mt = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Color(); rows.forEach(([u, y, w, turn, size, bright], i) => { o.setMatrixAt(i, mt.makeRotationY(turn).scale(v.setScalar(size)).setPosition(u, y, -w)); o.setColorAt(i, c.setScalar(bright)); }); o.userData.keep = true; o.computeBoundingSphere(); o.computeBoundingBox(); return add(deaf(o), G[id]); };
   // in a module's frame, corners given as [u, v, w]
   const loc = (a, b) => [[Math.min(a[0], b[0]), Math.min(a[1], b[1]), -Math.max(a[2], b[2])], [Math.max(a[0], b[0]), Math.max(a[1], b[1]), -Math.min(a[2], b[2])]];
   const B = (id, a, b, mat, { hard = true, t = 0, aim = true } = {}) => { const [p, q] = loc(a, b); bb(p, q, mat, t, G[id]); return hard ? solid(p, q, G[id], aim) : null; };
@@ -236,7 +242,7 @@ export function buildWorld() {
   // ---------- 4 · Gym ----------
   {
     const id = 'gym', z = mats(id);
-    for (let k = 0; k < 3; k++) { const u = 2.3, w = 3.4 + k * 2.3; B(id, [u - 0.12, 0, w - 0.5], [u + 1.9, 0.1, w + 0.5], z.gray); for (const du of [0.25, 1.35]) bake(new THREE.TorusGeometry(0.34, 0.05, 10, 30), z.dark, [u + du, 0.5, -w], undefined, null, G[id]); B(id, [u + 0.3, 0.62, w - 0.05], [u + 1.3, 0.72, w + 0.05], z.orange, { hard: false }); cyl(id, 0.04, 0.7, z.orange, [u + 0.45, 0.95, w]); cyl(id, 0.04, 0.55, z.orange, [u + 1.25, 0.95, w]); B(id, [u + 0.25, 1.26, w - 0.14], [u + 0.62, 1.34, w + 0.14], z.dark, { hard: false }); B(id, [u + 1.2, 1.2, w - 0.3], [u + 1.28, 1.27, w + 0.3], z.gray, { hard: false }); S(id, [u - 0.1, 0, w - 0.32], [u + 1.75, 1.3, w + 0.32]); }
+    const bike = MADE.bike(X.ORANGE); for (let k = 0; k < 3; k++) { const u = 2.3, w = 3.4 + k * 2.3; B(id, [u - 0.12, 0, w - 0.5], [u + 1.9, 0.1, w + 0.5], z.gray); put(id, bike, [u + 0.27, 0.1, w]); S(id, [u - 0.1, 0, w - 0.32], [u + 1.75, 1.3, w + 0.32]); }
     B(id, [-5.96, 1.0, 7.3], [-5.55, 2.2, 9.9], z.white); B(id, [-5.55, 1.1, 7.4], [-5.5, 2.1, 9.8], z.dark, { hard: false }); B(id, [-5.6, 1.0, 7.2], [-5.0, 1.08, 7.3], z.orange, { hard: false }); B(id, [-5.6, 2.12, 7.2], [-5.0, 2.2, 7.3], z.orange, { hard: false });
     B(id, [-4.2, 0, 2.2], [-2.4, 0.06, 5.4], z.blue, { hard: false }); for (let k = 0; k < 4; k++) { cyl(id, 0.05, 0.4, z.gray, [-5.5, 0.5, 2.3 + k * 0.7], [H, 0, 0]); for (const s of [-1, 1]) cyl(id, 0.14 + k * 0.02, 0.1, z.dark, [-5.5, 0.5, 2.3 + k * 0.7 + s * 0.18], [H, 0, 0]); } B(id, [-5.9, 0, 1.9], [-5.1, 0.36, 4.9], z.white);
     thruster(id, 'pitch');
@@ -248,7 +254,7 @@ export function buildWorld() {
     m.command = desk(id, 0, 9.6, 0, 'command', {}, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'COMMAND DESK', ...o }), { sw: 1.5, sh: 0.8, px: 768 });
     for (const s of [-1, 1]) { B(id, [s * 2.2, 0, 10.6], [s * 5.8, 0.85, 11.7], z.white); B(id, [s * 2.15, 0.85, 10.55], [s * 5.85, 0.93, 11.75], z.dark); for (let k = 0; k < 12; k++) B(id, [s * (2.5 + (k % 6) * 0.5), 0.93, 10.85 + Math.floor(k / 6) * 0.4], [s * (2.66 + (k % 6) * 0.5), 0.97, 11.01 + Math.floor(k / 6) * 0.4], [z.orange, z.blue, z.pilot, z.sage][(k * 7) % 4], { hard: false }); }
     // the good chair
-    B(id, [-0.32, 0.42, 7.5], [0.32, 0.54, 8.15], z.orange); B(id, [-0.32, 0.54, 7.42], [0.32, 1.25, 7.54], z.orange); cyl(id, 0.05, 0.42, z.gray, [0, 0.21, 7.85]); cyl(id, 0.28, 0.05, z.gray, [0, 0.03, 7.85]);
+    put(id, MADE.goodChair(X.ORANGE), [0, 0, 7.8], Math.PI); S(id, [-0.36, 0, 7.45], [0.36, 0.74, 8.12]); S(id, [-0.31, 0.74, 7.4], [0.31, 1.33, 7.62]);
     for (const s of [-1, 1]) { B(id, [s * 5.3, 0, 6.6], [s * 5.95, 2.1, 9.8], z.white); for (let k = 0; k < 5; k++) for (let j = 0; j < 2; j++) B(id, [s * 5.28, 1.1 + j * 0.46, 6.75 + k * 0.6], [s * 5.3, 1.46 + j * 0.46, 7.2 + k * 0.6], (k + j) % 3 ? z.dark : z.blue, { hard: false }); }
   }
 
@@ -282,18 +288,18 @@ export function buildWorld() {
     D.CREW.forEach((name, i) => { const p = G[id].worldToLocal(new THREE.Vector3(...D.cardHome(i))); const o = pic(id, 0.68, 0.44, (c, w, h) => { X.drawLabel(c, w, h, { text: ' ' }); X.fit(c, name, w * 0.53, h * 0.52, w * 0.84, 74); }, [p.x, p.y, p.z], [0, Math.PI, 0], 320, G[id], 0.3); m.cards[name] = tag(o, 'card', { name }); });
     m.roll = tag(wallPic(id, 'door', 2.83, 1.5, 0.62, 0.72, (c, w, h, o) => { c.fillStyle = X.NAVY; c.fillRect(0, 0, w, h); c.fillStyle = X.ORANGE; c.fillRect(0, 0, w, h * 0.2); X.fit(c, 'ROLL CALL', w / 2, h * 0.105, w * 0.9, 50, { color: '#1c1206' }); X.block(c, o?.text ?? 'Your number, please', w * 0.08, h * 0.26, w * 0.84, h * 0.66, { size: 52, color: '#fff', align: 'center', weight: 700 }); }, 384, 0.055, 0.45), 'roll'); plate(id, 'door', 2.83, 1.5, 0.68, 0.78, z.gray);
     // three odd socks on a line
-    B(id, [5.93, 2.1, 8.2], [5.96, 2.12, 10.4], z.gray, { hard: false }); [z.orange, z.sage, z.blue].forEach((c, k) => { const w = 8.55 + k * 0.62; B(id, [5.9, 1.72, w - 0.08], [5.97, 2.12, w + 0.08], c, { hard: false }); B(id, [5.9, 1.6, w - 0.08], [5.97, 1.73, w + 0.24], c, { hard: false }); B(id, [5.895, 1.98, w - 0.085], [5.975, 2.04, w + 0.085], z.white, { hard: false }); });
+    B(id, [5.93, 2.1, 8.2], [5.96, 2.12, 10.4], z.gray, { hard: false }); [[X.ORANGE, '#2c3a4d'], [X.SAGE, '#efe9da'], [X.BLUE, '#e9c25a']].forEach(([c, trim], k) => put(id, MADE.sock(c, trim), [5.945, 2.1, 8.55 + k * 0.62], H));
     const g = add(new THREE.Group(), G[id]); g.position.set(0, 0, 0.2); const d = DOOR; const parts = [-1, 1].map((s) => { const o = mesh(new THREE.BoxGeometry(d.half, d.h, 0.14), z.white, [s * d.half / 2, d.h / 2, 0], g); for (const f of [-1, 1]) { deaf(mesh(new THREE.BoxGeometry(0.14, d.h - 0.4, 0.02), z.orange, [-s * 0.5, 0, f * 0.075], o)); } return o; }); m.doors.quarters = { parts, solid: S(id, [-d.half, 0, -0.3], [d.half, d.h, -0.1]), w: d.half, k: 0 };
   }
 
   // ---------- 8 · Wardroom ----------
   {
     const id = 'wardroom', z = mats(id);
-    cyl(id, 1.75, 0.09, z.white, [0, 0.8, 7.4], undefined, 40); cyl(id, 1.78, 0.04, z.orange, [0, 0.78, 7.4], undefined, 40); cyl(id, 0.14, 0.76, z.gray, [0, 0.38, 7.4]); cyl(id, 0.6, 0.05, z.gray, [0, 0.03, 7.4]); S(id, [-1.25, 0, 6.15], [1.25, 0.85, 8.65]); S(id, [-1.7, 0.6, 6.9], [1.7, 0.85, 7.9]); S(id, [-0.5, 0.6, 5.7], [0.5, 0.85, 9.1]);
+    cyl(id, 1.75, 0.09, z.white, [0, 0.8, 7.4], undefined, 80); cyl(id, 1.78, 0.04, z.orange, [0, 0.78, 7.4], undefined, 80); cyl(id, 0.14, 0.76, z.gray, [0, 0.38, 7.4]); cyl(id, 0.6, 0.05, z.gray, [0, 0.03, 7.4]); S(id, [-1.25, 0, 6.15], [1.25, 0.85, 8.65]); S(id, [-1.7, 0.6, 6.9], [1.7, 0.85, 7.9]); S(id, [-0.5, 0.6, 5.7], [0.5, 0.85, 9.1]);
     for (let k = 0; k < D.COUNTS.chairs; k++) { const a = (k / 7) * Math.PI * 2 + 0.22, u = Math.sin(a) * 2.45, w = 7.4 + Math.cos(a) * 2.45; cyl(id, 0.27, 0.07, k % 2 ? z.blue : z.sage, [u, 0.5, w]); cyl(id, 0.04, 0.46, z.gray, [u, 0.24, w]); cyl(id, 0.22, 0.03, z.gray, [u, 0.02, w]); bake(new THREE.BoxGeometry(0.46, 0.4, 0.05), k % 2 ? z.blue : z.sage, [u + Math.sin(a) * 0.25, 0.86, -(w + Math.cos(a) * 0.25)], [0, -a, 0], null, G[id]); for (const o of [-0.13, 0.13]) bake(new THREE.BoxGeometry(0.035, 0.26, 0.03), z.gray, [u + Math.sin(a) * 0.235 + Math.cos(a) * o, 0.6, -(w + Math.cos(a) * 0.235 - Math.sin(a) * o)], [0, -a, 0], null, G[id]); S(id, [u - 0.24, 0, w - 0.24], [u + 0.24, 0.62, w + 0.24]); }
-    B(id, [5.1, 0, 5.2], [5.95, 0.92, 11.4], z.white); B(id, [5.05, 0.92, 5.15], [5.95, 1.0, 11.45], z.dark); B(id, [5.35, 1.7, 5.2], [5.95, 2.45, 11.4], z.white); for (let k = 0; k < 6; k++) B(id, [5.33, 1.76, 5.28 + k * 1.03], [5.35, 2.39, 6.2 + k * 1.03], k % 3 === 1 ? z.orange : z.gray, { hard: false }); for (let k = 0; k < 5; k++) cyl(id, 0.09, 0.2, [z.orange, z.blue, z.sage, z.red, z.white][k], [5.5, 1.1, 6 + k * 0.5]);
-    for (const [k, c] of [[0, z.orange], [1, z.white], [2, z.blue]]) cyl(id, 0.07, 0.13, c, [-0.5 + k * 0.5, 0.91, 7.2 + (k % 2) * 0.5]);
-    B(id, [-5.9, 0, 7.6], [-5.1, 1.1, 10.8], z.white); for (let k = 0; k < 9; k++) B(id, [-5.75, 1.1, 7.8 + k * 0.32], [-5.3, 1.45 + (k % 3) * 0.08, 7.98 + k * 0.32], [z.red, z.blue, z.sage, z.orange][k % 4], { hard: false });
+    B(id, [5.1, 0, 5.2], [5.95, 0.92, 11.4], z.white); B(id, [5.05, 0.92, 5.15], [5.95, 1.0, 11.45], z.dark); B(id, [5.35, 1.7, 5.2], [5.95, 2.45, 11.4], z.white); for (let k = 0; k < 6; k++) B(id, [5.33, 1.76, 5.28 + k * 1.03], [5.35, 2.39, 6.2 + k * 1.03], k % 3 === 1 ? z.orange : z.gray, { hard: false }); for (let k = 0; k < 5; k++) put(id, MADE.jar([X.ORANGE, X.BLUE, X.SAGE, '#d9412b', '#e9c25a'][k]), [5.5, 1.0, 6 + k * 0.5], -H + (k - 2) * 0.09);
+    for (const [k, c] of [[0, X.ORANGE], [1, X.SAGE], [2, X.BLUE]]) put(id, MADE.sippy(c), [-0.5 + k * 0.5, 0.845, 7.2 + (k % 2) * 0.5], k * 2.2 + 0.4, 1.12);
+    B(id, [-5.9, 0, 7.6], [-5.1, 1.1, 10.8], z.white); for (let k = 0; k < 9; k++) { const w = 7.8 + k * 0.32, top = 1.45 + (k % 3) * 0.08; B(id, [-5.75, 1.1, w], [-5.3, top, w + 0.18], [z.red, z.blue, z.sage, z.orange][k % 4], { hard: false }); B(id, [-5.301, top - 0.19, w + 0.03], [-5.295, top - 0.07, w + 0.15], z.white, { hard: false }); B(id, [-5.296, top - 0.12, w + 0.05], [-5.291, top - 0.105, w + 0.13], z.dark, { hard: false }); }
   }
 
   // ---------- 9 · Power Room ----------
@@ -311,7 +317,7 @@ export function buildWorld() {
     m.commsDesk = desk(id, -4.6, 8.2, H, 'comms', {}, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'INCOMING CALLS', ...o }), { sw: 1.2, sh: 0.7 });
     m.desks.swing = desk(id, 0, 10.4, 0, 'joint', { joint: 'swing' }, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'ARM · SWING', ...o }));
     for (let k = 0; k < 4; k++) { const w = 6 + k * 1.45; B(id, [5.2, 0, w - 0.65], [5.95, 2.3, w + 0.65], z.dark); for (let j = 0; j < 7; j++) B(id, [5.18, 0.25 + j * 0.28, w - 0.5], [5.2, 0.4 + j * 0.28, w + 0.5], [z.pilot, z.orange, z.gray, z.sage][(j * 3 + k) % 4], { hard: false }); }
-    for (const s of [-1, 1]) { B(id, [s * 3.2, 0, 11.1], [s * 5.4, 0.9, 11.9], z.white); B(id, [s * 3.15, 0.9, 11.05], [s * 5.45, 0.97, 11.95], z.dark); } cyl(id, 0.42, 0.06, z.white, [-4.3, 1.55, 11.5], [H - 0.5, 0, 0], 28, 0.1); cyl(id, 0.04, 0.5, z.gray, [-4.3, 1.2, 11.5]);
+    for (const s of [-1, 1]) { B(id, [s * 3.2, 0, 11.1], [s * 5.4, 0.9, 11.9], z.white); B(id, [s * 3.15, 0.9, 11.05], [s * 5.45, 0.97, 11.95], z.dark); } bake(MADE.dish(), PAINT(id), [-4.3, 1.5, -11.52], [H - 0.5, 0, 0], null, G[id]); cyl(id, 0.022, 0.5, z.gray, [-4.3, 1.22, 11.545], undefined, 16); cyl(id, 0.13, 0.03, z.gray, [-4.3, 0.985, 11.545], undefined, 28, 0.11);
   }
 
   // ---------- 11 · Lab ----------
@@ -320,7 +326,7 @@ export function buildWorld() {
     cyl(id, 0.85, 0.85, z.white, [0, 0.425, 6], undefined, 36, 0.7); cyl(id, 0.74, 0.05, z.orange, [0, 0.87, 6], undefined, 36); S(id, [-0.72, 0, 5.28], [0.72, 0.9, 6.72]);
     const g = add(new THREE.Group(), G[id]); g.position.set(0, 1.65, -6); m.model = g; const q = (geo, mat, p, r) => deaf(mesh(geo, mat, p, g, r)); q(new THREE.BoxGeometry(0.2, 0.62, 0.2), z.white, [0, 0, 0]); for (const y of [-0.2, 0, 0.2]) { q(new THREE.BoxGeometry(0.92, 0.13, 0.18), z.white, [0, y, 0]); q(new THREE.BoxGeometry(0.18, 0.13, 0.92), z.white, [0, y, 0]); } q(new THREE.BoxGeometry(0.02, 0.2, 0.7), z.blue, [0.66, 0.14, 0]); q(new THREE.SphereGeometry(0.05, 14, 10), z.orange, [0, 0, -0.5]);
     hitB(id, [-0.72, 0.5, 5.28], [0.72, 2.3, 6.72], 'model');
-    for (const s of [-1, 1]) { B(id, [s * 4.9, 0, 4.6], [s * 5.95, 0.9, 10.8], z.white); B(id, [s * 4.85, 0.9, 4.55], [s * 5.95, 0.97, 10.85], z.dark); for (let k = 0; k < 6; k++) { const w = 5.2 + k * 0.95, u = s * (5.3 + (k % 2) * 0.2); if (k % 3 === 0) { cyl(id, 0.13, 0.4, z.gray, [u, 1.17, w]); cyl(id, 0.07, 0.3, z.dark, [u - s * 0.1, 1.45, w], [0, 0, s * 0.5]); } else { cyl(id, 0.08, 0.26, [z.sage, z.orange, z.blue][k % 3], [u, 1.1, w]); cyl(id, 0.03, 0.14, z.white, [u, 1.28, w]); } } }
+    for (const s of [-1, 1]) { B(id, [s * 4.9, 0, 4.6], [s * 5.95, 0.9, 10.8], z.white); B(id, [s * 4.85, 0.9, 4.55], [s * 5.95, 0.97, 10.85], z.dark); for (let k = 0; k < 6; k++) { const w = 5.2 + k * 0.95, u = s * (5.3 + (k % 2) * 0.2); put(id, k % 3 === 0 ? MADE.microscope() : k % 3 === 1 ? MADE.tubeRack([['#e8751f', '#5f9ed0', '#8fbf6a', '#d9412b', '#b48ad0'], ['#8fbf6a', '#e9c25a', '#d9412b', '#5f9ed0', '#e8751f']][s < 0 ? 0 : 1]) : MADE.washBottle(s < 0 ? X.BLUE : X.ORANGE), [u, 0.97, w], -s * H + (k % 2 ? 0.25 : -0.2)); } }
     hitB(id, [-5.95, 2.45, 7.3], [-5.8, 2.95, 8.7], 'science');
   }
 
@@ -329,14 +335,17 @@ export function buildWorld() {
     const id = 'garden', z = mats(id), pink = M(id, '#ff9bd8', { emissive: '#ff8fd2', emissiveIntensity: 0.8 }), frost = M(id, '#f3dfec', { roughness: 0.95, emissive: '#ffb7e2', emissiveIntensity: 0.18 });
     const [u0, u1, w0, w1] = [-1.55, 1.55, 4.55, 7.65]; B(id, [u0 - 0.1, 0, w0 - 0.1], [u1 + 0.1, 0.75, w1 + 0.1], z.white); B(id, [u0, 0.75, w0], [u1, 3.75, w1], frost); B(id, [u0 - 0.1, 3.75, w0 - 0.1], [u1 + 0.1, 3.9, w1 + 0.1], z.white); for (const u of [u0, u1]) for (const w of [w0, w1]) B(id, [u - 0.08, 0.75, w - 0.08], [u + 0.08, 3.75, w + 0.08], z.orange, { hard: false }); cyl(id, 0.35, 0.3, pink, [0, 4.03, 6.1]);
     m.ports.front = desk(id, 0, 3.55, 0, 'port', { port: 'front' }, (c, w, h, o) => X.drawPort(c, w, h, { port: 'front', ...o }), { sw: 1.0, sh: 1.0, px: 640 }); m.ports.side = desk(id, 2.5, 6.1, H, 'port', { port: 'side' }, (c, w, h, o) => X.drawPort(c, w, h, { port: 'side', ...o }), { sw: 1.0, sh: 1.0, px: 640 }); m.ports.top = desk(id, 0, 11.5, 0, 'port', { port: 'top' }, (c, w, h, o) => X.drawPort(c, w, h, { port: 'top', ...o }), { sw: 1.0, sh: 1.0, px: 640 });
-    const leaf = M(id, '#5f9e58', { side: THREE.DoubleSide }), r = X.rnd(12);
-    for (const s of [-1, 1]) { const a = s < 0 ? 1.6 : 5.0; B(id, [s * 4.95, 0, a], [s * 5.95, 0.7, 11.3], z.white); B(id, [s * 5.0, 0.7, a + 0.05], [s * 5.9, 0.74, 11.25], z.soil); B(id, [s * 5.2, 2.5, a + 0.2], [s * 5.7, 2.58, 11.1], pink, { hard: false }); for (let w = a + 0.35; w < 11.1; w += 0.42) { const h = 0.3 + r() * 0.5; cyl(id, 0.02, h + 0.12, leaf, [s * 5.45, 0.8 + h / 2, w], undefined, 6); for (let k = 0; k < 6; k++) { const q = r() * 7; orb(id, 0.13, leaf, [s * 5.45 + Math.cos(q) * 0.13, 0.85 + r() * h, w + Math.sin(q) * 0.08], [1, 0.45, 0.6], 8); } } }
-    for (let k = 0; k < 8; k++) orb(id, 0.07, z.red, [-5.2 - r() * 0.35, 0.95 + r() * 0.35, 1.9 + k * 0.34], undefined, 12);
+    const r = X.rnd(12);
+    for (const s of [-1, 1]) { const a = s < 0 ? 1.6 : 5.0; B(id, [s * 4.95, 0, a], [s * 5.95, 0.7, 11.3], z.white); B(id, [s * 5.0, 0.7, a + 0.05], [s * 5.9, 0.74, 11.25], z.soil); B(id, [s * 5.2, 2.5, a + 0.2], [s * 5.7, 2.58, 11.1], pink, { hard: false }); S(id, [s * 4.97, 0.7, a + 0.02], [s * 5.95, 2.0, 11.28], false); /* no climbing in among the plants */ }
+    // tomatoes to port, tied to their stakes; lettuce, strawberries and basil to starboard
+    const vines = [[1, 0.74], [2, 1.0], [3, 0.86], [4, 1.12]].map(([seed, h]) => ({ geo: MADE.vine(seed, h), rows: [] })); for (let w = 1.95, k = 0; w < 11.1; w += 0.42, k++) vines[(k * 3 + Math.floor(k / 4)) % 4].rows.push([-5.47 + (r() - 0.5) * 0.06, 0.735, w, (r() - 0.5) * 0.7, 0.94 + r() * 0.1, 0.9 + r() * 0.1]); for (const q of vines) many(id, q.geo, q.rows);
+    const bed = (geo, n, per, w0, step, us, size) => many(id, geo, Array.from({ length: n * per }, (_, i) => [us[i % per], 0.735, w0 + Math.floor(i / per) * step + (i % per) * step * 0.12, r() * 6.283, size * (0.92 + r() * 0.16), 0.88 + r() * 0.12]));
+    bed(produce('lettuce'), 5, 2, 5.32, 0.45, [5.23, 5.67], 0.86); bed(MADE.strawberry(1), 4, 2, 7.72, 0.42, [5.22, 5.66], 1); bed(MADE.basil(1), 5, 3, 9.6, 0.33, [5.17, 5.45, 5.73], 1);
   }
 
   // ---------- Four tomatoes on the loose, and other floating things ----------
   D.TOMATOES.forEach((p, i) => { const g = add(new THREE.Group()); g.position.set(...p); const red = M('hub', '#e23c26', { roughness: 0.35 }), green = M('hub', '#4f8a3a'); mesh(new THREE.SphereGeometry(0.11, 20, 14), red, [0, 0, 0], g).scale.y = 0.86; for (let k = 0; k < 5; k++) mesh(new THREE.ConeGeometry(0.022, 0.1, 6), green, [Math.sin(k * 1.257) * 0.04, 0.095, Math.cos(k * 1.257) * 0.04], g, [Math.cos(k * 1.257) * 1.25, 0, -Math.sin(k * 1.257) * 1.25]); mesh(new THREE.SphereGeometry(0.2, 8, 6), UNSEEN, [0, 0, 0], g); tag(g, 'tomato', { tomato: i }); m.tomatoes.push(g); m.floaty.push({ o: g }); });
-  for (const [geo, c, p] of [[new THREE.CapsuleGeometry(0.014, 0.16, 4, 8), hub.dark, [2.2, 9.4, -2.1]], [new THREE.CylinderGeometry(0.055, 0.05, 0.12, 20), hub.orange, [-2.8, 4.1, 2.4]], [new THREE.BoxGeometry(0.2, 0.27, 0.03), hub.blue, [2.9, 14.4, 2.2]], [new THREE.BoxGeometry(0.16, 0.05, 0.05), hub.red, [-1.8, 1.4, -2.9]]]) { const o = deaf(mesh(geo, c, p)); m.floaty.push({ o }); }
+  for (const [geo, p] of [[MADE.pen('#2c3a4d'), [2.2, 9.4, -2.1]], [MADE.sippy(X.ORANGE).translate(0, -0.08, 0), [-2.8, 4.1, 2.4]], [MADE.notebook(X.BLUE), [2.9, 14.4, 2.2]], [MADE.harmonica('#d9412b'), [-1.8, 1.4, -2.9]]]) m.floaty.push({ o: deaf(mesh(geo, PAINT('hub'), p)) });
 
   // ---------- Outside ----------
   const out = mats('out');

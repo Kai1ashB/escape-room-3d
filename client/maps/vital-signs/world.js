@@ -18,6 +18,7 @@ import {
   drawLabel, drawClock, drawRadiation, drawOrder, MINT, SEA, DEEP, CREAM, WHITE, RED, BUTTER, NAVY, CORAL,
 } from './textures.js';
 import { ORDER } from './data.js';
+import { pulled } from '../shapes.js';
 
 const DOOR_H = 2.2;
 const WT = 0.2; // wall thickness
@@ -69,7 +70,7 @@ export function buildWorld() {
     heartRed: std('#ffffff', { map: repeat(canvasTexture(1024, 1024, drawChamber('#dc6c68', 9))), roughness: 0.6 }),
     vein: std('#4a78c8', { roughness: 0.5 }),
     artery: std('#c8343a', { roughness: 0.5 }),
-    lungs: std('#f2a0b4', { roughness: 0.6 }),
+    lungs: std('#f2a0b4', { roughness: 0.6 }), windpipe: std('#e8c8d0'),
     // furniture fronts, one picture to a meter (see meterUV)
     cabinet: std('#ffffff', { map: repeat(canvasTexture(768, 768, drawCupboard(MINT))), roughness: 0.45 }),
     steelbox: std('#ffffff', { map: repeat(canvasTexture(512, 512, drawCupboard('#bcc7cb', { drawer: false, metal: true }))), roughness: 0.4, metalness: 0.15 }),
@@ -589,8 +590,8 @@ export function buildWorld() {
   box([8.0, 0, -5.5 + WT / 2], [13.6, 0.92, -4.75], M.cabinet);
   deco([7.96, 0.92, -5.5 + WT / 2], [13.64, 0.96, -4.7], M.enamel);
   const tray = add(new THREE.Group()); tray.position.set(TRAY_AT[0], TRAY_AT[1] - 0.01, TRAY_AT[2]);
-  at(new THREE.BoxGeometry(0.6, 0.02, 0.4), M.chrome, [0, 0, 0], null, tray);
-  for (const [sx, sz, w, d] of [[0, -0.2, 0.6, 0.02], [0, 0.2, 0.6, 0.02], [-0.3, 0, 0.02, 0.4], [0.3, 0, 0.02, 0.4]]) at(new THREE.BoxGeometry(w, 0.05, d), M.chrome, [sx, 0.025, sz], null, tray);
+  at(new THREE.BoxGeometry(0.62, 0.02, 0.42), M.chrome, [0, 0, 0], null, tray);
+  for (const [sx, sz, w, d] of [[0, -0.2, 0.6, 0.02], [0, 0.2, 0.6, 0.02], [-0.3, 0, 0.02, 0.42], [0.3, 0, 0.02, 0.42]]) at(new THREE.BoxGeometry(w, 0.05, d), M.chrome, [sx, 0.025, sz], null, tray);
   const trayHit = at(new THREE.BoxGeometry(0.7, 0.2, 0.5), M.invisible, [0, 0.08, 0], null, tray);
   void trayHit;
   m.trayFixture = tray;
@@ -702,11 +703,21 @@ export function buildWorld() {
   roomLabel('THE LUNGS', 0, H.z1 - WT / 2 - 0.012, Math.PI, '#ffe0ea');
   roomLabel('LEFT ATRIUM', 4, H.z0 + WT / 2 + 0.012, 0, '#ffdcdc');
   roomLabel('LEFT VENTRICLE', 4, H.z1 - WT / 2 - 0.012, Math.PI, '#ffdcdc');
-  // the lungs: two big pink balloons on a branching windpipe
+  // the lungs, on a branching windpipe: narrow at the top, hollow underneath, flat where they face each other, with their lobes marked
   const lungs = add(new THREE.Group()); lungs.position.set(...LUNGS_AT);
-  for (const sx of [-0.52, 0.52]) { const l = at(new THREE.SphereGeometry(0.6, 20, 14), M.lungs, [sx, 0.1, 0], null, lungs); l.scale.set(0.7, 1.15, 0.9); }
-  at(new THREE.CylinderGeometry(0.09, 0.09, 1.1, 10), std('#e8c8d0'), [0, 0.92, 0], null, lungs); // (up into the roof)
-  for (const sx of [-1, 1]) at(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), std('#e8c8d0'), [sx * 0.25, 0.4, 0], [0, 0, sx * 0.8], lungs);
+  for (const s of [-1, 1]) {
+    const g = new THREE.SphereGeometry(1, 72, 52), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) * s, y = p.getY(i), z = p.getZ(i), in1 = Math.max(0, -x), wide = y > 0 ? 1 - 0.3 * y * y : 1 + 0.16 * Math.sin(-y * 2.6);
+      const cut = (at, k) => 1 - 0.075 * Math.exp(-(((y - at - 0.42 * z) / 0.05) ** 2)) * k, k = cut(0.02, 1) * (s > 0 ? cut(0.5, 0.8) : 1) * (s < 0 ? 1 - 0.3 * in1 * Math.exp(-(((y + 0.42) / 0.3) ** 2)) * Math.max(0, z + 0.4) : 1);
+      p.setXYZ(i, s * (x < 0 ? x * 0.29 : x * 0.41) * wide * k, y * 0.7 + (y < -0.45 ? 0.3 * (-0.45 - y) * (1 - x * x - z * z) * 1.4 : 0), z * 0.47 * wide * k);
+    }
+    g.computeVertexNormals(); { const n = g.attributes.normal, v = new THREE.Vector3(); for (let j = 0; j <= 52; j++) { const a = j * 73, b = a + 72; v.fromBufferAttribute(n, a).add(new THREE.Vector3().fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); } }
+    at(g, M.lungs, [s * 0.5, 0.08, 0], [0, 0, s * 0.07], lungs);
+    // its half of the fork, with the same rings as the windpipe
+    at(pulled([[0, 0.5], [s * 0.05, 0.4], [s * 0.2, 0.3], [s * 0.36, 0.2]], (t) => { const r = 0.066 - 0.012 * t + 0.007 * Math.abs(Math.sin(t * Math.PI * 7)); return [r, r]; }, 60, 20), M.windpipe, [0, 0, 0], null, lungs);
+  }
+  at(new THREE.LatheGeometry(Array.from({ length: 97 }, (_, i) => new THREE.Vector2(0.079 + 0.009 * Math.abs(Math.sin((i / 96) * Math.PI * 16)), 0.42 + (i / 96) * 1.05)), 28), M.windpipe, [0, 0, 0], null, lungs); // (up into the roof)
   box([LUNGS_AT[0] - 0.92, 0, LUNGS_AT[2] - 0.5], [LUNGS_AT[0] + 0.92, 2.6, LUNGS_AT[2] + 0.5], M.invisible); // a good meter to walk past on either side
   m.lungs = lungs;
   tag(lungs, 'lungs');

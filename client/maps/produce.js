@@ -2,28 +2,9 @@
 // a whole crate of them stays cheap. Every piece stands on y = 0 with its middle over the origin.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { dye, hash, leaf, mix, stalk, turned } from './shapes.js';
 
 const H = Math.PI / 2, TAU = Math.PI * 2;
-const hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), Math.min(1, Math.max(0, t)));
-
-// geo in one color, or in color(x, y, z) for every corner, moved to its place
-const dye = (geo, color, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1]) => {
-  const g = geo.index ? geo : geo.clone(), p = g.attributes.position, c = new Float32Array(p.count * 3), one = typeof color === 'function' ? null : new THREE.Color(color);
-  for (let i = 0; i < p.count; i++) (one ?? color(p.getX(i), p.getY(i), p.getZ(i), i)).toArray(c, i * 3);
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (g.attributes.uv) g.deleteAttribute('uv');
-  if (!g.index) g.setIndex(Array.from({ length: p.count }, (_, i) => i));
-  return g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'YXZ')), new THREE.Vector3(...scale)));
-};
-// something turned on a lathe ([radius, height] from the bottom up), pushed in or out by bulge(angle, height)
-const turned = (points, seg, bulge = null) => {
-  const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-  if (bulge) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = bulge(Math.atan2(p.getZ(i), p.getX(i)), p.getY(i)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const n = g.attributes.normal, last = seg * points.length; for (let j = 0; j < points.length; j++) { const v = new THREE.Vector3().fromBufferAttribute(n, j).add(new THREE.Vector3().fromBufferAttribute(n, last + j)).normalize(); for (const i of [j, last + j]) n.setXYZ(i, v.x, v.y, v.z); } }
-  return g;
-};
-// a pointed leaf along +z, folded a little along its middle
-const leaf = (w, l, droop = 0) => { const g = new THREE.PlaneGeometry(1, 1, 2, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) + 0.5, x = p.getX(i); p.setXYZ(i, x * w * Math.sin(Math.PI * (0.1 + 0.88 * t)), Math.abs(x) * w * 0.5 - droop * t * t, t * l); } g.computeVertexNormals(); return g; };
-const stalk = (r, h) => new THREE.CylinderGeometry(r * 0.8, r, h, 6).translate(0, h / 2, 0);
 
 const SHAPES = {
   apple: () => [dye(turned([[0, 0.02], [0.02, 0.008], [0.044, 0.003], [0.071, 0.026], [0.087, 0.072], [0.086, 0.108], [0.069, 0.14], [0.042, 0.152], [0.02, 0.144], [0, 0.126]], 16), (x, y, z) => mix('#a5322d', '#d29a45', (y - 0.12) * 14 - Math.hypot(x, z) * 9 + 0.25 * Math.sin(Math.atan2(z, x) * 7))), dye(stalk(0.0045, 0.045), '#5b4028', [0, 0.126, 0], [0.25, 0, 0]), dye(leaf(0.03, 0.055, 0.012), '#5f8f3c', [0, 0.158, 0.006], [0, 0.9, 0])],
