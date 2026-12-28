@@ -176,11 +176,11 @@ export function buildRooms(kit) {
     on(roundBox(0.2, 0.05, 0.012, 0.005), DARK, [0.18, 0.99, 0.024]); label(on, 'OUT OF ORDER', 0.18, 0.99, 0.0312, 0.19, 0.045); on(roundBox(0.03, 0.14, 0.03, 0.012), STEEL, [-0.08, 0.99, 0.034]);
     for (const z of [-17.0, -14.0]) put(roundBox(0.05, 2.45, 0.05, 0.02, 0.35), ALU, [s * 1.905, 1.225, z]);
     fin(facing(s * 2.55, 0, -14.0), 0, 1.45, 0.72); lamps.push(lamp('stairs', [s * 2.55, 2.25, -13.6], '#ffd9a8', 0.8, 1.6));
-    bar(facing(s * 2.575, 0, -14.0), M(NAVY, { roughness: 0.6 }), 0, 0.42, 0.004, 1.3, 0.07, 0.008); bar(facing(s * 2.575, 0, -14.0), TANG, 0, 0.36, 0.004, 1.3, 0.014, 0.008);
+    bar(facing(s * 2.575, 0, -14.0), M(NAVY, { roughness: 0.6 }), 0, 0.766, 0.004, 1.3, 0.068, 0.008); bar(facing(s * 2.575, 0, -14.0), TANG, 0, 0.716, 0.004, 1.3, 0.016, 0.008); // (as high as the stripe on the side walls)
     // the bulkhead into economy
     for (const x of [s * 1.97, s * 0.92]) put(roundBox(0.05, 2.4, 0.2, 0.02, 0.35), ALU, [x, 1.2, -9.525]);
   }
-  { const front = facing(0, 0, -9.6, Math.PI); fin(front, 0, 1.4, 0.8); lamps.push(lamp('stairs', [0, 2.2, -10.0], '#ffd9a8', 0.8, 1.6)); bar(front, M(NAVY, { roughness: 0.6 }), 0, 0.42, 0.004, 1.78, 0.07, 0.008); bar(front, TANG, 0, 0.36, 0.004, 1.78, 0.014, 0.008); }
+  { const front = facing(0, 0, -9.6, Math.PI); fin(front, 0, 1.4, 0.8); lamps.push(lamp('stairs', [0, 2.2, -10.0], '#ffd9a8', 0.8, 1.6)); bar(front, M(NAVY, { roughness: 0.6 }), 0, 0.766, 0.004, 1.78, 0.068, 0.008); bar(front, TANG, 0, 0.716, 0.004, 1.78, 0.016, 0.008); }
   { const rear = facing(0, 0, -9.45); rear(frame([[0.49, 0.29, 0.05, 0], [0.485, 0.285, 0.045, 0.035], [0.452, 0.252, 0.03, 0.035], [0.445, 0.245, 0.03, 0.006]]), DARK, [0, 1.6, 0]); for (const s of [-1, 1]) { rear(roundBox(0.88, 0.53, 0.03, 0.012, 0.3), DARK, [s * 2.6, 1.6, 0.008]); rear(roundBox(0.8, 0.45, 0.006, 0.002), GLOSS, [s * 2.6, 1.6, 0.0235]); }
     for (const [x, w] of [[0, 1.8], [-2.61, 1.24], [2.61, 1.24]]) { rear(roundBox(w * 0.72, 0.26, 0.05, 0.014, 0.3), M('#46536e', { roughness: 0.6 }), [x, 0.6, 0.022]); for (let i = 0; i < 4; i++) rear(roundBox(0.15, 0.2, 0.01, 0.003), M(['#f4f0e6', '#ffb27a', '#bfe0ff', '#f4f0e6'][i], { roughness: 0.7 }), [x + (i - 1.5) * w * 0.17, 0.7, 0.03], [0.05, 0, 0.03 * (i - 1.5)]); } }
 
