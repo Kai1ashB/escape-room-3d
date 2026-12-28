@@ -385,7 +385,7 @@ export function buildWorld() {
     m.units[bed] = { col, valve };
   }
   // the patients
-  m.npcs.pike = npc({ color: '#c9b8a0', at: [BED_X[1], 0.78, BED_HEAD_Z + 1.85], lying: true, extra: 'pike' });
+  m.npcs.pike = npc({ color: '#d8bfa4', at: [BED_X[1], 0.78, BED_HEAD_Z + 1.85], lying: true, extra: 'pike' });
   m.npcs.lucy = npc({ color: '#e8a06a', at: [BED_X[3], 0.75, BED_HEAD_Z + 0.55], sitting: true, extra: 'lucy' });
   m.npcs.bertie = npc({ color: '#f0c8a0', at: [BED_X[4], 0.75, BED_HEAD_Z + 0.55], sitting: true, extra: 'bertie' });
   tag(m.npcs.pike, 'patient', { bed: 1 }); tag(m.npcs.lucy, 'patient', { bed: 3 }); tag(m.npcs.bertie, 'patient', { bed: 4 });
@@ -417,7 +417,7 @@ export function buildWorld() {
   for (const sx of [-0.33, 0.33]) for (const sz of [-0.85, 0.85]) { at(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 8), M.chrome, [sx, 0.32, sz], null, m.gurney); at(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 14), M.rubber, [sx, 0.045, sz], [0, 0, Math.PI / 2], m.gurney); }
   const rosa = npc({ color: '#c98a6a', at: [0, 0.85, 0.75], lying: true, extra: 'rosa', parent: m.gurney });
   void rosa;
-  m.npcs.opal = npc({ color: '#f7f4ec', at: [0, 0, -7.3], extra: 'opal' });
+  m.npcs.opal = npc({ color: '#c98f68', at: [0, 0, -7.3], extra: 'opal' });
   m.npcs.opal.rotation.y = Math.PI;
 
   // ----- The delivery room -----
@@ -639,7 +639,7 @@ export function buildWorld() {
   tag(tv, 'tv');
   box([9.0, 0, 6.2], [10.2, 0.4, 6.8], M.wood);
   for (let k = 0; k < 3; k++) at(new THREE.BoxGeometry(0.22, 0.01, 0.3), [M.coral, M.sea, M.butter][k], [9.3 + k * 0.3, 0.41 + k * 0.004, 6.5], [0, k * 0.4, 0]);
-  m.npcs.manny = npc({ color: '#7a5a3a', at: [12, 0, 8.6], extra: 'manny' });
+  m.npcs.manny = npc({ color: '#c08a5c', at: [12, 0, 8.6], extra: 'manny' });
   tag(m.npcs.manny, 'manny');
 
   // ----- The lobby and Harold the Heart -----
@@ -796,7 +796,7 @@ export function buildWorld() {
     const body = new THREE.Group(); g.add(body);
     const skin = std(color, { roughness: 0.5 });
     const H2 = sitting ? 0.9 : 1.5;
-    at(new THREE.CapsuleGeometry(0.27, H2 - 0.54, 6, 16), skin, [0, H2 / 2, 0], null, body);
+    at(new THREE.CapsuleGeometry(0.27, H2 - 0.54, 12, 28), skin, [0, H2 / 2, 0], null, body);
     const ink = new THREE.MeshBasicMaterial({ color: NAVY });
     for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.03, 10, 8), ink, [sx * 0.09, H2 - 0.22, 0.25], null, body);
     at(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), ink, [0, H2 - 0.34, 0.268], [0, 0, Math.PI], body);
@@ -810,15 +810,10 @@ export function buildWorld() {
 at(new THREE.CapsuleGeometry(0.066, 0.09, 6, 14), M.enamel, [0.3, 0.26, 0.07], [0.35, 0, -0.1], body); at(new THREE.SphereGeometry(0.046, 12, 10), std('#e8a06a'), [0.31, 0.155, 0.1], null, body);
       for (const sx of [-1, 1]) at(new THREE.SphereGeometry(0.08, 10, 8), std('#6a3a1a'), [sx * 0.25, H2 - 0.08, -0.02], null, body);
     }
-    if (extra === 'bertie') {
-      at(new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), std('#d8b04a'), [0, H2 - 0.12, 0], null, body);
-      at(new THREE.TorusGeometry(0.2, 0.03, 6, 16), M.enamel, [0, H2 - 0.42, 0], [Math.PI / 2, 0, 0], body);
-    }
     if (extra === 'manny') {
-      at(new THREE.BoxGeometry(0.08, 0.4, 0.02), M.red, [0, H2 - 0.6, 0.27], null, body);
       at(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 14), std('#3a2a1a'), [0, H2 + 0.02, 0], null, body);
       at(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 16), std('#3a2a1a'), [0, H2 - 0.04, 0], null, body);
-      at(new THREE.TorusGeometry(0.06, 0.012, 6, 12), std('#ffffff'), [-0.26, 0.85, 0.1], [0, 1.2, 0], body);
+      at(new THREE.TorusGeometry(0.036, 0.009, 8, 20), std('#ffffff'), [-0.296, 0.694, 0.06], [Math.PI / 2, 0, 0], body).scale.set(0.72, 1.15, 1); // the visitor's bracelet
     }
     if (extra === 'opal') {
       at(new THREE.BoxGeometry(0.3, 0.12, 0.18), M.enamel, [0, H2 + 0.02, 0], null, body);

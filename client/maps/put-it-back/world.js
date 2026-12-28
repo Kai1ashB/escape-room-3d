@@ -76,7 +76,7 @@ export function buildWorld() {
     const side = pic(3.2, 1.35, X.truckSide, [t[0] - 1.012, 1.66, t[2] - 0.15], [0, -H, 0], 900); deaf(side); solid([t[0] - 1.1, 0, t[2] - 3], [t[0] + 1.1, 2.6, t[2] + 1.75]); solid([t[0] - 0.95, 0, t[2] - 4.2], [t[0] + 0.95, 1.32, t[2] - 3]); tag(solid([t[0] - 1.13, 0.6, t[2] - 1.9], [t[0] - 1.1, 2.5, t[2] + 1.6]), 'truck'); }
   // a tent, a camp stove and a kettle, and somebody's folding chair
   { const cv = new THREE.MeshStandardMaterial({ color: '#e2d2a8', roughness: 1, side: THREE.DoubleSide }), [x, z] = [-8.8, 19.6], hem = M('#c2ac78', { side: THREE.DoubleSide }), at = (p) => [x + p[0], p[1], z + p[2]];
-    // canvas in sheets (each a list of corners), the door tied back, somebody's cot and a trunk inside
+    // canvas in sheets (each a list of corners), the door tied back, somebody's camp bed and a trunk inside
     const sheet = (mat, ...p) => { const g = new THREE.BufferGeometry(), a = []; for (let i = 1; i + 1 < p.length; i++) for (const q of [p[0], p[i], p[i + 1]]) a.push(...at(q)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((a.length / 3) * 2), 2)); g.computeVertexNormals(); bake(g, mat); };
     const wide = (h) => 1.6 * (1 - h / 2.2), out = (h, w, s, e = 0.004) => [s * (wide(h) + e), h, w];
     for (const s of [-1, 1]) {

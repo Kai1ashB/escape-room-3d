@@ -20,13 +20,17 @@ export function person(K, parent, at, ry, who) {
     if (who.glasses) put(new THREE.TorusGeometry(0.046, 0.007, 6, 22), who.glasses, [s * 0.078, face + 0.04, R * 0.97], [0, s * 0.3, 0]);
   }
   if (who.glasses) put(new THREE.BoxGeometry(0.066, 0.008, 0.008), who.glasses, [0, face + 0.045, R + 0.012]);
-  put(new THREE.TorusGeometry(0.042, 0.008, 6, 16, Math.PI * 0.8), '#9c4a3e', [0, face - 0.06, R * 0.985], [0.12, 0, Math.PI * 1.1]);
+  put(new THREE.TorusGeometry(0.042, 0.008, 6, 16, Math.PI * 0.8), '#9c4a3e', [0, face - (who.moustache ? 0.105 : 0.06), R * 0.985], [0.12, 0, Math.PI * 1.1]);
   if (who.moustache) for (const s of [-1, 1]) put(S(0.04, 12, 8), who.moustache, [s * 0.034, face - 0.05, R + 0.004], [0, 0, s * -0.35], [1.25, 0.5, 0.5]);
   if (who.hair) {
     put(new THREE.SphereGeometry(R + 0.022, 28, 14, 0, Math.PI * 2, 0, 1.22), who.hair, [0, face + 0.02, -0.018], [-0.34, 0, 0]);
     if (who.hairStyle === 'beehive') { put(S(0.2, 20, 14), who.hair, [0, face + 0.27, -0.05], [0, 0, 0], [1, 1.05, 1]); put(S(0.13, 18, 12), who.hair, [0, face + 0.46, -0.06]); }
     if (who.hairStyle === 'bun') put(S(0.1, 16, 12), who.hair, [0, face + 0.27, -0.09]);
-    if (who.hairStyle === 'bob') for (const s of [-1, 1]) put(S(0.11, 14, 10), who.hair, [s * (R - 0.02), face - 0.04, -0.06], [0, 0, 0], [0.55, 1.3, 1]);
+    if (who.hairStyle === 'bob') { // from ear to ear, round the back
+      const w = R + 0.02, open = 1.12;
+      put(new THREE.LatheGeometry([[R - 0.02, -0.135], [w, -0.135], [w + 0.017, -0.115], [w + 0.022, -0.07], [w + 0.014, 0.02], [w - 0.002, 0.12], [R - 0.02, 0.13]].map((p) => new THREE.Vector2(...p)), 26, open, Math.PI * 2 - open * 2), who.hair, [0, face, 0]);
+      for (const s of [-1, 1]) put(new THREE.CapsuleGeometry(0.03, 0.19, 5, 12), who.hair, [s * Math.sin(open) * (R + 0.008), face - 0.005, Math.cos(open) * (R + 0.008)]);
+    }
   }
   if (who.hat) {
     const top = face + 0.12;

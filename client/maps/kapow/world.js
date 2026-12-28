@@ -61,7 +61,7 @@ export function buildWorld() {
     return mat;
   };
   const INKMAT = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
-  const inkFlat = new THREE.MeshBasicMaterial({ color: INK });
+  const inkFlat = new THREE.MeshBasicMaterial({ color: INK }), inkBoth = new THREE.MeshBasicMaterial({ color: INK, side: THREE.DoubleSide });
   const flatMat = (color) => new THREE.MeshBasicMaterial({ color });
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   // a black copy a little bigger, drawn inside out: the ink line round everything
@@ -410,7 +410,7 @@ export function buildWorld() {
     at(new THREE.CylinderGeometry(1.1, 1.2, 0.45, 20), toon('#c0c8d0'), [0, 0.22, 0], null, f);
     at(new THREE.CircleGeometry(0.95, 20), toon('#5ab8ff'), [0, 0.46, 0], [-Math.PI / 2, 0, 0], f, 0);
     at(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 10), toon('#c0c8d0'), [0, 0.9, 0], null, f);
-    const statue = add(person({ suit: '#b8c0c8', cape: '#9aa4ae', hair: '#b8c0c8', skin: '#c8d0d8', mask: true, scale: 0.45, fist: true }), f);
+    const statue = add(person({ suit: '#b8c0c8', cape: '#9aa4ae', hair: '#b8c0c8', skin: '#c8d0d8', mask: true, scale: 0.45, fist: true, tint: '#7c8791' }), f);
     statue.position.y = 1.32;
     solid([-10.8, 0, 0.1], [-8.6, 0.45, 2.3]); solid([-9.92, 0.45, 0.98], [-9.48, 2.1, 1.42]);
     tag(f, 'fountain');
@@ -705,7 +705,19 @@ export function buildWorld() {
 
   // ---------- Characters and props ----------
   // A comic person: a pill of a body, a big head, simple dot eyes
-  function person({ suit, cape, hair, skin, mask = false, apron = null, bun = false, glasses = false, scale = 1, fist = false, hit = true }) {
+  // A cape around somebody's back: from the shoulders down to a wavy hem. out: how far out this sheet lies; more: how far it reaches past the edge
+  function drape(out, more) {
+    const line = [[1.265, 0.236], [1.2, 0.264], [1.1, 0.282], [0.92, 0.298], [0.7, 0.336], [0.48, 0.392], [0.32, 0.44]], N = 26, p = [], ix = [];
+    line.forEach(([y, r], j) => { const v = j / (line.length - 1); for (let i = 0; i <= N; i++) { const u = (i / N) * 2 - 1, R = r + out + Math.cos(u * 9.4) * 0.026 * v * v, a = Math.PI + u * (1.3 - 0.3 * v + more / r); p.push(Math.sin(a) * R, y + (j === 0 ? more * 0.4 : j === line.length - 1 ? -more : 0), Math.cos(a) * R); if (i < N && j) { const k = j * (N + 1) + i, up = k - N - 1; ix.push(k, k + 1, up + 1, k, up + 1, up); } } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
+  }
+  // A five-cornered badge bent round a body of radius R; q: how far in its sides come (0.809 is a pentagon, less is a star)
+  function badge(size, q, R) {
+    const g = new THREE.RingGeometry(0.0001, 1, 40, 4), p = g.attributes.position, step = (Math.PI * 2) / 5;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), t = Math.atan2(y, x), w = (((t - Math.PI / 2) % step) + step) % step, f = Math.min(w, step - w), k = (size * q * Math.sin(step / 2)) / (q * Math.sin(step / 2 - f) + Math.sin(f)), a = (x * k) / R; p.setXYZ(i, Math.sin(a) * R, y * k, Math.cos(a) * R); }
+    g.computeVertexNormals(); return g;
+  }
+  function person({ suit, cape, hair, skin, mask = false, apron = null, bun = false, glasses = false, scale = 1, fist = false, hit = true, tint = RED }) {
     const g = new THREE.Group();
     const body = add(new THREE.Group(), g);
     at(new THREE.CapsuleGeometry(0.265, 0.86, 8, 20), toon(suit), [0, 0.695, 0], null, body);
@@ -718,10 +730,15 @@ export function buildWorld() {
     const eyeY = 1.58;
     for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.035, 8, 6), inkFlat, [s * 0.09, eyeY, 0.25], null, body, 0);
     at(new THREE.TorusGeometry(0.07, 0.015, 6, 12, Math.PI), inkFlat, [0, 1.46, 0.24], [0, 0, Math.PI], body, 0);
-    if (mask) at(new THREE.BoxGeometry(0.42, 0.09, 0.05), toon(RED), [0, eyeY, 0.235], null, body, 0.01);
+    if (mask) for (const [r, more, mat] of [[0.2745, 0.035, inkFlat], [0.278, 0, toon(tint)]]) at(new THREE.SphereGeometry(r, 24, 4, Math.PI / 2 - 0.98 - more, 1.96 + more * 2, 1.27 - more, 0.38 + more * 2), mat, [0, 1.55, 0], null, body, 0); // round the head, with an ink edge
     if (glasses) for (const s of [-1, 1]) at(new THREE.TorusGeometry(0.06, 0.012, 6, 14), inkFlat, [s * 0.09, eyeY, 0.27], null, body, 0);
-    if (cape) { const c = at(new THREE.BoxGeometry(0.62, 1.05, 0.04), toon(cape), [0, 0.9, -0.3], [0.12, 0, 0], body); void c; at(new THREE.CircleGeometry(0.12, 5), toon(RED), [0, 1.0, 0.262], null, body, 0); }
-    if (apron) at(new THREE.BoxGeometry(0.4, 0.6, 0.04), toon(apron), [0, 0.8, 0.25], null, body, 0.012);
+    if (cape) {
+      // hung round the shoulders, wide and wavy at the hem; an inky sheet between two colored ones draws its edge
+      for (const [out, more, mat] of [[0.009, 0, toon(cape, { side: THREE.DoubleSide })], [0, 0.022, inkBoth], [-0.009, 0, toon(cape, { side: THREE.DoubleSide })]]) at(drape(out, more), mat, [0, 0, 0], null, body, 0);
+      at(new THREE.TorusGeometry(0.236, 0.024, 8, 28), toon(cape), [0, 1.27, 0], [Math.PI / 2, 0, 0], body, 0);
+      for (const [size, q, R, mat] of [[0.15, 0.809, 0.274, inkFlat], [0.125, 0.809, 0.278, toon(tint)], [0.085, 0.42, 0.281, toon(suit)]]) at(badge(size, q, R), mat, [0, 0.99, 0], null, body, 0); // a star on a five-sided shield
+    }
+    if (apron) { for (const [r, a, h, mat] of [[0.2745, 0.87, 0.64, inkFlat], [0.279, 0.82, 0.6, toon(apron)]]) at(new THREE.CylinderGeometry(r, r, h, 18, 1, true, -a, a * 2), mat, [0, 0.78, 0], null, body, 0); at(new THREE.TorusGeometry(0.27, 0.016, 8, 30), toon(apron), [0, 0.86, 0], [Math.PI / 2, 0, 0], body, 0); }
     g.scale.setScalar(scale);
     g.userData.body = body;
     if (hit) at(new THREE.BoxGeometry(0.7, 1.9, 0.6), invisible, [0, 0.95, 0], null, g, 0);
@@ -733,10 +750,16 @@ export function buildWorld() {
     const black = toon('#2a2a2a'), white = toon('#ffffff');
     at(new THREE.SphereGeometry(0.22, 14, 10), black, [0, 0.2, 0], null, g, 0.02).scale.set(1, 0.85, 1.3);
     at(new THREE.SphereGeometry(0.16, 14, 10), black, [0, 0.42, 0.22], null, g, 0.02);
-    at(new THREE.SphereGeometry(0.1, 10, 8), white, [0, 0.38, 0.33], null, g, 0.01);
+    at(new THREE.SphereGeometry(0.105, 18, 12), white, [0, 0.17, 0.2], null, g, 0).scale.set(0.95, 1.1, 1); // a white bib
+    at(new THREE.SphereGeometry(0.018, 10, 8), toon(PINK), [0, 0.413, 0.386], null, g, 0).scale.set(1.25, 0.8, 0.7);
     for (const s of [-1, 1]) {
       at(new THREE.ConeGeometry(0.06, 0.12, 4), black, [s * 0.09, 0.57, 0.2], null, g, 0.01);
-      at(new THREE.SphereGeometry(0.035, 8, 6), toon(YELLOW), [s * 0.06, 0.45, 0.36], null, g, 0);
+      at(new THREE.ConeGeometry(0.032, 0.07, 4), toon(PINK), [s * 0.09, 0.562, 0.229], null, g, 0);
+      at(new THREE.SphereGeometry(0.036, 14, 10), toon(YELLOW), [s * 0.064, 0.462, 0.352], null, g, 0);
+      at(new THREE.SphereGeometry(0.016, 10, 8), inkFlat, [s * 0.068, 0.463, 0.383], null, g, 0).scale.set(0.62, 1.5, 0.6);
+      at(new THREE.SphereGeometry(0.042, 14, 10), white, [s * 0.034, 0.38, 0.36], null, g, 0).scale.set(1, 0.85, 0.75);
+      for (const q of [-1, 1]) at(new THREE.CylinderGeometry(0.0028, 0.0028, 0.13, 5), inkFlat, [s * 0.125, 0.385 + q * 0.013, 0.368], [0, s * 0.35, Math.PI / 2 + s * q * 0.16], g, 0);
+      at(new THREE.SphereGeometry(0.05, 14, 10), white, [s * 0.09, 0.045, 0.23], null, g, 0.008).scale.set(0.9, 0.75, 1.2); // white paws
     }
     const tail = at(new THREE.CapsuleGeometry(0.04, 0.4, 4, 8), black, [0, 0.35, -0.3], [-0.6, 0, 0], g, 0.012);
     g.userData.tail = tail;
@@ -768,12 +791,14 @@ export function buildWorld() {
     const g = new THREE.Group();
     const gown = toon('#4a8ad8');
     at(new THREE.SphereGeometry(0.45, 16, 12), gown, [0, 0.35, 0], null, g, 0.02).scale.set(1, 1.1, 0.9);
-    at(new THREE.SphereGeometry(0.26, 16, 12), toon('#f2d2b0'), [0, 0.95, 0.02], null, g, 0.02);
+    at(new THREE.SphereGeometry(0.26, 28, 20), toon('#f2d2b0'), [0, 0.95, 0.02], null, g, 0.02);
     at(new THREE.ConeGeometry(0.24, 0.6, 14), toon('#7a6ad8'), [0.1, 1.3, -0.05], [0, 0, -0.7], g, 0.015);
     at(new THREE.SphereGeometry(0.07, 10, 8), toon('#ffffff'), [0.36, 1.42, -0.05], null, g, 0.01);
-    for (const s of [-1, 1]) at(new THREE.TorusGeometry(0.06, 0.012, 6, 14), inkFlat, [s * 0.09, 0.97, 0.25], null, g, 0);
-    for (const s of [-1, 1]) at(new THREE.BoxGeometry(0.07, 0.012, 0.01), inkFlat, [s * 0.09, 0.97, 0.27], null, g, 0);
-    at(new THREE.SphereGeometry(0.13, 12, 8), toon('#ffffff'), [0, 0.8, 0.12], null, g, 0.01).scale.set(1.4, 0.8, 0.8); // the beard
+    for (const s of [-1, 1]) { at(new THREE.TorusGeometry(0.066, 0.01, 8, 24), inkFlat, [s * 0.092, 0.965, 0.285], [0, s * 0.24, 0], g, 0); at(new THREE.TorusGeometry(0.034, 0.009, 6, 14, Math.PI), inkFlat, [s * 0.092, 0.972, 0.264], [0, s * 0.35, Math.PI], g, 0); } // little round spectacles, eyes shut behind them
+    at(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 8), inkFlat, [0, 0.972, 0.298], [0, 0, Math.PI / 2], g, 0);
+    at(new THREE.SphereGeometry(0.036, 14, 10), toon('#e8a88c'), [0, 0.915, 0.285], null, g, 0);
+    at(new THREE.SphereGeometry(0.13, 24, 16), toon('#ffffff'), [0, 0.795, 0.185], null, g, 0.01).scale.set(1.35, 0.85, 0.8); // the beard
+    for (const s of [-1, 1]) at(new THREE.SphereGeometry(0.06, 14, 10), toon('#ffffff'), [s * 0.055, 0.873, 0.268], [0, 0, s * -0.3], g, 0).scale.set(1.25, 0.5, 0.5);
     at(new THREE.BoxGeometry(0.4, 0.06, 0.3), toon(GREEN), [0, 0.55, 0.38], [-0.5, 0, 0], g, 0.01); // the book
     return g;
   }
@@ -808,6 +833,8 @@ export function buildWorld() {
     // firefighters riding along
     for (const s of [-1, 1]) {
       const ff = add(person({ suit: '#e8c070', hair: RED, skin: s > 0 ? '#f2c8a0' : '#8a5a3a', scale: 0.7, hit: false }), g);
+      at(new THREE.CylinderGeometry(0.35, 0.37, 0.035, 26), toon(RED), [0, 1.655, -0.05], [-0.2, 0, 0], ff, 0.012); at(new THREE.BoxGeometry(0.12, 0.13, 0.03), toon(YELLOW), [0, 1.77, 0.235], [-0.45, 0, 0], ff, 0.01); // a helmet with a brim and a badge
+      for (const y of [0.42, 0.98]) at(new THREE.CylinderGeometry(0.271, 0.271, 0.075, 24, 1, true), toon(YELLOW), [0, y, 0], null, ff, 0); // bright bands on the coat
       ff.position.set(s * 0.3, 1.4, 0.1);
     }
     at(new THREE.BoxGeometry(1.8, 2.0, 3.8), invisible, [0, 1.0, 0], null, g, 0);

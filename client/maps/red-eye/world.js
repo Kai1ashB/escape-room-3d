@@ -284,8 +284,9 @@ export function buildWorld() {
   m.npcs.mags = npc({ at: MAGS, color: '#f0a678', coat: NAVY, ry: Math.PI / 2 + 0.5, h: 1.55, scarf: TANGERINE });
   tag(m.npcs.mags, 'mags');
   stop([MAGS[0] - 0.27, 0, MAGS[2] - 0.27], [MAGS[0] + 0.27, 1.55, MAGS[2] + 0.27]);
-  m.cardHand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.008), glowMat('#ffffff', 1.1));
-  m.cardHand.position.set(MAGS[0] - 0.3, 1.0, MAGS[2] + 0.15); add(m.cardHand);
+  // her key card, clipped to the jacket with its printed side out
+  m.cardHand = add(new THREE.Group(), m.npcs.mags); m.cardHand.position.set(0.12, 0.765, -0.2655); m.cardHand.rotation.y = Math.PI - 0.43; // clipped to her jacket, under the knot of the scarf
+  { const map = tex(324, 204, drawKeyCard), put = (geo, mat, y, z) => { const o = add(new THREE.Mesh(geo, mat), m.cardHand); o.position.set(0, y, z); }; put(new THREE.BoxGeometry(0.086, 0.056, 0.005), M('#dfe4ee', { roughness: 0.5 }), 0, 0); put(new THREE.PlaneGeometry(0.082, 0.052), new THREE.MeshStandardMaterial({ map, roughness: 0.6, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.25 }), 0, 0.0032); put(new THREE.BoxGeometry(0.02, 0.024, 0.012), METAL, 0.034, 0); }
   sign(0.9, 0.22, { text: 'FORWARD GALLEY', sub: 'AURORA AIR · A-900', bg: NAVY, fg: CREAM }, [0, 2.2, -27.98], [0, 0, 0]);
   // the galley curtain (open) and business sign
   for (const s of [-1, 1]) { stop([s * 2.4 - 0.3, 0, -23.08], [s * 2.4 + 0.3, 2.35, -22.95]); }
@@ -704,14 +705,14 @@ export function buildWorld() {
     const g = new THREE.Group(); g.rotation.y = ry;
     const on = (geo, mat, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); o.scale.set(...scale); g.add(o); return o; };
     const eyes = seatY + h - 0.15 * (r / 0.22), k = r / 0.22, neck = h * 0.52, ink = M(INK, { roughness: 0.2 }), ball = new THREE.SphereGeometry(1, 14, 12);
-    on(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 22), M(color, { roughness: 0.6 }), [0, seatY + h / 2, 0]);
+    on(new THREE.CapsuleGeometry(r, h - 2 * r, 14, 40), M(color, { roughness: 0.6 }), [0, seatY + h / 2, 0]);
     // clothes: from the seat to the neck, a soft collar on top
     if (top) { on(new THREE.LatheGeometry([[0.02, 0.004], [r * 0.8, 0.01], [r * 1.04, 0.07], [r * 1.09, 0.16], [r * 1.07, neck - 0.06], [r * 1.03, neck]].map(([x, y]) => new THREE.Vector2(x, y)), 26), M(top, { roughness: 0.95 }), [0, seatY, 0]); on(new THREE.TorusGeometry(r * 1.02, 0.018 * k, 8, 28), M(stripes ?? '#d9b8e2', { roughness: 0.95 }), [0, seatY + neck, 0], [Math.PI / 2, 0, 0]); }
     if (stripes) for (let i = 0; i < 2; i++) on(new THREE.TorusGeometry(r * 1.075, 0.008, 6, 26), M(stripes, { roughness: 0.9 }), [0, seatY + 0.1 + i * 0.1, 0], [Math.PI / 2, 0, 0]);
     for (const s of [-1, 1]) { on(ball, ink, [s * 0.072 * k, eyes, -r * 0.94], [0, 0, 0], [0.027 * k, 0.029 * k, 0.014 * k]); on(ball, glowMat('#ffffff', 0.9), [s * 0.072 * k + 0.009 * k, eyes + 0.011 * k, -r * 0.94 - 0.012 * k], [0, 0, 0], [0.008 * k, 0.008 * k, 0.005 * k]); on(ball, M('#e58a72', { roughness: 0.8 }), [s * 0.125 * k, eyes - 0.05 * k, -r * 0.82], [0, -s * 0.55, 0], [0.028 * k, 0.018 * k, 0.012 * k]); }
     on(new THREE.TorusGeometry(0.028 * k, 0.006 * k, 6, 14, Math.PI), ink, [0, eyes - 0.045 * k, -r * 0.985], [0, 0, Math.PI]);
-    if (bun) { on(new THREE.SphereGeometry(r * 1.035, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), M(bun, { roughness: 0.9 }), [0, seatY + h - r, 0.012], [0.42, 0, 0]); on(ball, M(bun, { roughness: 0.9 }), [0, seatY + h + 0.045, 0.055], [0, 0, 0], [0.085, 0.075, 0.085]); }
-    if (hair) { on(new THREE.SphereGeometry(r * 1.04, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.44), M(hair, { roughness: 0.9 }), [0, seatY + h - r, 0.008], [0.38, 0, 0.06]); for (const [x, y, z, a] of [[0.02, 0.0, -0.06, 0.5], [-0.03, 0.012, -0.03, -0.3], [0.03, 0.014, 0.0, 0.2]]) on(new THREE.ConeGeometry(0.022, 0.07, 8), M(hair, { roughness: 0.9 }), [x, seatY + h + y, z], [-0.4, 0, a]); }
+    if (bun) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.42), M(bun, { roughness: 0.9 }), [0, seatY + h - r, 0.012], [0.42, 0, 0]); on(ball, M(bun, { roughness: 0.9 }), [0, seatY + h + 0.045, 0.055], [0, 0, 0], [0.085, 0.075, 0.085]); }
+    if (hair) { on(new THREE.SphereGeometry(r * 1.05, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), M(hair, { roughness: 0.9 }), [0, seatY + h - r, 0.008], [0.38, 0, 0.06]); for (const [x, y, z, a] of [[0.02, 0.0, -0.06, 0.5], [-0.03, 0.012, -0.03, -0.3], [0.03, 0.014, 0.0, 0.2]]) on(new THREE.ConeGeometry(0.022, 0.07, 8), M(hair, { roughness: 0.9 }), [x, seatY + h + y, z], [-0.4, 0, a]); }
     if (glasses) { const gold = M('#c9a24a', { metalness: 0.7, roughness: 0.3 }); for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.044, 0.006, 8, 22), gold, [s * 0.072, eyes, -r - 0.012]); on(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 6), gold, [s * 0.155, eyes + 0.004, -r * 0.8], [Math.PI / 2, 0, -s * 0.6]); } on(new THREE.CylinderGeometry(0.005, 0.005, 0.056, 6), gold, [0, eyes + 0.006, -r - 0.012], [0, 0, Math.PI / 2]); }
     return g;
   }
@@ -720,8 +721,8 @@ export function buildWorld() {
     const g = new THREE.Group(), on = (geo, mat, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); o.scale.set(...scale); g.add(o); return o; };
     const LINEN = M('#f4f0e6', { roughness: 0.95 }), CLEAR = new THREE.MeshStandardMaterial({ color: '#dff2ff', roughness: 0.15, transparent: true, opacity: 0.45 });
     on(roundBox(0.62, 0.14, 0.4, 0.06), LINEN, [0, 0.055, -0.66]); on(roundBox(0.5, 0.1, 0.3, 0.045), LINEN, [0, 0.13, -0.64]);
-    on(new THREE.CapsuleGeometry(0.2, 1.0, 10, 22), M(color, { roughness: 0.6 }), [0, 0.2, -0.05], [Math.PI / 2, 0, 0]);
-    on(new THREE.SphereGeometry(0.206, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), M(hair, { roughness: 0.9 }), [0, 0.196, -0.55], [-Math.PI / 2 - 0.12, 0, 0]);
+    on(new THREE.CapsuleGeometry(0.2, 1.0, 14, 40), M(color, { roughness: 0.6 }), [0, 0.2, -0.05], [Math.PI / 2, 0, 0]);
+    on(new THREE.SphereGeometry(0.21, 40, 18, 0, Math.PI * 2, 0, Math.PI * 0.4), M(hair, { roughness: 0.9 }), [0, 0.196, -0.55], [-Math.PI / 2 - 0.12, 0, 0]);
     // the blanket over a slow, sleepy breath, its sheet turned down
     const quilt = on(roundBox(0.62, 0.42, 1.25, 0.18, 0.1), M(rug, { roughness: 0.95 }), [0, 0.215, 0.37]); on(roundBox(0.635, 0.43, 0.16, 0.07, 0.1), LINEN, [0, 0.217, -0.21]); (m.quilts ??= []).push(quilt);
     for (const s of [-1, 1]) { on(new THREE.TorusGeometry(0.027, 0.0065, 6, 14, Math.PI), M(INK, { roughness: 0.4 }), [s * 0.075, 0.383, -0.5], [-Math.PI / 2, 0, 0]); on(new THREE.SphereGeometry(1, 12, 10), M('#e58a72', { roughness: 0.8 }), [s * 0.125, 0.348, -0.44], [0, 0, 0], [0.026, 0.012, 0.02]); }
