@@ -120,6 +120,11 @@ export function drawLogEnd(c, w, h, { rings = null } = {}) { // the giant's cut 
   let r = 3; list.forEach((v, i) => { r += RING[v]; c.strokeStyle = (D.LOG_YEARS[0] + i) % 10 === 0 ? '#4a1d10' : 'rgba(96,42,24,0.8)'; c.lineWidth = v === 1 ? w * 0.0036 : w * 0.0024; const q = (r / all) * R * 0.94; c.beginPath(); for (let a = 0; a <= 64; a++) { const t = (a / 64) * Math.PI * 2, k = q * (1 + 0.012 * Math.sin(t * 5 + 1)); c.lineTo(w / 2 + Math.cos(t) * k, h / 2 + Math.sin(t) * k); } c.stroke(); });
   c.strokeStyle = '#3f1a10'; c.lineWidth = w * 0.006; for (const [t, a, b] of [[0.6, 0.1, 0.8], [2.8, 0, 0.6], [4.5, 0.2, 0.92]]) { c.beginPath(); c.moveTo(w / 2 + Math.cos(t) * R * a, h / 2 + Math.sin(t) * R * a); c.lineTo(w / 2 + Math.cos(t + 0.05) * R * b, h / 2 + Math.sin(t + 0.05) * R * b); c.stroke(); }
 }
+export function drawSawn(c, w) { // the log's other end, too far up the trunk to count anything on
+  const R = rnd(41), m = w / 2; c.fillStyle = '#5d3222'; c.fillRect(0, 0, w, w); c.fillStyle = '#c98a5c'; c.beginPath(); c.arc(m, m, w * 0.465, 0, 7); c.fill(); const g = c.createRadialGradient(m, m, 0, m, m, w * 0.465); g.addColorStop(0, 'rgba(140,58,36,0.8)'); g.addColorStop(0.75, 'rgba(180,90,54,0.5)'); g.addColorStop(1, 'rgba(236,200,140,0.5)'); c.fillStyle = g; c.fill();
+  for (let r = 0.02; r < 0.455; r += 0.014 + R() * 0.02) { c.strokeStyle = 'rgba(84,36,20,0.6)'; c.lineWidth = w * (0.002 + R() * 0.003); c.beginPath(); for (let a = 0; a <= 48; a++) { const t = (a / 48) * Math.PI * 2, k = w * r * (1 + 0.02 * Math.sin(t * 4 + 2)); c.lineTo(m + Math.cos(t) * k, m + Math.sin(t) * k); } c.stroke(); }
+  c.strokeStyle = '#3f1a10'; c.lineWidth = w * 0.007; for (const [t, b] of [[1.1, 0.36], [3.4, 0.27], [5.3, 0.4]]) { c.beginPath(); c.moveTo(m, m); c.lineTo(m + Math.cos(t) * w * b, m + Math.sin(t) * w * b); c.stroke(); }
+}
 // A strip of rings, one column a year (each year the same width, so patterns can be compared): dark
 // bands are thin years
 export function drawRings(c, x, y, year, h, list, { dim = false } = {}) {
