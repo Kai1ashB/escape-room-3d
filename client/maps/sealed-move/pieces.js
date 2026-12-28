@@ -18,10 +18,22 @@ export const HEIGHT = { P: 1.46, R: 1.72, N: 1.86, B: 2.06, Q: 2.27, K: 2.57 };
 const HORSE = [[-0.24, 0.5], [-0.17, 0.72], [-0.06, 0.92], [-0.13, 1.02], [-0.26, 1.0], [-0.35, 1.06], [-0.42, 1.17], [-0.41, 1.27], [-0.3, 1.4], [-0.2, 1.53], [-0.11, 1.63], [-0.1, 1.84], [0.0, 1.69], [0.14, 1.6], [0.25, 1.4], [0.31, 1.12], [0.31, 0.82], [0.27, 0.5]];
 const horse = () => { const s = new THREE.Shape(); s.moveTo(...HORSE[0]); s.splineThru(HORSE.slice(1, 10).map((p) => new THREE.Vector2(...p))); s.lineTo(...HORSE[11]); s.lineTo(...HORSE[12]); s.splineThru(HORSE.slice(13).map((p) => new THREE.Vector2(...p))); s.closePath(); return s; };
 
+// Where a turned piece is round from top to bottom, too: the stretches (first and last point) that get a flowing line instead of straight ones
+const ROUND = { P: [[5, 7], [10, 16]], R: [[5, 7]], N: [], B: [[5, 7], [10, 14], [14, 18]], Q: [[5, 7], [10, 12], [13, 15], [15, 18]], K: [[5, 7], [10, 12], [14, 16], [16, 20]] };
+function flowing(kind) {
+  const pts = SHAPE[kind].map(([r, y]) => new THREE.Vector2(r, y)), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    out.push(pts[i]); const span = ROUND[kind].find(([a, b]) => i >= a && i < b); if (!span) continue;
+    const [a, b] = span, at = (k) => (k < a ? pts[a].clone().multiplyScalar(2).sub(pts[a + 1]) : k <= b ? pts[k] : pts[b].x === 0 ? new THREE.Vector2(-pts[b - 1].x, pts[b - 1].y) : pts[b].clone().multiplyScalar(2).sub(pts[b - 1])); // (over the top it comes down on the other side)
+    const [p, q, r, s] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; for (let n = 1; n < 5; n++) { const t = n / 5, mix = (k) => 0.5 * (2 * q[k] + (r[k] - p[k]) * t + (2 * p[k] - 5 * q[k] + 4 * r[k] - s[k]) * t * t + (3 * q[k] - p[k] - 3 * r[k] + s[k]) * t ** 3); out.push(new THREE.Vector2(mix('x'), mix('y'))); }
+  }
+  return out;
+}
+
 const cache = new Map();
 export function pieceGeo(kind, seg = 36) {
   const key = `${kind}${seg}`; if (cache.has(key)) return cache.get(key);
-  const parts = [new THREE.LatheGeometry(SHAPE[kind].map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)), seg)], put = (g, x = 0, y = 0, z = 0) => parts.push(g.translate(x, y, z));
+  const parts = [new THREE.LatheGeometry((seg < 30 ? SHAPE[kind].map(([r, y]) => new THREE.Vector2(r, y)) : flowing(kind)).map((p) => new THREE.Vector2(Math.max(p.x, 0.0001), p.y)), seg)], put = (g, x = 0, y = 0, z = 0) => parts.push(g.translate(x, y, z));
   if (kind === 'R') for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, s = new THREE.Shape(); s.absarc(0, 0, 0.35, a, a + Math.PI / 5, false); s.absarc(0, 0, 0.27, a + Math.PI / 5, a, true); const g = new THREE.ExtrudeGeometry(s, { depth: 0.105, bevelEnabled: false, curveSegments: 6 }); g.rotateX(-Math.PI / 2); parts.push(g.translate(0, 1.62, 0)); }
   if (kind === 'Q') for (let i = 0; i < 9; i++) { const a = (i * Math.PI * 2) / 9; put(new THREE.ConeGeometry(0.058, 0.13, 8), Math.cos(a) * 0.3, 2.03, Math.sin(a) * 0.3); put(new THREE.SphereGeometry(0.043, 10, 8), Math.cos(a) * 0.3, 2.11, Math.sin(a) * 0.3); }
   if (kind === 'K') for (let i = 0; i < 4; i++) { const g = new THREE.TorusGeometry(0.2, 0.026, 8, 16, Math.PI / 2); g.rotateY((i * Math.PI) / 2); parts.push(g.scale(1.3, 1.1, 1.3).translate(0, 2.16, 0)); }

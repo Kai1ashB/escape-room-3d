@@ -28,21 +28,26 @@ export function buildHill(K) {
     hill = h; pic.userData.redraw({ hill: h }); const p = land.g.attributes.position, q = cut.attributes.position, uv = cut.attributes.uv, up = (i, j) => HILL.k * X.heightAt(h, i / Q, j / Q);
     for (let j = 0; j < land.b; j++) for (let i = 0; i < land.a; i++) p.setXYZ(j * land.a + i, HILL.x0 + (i / Q) * HILL.cell, up(i, j), HILL.z0 + (j / Q) * HILL.cell);
     rim.forEach(([i, j], k) => { const x = HILL.x0 + (i / Q) * HILL.cell, z = HILL.z0 + (j / Q) * HILL.cell, y = up(i, j), out = [i === 0 ? -0.35 : i === NX ? 0.35 : 0, j === 0 ? -0.35 : j === NZ ? 0.35 : 0]; q.setXYZ(k * 2, x, y, z); q.setXYZ(k * 2 + 1, x + out[0], -1.7, z + out[1]); uv.setXY(k * 2, k / 8, y / 2.4); uv.setXY(k * 2 + 1, k / 8, -1.7 / 2.4); });
-    p.needsUpdate = q.needsUpdate = uv.needsUpdate = true; land.g.computeVertexNormals(); cut.computeVertexNormals(); for (let k = 0; k < (NX + 1) * (NZ + 1); k++) dirty.add(k); reset();
+    p.needsUpdate = q.needsUpdate = uv.needsUpdate = true; land.g.computeVertexNormals(); cut.computeVertexNormals(); for (let k = 0; k < skin.a * skin.b; k++) dirty.add(k); reset();
   }
 
   // ----- The lava: a skin over the slope that swells where a cell is full -----
-  const lavaMap = tile(512, 512, X.lava), skin = grid(NX, NZ), col = new THREE.BufferAttribute(new Float32Array(skin.a * skin.b * 3), 3); skin.g.setAttribute('color', col);
+  // Along the shore it rolls over the edge and down into the bay: FALL is how far in front of the edge and how high above it each of the last rows is
+  const FALL = [[-0.14, 0.47], [0, 0.36], [0.08, 0.16], [0.12, -0.15], [0.15, -0.6], [0.3, -1.3]], EDGE = HILL.z0 + L.H * HILL.cell;
+  const lavaMap = tile(512, 512, X.lava), skin = grid(NX, NZ + FALL.length - 1), col = new THREE.BufferAttribute(new Float32Array(skin.a * skin.b * 3), 3); skin.g.setAttribute('color', col);
   { const uv = skin.g.attributes.uv; for (let j = 0; j < skin.b; j++) for (let i = 0; i < skin.a; i++) uv.setXY(j * skin.a + i, (i / Q) * HILL.cell / 3.4, -(j / Q) * HILL.cell / 3.4); }
   const flow = mesh(skin.g, new THREE.MeshBasicMaterial({ map: lavaMap, vertexColors: true, color: new THREE.Color().setScalar(1.7) }), [0, 0, 0], root); flow.castShadow = flow.receiveShadow = false; deaf(flow); flow.frustumCulled = false; flow.visible = false;
   const full = new Float32Array(N), heat = new Float32Array(N), want = new Float32Array(N), wantHeat = new Float32Array(N), dirty = new Set(), c0 = new THREE.Color();
-  const mark = (c) => { const x = L.col(c), z = L.row(c); for (let j = Math.max(0, (z - 1) * Q); j <= Math.min(NZ, (z + 2) * Q); j++) for (let i = Math.max(0, (x - 1) * Q); i <= Math.min(NX, (x + 2) * Q); i++) dirty.add(j * skin.a + i); };
+  const mark = (c) => { const x = L.col(c), z = L.row(c); for (let j = Math.max(0, (z - 1) * Q); j <= (z > L.H - 3 ? skin.b - 1 : (z + 2) * Q); j++) for (let i = Math.max(0, (x - 1) * Q); i <= Math.min(NX, (x + 2) * Q); i++) dirty.add(j * skin.a + i); };
   function draw() {
     if (!dirty.size || !hill) return; const p = skin.g.attributes.position;
     for (const k of dirty) {
-      const i = k % skin.a, j = Math.floor(k / skin.a), u = i / Q, v = j / Q; let a = 0, h = 0;
+      const i = k % skin.a, j = Math.floor(k / skin.a), u = i / Q, v = Math.min(j, NZ) / Q, over = j - NZ; let a = 0, h = 0;
       for (let z = Math.floor(v) - 1; z <= Math.floor(v) + 1; z++) for (let x = Math.floor(u) - 1; x <= Math.floor(u) + 1; x++) { if (x < 0 || z < 0 || x >= L.W || z >= L.H) continue; const c = L.at(x, z); if (full[c] < 0.004) continue; const dx = Math.abs(u - x - 0.5), dz = Math.abs(v - z - 0.5), d = 0.6 * Math.max(dx, dz) + 0.4 * Math.hypot(dx, dz), s = full[c] * clamp((0.8 - d) / 0.36, 0, 1); if (s > a) a = s; if (s > 0) h = Math.max(h, heat[c] * Math.min(1, s * 1.6)); }
-      const y = HILL.k * X.heightAt(hill, u, v); p.setXYZ(k, HILL.x0 + u * HILL.cell, y + (a > 0 ? Math.min(0.06, a * 0.8 - 0.35) + 0.5 * Math.sqrt(a) : -0.35), HILL.z0 + v * HILL.cell);
+      a *= clamp(Math.min(u, L.W - u, v) / 0.45, 0, 1); // at the other edges of the hill it ends in a round bank, or you'd look in under it from the side
+      const y = HILL.k * X.heightAt(hill, u, v), thick = a > 0 ? Math.min(0.06, a * 0.8 - 0.35) + 0.5 * Math.sqrt(a) : -0.35;
+      if (over < 0) p.setXYZ(k, HILL.x0 + u * HILL.cell, y + thick, HILL.z0 + v * HILL.cell);
+      else { const [out, up] = FALL[over], there = clamp((thick + 0.35) / 0.42, 0, 1); p.setXYZ(k, HILL.x0 + u * HILL.cell, y + up - 0.55 * (1 - there), EDGE + out * there - 0.3 * (1 - there)); h *= 1 - over * 0.17; }
       c0.copy(COOL).lerp(WARM, clamp(h * 2, 0, 1)); if (h > 0.5) c0.lerp(HOT, (h - 0.5) * 2); col.setXYZ(k, c0.r, c0.g, c0.b);
     }
     dirty.clear(); p.needsUpdate = col.needsUpdate = true;
