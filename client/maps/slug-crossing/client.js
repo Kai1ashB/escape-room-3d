@@ -86,7 +86,7 @@ export function createMap(ctx) {
     once('loops', g.loops, () => m.loops.forEach((o, i) => {
       const l = g.loops[i], pts = D.ropePoints(D.LOOPS[l.k], l).map((q) => new THREE.Vector3(...q)), geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 260, 0.034, 9, true);
       if (o.userData.tube) { o.userData.tube.geometry.dispose(); o.userData.tube.geometry = geo; } else { const tube = new THREE.Mesh(geo, ropeMat); tube.castShadow = tube.receiveShadow = true; tube.raycast = () => {}; o.add(tube); o.userData.tube = tube; }
-      o.userData.low = Math.max(...pts.map((v) => v.y)); o.userData.line.position.y = o.userData.low + 0.55; o.userData.line.scale.y = 1.4;
+      const top = pts.reduce((a, b) => (b.y > a.y ? b : a)), u = o.userData; u.low = top.y; u.at = top.x; u.line.position.set(top.x, 0, top.z); u.turn.position.x = top.x; u.ribbon.position.set(top.x, top.y + 0.13, 0.03); /* (each hangs by its highest strand, from a turn round the beam) */
     }));
     m.loops.forEach((o, i) => { const gone = p.pulled.includes(i); o.userData.gone = gone; o.userData.ribbon.visible = p.marked.includes(i); if (snap) o.userData.k = gone ? 1 : 0; });
     m.down = p.done.ropes; if (snap || m.drop === undefined) m.drop = p.done.ropes ? 1 : 0;
@@ -160,7 +160,7 @@ export function createMap(ctx) {
     // the signposts' arms click round the short way
     m.arms.forEach((arms, i) => arms.forEach((o, k) => { const want = Math.PI / 2 - p.posts[i][k] * Math.PI / 4; o.userData.a ??= want; let d = (want - o.userData.a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; movingSolids(o.userData.stops, o.userData.set && Math.abs(d) < 0.02, solidChanged); o.userData.set = true; o.userData.a += d * (1 - Math.exp(-10 * dt)); o.rotation.y = o.userData.a; }));
     // ropes: a tangle shakes itself out into a straight line
-    m.loops.forEach((o) => { const u = o.userData; u.k = damp(u.k ?? 0, u.gone ? 1 : 0, 3.2, dt); if (!u.tube) return; const k = u.k; u.tube.visible = k < 0.94; u.tube.scale.set(1 - k * 0.97, 1 + k * 0.35, 1 - k * 0.6); u.line.scale.y = 1.4 + k * 1.1; u.line.position.y = u.low + 0.55 - k * 0.45; });
+    m.loops.forEach((o) => { const u = o.userData; u.k = damp(u.k ?? 0, u.gone ? 1 : 0, 3.2, dt); if (!u.tube) return; const k = u.k; u.tube.visible = k < 0.94; u.tube.scale.set(1 - k * 0.97, 1 + k * 0.35, 1 - k * 0.6); u.tube.position.x = u.at * k; const low = u.low - 0.9 * k; u.line.scale.y = (1.15 - low) / 0.8; u.line.position.y = (1.15 + low) / 2; });
     if (m.drop !== (m.down ? 1 : 0)) m.drop = m.down ? Math.min(1, m.drop + dt / 2.1) : 0;
     const lift = (1 - ease(m.drop)) * 2.7; m.hoist.forEach((h) => { h.g.position.y = h.y + lift; }); m.hoistLines.forEach((l) => { l.visible = m.drop < 1; l.position.y = D.TERRACE + 8.9 + lift * 0.5; });
     walkGerald(p, now, dt);
