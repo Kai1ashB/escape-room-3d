@@ -29,6 +29,22 @@ export function solidShadows(root) {
   });
 }
 
+// Lettering with a widest width (fillText's fourth number) is squeezed by the browser when it's too long. A little of
+// that looks fine; from there on it's set smaller instead, so letters never get thin and tall
+export function roomy(c) {
+  if (c.roomy) return c;
+  const put = c.fillText; c.roomy = true;
+  c.fillText = (text, x, y, max) => {
+    if (max === undefined) return put.call(c, text, x, y);
+    const font = c.font, size = parseFloat(/([\d.]+)px/.exec(font)?.[1] ?? 0), wide = c.measureText(text).width;
+    // (a wide typeface can take more of it than a narrow one)
+    const least = Math.min(0.82, 0.5 / (wide / size / Math.max(1, String(text).length))), k = max / (wide * least);
+    if (!(k < 1)) return put.call(c, text, x, y, max);
+    c.font = font.replace(/[\d.]+px/, `${size * k}px`); put.call(c, text, x, y, max); c.font = font;
+  };
+  return c;
+}
+
 // A texture drawn on a canvas; texture.userData.redraw() draws it again (e.g. after a font loads)
 export function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');

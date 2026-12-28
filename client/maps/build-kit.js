@@ -11,7 +11,7 @@
 // listed in `m` (or marked userData.keep).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture, HAIR, shyPoints, solidShadows } from './kit.js';
+import { canvasTexture, HAIR, roomy, shyPoints, solidShadows } from './kit.js';
 
 // A throw pillow standing on its edge: w wide, h high and d thick in the middle, thin along the seam, with its corners standing out
 export function pillow(w, h, d, n = 12) {
@@ -36,7 +36,7 @@ export function builder(root) {
 
   // ----- Pictures and materials -----
   // A painted texture that remembers what it was last drawn with, and draws again once the fonts are in
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, (c, ...how) => draw(roomy(c), ...how)), again = t.userData.redraw; let last; t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
   const tile = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
   const cache = new Map();
   const M = (color, o = {}) => { const k = `${color}|${JSON.stringify({ ...o, map: o.map?.uuid, emissiveMap: o.emissiveMap?.uuid })}`; if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o })); return cache.get(k); };

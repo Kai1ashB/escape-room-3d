@@ -118,10 +118,10 @@ export function drawTag(c, w, h, item, { close = false } = {}) {
   c.fillStyle = '#fbf6e2'; c.fillRect(w * 0.5, h * 0.32, w * 0.46, h * 0.6);
   drawBars(c, item.code, w * 0.53, h * 0.37, w * 0.4, h * (close ? 0.36 : 0.32));
   c.fillStyle = INK; c.textAlign = 'center';
-  const bad = SMUDGED[item.id] ?? [], step = (w * 0.4) / 12, y = h * 0.83;
-  c.font = MONO(h * 0.17);
+  const bad = SMUDGED[item.id] ?? [], step = (w * 0.43) / 12, y = h * 0.825;
+  c.font = MONO(step / 0.6); // (as wide as their places: they don't run into each other)
   [...item.code].forEach((d, i) => {
-    const x = w * 0.53 + step * (i + 0.5);
+    const x = w * 0.515 + step * (i + 0.5);
     if (bad.includes(i)) { c.fillStyle = '#3a3f49'; c.beginPath(); c.ellipse(x, y, step * 0.62, h * 0.085, 0.3, 0, 7); c.fill(); c.fillStyle = INK; } else c.fillText(d, x, y);
   });
 }
@@ -166,8 +166,13 @@ export function drawBoard(c, w, h, { done = {}, clock = '6:30', phase = 'work' }
 }
 export function drawReceipt(c, w, h, lines, { size = 0.06, bg = '#f3f0e4' } = {}) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.fillStyle = '#2b2b2b'; c.font = MONO(h * size); c.textAlign = 'left'; c.textBaseline = 'top';
-  lines.forEach((l, i) => c.fillText(l, w * 0.07, h * 0.06 + i * h * size * 1.35, w * 0.88));
+  c.fillStyle = '#2b2b2b'; c.textAlign = 'left'; c.textBaseline = 'top'; const max = w * 0.88; let y = h * 0.06;
+  for (const l of lines) {
+    c.font = MONO(h * size); let rows = [l], k = 1;
+    // (a remark that's too long: smaller, and on as many lines as it takes)
+    if (c.measureText(l).width > max) { k = 0.72; c.font = MONO(h * size * k); rows = []; for (const word of l.trim().split(' ')) { const next = `${rows.at(-1) ?? ' '} ${word}`; if (rows.length && c.measureText(next).width > max) rows.push(`  ${word}`); else rows[Math.max(0, rows.length - 1)] = next; } }
+    for (const row of rows) { c.fillText(row, w * 0.07, y, max); y += h * size * k * 1.35; }
+  }
 }
 
 // ---------- The frost ----------
@@ -211,6 +216,8 @@ export function drawPlan(c, w, h) {
   c.fillStyle = '#efe9d6'; c.fillRect(0, 0, w, h);
   center(c); c.fillStyle = INK; c.font = F(h * 0.07, 800); c.fillText('THE GREAT CAN PYRAMID (from the front)', w / 2, h * 0.08, w * 0.92);
   const s = Math.min(w / 7.6, h / 8.2);
+  // the coffee: three mugs' rings, on the paper (the cans that were colored in still show)
+  for (const [x, y, q, a] of [[0.36, 0.62, 0.2, 0.3], [0.62, 0.72, 0.17, 0.55], [0.52, 0.42, 0.15, 0.15]]) { c.fillStyle = 'rgba(130,85,40,0.12)'; c.beginPath(); c.arc(w * x, h * y, h * q, 0, 7); c.fill(); c.strokeStyle = 'rgba(110,68,30,0.3)'; c.lineWidth = h * 0.02; c.lineCap = 'round'; c.beginPath(); c.arc(w * x, h * y, h * q, a, a + 5.9); c.stroke(); } c.lineCap = 'butt';
   PYRAMID_ROWS.forEach((row, r) => row.forEach((can, i) => {
     const x = w / 2 + (i - (row.length - 1) / 2) * s, y = h * 0.88 - r * s, seen = PLAN_SEEN.some(([a, b]) => a === r && b === i);
     c.strokeStyle = 'rgba(29,36,48,0.55)'; c.lineWidth = 3; c.setLineDash(seen ? [] : [8, 7]);
@@ -219,8 +226,6 @@ export function drawPlan(c, w, h) {
     if (seen) { c.fillStyle = '#fffaf0'; c.font = F(s * 0.22, 800); c.fillText(can.toUpperCase(), x, y, s * 0.78); }
   }));
   c.setLineDash([]);
-  const r = rng(77); // the coffee
-  for (const [x, y, q] of [[0.36, 0.62, 0.2], [0.62, 0.72, 0.17], [0.52, 0.42, 0.15]]) { c.strokeStyle = 'rgba(110,68,30,0.3)'; c.lineWidth = h * 0.02; c.beginPath(); c.arc(w * x, h * y, h * q, r(), r() + 6); c.stroke(); c.fillStyle = 'rgba(130,85,40,0.13)'; c.fill(); }
 }
 export function drawCanLabel(c, w, h, can) { // wraps right round, so it's drawn twice
   c.fillStyle = CAN_COL[can]; c.fillRect(0, 0, w, h);

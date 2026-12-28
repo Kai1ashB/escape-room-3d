@@ -1,4 +1,5 @@
 // Small helpers for a map's close-up panels, shared by the newer maps (Wing It, Take With Tea).
+import { roomy } from './kit.js';
 
 // An element: h('div', { class: 'x', on: { click } }, child, 'text', ...)
 export function h(name, props = {}, ...kids) {
@@ -18,7 +19,7 @@ export const small = (text) => h('p', { class: 'note', textContent: text });
 export const paper = (text) => h('div', { class: 'paper', textContent: text });
 export function canvas(w, ht, draw, vh = 60) {
   const c = h('canvas', { width: w, height: ht, style: `max-width:100%;max-height:${vh}vh;width:auto;height:auto;display:block;margin:0 auto` });
-  draw(c.getContext('2d'), w, ht);
+  draw(roomy(c.getContext('2d')), w, ht);
   return c;
 }
 

@@ -67,7 +67,7 @@ export function drawSign(c, w, h, { text = '', sub = '', bg = WHITE, fg = NAVY, 
   }
   c.fillStyle = fg; c.textBaseline = 'middle';
   // the letters get smaller to fit, never squeezed
-  const fitted = (t, y, size, font) => { c.font = font(size); const wide = c.measureText(t).width, max = w - x0 - Math.max(10, h * 0.12); if (wide > max) c.font = font((size * max) / wide); c.fillText(t, x0, y); };
+  const fitted = (t, y, size, font) => { c.font = font(size); const wide = c.measureText(t).width, max = w - x0 - (cross ? Math.max(10, h * 0.12) : x0); if (wide > max) c.font = font((size * max) / wide); c.fillText(t, x0, y); };
   fitted(text, sub ? h * 0.38 : h / 2, h * (sub ? 0.36 : 0.48), (px) => `600 ${Math.round(px)}px Oswald, sans-serif`);
   if (sub) { c.fillStyle = DEEP; fitted(sub, h * 0.74, h * 0.2, (px) => `500 ${Math.round(px)}px Lexend, sans-serif`); }
 }
@@ -119,7 +119,7 @@ export function drawEyeChart(c, w, h) {
   const feet = [200, 100, 70, 50, 40, 30, 20];
   let y = h * 0.05;
   rows.forEach((row, i) => {
-    const size = h * (0.2 - i * 0.026);
+    const size = h * (0.185 - i * 0.024);
     c.font = `700 ${Math.round(size)}px Lexend, sans-serif`;
     c.fillStyle = NAVY; c.textAlign = 'center'; c.textBaseline = 'top';
     c.fillText(row, w / 2, y);

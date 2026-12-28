@@ -5,7 +5,7 @@
 // lavatory). Units are meters; -z is the nose, +x the right side, y up.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture, HAIR } from '../kit.js';
+import { canvasTexture, HAIR, roomy } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
 import {
@@ -34,7 +34,7 @@ export function buildWorld() {
     interactables.push(o);
     return o;
   };
-  const tex = canvasTexture;
+  const tex = (w, h, draw) => canvasTexture(w, h, (c, ...how) => draw(roomy(c), ...how));
   const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ----- Materials -----

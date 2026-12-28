@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { canvasTexture, HAIR } from '../kit.js';
+import { canvasTexture, HAIR, roomy } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -25,7 +25,7 @@ export function buildWorld() {
   const m = { signs: {}, frost: {}, doors: {}, ovens: {}, trays: {}, spills: [], cans: [], canRows: [], pallets: [], tins: {}, samples: {}, lanes: {}, receipts: {}, dyn: {} };
   const add = (o, parent = root) => { parent.add(o); return o; };
   const tag = (o, id, extra = {}) => { o.traverse((c) => Object.assign(c.userData, { id, ...extra })); interactables.push(o); return o; };
-  const tex = (w, h, draw) => { const t = canvasTexture(w, h, draw); const again = t.userData.redraw; let last; if (again) t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
+  const tex = (w, h, draw) => { const t = canvasTexture(w, h, (c, ...how) => draw(roomy(c), ...how)); const again = t.userData.redraw; let last; if (again) t.userData.redraw = (o) => { last = o ?? last; again(last); }; return t; };
   const repeatTex = (w, h, draw) => { const t = tex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ----- Materials: matte, nothing brighter than cream -----
