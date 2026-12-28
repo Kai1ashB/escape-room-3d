@@ -148,7 +148,7 @@ export function createMap(ctx) {
   }
 
   // ---------- Every frame ----------
-  const fwd = V(), rt = V(), up = V(), sunDir = V(6.5, 11, 6).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V(), meadow = null;
+  const fwd = V(), rt = V(), up = V(), sunDir = V(...D.SUN).normalize(), A = V(), C = V(), seeds = m.seeds.geometry.attributes.position, seedHome = seeds.array.slice(), dots = m.line.geometry.attributes.position, fx = m.notesFx.geometry.attributes.position; let sing = null, camRight = V(), meadow = null;
   const wrap = (v, half) => ((v + half) % (half * 2) + half * 2) % (half * 2) - half;
   // the sun's shadows cover all of the barn and the flight cage, or all of the meadow (what they don't reach would look sunlit right through a roof)
   function aimSun(out) { meadow = out; const c = m.sun.shadow.camera; c.right = out ? 37 : 24.5; c.top = out ? 30 : 21.5; c.left = -c.right; c.bottom = -c.top; c.updateProjectionMatrix(); m.sun.target.position.set(0, 0, out ? 34 : -6); m.sun.position.copy(m.sun.target.position).addScaledVector(sunDir, 50); }

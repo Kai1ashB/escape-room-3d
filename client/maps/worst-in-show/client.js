@@ -127,7 +127,7 @@ export function createMap(ctx) {
   const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
   const ease = (k) => k * k * (3 - 2 * k);
   const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(), sunFrom = new THREE.Vector3(-4, 11, 5).setLength(28), A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const flakes = m.snow.geometry.attributes.position, home = flakes.array.slice(), puffs = m.puffs.geometry.attributes.position;
+  const flakes = m.snow.geometry.attributes.position, home = flakes.array.slice(), puffs = m.puffs.geometry.attributes.position, mist = m.puffs.geometry.attributes.color;
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle, cam = eye();
@@ -158,7 +158,7 @@ export function createMap(ctx) {
     // Noodle, Chester, the cans, the cocoa
     m.noodleHead.rotation.y = Math.sin(t * 0.7) * 0.35; m.noodleHead.rotation.x = (m.noodle.userData.until ?? 0) > t ? Math.sin(t * 14) * 0.16 : Math.sin(t * 1.1) * 0.04;
     m.chester.userData.arm.rotation.z = p.won ? Math.sin(t * 12) * 0.5 + 0.9 : Math.sin(t * 0.8) * 0.1;
-    for (let i = 0; i < puffs.count; i++) { const k = (t * 0.16 + i / puffs.count) % 1, c = i % 2; if (c) { A.set(-0.18, 1.32, -0.2); m.chester.localToWorld(A); } else A.set(m.steam[0] + (i % 8) * 0.16, m.steam[1], m.steam[2]); puffs.setXYZ(i, A.x + Math.sin(k * 5 + i) * 0.07, A.y + k * (c ? 1.1 : 0.45), A.z + Math.cos(k * 4 + i) * 0.05); } puffs.needsUpdate = true;
+    for (let i = 0; i < puffs.count; i++) { const k = (t * 0.16 + i / puffs.count) % 1, c = i % 2; if (c) { A.set(-0.18, 1.32, -0.2); m.chester.localToWorld(A); } else A.set(m.steam[0] + (i % 8) * 0.16, m.steam[1], m.steam[2]); puffs.setXYZ(i, A.x + Math.sin(k * 5 + i) * 0.07 * (c ? 1 : 0.35 + k * 0.5), A.y + k * (c ? 1.1 : 0.34), A.z + Math.cos(k * 4 + i) * 0.05); mist.setW(i, Math.sin(Math.PI * Math.sqrt(k)) * 0.5); } puffs.needsUpdate = mist.needsUpdate = true;
     const wrap = (v, half) => ((v + half) % (half * 2) + half * 2) % (half * 2) - half; for (let i = 0; i < flakes.count; i++) { const j = i * 3; let x = wrap(home[j] - cam.x + Math.sin(t * 0.5 + i) * 0.5, 16), y = wrap(home[j + 1] - 6 - cam.y - t * (0.55 + (i % 5) * 0.08), 7), z = wrap(home[j + 2] - cam.z + Math.cos(t * 0.4 + i) * 0.5, 16); if (x * x + y * y + z * z < 2) y = -40; flakes.array[j] = x; flakes.array[j + 1] = y; flakes.array[j + 2] = z; } flakes.needsUpdate = true; m.snow.position.copy(cam); m.stars.position.copy(cam);
     // the show: who's calling, and one sweater round all of us
     const c = p.show && now >= p.show.from ? p.game.calls[p.show.call] : null; m.bubble.visible = Boolean(c); if (c) { m.bubble.position.x = m.judges[c.j].position.x; once('bubble', [p.show.call, c], () => paint(m.bubble, { text: D.callText(c), who: D.JUDGES[c.j].name, color: D.JUDGES[c.j].color })); once('called', [p.show.from], () => play('can', m.judges[c.j], { volume: 0.7 })); }

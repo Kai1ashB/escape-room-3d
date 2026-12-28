@@ -62,7 +62,7 @@ export function buildWorld() {
     const [a0, b0, c0, a1, b1, c1] = b; K0.solid([a0, b0, c0], [a1, b1, c1]);
     if (c0 === 13 && c1 === 13.2) { banded([a0, b0, 13, a1, b1, 13.1], ...GY); banded([a0, b0, 13.1, a1, b1, 13.2], ...RM, 1.1); } else if (c0 === 15.4) { banded([a0, b0, 15.4, a1, b1, 15.5], ...RM, 1.1); laid([a0, b0, 15.5], [a1, b1, 15.6], S.room); } else if (a0 === 13) { banded([a0, b0, c0, a1, b1, 15.45], ...RM, 1.1); laid([a0, b0, 15.45], [a1, b1, c1], S.room); } else laid([a0, b0, c0], [a1, b1, c1], S.room);
   }
-  for (const [a0, b0, c0, a1, b1, c1] of D.SLAB) { K0.solid([a0, b0, c0], [a1, b1, c1]); K0.bb([a0, b0, c0], [a1, b0 + 0.1, c1], S.ceil); K0.bb([a0, b0 + 0.1, c0], [a1, b1, c1], S.carpet, 2); }
+  for (const [a0, b0, c0, a1, b1, c1] of D.SLAB) { K0.solid([a0, b0, c0], [a1, b1, c1]); const p = a0 === x0 ? x0 - 0.04 : a0, q = a1 === x1 ? x1 + 0.04 : a1, r = c1 === back ? back + 0.04 : c1; /* (it runs a little way into the outer walls) */ K0.bb([p, b0, c0], [q, b0 + 0.1, r], S.ceil); K0.bb([p, b0 + 0.1, c0], [q, b1, r], S.carpet, 2); }
   K0.bb([x0, D.DECK.y - 0.35, 12.98], [x1, D.DECK.y - 0.22, 13], S.stripe); // the deck's edge
   // door frames
   const frame = (a, b, z, top, Q = K0) => { for (const [p, q] of [[a - 0.07, a + 0.02], [b - 0.02, b + 0.07]]) Q.bb([p, 0, z - 0.13], [q, top + 0.02, z + 0.13], S.wood); Q.bb([a - 0.09, top - 0.02, z - 0.14], [b + 0.09, top + 0.08, z + 0.14], S.wood); };

@@ -4,7 +4,7 @@
 // Everything solid is a box made by solid() or block(), so what you see is what stops you.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture, HAIR, shyPoints, solidShadows } from '../kit.js';
+import { canvasTexture, HAIR, shyPoints, solidShadows, wisp } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
 import * as D from './data.js';
@@ -74,8 +74,8 @@ export function buildWorld() {
   tag(m.gate.s, 'collar');
   // Knitted piping where a wall meets a floor, and round the openings
   const skirt = (x0, z0, x1, z1) => bb([x0, 0, z0], [x1, 0.2, z1], RIB, 0.5);
-  skirt(-13, 11.9, -1.7, 12); skirt(1.7, 11.9, 13, 12); skirt(-13, -4, -12.9, 11.9); skirt(12.9, -4, 13, 11.9); skirt(-13, -12, -2.2, -11.9); skirt(2.2, -12, 13, -11.9); skirt(-13, 19.3, 13, 19.4); skirt(-13, 12.4, -12.9, 19.3); skirt(12.9, 12.4, 13, 19.3);
-  for (const s of [-1, 1]) { const a = (v) => s * v; const q = (x0, z0, x1, z1) => skirt(Math.min(a(x0), a(x1)), z0, Math.max(a(x0), a(x1)), z1); q(13.4, -11, 33, -10.9); q(13.4, -3.1, 33, -3); q(33.4, -10.6, 41.4, -10.5); q(33.4, -3.5, 41.4, -3.4); q(41.3, -10.5, 41.4, -3.5); for (const z of [-10, -4]) cyl(0.17, 2.6, RIB, [s * 13.2, 1.3, z]); for (const z of [-8.9, -5.1]) cyl(0.17, 2.5, RIB, [s * 33.2, 1.25, z]); }
+  skirt(-13, 11.9, -1.7, 12); skirt(1.7, 11.9, 13, 12); skirt(-13, -4, -12.9, 11.9); skirt(12.9, -4, 13, 11.9); skirt(-13, -12, -2.2, -11.9); skirt(2.2, -12, 13, -11.9); skirt(-13, 19.3, 13, 19.4); skirt(-13, 12.4, -12.9, 19.3); skirt(12.9, 12.4, 13, 19.3); skirt(-12.9, 12.4, -1.7, 12.5); skirt(1.7, 12.4, 5.4, 12.5); skirt(8.4, 12.4, 12.9, 12.5);
+  for (const s of [-1, 1]) { const a = (v) => s * v; const q = (x0, z0, x1, z1) => skirt(Math.min(a(x0), a(x1)), z0, Math.max(a(x0), a(x1)), z1); q(13.4, -11, 33, -10.9); q(13.4, -3.1, 33, -3); q(33.4, -10.6, 41.4, -10.5); q(33.4, -3.5, 41.4, -3.4); q(41.3, -10.5, 41.4, -3.5); /* (and beside the doorways) */ q(12.9, -11.9, 13, -10); for (const [z0, z1] of [[-10.9, -10], [-4, -3.1]]) q(13.4, z0, 13.5, z1); for (const [z0, z1] of [[-10.9, -8.9], [-5.1, -3.1]]) q(32.9, z0, 33, z1); for (const [z0, z1] of [[-10.5, -8.9], [-5.1, -3.5]]) q(33.4, z0, 33.5, z1); for (const z of [-10, -4]) cyl(0.17, 2.6, RIB, [s * 13.2, 1.3, z]); for (const z of [-8.9, -5.1]) cyl(0.17, 2.5, RIB, [s * 33.2, 1.25, z]); }
 
   // ---------- Light ----------
   add(new THREE.HemisphereLight('#dfe4ff', '#8a5560', 1.75));
@@ -91,7 +91,7 @@ export function buildWorld() {
   note('mittens', -6.2, 1.6, 12.44, 0); note('entry', 12.962, 1.6, -1.9, -H); note('skein', -20.4, 1.6, -3.04, Math.PI); note('wash', -40.72, 1.6, -3.44, Math.PI, 0.8); note('bulbs', 17.5, 1.4, -3.04, Math.PI); note('swap', 35.8, 1.6, -3.44, Math.PI);
   { const [x, y, z] = [0, cy, -17.2]; cyl(0.32, 0.12, WOOLS.plum, [x, y + 0.06, z]); cyl(0.06, 0.95, BRASS, [x, y + 0.55, z]); solid([x - 0.36, y, z - 0.3], [x + 0.36, y + 1.2, z + 0.3], root, false); const g = add(new THREE.Group()); g.position.set(x, y + 1.18, z); g.rotation.x = -0.5; mesh(boxGeo(0.86, 1.04, 0.05), WOOD, [0, 0, 0], g); pic(0.78, 0.96, (c, a, b) => X.drawNote(c, a, b, { title: D.NOTES.program.title, text: D.NOTES.program.text }), [0, 0, 0.03], [0, 0, 0], 640, g); tag(g, 'note', { note: 'program' }); }
   for (const [x, y, z, ry] of [[-1.95 - 0.55, 1.45, 12.5, 0], [-2.6, 1.45, 11.9, Math.PI], [2.9, cy + 1.45, -12.9, Math.PI]]) { const g = add(new THREE.Group()); g.position.set(x, y, z); g.rotation.y = ry; mesh(boxGeo(0.3, 0.36, 0.145), WOOLS.mustard, [0, 0, -0.0275], g); mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.17, 20), STEEL, [0, -0.02, 0.15], g, [H * 0.8, 0, 0]); mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.09, 20, 1, true), M('#c8283c', { side: THREE.DoubleSide }), [0, -0.02, 0.15], g, [H * 0.8, 0, 0]); mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.14, 5), FLUFF, [0, 0.57, 0.09], g); mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.21, 10), BRASS, [0, 1.14, 0.005], g, [H, 0, 0]); pic(0.28, 0.1, (c, a, b) => X.drawTag(c, a, b, { text: 'BEV' }), [0, -0.245, 0.02], [0, 0, 0], 256, g); hit([-0.25, -0.3, 0], [0.25, 0.38, 0.32], 'phone', {}, g); solid([-0.16, -0.27, 0], [0.16, 0.2, 0.28], g, false); m.cans.push(g); tag(g, 'phone'); }
-  pic(3.4, 1.7, X.drawPoster, [-9.2, 1.75, 12.43], [0, 0, 0], 1024);
+  pic(2.7, 1.35, X.drawPoster, [-9.2, 1.36, 12.43], [0, 0, 0], 1024); /* (below the party bulbs) */
 
   // Shelves full of wool, against the walls
   const shelves = (x0, x1, z, s, seed) => { const q = X.rnd(seed), d = 0.42, z0 = s > 0 ? z : z - d, z1 = s > 0 ? z + d : z; for (const y of [0.06, 0.68, 1.3, 1.92]) bb([x0, y, z0], [x1, y + 0.05, z1], WOOD); for (const x of [x0, x1 - 0.06]) bb([x, 0, z0], [x + 0.06, 1.97, z1], WOOD); const all = ['red', 'green', 'mustard', 'teal', 'plum', 'pink', 'cream', 'brown']; for (const y of [0.11, 0.73, 1.35]) for (let x = x0 + 0.26; x < x1 - 0.2; x += 0.37) { const c = WOOLS[all[Math.floor(q() * 8)]]; if (q() < 0.25) { for (let k = 0; k < 3; k++) bb([x - 0.16, y + k * 0.13, z0 + 0.06], [x + 0.16, y + k * 0.13 + 0.12, z1 - 0.06], WOOLS[all[Math.floor(q() * 8)]], 0.5); } else { const r = 0.15 + q() * 0.025; orb(r, c, [x, y + r, (z0 + z1) / 2], null, 14); for (let k = 0; k < 3; k++) bake(new THREE.TorusGeometry(r + 0.004, 0.012, 5, 20), c, [x, y + r, (z0 + z1) / 2], [k * 1.05 + q(), k * 0.8, 0]); } } solid([x0, 0, z0], [x1, 1.97, z1]); };
@@ -212,7 +212,7 @@ export function buildWorld() {
   m.snow = points(520, () => [between(-16, 16), between(0, 13), between(-16, 16)], 0.075, { opacity: 0.9 });
   m.stars = points(420, () => { const a = R() * 6.283, y = between(0.12, 1), r = Math.sqrt(1 - y * y); return [Math.cos(a) * r * 170, y * 170, Math.sin(a) * r * 170]; }, 1.5, { fog: false, opacity: 0.85 });
   { const o = mesh(new THREE.SphereGeometry(8, 28, 20), new THREE.MeshBasicMaterial({ color: '#fff3d0', fog: false }), [-70, 78, -110]); o.castShadow = false; o.userData.keep = true; deaf(o); }
-  m.puffs = points(24, () => [0, -50, 0], 0.2, { opacity: 0.24 });
+  m.puffs = points(40, () => [0, -50, 0], 0.19, { map: wisp(), vertexColors: true }); m.puffs.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(160).fill(1), 4)); // steam: it fades in over the cup and out above it (the color's fourth part)
   m.confetti = add(new THREE.InstancedMesh(new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 260)); { const c = new THREE.Color(); for (let i = 0; i < 260; i++) m.confetti.setColorAt(i, c.set(D.BULB_COLORS[i % 5])); } m.confetti.visible = false; m.confetti.frustumCulled = false; m.confetti.userData.keep = true; deaf(m.confetti);
 
   // the sweater with everybody in it, and what I'm carrying

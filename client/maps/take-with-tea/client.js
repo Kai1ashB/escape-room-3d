@@ -115,7 +115,7 @@ export function createMap(ctx) {
   }
 
   // ---------- Every frame ----------
-  const fwd = V(), sparks = m.sparks.geometry.attributes.position, steam = m.steam.geometry.attributes.position, puff = m.puff.geometry.attributes.position, bub = m.bubbles.geometry.attributes.position, bubHome = bub.array.slice(), A = new THREE.Color(), B = new THREE.Color();
+  const fwd = V(), sparks = m.sparks.geometry.attributes.position, steam = m.steam.geometry.attributes.position, mist = m.steam.geometry.attributes.color, puff = m.puff.geometry.attributes.position, bub = m.bubbles.geometry.attributes.position, bubHome = bub.array.slice(), A = new THREE.Color(), B = new THREE.Color();
   function update(dt, s) {
     t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle, cam = eye(), calm = t < 0.5;
@@ -149,7 +149,7 @@ export function createMap(ctx) {
     // everybody who lives here
     m.crisp.key.rotation.z = t * 1.6; m.crisp.head.rotation.set(Math.sin(t * 0.7) * 0.04, Math.sin(t * 0.45) * 0.35, 0); if (!p.won) m.crisp.body.rotation.x = Math.max(0, 1 - (t - (m.crisp.bow ?? -9)) / 1.4) > 0 ? Math.sin(clamp((t - (m.crisp.bow ?? -9)) / 1.4) * Math.PI) * 0.4 : 0;
     m.cat.body.scale.set(1, 1 + Math.sin(t * 1.5) * 0.025, 1);
-    { const temp = D.tempAt(mins), hot = clamp((temp - 95) / 110), talk = clamp(1 - (t - potTalk) / 1.3) * (potTalk ? 1 : 0), q = m.teapot.pot; q.rotation.z = Math.sin(t * 33) * 0.045 * talk; q.position.y = Math.abs(Math.sin(t * 19)) * 0.02 * talk; m.teapot.lid.position.y = 0.3 + (hot > 0.35 ? Math.max(0, Math.sin(t * 7)) * 0.008 * hot : 0) + talk * 0.03 * Math.abs(Math.sin(t * 27)); m.steam.material.opacity = 0.1 + hot * 0.4; for (let i = 0; i < steam.count; i++) { const k = (t * 0.32 + i / steam.count) % 1; steam.setXYZ(i, m.steam.from[0] + Math.sin(t * 1.3 + i * 2) * 0.05 * k + k * 0.06, m.teapot.visible ? m.steam.from[1] + k * (0.2 + hot * 0.55) : -50, m.steam.from[2] + Math.cos(t + i) * 0.04 * k); } steam.needsUpdate = true; m.steam.material.size = 0.05 + hot * 0.09; }
+    { const temp = D.tempAt(mins), hot = clamp((temp - 95) / 110), talk = clamp(1 - (t - potTalk) / 1.3) * (potTalk ? 1 : 0), q = m.teapot.pot; q.rotation.z = Math.sin(t * 33) * 0.045 * talk; q.position.y = Math.abs(Math.sin(t * 19)) * 0.02 * talk; m.teapot.lid.position.y = 0.3 + (hot > 0.35 ? Math.max(0, Math.sin(t * 7)) * 0.008 * hot : 0) + talk * 0.03 * Math.abs(Math.sin(t * 27)); for (let i = 0; i < steam.count; i++) { const k = (t * 0.32 + i / steam.count) % 1; mist.setW(i, Math.sin(Math.PI * Math.sqrt(k)) * (0.14 + hot * 0.4)); steam.setXYZ(i, m.steam.from[0] + Math.sin(t * 1.3 + i * 2) * 0.05 * k + k * 0.06, m.teapot.visible ? m.steam.from[1] + k * (0.2 + hot * 0.55) : -50, m.steam.from[2] + Math.cos(t + i) * 0.04 * k); } steam.needsUpdate = mist.needsUpdate = true; m.steam.material.size = 0.08 + hot * 0.1; }
     { const k = clamp(1 - (t - jolt) / 1) * (jolt ? 1 : 0); m.things.cake.rotation.z = Math.sin(t * 30) * 0.05 * k; m.things.fern.rotation.z = Math.sin(t * 24) * 0.06 * k; m.things.umbrella.rotation.x = Math.sin(t * 6) * 0.25 * k; }
     pymWalks(p, now, dt);
     potions(p, now, dt, mine, cam, s);
@@ -200,7 +200,7 @@ export function createMap(ctx) {
     // Crisp rolls up to the table, and pours
     const road = [[D.CRISP[0], D.CRISP[2]], [-0.1, 2.5], [-0.1, 4.28]], k = clamp((el - 2.4) / 3) * 2, i = Math.min(1, Math.floor(k)), f = ease(k - i), [ax, az] = road[i], [bx, bz] = road[i + 1]; c.position.x = mix(ax, bx, f); c.position.z = mix(az, bz, f); c.rotation.y = k <= 0 ? 0.35 : i === 0 ? mix(0.35, Math.atan2(bx - ax, bz - az), clamp((k - i) * 3)) : mix(Math.atan2(road[1][0] - ax * 0 - road[0][0], road[1][1] - road[0][1]), 0, clamp((k - i) * 3)); c.body.rotation.x = Math.sin(clamp((el - 5.4) / 1.6) * Math.PI) * 0.35;
     at('pour', 5.6, () => play('pour', m.teapot, { volume: 1 })); at('pop', 6.6, () => { play('pop', m.teapot, { volume: 1 }); m.teapot.visible = false; m.doctor.visible = true; say(D.SAY.won, 8500); }); at('tune', 7.4, () => play('finale', null, { volume: 0.8 })); at('end', 14, () => { play('pot', m.doctor, { volume: 0.6, rate: 0.8 }); say(D.SAY.end, 8000); });
-    for (let n = 0; n < puff.count; n++) { const e2 = el - 6.55 - (n % 5) * 0.03; if (e2 < 0 || e2 > 1.7) { puff.setXYZ(n, 0, -50, 0); continue; } const a = n * 2.4, r = 0.2 + (1 - Math.exp(-e2 * 3)) * (0.5 + (n % 4) * 0.22); puff.setXYZ(n, Math.sin(a) * r, 1.15 + ((n % 9) / 9 - 0.4) * 0.9 + e2 * 0.35, D.TABLE[1] + Math.cos(a) * r); } puff.needsUpdate = true; m.puff.material.opacity = 0.7 * clamp((8.2 - el) / 1.3);
+    for (let n = 0; n < puff.count; n++) { const e2 = el - 6.55 - (n % 5) * 0.03; if (e2 < 0 || e2 > 1.7) { puff.setXYZ(n, 0, -50, 0); continue; } const a = n * 2.4, r = 0.2 + (1 - Math.exp(-e2 * 3)) * (0.5 + (n % 4) * 0.22); puff.setXYZ(n, Math.sin(a) * r, 1.15 + ((n % 9) / 9 - 0.4) * 0.9 + e2 * 0.35, D.TABLE[1] + Math.cos(a) * r); } puff.needsUpdate = true; m.puff.material.opacity = 0.85 * clamp((8.2 - el) / 1.3);
     if (m.doctor.visible) { const e2 = Math.max(0, el - 6.6), b = Math.exp(-e2 * 3) * Math.cos(e2 * 13); m.doctor.scale.set(1 + b * 0.2, 1 - b * 0.35, 1 + b * 0.2); m.doctor.rotation.y = Math.sin(t * 0.5) * 0.35; m.teapot.visible = false; }
     void p;
   }

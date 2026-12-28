@@ -62,6 +62,13 @@ export function canvasTexture(w, h, draw) {
   return tex;
 }
 
+// A wisp of steam: thins out softly toward its edge (for points whose colors have a fourth part: how thick each one is)
+export const wisp = () => canvasTexture(64, 64, (c) => {
+  const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(255,255,255,${((1 - i / 8) ** 2 * 0.9).toFixed(3)})`);
+  c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+});
+
 // A mesh that casts and receives shadows
 export function solid(geo, material, pos, rot) {
   const m = new THREE.Mesh(geo, material);

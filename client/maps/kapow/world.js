@@ -608,8 +608,8 @@ export function buildWorld() {
       void t;
     });
     m.swirl = swirl;
-    const tankSign = pic(1.6, 0.45, (c, w, h) => drawSign(c, w, h, { text: 'HUSH-O-MATIC', sub: 'PATENT PENDING · SHHH', bg: '#c8bcff' }), [0, 0.35, -1.12], Math.PI, 512, { parent: tank });
-    void tankSign;
+    // (its name goes around the foot: a flat board stuck out on both sides)
+    at(new THREE.CylinderGeometry(1.022, 1.102, 0.4, 32, 1, true, Math.PI - 0.75, 1.5), new THREE.MeshBasicMaterial({ map: tex(512, 128, (c, w, h) => drawSign(c, w, h, { text: 'HUSH-O-MATIC', sub: 'PATENT PENDING · SHHH', bg: '#c8bcff' })) }), [0, 0.25, 0], null, tank, 0);
     at(new THREE.CylinderGeometry(1.2, 1.2, 3.2, 12), invisible, [0, 1.6, 0], null, tank, 0);
     solid([TANK[0] - 1.05, 0, TANK[2] - 1.05], [TANK[0] + 1.05, 3.0, TANK[2] + 1.05]);
     m.tank = tank;

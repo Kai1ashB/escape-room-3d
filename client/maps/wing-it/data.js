@@ -15,6 +15,7 @@ export const STAIRS = { x0: -6, x1: -4.7, z0: 8.6, n: 10, run: 0.34 }; // up to 
 export const FLIGHT = { x: 9, z0: -28, z1: 0, h: 6.9 };
 export const MEADOW = { x: 9, z0: 16, z1: 68 };
 export const SPAWN = [0, 0, 13.4];
+export const SUN = [6.5, 11, 6]; // which way it is
 export const WIND = { start: 24, end: 5, minutes: 60 }; // miles per hour: it carries them north today, and it's dropping
 export const windAt = (mins) => Math.max(WIND.end, WIND.start - (WIND.start - WIND.end) * Math.max(0, mins) / WIND.minutes);
 export const reachTonight = (mins) => (mins < 30 ? 'Canada' : mins < 42 ? 'North Dakota' : mins < 54 ? 'South Dakota' : mins < 66 ? 'Nebraska' : 'the next county');

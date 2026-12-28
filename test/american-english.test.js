@@ -18,7 +18,7 @@ const BANNED = [
   [our('col'), 'color'], [our('fav'), 'favor / favorite'], [our('hon'), 'honor'], [our('neighb'), 'neighbor'],
   [our('behavi'), 'behavior'], [our('lab'), 'labor'], [our('harb'), 'harbor'], [our('flav'), 'flavor'],
   [our('arm'), 'armor'], [our('rum'), 'rumor'], [our('hum'), 'humor'], [our('vap'), 'vapor'],
-  [our('parl'), 'parlor'], [our('od'), 'odor'], [our('splend'), 'splendor'], [/glamourous/i, 'glamorous'],
+  [our('parl'), 'parlor'], [our('od'), 'odor'], [our('splend'), 'splendor'], [/glamourous/i, 'glamorous'], [new RegExp('mou' + 'stache', 'i'), 'mustache'],
   [new RegExp('(?<!ale)' + 'gr' + 'ey', 'i'), 'gray'],
   [new RegExp('cent' + 're', 'i'), 'center'], [new RegExp('met' + 're', 'i'), 'meter'],
   [new RegExp('lit' + 're\\b', 'i'), 'liter'], [new RegExp('theat' + 're', 'i'), 'theater'],

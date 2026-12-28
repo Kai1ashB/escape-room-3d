@@ -37,7 +37,7 @@ She's the lady at the front of the line.
 - **Produce** (west), **the bakery** (back left), **the cheese counter** and the can pyramid (back),
   **aisles 1 to 8** in the middle, the wide **Aisle 9** with its summer displays, **Frozen** (east).
 - **The front**: five checkouts, the service desk, the peach stand, a rocket ride, the windows and
-  the sliding doors. Outside, the lot and the line.
+  the sliding doors. Outside, the lot and the line; Gus waits by his car until his wife is served.
 - **Behind the back wall**: the break room, the locked stockroom, Gus's office.
 - **Start**: one store, no walls between you, but everyone wakes up in a different corner of it.
 

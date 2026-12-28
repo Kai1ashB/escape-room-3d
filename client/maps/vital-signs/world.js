@@ -740,8 +740,8 @@ export function buildWorld() {
     const over = new THREE.Shape(); over.moveTo(0.6, DOOR_H); over.lineTo(-0.6, DOOR_H); over.absarc(0, 1.2, 0.62, Math.PI - 0.2546, 0.2546, true); over.closePath();
     at(new THREE.ExtrudeGeometry(over, { depth: 0.1, bevelEnabled: false, curveSegments: 20 }), frame, [0, 0, -0.05], null, g);
     const flaps = [-1, 1].map((sx) => {
-      const pivot = add(new THREE.Group(), g); pivot.position.set(sx * 0.55, 0, 0);
-      const f = at(new THREE.BoxGeometry(0.55, 1.6, 0.04), flapMat, [-sx * 0.275, 0.85, 0], null, pivot);
+      const pivot = add(new THREE.Group(), g); pivot.position.set(sx * 0.575, 0, 0); // (hinged inside the post: swung open, its edge isn't a thin white line beside it)
+      const f = at(new THREE.BoxGeometry(0.574, 1.6, 0.04), flapMat, [-sx * 0.287, 0.85, 0], null, pivot);
       void f;
       return pivot;
     });
