@@ -82,6 +82,7 @@ export function createMap(ctx) {
     // the wire
     once('wire', p.wire, () => { const used = new Set(p.wire.slice(1).map((b, i) => D.strutOf(p.wire[i], b))); m.struts.forEach((o, i) => { const on = used.has(i), c = on ? '#46d06d' : D.STRUTS[i][2] ? '#ff6a1f' : '#3f8fd6'; o.material.color.set(c); o.material.emissive.set(c); o.material.emissiveIntensity = on ? 0.6 : 0.25; }); });
     for (const o of m.wingSolids) if (o.visible !== p.done.truss) { o.visible = p.done.truss; ctx.emit?.('colliders-changed'); }
+    if (m.adapter.visible !== p.done.cargo) { m.adapter.visible = m.adapterSolid.visible = p.done.cargo; ctx.emit?.('colliders-changed'); }
     if (snap) for (const g of m.wings) g.scale.z = p.done.truss ? 1 : 0.05;
     // crates
     for (const c of D.CRATES) { const g = m.crates[c.id], to = D.cellAt(p.crates[c.id]); g.userData.to = to; if (snap) g.position.set(...to); }

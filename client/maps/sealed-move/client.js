@@ -182,7 +182,7 @@ export function createMap(ctx) {
     t = ctx.time?.(dt) ?? t + dt; const p = s?.puzzle; if (!p) return; const st = stageOf(p), c = mine(p), now = hostNow(), cam = eye();
     softSolids(soft.filter((o) => !o.parent?.anim), solidChanged); for (let i = soft.length - 1; i >= 0; i--) if (soft[i].userData.collider) soft.splice(i, 1); // (a piece is solid once it stands still, at its full size)
     moveMen(); pointing(p, st); if (s.startedAt && !p.won) bell(p, st, c);
-    m.beam.visible = t < beamUntil; m.beam.material.opacity = 0.55 + 0.35 * Math.sin(t * 22);
+    m.beam.visible = t < beamUntil; m.beam.material.opacity = 0.72 + 0.18 * Math.sin(t * 9);
     if (gate.k !== (gate.open ? 1 : 0)) gate.k = gate.open ? Math.min(1, gate.k + dt / 1.2) : 0; m.gate.rotation.y = ease(gate.k) * 2.93; if (door.k !== (door.open ? 1 : 0)) door.k = door.open ? Math.min(1, door.k + dt / 2) : 0; m.door.rotation.y = ease(door.k) * Math.PI / 2; m.door.position.z = -0.7 + 0.07 * ease(door.k);
     for (const o of m.wallMen) if (o.visible && o.to) o.position.set(damp(o.position.x, o.to[0], 9, dt), damp(o.position.y, o.to[1], 9, dt), damp(o.position.z, o.to[2], 9, dt));
     // the clock: a hand that runs, or an ordinary one that ticks

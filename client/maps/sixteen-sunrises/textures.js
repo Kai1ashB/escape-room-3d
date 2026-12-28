@@ -26,7 +26,19 @@ export function drawQuilt(c, w, h) { // 4 by 2 cushions, 1 m each
 export const TAGS = SMALL.length, TAG = [0.7, 0.0875]; // how many, and how big one is (m)
 export function drawTags(c, w, h) { c.clearRect(0, 0, w, h); const s = h / TAGS; SMALL.forEach((t, i) => { c.fillStyle = i % 2 ? ORANGE : NAVY; c.fillRect(s * 0.06, (i + 0.08) * s, s * 0.3, s * 0.84); fit(c, t, s * 0.68, (i + 0.52) * s, w - s * 0.8, Math.round(s * 0.67), { font: MONO, align: 'left', color: '#3b4a57' }); }); }
 export function drawDeck(c, w, h) { c.fillStyle = '#bcc5c9'; c.fillRect(0, 0, w, h); const s = w / 2; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { c.fillStyle = (x + y) % 2 ? '#d6dcde' : '#ccd3d6'; c.beginPath(); c.roundRect(x * s + 3, y * s + 3, s - 6, s - 6, 10); c.fill(); for (const [a, b] of [[0.14, 0.14], [0.86, 0.14], [0.14, 0.86], [0.86, 0.86]]) { c.fillStyle = '#97a2a7'; c.beginPath(); c.arc((x + a) * s, (y + b) * s, 4, 0, 7); c.fill(); } } }
-export function drawHull(c, w, h) { c.fillStyle = '#d5dbdd'; c.fillRect(0, 0, w, h); const r = rnd(5), s = w / 4; c.strokeStyle = '#a7b1b6'; c.lineWidth = 3; for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) { c.fillStyle = `rgba(28,42,58,${r() * 0.07})`; c.fillRect(x * s, y * s, s, s); c.strokeRect(x * s, y * s, s, s); if (r() < 0.12) { c.fillStyle = ORANGE; c.fillRect(x * s + 14, y * s + 14, s * 0.3, 7); } } }
+// 3 m by 3 m of the hull's covers, in three rows; it goes on in every direction. Rows: [where, how high, how wide each one is], in quarter meters
+export function drawHull(c, w, h) {
+  const s = w / 12, r = rnd(23), tones = ['#dde3e5', '#d6dcdf', '#e2e6e7', '#d9dfe2', '#e0dccf', '#ccd4d8']; c.fillStyle = '#9ba6ac'; c.fillRect(0, 0, w, h);
+  for (const [y, high, ...wide] of [[0, 4, 6, 6], [4, 4, 4, 5, 3], [8, 4, 3, 3, 6]]) { let x = 0; for (const n of wide) {
+    const X = x * s + s * 0.09, Y = y * s + s * 0.09, W = n * s - s * 0.18, T = high * s - s * 0.18, k = Math.floor(r() * tones.length); x += n;
+    c.fillStyle = tones[k]; c.beginPath(); c.roundRect(X, Y, W, T, s * 0.2); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = s * 0.05; c.beginPath(); c.roundRect(X + s * 0.05, Y + s * 0.05, W - s * 0.1, T - s * 0.1, s * 0.17); c.stroke();
+    c.setLineDash([s * 0.16, s * 0.12]); c.strokeStyle = 'rgba(70,90,106,0.3)'; c.lineWidth = s * 0.035; c.beginPath(); c.roundRect(X + s * 0.26, Y + s * 0.26, W - s * 0.52, T - s * 0.52, s * 0.12); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(60,78,92,0.42)'; for (const a of [0.13, W / s - 0.13]) for (const b of [0.13, T / s - 0.13]) { c.beginPath(); c.arc(X + a * s, Y + b * s, s * 0.045, 0, 7); c.fill(); }
+    if (n === 5) { c.strokeStyle = 'rgba(70,90,106,0.5)'; c.lineWidth = s * 0.05; c.beginPath(); c.arc(X + W / 2, Y + T / 2, s * 0.95, 0, 7); c.stroke(); c.fillStyle = 'rgba(70,90,106,0.45)'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(X + W / 2 + Math.cos(i * 0.7854) * s * 0.8, Y + T / 2 + Math.sin(i * 0.7854) * s * 0.8, s * 0.04, 0, 7); c.fill(); } }
+    if (n === 4) { c.fillStyle = 'rgba(70,90,106,0.38)'; for (let i = 0; i < 5; i++) c.fillRect(X + W * 0.24, Y + T * (0.3 + i * 0.09), W * 0.52, s * 0.1); }
+  } }
+}
+export function drawRadiator(c, w, h) { c.fillStyle = '#b3bdc2'; c.fillRect(0, 0, w, h); c.fillStyle = '#eef2f3'; c.fillRect(w * 0.02, h * 0.03, w * 0.96, h * 0.94); c.fillStyle = 'rgba(96,118,134,0.3)'; for (let i = 1; i < 12; i++) c.fillRect(w * 0.02, h * (0.03 + 0.94 * i / 12) - 2, w * 0.96, 4); c.fillStyle = '#c6cfd3'; for (const x of [1 / 3, 2 / 3]) c.fillRect(w * x - 5, h * 0.03, 10, h * 0.94); }
 
 const card = (c, w, h, band = 0, color = DEEP) => { c.fillStyle = PAPER; c.fillRect(0, 0, w, h); c.strokeStyle = '#aab4b9'; c.lineWidth = Math.max(4, w / 120); c.strokeRect(c.lineWidth / 2, c.lineWidth / 2, w - c.lineWidth, h - c.lineWidth); if (band) { c.fillStyle = color; c.fillRect(0, 0, w, band); } };
 export function drawLabel(c, w, h, { text = '' } = {}) { card(c, w, h); c.fillStyle = ORANGE; c.fillRect(0, 0, w * 0.035, h); block(c, text, w * 0.08, h * 0.08, w * 0.86, h * 0.84, { size: Math.round(h * 0.27), font: MONO, weight: 700 }); }

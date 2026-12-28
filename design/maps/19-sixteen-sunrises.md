@@ -34,6 +34,10 @@ day's sixteen sunrises.
 - **Middle deck**: 5 Command, 6 Airlock, 7 Quarters, 8 Wardroom.
 - **Upper deck**: 9 Power Room, 10 Comms, 11 Lab, 12 Greenhouse.
 - **Outside**, through the airlock: the truss, the two wings and the arm.
+- **From outside** (`outside.js`): twelve round-edged hulls, each with a band in its module's color and
+  its number on the side, ducts up the corners, radiators, and the station's name round the top. The
+  antenna looks straight down, so it only sees the Earth when the station is upright, and the docking
+  adapter sits on the Berth's hatch once it's out of the Cargo Hold.
 - **Start**: everybody together in the Quarters, floating, with the door shut.
 - **Floating**: in the Hub, outside, in the Cargo Hold and in any sleeping module you swim where you
   look (Space up, C down). In a module that's awake, the slippers stick and you walk.

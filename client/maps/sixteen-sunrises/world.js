@@ -10,6 +10,7 @@ import * as D from './data.js';
 import * as X from './textures.js';
 import * as MADE from './things.js';
 import { produce } from '../produce.js';
+import { dressHull } from './outside.js';
 
 const { HUB, WALL, LONG, HALF, HIGH, DOOR, HUB_Y } = D;
 const H = Math.PI / 2;
@@ -50,7 +51,7 @@ export function buildWorld() {
   };
   const picMat = (zone, t, lit = 0.16) => reg(zone, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: lit }));
   const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
-  const QUILT = repeatTex(1024, 512, X.drawQuilt), TAGS = tex(512, 768, X.drawTags), DECK = repeatTex(512, 512, X.drawDeck), HULLT = repeatTex(512, 512, X.drawHull);
+  const QUILT = repeatTex(1024, 512, X.drawQuilt), TAGS = tex(512, 768, X.drawTags), DECK = repeatTex(512, 512, X.drawDeck), HULLT = repeatTex(1024, 1024, X.drawHull);
   const HULL = M('out', '#ffffff', { map: HULLT, roughness: 0.7 }), GLASS = new THREE.MeshStandardMaterial({ color: '#bfe2ff', transparent: true, opacity: 0.07, roughness: 0.1, depthWrite: false });
   const mats = (z) => ({ white: M(z, '#dfe5e7'), orange: M(z, X.ORANGE, { roughness: 0.55 }), gray: M(z, '#8f999f', { roughness: 0.5 }), dark: M(z, X.NAVY, { roughness: 0.6 }), blue: M(z, X.BLUE), sage: M(z, X.SAGE), soil: M(z, '#5b4435'), red: M(z, '#d9412b'), lamp: M(z, '#f4fbff', { emissive: '#f4fbff', emissiveIntensity: 0.75 }), pilot: M(z, '#a9c9d2', { emissive: '#d8f2fb', emissiveIntensity: 0.16 }), brass: M(z, X.BRASS, { roughness: 0.45, metalness: 0.3 }) });
 
@@ -74,7 +75,9 @@ export function buildWorld() {
     return g;
   };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const bb = (a, b, mat, t = 0, frame = null) => bake(boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, t), mat, mid(a, b), undefined, null, frame);
+  // the hull's pattern runs on from piece to piece, so its corners go by where they are
+  const runOn = (g, at, t) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const q = [p.getX(i) + at[0], p.getY(i) + at[1], p.getZ(i) + at[2]], k = Math.floor(i / 8); uv.setXY(i, q[k === 0 ? 2 : 0] / t, q[k === 1 ? 2 : 1] / t); } return g; };
+  const bb = (a, b, mat, t = 0, frame = null) => { const g = boxGeo(b[0] - a[0] + HAIR, b[1] - a[1] + HAIR, b[2] - a[2] + HAIR, t); const [x, y, z] = mid(a, b); bake(mat === HULL ? runOn(g, [x, y + (frame?.position.y ?? 0), z], t) : g, mat, [x, y, z], undefined, null, frame); };
   const solid = (a, b, parent = root, aim = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(b[0] - a[0], b[1] - a[1], b[2] - a[2]), UNSEEN); o.position.set(...mid(a, b)); o.userData.collider = true; o.userData.blocksAim = aim; return add(o, parent); };
   const block = (a, b, mat, t = 0) => { bb(a, b, mat, t); return solid(a, b); };
   const mesh = (geo, mat, pos = [0, 0, 0], parent = root, rot = [0, 0, 0]) => { const o = new THREE.Mesh(geo, mat); o.position.set(...pos); o.rotation.set(...rot); return add(o, parent); };
@@ -404,6 +407,8 @@ export function buildWorld() {
       }
     }
   }
+
+  Object.assign(m, dressHull({ G, M, HULL, TINT, bake, bb, mats, tex, picMat, solid, add, mesh, deaf, root }));
 
   // ---------- Bake ----------
   for (const [mat, geos] of baked) {

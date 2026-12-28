@@ -7,7 +7,7 @@ export const INTRO = storyboard({
   waiting: { from: { at: [4.6, 9.6, 4.9], look: [-3.4, 6.6, -5.6] }, to: { at: [4.9, 11, 3.6], look: [-3.4, 6.8, -5.2] } },
   music: { bpm: 76, voice: 'strings', chords: 'C Gsus Am Fmaj7 C Em F G', tune: 'g4 - - - c5 - e5 - d5 - - - g5 - - - e5 - - - c5 - b4 - a4 - - - - - . . g4 - - - c5 - e5 - g5 - - - b5 - - - a5 - - - f5 - c5 - d5 - - - - - . .' },
   shots: [
-    { seconds: 6.6, from: { at: [33, 17, 15], look: [10, 7, -1], fov: 62 }, to: { at: [29, 14.5, 11], look: [10, 8, -2], fov: 58 },
+    { seconds: 6.6, from: { at: [46, 22, 30], look: [10, 17, 0], fov: 50 }, to: { at: [41, 20, 26], look: [10.5, 15.5, 0], fov: 50 },
       say: 'Day one for Crew 19, on a station that sees sixteen sunrises a day.' },
     { seconds: 5.4, from: { at: [4.8, 15.5, 4.6], look: [-1.5, 0, -1.5], fov: 72 }, to: { at: [4.4, 11.5, 4.2], look: [-1.5, 0, -1.5], fov: 72 },
       say: 'But something bumped the big SLEEP button, and the station dozed off.' },
