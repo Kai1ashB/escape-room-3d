@@ -19,7 +19,7 @@ export function drawCarpet(c, w, h) {
   const r = rng(4);
   c.fillStyle = 'rgba(255,255,255,0.035)';
   for (let i = 0; i < 900; i++) c.fillRect(r() * w, r() * h, 2, 2);
-  for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? 32 : 0; x < w; x += 64) {
+  for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? -32 : 0; x < w; x += 64) { // (from half a step before the edge: a square on it is whole where the picture repeats)
     c.fillStyle = 'rgba(255,122,47,0.5)'; c.fillRect(x + 28, y + 28, 8, 8);
     c.fillStyle = 'rgba(127,220,255,0.18)'; c.fillRect(x + 12, y + 44, 4, 4);
   }

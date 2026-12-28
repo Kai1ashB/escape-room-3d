@@ -13,7 +13,7 @@ export function drawCarpet(c, w, h) {
   const r = rng(11);
   c.fillStyle = 'rgba(255,255,255,0.05)';
   for (let i = 0; i < 900; i++) c.fillRect(r() * w, r() * h, 2, 2);
-  for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? 32 : 0; x < w; x += 64) {
+  for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? -32 : 0; x < w; x += 64) { // (from half a step before the edge: a dot on it is whole where the picture repeats)
     c.fillStyle = 'rgba(255,210,63,0.55)'; c.beginPath(); c.arc(x + 32, y + 32, 4, 0, Math.PI * 2); c.fill();
     c.fillStyle = 'rgba(255,127,107,0.4)'; c.fillRect(x + 10, y + 50, 4, 4);
   }

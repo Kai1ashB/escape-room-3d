@@ -542,7 +542,7 @@ export function buildWorld() {
     box([Z.x0 - 0.3, -0.35, Z.z0 - 0.3], [Z.x1 + 0.3, 0, Z.z1 + 0.3], purple, { line: 0.05 });
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(zw, zd), toon('#ffffff', { map: repeat(tex(256, 256, (c, w, h) => drawHalftone(c, w, h, { base: '#5a4ab8', dot: 'rgba(255,255,255,0.12)', spacing: 32, r: 5 })), zw / 2, zd / 2) }));
     carpet.rotation.x = -Math.PI / 2; carpet.position.set(cx, 0.005, cz); add(carpet);
-    const wallMat = new THREE.MeshBasicMaterial({ map: repeat(tex(256, 256, (c, w, h) => drawHalftone(c, w, h, { base: '#e8e2ff', dot: 'rgba(122,106,216,0.25)', spacing: 24, r: 5 })), 1, 1) });
+    const wallMat = new THREE.MeshBasicMaterial({ map: repeat(tex(240, 240, (c, w, h) => drawHalftone(c, w, h, { base: '#e8e2ff', dot: 'rgba(122,106,216,0.25)', spacing: 24, r: 5 })), 1, 1) });
     const zwall = (min, max) => box(min, max, purple, { line: 0.03 });
     zwall([Z.x0 - 0.3, 0, Z.z0 - 0.3], [Z.x1 + 0.3, ZEP_H, Z.z0]);
     zwall([Z.x0 - 0.3, 0, Z.z1], [Z.x1 + 0.3, ZEP_H, Z.z1 + 0.3]);
