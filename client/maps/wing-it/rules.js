@@ -302,7 +302,7 @@ function doAct(room, id, action, payload, now) {
       if (p.done.leaving) return fail('already-done');
       if (busy()) return fail('hands-full');
       if (p.gone.includes(i) || held(p, 'party', i)) return fail('someone-else');
-      if (!near(pos, partyAt(i), 4)) return fail('too-far');
+      if (!near(pos, partyAt(i), i === 4 ? 8 : 4)) return fail('too-far'); // (the songbirds' carriers stand in a row nine meters long)
       p.hands[id] = { party: i };
       return { ok: true };
     }

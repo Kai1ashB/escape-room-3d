@@ -167,7 +167,7 @@ export function buildWorld() {
     d.shut = solidAt(g, [-DOOR, 0, -T - 0.09], [DOOR, 2.2, -T - 0.02]); d.back = solidAt(g, [h * DOOR, 0, -T - 0.1], [h * (DOOR + 1.16), 2.17, -T - 0.02], false); d.swing = -h * 3.09; // open: flat against the wall inside
     d.hit = hit([0, 0, 0], [0.01, 0.01, 0.01], 'door', { door: k }, g); d.hit.geometry = new THREE.BoxGeometry(DOOR * 2, 2.2, 0.1); d.hit.position.set(0, 1.1, -T - 0.055);
     if (r.open) { hinge.rotation.y = d.swing; d.shut.userData.collider = d.shut.visible = false; d.hit.visible = false; }
-    const sign = pic(1.24, 0.3, X.roomSign(r.name.replace("Leon's closet", 'Custodian'), { office: 'Room 1', library: 'Room 2', history: 'Room 12', homeec: 'Room 9', art: 'Room 7', math: 'Room 4', closet: 'R. 0', band: 'Room 14', chem: 'Room 8' }[k]), [0, 2.46, 0.035], [0, 0, 0], 512, g); sign.castShadow = false;
+    const sign = pic(1.24, 0.3, X.roomSign(r.name.replace("Leon's closet", 'Custodian'), { office: 'Room 1', library: 'Room 2', history: 'Room 12', homeec: 'Room 9', art: 'Room 7', math: 'Room 4', closet: 'R. 0', band: 'Room 14', chem: 'Room 8' }[k]), [0, 2.46, 0.035], [0, 0, 0], 512, g); sign.castShadow = false; bake(new THREE.BoxGeometry(1.28, 0.34, 0.032), trimG, frameXYZ(g, [0, 2.46, 0.016]), [0, g.rotation.y, 0]);
   }
   const DOUBLE = { quadW: [[-16, 0], [-1, 0], 'quad'], quadE: [[-2, 0], [1, 0], 'quad'], gardenW: [[2, 0], [-1, 0], 'garden'], gardenE: [[16, 0], [1, 0], 'garden'], lot: [[20, 10], [-1, 0], 'lot'] };
   for (const [k, [at, o, room]] of Object.entries(DOUBLE)) {
@@ -175,7 +175,7 @@ export function buildWorld() {
     for (const h of [-1, 1]) { const lf = leafOf(WIDE - 0.02, 2.27, room === 'lot' ? '#2f6b54' : '#b98149', true), hinge = group([h * (WIDE - 0.012), 0, -T / 2], g); if (h > 0) lf.rotation.y = Math.PI; else { const slit = painted([-1, 1].map((s) => [new THREE.BoxGeometry(0.05, 2.24, 0.006), room === 'lot' ? '#2f6b54' : '#b98149', [WIDE - 0.012, 1.135, s * 0.026]])); lf.add(deaf(slit)); } hinge.add(lf); d.leaves.push({ hinge, swing: -h * 1.66 }); }
     d.shut = solidAt(g, [-WIDE, 0, -T / 2 - 0.04], [WIDE, 2.3, -T / 2 + 0.04]); d.backs = [-1, 1].map((h) => solidAt(g, [h * (WIDE - 0.06), 0, -T / 2 - 0.86], [h * (WIDE + 0.02), 2.27, -T / 2], false)); for (const b of d.backs) b.userData.collider = b.visible = false;
     d.hit = hit([0, 0, 0], [0.01, 0.01, 0.01], 'door', { door: k }, g); d.hit.geometry = new THREE.BoxGeometry(WIDE * 2, 2.3, 0.14); d.hit.position.set(0, 1.15, -T / 2);
-    pic(1.3, 0.3, X.roomSign(room === 'quad' ? 'The Quad' : room === 'garden' ? 'Garden' : 'Parking lot'), [0, 2.5, 0.035], [0, 0, 0], 512, g).castShadow = false;
+    pic(1.3, 0.3, X.roomSign(room === 'quad' ? 'The Quad' : room === 'garden' ? 'Garden' : 'Parking lot'), [0, 2.5, 0.035], [0, 0, 0], 512, g).castShadow = false; bake(new THREE.BoxGeometry(1.34, 0.34, 0.032), trimG, frameXYZ(g, [0, 2.5, 0.016]), [0, g.rotation.y, 0]);
     if (room !== 'lot') { const p = pic(0.62, 0.44, X.plaque, [1.24, 1.52, 0.022], [0, 0, 0], 512, g); tag(p, 'note', { note: 'rule' }); m.notes.push(p); }
   }
 

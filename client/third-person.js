@@ -44,15 +44,32 @@ function hitBoxes(from, dir, max, boxes) {
 // leaves don't stop the view), so the camera never ends up behind a wall, roof or dome that
 // isn't a collider
 function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
-function hitMeshes(raycaster, root, solidOnly) {
-  for (const h of raycaster.intersectObject(root, true)) {
+function firstHit(hits, solidOnly, thinToo = false) {
+  for (const h of hits) {
     const o = h.object, mat = Array.isArray(o.material) ? o.material[0] : o.material;
     const standIn = o.userData.blocksAim && o.userData.merged === undefined; // drawn by a merged mesh
     if (!o.isMesh || (mat?.visible === false && !standIn) || !shown(o)) continue;
-    if (solidOnly && (standIn ? o.userData.seeThrough : (mat?.transparent || mat?.side === THREE.DoubleSide || mat?.alphaTest > 0))) continue;
-    return h.distance;
+    if (solidOnly && (standIn ? o.userData.seeThrough : (mat?.transparent || (!thinToo && (mat?.side === THREE.DoubleSide || mat?.alphaTest > 0))))) continue;
+    return h;
   }
-  return Infinity;
+  return null;
+}
+const hitMeshes = (raycaster, root, solidOnly) => firstHit(raycaster.intersectObject(root, true), solidOnly)?.distance ?? Infinity;
+
+// The meshes that come within `r` of a point
+const ball = new THREE.Sphere();
+function closeTo(root, point, r) {
+  const out = [];
+  root.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    if (!o.isInstancedMesh) {
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+      if (ball.distanceToPoint(point) > r) return;
+    }
+    out.push(o);
+  });
+  return out;
 }
 
 // The lowest ceiling over a leg of the camera's path (from `from` along `dir` for `len`)
@@ -76,6 +93,34 @@ export function createThirdPerson(camera) {
   let pull = BACK + 1; // how far out the camera is allowed (eases back out after a wall)
   let aim = FAR;
   let swapped = false;
+
+  // A wall that passes through the picture's near edge would be cut open there (a hole to look
+  // through), so the camera steps away from any surface that comes that close
+  const lens = new THREE.PerspectiveCamera(), normal = new THREE.Vector3();
+  const EDGE = [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1], [-1, 0]];
+  const inBox = (boxes) => boxes.some(({ min, max }) => pos.x > min[0] && pos.x < max[0] && pos.y > min[1] && pos.y < max[1] && pos.z > min[2] && pos.z < max[2]);
+  function stepAway(root, boxes) {
+    const hh = camera.near * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hw = hh * camera.aspect;
+    const near = closeTo(root, pos, Math.hypot(hh, hw, camera.near) + 0.05);
+    if (!near.length) return;
+    lens.position.copy(pos);
+    lens.lookAt(focus);
+    const free = !inBox(boxes);
+    for (let round = 0; round < 2; round++) for (const [i, j] of EDGE) {
+      dir.set(i * hw, j * hh, -camera.near).applyQuaternion(lens.quaternion);
+      const len = dir.length() + 0.012;
+      raycaster.set(pos, dir.normalize());
+      raycaster.far = len;
+      const hit = firstHit(raycaster.intersectObjects(near, false), true, true);
+      if (!hit?.face) continue;
+      normal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+      const lean = normal.dot(dir), eyes = probe.copy(camera.position).sub(hit.point).dot(normal);
+      if (eyes * lean > 0) pos.addScaledVector(normal, (hit.distance + 0.02 / Math.max(0.1, Math.abs(lean))) * lean); // behind a sign on the wall: back out in front of it
+      else pos.addScaledVector(normal, -(len - hit.distance) * lean);
+    }
+    if (free && inBox(boxes)) pos.copy(lens.position); // (not into the next thing instead)
+    raycaster.far = FAR;
+  }
 
   return {
     // How far back from the shoulder the view camera sits this frame (0 when it's tucked in)
@@ -113,6 +158,7 @@ export function createThirdPerson(camera) {
       pull = room < pull ? room : THREE.MathUtils.damp(pull, room, 4, dt);
       this.distance = pull;
       pos.copy(shoulder).addScaledVector(dir, pull);
+      if (root) stepAway(root, boxes);
     },
     // Draw from the shoulder: move the camera there for the render, then put it back
     begin() {

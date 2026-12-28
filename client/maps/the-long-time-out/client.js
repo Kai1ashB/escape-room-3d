@@ -361,7 +361,7 @@ export function createMap(ctx) {
   function openTyper() {
     let line = null; const scrap = ctx.draft('scrap', { text: '' }, () => { if (line) line.textContent = scrap.v.text || ' '; }), put = (c) => { const was = scrap.v.text; scrap.set({ text: c === null ? was.slice(0, -1) : c === '' ? '' : (was + c).slice(-46) }); play(c === '' ? 'carriage' : 'key', null, { volume: 0.5, rate: c === '' ? 1 : 0.95 + Math.random() * 0.1 }); };
     ui.open('Miss Klack\'s typewriter', (b) => {
-      const page = h('div', { class: 'paper typed', textContent: noteText('klack'), style: 'white-space:pre-wrap;overflow-x:auto' }), sheet = h('div', { class: 'paper typed', style: 'min-height:2.2em;white-space:pre-wrap', textContent: scrap.v.text || ' ' }); line = sheet;
+      const page = h('div', { class: 'paper typed', textContent: noteText('klack'), style: 'white-space:pre-wrap;overflow-x:auto' }), sheet = h('div', { class: 'paper typed', style: 'min-height:2.2em;white-space:pre-wrap;overflow-wrap:anywhere', textContent: scrap.v.text || ' ' }); line = sheet;
       b.append(page, h('div', { class: 'lt-desk' }, h('div', { class: 'lt-keys' }, ...D.KEYS.map((row) => h('div', {}, ...[...row].map((c) => btn(c, () => put(c)))))), h('div', {}, small('Her keys still work. Try things out on the scrap paper:'), sheet, h('div', { class: 'lt-tabs' }, btn('Space', () => put(' ')), btn('Back', () => put(null)), btn('New line', () => put(''))))));
     }, { wide: true, onKey: (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return false; if (e.key === 'Backspace') { put(null); return true; } const c = e.key.length === 1 ? e.key.toUpperCase() : ''; if (c === ' ' || (c && D.KEYS.some((r) => r.includes(c)))) { put(c); return true; } return false; } });
   }

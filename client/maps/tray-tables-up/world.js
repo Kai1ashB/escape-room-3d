@@ -9,7 +9,7 @@ import { canvasTexture } from '../kit.js';
 import { mergeStatic } from '../../merge-static.js';
 import { soft } from '../../soft-lamps.js';
 import {
-  CABIN, FWD_WALL, FWD_BULK, AFT_BULK, AFT_WALL, ROWS, SEATS, SEAT_X, rowZ, CHILLER, BOILER, PA_HANDSET, TABLET, NOTEBOOK, DOORS,
+  CABIN, FWD_WALL, FWD_BULK, AFT_BULK, AFT_WALL, ROWS, PITCH, SEATS, SEAT_X, rowZ, CHILLER, BOILER, PA_HANDSET, TABLET, NOTEBOOK, DOORS,
   LAV, LAV_DOOR, NAPKINS, PILE, PILE_AT, binAt, PACK_BINS, BAGS, CART_STOPS, CART_HALF, MEAL_FOR, KIDS, TEAM, KID_SEATS, FAULTS,
   faultAt, MAE, SATO, SPILL_SEAT, BIRTHDAY_SEAT, PUFFIN_BIN, TRAYS,
 } from './data.js';
@@ -114,6 +114,8 @@ export function buildWorld() {
     cyl: new THREE.CylinderGeometry(1, 1, 1, 14),
     cone: new THREE.ConeGeometry(1, 1, 12),
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
+    hair: new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.44).rotateX(0.4), // higher over the face than at the back
+    crown: new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.38),
   };
   const bbox = (min, max, mat) => bk(G.box, mat, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], [0, 0, 0], [max[0] - min[0], max[1] - min[1], max[2] - min[2]]);
 
@@ -165,7 +167,14 @@ export function buildWorld() {
   // ===================================================================================
   const zFront = rowZ(1) - 0.32, zBack = rowZ(ROWS) + 0.36;
   for (const s of [-1, 1]) solid([s > 0 ? 0.42 : -X, 0, zFront], [s > 0 ? X : -0.42, 1.2, zBack]);
-  const ARMREST = M('#8b97a6', { roughness: 0.5 });
+  const ARMREST = M('#8b97a6', { roughness: 0.5 }), TABLE = M('#dfe5ec', { roughness: 0.5 });
+  // The tray tables that come down in this story: where a special meal goes, and the one that's down at the cabin check
+  const FOLDS = new Set([...Object.keys(MEAL_FOR), BIRTHDAY_SEAT, FAULTS.table.seat]);
+  const tableDown = (g, y) => { // (from the passenger's seat; y: of their seat's floor in g). Two arms hold it to the seat in front.
+    const part = (w, h, d, x, v, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), TABLE); o.position.set(x, y + v, z); g.add(o); };
+    part(0.4, 0.018, 0.28, 0, 0.718, -0.3); for (const d of [-1, 1]) part(0.012, 0.022, 0.33, d * 0.206, 0.712, -0.365);
+  };
+  m.tables = {};
   function seat(x, z, letter, row) {
     bbox([x - 0.23, 0.38, z - 0.22], [x + 0.23, 0.5, z + 0.2], SEAT);
     if (!(row === 13 && letter === 'B')) {
@@ -175,7 +184,12 @@ export function buildWorld() {
     bbox([x - 0.03, 0, z - 0.1], [x + 0.03, 0.38, z + 0.1], GRAYM);
     for (const d of [-1, 1]) bbox([x + d * 0.235 - 0.02, 0.5, z - 0.16], [x + d * 0.235 + 0.02, 0.64, z + 0.22], ARMREST);
     // a closed tray table on the back of this seat (for the row behind)
-    bk(G.box, M('#dfe5ec', { roughness: 0.5 }), [x, 0.85, z + 0.315], [0.1, 0, 0], [0.4, 0.26, 0.01]);
+    const behind = `${row + 1}${letter}`;
+    if (FOLDS.has(behind)) {
+      const up = add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.01), TABLE)); up.position.set(x, 0.85, z + 0.315); up.rotation.x = 0.1;
+      const down = add(new THREE.Group()); down.position.set(x, 0, z + PITCH); if (behind !== FAULTS.table.seat) tableDown(down, 0); down.traverse((o) => { o.raycast = () => {}; }); down.visible = false;
+      m.tables[behind] = { up, down };
+    } else bk(G.box, TABLE, [x, 0.85, z + 0.315], [0.1, 0, 0], [0.4, 0.26, 0.01]);
     if (!(row === 13 && letter === 'B')) { bk(G.box, CORALM, [x, 0.965, z + 0.334], [0.1, 0, 0], [0.05, 0.018, 0.012]); bk(G.box, DEEPM, [x, 0.605, z + 0.29], [0.1, 0, 0], [0.38, 0.17, 0.014]); bk(G.box, COVER, [x - 0.06, 0.69, z + 0.294], [0.1, 0, 0.05], [0.13, 0.08, 0.006]); }
   }
   for (const [id, s] of Object.entries(SEATS)) seat(s.at[0], s.at[2], s.letter, s.row);
@@ -216,9 +230,11 @@ export function buildWorld() {
     else for (const d of [-1, 1]) bk(G.sphere, EYE, [x + d * 0.06, fy, fz], [0, 0, 0], [0.022, 0.022, 0.01]);
     for (const d of [-1, 1]) bk(G.sphere, CHEEK, [x + d * 0.1, ky, kz], [lean, 0, 0], [0.028, 0.018, 0.01]);
     if (TEAM.includes(id)) bbox([x - r * 0.7, y0 + h * 0.42, z - r - 0.005], [x + r * 0.7, y0 + h * 0.5, z - r + 0.01], DEEPM); // a stripe on the team shirt
-    if (sp.cap) { bk(G.sphere, M(sp.cap, { roughness: 0.6 }), [x, y0 + h - 0.02, z], [0, 0, 0], [r * 1.02, r * 0.55, r * 1.02]); bk(G.box, M(sp.cap, { roughness: 0.6 }), [x, y0 + h - 0.06, z - r - 0.06], [0, 0, 0], [r * 1.3, 0.02, 0.14]); }
-    if (sp.hair) bk(G.sphere, M(sp.hair, { roughness: 0.9 }), [x, y0 + h - 0.03, z + 0.03], [0, 0, 0], [r * 1.02, r * 0.5, r * 1.02]);
-    if (sp.bun) bk(G.sphere, M(sp.bun, { roughness: 0.9 }), [x, y0 + h + 0.04, z + 0.05], [0, 0, 0], [0.07, 0.07, 0.07]);
+    // caps and hair follow the top of the head: half an egg, as wide as r and as tall as up
+    const crown = y0 + h - r, up = h - 2 * r;
+    if (sp.cap) { bk(G.crown, M(sp.cap, { roughness: 0.6 }), [x, crown, z], [0, 0, 0], [r * 1.05, up * 1.03, r * 1.05]); bk(G.cyl, M(sp.cap, { roughness: 0.6 }), [x, crown + up * 0.385, z - r * 0.9], [0, 0, 0], [r * 0.72, 0.014, 0.16]); }
+    if (sp.hair ?? sp.bun) bk(G.hair, M(sp.hair ?? sp.bun, { roughness: 0.9 }), [x, crown, z], [0, 0, 0], [r * 1.05, up * 1.03, r * 1.05]);
+    if (sp.bun) bk(G.sphere, M(sp.bun, { roughness: 0.9 }), [x, crown + up * 0.93 + 0.045, z + 0.06], [0, 0, 0], [0.07, 0.07, 0.07]);
     if (sp.glasses) for (const d of [-1, 1]) bk(G.ring, M('#c9a24a', { metalness: 0.6, roughness: 0.3 }), [x + d * 0.06, fy, fz - 0.005], [0, 0, 0], [0.035, 0.035, 0.035]);
     if (sp.whistle) bk(G.cyl, M('#c7cdd4', { metalness: 0.7, roughness: 0.3 }), [x, y0 + h * 0.55, z - r - 0.02], [Math.PI / 2, 0, 0], [0.02, 0.05, 0.02]);
     // the hit box you aim at to talk to (or serve) this passenger: taller toward the windows, so
@@ -262,7 +278,7 @@ export function buildWorld() {
     }
   }
   for (let r = 1; r <= ROWS; r++) for (const s of [-1, 1]) {
-    binLabel(`${r}${s < 0 ? 'L' : 'R'}`, [s * 0.765, 2.13, rowZ(r) - 0.3], s);
+    binLabel(`${r}${s < 0 ? 'L' : 'R'}`, [s * 0.79, 2.208, rowZ(r) - 0.3], s);
   }
   // the packing bins hold the Puffins' bags (shown once they're packed); Pebble hides in 9L
   for (const bin of PACK_BINS) {
@@ -464,7 +480,7 @@ export function buildWorld() {
     return g;
   }
   faultGroup('shade', (g) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), M('#e3e8ee', { roughness: 0.6, side: THREE.DoubleSide })); s.rotation.y = Math.PI / 2; s.position.set(0.012, -0.05, -0.12); g.add(s); });
-  faultGroup('table', (g) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.02, 0.26), M('#dfe5ec', { roughness: 0.5 })); t.position.set(0, -0.18, -0.3); g.add(t); });
+  faultGroup('table', (g) => tableDown(g, -g.position.y));
   faultGroup('laptop', (g) => {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.015, 0.2), DARK); base.position.set(0, -0.3, -0.25); g.add(base);
     const scr = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.01), DARK); scr.position.set(0, -0.2, -0.16); scr.rotation.x = -0.25; g.add(scr);
@@ -559,7 +575,7 @@ export const ITEM_SPOTS = {
   bin: [binAt(PUFFIN_BIN)[0] + 0.3, 1.74, binAt(PUFFIN_BIN)[2]],
   aft: [NAPKINS[0], 1.03, NAPKINS[2] + 0.25],
 };
-// where a served thing sits: on the passenger's tray table, or in their lap
+// where a served thing sits: on the passenger's tray table, or in their lap (y: a meal tray's middle)
 export function servedSpot(seat) {
   const s = SEATS[seat];
   return [s.at[0], 0.74, s.at[2] - 0.3];

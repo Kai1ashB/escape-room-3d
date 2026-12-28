@@ -239,7 +239,7 @@ export const LABELS = [
   ['power', 2.7, 2.3, 0, 'end', 'SLEEP. DO NOT PRESS. I mean it. O.'], ['power', -5.9, 2.92, 4.5, 'left', 'BATTERIES. All eight are happy. Don\'t look at them like that. O.'],
   ['gym', 5.9, 2.8, 4, 'right', 'BICYCLES. They go nowhere, very fast. O.'], ['gym', -5.9, 2.6, 8.6, 'left', 'THE TREADMILL is on the wall. It doesn\'t know. O.'],
   ['water', 5.9, 2.9, 4.2, 'right', 'YESTERDAY\'S TEA. Also tomorrow\'s. O.'], ['water', -5.9, 2.6, 8, 'left', 'If it wobbles, it\'s water. If it wobbles and it\'s green, call me. O.'],
-  ['wardroom', 5.9, 2.7, 4, 'right', 'NO CRUMBS. A crumb up here is forever. O.'], ['wardroom', 2.6, 3.0, 0, 'end', 'Best table in the universe. Book ahead. O.'],
+  ['wardroom', 5.9, 2.7, 4, 'right', 'NO CRUMBS. A crumb up here is forever. O.'], ['wardroom', 4.35, 2.6, 0, 'end', 'Best table in the universe. Book ahead. O.'],
   ['command', 5.9, 2.7, 4, 'right', 'THE GOOD CHAIR. Take turns. O.'], ['command', 4.0, 3.4, 0, 'end', 'If a light is blinking, that\'s normal. If ALL of them are, that\'s a party. O.'],
   ['comms', 5.9, 2.7, 4, 'right', 'SPEAK CLEARLY. Space is big. O.'], ['lab', 5.9, 2.7, 3.6, 'right', 'Do not taste the science. O.'],
   ['lab', -5.9, 2.7, 8, 'left', 'This drawer sticks. So does everything in it. O.'], ['garden', -5.9, 2.75, 3, 'left', 'TOMATOES. Escape artists, the lot of them. O.'],

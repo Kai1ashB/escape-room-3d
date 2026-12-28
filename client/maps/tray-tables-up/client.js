@@ -173,7 +173,8 @@ export function createMap(ctx) {
     m.recline.rotation.x = p.phase === 'descent' && !p.faults.includes('recline') ? 0.5 : 0.1;
     // the window view
     once('view', p.phase, () => m.view.userData.redraw({ phase: p.phase, t: 0 }));
-    // the carried things
+    // the carried things (and the tray tables under what's been served)
+    const laid = new Set();
     for (const [id, o] of Object.entries(m.items)) {
       const at = String(p.items[id]);
       o.visible = true;
@@ -185,15 +186,18 @@ export function createMap(ctx) {
       if (at === 'aft') { o.position.set(...ITEM_SPOTS.aft); continue; }
       if (at === 'served') {
         const seat = TRAYS.includes(id) ? Object.keys(p.served).find((s) => p.served[s] === id) : { puffin: MAE, cake: BIRTHDAY_SEAT, napkins: SPILL_SEAT }[id];
-        if (!seat) { o.visible = false; continue; }
+        // (one thing on a table at a time, and it's all cleared away before landing)
+        if (!seat || (id !== 'puffin' && p.phase !== 'cruise') || (TRAYS.includes(id) && seat === BIRTHDAY_SEAT && p.items.cake === 'served')) { o.visible = false; continue; }
         const [x, y, z] = servedSpot(seat);
         if (id === 'puffin') o.position.set(x + 0.08, 0.95, z + 0.12);
         else if (id === 'napkins') o.position.set(x, 0.62, z + 0.15);
-        else o.position.set(x, y, z);
+        else o.position.set(x, id === 'cake' ? 0.728 : y, z);
+        if (m.tables[seat]) laid.add(seat);
         continue;
       }
       o.visible = false;
     }
+    for (const [seat, t] of Object.entries(m.tables)) { t.down.visible = laid.has(seat); t.up.visible = !laid.has(seat) && !(m.faults.table.visible && seat === FAULTS.table.seat); }
     m.candle.visible = p.cakeLit;
   }
 

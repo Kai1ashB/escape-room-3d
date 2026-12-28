@@ -142,8 +142,7 @@ body[data-look='worldfinal'] .chessboard .coord { position: absolute; left: 4px;
 body[data-look='worldfinal'] .chessboard img { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; }
 body[data-look='worldfinal'] .boardside { display: flex; gap: 22px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 body[data-look='worldfinal'] .boardside > div:last-child { flex: 1 1 220px; min-width: 200px; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
-body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: repeat(2, auto 1fr); gap: 4px 8px; font-size: 14px; white-space: nowrap; }
-@media (max-width: 900px) { body[data-look='worldfinal'] .moves { grid-template-columns: auto 1fr; } }
+body[data-look='worldfinal'] .moves { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 14px; white-space: nowrap; }
 
 body[data-look='worldfinal'] .moves b { color: var(--wf-red); }
 body[data-look='worldfinal'] .chessboard button.shut { cursor: default; }

@@ -394,13 +394,30 @@ export function buildWorld() {
     m.npcs[k] = g;
     const zz = makeZz(); zz.position.set(at[0], U.floor + 1.05, -23.45); add(zz); m.zz.push(zz);
   }
-  // the captain's jacket on its hook, her flight bag
-  const jacket = add(new THREE.Group());
-  jacket.position.set(...JACKET);
-  const coat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.08), M('#1b2740', { roughness: 0.8 }));
-  coat.position.y = -0.3; jacket.add(coat);
-  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.085), M('#e0b85a', { roughness: 0.3, metalness: 0.6 })); st.position.set(s * 0.18, 0.02, 0); jacket.add(st); }
-  tag(jacket, 'jacket');
+  // the captain's jacket on a hanger on its hook: lapels, six buttons, four gold stripes on each sleeve and shoulder
+  {
+    const [x, y, z] = JACKET, navy = M('#24365c', { roughness: 0.85 }), fold = M('#30477a', { roughness: 0.8 }), dark = M('#121a2e', { roughness: 0.9 }), gold = M('#e0b85a', { roughness: 0.3, metalness: 0.6 });
+    const put = (geo, mat, [a, b, c], rot, scale) => bk(geo, mat, [x + a, y + b, z + c], rot, scale), flat = [0, 0, 0];
+    const cloth = (points, deep, soft = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map((p) => new THREE.Vector2(...p))), { depth: deep, bevelEnabled: soft > 0, bevelThickness: soft, bevelSize: soft, bevelSegments: 3 });
+    const both = (points) => [...points, ...[...points].reverse().map(([a, b]) => [-a, b])];
+    put(cloth([...both([[0.06, 0.1], [0.2, 0.05], [0.225, 0], [0.205, -0.14], [0.185, -0.33], [0.215, -0.64]]), [0, -0.2]], 0.07, 0.012), navy, [0, 0, -0.035]);
+    put(cloth(both([[0.07, 0.112], [0.06, -0.24]]), 0.012), dark, [0, 0, 0.022]);
+    for (const s of [-1, 1]) {
+      put(cloth([[0.055, 0.105], [0.1, 0.02], [0.125, -0.005], [0.098, -0.03], [0.1, -0.045], [0, -0.225]].map(([a, b]) => [a * s, b]), 0.01), fold, [0, 0, -0.057]);
+      const lean = 0.09, down = (t) => [s * (0.262 + Math.sin(lean) * t), -0.22 - Math.cos(lean) * t, 0], turn = [0, 0, s * lean];
+      put(new THREE.CylinderGeometry(0.052, 0.047, 0.46, 20), navy, down(0), turn, [1, 1, 0.8]); put(new THREE.SphereGeometry(0.052, 18, 12), navy, down(-0.225), turn, [1, 1, 0.8]);
+      for (let i = 0; i < 4; i++) put(new THREE.CylinderGeometry(0.0502, 0.0502, 0.011, 20), gold, down(0.13 + i * 0.024), turn, [1, 1, 0.8]);
+      const slope = -s * 0.343; put(G.box, dark, [s * 0.135, 0.09, 0], [0, 0, slope], [0.11, 0.014, 0.05]); for (let i = 0; i < 4; i++) { const t = (i - 1.5) * 0.02; put(G.box, gold, [s * 0.135 + t * Math.cos(slope) - Math.sin(slope) * 0.008, 0.09 + t * Math.sin(slope) + Math.cos(slope) * 0.008, 0], [0, 0, slope], [0.009, 0.005, 0.052]); }
+      for (const v of [-0.28, -0.37, -0.46]) put(G.sphere, gold, [s * 0.055, v, -0.048], flat, [0.013, 0.013, 0.007]);
+      put(roundBox(0.1, 0.03, 0.012, 0.005), fold, [s * 0.13, -0.475, -0.049]);
+    }
+    put(G.box, M('#ffe27a', { roughness: 0.9 }), [0.13, -0.445, -0.049], [0, 0, 0.12], [0.05, 0.05, 0.003]); // the note in her pocket
+    put(roundBox(0.075, 0.022, 0.008, 0.003), M('#e9e4d6', { roughness: 0.5 }), [0.135, -0.12, -0.049]); put(G.sphere, gold, [-0.135, -0.12, -0.049], flat, [0.013, 0.013, 0.007]); for (const s of [-1, 1]) put(roundBox(0.045, 0.011, 0.006, 0.003), gold, [-0.135 + s * 0.032, -0.117, -0.049], [0, 0, s * 0.12]);
+    put(G.cyl, M('#a9713f', { roughness: 0.6 }), [0, 0.09, 0], [0, 0, Math.PI / 2], [0.011, 0.13, 0.011]); put(G.cyl, METAL, [0, 0.132, 0], flat, [0.0045, 0.092, 0.0045]); put(new THREE.TorusGeometry(0.02, 0.0045, 8, 24, Math.PI * 1.5), METAL, [0, 0.198, 0], [0, 0, -Math.PI / 2]);
+    put(roundBox(0.06, 0.1, 0.014, 0.006), METAL, [0, 0.2, 0.063]); put(G.cyl, METAL, [0, 0.204, 0.018], [Math.PI / 2, 0, 0], [0.009, 0.09, 0.009]); put(G.sphere, METAL, [0, 0.204, -0.028], flat, [0.016, 0.016, 0.016]);
+    const jacket = add(new THREE.Group()), all = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.92, 0.16), invisible); jacket.position.set(x, y, z); all.position.y = -0.22; jacket.add(all); tag(jacket, 'jacket');
+  }
+  // her flight bag
   const fbag = add(new THREE.Group());
   fbag.position.set(...FLIGHT_BAG);
   const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.22), M('#1a1a1e', { roughness: 0.5 }));

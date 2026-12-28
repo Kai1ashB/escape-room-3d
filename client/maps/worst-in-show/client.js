@@ -146,7 +146,7 @@ export function createMap(ctx) {
     // wool, water, needles
     m.mitts.forEach((o, i) => { const d = p.dip?.mitt === i; o.g.position.y = damp(o.g.position.y, d ? -0.24 : 0, 12, dt); o.g.rotation.x = damp(o.g.rotation.x, d ? 0.7 : 0, 12, dt); });
     { const k = 0.4 + 0.6 * p.turns / D.SKEIN.turns, c = damp(m.yarnBall.scale.x, k, 4, dt); m.yarnBall.scale.setScalar(c); m.yarnBall.position.y = 0.06 + 0.62 * c; crankTurn = damp(crankTurn, spin, 5, dt); m.crank.rotation.z = -crankTurn; m.yarnBall.rotation.y = crankTurn; }
-    m.sleeves.forEach((o) => { const k = damp(o.b.scale.x, o.want[0], 3, dt); o.b.scale.setScalar(k); });
+    m.sleeves.forEach((o) => { const k = damp(o.b.scale.x, o.want[0], 3, dt); o.b.scale.setScalar(k); o.tag.position.z = (o.fluff.visible ? 0.205 : 0.145) * k + 0.014; });
     { const busy = (p.jam.wash ?? 0) > now && p.loads.some((l) => l); m.drum.rotation.z = t * (busy ? 7 : 0.25); }
     m.needles.position.x = p.done.front ? 0 : clackerOn(p) ? Math.sin(t * 16) * 0.02 : 0; if (clackerOn(p) && !p.done.front) loops.hum ??= audio.emitter('ws-hum', { position: D.CLACKER, volume: 0.35 }); else if (loops.hum) { loops.hum.stop?.(); loops.hum = null; }
     m.chain.position.y = damp(m.chain.position.y, 1.0, 9, dt); m.tassel.position.y = damp(m.tassel.position.y, 1.2, 6, dt);

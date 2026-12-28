@@ -119,11 +119,12 @@ export function drawEicas(c, w, h, { lines = [], dark = false } = {}) {
     c.fillStyle = '#d8dee6'; c.font = F(h * 0.045); c.textAlign = 'center'; c.fillText(String(i + 1), x, y + r * 0.3);
   }
   c.textAlign = 'left';
-  lines.slice(0, 11).forEach((l, i) => {
+  const step = Math.min(0.064, 0.69 / lines.length); // (however many there are, they all fit above the frame)
+  lines.forEach((l, i) => {
     const t = typeof l === 'string' ? l : l.text;
     c.fillStyle = typeof l === 'string' ? AMBER : l.color;
-    c.font = F(h * 0.058, 600);
-    c.fillText(t, w * 0.06, h * 0.3 + i * h * 0.064, w * 0.9);
+    c.font = F(h * Math.min(0.058, step * 0.94), 600);
+    c.fillText(t, w * 0.06, h * (0.262 + i * step), w * 0.9);
   });
 }
 // The RMI: a compass card with a needle pointing at the tuned beacon, the IDENT lamp, the frequency
