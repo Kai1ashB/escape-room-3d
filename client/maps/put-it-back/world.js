@@ -11,6 +11,7 @@ import * as X from './textures.js';
 import { FORM } from './words.js';
 import { soft } from '../../soft-lamps.js';
 import { bow, hose, turned } from '../shapes.js';
+import { cart } from './cart.js';
 
 const H = Math.PI / 2, { C } = X, { HALL, GAL, RAMP, COUNT, GAP, TREAS, DINE, PLAT, SPOTS } = V;
 export const SKY = '#8fc7d6', SUN = new THREE.Vector3(0.42, 0.78, 0.5).normalize();
@@ -203,8 +204,8 @@ export function buildWorld() {
     bb([x0 + 0.05, 0, -78.9], [x0 + 0.3, 0.8, -77.1], oldWood); solid([x0, 0, -78.9], [x0 + 0.3, 0.8, -77.1]); for (const [x, z, a, b] of [[-4.5, z1, 0, -1], [4.5, z1, 0, -1]]) wallLantern(x, 2.6, z, a, b); wallLantern(-4, 2.6, z0, 0, 1); wallLantern(4, 2.6, z0, 0, 1); }
   // three carts, two seats in each
   for (let i = 0; i < R.CARTS; i++) {
-    const g = group([-i * R.CART, 0, -78]), box = group([0, 0, 0], g), W2 = 0.62, L2 = 0.9; m.carts.push(g); g.rotation.order = 'YXZ';
-    box.add(painted([[new THREE.BoxGeometry(1.226, 0.08, 1.8), '#6b4526', [0, 0.4, 0]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.07, 0.42, 1.8), s > 0 ? '#a8281e' : '#a8281e', [s * W2, 0.64, 0]]), [new THREE.BoxGeometry(1.24, 0.62, 0.07), '#a8281e', [0, 0.72, -L2]], [new THREE.BoxGeometry(1.24, 0.78, 0.07), '#7c1d15', [0, 0.8, L2]], ...[-1, 1].map((s) => [new THREE.BoxGeometry(0.09, 0.05, 1.84), '#e0b04a', [s * W2, 0.87, 0]]), [new THREE.BoxGeometry(1.3, 0.05, 0.1), '#e0b04a', [0, 1.05, -L2]], [new THREE.BoxGeometry(1.18, 0.1, 0.68), '#8a5527', [0, 0.6, 0.54]], ...[-1, 1].flatMap((s) => [-0.55, 0.55].map((z) => [new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), '#4b4440', [s * 0.45, 0.31, z], [0, 0, H]]))])); deaf(box); keep(g);
+    const g = group([-i * R.CART, 0, -78]), box = group([0, 0, 0], g); m.carts.push(g); g.rotation.order = 'YXZ';
+    box.add(painted(cart(i === 0, i === R.CARTS - 1))); deaf(box); keep(g);
     for (const s of [0, 1]) { const n = i * 2 + s; const o = hit([s ? 0.02 : -0.6, 0.3, -0.85], [s ? 0.6 : -0.02, 1.3, 0.85], 'seat', { i: n }, g); m.seats.push(o); }
     m.cartSolids ??= []; m.cartSolids.push(solid([-0.66, 0, -0.93], [0.66, 0.9, 0.93], g, false));
   }

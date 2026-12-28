@@ -199,7 +199,7 @@ export function createMap(ctx) {
   }
   const face = (yaw) => { const v = vec(); ctx.camera.getWorldDirection(v); const by = yaw - Math.atan2(-v.x, -v.z); ctx.turn?.(Math.atan2(Math.sin(by), Math.cos(by))); };
   const offTick = ctx.on?.('tick', ({ keys }) => { ducked = keys.has('KeyC') || keys.has('ControlLeft') || keys.has('ControlRight'); });
-  const seatNow = () => { const p = P(), i = mySeat(); if (!p || i === undefined) return null; const r = p.ride, leg = r ? legNow(p) : 'out', d = r ? R.dAt(r, hostNow()) : 0, q = R.seatSpot(leg, d, r ? turnOf(r) : 0, i), e = t - shakeAt, bump = e < 0.5 ? Math.sin(e * 30) * 0.04 * (1 - e * 2) : 0, z = 0.3; return { feet: [q.x - Math.sin(q.h) * -z, q.y + 0.15, q.z - Math.cos(q.h) * -z], eye: [q.x + Math.sin(q.h) * z, q.y + (ducked ? 1.02 : 1.42) + bump, q.z + Math.cos(q.h) * z], low: true }; };
+  const seatNow = () => { const p = P(), i = mySeat(); if (!p || i === undefined) return null; const r = p.ride, leg = r ? legNow(p) : 'out', d = r ? R.dAt(r, hostNow()) : 0, q = R.seatSpot(leg, d, r ? turnOf(r) : 0, i), e = t - shakeAt, bump = e < 0.5 ? Math.sin(e * 30) * 0.04 * (1 - e * 2) : 0, z = 0.3; return { feet: [q.x - Math.sin(q.h) * -z, q.y + (ducked ? 0.15 : 0.46), q.z - Math.cos(q.h) * -z], eye: [q.x + Math.sin(q.h) * z, q.y + (ducked ? 1.02 : 1.42) + bump, q.z + Math.cos(q.h) * z], low: true }; };
 
   // ---------- Where you're looking ----------
   const dir = vec();
