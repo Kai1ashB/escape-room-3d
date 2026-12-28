@@ -300,7 +300,7 @@ export function createMap(ctx) {
     const k = p.done.link ? 1 : p.done.dance ? link.prog / D.LINK.need : 0, need = live ? D.lightsIn(lit) : 0, label = live ? `RING: ${hits.size} OF ${need} LIGHTS` : p.done.link ? 'GOOD EVENING' : p.done.dance ? `THE LINK: ${Math.floor(k * 100)}%` : 'DO NOT WAKE'; m.linkSigns.forEach((o, i) => show(`link${i}`, o, { k: live ? Math.min(1, hits.size / (need - D.SLACK)) : Math.round(k * 100) / 100, label, color: p.done.link ? C.lime : live ? C.pink : C.blue })); shown.dance = [hits.size, need];
     m.handles.forEach((o, i) => { const id = p.holds[`link${i}`], q = id ? link.heat?.[id] ?? 0 : 0; lampOn(o, st === 'link' ? (q > 0.75 ? C.red : q > 0.45 ? C.amber : id ? C.acid : C.blue) : p.done.link ? C.lime : '#2b2148', st === 'link' && !id ? 1 + Math.sin(t * 5) * 0.4 : 1.4); });
     m.bells.forEach((b, i) => { const on = st === 'link' && p.link.bells.some((q) => q.i === i); b.g.rotation.z = on ? Math.sin(t * 40) * 0.2 : 0; lampOn(b.mat, on ? (Math.sin(t * 16) > 0 ? C.red : C.acid) : '#5a3a58', on ? 1.7 : 1); lampOn(b.b, on ? C.lime : C.red, on ? 1.6 : 0.7); });
-    m.shutter.k = clamp(m.shutter.k + (p.done.link && now - (p.when.link ?? 0) > 3200 ? dt / 2.7 : 0)); m.shutter.position.y = ease(m.shutter.k) * 4.38; m.swing.rotation.x = Math.sin(t * 1.6) * 0.16;
+    m.shutter.k = clamp(m.shutter.k + (p.done.link && now - (p.when.link ?? 0) > 3200 ? dt / 2.7 : 0)); m.shutter.position.y = ease(m.shutter.k) * 4.38; m.swing.rotation.x = Math.sin(t * 1.6) * 0.16; m.snow.rotation.y = t * 0.22;
     amble(p, st, now, dt);
   }
   // Amble: asleep on his feet, and then very much awake
