@@ -195,13 +195,13 @@ export const LANE_Z = 11.2;
 export const registerAt = (n) => [laneX(n) + 0.1, 1.25, 12.6];
 export const RUSH_MS = 210000, RUSH_ITEMS = 3, RUSH_SLIP_MS = 10000;
 export const rushLanes = (players) => Math.max(1, Math.min(5, Math.floor((players + 1) / 2)));
-export const TINS = [ // the hamper of peach cans: [halves or slices, syrup or juice, the picture, small or big]
+export const TINS = [ // the peach stand's cans: [halves or slices, syrup or juice, the picture, small or big]
   ['t1', 'SLICES', 'HEAVY SYRUP', 'bird', 'small'], ['t2', 'HALVES', 'HEAVY SYRUP', 'girl', 'small'], ['t3', 'HALVES', 'PEACH JUICE', 'bird', 'small'], ['t4', 'HALVES', 'HEAVY SYRUP', 'bird', 'big'],
   ['t5', 'SLICES', 'PEACH JUICE', 'girl', 'small'], ['t6', 'HALVES', 'HEAVY SYRUP', 'bird', 'small'], ['t7', 'SLICES', 'HEAVY SYRUP', 'girl', 'big'], ['t8', 'HALVES', 'PEACH JUICE', 'girl', 'big'],
 ].map(([id, cut, pack, picture, size]) => ({ id, cut, pack, picture, size }));
 export const FIRST_TIN = 't6', FIRST_PRICE = 29;
-export const HAMPER = [6.6, 0.85, 16.8];
-export const tinAt = (i) => [HAMPER[0] - 0.75 + (i % 4) * 0.5, HAMPER[1], HAMPER[2] - 0.17 + Math.floor(i / 4) * 0.34];
+export const STAND = [6.6, 0.85, 16.8];
+export const tinAt = (i) => [STAND[0] - 0.75 + (i % 4) * 0.5, STAND[1], STAND[2] - 0.17 + Math.floor(i / 4) * 0.34];
 
 // ---------- The service desk ----------
 export const DESK = { x0: 17, x1: 28, z: 13 };
@@ -223,6 +223,7 @@ export const SPAWNS = [
   { at: [-26.5, 0, 8.6], yaw: -Math.PI / 2 }, { at: [26.5, 0, 10.6], yaw: Math.PI / 2 }, { at: [-13.4, 0, -2], yaw: 0 }, { at: [15.4, 0, 6.4], yaw: 0 }, { at: [-8, 0, -13.4], yaw: 0 },
   { at: [-13.2, 0, -24], yaw: Math.PI }, { at: [24.6, 0, 5], yaw: 0 }, { at: [7, 0, -2], yaw: 0 }, { at: [-24.8, 0, -13.2], yaw: 0 }, { at: [24.9, 0, -23], yaw: Math.PI },
 ];
+export const UMBRELLA = [16.5, 0, 7.2]; // the beach umbrella on show in front of Aisle 9
 export const NAPS = ['on a sack of potatoes', 'under the service desk', 'halfway down aisle 2', 'in the shade of a beach umbrella', 'against the cheese counter', 'in the break room, like a sensible person', 'next to the ice cream (smart)', 'halfway down aisle 8', 'by the warm ovens', 'in Gus\'s own office'];
 
 export const OPENING_MIN = 90; // 6:30 to 8:00
@@ -278,7 +279,7 @@ export const BINDER_PAGES = [
   { title: 'Bakery', lines: ['Four ovens: rolls, croissants, baguettes, pies. One tray each. Walt has the times. (See: freezer doors.)', 'The rack wants all four HOT at once: every tray out within ten seconds of the others. So they do NOT all go in together.'] },
   { title: 'Cheese', lines: ['Five samples lost their labels. There\'s a chart on the wall behind the counter: twelve cheeses, five things to notice.', 'Nobody tastes everything. One of you has a tongue for salt, another a nose for smells. Taste, say what YOU notice, and put it together.', 'After two tastes your tongue is worn out. Have some bread. (No bread, no tasting: house rule.)'] },
   { title: 'Rush drill', lines: ['A register shows its price checks in shorthand: no vowels, four letters a word. Work out what it is, run and find it, read the price on the shelf tag. E on a tag calls it out over the speakers.', 'One person at every lane that\'s lit, the rest of you run. Then ring the bell by lane 1. A wrong price costs ten seconds.'] },
-  { title: 'The first sale', lines: ['July 6, 1964, 8:00 AM: my first customer bought one can of peaches. I still have the receipt (on my office wall), and the photo is in the Grand Opening pallet.', 'Forty years to the minute. I want the first sale to be the same one. There\'s a hamper of peaches by the front doors; only one is right.', 'Nell never did like slices.'] },
+  { title: 'The first sale', lines: ['July 6, 1964, 8:00 AM: my first customer bought one can of peaches. I still have the receipt (on my office wall), and the photo is in the Grand Opening pallet.', 'Forty years to the minute. I want the first sale to be the same one. There\'s a stand of peaches by the front doors; only one can is right.', 'Nell never did like slices.'] },
 ];
 
 export const HINTS = [

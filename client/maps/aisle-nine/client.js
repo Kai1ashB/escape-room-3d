@@ -25,8 +25,8 @@ const REASONS = {
   taken: 'There\'s a can there already.', 'no-rest': 'It needs two cans under it.', 'empty-handed': 'You aren\'t carrying anything.', 'not-yet-bakes': 'The ovens share a line with the freezers. Get Frozen settled first.',
   'on-the-rack': 'That tray\'s out already, cooling on the rack.', 'not-yet-cheese': 'House rule: no bread, no tasting. The bakery comes first.', 'need-bread': 'Your tongue is worn out. Have a bite of bread first.', 'five-labels': 'Five different labels, one for each sample.',
   'labels-wrong': 'BZZT. "ONE OR MORE CHEESES ARE OFFENDED."', 'not-ready': '"NOT YET. THE BOARD MUST BE ALL GREEN."', 'drill-on': 'The drill\'s on! Go!', 'no-drill': 'No price checks right now.', 'lane-done': 'This lane\'s finished. Go help another!',
-  'wrong-price': 'BLAAT. Wrong price! Ten seconds gone.', 'not-the-peaches': 'A hamper of peaches. Gus says hands off until the store is ready.', 'no-tin': 'Bring a can of peaches from the hamper by the doors.',
-  'wrong-tin': '"NOT THE ONE." The can goes back in the hamper. Marge plays a tiny sad tune.', 'wrong-first-price': '"RIGHT PEACHES. WRONG PRICE."', 'no-hint': 'Gus has nothing more to say about that one.', 'unknown-action': '',
+  'wrong-price': 'BLAAT. Wrong price! Ten seconds gone.', 'not-the-peaches': 'A stand of canned peaches. Gus says hands off until the store is ready.', 'no-tin': 'Bring a can of peaches from the stand by the doors.',
+  'wrong-tin': '"NOT THE ONE." The can goes back on the stand. Marge plays a tiny sad tune.', 'wrong-first-price': '"RIGHT PEACHES. WRONG PRICE."', 'no-hint': 'Gus has nothing more to say about that one.', 'unknown-action': '',
 };
 const ROOMS = { break: 'The break room', stock: 'The stockroom', office: 'Gus\'s office', frozen: 'Frozen', nine: 'Aisle 9', bakery: 'The bakery', produce: 'Produce', desk: 'The service desk', front: 'The checkouts', back: 'The back of the store', aisles: 'The aisles' };
 const TIN_TEXT = (t) => `${t.cut.toLowerCase()} in ${t.pack.toLowerCase()}, a ${t.picture} on the label, the ${t.size} can`;
@@ -399,7 +399,7 @@ export function createMap(ctx) {
       const p = P(), l = p.rush?.lanes.find((q) => q.lane === lane), first = p.phase === 'first';
       if (!first && (!l || l.k >= l.items.length)) { b.append(note(p.rush ? 'This lane\'s done. Go help another!' : 'No price checks right now.')); return; }
       const got = hand(p)?.tin;
-      if (first && !got) { b.append(note('"FIRST SALE OF THE DAY. PLEASE SCAN ITEM."\n\nBring a can of peaches from the hamper by the front doors.')); return; }
+      if (first && !got) { b.append(note('"FIRST SALE OF THE DAY. PLEASE SCAN ITEM."\n\nBring a can of peaches from the stand by the front doors.')); return; }
       const go = () => { const cents = toCents(tag.v.typed); if (!cents) return; tag.reset(); (first ? act('first-sale', { cents }) : act('price', { lane, cents })).then(() => { input.value = ''; input.focus(); }); };
       const input = tag.bind(field('', () => {}, { placeholder: '0.00', inputMode: 'decimal', enter: go, style: 'font-size:28px;text-align:center' }), 'typed');
       b.append(note(first ? `"PEACHES: ${TIN_TEXT(D.TINS.find((x) => x.id === got)).toUpperCase()}. PRICE?"` : `PRICE CHECK ${l.k + 1} OF ${l.items.length}`), first ? null : h('div', { class: 'big an-short', textContent: D.shorthand(D.PRODUCT[l.items[l.k]]) }), h('div', { class: 'an-row' }, input, btn(first ? 'Sell it' : 'Enter', go, 'primary')));

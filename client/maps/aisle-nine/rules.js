@@ -19,7 +19,7 @@ import {
   SIGNS, CARDS, SMUDGED, SMUDGED_IDS, PRODUCT, PRODUCTS, PRODUCE, PRODUCE_PRICE, SPILLS, DOCK, BATTERY, STEP_MS, HEAD, cellAt,
   openCell, DUKE_BUTTON, freezerDoor, FREEZER_DOORS, DIALS, THERMOSTAT, BAKES, OVENS, OVEN_AT, BAKE_SLOP, RACK_WINDOW, SENSES, CHEESE_NAMES, CHEESES,
   SAMPLES, sampleAt, BREAD_AT, DELI, GRID, PALLETS, PALLET_MOVES, palletBox, PALLET_H, CANS, PYRAMID_ROWS, canAt, CRATE_AT, LANES, registerAt,
-  RUSH_MS, RUSH_ITEMS, RUSH_SLIP_MS, rushLanes, TINS, FIRST_TIN, FIRST_PRICE, HAMPER, SIGN_BOARD, SCANNER, PRICE_BOARD, BELL, DEPT_IDS, SPAWNS,
+  RUSH_MS, RUSH_ITEMS, RUSH_SLIP_MS, rushLanes, TINS, FIRST_TIN, FIRST_PRICE, STAND, SIGN_BOARD, SCANNER, PRICE_BOARD, BELL, DEPT_IDS, SPAWNS,
   HINTS,
 } from './data.js';
 import { INTRO } from './intro.js';
@@ -420,7 +420,7 @@ function doAct(room, id, action, payload, now) {
     case 'tin': {
       if (p.phase !== 'first') return fail('not-the-peaches');
       if (!TINS.some((t) => t.id === payload.tin)) return fail('bad');
-      if (!near(pos, HAMPER, 3.6)) return fail('too-far');
+      if (!near(pos, STAND, 3.6)) return fail('too-far');
       if (Object.values(p.hands).some((h) => h.tin === payload.tin)) return fail('someone-else');
       p.hands[id] = { tin: payload.tin };
       return { ok: true, tin: payload.tin };

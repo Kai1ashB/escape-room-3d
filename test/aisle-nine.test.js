@@ -261,11 +261,11 @@ test('all nine green, then the drill: every lit lane staffed, right prices, and 
 test('the first sale: one right can, one right price, and the doors open', () => {
   const { room, p, go, at } = setup(5);
   skipTo(room, 'first', NOW);
-  at('a', D.HAMPER);
+  at('a', D.STAND);
   assert.ok(go('a', 'tin', { tin: 't2' }).ok);
   at('a', D.registerAt(3));
   assert.equal(go('a', 'first-sale', { cents: 29 }).reason, 'wrong-tin');
-  at('a', D.HAMPER);
+  at('a', D.STAND);
   go('a', 'tin', { tin: D.FIRST_TIN });
   at('a', D.registerAt(3));
   assert.equal(go('a', 'first-sale', { cents: 129 }).reason, 'wrong-first-price');

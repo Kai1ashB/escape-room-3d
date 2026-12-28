@@ -13,6 +13,7 @@ import * as X from './textures.js';
 import { furnish } from './backrooms.js';
 import { crowd, lawnChair, nellAndGus } from './shoppers.js';
 import { produce } from '../produce.js';
+import { beachBall, dome, drawSack, percy, sack, umbrella } from './goods.js';
 
 const { SHOP, BACK_Z, BREAK, STOCK, OFFICE, ROOM_H, DOORWAYS, EXIT, GOND_Z, GOND_HALF, GOND_H, ARENA, FREEZER, GRID, PYRAMID } = D;
 
@@ -285,6 +286,7 @@ export function buildWorld() {
     for (let i = 0; i < rows; i++) num(i + 1, x0 - 0.3, z0 + i + 0.5, 0);
     for (let i = 0; i < cols; i++) { num(i + 1, x0 + i + 0.5, z1 + 0.3, 0); num(i + 1, x0 + i + 0.5, z0 - 0.3, S); }
     // the summer displays, each on a low plinth that fills its squares
+    const goods = [];
     const COL = ['#d8574a', '#e3b23c', '#3f8fbf', '#4fa06a', '#d98236'];
     for (const [ro, co, h, w, what] of D.DISPLAYS) {
       const a = x0 + co + 0.06, b = x0 + co + w - 0.06, c = z0 + ro + 0.06, d = z0 + ro + h - 0.06, cx = (a + b) / 2, cz = (c + d) / 2;
@@ -294,11 +296,15 @@ export function buildWorld() {
       if (what === 'floats') { top = 1.25; for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 4; k++) bake(new THREE.TorusGeometry(0.29, 0.13, 14, 28), M(COL[(i * 2 + j + k) % 5]), [a + 0.48 + i * 0.92, 0.25 + k * 0.25, c + 0.48 + j * 0.96], [S / 2, 0, 0]); }
       if (what === 'grill') { top = 1.3; for (const z of [c + 0.5, d - 0.5]) { ball(0.36, z < cz ? RED : BLACK, [cx, 0.86, z], [1, 0.78, 1], 24); bake(new THREE.CylinderGeometry(0.375, 0.375, 0.035, 28), STEEL, [cx, 0.86, z]); bake(new RoundedBoxGeometry(0.2, 0.035, 0.05, 2, 0.015), WOOD, [cx, 1.17, z]); for (let l = 0; l < 3; l++) { const an = l * 2.094 + 0.5; cyl(0.016, 0.6, STEEL, [cx + Math.cos(an) * 0.24, 0.41, z + Math.sin(an) * 0.24], [Math.sin(an) * 0.18, 0, -Math.cos(an) * 0.18], 8); } } }
       if (what === 'fans') { top = 1.42; for (const z of [c + 0.5, d - 0.5]) { cyl(0.22, 0.05, DARK, [cx, 0.145, z]); cyl(0.022, 0.72, STEEL, [cx, 0.52, z], undefined, 12); bake(new THREE.TorusGeometry(0.29, 0.018, 8, 32), STEEL, [cx, 1.1, z], [0, S / 2, 0]); bake(new THREE.TorusGeometry(0.19, 0.01, 6, 28), STEEL, [cx, 1.1, z], [0, S / 2, 0]); for (let l = 0; l < 6; l++) bake(new THREE.CylinderGeometry(0.007, 0.007, 0.58, 6), STEEL, [cx, 1.1, z], [l * S / 6, 0, 0]); for (let l = 0; l < 4; l++) bake(new THREE.SphereGeometry(0.115, 12, 8), BLUE, [cx, 1.1 + Math.sin(l * S / 2 + 0.6) * 0.13, z + Math.cos(l * S / 2 + 0.6) * 0.13], undefined, [0.12, 1, 0.85]); ball(0.06, DARK, [cx, 1.1, z]); } }
-      if (what === 'pool') { top = 1.05; const WAVE = M('#ffffff', { map: tex(256, 128, X.drawWaves) }); for (let k = 0; k < 3; k++) { cyl(0.9, 0.2, WAVE, [cx, 0.23 + k * 0.23, cz], undefined, 40); bake(new THREE.TorusGeometry(0.9, 0.05, 10, 44), M(COL[k + 1]), [cx, 0.33 + k * 0.23, cz], [S / 2, 0, 0]); } cyl(0.84, 0.02, M('#6fb6d8'), [cx, 0.795, cz], undefined, 40); ball(0.2, YEL, [cx + 0.2, 0.93, cz + 0.2]); for (const z of [c + 0.24, d - 0.24]) for (let k = 0; k < 3; k++) bake(new RoundedBoxGeometry(1.5, 0.12, 0.34, 2, 0.03), M(COL[(k + 3) % 5]), [cx, 0.19 + k * 0.13, z]); }
-      if (what === 'balls') { top = 1.35; const q = 0.035; for (const px of [a + q, b - q]) for (const z of [c + q, d - q]) cyl(q, 1.0, STEEL, [px, 0.62, z], undefined, 10); for (const y of [0.4, 0.7, 1.0]) { for (const z of [c + q, d - q]) bb([a, y, z - 0.018], [b, y + 0.036, z + 0.018], STEEL); for (const px of [a + q, b - q]) bb([px - 0.018, y, c], [px + 0.018, y + 0.036, d], STEEL); } for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) ball(0.2, M(COL[(i + j * 2 + k) % 5]), [a + 0.27 + i * 0.44, 0.33 + k * 0.27, c + 0.27 + j * 0.44], undefined, 14); }
+      if (what === 'pool') { top = 1.05; const WAVE = M('#ffffff', { map: tex(256, 128, X.drawWaves) }); for (let k = 0; k < 3; k++) { cyl(0.9, 0.2, WAVE, [cx, 0.23 + k * 0.23, cz], undefined, 40); bake(new THREE.TorusGeometry(0.9, 0.05, 10, 44), M(COL[k + 1]), [cx, 0.33 + k * 0.23, cz], [S / 2, 0, 0]); } cyl(0.84, 0.02, M('#6fb6d8'), [cx, 0.795, cz], undefined, 40); goods.push(beachBall(0.2, COL[1], 24).applyMatrix4(m4.compose(new THREE.Vector3(cx + 0.2, 0.93, cz + 0.2), q4.setFromEuler(e4.set(0.7, 0.4, 0.9)), one))); for (const z of [c + 0.24, d - 0.24]) for (let k = 0; k < 3; k++) bake(new RoundedBoxGeometry(1.5, 0.12, 0.34, 2, 0.03), M(COL[(k + 3) % 5]), [cx, 0.19 + k * 0.13, z]); }
+      if (what === 'balls') { top = 1.35; const q = 0.035; for (const px of [a + q, b - q]) for (const z of [c + q, d - q]) cyl(q, 1.0, STEEL, [px, 0.62, z], undefined, 10); for (const y of [0.4, 0.7, 1.0]) { for (const z of [c + q, d - q]) bb([a, y, z - 0.018], [b, y + 0.036, z + 0.018], STEEL); for (const px of [a + q, b - q]) bb([px - 0.018, y, c], [px + 0.018, y + 0.036, d], STEEL); } for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { if (k < 3 && i % 3 && j % 3) continue; const n = i + j * 4 + k * 16, o = beachBall(0.2, COL[(i + j * 2 + k) % 5]).applyMatrix4(m4.compose(new THREE.Vector3(a + 0.27 + i * 0.44, 0.33 + k * 0.27, c + 0.27 + j * 0.44), q4.setFromEuler(e4.set(n * 1.9, n * 2.7, n * 0.8)), one)); goods.push(o); } }
       if (what === 'chairs') { top = 1.2; for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) { const px = a + 0.48 + i * 0.92, z = c + 0.48 + j * 0.96, mat = M(COL[(i + j * 3) % 5]); bake(new RoundedBoxGeometry(0.52, 0.05, 0.5, 2, 0.02), mat, [px, 0.5, z]); bake(new RoundedBoxGeometry(0.52, 0.6, 0.05, 2, 0.02), mat, [px, 0.82, z - 0.29], [-0.22, 0, 0]); for (const s of [-1, 1]) { bb([px + s * 0.27 - 0.02, 0.12, z - 0.24], [px + s * 0.27 + 0.02, 0.5, z - 0.2], STEEL); bb([px + s * 0.27 - 0.02, 0.12, z + 0.2], [px + s * 0.27 + 0.02, 0.7, z + 0.24], STEEL); bb([px + s * 0.28 - 0.03, 0.7, z - 0.26], [px + s * 0.28 + 0.03, 0.74, z + 0.26], OFFWHITE); } } }
       solid([a, 0, c], [b, top, d]);
     }
+    // the beach umbrella in front of it all (somebody dozed off in its shade), with its price on the pole
+    { const [ux, , uz] = D.UMBRELLA; goods.push(umbrella('#d8574a').translate(ux, 0, uz)); solid([ux - 0.24, 0, uz - 0.24], [ux + 0.24, 2.05, uz + 0.24]); keepOff([ux - 0.84, 2.12, uz - 0.84], [ux + 0.84, 2.5, uz + 0.84]);
+      for (const s of [0, 1]) pic(0.3, 0.38, (c, w, h) => X.drawPoster(c, w, h, { title: 'SHADE!', lines: ['BEACH', 'UMBRELLA', '$12.99'] }), [ux, 1.32, uz + (s ? -0.028 : 0.028)], [0, s * S * 2, 0], 256); }
+    { const o = mesh(mergeGeometries(goods, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); o.raycast = () => {}; o.userData.keep = true; for (const g of goods) g.dispose(); }
     // the spills
     const SPILL_COL = ['#d9822b', '#6b3f8c', '#a5661f', '#dcc34a', '#b8372a', '#3b7fc4'];
     D.SPILLS.forEach(([ro, co], i) => {
@@ -427,7 +433,8 @@ export function buildWorld() {
     }
     pic(4.4, 0.9, (c, w, h) => X.drawSign(c, w, h, { text: 'THE BAKERY', sub: 'BREAD BY EIGHT, EVERY DAY', bg: '#8a4b2a', edge: '#5f311a' }), [-24.8, 3.6, -19.96], [0, 0, 0], 768);
     // flour sacks along the west wall
-    for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) bake(new RoundedBoxGeometry(0.62, 0.28, 0.9, 4, 0.1), M('#d8cfb8'), [-31.6, 0.15 + k * 0.27, -18.4 + i * 0.95]);
+    const FLOUR = M('#ffffff', { map: tex(384, 576, (c, w, h) => drawSack(c, w, h, { cloth: '#ddd5c0', ink: '#3b6ea5', paper: true, lines: [['TUTTLE\'S', 0.29, 0.062], ['FLOUR', 0.45, 0.15], ['FOR BREAD', 0.585, 0.055], ['25 LB', 0.7, 0.075]] })), side: THREE.DoubleSide });
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) bake(sack(0.62, 0.28, 0.93, i * 2 + k), FLOUR, [-31.6 + (i % 2 ? 0.015 : -0.01), k * 0.262, -18.4 + i * 0.95], [0, S * 2 + (k ? 0.05 : -0.03) * (i - 1), 0]);
     solid([-32, 0, -18.86], [-31.28, 0.56, -16.05]);
   }
 
@@ -455,7 +462,9 @@ export function buildWorld() {
     bb([-10.3, 1.24, -20], [-4.7, 4.62, -19.95], WOOD, 1); m.chart = pic(5.4, 3.2, X.drawCheeseChart, [-7.5, 2.93, -19.945], [0, 0, 0], 1400);
     hit([-10.2, 1.3, -19.94], [-4.8, 4.56, -19.9], 'chart');
     bb([-11.4, 0, -20], [-3.6, 0.12, -19.45], DARK); bb([-11.4, 0.12, -20], [-3.6, 0.86, -19.45], WOOD, 1); solid([-11.4, 0, -20], [-3.6, 0.86, -19.45]);
-    for (let i = 0; i < 9; i++) { const c = ['#d9a441', '#c4533a', '#e2cf96', '#8a4b2a'][i % 4], px = -10.9 + i * 0.86; cyl(0.24, 0.16, M(c), [px, 0.94, -19.73], undefined, 28); if (i % 2) cyl(0.17, 0.12, M('#e2cf96'), [px, 1.08, -19.73], undefined, 24); }
+    for (let i = 0; i < 9; i++) { const c = ['#d9a441', '#c4533a', '#e2cf96', '#8a4b2a'][i % 4], px = -10.9 + i * 0.86; if (i === 4) continue; cyl(0.24, 0.16, M(c), [px, 0.94, -19.73], undefined, 28); if (i % 2) cyl(0.17, 0.12, M('#e2cf96'), [px, 1.08, -19.73], undefined, 24); }
+    // Stinking Percy, in the middle, under his dome
+    { const px = -10.9 + 4 * 0.86; mesh(percy(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), [px, 0.8605, -19.735]); const gl = mesh(dome(), GLASS, [px, 0.8605, -19.735]); gl.raycast = () => {}; gl.userData.keep = true; pic(0.4, 0.085, (c, w, h) => X.drawSign(c, w, h, { text: 'STINKING PERCY · DO NOT LIFT', bg: '#f3efdf', fg: '#6a3a1c', edge: '#b98d5a' }), [px, 0.79, -19.436], [0, 0, 0], 512); }
     solid([-11.2, 0.86, -19.98], [-3.8, 1.14, -19.48], { ground: false });
   }
 
@@ -543,7 +552,8 @@ export function buildWorld() {
     solid([-32, 0, -9], [-31.05, 2.1, 14]);
     { const heads = ['lettuce', 'broccoli', 'cabbage', 'cauliflower', 'redCabbage', 'pumpkin'], rows = heads.map(() => []); for (let i = 0; i < 46; i++) for (let j = 0; j < 2; j++) rows[Math.floor(i / 5) % 6].push([-31.72 + j * 0.36, j ? 0.722 : 0.887, -8.72 + i * 0.49, i * 2.1 + j, 0.05, 0.88 + 0.12 * any(i * 2 + j), 0.96 + 0.08 * any(i + j * 50)]); heads.forEach((k, n) => heap(k, 0.15, rows[n])); }
     // sacks of potatoes by the path (a fine place for a nap), and the label printer
-    for (const [px, z, y] of [[-29.6, 8, 0.16], [-29.6, 9.2, 0.16], [-29.5, 8.6, 0.44]]) bake(new RoundedBoxGeometry(0.7, 0.32, 1.05, 5, 0.13), M('#b08f5f'), [px, y, z]); solid([-29.95, 0, 7.5], [-29.25, 0.58, 9.72]);
+    let POTATO = null;
+    for (const [px, z, y] of [[-29.6, 8, 0.16], [-29.6, 9.2, 0.16], [-29.5, 8.6, 0.44]]) { POTATO ??= M('#ffffff', { map: tex(384, 576, (c, w, h) => drawSack(c, w, h, { lines: [['TUTTLE\'S', 0.27, 0.06], ['POTATOES', 0.43, 0.115], ['HILLTOP FARM', 0.57, 0.05], ['50 LB', 0.7, 0.085]] })), side: THREE.DoubleSide }); bake(sack(0.7, 0.33, 1.1, z), POTATO, [px, y - 0.155, z], [0, S + (y > 0.3 ? 0.06 : z < 8.5 ? -0.03 : 0.02), 0]); } solid([-29.95, 0, 7.5], [-29.25, 0.58, 9.72]);
     const [px, py, pz] = D.PRICE_BOARD;
     bb([px - 0.4, 0, pz - 0.3], [px + 0.4, 0.95, pz + 0.3], WOOD, 1); bake(new RoundedBoxGeometry(0.56, 0.3, 0.4, 3, 0.04), OFFWHITE, [px, 1.1, pz]); bake(new RoundedBoxGeometry(0.34, 0.12, 0.3, 3, 0.03), DARK, [px, 1.3, pz]); solid([px - 0.4, 0, pz - 0.3], [px + 0.4, 1.36, pz + 0.3]);
     pic(0.44, 0.16, (c, w, h) => X.drawSign(c, w, h, { text: 'LABELS', bg: '#1b2a22', fg: '#8fe0a8' }), [px, 1.1, pz + 0.204], [0, 0, 0], 256); pic(0.44, 0.16, (c, w, h) => X.drawSign(c, w, h, { text: 'LABELS', bg: '#1b2a22', fg: '#8fe0a8' }), [px, 1.1, pz - 0.204], [0, S, 0], 256);
@@ -603,8 +613,8 @@ export function buildWorld() {
     solid([8.4, 0, 19.3], [9.02, 2.2, 19.95]); solid([12.98, 0, 19.3], [13.6, 2.2, 19.95]);
     const tri = new THREE.Shape([new THREE.Vector2(-0.14, 0), new THREE.Vector2(0.14, 0), new THREE.Vector2(0, -0.3)]);
     for (const [a, b] of [[-31, 7.2], [14.8, 31]]) { const n = Math.floor((b - a) / 0.42); for (let i = 0; i < n; i++) { const o = mesh(new THREE.ShapeGeometry(tri), BAL[i % 4], [a + (i + 0.5) * 0.42, 3.32 - 0.1 * Math.abs(Math.sin(i * 0.39)), 19.9], root, [0, S, 0]); if (i) line([a + (i - 0.5) * 0.42, 3.32 - 0.1 * Math.abs(Math.sin((i - 1) * 0.39)), 19.9], [a + (i + 0.5) * 0.42, 3.32 - 0.1 * Math.abs(Math.sin(i * 0.39)), 19.9], 0.006, OFFWHITE); if (i % 8 === 0) line([a + (i + 0.5) * 0.42, 3.3, 19.9], [a + (i + 0.5) * 0.42, 3.5, 20.0], 0.005, OFFWHITE); } }
-    // the hamper of peaches
-    const [hx, hy, hz] = D.HAMPER;
+    // the peach stand
+    const [hx, hy, hz] = D.STAND;
     bb([hx - 1.05, 0, hz - 0.45], [hx + 1.05, 0.12, hz + 0.45], DARK); bb([hx - 1.05, 0.12, hz - 0.45], [hx + 1.05, hy - 0.05, hz + 0.45], WOOD, 1); bb([hx - 1.1, hy - 0.05, hz - 0.5], [hx + 1.1, hy, hz + 0.5], OFFWHITE); solid([hx - 1.1, 0, hz - 0.5], [hx + 1.1, hy, hz + 0.5]); keepOff([hx - 1.1, hy, hz - 0.5], [hx + 1.1, 1.6, hz + 0.5]);
     D.TINS.forEach((t, i) => { const [tx, ty, tz] = D.tinAt(i), s = t.size === 'big' ? 1.35 : 1, g = add(new THREE.Group()); g.position.set(tx, ty, tz); const o = mesh(new THREE.CylinderGeometry(0.085 * s, 0.085 * s, 0.2 * s, 32), M('#ffffff', { map: tex(1024, 380, (c, w, h) => X.drawTin(c, w, h, t)), roughness: 0.75 }), [0, 0.1 * s, 0], g); o.rotation.y = -S / 2; mesh(new THREE.CylinderGeometry(0.081 * s, 0.081 * s, 0.206 * s, 32), M('#a2a7a6', { roughness: 0.55 }), [0, 0.1 * s, 0], g); hit([-0.14, 0, -0.14], [0.14, 0.3, 0.14], 'tin', { tin: t.id }, g); m.tins[t.id] = g; });
     pic(1.7, 0.36, (c, w, h) => X.drawSign(c, w, h, { text: 'PEACHES · A TUTTLE FAVORITE', bg: '#c9772e', edge: '#8a4b1a' }), [hx, 0.46, hz + 0.456], [0, 0, 0], 640); pic(1.7, 0.36, (c, w, h) => X.drawSign(c, w, h, { text: 'PEACHES · A TUTTLE FAVORITE', bg: '#c9772e', edge: '#8a4b1a' }), [hx, 0.46, hz - 0.456], [0, S, 0], 640);
