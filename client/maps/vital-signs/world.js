@@ -687,8 +687,13 @@ export function buildWorld() {
   dome.scale.set(6.0, 1.6, 4.0); // (inside the roof's edge: it must not hang over it)
   // the great vessels: the blue venae cavae on the west, the red aorta arching over, the
   // pulmonary trunk between
-  const vessel = (pts, r, mat) => { const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, r, 14, false), mat)); };
-  vessel([[-5.2, HC + 1.9, 13.6], [-5.6, HC + 0.9, 14.5], [-5.4, HC + 0.3, 15.5]], 0.4, M.vein);
+  const vessel = (pts, r, mat, cut = null) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, r, 14, false), mat));
+    if (!cut) return; // where one is cut off, as on a doctor's model: a rim, and dark inside
+    const end = curve.getPoint(0), out = curve.getTangent(0).negate(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), out);
+    for (const [g, k, d] of [[new THREE.TorusGeometry(r - 0.02, 0.05, 10, 28), mat, 0], [new THREE.CircleGeometry(r - 0.02, 28), std(cut, { roughness: 0.8 }), -0.03]]) { const o = add(new THREE.Mesh(g, k)); o.quaternion.copy(q); o.position.copy(end).addScaledVector(out, d); }
+  };
+  vessel([[-5.2, HC + 1.9, 13.6], [-5.6, HC + 0.9, 14.5], [-5.4, HC + 0.3, 15.5]], 0.4, M.vein, '#1b3160');
   vessel([[2.8, HC + 1.0, 17.6], [2.0, HC + 1.7, 16.8], [0, HC + 1.85, 16.4], [-2.0, HC + 1.7, 16.8], [-2.8, HC + 1.1, 17.6]], 0.34, M.artery);
   // the vena cava door: a big blue arch over the way in
   const ax = H.x0 - WT / 2 - 0.06;

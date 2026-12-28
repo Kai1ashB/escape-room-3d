@@ -25,7 +25,7 @@ export function buildWorld() {
 
   // Strokes [{ pts, closed, sharp }] made into one mesh of glass tube
   const tube = (strokes, r = 0.028) => mergeGeometries(strokes.map(({ pts, closed = false, sharp = false }) => {
-    if (!sharp) return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y]) => V3(x, y, 0)), closed), Math.max(12, pts.length * 7), r, 7, closed);
+    if (!sharp) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y]) => V3(x, y, 0)), closed), Math.max(12, pts.length * 7), r, 7, closed); return closed ? g : mergeGeometries([g, ...[pts[0], pts.at(-1)].map(([x, y]) => new THREE.SphereGeometry(r, 8, 6).translate(x, y, 0))]); } // (round at both ends)
     // straight pieces with a ball on every corner, so the corners stay round
     const list = closed ? [...pts, pts[0]] : pts, geos = [];
     list.forEach(([x, y], i) => { geos.push(new THREE.SphereGeometry(r, 8, 6).translate(x, y, 0)); if (i) geos.push(K.rodGeo([...list[i - 1], 0], [x, y, 0], r, 7)); });
@@ -143,7 +143,7 @@ export function buildWorld() {
 
   // ---------- Dot's corner: the trailer, the generator, a chair ----------
   { const x0 = 6.4, x1 = 11.4, z0 = 8.7, z1 = 11.1, silver = M('#b9bdd6', { metalness: 0.35, roughness: 0.58 }), stripe = M('#19b7d6', { roughness: 0.4 });
-    for (const x of [x0 + 1.1, x1 - 1.3]) for (const z of [z0 + 0.12, z1 - 0.12]) { cyl(0.34, 0.22, rubber, [x, 0.34, z], [H, 0, 0], 0.34, 32); cyl(0.16, 0.26, steel, [x, 0.34, z], [H, 0, 0], 0.16, 24); }
+    for (const x of [x0 + 1.1, x1 - 1.3]) for (const [z, s] of [[z0, -1], [z1, 1]]) { K.bake(new THREE.CircleGeometry(0.42, 30, 0.216, Math.PI - 0.432), black, [x, 0.34, z + s * 0.012], [0, s < 0 ? Math.PI : 0, 0]); cyl(0.34, 0.22, rubber, [x, 0.34, z - s * 0.08], [H, 0, 0], 0.34, 32); cyl(0.16, 0.26, steel, [x, 0.34, z - s * 0.085], [H, 0, 0], 0.16, 24); } // (each wheel under its arch)
     { const shape = new THREE.Shape(), r = 0.85, a = x0, b = x1, y0 = 0.42, y1 = 2.75; shape.moveTo(a + 0.3, y0); shape.lineTo(b - 0.3, y0); shape.quadraticCurveTo(b, y0, b, y0 + 0.3); shape.lineTo(b, y1 - r); shape.quadraticCurveTo(b, y1, b - r, y1); shape.lineTo(a + r, y1); shape.quadraticCurveTo(a, y1, a, y1 - r); shape.lineTo(a, y0 + 0.3); shape.quadraticCurveTo(a, y0, a + 0.3, y0); K.bake(new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 10 }), silver, [0, 0, z0 + 0.06]); solid([x0 - 0.06, 0, z0 - 0.02], [x1 + 0.06, 2.8, z1 + 0.06]); }
     bb([x0 + 0.2, 1.02, z0 - 0.02], [x1 - 0.2, 1.16, z0 + 0.02], stripe); bb([8.75, 0.5, z0 - 0.05], [9.65, 2.4, z0 + 0.02], M('#8fd6d0', { roughness: 0.5 })); orb(0.04, steel, [9.52, 1.4, z0 - 0.07]); block([8.65, 0, z0 - 0.55], [9.75, 0.2, z0], steel);
     m.window = mesh(new THREE.PlaneGeometry(1.1, 0.6), lit('#ffcf8a', 0.85), [10.5, 1.72, z0 - 0.02], root, [0, Math.PI, 0]); m.window.castShadow = false; bb([9.88, 1.36, z0 - 0.05], [11.12, 1.42, z0 + 0.02], steel); bb([9.88, 2.02, z0 - 0.05], [11.12, 2.08, z0 + 0.02], steel); keep(m.window);

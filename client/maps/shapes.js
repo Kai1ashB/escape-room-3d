@@ -27,6 +27,11 @@ export const turned = (points, seg, bulge = null) => {
   return g;
 };
 
+// a vessel one can look into: its profile (from the floor up to the rim), and back down on the inside
+export const hollow = (pts, t = 0.006) => { const y0 = pts[0][1]; return [...pts, ...pts.slice(1).reverse().map(([r, y], i) => [Math.max(0.0015, r - t), i && y - y0 < t ? y0 + t : y]), [0, y0 + t]]; };
+// the same skin from its other side: the lining of an open shell
+export const inside = (geo) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = g.attributes[k].array; for (let i = 0; i < a.length; i += n * 3) for (let j = 0; j < n; j++) { const v = a[i + j]; a[i + j] = a[i + n * 2 + j]; a[i + n * 2 + j] = v; } if (k === 'normal') for (let i = 0; i < a.length; i++) a[i] = -a[i]; } return g; };
+
 // a pointed leaf along +z, folded a little along its middle; droop: how far its tip hangs
 export const leaf = (w, l, droop = 0, long = 4) => { const g = new THREE.PlaneGeometry(1, 1, 2, long), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) + 0.5, x = p.getX(i); p.setXYZ(i, x * w * Math.sin(Math.PI * (0.1 + 0.88 * t)), Math.abs(x) * w * 0.5 - droop * t * t, t * l); } g.computeVertexNormals(); return g; };
 export const stalk = (r, h) => new THREE.CylinderGeometry(r * 0.8, r, h, 6).translate(0, h / 2, 0);
