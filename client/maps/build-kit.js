@@ -12,6 +12,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture, HAIR, shyPoints, solidShadows } from './kit.js';
+
+// A throw pillow standing on its edge: w wide, h high and d thick in the middle, thin along the seam, with its corners standing out
+export function pillow(w, h, d, n = 12) {
+  const g = new THREE.BoxGeometry(w, h, d, n, n, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = (2 * p.getX(i)) / w, v = (2 * p.getY(i)) / h, puff = Math.sqrt(Math.max(0, (1 - u ** 4) * (1 - v ** 4))); p.setXYZ(i, p.getX(i) * (1 - 0.1 * (1 - v * v)), p.getY(i) * (1 - 0.1 * (1 - u * u)), p.getZ(i) * (0.08 + 0.92 * puff)); }
+  g.computeVertexNormals(); return g;
+}
 import { mergeStatic } from '../merge-static.js';
 
 export const rnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };

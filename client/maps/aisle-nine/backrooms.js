@@ -23,8 +23,8 @@ export function furnish({ bb, cyl, bake, solid, pic, M, KICK }) {
   // paneling to waist height, a rail, a baseboard: all four walls of each room, open at the doorways
   for (const [r, panel, base] of [[BREAK, M('#a9c0a6', { roughness: 0.95 }), KICK], [OFFICE, M('#a07a54', { roughness: 0.9 }), M('#5b3f26')], [STOCK, M('#9aa3a4', { roughness: 0.95 }), M('#c9a637')]]) {
     const strip = (a, b) => { const alongX = b[0] - a[0] > b[1] - a[1], band = (y0, y1, t, mat) => { const p = [a[0], y0, a[1]], q = [b[0], y1, b[1]]; const e = 0.012 + t; if (alongX) { if (a[1] < -21) q[2] = a[1] + e; else p[2] = b[1] - e; } else if (a[0] < (r.x0 + r.x1) / 2) q[0] = a[0] + e; else p[0] = b[0] - e; bb(p, q, mat); }; band(0.16, 1.06, 0, panel); band(1.06, 1.12, 0.018, TRIM); band(0, 0.16, 0.02, base); };
-    strip([r.x0, r.z0], [r.x1, r.z0]); strip([r.x0, r.z0 + 0.04], [r.x0, N - 0.04]); strip([r.x1, r.z0 + 0.04], [r.x1, N - 0.04]);
-    let x = r.x0 + 0.04; for (const [a, b] of [...Object.values(DOORWAYS).filter(([a]) => a > r.x0 && a < r.x1).sort((p, q) => p[0] - q[0]), [r.x1 - 0.04, 0]]) { const end = b ? a - 0.05 : a; if (end - x > 0.1) strip([x, N], [end, N]); x = b + 0.05; }
+    strip([r.x0, r.z0], [r.x1, r.z0]); strip([r.x0, r.z0], [r.x0, N]); strip([r.x1, r.z0], [r.x1, N]); // (right into the corners: no strip of bare wall there)
+    let x = r.x0; for (const [a, b] of [...Object.values(DOORWAYS).filter(([a]) => a > r.x0 && a < r.x1).sort((p, q) => p[0] - q[0]), [r.x1, 0]]) { const end = b ? a - 0.05 : a; if (end - x > 0.1) strip([x, N], [end, N]); x = b + 0.05; }
   }
   // ----- The break room -----
   pic(2.6, 1.3, drawNotices, [-18.4, 2.0, N - 0.014], [0, S, 0], 1024);

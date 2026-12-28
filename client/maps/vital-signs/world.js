@@ -96,7 +96,7 @@ export function buildWorld() {
     const { uv, normal: n, position: p } = geo.attributes, [mx, my, mz] = [0, 1, 2].map((k) => (min[k] + max[k]) / 2);
     for (let i = 0; i < uv.count; i++) {
       const x = p.getX(i) + mx, y = p.getY(i) + my, z = p.getZ(i) + mz, nx = n.getX(i), flat = Math.abs(n.getY(i)) > 0.5;
-      uv.setXY(i, (flat ? x : Math.abs(nx) > 0.5 ? -nx * z : n.getZ(i) * x) / wide, (flat ? z : y) / high);
+      uv.setXY(i, (flat ? x : Math.abs(nx) > 0.5 ? -nx * z : n.getZ(i) * x) / wide, (flat ? high * 0.9 + (z - mz) * 0.1 : y) / high); // (tops and the undersides over doors: plain paint, no strip of tiles)
     }
   }
   // Harold's skin runs round the outside as one picture, seven to the lap, so no vessel is cut off

@@ -50,7 +50,7 @@ export function buildWorld() {
   const UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
   const QUILT = repeatTex(1024, 512, X.drawQuilt), TAGS = tex(512, 768, X.drawTags), DECK = repeatTex(512, 512, X.drawDeck), HULLT = repeatTex(512, 512, X.drawHull);
   const HULL = M('out', '#ffffff', { map: HULLT, roughness: 0.7 }), GLASS = new THREE.MeshStandardMaterial({ color: '#bfe2ff', transparent: true, opacity: 0.07, roughness: 0.1, depthWrite: false });
-  const mats = (z) => ({ white: M(z, '#dfe5e7'), orange: M(z, X.ORANGE, { roughness: 0.55 }), gray: M(z, '#8f999f', { roughness: 0.5 }), dark: M(z, X.NAVY, { roughness: 0.6 }), blue: M(z, X.BLUE), sage: M(z, X.SAGE), soil: M(z, '#5b4435'), red: M(z, '#d9412b'), lamp: M(z, '#f4fbff', { emissive: '#f4fbff', emissiveIntensity: 0.75 }), brass: M(z, X.BRASS, { roughness: 0.45, metalness: 0.3 }) });
+  const mats = (z) => ({ white: M(z, '#dfe5e7'), orange: M(z, X.ORANGE, { roughness: 0.55 }), gray: M(z, '#8f999f', { roughness: 0.5 }), dark: M(z, X.NAVY, { roughness: 0.6 }), blue: M(z, X.BLUE), sage: M(z, X.SAGE), soil: M(z, '#5b4435'), red: M(z, '#d9412b'), lamp: M(z, '#f4fbff', { emissive: '#f4fbff', emissiveIntensity: 0.75 }), pilot: M(z, '#a9c9d2', { emissive: '#d8f2fb', emissiveIntensity: 0.16 }), brass: M(z, X.BRASS, { roughness: 0.45, metalness: 0.3 }) });
 
   // ----- Shapes. bake(): drawn only, merged by material. solid(): stops you and your aim. block(): both. -----
   // Each module has a frame of its own (G): x to the right as you come in, y up from its floor, -z outward.
@@ -246,7 +246,7 @@ export function buildWorld() {
   {
     const id = 'command', z = mats(id);
     m.command = desk(id, 0, 9.6, 0, 'command', {}, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'COMMAND DESK', ...o }), { sw: 1.5, sh: 0.8, px: 768 });
-    for (const s of [-1, 1]) { B(id, [s * 2.2, 0, 10.6], [s * 5.8, 0.85, 11.7], z.white); B(id, [s * 2.15, 0.85, 10.55], [s * 5.85, 0.93, 11.75], z.dark); for (let k = 0; k < 12; k++) B(id, [s * (2.5 + (k % 6) * 0.5), 0.93, 10.85 + Math.floor(k / 6) * 0.4], [s * (2.66 + (k % 6) * 0.5), 0.97, 11.01 + Math.floor(k / 6) * 0.4], [z.orange, z.blue, z.lamp, z.sage][(k * 7) % 4], { hard: false }); }
+    for (const s of [-1, 1]) { B(id, [s * 2.2, 0, 10.6], [s * 5.8, 0.85, 11.7], z.white); B(id, [s * 2.15, 0.85, 10.55], [s * 5.85, 0.93, 11.75], z.dark); for (let k = 0; k < 12; k++) B(id, [s * (2.5 + (k % 6) * 0.5), 0.93, 10.85 + Math.floor(k / 6) * 0.4], [s * (2.66 + (k % 6) * 0.5), 0.97, 11.01 + Math.floor(k / 6) * 0.4], [z.orange, z.blue, z.pilot, z.sage][(k * 7) % 4], { hard: false }); }
     // the good chair
     B(id, [-0.32, 0.42, 7.5], [0.32, 0.54, 8.15], z.orange); B(id, [-0.32, 0.54, 7.42], [0.32, 1.25, 7.54], z.orange); cyl(id, 0.05, 0.42, z.gray, [0, 0.21, 7.85]); cyl(id, 0.28, 0.05, z.gray, [0, 0.03, 7.85]);
     for (const s of [-1, 1]) { B(id, [s * 5.3, 0, 6.6], [s * 5.95, 2.1, 9.8], z.white); for (let k = 0; k < 5; k++) for (let j = 0; j < 2; j++) B(id, [s * 5.28, 1.1 + j * 0.46, 6.75 + k * 0.6], [s * 5.3, 1.46 + j * 0.46, 7.2 + k * 0.6], (k + j) % 3 ? z.dark : z.blue, { hard: false }); }
@@ -264,7 +264,7 @@ export function buildWorld() {
     pic(id, 0.9, 0.3, (c, w, h) => X.drawLabel(c, w, h, { text: 'ONE DOOR AT A TIME. O.' }), [2.8, 2.05, -F0 + 0.012], [0, 0, 0], 384, G[id]);
     { const p = pic('out', 1.5, 0.34, (c, w, h) => X.drawDoorSign(c, w, h, { m: D.MODULE.airlock }), [18.83, 10.05, 0], [0, H, 0], 512, root, 0.3); void p; }
     // five suits, hung up along the starboard... well, along this wall
-    for (let k = 0; k < D.COUNTS.suits; k++) { const w = 6.05 + k * 1.24, u = 5.45; bake(new THREE.CapsuleGeometry(0.27, 0.62, 8, 20), z.white, [u, 1.25, -w], undefined, null, G[id]); orb(id, 0.27, z.white, [u, 1.98, w]); orb(id, 0.2, M(id, '#e0a23a', { roughness: 0.25 }), [u - 0.11, 1.99, w], [0.9, 0.8, 1]); for (const s of [-1, 1]) { bake(new THREE.CapsuleGeometry(0.1, 0.5, 6, 12), z.white, [u - 0.04, 1.3, -w - s * 0.36], [s * 0.16, 0, 0], null, G[id]); bake(new THREE.CapsuleGeometry(0.12, 0.36, 6, 12), z.white, [u, 0.55, -w - s * 0.15], undefined, null, G[id]); } cyl(id, 0.283, 0.09, [z.orange, z.blue, z.sage, z.red, z.brass][k], [u, 1.36, w]); B(id, [u - 0.1, 2.3, w - 0.02], [5.98, 2.34, w + 0.02], z.gray, { hard: false }); cyl(id, 0.02, 0.09, z.gray, [u, 2.275, w], undefined, 8); } S(id, [5.1, 0.2, 5.7], [5.98, 2.35, 11.4]);
+    for (let k = 0; k < D.COUNTS.suits; k++) { const w = 6.05 + k * 1.24, u = 5.45; bake(new THREE.CapsuleGeometry(0.27, 0.62, 8, 20), z.white, [u, 1.25, -w], undefined, null, G[id]); orb(id, 0.27, z.white, [u, 1.98, w], undefined, 36); bake(new THREE.SphereGeometry(0.276, 36, 14, 0, Math.PI * 2, 0, 0.8), M(id, '#e0a23a', { roughness: 0.25 }), [u, 1.98, -w], [0, 0, H], null, G[id]); bake(new THREE.TorusGeometry(0.198, 0.016, 8, 36), z.gray, [u - 0.192, 1.98, -w], [0, H, 0], null, G[id]); for (const s of [-1, 1]) { bake(new THREE.CapsuleGeometry(0.1, 0.5, 6, 12), z.white, [u - 0.04, 1.3, -w - s * 0.36], [s * 0.16, 0, 0], null, G[id]); bake(new THREE.CapsuleGeometry(0.12, 0.36, 6, 12), z.white, [u, 0.55, -w - s * 0.15], undefined, null, G[id]); } cyl(id, 0.283, 0.09, [z.orange, z.blue, z.sage, z.red, z.brass][k], [u, 1.36, w]); B(id, [u - 0.1, 2.3, w - 0.02], [5.98, 2.34, w + 0.02], z.gray, { hard: false }); cyl(id, 0.02, 0.09, z.gray, [u, 2.275, w], undefined, 8); } S(id, [5.1, 0.2, 5.7], [5.98, 2.35, 11.4]);
     m.desks.lift = desk(id, -4.4, 5.4, H, 'joint', { joint: 'lift' }, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'ARM · LIFT', ...o })); B(id, [-5.9, 0, 9.3], [-2.8, 0.45, 11.8], z.white); B(id, [-5.9, 0.45, 9.3], [-2.8, 0.52, 11.8], z.blue);
   }
 
@@ -299,7 +299,7 @@ export function buildWorld() {
   // ---------- 9 · Power Room ----------
   {
     const id = 'power', z = mats(id);
-    for (let k = 0; k < D.COUNTS.batteries; k++) { const w = 2.9 + Math.floor(k / 2) * 1.55, v = k % 2 ? 1.55 : 0.35; B(id, [-5.95, v, w - 0.6], [-5.1, v + 1.0, w + 0.6], z.dark); B(id, [-5.1, v + 0.14, w - 0.5], [-5.07, v + 0.86, w + 0.5], z.orange, { hard: false }); B(id, [-5.07, v + 0.62, w - 0.4], [-5.055, v + 0.74, w + 0.4], z.lamp, { hard: false }); B(id, [-5.09, v + 0.9, w - 0.12], [-5.05, v + 0.97, w + 0.12], z.sage, { hard: false }); } B(id, [-5.95, 0, 2.2], [-5.05, 0.35, 8.25], z.gray); B(id, [-5.95, 1.35, 2.2], [-5.6, 1.55, 8.25], z.gray, { hard: false });
+    for (let k = 0; k < D.COUNTS.batteries; k++) { const w = 2.9 + Math.floor(k / 2) * 1.55, v = k % 2 ? 1.55 : 0.35; B(id, [-5.95, v, w - 0.6], [-5.1, v + 1.0, w + 0.6], z.dark); B(id, [-5.1, v + 0.14, w - 0.5], [-5.07, v + 0.86, w + 0.5], z.orange, { hard: false }); B(id, [-5.07, v + 0.62, w - 0.4], [-5.055, v + 0.74, w + 0.4], z.pilot, { hard: false }); B(id, [-5.09, v + 0.9, w - 0.12], [-5.05, v + 0.97, w + 0.12], z.sage, { hard: false }); } B(id, [-5.95, 0, 2.2], [-5.05, 0.35, 8.25], z.gray); B(id, [-5.95, 1.35, 2.2], [-5.6, 1.55, 8.25], z.gray, { hard: false });
     plate(id, 'end', 0, 1.6, 3.1, 1.76, z.gray, 0.05); m.board = tag(wallPic(id, 'end', 0, 1.6, 2.96, 1.62, X.drawBoard, 1024, 0.07, 0.5), 'board');
     cyl(id, 0.42, 0.1, z.white, [2.7, 1.45, 11.94], [H, 0, 0]); m.sleep = tag(mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.16, 36), M(id, '#d9412b', { roughness: 0.4 }), [2.7, 1.45, -11.82], G[id], [H, 0, 0]), 'sleep');
     thruster(id, 'yaw'); for (let k = 0; k < 4; k++) { B(id, [5.2, 0, 2.2 + k * 1.9], [5.95, 2.5, 3.8 + k * 1.9], z.white); for (let j = 0; j < 5; j++) B(id, [5.18, 0.3 + j * 0.44, 2.35 + k * 1.9], [5.2, 0.6 + j * 0.44, 3.65 + k * 1.9], (j + k) % 4 ? z.gray : z.blue, { hard: false }); }
@@ -310,7 +310,7 @@ export function buildWorld() {
     const id = 'comms', z = mats(id);
     m.commsDesk = desk(id, -4.6, 8.2, H, 'comms', {}, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'INCOMING CALLS', ...o }), { sw: 1.2, sh: 0.7 });
     m.desks.swing = desk(id, 0, 10.4, 0, 'joint', { joint: 'swing' }, (c, w, h, o) => X.drawDesk(c, w, h, { title: 'ARM · SWING', ...o }));
-    for (let k = 0; k < 4; k++) { const w = 6 + k * 1.45; B(id, [5.2, 0, w - 0.65], [5.95, 2.3, w + 0.65], z.dark); for (let j = 0; j < 7; j++) B(id, [5.18, 0.25 + j * 0.28, w - 0.5], [5.2, 0.4 + j * 0.28, w + 0.5], [z.lamp, z.orange, z.gray, z.sage][(j * 3 + k) % 4], { hard: false }); }
+    for (let k = 0; k < 4; k++) { const w = 6 + k * 1.45; B(id, [5.2, 0, w - 0.65], [5.95, 2.3, w + 0.65], z.dark); for (let j = 0; j < 7; j++) B(id, [5.18, 0.25 + j * 0.28, w - 0.5], [5.2, 0.4 + j * 0.28, w + 0.5], [z.pilot, z.orange, z.gray, z.sage][(j * 3 + k) % 4], { hard: false }); }
     for (const s of [-1, 1]) { B(id, [s * 3.2, 0, 11.1], [s * 5.4, 0.9, 11.9], z.white); B(id, [s * 3.15, 0.9, 11.05], [s * 5.45, 0.97, 11.95], z.dark); } cyl(id, 0.42, 0.06, z.white, [-4.3, 1.55, 11.5], [H - 0.5, 0, 0], 28, 0.1); cyl(id, 0.04, 0.5, z.gray, [-4.3, 1.2, 11.5]);
   }
 

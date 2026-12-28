@@ -264,8 +264,8 @@ export function buildWorld() {
       const id = `${r}${s < 0 ? 'L' : 'R'}`;
       const pivot = add(new THREE.Group());
       pivot.position.set(s * 0.78, 2.2, z);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.46, 0.78), M('#ffffff', { roughness: 0.7 }));
-      door.position.set(s * -0.016, -0.23, 0); pivot.add(door);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.49, 0.78), M('#ffffff', { roughness: 0.7 })); // (down past the sill: no slit under it)
+      door.position.set(s * -0.016, -0.245, 0); pivot.add(door);
       const latch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.035, 0.12), GRAYM);
       latch.position.set(s * -0.035, -0.4, 0); pivot.add(latch);
       binLabel(id, [s * -0.0325, -0.07, -0.3], s, pivot); // on the door, and inside for when it's open
@@ -307,7 +307,7 @@ export function buildWorld() {
   // windows: a pane per row each side, all showing the same view
   m.view = tex(512, 384, (c, w, h, o = {}) => drawView(c, w, h, o));
   const PANE = new THREE.MeshBasicMaterial({ map: m.view, toneMapped: false });
-  const paneGeo = new THREE.PlaneGeometry(0.26, 0.36);
+  const paneGeo = new THREE.CircleGeometry(1, 28).scale(0.145, 0.195, 1); // round, so that no corner shows behind the ring
   const winZs = [];
   for (let r = 1; r <= ROWS; r++) winZs.push(rowZ(r) - 0.12);
   winZs.push(DOORS.L1[2] - 0.0, DOORS.L2[2]);
