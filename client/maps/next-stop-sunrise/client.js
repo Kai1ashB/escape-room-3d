@@ -62,7 +62,7 @@ export function createMap(ctx) {
       case 1: { const out = []; if (!p.read.order) out.push([1.42, 1.25, 12.4]); m.domes.forEach((o, i) => { if (!p.lifted[i]) out.push([D.DOMES[i][0], 1.3, D.DOMES[i][1]]); }); if (p.picks.every((d) => d !== null)) out.push([D.BELL[0], 1.35, D.BELL[2]]); return out; }
       case 2: { if (!p.read.log) return [[-1.2, 1.4, 6.5]]; const out = []; if (mine(p) >= 0) D.ROOMS.forEach(([s, z], d) => { if (!p.shoes.includes(d)) out.push([s * 1.2, 2.2, z]); }); else if (p.shoes.includes('rack')) out.push([1.25, 1.12, 6.5]); return out; }
       case 3: return [[-0.95, 2.5, -13.2], [0.95, 2.5, -13.2]];
-      case 4: return p.read.tracks ? [[1.7, 1.42, -19.6], [D.GO[0], 1.28, D.GO[2]]] : [[2.0, 2.02, -14.95]];
+      case 4: return p.read.tracks ? [[1.7, 1.42, -19.6], [D.GO[0], 1.28, D.GO[2]]] : [[2.0, 2.02, -14.795]];
       default: return [[0, 1.6, D.CORD[2]]];
     }
   }

@@ -49,8 +49,8 @@ export function buildWorld() {
   slab([-24, -0.4, -9.4], [24, 0, 9.4], floor, 2); slab([-2.05, -0.4, -19.2], [2.05, 0, -9.4], floor, 2); slab([-10, -0.4, -33], [9, 0, -19.2], floor, 2); slab([-9, -0.4, 9.4], [9, -0.02, 22], M('#22364a', { roughness: 0.5 }));
   bb([-N - 1, 5, -N - 1], [N + 1, 5.2, N + 0.4], ceil, 2.5); for (const s of [-1, 1]) { const a = [s > 0 ? 10 : -22.6, 4, -6.3], b = [s > 0 ? 22.6 : -10, 4.2, 6.3]; bb(a, b, ceil, 2.5); } bb([-9.8, 5.2, -32.4], [8.3, 5.4, -19], ceil, 2.5);
   // walls: whole pieces from the floor up, and pieces over doors and around windows
-  // (the picture on a wall goes by where it is in the building, so the wave runs on from one piece to the next)
-  const face = (x0, y0, z0, x1, y1, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); const q = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? q.getZ(i) : q.getX(i)) / 2.5, (Math.abs(n.getY(i)) > 0.5 ? q.getZ(i) : q.getY(i)) / 2.5); bake(g, wall); };
+  // (the picture on a wall goes by where it is in the building, x and z added up: the wave runs on from one piece to the next and around every corner)
+  const face = (x0, y0, z0, x1, y1, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); const q = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, (q.getX(i) + q.getZ(i)) / 2.5, (Math.abs(n.getY(i)) > 0.5 ? q.getZ(i) : q.getY(i)) / 2.5); bake(g, wall); };
   const wallBox = (x0, y0, z0, x1, y1, z1) => { face(x0, y0, z0, x1, y1, z1); solid([x0, y0, z0], [x1, y1, z1]); };
   for (const s of [-1, 1]) {
     const xs = (a, b) => (s < 0 ? [-b, -a] : [a, b]), piece = (y0, y1, z0, z1) => { const [a, b] = xs(9, 10); wallBox(a, y0, z0, b, y1, z1); };

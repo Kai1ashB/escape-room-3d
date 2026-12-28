@@ -119,8 +119,8 @@ export const NOTES = {
   view: { title: 'A brass plate by the window', at: [-1.6, 0, 18.6], text: 'THE VIEW FROM HERE\n\nLook out of the LEFT windows. After the tunnel, four sights go by, always the same four in the same order.\n\nSet the four dials by the door the way the night shows them to you: 1, 2, 3, 4.\n\nMissed one? The line runs in a big circle. Here comes the tunnel again.' },
   order: { title: 'Miss Finch\'s order', at: [1.62, 0, 12.3], text: '' },
   log: { title: 'The night porter\'s book', at: [-1.05, 0, 6.5], text: '' },
-  heron: { title: 'A small framed picture', at: [1.9, 0, -11.2], text: 'THE GOLDEN HERON, before the last bump in the tracks.\n\nThe heron looks left. The sun is behind it, and all the rays start there.\n\n(All sixteen tiles turn. The picture is also the door. Miss Finch thought that was funny.)' },
-  tracks: { title: 'How to work the switches', at: [1.75, 0, -15.0], text: 'Each lever works one crossing. Lever down: the crossing lights up, and a train on either of its two tracks changes over to the other one. Lever up: everybody goes straight on.\n\nWhite patches are snow. Don\'t go there.\n\nThe green button sends a little light along the map, to try it. It doesn\'t cost anything, and nobody gets stuck for real.' },
+  heron: { title: 'A small framed picture', at: [1.9, 0, -11.357], text: 'THE GOLDEN HERON, before the last bump in the tracks.\n\nThe heron looks left. The sun is behind it, and all the rays start there.\n\n(All sixteen tiles turn. The picture is also the door. Miss Finch thought that was funny.)' },
+  tracks: { title: 'How to work the switches', at: [1.75, 0, -14.8], text: 'Each lever works one crossing. Lever down: the crossing lights up, and a train on either of its two tracks changes over to the other one. Lever up: everybody goes straight on.\n\nWhite patches are snow. Don\'t go there.\n\nThe green button sends a little light along the map, to try it. It doesn\'t cost anything, and nobody gets stuck for real.' },
 };
 export function noteText(p, k) {
   const g = p.game;
