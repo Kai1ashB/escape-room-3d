@@ -662,7 +662,7 @@ export function buildWorld() {
     // the first receipt, framed
     bb([23.9, 1.2, z0], [25.1, 2.5, z0 + 0.04], WOOD, 1); pic(1.02, 1.12, (c, w, h) => X.drawReceipt(c, w, h, D.RECEIPT_1964, { size: 0.072 }), [24.5, 1.85, z0 + 0.046], [0, 0, 0], 512); hit([23.9, 1.2, z0 + 0.05], [25.1, 2.5, z0 + 0.09], 'receipt-1964'); pic(1.0, 0.18, (c, w, h) => X.drawSign(c, w, h, { text: 'OUR FIRST SALE', bg: '#c9a13c', edge: '#8a6a1a', fg: '#3a2a08' }), [24.5, 2.61, z0 + 0.012], [0, 0, 0], 256);
     pic(1.9, 1.2, (c, w, h) => X.drawPoster(c, w, h, { title: 'GUS SAYS', lines: ['NOT READY? NOT OPEN.', 'READY? SMILE.'], bg: '#e9dcae', band: X.GREEN_D }), [28.6, 2.4, z0 + 0.012], [0, 0, 0], 512);
-    cyl(0.2, 0.36, M('#b56a45'), [19, 0.18, -21], undefined, 24, 0.24); cyl(0.022, 1.0, M('#6b5236'), [19, 0.75, -21], undefined, 10); for (let k = 0; k < 9; k++) bake(new THREE.SphereGeometry(0.2, 14, 10), M('#4f8f45'), [19 + Math.cos(k * 2.4) * 0.17, 0.62 + k * 0.075, -21 + Math.sin(k * 2.4) * 0.17], [k, k, 0], [1, 0.4, 0.6]); solid([18.72, 0, -21.28], [19.28, 1.35, -20.72]); void x0;
+    cyl(0.2, 0.36, M('#b56a45'), [19, 0.18, -21], undefined, 24, 0.24); cyl(0.022, 1.0, M('#6b5236'), [19, 0.75, -21], undefined, 10); for (let k = 0; k < 9; k++) bake(new THREE.SphereGeometry(0.2, 14, 10), M('#4f8f45'), [19 + Math.cos(k * 2.4) * 0.14, 0.62 + k * 0.075, -21 + Math.sin(k * 2.4) * 0.14], [k, k, 0], [1, 0.4, 0.6]); solid([18.72, 0, -21.28], [19.28, 1.35, -20.72]); void x0;
   }
   function SOFA2() { return M('#3f5a48', { roughness: 1 }); }
 

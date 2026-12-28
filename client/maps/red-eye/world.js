@@ -225,7 +225,7 @@ export function buildWorld() {
     const blocks = biz ? [[-3.15, -1.62], [-0.78, 0.78], [1.62, 3.15]] : [[-3.15, -1.97], [-0.92, 0.92], [1.97, 3.15]];
     for (const [a, b] of blocks) stop([a, 0, z + front], [b, 1.25, z + back]);
   }
-  sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]); for (const x of [-1.38, -1.02]) bbox([x - 0.008, 2.27, -22.912], [x + 0.008, 2.43, -22.902], METAL);
+  sign(0.5, 0.16, { text: 'ROWS 1-2', bg: NAVY, fg: CREAM }, [-1.2, 2.2, -22.9], [0, 0, 0]); for (const x of [-1.38, -1.02]) bbox([x - 0.008, 2.27, -22.912], [x + 0.008, 2.56, -22.902], METAL);
 
   // ----- Passengers (sleepy, friendly blobs; Winnie is her own: she talks) -----
   buildPassengers(kit);
