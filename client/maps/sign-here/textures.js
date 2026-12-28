@@ -32,8 +32,8 @@ export function letter(c, w, h, { ch, color, on = false, gap = false }) {
   c.clearRect(0, 0, w, h);
   if (gap) { c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = w * 0.035; c.setLineDash([w * 0.09, w * 0.08]); c.strokeRect(w * 0.17, h * 0.15, w * 0.66, h * 0.7); c.setLineDash([]); return; }
   const f = TUBE(Math.round(h * 0.93)), x = w / 2, y = h * 0.54;
-  if (!on) { text(c, ch, x, y + h * 0.012, f, '#1a1330', { max: w * 0.94 }); text(c, ch, x, y, f, '#a99fc4', { max: w * 0.94 }); return; }
-  c.shadowColor = color; c.shadowBlur = w * 0.13; text(c, ch, x, y, f, color, { max: w * 0.94 }); text(c, ch, x, y, f, color, { max: w * 0.94 }); c.shadowBlur = 0; c.globalAlpha = 0.72; text(c, ch, x, y, f, '#ffffff', { max: w * 0.94 }); c.globalAlpha = 1;
+  if (!on) { text(c, ch, x, y + h * 0.012, f, '#1a1330', { max: w * 0.8 }); text(c, ch, x, y, f, '#a99fc4', { max: w * 0.8 }); return; }
+  c.shadowColor = color; c.shadowBlur = w * 0.13; text(c, ch, x, y, f, color, { max: w * 0.8 }); text(c, ch, x, y, f, color, { max: w * 0.8 }); c.shadowBlur = 0; c.globalAlpha = 0.72; text(c, ch, x, y, f, '#ffffff', { max: w * 0.8 }); c.globalAlpha = 1;
 }
 // a loose letter from the rack: a painted tin plate with the tube on it
 export function plate(c, w, h, { ch }) { fill(c, w, h, '#2b1f4a'); c.strokeStyle = '#8f83b8'; c.lineWidth = w * 0.04; c.strokeRect(w * 0.03, h * 0.025, w * 0.94, h * 0.95); text(c, ch, w / 2, h * 0.54, TUBE(Math.round(h * 0.86)), '#f3ecff', { max: w * 0.86 }); }
@@ -52,7 +52,7 @@ export function postcard(c, w, h) {
 export function board(c, w, h, { lit = 0, on = false, word = '', done = false }) {
   fill(c, w, h, '#0d0718'); c.strokeStyle = on ? C.acid : '#4b3f72'; c.lineWidth = h * 0.035; c.strokeRect(h * 0.03, h * 0.03, w - h * 0.06, h * 0.94);
   text(c, done ? 'THAT\'S THE WORD' : on ? 'WHAT\'S THE MAGIC WORD?' : 'SIGNS LIT', w / 2, h * 0.2, UI(Math.round(h * 0.13)), on ? C.acid : C.soft, { max: w * 0.88 });
-  if (on) for (let i = 0; i < 4; i++) { const x = w * (0.2 + i * 0.2); c.strokeStyle = C.blue; c.lineWidth = 5; c.strokeRect(x - w * 0.08, h * 0.36, w * 0.16, h * 0.42); text(c, done ? word[i] : String(i + 1), x, h * 0.585, UI(Math.round(h * (done ? 0.36 : 0.2))), done ? '#ffffff' : '#6f61a8'); }
+  if (on) for (let i = 0; i < 4; i++) { const x = w * (0.2 + i * 0.2); c.strokeStyle = C.blue; c.lineWidth = 5; c.strokeRect(x - w * 0.08, h * 0.36, w * 0.16, h * 0.42); text(c, done ? word[i] : String(i + 1), x, h * 0.585, UI(Math.round(h * (done ? 0.32 : 0.2))), done ? '#ffffff' : '#6f61a8', { max: w * 0.13 }); }
   else text(c, `${lit} of 6`, w / 2, h * 0.58, UI(Math.round(h * 0.34)), '#ffffff'); if (on && !done) text(c, 'one letter keeps going out in each numbered sign', w / 2, h * 0.88, UI(Math.round(h * 0.07), 600), C.soft, { max: w * 0.9 });
 }
 
