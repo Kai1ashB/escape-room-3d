@@ -145,7 +145,7 @@ export function createMap(ctx) {
     });
     m.urns.forEach((u, i) => { if (u.fill.visible) u.fill.position.y = 0.45 + Math.sin(t * 2 + i * 1.7) * 0.012; u.position.y = 0.94 + (i === 1 && p.done.feather ? 0.045 + Math.sin(t * 1.6) * 0.02 : 0); u.fill.material.opacity = i === 2 ? 0.62 + Math.sin(t * 1.3) * 0.2 : 0.92; });
     m.levers.forEach((l) => { l.k = Math.max(0, l.k - dt / 0.9); l.rotation.x = 0.75 + Math.sin(Math.min(1, l.k * 1.25) * Math.PI) * 1.15; }); m.latch.rotation.z = damp(m.latch.rotation.z, p.sash ? H : 0, 5, dt); m.model.rotation.y = Math.sin(t * 0.2) * 0.1;
-    { const c = m.things.curtains; c.k = damp(c.k ?? 0, c.open ? 1 : 0, 6, dt); c.forEach((g3) => { const w = mix(g3.half + 0.05, 0.5, c.k); g3.cloth.scale.set(w, 1, mix(1, 1.7, c.k)); g3.position.x = -4.6 + g3.side * (g3.half - w / 2); g3.tie.visible = c.k > 0.7; g3.tie.scale.x = w * 0.72; }); }
+    { const c = m.things.curtains; c.k = damp(c.k ?? 0, c.open ? 1 : 0, 6, dt); c.forEach((g3) => { const w = mix(g3.half + 0.05, 0.5, c.k); if (Math.abs((g3.at ?? -1) - c.k) > 0.0005) { g3.at = c.k; g3.gather(w, c.k); } g3.position.x = -4.6 + g3.side * (g3.half - w / 2); g3.tie.visible = c.k > 0.7; }); }
     // everybody who lives here
     m.crisp.key.rotation.z = t * 1.6; m.crisp.head.rotation.set(Math.sin(t * 0.7) * 0.04, Math.sin(t * 0.45) * 0.35, 0); if (!p.won) m.crisp.body.rotation.x = Math.max(0, 1 - (t - (m.crisp.bow ?? -9)) / 1.4) > 0 ? Math.sin(clamp((t - (m.crisp.bow ?? -9)) / 1.4) * Math.PI) * 0.4 : 0;
     m.cat.body.scale.set(1, 1 + Math.sin(t * 1.5) * 0.025, 1);

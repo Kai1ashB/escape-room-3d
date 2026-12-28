@@ -263,12 +263,12 @@ export function buildWorld() {
     for (const s of [-1, 1]) {
       const id = `${r}${s < 0 ? 'L' : 'R'}`;
       const pivot = add(new THREE.Group());
-      pivot.position.set(s * 0.78, 2.2, z);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.49, 0.78), M('#ffffff', { roughness: 0.7 })); // (down past the sill: no slit under it)
-      door.position.set(s * -0.016, -0.245, 0); pivot.add(door);
+      pivot.position.set(s * 0.78, 2.236, z);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.526, 0.78), M('#ffffff', { roughness: 0.7 })); // (from the lid down past the sill: no slits)
+      door.position.set(s * -0.016, -0.263, 0); pivot.add(door);
       const latch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.035, 0.12), GRAYM);
-      latch.position.set(s * -0.035, -0.4, 0); pivot.add(latch);
-      binLabel(id, [s * -0.0325, -0.07, -0.3], s, pivot); // on the door, and inside for when it's open
+      latch.position.set(s * -0.035, -0.436, 0); pivot.add(latch);
+      binLabel(id, [s * -0.0325, -0.1, -0.3], s, pivot); // on the door, and inside for when it's open
       tag(pivot, 'bin', { bin: id });
       m.lids[id] = pivot;
       // inside: what's in each bin
@@ -278,7 +278,7 @@ export function buildWorld() {
     }
   }
   for (let r = 1; r <= ROWS; r++) for (const s of [-1, 1]) {
-    binLabel(`${r}${s < 0 ? 'L' : 'R'}`, [s * 0.79, 2.208, rowZ(r) - 0.3], s);
+    binLabel(`${r}${s < 0 ? 'L' : 'R'}`, [s * 0.79, 2.203, rowZ(r) - 0.3], s);
   }
   // the packing bins hold the Puffins' bags (shown once they're packed); Pebble hides in 9L
   for (const bin of PACK_BINS) {
