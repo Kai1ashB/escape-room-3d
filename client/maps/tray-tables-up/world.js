@@ -107,12 +107,16 @@ export function buildWorld() {
     if (!baked.has(mat)) baked.set(mat, []);
     baked.get(mat).push(g);
   }
+  const spun = (points, seg) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), seg);
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1),
     sphere: new THREE.SphereGeometry(1, 14, 10),
     cap: new THREE.CapsuleGeometry(1, 1, 6, 14),
     cyl: new THREE.CylinderGeometry(1, 1, 1, 14),
     cone: new THREE.ConeGeometry(1, 1, 12),
+    cup: spun([[0, 0.002], [0.026, 0.002], [0.027, 0], [0.0345, 0.083], [0.0365, 0.085], [0.0365, 0.089], [0.0335, 0.09], [0.0252, 0.01], [0, 0.01]], 20), // open at the top
+    pot: spun([[0, 0], [0.066, 0], [0.07, 0.006], [0.072, 0.05], [0.06, 0.13], [0.048, 0.15], [0.05, 0.152], [0.05, 0.172], [0.04, 0.18], [0, 0.182]], 26),
+    grip: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.05, 0.142, 0], [0.1, 0.14, 0], [0.118, 0.095, 0], [0.1, 0.05, 0], [0.066, 0.042, 0]].map((p) => new THREE.Vector3(...p))), 18, 0.008, 9),
     ring: new THREE.TorusGeometry(1, 0.12, 6, 20),
     hair: new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.44).rotateX(0.4), // higher over the face than at the back
     crown: new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.38),
@@ -362,8 +366,8 @@ export function buildWorld() {
   const bstrap = new THREE.Mesh(new THREE.BoxGeometry(0.207, 0.04, 0.02), SUNM); bstrap.position.z = 0.08; book.add(bstrap);
   tag(book, 'notebook');
   // coffee pots, cups and a stack of trays on the counters
-  for (const x of [0.75, 1.0]) bk(G.cyl, DARK, [x + 0.95, 1.13, FWD_WALL + 0.25], [0, 0, 0], [0.06, 0.18, 0.06]);
-  for (let k = 0; k < 6; k++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [-1.95 + k * 0.1, 1.08, FWD_WALL + 0.25], [0, 0, 0], [0.035, 0.09, 0.035]);
+  for (const [x, z, turn] of [[1.83, 0.24, 0.9], [1.99, 0.42, -0.6]]) { bk(G.pot, DARK, [x, 1.0305, FWD_WALL + z]); bk(G.grip, DARK, [x, 1.0305, FWD_WALL + z], [0, turn - Math.PI / 2, 0]); bk(G.cyl, M('#b4bdc6', { roughness: 0.4, metalness: 0.3 }), [x, 1.0305 + 0.143, FWD_WALL + z], [0, 0, 0], [0.0525, 0.012, 0.0525]); }
+  for (let k = 0; k < 6; k++) bk(G.cup, M('#ffffff', { roughness: 0.4 }), [-1.95 + k * 0.1, 1.0302, FWD_WALL + 0.25]);
   // the PA handset on the right wall
   const pa = add(new THREE.Group()); pa.position.set(PA_HANDSET[0] + 0.022, PA_HANDSET[1], PA_HANDSET[2]);
   const pab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.14), M('#e9eef4', { roughness: 0.4 })); pa.add(pab);
@@ -396,7 +400,7 @@ export function buildWorld() {
   box([-X, 0, LAV.z1 - 0.6], [LAV.x0, 1.0, AFT_WALL], METAL);
   bbox([-X, 1.0, LAV.z1 - 0.62], [LAV.x0, 1.03, AFT_WALL], M('#e9eef4', { roughness: 0.3 }));
   bbox([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, 2.2, AFT_WALL], METAL); stop([-X, 1.5, LAV.z1 - 0.35], [LAV.x0, CEILING, AFT_WALL]);
-  for (let k = 0; k < 8; k++) bk(G.cyl, M('#ffffff', { roughness: 0.4 }), [-1.2 + k * 0.1, 1.08, 10.2], [0, 0, 0], [0.035, 0.09, 0.035]);
+  for (let k = 0; k < 8; k++) bk(G.cup, M('#ffffff', { roughness: 0.4 }), [-1.2 + k * 0.1, 1.0302, 10.2]);
   sign(0.5, 0.12, { text: 'NAPKINS · CUPS', bg: INK, accent: SUN }, [-1.4, 1.33, AFT_WALL - 0.014], [0, Math.PI, 0]);
   // the lavatory: walls round the corner, a door that swings open
   box([LAV.x0, 0, LAV.z0], [LAV.x0 + 0.05, CEILING, AFT_WALL], WALL);
