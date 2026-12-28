@@ -775,12 +775,15 @@ export function buildWorld() {
   for (const [x, z, c] of [[-4, 17, '#cfdcff'], [0, 17, '#ffd6e0'], [4, 17, '#ffd0d0']]) { const l = add(soft(new THREE.PointLight(c, 5.2, 7, 1.6))); l.position.set(x, HC + 0.15, z); }
   // the podium and the SQUEEZE lever
   const pod = add(new THREE.Group()); pod.position.set(...PODIUM);
-  at(new THREE.BoxGeometry(1.0, 1.0, 0.6), M.red, [0, 0.5, 0], null, pod);
+  { // (its top follows the slanted plate: no wedge of air under it, no corner through it)
+    const g = new THREE.BoxGeometry(1.0, 1.0, 0.6), P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) > 0) P.setY(i, 0.5054 - P.getZ(i) * Math.tan(0.2));
+    at(g, M.red, [0, 0.5, 0], null, pod); at(new THREE.BoxGeometry(0.1, 0.012, 0.32), M.navy, [0.25, 1.052, 0.05], [0.2, 0, 0], pod); /* the slot the lever moves in */
+  }
   at(new THREE.BoxGeometry(1.1, 0.06, 0.7), M.enamel, [0, 1.03, 0], [0.2, 0, 0], pod);
   box([PODIUM[0] - 0.5, 0, PODIUM[2] - 0.3], [PODIUM[0] + 0.5, 1.05, PODIUM[2] + 0.3], M.invisible);
   m.lever = add(new THREE.Group(), pod); m.lever.position.set(0.25, 1.06, 0.05);
-  at(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 10), M.chrome, [0, 0.22, 0], null, m.lever);
-  at(new THREE.SphereGeometry(0.06, 12, 8), M.red, [0, 0.46, 0], null, m.lever);
+  at(new THREE.CylinderGeometry(0.025, 0.025, 0.54, 18), M.chrome, [0, 0.175, 0], null, m.lever);
+  at(new THREE.SphereGeometry(0.06, 20, 14), M.red, [0, 0.46, 0], null, m.lever);
   m.lever.rotation.x = -0.5;
   tag(pod, 'lever');
   tag(pic(0.9, 0.5, (c, w, h) => drawText(c, w, h, { title: 'RUN HAROLD!', lines: ['HOLD the lever: Harold SQUEEZES (lub).', 'LET GO: Harold RELAXES (dub).', 'Read the big sign to see which doors open when!'], size: 0.055 }), [PODIUM[0], 0.55, PODIUM[2] - 0.312], Math.PI, 512), 'harold-sign');

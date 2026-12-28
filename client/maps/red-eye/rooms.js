@@ -9,7 +9,7 @@ import { lamp } from './light.js';
 import { skyMaterial } from './sky.js';
 import { drawFin } from './cabin.js';
 import { NAVY, TANGERINE, INK, AMBER } from './textures.js';
-import { hose } from '../shapes.js';
+import { hollow, hose, turned } from '../shapes.js';
 
 const H = Math.PI / 2;
 const LABELS = ['CART 1', 'CART 2', 'CART 3', 'CART 4', 'DRAWERS', 'WASTE', 'ICE', 'CUPS', 'TEA', 'JUICE', 'SNACKS', 'TRAYS', 'OUT OF ORDER', 'LAV', 'SLIDE STOWED', 'MIND YOUR STEP'];
@@ -209,9 +209,12 @@ export function buildRooms(kit) {
   { const on = facing(-1.62, F, -12.4, H); bar(on, RUBBER, 0, 0.05, 0.006, 2.76, 0.1, 0.012); for (let i = 0; i < 14; i++) on(roundBox(0.176, 0.8, 0.028, 0.012, 0.3), i % 2 ? WOOD : M('#7d543a', { roughness: 0.45 }), [(i - 6.5) * 0.197, 0.55, 0.008]); bar(on, BRASS, 0, 0.13, 0.016, 2.76, 0.014, 0.012); bar(on, BRASS, 0, 0.97, 0.016, 2.76, 0.014, 0.012); on(tube, BRASS, [0, 0.2, 0.06], [0, 0, H], [0.016, 2.6, 0.016]); }
   glowLine('lounge', [-1.6, F + 1.025, -13.7], [-1.6, F + 1.025, -11.1], PATH, '#ff9a55', 0.5, 0.95);
   { const on = facing(-2.392, F, -12.4, H); on(roundBox(2.5, 0.5, 0.02, 0.008, 0.3), M('#3a2a3a', { roughness: 0.5 }), [0, 1.42, 0.0]); on(roundBox(2.5, 0.024, 0.13, 0.008, 0.3), WOOD, [0, 1.33, 0.06]); glowLine('lounge', [-2.375, F + 1.18, -13.6], [-2.375, F + 1.18, -11.2], WARM, '#ffcf8e', 0.9, 1.1);
-    ['#f2a65a', '#d66b6b', '#7aa35a', '#f2d27a', '#8a6ad0', '#5aa3c8', '#f2a65a', '#d66b6b'].forEach((col, i) => { const y = i < 5 ? 1.09 : 1.342, x = i < 5 ? 1.0 - i * 0.17 : 0.2 + (i - 5) * 0.2; on(tube, M(col, { roughness: 0.15 }), [x, y + 0.11, 0.08], [0, 0, 0], [0.036, 0.22, 0.036]); on(tube, CREAMY, [x, y + 0.255, 0.08], [0, 0, 0], [0.015, 0.07, 0.015]); on(cell(4, 4, 9, 0.05, 0.05), LABEL, [x, y + 0.1, 0.117]); });
-    for (let i = 0; i < 5; i++) { on(tube, M('#dfe9f2', { roughness: 0.15 }), [-0.35 - i * 0.12, 1.15, 0.35], [0, 0, 0], [0.034, 0.12, 0.034]); on(tube, M('#dfe9f2', { roughness: 0.15 }), [-0.4 - i * 0.12, 1.402, 0.075], [0, 0, 0], [0.034, 0.12, 0.034]); } }
-  for (const [x, z] of [[-0.55, -18.8], [0.55, -18.8], [-0.55, -16.6], [0.55, -16.6], [1.55, -14.2], [1.55, -11.6], [-1.7, -14.6], [-1.2, -10.6]]) downlight('lounge', x, U.ceil, z, { k: 1.25, r: 3.0, color: '#ffcf9a' });
+    // bottles with a shoulder, a cap and a label around them (the ones on the counter fit under the shelf), and tumblers one can look into
+    const bottle = turned([[0, 0], [0.031, 0], [0.036, 0.005], [0.0365, 0.013], [0.0365, 0.124], [0.0342, 0.142], [0.0275, 0.157], [0.018, 0.171], [0.0145, 0.184], [0.0145, 0.202], [0, 0.202]], 26), cap = turned([[0.0175, 0], [0.0175, 0.022], [0.0155, 0.026], [0, 0.026]], 20), glass = turned(hollow([[0, 0], [0.025, 0], [0.027, 0.004], [0.034, 0.112]], 0.0035), 24), around = new THREE.CylinderGeometry(0.0375, 0.0375, 0.036, 16, 1, true, -1.15, 2.3);
+    { const uv = around.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (1 + uv.getX(k)) / 4, (1 + uv.getY(k)) / 4); /* (JUICE) */ }
+    ['#f2a65a', '#d66b6b', '#7aa35a', '#f2d27a', '#8a6ad0', '#5aa3c8', '#f2a65a', '#d66b6b'].forEach((col, i) => { const low = i < 5, k = [1, low ? 0.94 : 1.06, 1], y = low ? 1.09 : 1.342, x = low ? 1.0 - i * 0.17 : 0.2 + (i - 5) * 0.2, z = low ? 0.075 : 0.07; on(bottle, M(col, { roughness: 0.15 }), [x, y, z], [0, 0, 0], k); on(cap, CREAMY, [x, y + 0.194 * k[1], z], [0, 0, 0], k); on(around, LABEL, [x, y + 0.072 * k[1], z]); });
+    for (let i = 0; i < 5; i++) { on(glass, M('#dfe9f2', { roughness: 0.15 }), [-0.35 - i * 0.12, 1.09, 0.35]); on(glass, M('#dfe9f2', { roughness: 0.15 }), [-0.4 - i * 0.12, 1.342, 0.075]); } }
+  for (const [x, z] of [[-0.55, -18.8], [0.55, -18.8], [-0.55, -16.6], [0.55, -16.6], [1.33, -14.2], [1.33, -11.6], [-1.33, -14.6], [-1.2, -10.6]]) /* (in the flat part of the ceiling) */ downlight('lounge', x, U.ceil, z, { k: 1.25, r: 3.0, color: '#ffcf9a' });
   // the edge of the stair's opening, between the two decks, and the bar the sign hangs from
   { const y0 = MAIN.ceil - 0.012, y1 = F, far = -10.002; for (const s of [-1, 1]) put(quad(...[[s * 0.95, y0, -15.6], [s * 0.95, y0, far], [s * 0.95, y1, far], [s * 0.95, y1, -15.6]].map((q, i, l) => (s < 0 ? l[[1, 0, 3, 2][i]] : q)), 14, 2), PLASTIC); put(quad([0.95, y0, far], [-0.95, y0, far], [-0.95, y1 + 0.004, far], [0.95, y1 + 0.004, far], 5, 2), PLASTIC); block([-0.95, MAIN.ceil - 0.05, -11.53], [0.95, MAIN.ceil + 0.005, -11.47], ALU, 0.01); for (const s of [-1, 1]) put(box1, STEEL, [s * 0.36, 2.375, -11.5], null, [0.012, 0.08, 0.012]); }
   // the stair's rail upstairs

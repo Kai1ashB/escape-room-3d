@@ -85,7 +85,7 @@ export function createMap(ctx) {
     m.lamp.material.emissiveIntensity = p.lamp || p.done.bulbs ? 1.7 : 0; m.lamp.material.color.set(p.lamp || p.done.bulbs ? '#ffe08a' : '#6a5a50');
     m.spares.forEach((o, i) => { o.visible = !p.done.bulbs && i < sparesLeft(p); });
     // the presents: under the tree, in somebody's arms, or in a stocking
-    m.parcels.forEach((o, i) => { const s = p.stockings.indexOf(i); o.visible = s >= 0 || parcelFree(p, i); if (s >= 0) { const [x, y, z] = D.stockingAt(s); o.position.set(x, y + 0.6, z + 0.2); o.rotation.y = 0; o.scale.setScalar(0.6); } else { const [x, , z] = D.parcelAt(i); o.position.set(x, 0, z); o.rotation.y = i * 1.1; o.scale.setScalar(1); } if (s >= 0 || !o.visible) off(o.userData.solid); });
+    m.parcels.forEach((o, i) => { const s = p.stockings.indexOf(i); o.visible = s >= 0 || parcelFree(p, i); if (s >= 0) { const [x, y, z] = D.stockingAt(s); o.position.set(x, y + 0.62, z + 0.22); o.rotation.y = 0; o.scale.setScalar(0.5); /* (it fits in the top, in front of the rod) */ } else { const [x, , z] = D.parcelAt(i); o.position.set(x, 0, z); o.rotation.y = i * 1.1; o.scale.setScalar(1); } if (s >= 0 || !o.visible) off(o.userData.solid); });
     // the Clacker, the entry, the collar
     once('board', [p.grid, clackerOn(p), p.done.front], () => paint(m.board, { grid: p.grid, on: clackerOn(p), done: p.done.front }));
     m.clackLamp.material.emissiveIntensity = clackerOn(p) ? 1.4 : 0; m.clackLamp.material.color.set(clackerOn(p) ? '#4fe08a' : '#7a2b2b');

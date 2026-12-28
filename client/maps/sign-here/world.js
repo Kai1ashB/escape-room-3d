@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { builder, rnd } from '../build-kit.js';
+import { car as drawn } from '../cars.js';
 import { person } from '../pill-cast.js';
 import * as D from './data.js';
 import * as X from './textures.js';
@@ -175,8 +176,11 @@ export function buildWorld() {
   { block([-2.3, 0, 12.1], [-1.1, 0.6, 12.85], wood); for (let i = 0; i < 6; i++) rod([-2.1 + i * 0.18, 0.6, 12.5], [-2.0 + i * 0.16, 1.7 + (i % 3) * 0.15, 12.8], 0.022, [lit(C.pink, 0.4), GLASS, lit(C.blue, 0.35)][i % 3], 8); block([1.2, 0, 12.0], [2.2, 0.8, 12.85], M('#3f6f86', { roughness: 0.6 })); bb([1.2, 0.8, 11.98], [2.2, 0.88, 12.87], cream); const t = pic(0.7, 0.3, (c, w, h) => X.tag(c, w, h, { t: 'ICE', bg: '#0f2a3c', fg: '#bfefff', edge: C.blue }), [1.7, 0.42, 11.995], [0, Math.PI, 0], 256); keep(t); }
 
   // ---------- The line of cars ----------
-  const car = (x, z, color, i) => { const g = group([x, 0, z]); const chrome = '#c7cbe2'; g.add(K.painted([[new THREE.BoxGeometry(1.86, 0.5, 4.3), color, [0, 0.62, 0]], [new THREE.BoxGeometry(1.78, 0.16, 4.1), color, [0, 0.94, 0]], [new THREE.BoxGeometry(1.5, 0.5, 1.9), '#171126', [0, 1.2, -0.25]], [new THREE.BoxGeometry(1.54, 0.09, 1.7), color, [0, 1.47, -0.25]], [new THREE.BoxGeometry(1.94, 0.13, 0.14), chrome, [0, 0.52, 2.18]], [new THREE.BoxGeometry(1.0, 0.2, 0.06), '#171126', [0, 0.72, 2.16]], ...[-1, 1].flatMap((s) => [1.35, -1.35].map((q) => [new THREE.CylinderGeometry(0.33, 0.33, 0.24, 20), '#171126', [s * 0.86, 0.33, q], [0, 0, H]]))])); for (const s of [-1, 1]) { const o = mesh(new THREE.CircleGeometry(0.14, 20), lit('#fff3cf', 1.25), [s * 0.68, 0.74, 2.2], g); o.castShadow = false; } keep(g); deaf(g); g.home = z; g.i = i; return g; };
-  m.cars = [car(-0.4, -23.2, '#c9465a', 0), car(0.5, -28.6, '#2f9bb8', 1), car(-0.3, -34.2, '#e0a63a', 2), car(-6.6, -22.8, '#6f56b8', 3), car(6.8, -23, '#4f9a68', 4)];
+  const car = (x, z, kind, body, i, stripe) => {
+    const g = group([x, 0, z]), parts = [], [lx, ly, lz] = drawn((geo, color, pos, rot, scale) => parts.push([geo, color, pos, rot, scale]), { kind, body, trim: '#c7cbe2', glass: '#171126', frame: '#0f0b1c', rim: '#b9bdd6', stripe }), o = K.painted(parts); o.rotation.y = H; o.scale.setScalar(1.1); g.add(o);
+    for (const s of [-1, 1]) { const l = mesh(new THREE.PlaneGeometry(0.21, 0.13), lit('#fff3cf', 1.25), [lz * s, ly, 0.004 - lx], g); l.position.multiplyScalar(1.1); l.scale.setScalar(1.1); l.castShadow = false; } /* headlights, on */ keep(g); deaf(g); g.home = z; g.i = i; return g;
+  };
+  m.cars = [car(-0.4, -23.2, 'sedan', '#c9465a', 0), car(0.5, -28.6, 'hatch', '#2f9bb8', 1), car(-0.3, -34.2, 'van', '#e0a63a', 2, '#fff0d0'), car(-6.6, -22.8, 'pickup', '#6f56b8', 3), car(6.8, -23, 'coupe', '#4f9a68', 4)];
   // the visitors, who get out when the gate opens
   const V = [['#e9b894', '#ff8f5c', '#3f4f86', '#5a3526', 'bob'], ['#8d5a3f', '#f2d24a', '#4a3a6e', '#20151a', 'short'], ['#f0c9a8', '#7bc86c', '#6b3f4e', '#c9793a', 'bun'], ['#c98b62', '#ff5f8f', '#2f4a5c', '#33231c', 'short'], ['#e3ab86', '#5fb8e0', '#54452f', '#d9d2c4', 'bun']];
   m.visitors = [-3.0, -1.7, 1.6, 2.7, 0.2].map((x, i) => { const [skin, top, bottom, hair, hairStyle] = V[i], g = person(K, root, [x, 0, -17 - (i % 2) * 0.7 - (i === 4 ? 1 : 0)], x * -0.06, { skin, top, bottom, hair, hairStyle, tall: 1.4 + (i % 3) * 0.12 }); g.visible = false; return g; });
