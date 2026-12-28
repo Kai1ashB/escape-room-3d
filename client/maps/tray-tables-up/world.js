@@ -18,6 +18,7 @@ import {
   SKY, DEEP, SUN, CORAL, CLOUD, INK, MINT,
 } from './textures.js';
 import { furnish, luggage } from './decor.js';
+import { arrival } from './arrival.js';
 
 export function buildWorld() {
   const root = new THREE.Group();
@@ -141,8 +142,11 @@ export function buildWorld() {
   floor(-X, X, FWD_WALL, AFT_WALL, CEILING, CEIL, 3, true);
   solid([-X, -0.5, FWD_WALL], [X, 0, AFT_WALL]); // the solid floor underfoot
   solid([-X, CEILING, FWD_WALL], [X, CEILING + 0.3, AFT_WALL]);
+  const [, , exit] = DOORS.L1, HOLE = { z0: exit - 0.485, z1: exit + 0.485, y: 1.965 }; // the front left door opens at the end, so there's a real opening behind it
   for (const s of [-1, 1]) {
-    wallZ(s * X, FWD_WALL, AFT_WALL, 0, CEILING, WALL, 2.4);
+    // (the panels' pattern runs on from piece to piece)
+    const part = (z0, z1, y0 = 0) => { const o = wallZ(s * X, z0, z1, y0, CEILING, WALL, 2.4), uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + ((s < 0 ? AFT_WALL - z1 : z0 - FWD_WALL) / 2.4), (y0 + uv.getY(i) * (CEILING - y0)) / CEILING); };
+    if (s > 0) part(FWD_WALL, AFT_WALL); else { part(FWD_WALL, HOLE.z0); part(HOLE.z0, HOLE.z1, HOLE.y); part(HOLE.z1, AFT_WALL); }
     solid([s > 0 ? X : -X - 0.3, 0, FWD_WALL], [s > 0 ? X + 0.3 : -X, CEILING, AFT_WALL]);
   }
   wallX(FWD_WALL, -X, X, 0, CEILING, WALL, 1);
@@ -314,7 +318,6 @@ export function buildWorld() {
   const paneGeo = new THREE.CircleGeometry(1, 28).scale(0.145, 0.195, 1); // round, so that no corner shows behind the ring
   const winZs = [];
   for (let r = 1; r <= ROWS; r++) winZs.push(rowZ(r) - 0.12);
-  winZs.push(DOORS.L1[2] - 0.0, DOORS.L2[2]);
   for (const z of winZs) for (const s of [-1, 1]) {
     bk(paneGeo, PANE, [s * (X - 0.012), 1.2, z], faceSide(s));
     bk(G.ring, M('#e3e8ee', { roughness: 0.4 }), [s * (X - 0.01), 1.2, z], faceSide(s), [0.15, 0.2, 0.15]);
@@ -381,7 +384,9 @@ export function buildWorld() {
     const s = Math.sign(at[0]);
     const g = add(new THREE.Group()); g.position.set(s * (X - 0.01), 0, at[2]); g.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, 0.04), M('#e4e9ef', { roughness: 0.4 })); panel.position.set(0, 0.98, 0.02); g.add(panel);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.03, 2.03, 0.02), M('#b9c3ce', { roughness: 0.4 })); rim.position.set(0, 0.98, 0.005); g.add(rim);
+    const rimMat = M('#b9c3ce', { roughness: 0.4 }); if (id === 'L1') { // a frame that stays when the door goes, as deep as the wall
+      for (const d of [-1, 1]) bbox([-X - 0.17, 0, at[2] + d * 0.4975 - 0.0175], [-X + 0.025, 1.995, at[2] + d * 0.4975 + 0.0175], rimMat); bbox([-X - 0.17, 1.96, at[2] - 0.48], [-X + 0.025, 1.995, at[2] + 0.48], rimMat); bbox([-X - 0.17, -0.03, at[2] - 0.48], [-X + 0.002, 0.003, at[2] + 0.48], rimMat);
+    } else { const rim = new THREE.Mesh(new THREE.BoxGeometry(1.03, 2.03, 0.02), rimMat); rim.position.set(0, 0.98, 0.005); g.add(rim); }
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.3), PANE); win.position.set(0, 1.35, 0.045); g.add(win);
     const lever = new THREE.Group(); lever.position.set(-0.28, 1.05, 0.06); g.add(lever);
     const lv = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.32, 0.05), CORALM); lv.position.y = -0.14; lever.add(lv);
@@ -391,7 +396,7 @@ export function buildWorld() {
     const plate = pic(0.2, 0.08, (c, w, h) => drawSign(c, w, h, { text: id, bg: DEEP }), [0, 2.08, 0.003], [0, 0, 0], 128, { parent: g });
     plate.userData.keep = true;
     tag(g, 'door', { door: id });
-    m.doors[id] = { lever, girt, placard };
+    m.doors[id] = { lever, girt, placard, group: g }; if (id === 'L1') { g.updateMatrixWorld(true); root.attach(plate); }
   }
 
   // ===================================================================================
@@ -501,6 +506,7 @@ export function buildWorld() {
   faultGroup('recline', (g) => { g.position.set(SEAT_X.B, 0.9, rowZ(13) + 0.3); });
 
   furnish({ m, bk, bbox, pic, stop, M, G, X, FWD_WALL, LAV, DOORS, PA_HANDSET, cockpit, lavPivot, cart, CART_HALF, chill, boil });
+  m.arrival = arrival({ add, tex, door: m.doors.L1.group, at: [-X, 0, DOORS.L1[2]] });
 
   // ----- The things you carry -----
   const trayMesh = (n) => {
@@ -553,7 +559,7 @@ export function buildWorld() {
     const r = 0.24;
     const b = new THREE.Mesh(new THREE.CapsuleGeometry(r, h - 2 * r, 8, 16), M(color, { roughness: 0.55 })); b.position.y = h / 2; g.add(b);
     for (const d of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M(INK)); e.position.set(d * 0.075, h - 0.24, -r * 0.93); e.scale.z = 0.5; g.add(e); const ck = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), M('#ff9f9f', { roughness: 0.8 })); ck.position.set(d * 0.125, h - 0.31, -r * 0.86); ck.scale.set(1, 0.6, 0.35); ck.rotation.y = d * 0.5; g.add(ck); const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.36, 5, 10), b.material); arm.position.set(d * 0.25, h * 0.46, -0.06); arm.rotation.set(0.35, 0, d * 0.16); g.add(arm); }
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r * 0.985); mouth.rotation.z = Math.PI; g.add(mouth);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12, Math.PI), M(INK)); mouth.position.set(0, h - 0.3, -r - 0.001); mouth.rotation.z = Math.PI; g.add(mouth);
     return g;
   }
 

@@ -15,7 +15,7 @@ import {
   PASSENGER_LINES, COACH_LINE, SATO_LINE, CAPTAIN_START, CAPTAIN_TAKEOFF, CAPTAIN_CRUISE, CAPTAIN_BUMPS, CAPTAIN_DESCENT,
   CAPTAIN_LANDED, BUMPS_SMOOTH, BUMPS_SPILL, NOTEBOOK_PAGES, HINTS, BAGS, BAG_IDS, turned, PACK_BINS, BIN_ROWS, BIN_COLS,
   CATALOG, TILL, TILL_VALUE, TILL_NAMES, RATE, PAID, PA_CHOICES, CAKE_TAG, FAULTS, FAULT_IDS, DOOR_IDS, CART_STOPS, SALE_STOP,
-  SCHEDULE_MIN, BIN_JUNK, ROOM_NAMES, roomAt, PILE_AT, rowZ,
+  SCHEDULE_MIN, BIN_JUNK, ROOM_NAMES, roomAt, PILE_AT, rowZ, DOORS,
 } from './data.js';
 import { availableHints, createPuzzle, heldBy, bagCells, binGrids, cartZ, doorDone, cruiseLeft } from './rules.js';
 import { INTRO } from './intro.js';
@@ -235,7 +235,7 @@ export function createMap(ctx) {
     }
     if (q.phase === 'cruise' && p.phase === 'descent') setTimeout(() => { play('tt-chime', null, { volume: 0.8 }); ctx.toast(CAPTAIN_DESCENT, 10000); }, p.birthday && !q.birthday ? 9000 : 500);
     if (q.phase === 'descent' && p.phase === 'landed') { finaleAt = performance.now(); }
-    if (!q.won && p.won) { play('tt-tada', null, { volume: 0.8 }); ctx.toast('All four doors disarmed and cross-checked. The door opens on warm island air and sunshine. "Thank you! Bye! Thank you!"', 10000); }
+    if (!q.won && p.won) { play('tt-tada', null, { volume: 0.8 }); setTimeout(() => play('tt-latch', [DOORS.L1[0], 1.1, DOORS.L1[2]], { volume: 1 }), 600); ctx.toast('All four doors disarmed and cross-checked. The front door opens on warm island air and sunshine. "Thank you! Bye! Thank you!"', 10000); }
     // fusses by someone else
     if (p.fusses > q.fusses && p.fussLog.length > q.fussLog.length) {
       const what = p.fussLog[p.fussLog.length - 1];
@@ -288,6 +288,8 @@ export function createMap(ctx) {
       const line = cabinMoment(t, s.startedAt); if (line) ctx.toast(line, 7000);
     }
     if (finaleAt != null) finale((performance.now() - finaleAt) / 1000);
+    // the job's done: the front left door swings out, and there are the islands
+    m.arrival.open(p.won ? Math.min(1, Math.max(0, (hostNow() - s.escapedAt - 700) / 2800)) : 0, t);
   }
 
   // ---------- The landing ----------

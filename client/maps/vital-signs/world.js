@@ -376,8 +376,9 @@ export function buildWorld() {
   // curtains on ceiling rails between the beds
   for (const x of [-11.8, -9.0, -6.2]) {
     deco([x - 0.02, CEIL - 0.08, -11], [x + 0.02, CEIL - 0.04, -8.6], M.chrome);
-    const cur = plane(1.6, 2.2, M.curtain, [x, 1.75, -10.15], Math.PI / 2);
-    void cur;
+    // hanging in folds
+    const cur = new THREE.PlaneGeometry(1.6, 2.2, 72, 1), P = cur.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) / 1.6 + 0.5; P.setZ(i, 0.034 * Math.sin(u * Math.PI * 2 * 9) * (P.getY(i) > 0 ? 0.55 : 1)); } cur.computeVertexNormals();
+    at(cur, M.curtain, [x, 1.75, -10.15], [0, Math.PI / 2, 0]);
     stop([x - 0.04, 0.3, -11], [x + 0.04, 2.85, -9.35]);
   }
   // the wall units (one per bed): a chrome case with the column, a coiled tube, a bulb and a valve
@@ -617,7 +618,8 @@ export function buildWorld() {
   sign(0.9, 0.22, { text: 'STETHOSCOPES', cross: false }, [15 - WT / 2 - 0.012, 1.85, 2.8], -Math.PI / 2);
   // a wheelchair
   wheelchair({ add, at, M }, [12.5, 0, 4.4], 0.6 + Math.PI);
-  box([11.9, 0, 3.9], [13.1, 0.9, 4.9], M.invisible);
+  // (it stands at an angle: six small solids follow it closer than one big one would)
+  for (const u of [-0.27, 0.05, 0.38]) for (const v of [-0.17, 0.17]) { const a = 0.6 + Math.PI, x = 12.5 + Math.sin(a) * u + Math.cos(a) * v, z = 4.4 + Math.cos(a) * u - Math.sin(a) * v; stop([x - 0.2, 0, z - 0.2], [x + 0.2, 0.92, z + 0.2]); }
 
   // ----- The waiting room -----
   const chairMats = [CORAL, SEA, BUTTER, RED].map((c) => std(c, { roughness: 0.4, side: THREE.DoubleSide }));

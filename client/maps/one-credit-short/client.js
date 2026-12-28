@@ -235,7 +235,8 @@ export function createMap(ctx) {
   const offTick = ctx.on?.('tick', ({ keys }) => { const p = P(); if (!p) return; const at = p.seats.pedals === me() && !p.done.car, g = at ? (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) : 0; if (g !== pedal) { pedal = g; if (at) ctx.request('pedal', { g }); } });
   const busAt = (p, now) => { const k = clamp((now - p.bus) / (BUS_MS * 0.62), 0, 1); return 70 + (BAY[0] - 70) * (1 - (1 - k) ** 2.4); };
   function bus(p, now) {
-    const b = m.bus, x = busAt(p, now), was = b.position.x; b.visible = true; if (!told.bus && !p.done.crowd) { told.bus = true; play('bus', [52, 1, BAY[1]], { volume: 1 }); } b.position.x = x; for (const w of b.wheels) w.rotation.z += (was - x) / 0.46; const k = clamp((now - p.bus) / 1600, 0, 1); for (const q of m.gate) q.g.rotation.y = q.s * 1.45 * k; for (const o of b.solids) setSolid(o, x === BAY[0]); for (const q of m.gate) setSolid(q.solid, k === 1);
+    const b = m.bus, x = busAt(p, now), was = b.position.x; b.visible = true; if (!told.bus && !p.done.crowd) { told.bus = true; play('bus', [52, 1, BAY[1]], { volume: 1 }); } b.position.x = x; for (const w of b.wheels) w.rotation.z += (was - x) / 0.46; for (const o of b.solids) setSolid(o, x === BAY[0]);
+    /* the gate swings out toward the road, and shuts again behind the bus */ const k = Math.min(clamp((now - p.bus) / 1600, 0, 1), 1 - clamp((now - p.bus - BUS_MS * 0.5) / 1600, 0, 1)); for (const q of m.gate) q.g.rotation.y = -q.s * 1.45 * k * k * (3 - 2 * k);
   }
 
   // ---------- The end ----------

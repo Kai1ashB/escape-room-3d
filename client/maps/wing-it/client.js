@@ -3,7 +3,7 @@
 // carriers, the feather drawers, the wing chart, the field guide (B) and the Professor (H).
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
-import { softSolids } from '../../drop.js';
+import { movingSolids, softSolids } from '../../drop.js';
 import { inFront } from '../../held-view.js';
 import { h, btn, small, paper, canvas, panels } from '../panel-kit.js';
 import { buildWorld } from './world.js';
@@ -72,7 +72,7 @@ export function createMap(ctx) {
     m.browns.forEach((b, i) => { const k = p.boxes.indexOf(i), gone = p.gone.includes(4) || p.hands[Object.keys(p.hands).find((id) => p.hands[id].party === 4)]; b.visible = (k >= 0 || brownFree(p, i)) && !gone; const [x, y, z] = k >= 0 ? D.boxAt(k) : D.PERCHES[i]; b.userData.at = k >= 0 ? [x, y - 0.075, z - 0.35] : [x, y, z]; b.userData.face = k >= 0 ? Math.PI : [0.6, -2.2, 0.4, -1.5, 0.9, -2.6][i]; b.userData.habit = g.browns[i]; });
     once('boxes', g.boxes, () => g.boxes.forEach((v, i) => paint(m.boxes[i], { text: D.HABITS[v].name })));
     // the singers
-    const songsOut = p.gone.includes(4) || Object.values(p.hands).some((q) => q.party === 4); m.towels.forEach((o) => { o.g.visible = !songsOut; }); m.tags.forEach((o, i) => once(`tag${i}`, p.tags[i], () => paint(o, { text: p.tags[i] === null ? '' : D.SONGS[p.tags[i]].name })));
+    const songsOut = p.gone.includes(4) || Object.values(p.hands).some((q) => q.party === 4); m.towels.forEach((o) => { o.g.visible = !songsOut; }); m.towelSolids.forEach((o) => setSolid(o, !songsOut)); m.tags.forEach((o, i) => once(`tag${i}`, p.tags[i], () => paint(o, { text: p.tags[i] === null ? '' : D.SONGS[p.tags[i]].name })));
     // Violet
     const out = (i) => p.gone.includes(i) || Object.values(p.hands).some((q) => q.party === i); m.crate.visible = !out(0); m.violet.visible = !out(0); if (snap || !violetSeen) { const [x, z] = D.patchAt(p.violet.n); m.violet.position.set(x, 0.015, z); violetSeen = [x, z]; }
     // the pigeons
@@ -85,7 +85,7 @@ export function createMap(ctx) {
     m.fans.forEach((f, i) => { f.on = fanOf(p) === i; });
     once('board', [p.gone, doorsOpen(p)], () => { for (const o of [m.board, m.boardBack]) paint(o, { gone: p.gone, open: doorsOpen(p) }); });
     m.cranes.forEach((c) => { c.visible = !p.won || Boolean(wonAt); });
-    soft.length = 0; const s2 = (o, on) => { if (on) soft.push(o); else if (o.userData.collider) { o.userData.collider = false; solidChanged(); } }; s2(m.crateSolid, m.crate.visible); s2(m.basketSolid, m.basket.visible); s2(m.billSolid, m.bill.visible); m.cranes.forEach((c) => s2(c.userData.solid, !p.run && !p.won)); s2(m.gate.swung[0], gateOpen(p)); s2(m.gate.swung[1], gateOpen(p));
+    soft.length = 0; const s2 = (o, on) => { if (on) soft.push(o); else if (o.userData.collider) { o.userData.collider = false; solidChanged(); } }; s2(m.crateSolid, m.crate.visible); s2(m.basketSolid, m.basket.visible); s2(m.billSolid, m.bill.visible); if (p.run || p.won) m.cranes.forEach((c) => s2(c.userData.solid, false)); s2(m.gate.swung[0], gateOpen(p)); s2(m.gate.swung[1], gateOpen(p));
     m.basketSolid.visible = m.crateSolid.visible = m.billSolid.visible = true; m.gate.swung.forEach((o) => { o.visible = true; });
     if (snap && p.won && wonAt === null) wonAt = performance.now() - 90000;
     void st;
@@ -233,7 +233,7 @@ export function createMap(ctx) {
       const dx = x - b.position.x, dz = z - b.position.z, d = Math.hypot(dx, dz), sp = going || d > 2.5 ? 7 : 2.2, k = Math.min(1, (dt * sp) / Math.max(d, 0.001)); b.position.x += dx * k; b.position.z += dz * k; const walking = d > 0.06; b.rotation.y = turn(b.rotation.y, walking && !going ? Math.atan2(dx, dz) : face, 7, dt);
       const swing = going || walking ? Math.sin(t * (going ? 17 : 8) + i) : 0; u.legs.rotation.x = swing * 0.35; b.position.y = going ? Math.abs(swing) * 0.12 : 0;
       if (going !== Boolean(u.open)) { u.open = going; u.wide.forEach((w) => { w.visible = going; }); u.fold.forEach((w) => { w.visible = !going; }); } if (going) B.flap(b, t * 9 + i, 0.55, 0.2); else { u.head.rotation.set(Math.sin(t * 0.7 + i) * 0.15, Math.sin(t * 0.5 + i * 2) * 0.7, 0); u.hip.rotation.x = Math.max(0, Math.sin(t * 0.23 + i * 3) - 0.8) * 2; }
-      b.userData.solid.position.set(b.position.x, 0.75, b.position.z);
+      { const o = u.solid, still = !walking && !going; if (still || !o.userData.collider) o.position.set(b.position.x, 0.75, b.position.z); movingSolids([o], still && !p.run && !p.won, solidChanged); } // (solid where it stands, not where it stood)
     });
   }
 

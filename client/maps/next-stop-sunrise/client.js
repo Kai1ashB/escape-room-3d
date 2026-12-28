@@ -2,6 +2,7 @@
 // aiming and E into actions for the host (rules.js). What every beginner map does the same is in guide-kit.js.
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
+import { insideBox } from '../../movement-browser.js';
 import { clamp, damp, ease, guide } from '../guide-kit.js';
 import { buildWorld, onMap } from './world.js';
 import { registerSounds } from './sounds.js';
@@ -35,7 +36,7 @@ export function createMap(ctx) {
     m.levers.forEach((l, k) => { if (snap) l.k = p.levers[k] ? 1 : 0; });
     once('map', [g.track, p.levers, p.done.route], () => paint(m.map, { track: g.track, on: p.levers, done: p.done.route }));
     // Mr. Quill waits in the car the game is in
-    const post = Math.min(car, 4); m.posts.forEach((s, i) => G.setSolid(s, i === post)); if (snap) { quill.car = post; quill.at = [...D.POSTS[post]]; quill.way = []; } else if (quill.car !== post) { const [, , z0] = D.POSTS[quill.car], [x1, , z1] = D.POSTS[post], round = z0 > -8 && z1 < -9; quill.way = [...(quill.car === 3 ? [] : [[0, z0 - 0.3]]), ...(round ? [[-1, -7.4], [-1, -9.5]] : []), [0, z1 + 0.3], [x1, z1]]; quill.car = post; } // around the bench in the gallery, not over it
+    const post = Math.min(car, 4); if (snap) { m.posts.forEach((s, i) => G.setSolid(s, i === post)); quill.car = post; quill.at = [...D.POSTS[post]]; quill.way = []; } else if (quill.car !== post) { const [, , z0] = D.POSTS[quill.car], [x1, , z1] = D.POSTS[post], round = z0 > -8 && z1 < -9; quill.way = [...(quill.car === 3 ? [] : [[0, z0 - 0.3]]), ...(round ? [[-1, -7.4], [-1, -9.5]] : []), [0, z1 + 0.3], [x1, z1]]; quill.car = post; } // around the bench in the gallery, not over it
     if (snap) { lastRun = p.run?.n ?? 0; dawn = p.won ? 1 : DAWN[car]; if (p.won && wonAt === null) wonAt = performance.now() - 60000; }
   }
 
@@ -83,6 +84,7 @@ export function createMap(ctx) {
     // the people
     talks = Math.max(0, talks - dt); ladyTalks = Math.max(0, ladyTalks - dt); boTalks = Math.max(0, boTalks - dt);
     { const g = m.quill; if (quill.way.length) { const [x, z] = quill.way[0], dx = x - quill.at[0], dz = z - quill.at[2], d = Math.hypot(dx, dz), step = dt * 3.1; if (d < step + 0.02) { quill.at[0] = x; quill.at[2] = z; quill.way.shift(); } else { quill.at[0] += (dx / d) * step; quill.at[2] += (dz / d) * step; g.rotation.y = turnTo(g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); } } else { const who = G.nearest({ x: quill.at[0], z: quill.at[2] }), dx = who.x - quill.at[0], dz = who.z - quill.at[2]; g.rotation.y = turnTo(g.rotation.y, Math.hypot(dx, dz) < 7 ? Math.atan2(dx, dz) : quill.at[0] > 0 ? -1.2 : 1.2, 1 - Math.exp(-4 * dt)); } g.position.set(quill.at[0], quill.way.length ? Math.abs(Math.sin(t * 9)) * 0.05 : 0, quill.at[2]); g.wave(t, talks > 0 || won || !s.startedAt); }
+    { const here = quill.way.length ? -1 : quill.car; m.posts.forEach((o, i) => { const [x, , z] = D.POSTS[i]; if (i !== here) G.setSolid(o, false); else if (!o.userData.collider && !insideBox({ min: [x - 0.26, 0, z - 0.26], max: [x + 0.26, 1.7, z + 0.26] })) G.setSolid(o, true); }); } // solid once he's there, and only if nobody stands in him
     { const g = m.driver, who = G.nearest(g.position), dx = who.x - g.position.x, dz = who.z - g.position.z; g.rotation.y = turnTo(g.rotation.y, who.z < -14 && !won ? Math.atan2(dx, dz) : Math.PI, 1 - Math.exp(-3 * dt)); g.wave(t, boTalks > 0 || won); m.lady.wave(t * 0.8, ladyTalks > 0 || won); }
     pull = damp(pull, 0, 2.2, dt); m.cord.position.y = 2.7 - pull * 0.16; m.cord.rotation.z = Math.sin(t * 1.3) * 0.025;
     for (const [id, l] of Object.entries(m.lights)) l.intensity = damp(l.intensity, l.userData.power * (id === 'fire' ? 0.85 + Math.sin(t * 7) * 0.1 + Math.sin(t * 11.3) * 0.06 : won ? 0.75 : 1), 4, dt);
