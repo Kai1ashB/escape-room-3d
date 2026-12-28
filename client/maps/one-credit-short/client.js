@@ -101,7 +101,7 @@ export function createMap(ctx) {
     for (const [k, g] of Object.entries(m.items)) {
       const it = p.items[k], put = (x, y, z, ry = 0, rx = 0, use = true) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(rx, ry, 0, 'YXZ'); g.hit.visible = use; };
       g.visible = false;
-      if (it.at === 'home') { if (k === 'antler') { put(-4.655, 1.7, 15.6, -H); g.hit.visible = !p.done.all; } else if (k === 'card') put(-28.87, 1.03, 0.62, H, -0.1); else if (k === 'flavor') put(0.82, 1.1, -18.2, -H); else if (k === 'cake') put(CAKE.x, CAKE.y, CAKE.z); else if (k === 'diploma') put(-6.65, 0.94, 18.29, 0.12); else if (k === 'folder') put(-17, 1.17, 15.56, Math.PI, 0.5); }
+      if (it.at === 'home') { if (k === 'antler') { put(-4.655, 1.7, 15.6, -H); g.hit.visible = !p.done.all; } else if (k === 'card') put(-28.925, 0.948, 0.62, H, -0.224); /* (it stands on the ledge and leans on the board) */ else if (k === 'flavor') put(0.82, 1.1, -18.2, -H); else if (k === 'cake') put(CAKE.x, CAKE.y, CAKE.z); else if (k === 'diploma') put(-6.65, 0.94, 18.29, 0.12); else if (k === 'folder') put(-17, 1.17, 15.56, Math.PI, 0.5); }
       else if (it.at === 'lost') { put(-4.02 + (bin % 2) * 0.05, 0.34 + bin * 0.1, 15.2, H + (bin % 2) * 0.3); bin++; }
       else if (it.at === 'set') { const y = S.STAGE.y; if (k === 'diploma') put(-11.4, y + 1.075, -5.6, 0, 0.16, false); else if (k === 'cake') put(-6.6, y + 0.75, -5.6, 0, 0, false); else if (k === 'capgown') { put(-9, y + 0.49, -6.0, 0, 0, false); g.visible = !beats.has('gown'); } }
       else if (Array.isArray(it.at)) put(it.at[0], it.at[1] + LIFT(k), it.at[2], it.at[0] * 7 + it.at[2], k === 'antler' || k === 'card' ? -H : 0);

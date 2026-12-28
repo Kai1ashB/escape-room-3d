@@ -10,6 +10,7 @@ import { soft } from '../../soft-lamps.js';
 import * as D from './data.js';
 import * as X from './textures.js';
 import { hose } from '../shapes.js';
+import { snowplow } from './plow.js';
 
 const H = Math.PI / 2, NIGHT = '#161d42';
 
@@ -204,7 +205,7 @@ export function buildWorld() {
   { const mats = [X.RED, X.TEAL, X.MUSTARD, X.PLUM, X.PINK].map((c) => { const t = canvasTexture(256, 220, (q, w, h) => X.drawHouse(q, w, h, { color: c })); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.45, roughness: 1 }); });
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283, x = Math.cos(a) * 62, z = Math.sin(a) * 47 + 2, w = 6 + (i % 3), h = 5.5 + (i % 4), ry = Math.atan2(-x, -z); bake(boxGeo(w, h, 6), mats[i % 5], [x, h / 2 - 0.3, z], [0, ry, 0]); bake(new THREE.CylinderGeometry(0.1, w * 0.86, 3.4, 4), WOOLS.snow, [x, h + 1.3, z], [0, ry + H / 2, 0]); bake(boxGeo(0.8, 2.4, 0.8), WOOLS.brown, [x + 1.4, h + 2.2, z]); }
     for (let i = 0; i < 34; i++) { const a = i * 2.39, r = 30 + (i * 7) % 24, x = Math.cos(a) * r * 1.35, z = Math.sin(a) * r + 2, s = 0.9 + (i % 4) * 0.25; if (Math.abs(z + 6) < 9 && Math.abs(x) < 47 || Math.hypot(x / 52, (z - 2) / 36) > 0.9 && Math.hypot(x / 52, (z - 2) / 36) < 1.12) continue; for (let k = 0; k < 3; k++) { bake(new THREE.ConeGeometry((2 - k * 0.5) * s, 2.3 * s, 28), WOOLS.green, [x, (1.7 + k * 1.35) * s, z]); bake(new THREE.ConeGeometry((1.25 - k * 0.3) * s, 1.2 * s, 28), WOOLS.snow, [x, (2.3 + k * 1.35) * s, z]); } } }
-  { const g = m.plow = add(new THREE.Group()); mesh(boxGeo(2.2, 1.5, 4), WOOLS.mustard, [0, 1.3, 0], g); mesh(boxGeo(2, 1.3, 1.7), WOOLS.red, [0, 2.6, -0.4], g); mesh(boxGeo(1.7, 0.8, 0.1), M('#bfe6ff', { emissive: '#ffd070', emissiveIntensity: 0.5 }), [0, 2.75, 0.48], g); mesh(boxGeo(3.6, 1.3, 0.25), WOOLS.teal, [0, 0.7, 2.6], g, [0.2, 0.25, 0]); for (const [a, b] of [[-1.1, -1.3], [1.1, -1.3], [-1.1, 1.3], [1.1, 1.3]]) mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.4, 20), INK, [a, 0.6, b], g, [0, 0, H]); for (const s of [-1, 1]) ball(0.2, M('#fff6d0', { emissive: '#ffe9a0', emissiveIntensity: 1.6 }), [s * 0.75, 1.6, 2.03], g); m.beacon = ball(0.24, new THREE.MeshStandardMaterial({ color: '#ff8a1f', emissive: '#ff8a1f', emissiveIntensity: 1 }), [0, 3.4, -0.4], g); g.userData.keep = true; deaf(g); m.tow = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), WOOLS.red, [0, 0, 0]); m.tow.userData.keep = true; m.tow.castShadow = false; m.tow.frustumCulled = false; deaf(m.tow); }
+  { const { g, beacon } = snowplow({ add, mesh, boxGeo, ball, pic, WOOLS, M, INK, STEEL, X }); m.plow = g; m.beacon = beacon; mergeStatic(g, [beacon]); g.userData.keep = true; deaf(g); m.tow = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), WOOLS.red, [0, 0, 0]); m.tow.userData.keep = true; m.tow.castShadow = false; m.tow.frustumCulled = false; deaf(m.tow); }
 
   // ---------- Snow, stars, steam ----------
   const dot = canvasTexture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(0.4, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); });

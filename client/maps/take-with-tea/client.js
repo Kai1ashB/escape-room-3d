@@ -120,7 +120,7 @@ export function createMap(ctx) {
     t = ctx.time?.(dt) ?? t + dt;
     const p = s?.puzzle, cam = eye(), calm = t < 0.5;
     // the light: gas flames, coals, moon
-    m.flames.forEach((f, i) => { f.scale.y = 1.7 + Math.sin(t * 11 + i * 2.7) * 0.14 + Math.sin(t * 5.3 + i) * 0.1; });
+    m.flames.forEach((f, i) => { f.scale.y = f.scale.x * (2.12 + Math.sin(t * 11 + i * 2.7) * 0.18 + Math.sin(t * 5.3 + i) * 0.12); });
     m.fire.forEach((f, i) => { const k = 0.85 + Math.sin(t * 7.3 + i * 1.9) * 0.28 + Math.sin(t * 13 + i) * 0.12; f.scale.set(1, k, 1); f.position.y = 0.32 + 0.2 * k; f.rotation.z = Math.sin(t * 4 + i * 2) * 0.09; }); m.fireLight.intensity = 4.6 + Math.sin(t * 9) * 0.5 + Math.sin(t * 14.3) * 0.35;
     m.glow.intensity = 6.3 + Math.sin(t * 1.7) * 0.4; m.orrery.arms.forEach((a, i) => { a.rotation.y = i * 1.7 + (t * 0.32) / (1 + i * 0.75); }); m.pendulum.rotation.x = Math.sin(t * Math.PI) * 0.09; m.dial.rotation.x = Math.sin(t * 0.9) * 0.5 + 0.3;
     for (let i = 0; i < bub.count; i++) { const k = (t * (0.1 + (i % 5) * 0.03) + i * 0.37) % 1; bub.setY(i, 1.07 + k * 0.42); bub.setX(i, bubHome[i * 3] + Math.sin(t * 2 + i) * 0.012); } bub.needsUpdate = true;

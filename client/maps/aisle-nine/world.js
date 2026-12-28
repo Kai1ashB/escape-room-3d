@@ -439,7 +439,7 @@ export function buildWorld() {
       bb([a, 0, -15.6], [b, 0.1, -14.8], DARK); bb([a, 0.1, -15.6], [b, 0.96, -14.8], PALE, 1); bb([a, 0.96, -15.66], [b, 1.02, -14.74], OFFWHITE); solid([a, 0, -15.66], [b, 1.02, -14.74]);
       for (let q = a + 0.8; q < b - 0.4; q += 1.5) { cyl(0.3, 0.16, KRAFT, [q, 1.1, -15.2], undefined, 26, 0.34); solid([q - 0.3, 1.02, -15.5], [q + 0.3, 1.3, -14.9], { ground: false }); for (let k = 0; k < 7; k++) ball(0.095, M('#bd8443'), [q + (k ? Math.cos(k * 1.05) * 0.18 : 0), k ? 1.2 : 1.24, -15.2 + (k ? Math.sin(k * 1.05) * 0.18 : 0)], [1, 0.75, 1], 14); }
     }
-    pic(4.4, 0.9, (c, w, h) => X.drawSign(c, w, h, { text: 'THE BAKERY', sub: 'BREAD BY EIGHT, EVERY DAY', bg: '#8a4b2a', edge: '#5f311a' }), [-24.8, 3.6, -19.96], [0, 0, 0], 768);
+    bb([-26.98, 3.17, -20], [-22.62, 4.03, -19.968], M('#5f311a')); pic(4.4, 0.9, (c, w, h) => X.drawSign(c, w, h, { text: 'THE BAKERY', sub: 'BREAD BY EIGHT, EVERY DAY', bg: '#8a4b2a', edge: '#5f311a' }), [-24.8, 3.6, -19.96], [0, 0, 0], 768);
     // flour sacks along the west wall
     const FLOUR = M('#ffffff', { map: tex(384, 576, (c, w, h) => drawSack(c, w, h, { cloth: '#ddd5c0', ink: '#3b6ea5', paper: true, lines: [['TUTTLE\'S', 0.29, 0.062], ['FLOUR', 0.45, 0.15], ['FOR BREAD', 0.585, 0.055], ['25 LB', 0.7, 0.075]] })), side: THREE.DoubleSide });
     for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) bake(sack(0.62, 0.28, 0.93, i * 2 + k), FLOUR, [-31.6 + (i % 2 ? 0.015 : -0.01), k * 0.262, -18.4 + i * 0.95], [0, S * 2 + (k ? 0.05 : -0.03) * (i - 1), 0]);
@@ -566,7 +566,7 @@ export function buildWorld() {
     bb([px - 0.4, 0, pz - 0.3], [px + 0.4, 0.95, pz + 0.3], WOOD, 1); bake(new RoundedBoxGeometry(0.56, 0.3, 0.4, 3, 0.04), OFFWHITE, [px, 1.1, pz]); bake(new RoundedBoxGeometry(0.34, 0.12, 0.3, 3, 0.03), DARK, [px, 1.3, pz]); solid([px - 0.4, 0, pz - 0.3], [px + 0.4, 1.36, pz + 0.3]);
     pic(0.44, 0.16, (c, w, h) => X.drawSign(c, w, h, { text: 'LABELS', bg: '#1b2a22', fg: '#8fe0a8' }), [px, 1.1, pz + 0.204], [0, 0, 0], 256); pic(0.44, 0.16, (c, w, h) => X.drawSign(c, w, h, { text: 'LABELS', bg: '#1b2a22', fg: '#8fe0a8' }), [px, 1.1, pz - 0.204], [0, S, 0], 256);
     hit([px - 0.42, 0.9, pz - 0.33], [px + 0.42, 1.42, pz + 0.33], 'price-board');
-    pic(5, 0.9, (c, w, h) => X.drawSign(c, w, h, { text: 'FRESH PRODUCE', sub: 'PICKED THIS MORNING, PRICED IN 1964' }), [-31.94, 3.4, 2], [0, S / 2, 0], 768);
+    bb([-32, 2.97, -0.48], [-31.948, 3.83, 4.48], GREENM); pic(5, 0.9, (c, w, h) => X.drawSign(c, w, h, { text: 'FRESH PRODUCE', sub: 'PICKED THIS MORNING, PRICED IN 1964' }), [-31.94, 3.4, 2], [0, S / 2, 0], 768);
   }
 
   // ---------- The checkouts ----------

@@ -64,7 +64,7 @@ export function car(put, { kind = 'sedan', body = '#8a9aa4', trim = CHROME, glas
   for (const s of [-1, 1]) {
     put(B(0.03, 0.17, 0.25), trim, [face(lamp) - 0.004, lamp, s * 0.59]); put(B(0.03, 0.13, 0.21), lens, [face(lamp) - 0.012, lamp, s * 0.59]); put(B(0.03, 0.12, 0.2), RED, [tail - 0.006, Math.min(0.74, (k.box?.[2] ?? 0.9) - 0.16), s * 0.62]);
     for (const x of wheels) wheel(put, x, s * (half - 0.12), s, { rim, cap: rim, fine }); put(B(0.13, 0.024, 0.03), trim, [(k.pillars?.[0] ?? k.tall?.pillars[0] ?? 0.1) - 0.16, k.tall ? 0.98 : 0.885, s * (half + 0.006)]);
-    put(B(0.09, 0.11, 0.17, 0.03), body, [(k.cabin ? k.cabin[0][0] : -1.34) + 0.3, k.tall ? 1.2 : k.cabin[0][1] + 0.12, s * (half + 0.04)]); /* mirrors */ if (stripe) put(B(wheels[0] - wheels[1] - 0.86, 0.05, 0.012), stripe, [(wheels[0] + wheels[1]) / 2, 0.6, s * (half - 0.002)]);
+    put(B(0.09, 0.11, 0.17, 0.03), body, [(k.cabin ? k.cabin[0][0] : -1.34) + 0.3, k.tall ? 1.2 : k.cabin[0][1] + 0.12, s * (half + 0.04)]); put(B(0.05, 0.04, 0.12, 0.012), trim, [(k.cabin ? k.cabin[0][0] : -1.34) + 0.32, (k.tall ? 1.2 : k.cabin[0][1] + 0.12) - 0.03, s * (half - 0.035)]); /* mirrors, each on its little arm */ if (stripe) put(B(wheels[0] - wheels[1] - 0.86, 0.05, 0.012), stripe, [(wheels[0] + wheels[1]) / 2, 0.6, s * (half - 0.002)]);
   }
   put(B(0.12, 0.14, wide + 0.02, 0.04), trim, [nose - 0.05, 0.4, 0]); put(B(0.12, 0.14, wide + 0.02, 0.04), trim, [tail + 0.05, 0.4, 0]);
   return [face(lamp) - 0.027, lamp, 0.59];

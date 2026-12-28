@@ -613,7 +613,8 @@ export function buildWorld() {
     });
     m.containers[id] = { door, inside, hit, home: door.position.y };
   }
-  sign(1.2, 0.18, { text: 'ULD POSITIONS 11L-14R', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, -6.2], [0, Math.PI, 0]);
+  for (const s of [-1, 1]) sign(1.2, 0.18, { text: 'ULD POSITIONS 11L-14R', bg: '#2b3038', fg: AMBER, accent: null }, [0, L.ceil - 0.15, -6.2 + s * 0.0125], [0, s < 0 ? Math.PI : 0, 0]);
+  box([-0.62, L.ceil - 0.26, -6.21], [0.62, L.ceil - 0.04, -6.19], M('#8d959b', { roughness: 0.5 }), { collider: false }); for (const s of [-1, 1]) box([s * 0.45 - 0.015, L.ceil - 0.05, -6.215], [s * 0.45 + 0.015, L.ceil + 0.01, -6.185], M('#8d959b', { roughness: 0.5 }), { collider: false }); // it hangs on two straps, and says the same on both sides
   // Pickle in her crate
   const crate = add(new THREE.Group());
   crate.position.set(...PICKLE);

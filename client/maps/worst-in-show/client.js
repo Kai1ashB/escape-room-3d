@@ -139,7 +139,7 @@ export function createMap(ctx) {
     const row = 0.15, want = Math.ceil(D.wallHeight(mins) / row) * row; m.top.value = Math.abs(m.top.value - want) > 1 ? want : damp(m.top.value, want, 1.2, dt); m.rim.position.y = m.top.value + 0.03;
     const a = t * 0.075, px = Math.cos(a) * 52, pz = Math.sin(a) * 34 + 2; m.plow.position.set(px, -0.3, pz); m.plow.rotation.y = Math.atan2(-Math.sin(a) * 52, Math.cos(a) * 34); m.beacon.material.emissiveIntensity = Math.sin(t * 7) > 0 ? 2 : 0.3;
     const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), box = (x0, x1, z0, z1) => [cl(px, x0, x1), cl(pz, z0, z1)], b1 = box(-13.4, 13.4, 12.4, 19.8), b2 = box(-41.8, 41.8, -11.4, -2.6), far = (q) => Math.hypot(q[0] - px, q[1] - pz), e = far(b1) < far(b2) ? b1 : b2;
-    A.set(e[0], m.top.value, e[1]); B.set(px - Math.cos(m.plow.rotation.y) * 0, 2, pz); m.tow.position.copy(A).add(B).multiplyScalar(0.5); m.tow.scale.set(1, A.distanceTo(B), 1); m.tow.quaternion.setFromUnitVectors(UP, B.sub(A).normalize());
+    A.set(e[0], m.top.value, e[1]); B.set(px, 2.5, pz); /* (tied round the lamp on its roof) */ m.tow.position.copy(A).add(B).multiplyScalar(0.5); m.tow.scale.set(1, A.distanceTo(B), 1); m.tow.quaternion.setFromUnitVectors(UP, B.sub(A).normalize());
     // the zipper and the turtleneck
     for (const d of moving) if (d.k !== (d.open ? 1 : 0)) d.k = d.open ? Math.min(1, d.k + dt / 1.7) : 0;
     { const k = ease(m.zip.k); m.zip.leaves.forEach((l) => { l.g.scale.x = 1 - k * 0.93; l.g.visible = true; }); m.zip.slider.position.y = 0.75 + Math.min(1, m.zip.k * 1.4) * 2.05; m.zip.slider.visible = m.zip.k < 0.98; }
