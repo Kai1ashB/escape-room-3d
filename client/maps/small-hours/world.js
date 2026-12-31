@@ -443,6 +443,22 @@ export function buildWorld() {
     }
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), '#ffffff', [0.78, 0.8, -0.6 + i * 0.3], [0, 0, 0], m.lift);
     // (rails on the north and east; you step out to the south or under the desk)
+    // The front gate is only open down on the floor, the desk side's only shut on the way
+    m.liftBars = add(new THREE.Group(), m.lift);
+    for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), '#ffffff', [-0.6 + i * 0.3, 0.8, 0.78], [0, 0, 0], m.liftBars);
+    tube([[-0.75, 1.6, 0.75], [0.75, 1.6, 0.75]], 0.06, '#ffffff', m.liftBars, 2);
+    const panel = (min, max, parent, solid) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(max[0] - min[0], max[1] - min[1], max[2] - min[2]), HIDDEN);
+      o.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+      if (solid) o.userData.collider = true;
+      return add(o, parent);
+    };
+    m.liftFront = panel([-0.8, 0, 0.74], [0.8, 2.2, 0.82], m.lift, true);
+    m.liftBack = panel([-0.8, 0, -0.8], [-0.72, 2.2, 0.8], m.lift, false);
+    // whichever rail you look at from inside, you can ride (not only the floor)
+    touch(panel([-0.8, 0, -0.74], [0.8, 2.4, -0.7], m.lift, false), 'lift-cage');
+    touch(panel([0.7, 0, -0.74], [0.74, 2.4, 0.74], m.lift, false), 'lift-cage');
+    touch(panel([-0.7, 0, 0.7], [0.7, 2.4, 0.73], m.liftBars, false), 'lift-cage');
     tube([[-0.75, 1.6, -0.75], [0.75, 1.6, -0.75]], 0.06, '#ffffff', m.lift, 2);
     tube([[0.75, 1.6, -0.75], [0.75, 1.6, 0.75]], 0.06, '#ffffff', m.lift, 2);
     for (const x of [-0.75, 0.75]) {

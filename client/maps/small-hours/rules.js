@@ -39,7 +39,8 @@ export const info = Object.freeze({
 
 // Everyone wakes on the desk in a row by the lamp, facing the room (eye positions: feet + 1.6)
 const DESK_TOP = 6;
-const SPAWNS = [[-13.6, -10.4], [-13.6, -9.2], [-13.6, -8.0], [-14.6, -10.0], [-14.6, -8.8], [-14.6, -7.6]].map(([x, z]) => [x, DESK_TOP + 1.6, z]);
+// (between the zoetrope and the desk's edge, clear of both)
+const SPAWNS = [[-13.7, -10.0], [-13.7, -9.1], [-13.7, -8.2], [-12.9, -10.0], [-12.9, -9.1], [-12.9, -8.2]].map(([x, z]) => [x, DESK_TOP + 1.6, z]);
 export const HOLD_TARGETS = [];
 // Places that hold one thing each
 const SINGLE = new Set(['press', 'engine', 'perch', ...SPOT_IDS]);

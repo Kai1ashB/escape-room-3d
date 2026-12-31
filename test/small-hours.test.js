@@ -87,6 +87,12 @@ test('one player: the night starts at once; everyone spawns on the desk', () => 
   for (const pl of room.players.values()) assert.ok(pl.position[1] > 7, 'on the desk top');
 });
 
+test('everyone starts on a free bit of the desk: clear of the zoetrope and the edge, and of each other', () => {
+  const at = [...setup(6).room.players.values()].map((pl) => pl.position);
+  for (const [x, , z] of at) assert.ok(x > -14.1 && x < -12.55 && z > -10.4 && z < -7.8, `${x}, ${z}`);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][2] - at[j][2]) > 0.7);
+});
+
 test('the elevator: the zoetrope order is kept for all; the code opens it; going down is Act 2', () => {
   const { p, go } = setup(2);
   no(go('p0', 'zoetrope', { order: ['f-a', 'f-a', null, null, null, null, null, null] }), 'bad-order');

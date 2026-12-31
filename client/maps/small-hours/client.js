@@ -7,8 +7,9 @@
 import * as THREE from 'three';
 import { audio } from '../../audio.js';
 import { dropSpot, softSolids } from '../../drop.js';
+import { feetAt } from '../../movement-browser.js';
 import {
-  buildWorld, makeItem, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD, COTTAGE, SILL,
+  buildWorld, makeItem, ROOM, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD, COTTAGE, SILL,
 } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFrame, drawPhoto, drawButton, drawHeightChart, drawRailway, drawNote, PAL, frameById } from './textures.js';
@@ -178,7 +179,7 @@ export function createMap(ctx) {
   let state = null;
   let lastPuzzle = null;
   let panelRefresh = null;
-  let liftY = LIFT.high, riding = false, liftWasOpen = null;
+  let liftY = LIFT.high, riding = false, lost = 0;
   let lidShown = false, trainStill = false;
   const trainWas = new THREE.Vector3(), trainSolids = [m.trainBlock, m.wagonBlock];
   let insideSent = null, insideAsked = 0, bouncedAt = -9;
@@ -216,11 +217,6 @@ export function createMap(ctx) {
     drawFlips(p);
     drawPoints(p);
     drawHouse(p);
-    if (liftWasOpen !== p.lift.open) {
-      liftWasOpen = p.lift.open;
-      m.liftGate.visible = !p.lift.open;
-      ctx.emit?.('colliders-changed');
-    }
     if (!live) {
       liftY = p.lift.at === 'top' ? LIFT.high : LIFT.low;
       setLift(liftY);
@@ -333,6 +329,24 @@ export function createMap(ctx) {
     m.liftRope.scale.y = Math.max(0.01, top - y - 1.6);
     m.liftWheel.rotation.x = y * 1.5;
   }
+  const liftSolid = (gate, on) => {
+    if (gate.userData.collider === on) return;
+    if (on) return softSolids([gate], () => ctx.emit?.('colliders-changed')); // (once you're clear of it)
+    gate.userData.collider = false;
+    ctx.emit?.('colliders-changed');
+  };
+  // Nobody's left where they can't get back from: down on the floor with the elevator still locked, or outside the room
+  function rescue(p, dt) {
+    const f = feetAt();
+    if (!f) return;
+    const out = f[0] < ROOM.x0 - 0.1 || f[0] > ROOM.x1 + 0.1 || f[2] < ROOM.z0 - 0.1 || f[2] > ROOM.z1 + 0.1 || f[1] < -0.5 || f[1] > ROOM.h - 0.5;
+    const early = !p.lift.open && f[1] < DESK.top - 0.5;
+    lost = out || early ? lost + dt : 0;
+    if (lost < 0.4) return;
+    lost = 0;
+    ctx.teleport(p.lift.at === 'bottom' ? [-11.2, 0.05, LIFT.z1 + 1.2] : [-13.3, DESK.top + 0.02, -9.1]);
+    ctx.toast(p.lift.at === 'bottom' ? 'Whoops! Back on the floorboards' : 'Whoops! Back up on the desk', 3000);
+  }
   const onLift = () => {
     const c = camera.position;
     return c.x > LIFT.x0 - 0.1 && c.x < LIFT.x1 + 0.1 && c.z > LIFT.z0 - 0.1 && c.z < LIFT.z1 + 0.1 && Math.abs(feet() - liftY) < 0.45;
@@ -444,17 +458,27 @@ export function createMap(ctx) {
       if (Math.abs(liftY - target) > 0.001) {
         const from = p.lift.at === 'top' ? LIFT.low : LIFT.high;
         const k = clamp01((now - p.lift.movedAt) / ((LIFT_SECONDS - 0.4) * 1000));
-        const wasOn = riding || onLift();
+        const wasOn = riding || onLift(), down = target < from;
         liftY = from + (target - from) * ease(k);
         setLift(liftY);
         if (wasOn) {
           riding = true;
           const c = camera.position;
-          ctx.teleport([c.x, liftY + 0.02, c.z]);
+          ctx.teleport([Math.max(LIFT.x0 + 0.42, Math.min(LIFT.x1 - 0.4, c.x)), liftY + 0.02, Math.max(LIFT.z0 + 0.38, Math.min(LIFT.z1 - 0.42, c.z))]); // inside the rails
+        } else if (down) { // nobody stays under it: you're nudged out to the front
+          const f = feetAt();
+          if (f && f[0] > LIFT.x0 - 0.3 && f[0] < LIFT.x1 + 0.3 && f[2] > LIFT.z0 - 0.3 && f[2] < LIFT.z1 + 0.3 && f[1] < liftY - 0.3 && f[1] + 2.2 > liftY - 0.3) ctx.teleport([Math.max(LIFT.x0, Math.min(LIFT.x1 - 0.4, f[0])), f[1], LIFT.z1 + 0.5]);
         }
         ctx.emit?.('colliders-changed');
         if (k >= 1) { liftY = target; setLift(liftY); riding = false; ctx.emit?.('colliders-changed'); }
       }
+      // Its gates: the desk's only opens with the cage standing there, the cage's front only on the floor
+      const still = Math.abs(liftY - target) <= 0.001, up = still && p.lift.at === 'top', below = still && p.lift.at === 'bottom';
+      m.liftBars.visible = !below;
+      liftSolid(m.liftGate, !(up && p.lift.open));
+      liftSolid(m.liftFront, !below);
+      liftSolid(m.liftBack, !still);
+      rescue(p, dt);
     }
     // The sugar press's lid; the zoetrope's drum
     m.pressLid.rotation.z = damp(m.pressLid.rotation.z, p.press ? 0 : 1.9, 6, dt);
@@ -648,7 +672,7 @@ export function createMap(ctx) {
       case 'railway': return 'E · Juno\'s drawing on the cork board';
       case 'lift-panel': return p.lift.open ? `E · Send the elevator ${p.lift.at === 'top' ? 'down' : 'up'}` : 'E · The Freight Elevator\'s buttons';
       case 'lift-call': return p.lift.open ? (p.lift.at === 'bottom' ? 'The elevator is here' : 'E · Call the elevator down') : 'The elevator\'s call button (the elevator is locked)';
-      case 'lift-cage': return p.lift.open ? `E · Ride the elevator ${p.lift.at === 'top' ? 'down' : 'up'}` : 'The Freight Elevator (locked)';
+      case 'lift-cage': return p.lift.open ? `${onLift() ? 'E · Ride the elevator' : 'Step in to ride the elevator'} ${p.lift.at === 'top' ? 'down' : 'up'}` : 'The Freight Elevator (locked)';
       case 'press': {
         if (p.press) {
           const left = Math.ceil((p.press.at + SET_SECONDS * 1000 - now) / 1000);
@@ -747,7 +771,7 @@ export function createMap(ctx) {
         if (!p.lift.open) return openLift();
         return act('lift', { to: p.lift.at === 'top' ? 'bottom' : 'top' });
       case 'lift-call': return p.lift.open ? act('lift', { to: 'bottom' }) : ctx.toast('The call button clicks, but the elevator stays at the top of the desk: it\'s locked till its buttons are pressed the right way.', 5500);
-      case 'lift-cage': return p.lift.open ? act('lift') : ctx.toast('The elevator\'s gate is shut. The button panel is on its post by the desk\'s edge.');
+      case 'lift-cage': return p.lift.open ? onLift() ? act('lift') : ctx.toast('Step in first, then press E', 2500) : ctx.toast('The elevator\'s gate is shut. The button panel is on its post by the desk\'s edge.');
       case 'press': {
         if (p.press) return act('open-press');
         const lump = itemAt(p, 'press');

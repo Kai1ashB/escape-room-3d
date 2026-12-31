@@ -32,7 +32,7 @@ export const info = Object.freeze({
 // Eye positions (feet + 1.6 m). Act 1 splits the team between the lounge and the booth.
 const SPAWNS = {
   lounge: [[0, 1.6, 1.6], [1, 1.6, 2.2], [-1, 1.6, 2.2]],
-  booth: [[6.3, 1.6, 0.4], [7.1, 1.6, 0.9], [5.5, 1.6, 0.9]],
+  booth: [[6.3, 1.6, 0.4], [7.1, 1.6, 0.6], [5.5, 1.6, 0.9]],
 };
 export const HOLD_TARGETS = ['duet-left', 'duet-right', 'roof-hatch'];
 export const BOXES = 9;
