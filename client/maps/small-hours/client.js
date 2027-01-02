@@ -9,7 +9,7 @@ import { audio } from '../../audio.js';
 import { dropSpot, softSolids } from '../../drop.js';
 import { feetAt } from '../../movement-browser.js';
 import {
-  buildWorld, makeItem, ROOM, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, TRACKS, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD, COTTAGE, SILL,
+  buildWorld, makeItem, ROOM, LIFT, DESK, BED, BED_WALK, PILLOW, CHEST, trackXYZ, BELL_AT, CUPS, DESK_PATH, HOUSE_PATH, ENGINE_AT, WAGON_AT, CORD, COTTAGE, SILL,
 } from './world.js';
 import { registerSounds } from './sounds.js';
 import { drawFrame, drawPhoto, drawButton, drawHeightChart, drawRailway, drawNote, PAL, frameById } from './textures.js';
@@ -125,7 +125,7 @@ export function createMap(ctx) {
       distTo(p) { let best = 0, bd = Infinity; v.forEach((q, i) => { const dd = q.distanceTo(p); if (dd < bd) { bd = dd; best = cum[i]; } }); return best; },
     };
   };
-  const runXYZ = (id) => TRACKS[id].pts.map(([z, y]) => [TRACKS[id].x, y, z]);
+  const runXYZ = trackXYZ;
   const WAGON_TOP = [WAGON_AT[0], 1.15, WAGON_AT[1]];
   // the run's path for a set of flippers: from `from` (the desk's gutter, or the run's top) to its end
   function runLine(path, fromDesk) {
@@ -325,8 +325,8 @@ export function createMap(ctx) {
   function setLift(y) {
     m.lift.position.y = Math.max(0.03, y); // its floor lies on the floorboards, not in them
     const top = LIFT.high + 3.2;
-    m.liftRope.position.set(m.lift.position.x, (y + 1.6 + top) / 2, m.lift.position.z);
-    m.liftRope.scale.y = Math.max(0.01, top - y - 1.6);
+    m.liftRope.position.set(m.lift.position.x, (y + 2.45 + top) / 2, m.lift.position.z);
+    m.liftRope.scale.y = Math.max(0.01, top - y - 2.45);
     m.liftWheel.rotation.x = y * 1.5;
   }
   const liftSolid = (gate, on) => {
@@ -383,7 +383,7 @@ export function createMap(ctx) {
         const p = polyline(HOUSE_PATH[s === 'gull' && stopAt === 'gull' ? 'wheel' : s]);
         if (s === 'gull' && stopAt === 'gull') {
           // no gull: it rolls down the chute, off the empty perch and onto the floor
-          const fall = polyline([...HOUSE_PATH.gull.slice(0, 3), [7.4, 0.5, 9.0]]);
+          const fall = polyline([...HOUSE_PATH.gull.slice(0, 3), [7.4, 9.48, 8.0], [6.9, 0.5, 7.6]]);
           out.marble = fall.at(fall.length * ease(k));
         } else if (stopAt === s && ROOMS.includes(s)) {
           // a room that isn't right: its trapdoor stays shut and the marble sits on it
@@ -467,7 +467,7 @@ export function createMap(ctx) {
           ctx.teleport([Math.max(LIFT.x0 + 0.42, Math.min(LIFT.x1 - 0.4, c.x)), liftY + 0.02, Math.max(LIFT.z0 + 0.38, Math.min(LIFT.z1 - 0.42, c.z))]); // inside the rails
         } else if (down) { // nobody stays under it: you're nudged out to the front
           const f = feetAt();
-          if (f && f[0] > LIFT.x0 - 0.3 && f[0] < LIFT.x1 + 0.3 && f[2] > LIFT.z0 - 0.3 && f[2] < LIFT.z1 + 0.3 && f[1] < liftY - 0.3 && f[1] + 2.2 > liftY - 0.3) ctx.teleport([Math.max(LIFT.x0, Math.min(LIFT.x1 - 0.4, f[0])), f[1], LIFT.z1 + 0.5]);
+          if (f && f[0] > LIFT.x0 - 0.3 && f[0] < LIFT.x1 + 0.3 && f[2] > LIFT.z0 - 0.3 && f[2] < LIFT.z1 + 0.3 && f[1] < liftY - 0.3 && f[1] + 2.2 > liftY - 0.3) ctx.teleport([Math.max(LIFT.x0 + 0.55, Math.min(LIFT.x1 - 0.4, f[0])), f[1], LIFT.z1 + 0.5]);
         }
         ctx.emit?.('colliders-changed');
         if (k >= 1) { liftY = target; setLift(liftY); riding = false; ctx.emit?.('colliders-changed'); }
